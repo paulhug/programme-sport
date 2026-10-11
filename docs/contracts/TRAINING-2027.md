@@ -242,3 +242,20 @@ durées. L'Assistant lit encore `Coach.estimateMinutes` (moteur, Work) : alignem
 Preuves : `SessionScoreTest` (3 : une série = un battement, repos prescrits exacts, pas de repos après la
 dernière série, total = estimation de l'aperçu, chaque instant dit, estimation dite) ; `TrainingEngineTest`
 (durées de l'accueil = aperçu) ; `SessionScore2027JourneyTest` (2) ; 50 parcours du banc verts.
+
+## 10. Pourquoi cette dose, et où va la suite (2026-10-11)
+
+État : **conçu et codé par Claude**, banc desktop ; compilation Android et Galaxy : Work (lot de frontière,
+avec CW-A11Y-001).
+
+- **Aperçu de séance** : chaque exercice ajusté par le moteur dit sa cause dans les mots de l'Experience
+  (`DecisionExplainer`, même explicateur que le contrat SPORT — ENGINES-FOR-EXPERIENCE-2027) : « Reprise
+  après 18 jours sans cet exercice : étape 2 sur 3, 80 % de la dose d'avant. », puis ce qui a changé :
+  « 4 → 3 séries depuis le 23 septembre. ». La date vient du journal (activité d'ancrage de la reprise) ;
+  inconnue, la phrase renvoie à « la dernière référence » sans inventer de date. Un ajustement de cause
+  inconnue garde les mots du moteur ; une étape sans ajustement ne dit rien.
+- **Accueil Entraînement, « Ensuite »** : la stabilité du créneau donnée par le moteur (« Probable »,
+  « Prévisionnelle ») est dite — « probable », « piste, pas un rendez-vous » — sans la recalculer.
+
+Preuves : `DecisionExplainerTest` (aperçu : cause, changement, date du journal ou « dernière référence »,
+silence sans ajustement) ; `TrainingEngineTest` (stabilité dans « Ensuite ») ; `TrajectoryExplainerTest` (3).

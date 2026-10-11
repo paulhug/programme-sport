@@ -61,17 +61,19 @@ internal fun GlobalSearch2027(
     var openDefinition by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().testTag("global-search")) {
         Row(Modifier.fillMaxWidth().padding(start = Spacing.pageMargin, end = 4.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Rechercher", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            Box(Modifier.weight(1f)) { FitText("Rechercher", MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold) }
             TextButton(dismiss, Modifier.testTag("global-search-close")) { Text("Fermer") }
         }
         Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.focusRequester(focus)) {
                 Field("Que cherchez-vous ?", query, onQuery, "Exercice, matériel, objectif, parcours, fonction…")
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Texte agrandi : le compte passe sous le filtre au lieu de se couper en syllabes.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 FilterChip(personal, { onPersonal(!personal) }, label = { Text("Mes données") }, modifier = Modifier.testTag("global-search-personal"))
-                Text(scene.summaryFr, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("global-search-summary"),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                Text(scene.summaryFr, Modifier.align(Alignment.CenterVertically).semantics { liveRegion = LiveRegionMode.Polite }.testTag("global-search-summary"),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 6,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding()

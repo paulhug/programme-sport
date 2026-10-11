@@ -1,0 +1,57 @@
+{
+ "planId": "upper-b",
+ "engine": "sport-engine-demo",
+ "engineVersion": "0.1.0",
+ "decidedAt": 1791698400000,
+ "confidence": "LOW",
+ "confidenceLimitedBy": [
+  "PAIN_PROTECTION"
+ ],
+ "doses": [
+  {
+   "stepId": "s1",
+   "exerciseId": "pushup",
+   "target": {
+    "sets": 3,
+    "reps": 10
+   },
+   "cause": "SUBSTITUTION",
+   "replaces": "bench",
+   "evidence": [
+    {
+     "kind": "PAIN_REPORT",
+     "id": "p1"
+    }
+   ],
+   "stopRules": [
+    {
+     "kind": "PAIN"
+    }
+   ]
+  },
+  {
+   "stepId": "s2",
+   "exerciseId": "back_squat",
+   "target": {
+    "sets": 3,
+    "reps": 6,
+    "loadKg": 70.0
+   },
+   "cause": "UNKNOWN"
+  }
+ ],
+ "feedback": [
+  {
+   "kind": "PAIN",
+   "stepId": "s1",
+   "required": true
+  }
+ ],
+ "wouldChange": [
+  {
+   "kind": "PAIN_REPORTED",
+   "stepId": "s1",
+   "effect": "PAIN_PROTECTION"
+  }
+ ]
+}

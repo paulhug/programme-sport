@@ -105,6 +105,8 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
+| CW-ENGINES-001 | Contrat candidat SPORT (décisions de séance, puis trajectoire, attentes et reprises alignées sur la sortie réelle du moteur) et besoins GEO/multisport pour l'Experience : à transmettre par la coordination aux moteurs Mistral et Grok ; Work : rien maintenant, placement et branchement quand un moteur l'expose | C → coordination / W | P2 | non | REÇU PAR WORK M — présentation legacy reportée, adaptateur SPORT complet ouvert |
+| CW-A11Y-001 | Grand texte et petit écran : compiler `LargeText2027` et les dispositions qui l'utilisent ; vérifier sur Galaxy à la plus grande police (et taille d'affichage maximale) Aujourd'hui (bas), séance en cours, barre de reprise, 3D, Progrès, Santé, Outdoor ; TalkBack sur les rangées empilées | C → W | P2 | oui (Galaxy : police maximale, rotation, TalkBack) | REPORT PRÉPARÉ WORK M — 16 JVM verts ; Android/Robolectric en qualification ; Galaxy/TalkBack ouverts |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
@@ -458,6 +460,60 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   `ProgressUniverse.home`, déjà hors fil principal).
 - **Ne pas figer** : taille des cases, couleurs des natures, libellés des boutons.
 
+### CW-ENGINES-001 — Ce que l'Experience attend des moteurs SPORT et GEO
+
+- **Date / HEAD** : 2026-10-11 · Claude · Work `9ae6565`.
+- **Livré par Claude** : [ENGINES-FOR-EXPERIENCE-2027](ENGINES-FOR-EXPERIENCE-2027.md) ; `experience-2027/…/engines/`
+  `SportDecisions.kt` (contrat candidat), `DecisionExplainer` (français de l'Experience), `LegacyDecisions`
+  (adaptateur depuis `Plan`/`PrescriptionAdjustment`) ; trois fixtures synthétiques ; `DecisionExplainerTest` (3).
+- **Pour la coordination** : transmettre §2 au moteur SPORT (Mistral) et §3 au moteur GEO (Grok Bot) ; ce sont des
+  besoins d'exposition, pas des choix d'algorithme ; les moteurs restent libres de leurs règles.
+- **Pour Work, plus tard** : si un moteur adopte le contrat, décider où vivent les types partagés (domain-model ?)
+  sans changer leur sens ; brancher l'adaptateur dans `AppModel` (décision calculée hors fil principal, empreinte des
+  entrées) ; aucune donnée Santé hors périmètre consenti. Rien n'est demandé tant qu'aucun moteur ne l'expose.
+- **Ne pas figer** : les phrases (l'Experience les réécrit), l'ordre d'affichage.
+- **Complément (même jour, aligné sur la sortie réelle)** : lu le contrat d'intégration de Mistral (lab
+  `programme-sport-lab`, `docs/evidence/mistral-sport/CONTRATS-INTEGRATION-WORK.md`) et le code du moteur présent sur
+  la branche Claude (`Coach`, `CoachRecovery`, `RunningPrograms`). Ajoutés : `SportTrajectory.kt` (priorité de
+  programmation ≠ effort, stabilité du créneau ≠ réservation, séance de repères, objectifs servis et phase, objectifs
+  **en attente** avec blocages typés, reprises), `TrajectoryExplainer` et l'adaptateur `CoachDecisions` (chaînes connues
+  → causes ; autres chaînes gardées comme **les mots du moteur**) ; `TrajectoryExplainerTest` (3) sur la sortie réelle
+  de `Coach.build` et `RunningPrograms.build` (données synthétiques). Demandes au moteur SPORT (§2.5) : énumérations
+  pour effort, stabilité, étape de reprise, blocages et signalements ; nombre d'expositions nécessaires ; même
+  typologie pour Hyrox et préhension. Lus aussi, sans intégration : multisport Mistral (`fee05ba`, §2.7) et lieux /
+  hors ligne Grok (`ae7c2c3`, §3.3) — besoins d'exposition notés. **Work : toujours rien à faire maintenant.**
+- **Lu chez Work (J `4868afe`, `WORK-TRANSFER-PROPOSAL-20261011`)** : le candidat `SportDecisions` de Mistral
+  (lab `76ff971`) compile mais reproduit 23 violations au banc Work (empreinte, dates et latéralité des références,
+  protection décrite sans mécanisme appliqué, phase répétée, stagnation) ; types encore incompatibles avec ce
+  contrat (identité de Step, nombres de charge/RIR, confiance, retour et déclencheurs typés). Répartition proposée :
+  Mistral pour les faits, Claude pour la présentation, Work pour l'adaptateur une fois les faits complets. Côté
+  Claude, cohérent : `LegacyDecisions` ne décrit que l'ajustement réellement appliqué (`kind`), une preuve sans date
+  reste sans date (jamais 0), et l'aperçu ne date une référence de reprise que par son activité d'ancrage (celle dont
+  la dose devient la référence), sinon « la dernière référence ».
+
+### CW-A11Y-001 — Grand texte et petit écran
+
+- **Date / HEAD** : 2026-10-11 · Claude · Work `9ae6565`.
+- **Constat (banc de bureau, pas Galaxy)** : à 360 dp et police 200 %, étiquettes réduites à une colonne de lettres,
+  titres coupés au milieu d'un mot, seconde action d'une paire effondrée, séance en cours sans place pour la série.
+- **Livré par Claude** : `app-ui/…/LargeText2027.kt` (`largeText()`, `LabelAndTrailing`, `ActionPair`, `FitText`) ;
+  `SectionHeader` et `Page` les utilisent ; séance (`Training2027` : en-tête et rail dans le défilement au-delà de
+  130 %, rail élargi, actions sur plusieurs lignes), `LiveSessionBar2027`, `Movement3D2027`, `ProgressRhythm2027`,
+  `Progress2027` (axes mesurés), `Health2027`/`HealthBrief2027`/`HealthHistory2027`, `OutdoorRoute2027`/
+  `OutdoorReadings2027`, `TrainingPages2027`/`TrainingHome2027`, `TodayModules2027` (le haut d'Aujourd'hui n'est pas
+  touché), `AssistantReadiness2027` (bannière et étapes), `GlobalSearch2027` (titre, compte), `HealthSync2027` (faits),
+  `HealthHistory2027` (périodes, axe du temps dessiné sans chevauchement). Règles : [VISUAL-DIRECTION-2027](../VISUAL-DIRECTION-2027.md#grand-texte-et-petit-écran-banc-360-dp-police-200-).
+- **Pour Work** : compiler avec le reste du lot de frontière ; vérifier sur Galaxy à la police et à la taille
+  d'affichage maximales, portrait et paysage ; TalkBack (ordre de lecture identique empilé ou côte à côte). Une
+  `SubcomposeLayout` (`BoxWithConstraints`, listes paresseuses) ne doit pas être placée dans `LabelAndTrailing`
+  (mesures intrinsèques).
+- **Ne pas figer** : le seuil de 130 %, les parts de largeur ; ils se règlent sur ce que montrera le Galaxy.
+
+
+### Qualification Work M
+
+Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report sélectif sur Work L : sept fichiers Android divergents raccordés en conservant les corrections Work. Modules purs compilés et 16 JUnit verts ; compilation Android et sept suites Robolectric ciblées préparées, non encore exécutées. Aucune adoption des types SPORT Mistral et aucun résultat physique/Galaxy déduit. K a exécuté neuf tests natifs de bibliothèque et un lecteur après arrêt forcé ; la suite plateforme reste incomplète et son défaut de service doit être isolé.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
@@ -653,6 +709,7 @@ compilation Samsung réelle, aucune preuve Galaxy. Décisions Claude :
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — grand texte et petit écran ; contrat SPORT aligné sur la sortie réelle ; pourquoi cette dose | `c582a0e` | Work `9ae6565` puis `c582a0e` lus (G muscles reportés, J revue des candidats lab, K disque) ; lab Mistral `fee05ba` et Grok `ae7c2c3` lus (sans intégration). Passe 360 dp / police 200 % de tous les univers au banc (pas Galaxy) : `LargeText2027` (`LabelAndTrailing`, `ActionPair`, `FitText`), `SectionHeader` et `Page` partagés, séance (en-tête et rail qui défilent), barre de reprise, 3D (en-tête, vues 2 × 2, phases, muscles, courbe), Progrès (grille, axes), Santé, Outdoor, Aujourd'hui (bas seulement). Trajectoire SPORT (CW-ENGINES-001 complété). Report Work : à compiler avec CW-PEDAGOGY-004 au prochain lot de frontière ; Galaxy grand texte et TalkBack ouverts. |
 | 2026-10-11 | Experience — Pédagogie : les fautes du guide expliquées en 3D | `937a4c9` | Work `d79904f` (lot C : préparation de l'Assistant, identité d'inférence, synthèses Santé denses ; Android seulement) puis `937a4c9` (lot E : `db8c485` repris à l'identique, 69 cas ; robustesse Robolectric du parcours 3D reprise ici) lus, aucun relais nouveau. 20 fautes des guides montrables en 3D avec les mots du guide, le moment, la vue, la mesure et les bornes franchies ; fantôme du guide en couleur froide (contraste sombre signalé par Work) ; deux défauts du gréement corrigés (talon des « hanches qui montent seules », coudes de la « barre trop haute »). CW-PEDAGOGY-004 complété. |
 | 2026-10-11 | Experience — Pédagogie : le mouvement inspectable ; lecture de Work A/B | `869792f` | Work `103205b` → `94bc84e` → `869792f` lus sélectivement : huit relais raccordés, statuts reportés ; garanties Santé de Work adoptées (identité, totaux vérifiés), fichiers Santé d'experience-2027 gelés côté Claude jusqu'à la convergence ; trois améliorations app-ui reprises, préparation native reprise en la corrigeant. Courbe de lecture sur toute la répétition ; elle a révélé un coude du développé couché hors consigne en début de descente (86°), corrigé (CW-PEDAGOGY-004, complément). |
 | 2026-10-11 | Experience — Progrès : régularité dessinée | `103205b` | Work `103205b` revérifié avant ce point, inchangé ; aucun relais nouveau. Grille semaines × jours sous les faits de l'accueil, jour lu au toucher, aux boutons et par TalkBack ; un jour vide reste « rien d'enregistré » (CW-PROGRESS-002). Un survol synthétique du banc desktop a été diagnostiqué et documenté, sans affaiblir la preuve du graphe-instrument. |

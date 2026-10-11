@@ -73,8 +73,7 @@ internal fun TrainingHome2027(
         when (val hero = scene.hero) {
             is TrainingHero.Next -> Column(Modifier.testTag("training-home-next"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Overline("Prochaine séance")
-                Text(hero.nameFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.semantics { heading() })
+                FitText(hero.nameFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                 Text(hero.metaFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 hero.goalsFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 // La partition de la séance : son rythme prévu, parcourable ; la frise reste le repli sans rythme connu.

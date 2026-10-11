@@ -1,5 +1,14 @@
 # Défauts et validations ouvertes — 11 octobre 2026
 
+## Checkpoint M — état actif du 11 octobre 2026
+
+K a exécuté neuf tests ART de bibliothèque et un lecteur après arrêt forcé, tous verts. La plateforme reste incomplète : service en échec après 120 s, trois cas individuellement verts, Santé interrompue et quatre cas non commencés à la limite commune 600 s. Work doit isoler ces cas et capturer la phase du service. Le million de points fins est fidèle sous SQLCipher natif, mais l'année froide prend 195,462 s sur émulateur ; aucune mesure Galaxy déduite. [Reçu exact dérivé](docs/evidence/resume-2027-20261011/K-NATIVE-RESULTS.md).
+
+Claude M reporté sélectivement : 16 JUnit purs verts, compilation Android et trois contre-épreuves 200 % avec six parcours existants à qualifier. Grok 6a23db1 et Mistral 4fdfc507 corrigent les violations J/L annoncées ; elles restent en attente de requalification Work, les sections historiques ci-dessous décrivent les anciens candidats. Aucun adaptateur SPORT complet adopté.
+
+Terminal déconnecté après sauvegarde locale M : publication via blobs API vérifiés ; comparaison du snapshot et publication des 21 originaux K à terminer quand l'accès revient. [Passation](HANDOFF.md). Aucune nouvelle preuve physique/Galaxy, aucun poids Gemma réel.
+
+
 Source : **retour physique 0.46 fourni par le propriétaire dans la demande de réorganisation**. Ce registre ne prétend ni connaître les causes ni disposer de traces privées détaillées. Les corrections ultérieures exigent des contre-épreuves sur le chemin réel ; CI verte ≠ défaut physique réfuté.
 
 | ID / constat ouvert | Garantie de résolution / prochaine preuve |

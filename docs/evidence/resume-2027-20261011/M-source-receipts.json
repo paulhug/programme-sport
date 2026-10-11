@@ -1,0 +1,859 @@
+{
+  "baseWorkSha": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+  "claudeCandidate": "c77522bf974d77082d023e3a4a40779c5135365d",
+  "latestSearchSource": "a6a2326ce1470191ca8ff53cc1d2c601983d3831",
+  "sources": [
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantReadiness2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "2d4314c1f5825423ba82069febb39c4d0832309b"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "c54bcbaec6f913355d4dccb7cdd51ddfef9ffcd3"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/GlobalSearch2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "176ffb391abb857f08b3c63101296ec05cd449c2"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "98e3934b905a07ed3a770ca7e5258649f0eeaa8f"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBrief2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "9e378b33427ebd48ecba4be2455fed29bdf86d8d"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistory2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "8b960080d4475f76bfcc81f50b60cfa8cfe4937c"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "9bbb859233b7cf437b8d724641c38bf0af60798a"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LargeText2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "38848f88f51b2b2c6690a0c4da279a76b0ca5679"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "99ea333d5190d6afb958ee44005fc231ad125bbb"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "0ed8c0b428844beb91e5340f4f7e7f8286c11661"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "8bad6b2cd3c94c6112dfcde0512841562ae134eb"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorReadings2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "e080a45c309629676ee2ab57f6f07036bc6fc394"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "30aed0f873fd5333fffe19a5368815f70c345f78"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "2a954ef00c5f88c91f34919c40742cbd66823f49"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRhythm2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "1c0911b9459f845e60079138e8077db763b3c3e4"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "ba18da67c210839311bb5847064ef64f707d0c36"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TodayModules2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "d0187ec10846a265887417f321fdf504f9337bcd"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "eb12815120fb6b554edf43634fe468e780121d7e"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "3c1db6c41577d075da6cf11403361ef7adae2fbd"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "d55fe7511e94a14b0dc0b95484b6b4ef51a67756"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "42231796911e0de8b7ac962d61c4ba01098a56e3"
+    },
+    {
+      "kind": "candidate",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "ef3981e34eef719ad3317a281cbcb40c0a138f9e"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/DecisionExplainer.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "5ab52953463d10721ff8f87b3e2b15f743590253"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/SportDecisions.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "4c24507a98796d808460651d832e1b3a8230c562"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/SportTrajectory.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "0d100f3a7843f39075cd8bf75a15f8294940ce24"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/TrajectoryExplainer.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "1c52080880d78e490b9c0dedbc91e06832736f7c"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayModel.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "d8a869be0a3bfc073e8840b7789076e55bf776d3"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "b33061b11c8b921dae506595796a73faae09c568"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingHome.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "cc772be8cda69b0626b63fb951b4c4d39a8f66d6"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/engines/DecisionExplainerTest.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "ce956fec00abe311c92111dbc88c6fd8ca5570ad"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "983ea46df2abceb52a5ac9c22b877f4f69ecf2c2"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "ecf7de558b29d371ff28079f6c252958c3cdd31d"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/test/resources/engines/pain-protection.json",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "1f34406c3ce266f23b17ff546f4c5887548819f0"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/test/resources/engines/progression.json",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "6ff201fe787c225958af177212f01794e5be2731"
+    },
+    {
+      "kind": "candidate",
+      "path": "experience-2027/src/test/resources/engines/return-after-gap.json",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "1c693b29442e0b33ec474a974bdaf4f10f18f0e1"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantReadiness2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "1732b5e63ceed51b54f18aa0695eb496b139fed1"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "0777914e0c2575e4586a65231547acd6ad6953d1"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/GlobalSearch2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "9b11ea69ca0f0e11de578ddaa465f73eeff4ea3c"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "04e1436b2562641106fe2e3b7a6c8a4cb609fa3f"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "724e58c05e58e89470a92303bddb6b88c72fe96c"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBrief2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "fb6cd3ea610002c333b2d9756aca63c4e7703a1e"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistory2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "6e65a6d0ca32e20959709c9502b873bf49952586"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "a30082067bb4f3927cc657f0d30024db3df004ce"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "7aa34b46385df9ea2781885e64a5b243bce359c6"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "95308298fbbb61d9997a0ad66b44ea5cdab207f0"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "29f777b23b3ad01e069c245618a0f1d676a67961"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "92d2a286c368b1144ccbb7c090961ddefd326d32"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorReadings2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "47f6901d5050a1af903faeb96c78b6579d4a6ecc"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "663c936374a4f49fbcead40a5f02d73d91eb672a"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "8d3a2e88d24930f026eca9f0e59cf4d1d5ac310a"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "438758483c4e96a098983f10dfab283b112f6f93"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRhythm2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "644e818aa7e96c2d017f8e22dfdadfe0eec032d4"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "0591ca8203199ef4f94d92e3ddf7ab07ee568631"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "9f2d27047cb120324d7bd7a3b639c066df8415ed"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TodayModules2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "9461df6120f59cc511a169c41e33f2b8f9990658"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TodayModules2027.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "17b69303b73ca8a9cfd0d62ef505cda29a50332a"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "ca4443f6826463a62bd89ecef4b666ab2a8c466d"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "d6b71d6298c8d873880ed44dc1ffbd1898b7fa93"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "5294067a58c8604afc931ef31e5eb7e97dd4ea78"
+    },
+    {
+      "kind": "base",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "af97dcd7a2a7204d31eaffb7c21265fc24759b16"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "a5d4608494828350b66879a988f64df99892f612"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "1e6a3e927b20f2fe44373d880323f49c7e66daa4"
+    },
+    {
+      "kind": "work-before",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "1ee7bc667323014c4edde6c0dbd4a5abb13809fe"
+    },
+    {
+      "kind": "work-before",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayModel.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "56a2402540973bdc81744c7af7e6597a5525eb99"
+    },
+    {
+      "kind": "work-before",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "310d2d04adfec559660a74e7094ef7d0ba834bc0"
+    },
+    {
+      "kind": "work-before",
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingHome.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "6a73c8fb436862158574f0566282b48ffb112012"
+    },
+    {
+      "kind": "work-before",
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "b7586dc89db314317d021e32e5beec1f7c199bc9"
+    },
+    {
+      "kind": "candidate",
+      "path": "docs/VISUAL-DIRECTION-2027.md",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "0324194cd98faeaa9939f0597f596e80a56652f7"
+    },
+    {
+      "kind": "work-before",
+      "path": "docs/VISUAL-DIRECTION-2027.md",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "d097c6ee6087d377d553ce80cd3b8cd18a5c3077"
+    },
+    {
+      "kind": "candidate",
+      "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "a96e0ba6edd8ef8ca399b44579ba4e145135ab16"
+    },
+    {
+      "kind": "work-before",
+      "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "68b68e6d260166b7e27ae1d3e3a3a0d88abd0608"
+    },
+    {
+      "kind": "base",
+      "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "c7cf4f33f0e1578f03e80e519da7a794a27d759e"
+    },
+    {
+      "kind": "candidate",
+      "path": "docs/contracts/ENGINES-FOR-EXPERIENCE-2027.md",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "fc03133b623283462b71075f7f080d64091f746f"
+    },
+    {
+      "kind": "candidate",
+      "path": "docs/contracts/TRAINING-2027.md",
+      "ref": "c77522bf974d77082d023e3a4a40779c5135365d",
+      "gitBlob": "b41d40cb8ee3d01a8d7171cd9d208d69e3b2eaba"
+    },
+    {
+      "kind": "work-before",
+      "path": "docs/contracts/TRAINING-2027.md",
+      "ref": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+      "gitBlob": "caaee5a669386c0eb9cbd994974ff23227c4a48d"
+    },
+    {
+      "kind": "base",
+      "path": "docs/contracts/TRAINING-2027.md",
+      "ref": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+      "gitBlob": "139c55c759103d627cf76bfc4cbba985c1cdf154"
+    }
+  ],
+  "assembled": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantReadiness2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "1732b5e63ceed51b54f18aa0695eb496b139fed1",
+      "candidateBlob": "2d4314c1f5825423ba82069febb39c4d0832309b",
+      "mergedGitBlob": "2d4314c1f5825423ba82069febb39c4d0832309b",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "0777914e0c2575e4586a65231547acd6ad6953d1",
+      "candidateBlob": "c54bcbaec6f913355d4dccb7cdd51ddfef9ffcd3",
+      "mergedGitBlob": "c54bcbaec6f913355d4dccb7cdd51ddfef9ffcd3",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/GlobalSearch2027.kt",
+      "status": "EXACT_CLAUDE_A6",
+      "workBeforeBlob": "9b11ea69ca0f0e11de578ddaa465f73eeff4ea3c",
+      "candidateBlob": "352b73869f3f2e66359b83edfe0d1da82e396616",
+      "mergedGitBlob": "352b73869f3f2e66359b83edfe0d1da82e396616",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "04e1436b2562641106fe2e3b7a6c8a4cb609fa3f",
+      "candidateBlob": "98e3934b905a07ed3a770ca7e5258649f0eeaa8f",
+      "mergedGitBlob": "c9678f069c861e6b5c7b878ab8843e5814280d96",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 2,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 3,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 4,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 5,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBrief2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "fb6cd3ea610002c333b2d9756aca63c4e7703a1e",
+      "candidateBlob": "9e378b33427ebd48ecba4be2455fed29bdf86d8d",
+      "mergedGitBlob": "9e378b33427ebd48ecba4be2455fed29bdf86d8d",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistory2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "6e65a6d0ca32e20959709c9502b873bf49952586",
+      "candidateBlob": "8b960080d4475f76bfcc81f50b60cfa8cfe4937c",
+      "mergedGitBlob": "8b960080d4475f76bfcc81f50b60cfa8cfe4937c",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "a30082067bb4f3927cc657f0d30024db3df004ce",
+      "candidateBlob": "9bbb859233b7cf437b8d724641c38bf0af60798a",
+      "mergedGitBlob": "9bbb859233b7cf437b8d724641c38bf0af60798a",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LargeText2027.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "38848f88f51b2b2c6690a0c4da279a76b0ca5679",
+      "mergedGitBlob": "38848f88f51b2b2c6690a0c4da279a76b0ca5679",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "7aa34b46385df9ea2781885e64a5b243bce359c6",
+      "candidateBlob": "99ea333d5190d6afb958ee44005fc231ad125bbb",
+      "mergedGitBlob": "99ea333d5190d6afb958ee44005fc231ad125bbb",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "95308298fbbb61d9997a0ad66b44ea5cdab207f0",
+      "candidateBlob": "0ed8c0b428844beb91e5340f4f7e7f8286c11661",
+      "mergedGitBlob": "a020a6059d05e22e1228a7ef4e1f6d2b2c02b873",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "92d2a286c368b1144ccbb7c090961ddefd326d32",
+      "candidateBlob": "8bad6b2cd3c94c6112dfcde0512841562ae134eb",
+      "mergedGitBlob": "8bad6b2cd3c94c6112dfcde0512841562ae134eb",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorReadings2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "47f6901d5050a1af903faeb96c78b6579d4a6ecc",
+      "candidateBlob": "e080a45c309629676ee2ab57f6f07036bc6fc394",
+      "mergedGitBlob": "e080a45c309629676ee2ab57f6f07036bc6fc394",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "663c936374a4f49fbcead40a5f02d73d91eb672a",
+      "candidateBlob": "30aed0f873fd5333fffe19a5368815f70c345f78",
+      "mergedGitBlob": "30aed0f873fd5333fffe19a5368815f70c345f78",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "8d3a2e88d24930f026eca9f0e59cf4d1d5ac310a",
+      "candidateBlob": "2a954ef00c5f88c91f34919c40742cbd66823f49",
+      "mergedGitBlob": "e0c82f6a941d90e3570c86465908d12e2d0db3c2",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 2
+        },
+        {
+          "hunk": 2,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 3,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRhythm2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "644e818aa7e96c2d017f8e22dfdadfe0eec032d4",
+      "candidateBlob": "1c0911b9459f845e60079138e8077db763b3c3e4",
+      "mergedGitBlob": "1c0911b9459f845e60079138e8077db763b3c3e4",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "0591ca8203199ef4f94d92e3ddf7ab07ee568631",
+      "candidateBlob": "ba18da67c210839311bb5847064ef64f707d0c36",
+      "mergedGitBlob": "b0b60da853e5a18c1a79c6a5b3791f4f12caa9a9",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TodayModules2027.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "9461df6120f59cc511a169c41e33f2b8f9990658",
+      "candidateBlob": "d0187ec10846a265887417f321fdf504f9337bcd",
+      "mergedGitBlob": "294bfb45d0fabf8e225eff20bba5f4e42c7840fd",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 2,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 3,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 4,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 5,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "ca4443f6826463a62bd89ecef4b666ab2a8c466d",
+      "candidateBlob": "eb12815120fb6b554edf43634fe468e780121d7e",
+      "mergedGitBlob": "c9bedd801715c192eb3b3de497f85eeb63af61ed",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 2,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 3,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 4,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 5,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 6,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 7,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 8,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 9,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 10,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 11,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 12,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "status": "CLAUDE_PATCH_ON_VERIFIED_WORK",
+      "workBeforeBlob": "5294067a58c8604afc931ef31e5eb7e97dd4ea78",
+      "candidateBlob": "3c1db6c41577d075da6cf11403361ef7adae2fbd",
+      "mergedGitBlob": "c6f7474956df099e4c0391fca54b560dba6d6317",
+      "applied": [
+        {
+          "hunk": 1,
+          "contextFuzz": 0
+        },
+        {
+          "hunk": 2,
+          "contextFuzz": 0
+        }
+      ]
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "a5d4608494828350b66879a988f64df99892f612",
+      "candidateBlob": "d55fe7511e94a14b0dc0b95484b6b4ef51a67756",
+      "mergedGitBlob": "d55fe7511e94a14b0dc0b95484b6b4ef51a67756",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "1e6a3e927b20f2fe44373d880323f49c7e66daa4",
+      "candidateBlob": "42231796911e0de8b7ac962d61c4ba01098a56e3",
+      "mergedGitBlob": "42231796911e0de8b7ac962d61c4ba01098a56e3",
+      "applied": []
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "1ee7bc667323014c4edde6c0dbd4a5abb13809fe",
+      "candidateBlob": "ef3981e34eef719ad3317a281cbcb40c0a138f9e",
+      "mergedGitBlob": "ef3981e34eef719ad3317a281cbcb40c0a138f9e",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/DecisionExplainer.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "5ab52953463d10721ff8f87b3e2b15f743590253",
+      "mergedGitBlob": "5ab52953463d10721ff8f87b3e2b15f743590253",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/SportDecisions.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "4c24507a98796d808460651d832e1b3a8230c562",
+      "mergedGitBlob": "4c24507a98796d808460651d832e1b3a8230c562",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/SportTrajectory.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "0d100f3a7843f39075cd8bf75a15f8294940ce24",
+      "mergedGitBlob": "0d100f3a7843f39075cd8bf75a15f8294940ce24",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/engines/TrajectoryExplainer.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "1c52080880d78e490b9c0dedbc91e06832736f7c",
+      "mergedGitBlob": "1c52080880d78e490b9c0dedbc91e06832736f7c",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayModel.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "56a2402540973bdc81744c7af7e6597a5525eb99",
+      "candidateBlob": "d8a869be0a3bfc073e8840b7789076e55bf776d3",
+      "mergedGitBlob": "d8a869be0a3bfc073e8840b7789076e55bf776d3",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "310d2d04adfec559660a74e7094ef7d0ba834bc0",
+      "candidateBlob": "b33061b11c8b921dae506595796a73faae09c568",
+      "mergedGitBlob": "b33061b11c8b921dae506595796a73faae09c568",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingHome.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "6a73c8fb436862158574f0566282b48ffb112012",
+      "candidateBlob": "cc772be8cda69b0626b63fb951b4c4d39a8f66d6",
+      "mergedGitBlob": "cc772be8cda69b0626b63fb951b4c4d39a8f66d6",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/engines/DecisionExplainerTest.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "ce956fec00abe311c92111dbc88c6fd8ca5570ad",
+      "mergedGitBlob": "ce956fec00abe311c92111dbc88c6fd8ca5570ad",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "983ea46df2abceb52a5ac9c22b877f4f69ecf2c2",
+      "mergedGitBlob": "983ea46df2abceb52a5ac9c22b877f4f69ecf2c2",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+      "status": "EXACT_CLAUDE",
+      "workBeforeBlob": "b7586dc89db314317d021e32e5beec1f7c199bc9",
+      "candidateBlob": "ecf7de558b29d371ff28079f6c252958c3cdd31d",
+      "mergedGitBlob": "ecf7de558b29d371ff28079f6c252958c3cdd31d",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/test/resources/engines/pain-protection.json",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "1f34406c3ce266f23b17ff546f4c5887548819f0",
+      "mergedGitBlob": "1f34406c3ce266f23b17ff546f4c5887548819f0",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/test/resources/engines/progression.json",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "6ff201fe787c225958af177212f01794e5be2731",
+      "mergedGitBlob": "6ff201fe787c225958af177212f01794e5be2731",
+      "applied": []
+    },
+    {
+      "path": "experience-2027/src/test/resources/engines/return-after-gap.json",
+      "status": "EXACT_CLAUDE",
+      "candidateBlob": "1c693b29442e0b33ec474a974bdaf4f10f18f0e1",
+      "mergedGitBlob": "1c693b29442e0b33ec474a974bdaf4f10f18f0e1",
+      "applied": []
+    }
+  ],
+  "terminalInterruption": "Sources backed up before interruption; API reassembly applies verified Claude patches to verified Work blobs, with unique context. Pure source files match the locally tested snapshot."
+}

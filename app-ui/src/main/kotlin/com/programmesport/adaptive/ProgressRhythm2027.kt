@@ -74,11 +74,15 @@ internal fun ProgressRhythm2027(scene: RhythmScene, modifier: Modifier = Modifie
     Column(modifier.fillMaxWidth().testTag("progress-rhythm"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Overline("Régularité, semaine par semaine")
         val weeks = scene.weeks
+        // Bandes d'étiquettes mesurées sur le texte réel : à 200 %, mois et jours ne mordent plus sur la grille.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val labelBand = with(density) { text.measure("Mg", labelStyle).size.height.toDp() } + 4.dp
+        val dayLabelW = with(density) { text.measure("M", labelStyle).size.width.toDp() } + 6.dp
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = if (weeks.size > 20) 2.dp else 3.dp
-            val labelW = 14.dp
+            val labelW = dayLabelW
             val cell = ((maxWidth - labelW - gap * (weeks.size - 1)) / weeks.size).coerceIn(5.dp, 26.dp)
-            val height = cell * 7 + gap * 6 + 18.dp
+            val height = cell * 7 + gap * 6 + labelBand
             Canvas(Modifier.width(labelW + (cell + gap) * weeks.size).height(height)
                 .semantics {
                     contentDescription = scene.descriptionFr
@@ -88,19 +92,23 @@ internal fun ProgressRhythm2027(scene: RhythmScene, modifier: Modifier = Modifie
                         CustomAccessibilityAction("Jour actif précédent") { step(false); true },
                     )
                 }
-                .pointerInput(scene) {
+                // Géométrie dans les clés : une rotation ou une autre taille de texte ne garde pas l'ancienne grille.
+                .pointerInput(scene, cell, labelBand, labelW) {
                     detectTapGestures { at ->
-                        val c = cell.toPx(); val g = gap.toPx(); val top = 18.dp.toPx(); val left = labelW.toPx()
+                        val c = cell.toPx(); val g = gap.toPx(); val top = labelBand.toPx(); val left = labelW.toPx()
                         val col = ((at.x - left) / (c + g)).toInt(); val row = ((at.y - top) / (c + g)).toInt()
                         weeks.getOrNull(col)?.days?.getOrNull(row)?.takeIf { it.shown }?.let { selected = it.date.toString() }
                     }
                 }
                 .testTag("progress-rhythm-grid")) {
-                val c = cell.toPx(); val g = gap.toPx(); val top = 18.dp.toPx(); val left = labelW.toPx()
+                val c = cell.toPx(); val g = gap.toPx(); val top = labelBand.toPx(); val left = labelW.toPx()
                 val r = minOf(c * 0.28f, 4.dp.toPx())
+                var monthFree = 0f
                 weeks.forEachIndexed { w, week ->
                     val x = left + w * (c + g)
-                    week.monthFr?.let { m -> drawText(text.measure(m, labelStyle), topLeft = Offset(x, 0f)) }
+                    // Un mois qui chevaucherait le précédent (texte agrandi, grille longue) est omis plutôt que superposé.
+                    week.monthFr?.let { m -> val l = text.measure(m, labelStyle)
+                        if (x >= monthFree) { drawText(l, topLeft = Offset(x, 0f)); monthFree = x + l.size.width + 4.dp.toPx() } }
                     week.days.forEachIndexed { d, rd ->
                         if (!rd.shown) return@forEachIndexed
                         val y = top + d * (c + g)
@@ -132,11 +140,9 @@ internal fun ProgressRhythm2027(scene: RhythmScene, modifier: Modifier = Modifie
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton({ step(false) }, Modifier.heightIn(min = 48.dp).testTag("progress-rhythm-previous")) { Text("‹ Jour actif précédent") }
-            Spacer(Modifier.weight(1f))
-            TextButton({ step(true) }, Modifier.heightIn(min = 48.dp).testTag("progress-rhythm-next")) { Text("Suivant ›") }
-        }
+        ActionPair(Modifier.fillMaxWidth(),
+            start = { TextButton({ step(false) }, Modifier.heightIn(min = 48.dp).testTag("progress-rhythm-previous")) { Text("‹ Jour actif précédent") } },
+            end = { TextButton({ step(true) }, Modifier.heightIn(min = 48.dp).testTag("progress-rhythm-next")) { Text("Suivant ›") } })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             scene.legend.forEach { k ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {

@@ -68,8 +68,7 @@ internal fun OutdoorRoute2027(
     Column(Modifier.fillMaxWidth().testTag("outdoor-route"), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(scene.subtitleFr)
-            Text(scene.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() }.testTag("outdoor-route-title"))
+            FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }.testTag("outdoor-route-title"), fontWeight = FontWeight.Bold)
         }
         if (scene.facts.isNotEmpty()) FlowRow(Modifier.fillMaxWidth().testTag("outdoor-route-facts"),
             horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -103,12 +102,11 @@ internal fun OutdoorRoute2027(
                 RouteProfile2027(p, cursor, confidence = confidence, climbs = relief?.climbs.orEmpty(), window = window, onWindow = { window = it }, onCursor = onCursor)
                 if (confidence?.placed == true) ToneLegend(confidence)
                 // Alternative visible au geste : passer d'un point à l'autre sans glisser.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton({ OutdoorScenes.step(p, cursor, -1)?.let(onCursor) }, enabled = cursor == null || cursor != p.samples.first(),
-                        modifier = Modifier.testTag("outdoor-profile-previous")) { Text("‹ Point précédent") }
-                    TextButton({ OutdoorScenes.step(p, cursor, 1)?.let(onCursor) }, enabled = cursor == null || cursor != p.samples.last(),
-                        modifier = Modifier.testTag("outdoor-profile-next")) { Text("Point suivant ›") }
-                }
+                ActionPair(Modifier.fillMaxWidth(),
+                    start = { TextButton({ OutdoorScenes.step(p, cursor, -1)?.let(onCursor) }, enabled = cursor == null || cursor != p.samples.first(),
+                        modifier = Modifier.testTag("outdoor-profile-previous")) { Text("‹ Point précédent") } },
+                    end = { TextButton({ OutdoorScenes.step(p, cursor, 1)?.let(onCursor) }, enabled = cursor == null || cursor != p.samples.last(),
+                        modifier = Modifier.testTag("outdoor-profile-next")) { Text("Point suivant ›") } })
                 val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
                 Text(cursor?.let { c -> OutdoorScenes.readingFr(c, multi) + (confidence?.at(c.distanceM)?.let { " · ${it.labelFr.lowercase()}" } ?: "") }
                     ?: "Touchez ou glissez sur le profil : la carte montre le même point. Pincez pour agrandir une portion.",

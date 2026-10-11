@@ -32,15 +32,20 @@ internal fun ReadinessBanner(scene: ReadinessScene, onAction: () -> Unit, onDeta
     val failed = scene.phase == ReadinessPhase.FAILED
     Surface(onClick = onDetails, color = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
         shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("assistant-model-banner")) {
-        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val text: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(scene.headlineFr, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                     color = if (failed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer)
                 Text(scene.meanwhileFr, style = MaterialTheme.typography.labelSmall,
                     color = (if (failed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer).copy(alpha = .8f))
             }
-            scene.actionFr?.takeIf { scene.action == ReadinessAction.OPEN_SETTINGS }?.let {
-                TextButton(onAction, modifier = Modifier.testTag("assistant-configure")) { Text(it) }
+        }
+        val action = scene.actionFr?.takeIf { scene.action == ReadinessAction.OPEN_SETTINGS }
+        // Texte agrandi : l'action passe sous le message au lieu de le réduire à rien.
+        Box(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+            if (action == null) text()
+            else LabelAndTrailing(Modifier.fillMaxWidth(), labelShare = .55f, label = text) {
+                TextButton(onAction, modifier = Modifier.testTag("assistant-configure")) { Text(action) }
             }
         }
     }
@@ -76,9 +81,15 @@ internal fun ReadinessDetails(scene: ReadinessScene, onAction: () -> Unit) {
                         Box(Modifier.size(26.dp).background(tint.copy(alpha = .14f), CircleShape), contentAlignment = Alignment.Center) {
                             Text(mark, color = tint, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         }
-                        Text(step.labelFr, Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Text(step.detailFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                            color = if (step.state == StepState.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        val detailColor = if (step.state == StepState.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        // Texte agrandi : l'étape au-dessus de son détail (la colonne de 96 dp coupait les mots).
+                        if (largeText()) Column(Modifier.weight(1f)) {
+                            Text(step.labelFr, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(step.detailFr, style = MaterialTheme.typography.bodyMedium, color = detailColor)
+                        } else {
+                            Text(step.labelFr, Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(step.detailFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = detailColor)
+                        }
                     }
                 }
             }

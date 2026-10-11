@@ -27,3 +27,10 @@ Aucun mandat agent nouveau n'est déclaré exécuté par ce document.
 4. Dépendances et migrations listées ; données confirmées et identités conservées.
 5. Reproductions contre Work, tests propriétaires, puis validations Android nécessaires.
 6. Adoption d'un lot précis, sans fusion automatique des drafts ; propriété interne maintenue.
+
+
+## Actualisation M, sans nouvelle affectation
+
+Mistral 4fdfc507 et Grok 6a23db1 ont publié des correctifs des violations J/L : conservation de leurs anciennes preuves, fermeture conditionnée aux contre-épreuves Work sur les nouveaux blobs. Claude M grand texte et projection legacy reportés : 16 JVM verts, Android en qualification. Work garde les services et la persistance ; K apporte neuf cas ART bibliothèque et un lecteur après arrêt forcé verts, la plateforme demeure partielle.
+
+Les extensions Santé/Assistant restent à un agent à désigner ; les corrections de performance de stockage et d'assemblage restent Work. Les dates GPS facultatives de Grok sont une capacité candidate : aucun sidecar importé, aucune collecte ou conservation d'heures nouvelle. Le comportement sans heures doit rester honnête sur ce qui n'est pas observé ; qualification du contrat avant raccord. Claude conserve toutes ses responsabilités actuelles et aucune charge supplémentaire ne lui est imposée.

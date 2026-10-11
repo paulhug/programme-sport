@@ -126,7 +126,7 @@ internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)
             TextButton(manage, Modifier.testTag("progress-goal-manage")) { Text("Gérer cet objectif") }
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(detail.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            FitText(detail.titleFr, MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Text(detail.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         detail.chart?.let { chart ->
@@ -170,7 +170,12 @@ internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, o
     val measurer = rememberTextMeasurer()
     val label = MaterialTheme.typography.labelSmall.copy(color = muted)
     val current by rememberUpdatedState(scene)
-    Canvas(Modifier.fillMaxWidth().height(220.dp).testTag("progress-chart")
+    // Marges mesurées sur les étiquettes réelles (texte agrandi) : l'axe des valeurs ne mord plus sur la courbe,
+    // celui des dates garde sa hauteur ; les dates qui se chevaucheraient sont omises, jamais superposées.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val leftDp = with(density) { ((scene.yTicks.maxOfOrNull { measurer.measure(it.labelFr, label).size.width } ?: 0).toDp() + 8.dp).coerceAtLeast(48.dp) }
+    val bottomDp = with(density) { measurer.measure("Mg", label).size.height.toDp() } + 8.dp
+    Canvas(Modifier.fillMaxWidth().height(198.dp + bottomDp).testTag("progress-chart")
         .semantics {
             contentDescription = scene.descriptionFr
             customActions = listOf(
@@ -178,18 +183,18 @@ internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, o
                 CustomAccessibilityAction("Point suivant") { ProgressCharts.step(current, selectedId, 1)?.let(onSelect); true },
             )
         }
-        .pointerInput(scene) {
-            val left = 48.dp.toPx(); val right = 8.dp.toPx()
+        .pointerInput(scene, leftDp) {
+            val left = leftDp.toPx(); val right = 8.dp.toPx()
             fun pick(x: Float) = ProgressCharts.nearest(current, ((x - left) / (size.width - left - right)).coerceIn(0f, 1f))?.let(onSelect)
             detectTapGestures { pick(it.x) }
         }
-        .pointerInput(scene) {
-            val left = 48.dp.toPx(); val right = 8.dp.toPx()
+        .pointerInput(scene, leftDp) {
+            val left = leftDp.toPx(); val right = 8.dp.toPx()
             detectHorizontalDragGestures { change, _ ->
                 ProgressCharts.nearest(current, ((change.position.x - left) / (size.width - left - right)).coerceIn(0f, 1f))?.let(onSelect)
             }
         }) {
-        val left = 48.dp.toPx(); val right = 8.dp.toPx(); val top = 8.dp.toPx(); val bottom = 22.dp.toPx()
+        val left = leftDp.toPx(); val right = 8.dp.toPx(); val top = 8.dp.toPx(); val bottom = bottomDp.toPx()
         val w = size.width - left - right; val h = size.height - top - bottom
         fun X(f: Float) = left + w * f
         fun Y(f: Float) = top + h * f
@@ -198,9 +203,11 @@ internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, o
             val layout = measurer.measure(t.labelFr, label)
             drawText(layout, topLeft = Offset((left - layout.size.width - 4.dp.toPx()).coerceAtLeast(0f), Y(t.position) - layout.size.height / 2))
         }
+        var free = 0f
         scene.xTicks.forEach { t ->
             val layout = measurer.measure(t.labelFr, label)
-            drawText(layout, topLeft = Offset((X(t.position) - layout.size.width / 2).coerceIn(left, size.width - layout.size.width), top + h + 4.dp.toPx()))
+            val x0 = (X(t.position) - layout.size.width / 2).coerceIn(left, (size.width - layout.size.width).coerceAtLeast(left))
+            if (x0 >= free) { drawText(layout, topLeft = Offset(x0, top + h + 4.dp.toPx())); free = x0 + layout.size.width + 6.dp.toPx() }
         }
         scene.gaps.forEach { g ->
             drawRect(grid.copy(alpha = .35f), Offset(X(g.x0), top), androidx.compose.ui.geometry.Size(X(g.x1) - X(g.x0), h))

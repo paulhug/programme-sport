@@ -17,8 +17,13 @@ data class PreviewStep(
     val prescription: Prescription,
     val instructionFr: String,
     val purposeFr: String,
+    /** Les mots du moteur pour l'ajustement (diagnostic) ; l'écran dit [whyFr] et [changeFr] quand la cause est connue. */
     val adjustmentFr: String?,
     val preparesFr: String?,
+    /** Pourquoi cette dose (DecisionExplainer) : « Reprise après 18 jours sans cet exercice : étape 2 sur 3, 80 % de la dose d'avant. » */
+    val whyFr: String? = null,
+    /** Ce qui a changé par rapport à la référence : « +2,5 kg depuis le 4 octobre. » */
+    val changeFr: String? = null,
 )
 
 data class PreviewBlock(val block: Block, val blockFr: String, val minutesFr: String, val start: Float, val end: Float, val steps: List<PreviewStep>)
@@ -38,11 +43,23 @@ data class PlanPreviewScene(
 )
 
 object PlanPreviews {
-    fun of(plan: Plan, exercises: Map<String, Exercise>): PlanPreviewScene {
+    /**
+     * [baselineAt] : date de la référence d'un ajustement (identifiant d'activité du moteur), si l'hôte la connaît ;
+     * sinon la phrase dit « la dernière référence » sans inventer de date.
+     */
+    fun of(plan: Plan, exercises: Map<String, Exercise>, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+           baselineAt: (String) -> Long? = { null }): PlanPreviewScene {
+        // Le pourquoi de chaque dose, dans les mots de l'Experience (même explicateur que le contrat moteur) ; un
+        // ajustement de cause inconnue garde les mots du moteur, une étape sans ajustement ne dit rien.
+        val decided = com.programmesport.experience.engines.DecisionExplainer.of(
+            com.programmesport.experience.engines.LegacyDecisions.of(plan, 0L, baselineAt), { exercises[it]?.fr ?: it }, zone)
+            .lines.associateBy { it.stepId }
         val steps = plan.steps.mapIndexed { i, s ->
             val e = exercises[s.exercise]
+            val line = decided[s.id]?.takeIf { s.adjustment != null && !it.unknownCause }
             PreviewStep(i + 1, s.id, s.exercise, e?.fr ?: s.exercise, Prescriptions.of(s, e), s.instruction, s.purpose,
-                s.adjustment?.reason, s.prepares?.let { id -> plan.steps.find { it.id == id }?.let { exercises[it.exercise]?.fr } })
+                s.adjustment?.reason, s.prepares?.let { id -> plan.steps.find { it.id == id }?.let { exercises[it.exercise]?.fr } },
+                line?.whyFr, line?.changeFr)
         }
         val total = steps.sumOf { it.prescription.estimatedSeconds }.coerceAtLeast(1)
         var cursor = 0

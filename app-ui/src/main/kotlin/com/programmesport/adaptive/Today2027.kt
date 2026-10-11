@@ -181,7 +181,8 @@ internal fun Today2027(
         calculation.error != null -> Trajectory.Failed(calculation.error!!)
         calculation.value == null -> Trajectory.Computing
         else -> Trajectory.Ready(
-            sessions.map { PlannedSession(it.plan, it.estimatedMinutes, it.intensity, it.priority.label.lowercase(Locale.FRENCH), it.goals.map { g -> g.name }) },
+            sessions.map { PlannedSession(it.plan, it.estimatedMinutes, it.intensity, it.priority.label.lowercase(Locale.FRENCH), it.goals.map { g -> g.name },
+                com.programmesport.experience.engines.CoachDecisions.stability(it.stability)) },
             calculation.value?.first?.message,
         )
     }

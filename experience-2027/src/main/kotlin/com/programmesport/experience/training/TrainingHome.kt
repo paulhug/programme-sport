@@ -79,7 +79,7 @@ object TrainingHome {
                 val first = t.sessions.firstOrNull()
                 hero = first?.let { next(it, input.exercises) }
                     ?: TrainingHero.Empty("Choisissez un objectif ou prenez des repères : vos premières séances en découlent.", "Choisir mes objectifs")
-                items = t.sessions.drop(1).take(4).mapIndexed { i, p -> TrajectoryItem(i + 2, p.plan.id, p.plan.name, meta(p)) }
+                items = t.sessions.drop(1).take(4).mapIndexed { i, p -> TrajectoryItem(i + 2, p.plan.id, p.plan.name, meta(p) + stabilityFr(p)) }
             }
         }
         val done = input.sessions.filter { it.finished != null }.sortedByDescending { it.started }
@@ -97,6 +97,13 @@ object TrainingHome {
             if (items.isNotEmpty()) "L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier." else null,
             recent,
             when (week) { 0 -> "Aucune séance guidée cette semaine"; 1 -> "1 séance guidée cette semaine"; else -> "$week séances guidées cette semaine" })
+    }
+
+    /** Ce que le moteur dit du créneau : une suite probable ou une piste, jamais un rendez-vous (rien si non fourni). */
+    private fun stabilityFr(p: PlannedSession) = when (p.stability) {
+        com.programmesport.experience.engines.SlotStability.PROBABLE -> " · probable"
+        com.programmesport.experience.engines.SlotStability.FORECAST -> " · piste, pas un rendez-vous"
+        com.programmesport.experience.engines.SlotStability.READY, null -> ""
     }
 
     /** Même durée que l'aperçu et la partition de la séance (`PlanDurations`), pas une seconde estimation. */

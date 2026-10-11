@@ -249,6 +249,26 @@ class Training2027JourneyTest {
         assertEquals(1, started)
     }
 
+    @Test fun thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal() {
+        // Reprise après 18 jours (moteur actuel : `PrescriptionAdjustment` « return ») ; la date vient du journal.
+        val baseline = DoseReference(4, 8, load = Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0), rest = 150)
+        val plan = Plan("upper", "Haut du corps", "strength", listOf(
+            Step("b1", "bench", Block.MAIN, 3, 8, load = Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0), rest = 150, instruction = "", purpose = "",
+                adjustment = PrescriptionAdjustment("return", "Reprise · étape 2/3, cible 80 %…", listOf("a0"), baseline, "a0", 2, 18, 80)),
+        ))
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                TrainingPreview2027(PlanPreviews.of(plan, exercises, ZoneId.of("Europe/Paris")) { if (it == "a0") 1_790_150_400_000L else null },
+                    busy = false, error = null, onStart = {}, onDismiss = {}, openExercise = {})
+            }
+        }
+        compose.onNodeWithTag("training-preview-why-b1", useUnmergedTree = true).performScrollTo()
+        assertUnder("training-preview-why-b1", "Reprise après 18 jours sans cet exercice : étape 2 sur 3, 80 % de la dose d'avant.")
+        assertUnder("training-preview-why-b1", "4 → 3 séries depuis le 23 septembre.")
+        // Les mots bruts du moteur ne sont plus affichés quand la cause est connue.
+        compose.onAllNodesWithText("Adapté :", substring = true).assertCountEquals(0)
+    }
+
     private companion object {
         const val T0 = 1_791_540_000_000L
         const val BOOT = "1"

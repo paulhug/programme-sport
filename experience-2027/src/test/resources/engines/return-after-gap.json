@@ -1,0 +1,69 @@
+{
+ "planId": "upper-a",
+ "engine": "sport-engine-demo",
+ "engineVersion": "0.1.0",
+ "decidedAt": 1791698400000,
+ "inputsDigest": "journal-2026-10-11-b",
+ "confidence": "MEDIUM",
+ "confidenceLimitedBy": [
+  "RETURN_AFTER_GAP"
+ ],
+ "doses": [
+  {
+   "stepId": "s1",
+   "exerciseId": "bench",
+   "baseline": {
+    "sets": 4,
+    "reps": 8,
+    "loadKg": 60.0
+   },
+   "baselineAt": 1790182800000,
+   "target": {
+    "sets": 3,
+    "reps": 6,
+    "loadKg": 60.0,
+    "rirLow": 3,
+    "rirHigh": 4
+   },
+   "cause": "RETURN_AFTER_GAP",
+   "percent": 80,
+   "step": 2,
+   "steps": 3,
+   "gapDays": 18,
+   "evidence": [
+    {
+     "kind": "ACTIVITY",
+     "id": "a0"
+    }
+   ],
+   "stopRules": [
+    {
+     "kind": "TECHNIQUE_LOSS"
+    }
+   ]
+  }
+ ],
+ "progression": [
+  {
+   "subject": "bench",
+   "phase": "RETURN"
+  }
+ ],
+ "feedback": [
+  {
+   "kind": "TECHNIQUE",
+   "stepId": "s1",
+   "required": true
+  },
+  {
+   "kind": "SESSION_EFFORT"
+  }
+ ],
+ "wouldChange": [
+  {
+   "kind": "TECHNIQUE_LOST",
+   "stepId": "s1",
+   "effect": "HOLD"
+  }
+ ]
+}

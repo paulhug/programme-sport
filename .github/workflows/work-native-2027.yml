@@ -1,6 +1,15 @@
-name: Work 2027 — instrumentation interne accélérée
+name: Work 2027 — intégration Android ciblée
 on:
   workflow_dispatch:
+    inputs:
+      campaign:
+        description: 'Experience JVM/Robolectric ou fixtures natives internes'
+        required: true
+        default: experience
+        type: choice
+        options:
+          - experience
+          - native
   push:
     branches:
       - 'chatgpt/samsung-health-android-043'
@@ -16,6 +25,8 @@ jobs:
     if: github.ref == 'refs/heads/chatgpt/samsung-health-android-043'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      WORK_CAMPAIGN: ${{ inputs.campaign || 'experience' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -37,7 +48,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           cache-disabled: true
-      - name: Exiger KVM et préparer le SDK officiel
+      - name: Préparer le SDK officiel pour la compilation Android
+        run: |
+          set -euo pipefail
+          # Licences déjà acceptées sur ce runner ; aucun nouvel accord.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Exiger KVM et préparer uniquement la campagne native
+        if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           test -c /dev/kvm
@@ -46,8 +63,9 @@ jobs:
           fi
           test -r /dev/kvm && test -w /dev/kvm
           # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'system-images;android-34;google_apis;x86_64'
       - name: Vérifier deux démarrages KVM et leur nettoyage avant la compilation
+        if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
@@ -61,9 +79,24 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight-reopen
       - name: Compiler les fixtures internes déjà qualifiées sous Robolectric
+        if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
+            --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
+            2>&1 | tee build/reports/work-native/host-build-volatile.log
+      - name: Compiler et éprouver le raccordement Experience sous Robolectric
+        if: env.WORK_CAMPAIGN == 'experience'
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:testDebugUnitTest \
+            --tests 'com.programmesport.adaptive.LargeText2027IntegrationTest' \
+            --tests 'com.programmesport.adaptive.Training2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.Movement3D2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.HealthHistory2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.ProgressRhythm2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.GlobalSearch2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.OutdoorRoute2027JourneyTest' \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
       - name: Conserver les reçus ciblés hôte, même en cas d'échec
@@ -71,12 +104,19 @@ jobs:
         run: |
           set -euo pipefail
           if test -f build/reports/work-native/host-build-volatile.log; then
-            python3 tools/record_experience_2027_cycle.py --phase K-compile \
+            if test "$WORK_CAMPAIGN" = experience; then
+              phase=M-integration
+              runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34 CPU Skia; no ART, physical device or Galaxy'
+            else
+              phase=N-compile
+              runtime='GitHub runner; Gradle Android and instrumented-fixture compilation only; no JVM/Robolectric execution; ART recorded separately; no physical device or Galaxy'
+            fi
+            python3 tools/record_experience_2027_cycle.py --phase "$phase" \
               --log build/reports/work-native/host-build-volatile.log \
               --evidence-root resume-2027-20261011 --modules app-ui \
-              --runtime 'GitHub runner; Gradle compile and Robolectric SDK34 CPU Skia; ART recorded separately; not physical/Galaxy'
+              --runtime "$runtime"
             mkdir -p build/reports/work-native/host
-            cp docs/evidence/resume-2027-20261011/K-compile/*.json build/reports/work-native/host/
+            cp "docs/evidence/resume-2027-20261011/$phase/"*.json build/reports/work-native/host/
             if test -f app-ui/build/reports/experience-2027-native/pipeline.json; then
               cp app-ui/build/reports/experience-2027-native/pipeline.json build/reports/work-native/host/
               cp app-ui/build/reports/experience-2027-native/five-guides-native-skia.png build/reports/work-native/host/
@@ -87,11 +127,13 @@ jobs:
             rm build/reports/work-native/host-build-volatile.log
           fi
       - name: Récupérer l'espace du runner avant ART en conservant APK et reçus
+        if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" \
             --output build/reports/work-native/disk-space.json
       - name: Éprouver SQLCipher, Binder, carte et reprise sous ART
+        if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           # Le device peut être recréé/reconfiguré pendant le build : vérifier l'accès

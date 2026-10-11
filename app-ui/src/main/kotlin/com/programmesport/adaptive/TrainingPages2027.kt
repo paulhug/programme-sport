@@ -50,8 +50,7 @@ internal fun TrainingPreview2027(
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Overline(scene.overlineFr)
-                Text(scene.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.semantics { heading() })
+                FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                 Text("${scene.estimatedFr} · ${scene.stepsFr}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-summary"))
             }
@@ -103,8 +102,9 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${step.index}", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(24.dp))
-                Text(step.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                TextButton({ openExercise(step.exerciseId) }) { Text("Fiche") }
+                LabelAndTrailing(Modifier.weight(1f), label = { Text(step.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }) {
+                    TextButton({ openExercise(step.exerciseId) }) { Text("Fiche") }
+                }
             }
             step.preparesFr?.let { Text("Échauffement spécifique : prépare $it", style = MaterialTheme.typography.bodySmall) }
             val p = step.prescription
@@ -116,7 +116,12 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
                 p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 p.restFr?.let { Text("Repos $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            step.adjustmentFr?.let { Text("Adapté : $it", style = MaterialTheme.typography.bodySmall) }
+            // Pourquoi cette dose : la cause dite par l'Experience et ce qui a changé ; une cause inconnue garde les mots du moteur.
+            val why = step.whyFr
+            if (why != null) Column(Modifier.semantics(mergeDescendants = true) { }.testTag("training-preview-why-${step.id}"), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(why, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                step.changeFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            } else step.adjustmentFr?.let { Text("Adapté : $it", style = MaterialTheme.typography.bodySmall) }
             if (step.instructionFr.isNotBlank()) Text(step.instructionFr, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             p.issues.forEach { Text(it.messageFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -178,11 +183,12 @@ internal fun TrainingRecap2027(
     Page("") {
         Column(Modifier.testTag("training-recap"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(report.dateFr)
-            Text(report.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            FitText(report.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
             Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-outcome"))
             Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        // Texte agrandi : les deux chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Metric("${report.totals.setsDone}", "séries sur ${report.totals.setsPlanned}")
             report.totals.loadVolumeKg?.let { Metric(com.programmesport.number(Math.round(it).toDouble()), "kg de volume calculé") }
         }
@@ -193,9 +199,9 @@ internal fun TrainingRecap2027(
                 Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
                     modifier = Modifier.fillMaxWidth().testTag("training-recap-line-${line.stepId}")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)
-                                .clickable { openExercise(line.exerciseId) })
+                        LabelAndTrailing(Modifier.fillMaxWidth(), label = {
+                            Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clickable { openExercise(line.exerciseId) })
+                        }) {
                             Text(line.statusFr, style = MaterialTheme.typography.labelLarge, color = when (line.status) {
                                 LineStatus.COMPLETE -> MaterialTheme.colorScheme.primary
                                 LineStatus.NOT_DONE, LineStatus.RETIRED -> MaterialTheme.colorScheme.onSurfaceVariant

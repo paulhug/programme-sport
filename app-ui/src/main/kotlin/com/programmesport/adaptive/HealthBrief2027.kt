@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.background
@@ -29,11 +31,12 @@ internal fun HealthBrief2027(scene: HealthBriefScene, open: (BriefOpening) -> Un
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent.copy(alpha = .7f), RoundedCornerShape(2.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Texte agrandi : la date passe sous le titre au lieu de se réduire à une colonne de syllabes.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(scene.titleFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
-                    modifier = Modifier.testTag("health-brief-title"))
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).testTag("health-brief-title"))
                 Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("health-brief-date"))
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).padding(bottom = 3.dp).testTag("health-brief-date"))
             }
             scene.lines.forEachIndexed { i, line ->
                 Text(line.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("health-brief-line-$i"))

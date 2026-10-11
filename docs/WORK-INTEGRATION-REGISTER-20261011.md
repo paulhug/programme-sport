@@ -12,7 +12,7 @@ des preuves Work ; les contre-épreuves et leurs reçus sont publiés séparéme
 | C | C : annulation/identité Assistant, Santé dense | Publié ; preuves JVM/Robolectric, pas Gemma réel/Galaxy | Conserver ; qualification ART restante |
 | C | D : génération imports GPX et banc Outdoor | Publié ; rappels obsolètes invalidés, quatre défauts candidats prouvés | Requalifier seulement les correctifs nouveaux |
 | C | E/F : pédagogie 3D, fautes et GPS volontaire | Publié ; 69 puis 119 cas ciblés, 160 scènes CPU ; physique ouvert | Conserver |
-| A | G/H : muscles Claude et infrastructure KVM | Code publié ; défaut H corrigé et exécuté I ; K en cours, zéro ART acquis | Terminer ART ciblé |
+| A | G/H : muscles Claude et infrastructure KVM | Code publié ; défaut H corrigé et exécuté I ; K terminé : 9 bibliothèque ART + 1 lecteur après arrêt forcé verts ; plateforme partielle | Terminer ART ciblé |
 | A | Contrats SPORT/GEO vers Experience | Candidats lus, incompatibilités identifiées | Banc isolé et adaptateurs seulement après acceptation |
 | A | Banc SPORT/Outdoor préparé avant coupure | Non récupéré ; reconstitué, exécuté et publié J/L | Conserver les reçus ; vérifier les correctifs propriétaires |
 | B | Extensions métier Santé/Assistant/moteurs | Aucun nouveau développement lourd lancé | Préparer transfert, conserver interfaces existantes |
@@ -24,9 +24,9 @@ Les sources A–F et preuves sont dans [le cycle](WORK-CYCLE-2027-20261011.md) e
 
 | Propriétaire | Dépôt / branche | PR | HEAD vérifié | Preuves annoncées | Statut Work |
 | --- | --- | --- | --- | --- | --- |
-| Mistral | programme-sport-lab / mistral/sport-2027 | #4, ouverte, brouillon | `c38bbfbddd53b3683e62fd4f272fd0188ac2b70b` | Ancienne annonce à 76ff971 : 1 150 JVM, 17 Robolectric ; 4 instrumentés compilés, non exécutés | NON ADOPTÉ ; J exécuté, 23 violations toujours présentes dans les mêmes blobs |
-| Grok | programme-sport-lab / grok/outdoor-2027 | #3, ouverte, brouillon | `241a9839d8717c3674d9f440bd3e6814845ba57e` | Nouvelle annonce : 1 394 JVM, 44 Robolectric ; instrumentés compilés, non exécutés | NON ADOPTÉ ; CE1–4 qualifiés J, stockage bloqué L, façade v2 candidate |
-| Claude | programme-sport / claude/v2-specialized-systems | relais canoniques | `c77522bf974d77082d023e3a4a40779c5135365d` | CW-PEDAGOGY-004, CW-ENGINES-001 complété, CW-A11Y-001 | Muscles reportés G ; grand texte à converger, décisions candidates |
+| Mistral | programme-sport-lab / mistral/sport-2027 | #4, ouverte, brouillon | `4fdfc507456f1790282ae7d38deef9e4769dfd5b` | Ancienne annonce à 76ff971 : 1 150 JVM, 17 Robolectric ; 4 instrumentés compilés, non exécutés | NON ADOPTÉ ; J exécuté, J : 23 violations au candidat ancien ; correctif 4fdfc507 reçu, requalification attendue |
+| Grok | programme-sport-lab / grok/outdoor-2027 | #3, ouverte, brouillon | `6a23db1b245e9edca48c0ae6d4fc53e3122eb106` | Nouvelle annonce : 1 394 JVM, 44 Robolectric ; instrumentés compilés, non exécutés | NON ADOPTÉ ; CE1–4 qualifiés J, stockage bloqué au candidat L ; correctif 6a23db1 reçu, façade v3 candidate |
+| Claude | programme-sport / claude/v2-specialized-systems | relais canoniques | `a6a2326ce1470191ca8ff53cc1d2c601983d3831` | CW-PEDAGOGY-004, CW-ENGINES-001 complété, CW-A11Y-001 | Muscles reportés G ; grand texte reporté M, 16 JVM verts ; Android à qualifier ; décisions globales candidates |
 
 Mistral : identités répétées, digest, dates/preuves, latéralité, protection et stagnation
 reproduits J : 23 violations ; aucun de ces trois blobs changé dans les 13 nouveaux commits.
@@ -78,3 +78,24 @@ Ne pas présenter les 17 exécutions comme 17 cas distincts ni comme preuve Andr
 Claude 3154a335 : registre relu, CW-A11Y-001 reçu ; grand texte Compose et contrat de trajectoire
 à examiner dans un lot d’intégration distinct. Aucun adaptateur SPORT anticipé sur des faits incomplets.
 K natif 38162987228 poursuit sa compilation à source K exacte ; les checkpoints documentaires ne le relancent pas.
+
+
+## M — état actuel, supersède les attentes K/L ci-dessus
+
+[Qualification Claude M](evidence/resume-2027-20261011/M-CLAUDE-INTEGRATION.md), [K natif](evidence/resume-2027-20261011/K-NATIVE-RESULTS.md).
+Grok a répondu au retour L par PR3/6112507712 ; Mistral a publié e8cc230 puis 4fdfc507.
+Aucune fermeture Work des violations J/L avant requalification des nouveaux blobs.
+
+| ID | État / responsable | Suite |
+| --- | --- | --- |
+| WORK-NATIVE-01 | PARTIEL — Work ; bibliothèque 9 et lecteur 1 verts sous ART | Conserver ces acquis ; six cas plateforme échoués ou non terminés à isoler |
+| WORK-NATIVE-SERVICE-01 | Échec réel 120 s, phase non attribuée — Work | Diagnostic de phase puis correction de raccord/service si prouvée |
+| WORK-NATIVE-HEALTH-01 | Campagne interrompue pendant CORRECTED_READ — Work banc | Budget par cas ; ne pas annoncer un blocage produit à partir du timeout global |
+| WORK-NATIVE-PERF-01 | Million de points fidèle sous ART, année froide 195,462 s — Work persistance/performance | Archive privée/Galaxy ouverte ; coût froid connu et progrès mesuré conservés |
+| CW-A11Y-001 | Report M codé, 16 JVM verts — Work raccord / Claude interne UI | Compilation et Robolectric ciblés attendus ; Galaxy/TalkBack ouverts |
+| SPORT-J-FIX | Correctif e8cc230/4fdfc507 reçu — Mistral | Fixture Work originale et contrôles positifs à rejouer sur ce HEAD |
+| GEO-STORE-FIX | Correctif 6a23db1 reçu — Grok | Manifeste, confinement, liens, interruptions et témoin sain à requalifier |
+| WORK-TERMINAL-01 | Terminal déconnecté après sauvegarde M — environnement | API GitHub disponible ; comparer les fichiers locaux, publier les 21 originaux K au retour |
+
+Ordre courant : résultats M → contre-épreuves lab corrigées → phases et cas natifs restants → passation.
+Aucun schéma SPORT parallèle, sidecar GPS, permission, clé ou bêta ajouté. Les six transferts restent des propositions.
