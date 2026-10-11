@@ -153,14 +153,17 @@ object SegmentRules {
      */
     fun slope(stats: SlopeStats, mode: SafetyMode): List<Reason> {
         val g = stats.maxGradePct
-        val hard = when (mode.travel) {
-            TravelMode.WALK -> 35.0
-            TravelMode.RUN -> 25.0
-            TravelMode.BIKE -> if (mode.run == RunMode.ROAD) 12.0 else 15.0
-        }
+        val hard = hardGradePct(mode)
         val text = "Pente maximale ≈ %.0f %% sur au moins 100 m (modèle de relief, à confirmer)".format(java.util.Locale.ROOT, g)
         return if (g >= hard) listOf(Reason("slope_steep", "$text : très raide ${mode.forFr}", EvidenceSource.ELEVATION, ATYPICAL_OR_DIFFICULT))
         else listOf(Reason("slope_ok", text, EvidenceSource.ELEVATION, null))
+    }
+
+    /** Pente « très raide » pour ce mode (%, fenêtre d'au moins 100 m). */
+    fun hardGradePct(mode: SafetyMode): Double = when (mode.travel) {
+        TravelMode.WALK -> 35.0
+        TravelMode.RUN -> 25.0
+        TravelMode.BIKE -> if (mode.run == RunMode.ROAD) 12.0 else 15.0
     }
 
     private fun label(n: String) = when (n) {

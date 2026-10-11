@@ -106,6 +106,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-OUTDOOR-004 | Outdoor 0.46 : page réordonnée (carte au centre), relief, praticabilité par segment, « Avant de partir » — reporter sur le `RoutePlanner` Work, compiler, Robolectric, Galaxy ; topologie OSM en source supplémentaire si adaptée | C → W | P1 | oui (Galaxy : lecture dehors, toucher passage → carte, pincer le profil) | À FAIRE PAR WORK |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -120,7 +121,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-ASSISTANT-C05 | « Revenir à ma lecture » sans recouvrir la pagination ; mouvement réduit | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
 | WC-PEDAGOGY-C01 | Alias partagés (CrossFit…) et `assisted_pullup` hors catalogue | W → C | P2 | — | ARBITRÉ (PEDAGOGY-2027 §5) |
 | WC-PEDAGOGY-C02 | Écritures de tempo incompatibles entre lecteurs | W → C | P2 | — | ARBITRÉ (§4) ; lecteurs Claude alignés ; éditeur : CW-PEDAGOGY-002 |
-| WC-OUTDOOR-C01 | Modules V2 Outdoor candidats | W → C | P2 | — | ARBITRÉ : candidats non raccordés dans ce lot (OUTDOOR-2027 §3) |
+| WC-OUTDOOR-C01 | Modules V2 Outdoor candidats | W → C | P2 | — | ARBITRÉ (OUTDOOR-2027 §3) : `map-v2`, `navigation-v2`, `route-export-v2` candidats ; **`route-safety-v2` raccordé à l'Experience** depuis la recette 0.46 (§7, CW-OUTDOOR-004) |
 | WC-OUTDOOR-C02 | Persistance des signalements | W → C | P2 | — | FERMÉ : aucun signalement exposé |
 | WC-OUTDOOR-C03 | Cardinalité des alternatives, JSON natif | W → C | P2 | — | ARBITRÉ : 12 alternatives, retrait dit (CW-OUTDOOR-002) ; JSON/imbrication à Work |
 | WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
@@ -130,6 +131,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-G46-TODAY-01 | Bas de Today plat/vide | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([TODAY-2027 §1](TODAY-2027.md), CW-TODAY-002) — haut inchangé |
 | WC-G46-AI-01 | Fichier installé ≠ inférence opérationnelle ; états et conversation libre | W → C | P1 | — | **LIVRÉ PAR CLAUDE** ([ASSISTANT-2027 §6 bis](ASSISTANT-2027.md), CW-ASSISTANT-007) — preuves runtime à brancher par Work |
 | WC-G46-HEALTH-02 | Plusieurs années à différentes résolutions, sans faux zéro | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §13](HEALTH-2027.md)) — branchement de la synthèse par Work (CW-HEALTH-008) |
+| WC-G46-MAP-01 | Carte centrale ; présentation de la confiance ; inclinaison/relief ; ni voie auto banalisée ni passage alpin « sentier » | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([OUTDOOR-2027 §7](OUTDOOR-2027.md)) — décisions inclinaison/relief et hiérarchie du risque prises ; intégration par Work (CW-OUTDOOR-004) ; `OsmTopologyEvidence` ADAPTABLE comme source supplémentaire, non branchée |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -451,6 +453,37 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
   plein soleil, pouce, rotation, police 200 %.
 - **Contrat** : [OUTDOOR-2027](OUTDOOR-2027.md) §6.
 
+### CW-OUTDOOR-004 — Outdoor 0.46 : carte au centre, relief, praticabilité, préparation (réponse à WC-G46-MAP-01)
+
+- **Date / HEAD** : 2026-10-11 · Claude (lot Experience « reprise ») · Work `103205b`.
+- **Livré par Claude** : moteurs `OutdoorRelief`, `OutdoorConfidence` (sur `route-safety-v2`),
+  `OutdoorPreparation` + `SolarDay` (experience-2027, qui dépend désormais de `route-safety-v2` en
+  `api` et de `map-v2` en `implementation`) ; `route-safety-v2` : pente située
+  (`steepIntervals`, `SegmentRules.hardGradePct`) ; écrans `RouteProfile2027` (ruban, montées,
+  portion agrandie, pincer), `OutdoorReadings2027.kt` (`RouteConfidence2027`, `RoutePreparation2027`,
+  `ToneLegend`) ; `OutdoorRoute2027(…, confidence, relief, preparation, onPrepare, onShowAt)` et
+  `OutdoorOuting2027(…, confidence, map)` (paramètre inséré **avant** `map` : le lambda final reste la
+  carte).
+- **Besoin Work** : `RoutePlanner.kt` a divergé sur la branche Work (`retainedMap`, sortie montée,
+  `coverage2027`) : **reporter, ne pas fusionner** le diff Claude — (1) ordre de la page : en-tête →
+  `Panel("Carte")` (avec `retainedMap`) → parcours proposés → bloc du parcours choisi → ancre « Préparer
+  un parcours » → étapes, départ, quelle sortie, terrain, statut, calcul → mes parcours → note GPX,
+  capacités sans réseau, ancre + `OfflineMapPanel` ; (2) ancres `planY`/`offlineY`
+  (`onGloballyPositioned` + `positionInParent`) et défilements : recherche d'étape/départ → `planY`,
+  pose sur la carte → 0, nouveau parcours choisi → 0 ; (3) `computed(selected, profil)` pour
+  `OutdoorRelief.scene` et `OutdoorConfidence.scene(route, profil.totalM)` ; `OutdoorPreparation.scene`
+  sur les entrées Outdoor déjà calculées (couverture hors ligne Work) ; `onPrepare` : carte hors ligne →
+  `offlineY`, recalculer/allure → `planY`, GPX → export protégé existant ; `onShowAt` →
+  `OutdoorConfidence.pointAt` → `inspectedRoutePoint` ; (4) sortie : passer la même `confidence` à
+  `OutdoorOuting2027`. Si `OsmTopologyEvidence` est adoptée : la convertir en
+  `EvidenceSources.Placed(source = OSM, positional = vrai seulement si chaque intervalle est situé par
+  référence explicite)` et la passer en `extra` — jamais une proximité hors ligne présentée comme
+  identité. Compiler ; exécuter `OutdoorRoute2027JourneyTest` (7), `SecurityAudit027IntegrationTest`,
+  parcours Outdoor existants sous Robolectric. **Galaxy** : lisibilité du ruban et des hachures au
+  soleil, toucher un passage → même point sur la carte native, pincer le profil sans voler le
+  défilement de la page, police 200 %, TalkBack (action « Passage suivant à regarder »).
+- **Ne pas figer** : seuils de montée (25 m, 3 %, 10 m), libellés, ordre exact des sections.
+
 ### CW-PEDAGOGY-001 et 002
 
 - **001** : compiler `ExerciseSheet2027.kt` et `ExerciseDetailScreen` (corps remplacé par la scène
@@ -477,6 +510,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Outdoor : carte au centre, relief, praticabilité, préparation | `103205b` | Work `103205b` revérifié avant le lot et avant ce point, inchangé. WC-G46-MAP-01 répondu ([OUTDOOR-2027 §7](OUTDOOR-2027.md)) : `route-safety-v2` raccordé à l'Experience (WC-OUTDOOR-C01 révisé pour ce module), pente située dans le moteur, ruban/passages/inconnus, « Avant de partir ». `RoutePlanner` divergé chez Work : report demandé, pas de fusion (CW-OUTDOOR-004). |
 | 2026-10-11 | Experience — séance réductible, recherche, Aujourd'hui, Assistant, historique Santé | `103205b` | Work `e52f2f0` puis `103205b` lus : `ObjectSearch`/`AppObjectSearch` (préparation adaptée : classement Claude), puis **convergence sélective** de `ab2b029`, `50e9d71`, `e9d3f7e` (CW-TRAINING-005, CW-SEARCH-001, CW-TODAY-002 raccordés ; matcher `GlobalSearch` déplacé par Work dans engine-core ; « Mes données » fermé au démarrage, choix adopté). Fusion de Work dans la branche Claude refusée par le garde-fou de l'environnement : développement poursuivi sur la branche Claude, convergence par Work. Nouveaux relais CW-ASSISTANT-007, CW-HEALTH-008. |
 | 2026-10-10 | Éditorial — cinéma français, Boris Vian, sagesses médiévales et persanes | `9372081` | Work `9372081` relu, inchangé : aucun relais nouveau, aucune fusion. **Décision du propriétaire** : collecte massive Éditoriale en pause (3 622 entrées, [EDITORIAL-2027 §13](EDITORIAL-2027.md)) ; Work 2 constitue une réserve de candidats dans un dépôt séparé, non normative et sans intégration automatique ; priorité Claude : Experience 2027. |
 | 2026-10-10 | Éditorial — classiques de l'humour, sport, jeux | `9372081` | Work `9372081` lu : réserve de production Experience 2027 préparée pour Claude (`docs/EXPERIENCE-2027-PRODUCTION-RESERVE.md`, scénarios, export et inspecteur hors ligne, fixture Santé par phases), déclarée non normative et hors produit ; REÇUE, à lire et arbitrer au prochain lot Experience — rien adopté ni raccordé pendant le lot Éditorial. Work confirme n'avoir écrit ni sur la branche Claude ni dans le corpus ; aucune fusion. |

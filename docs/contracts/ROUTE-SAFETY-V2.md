@@ -59,13 +59,19 @@ Aucune requête réseau : les lecteurs prennent le texte que Work a déjà reçu
 - Le relief vient d'un modèle numérique : une pente seule rend au plus « atypique ou difficile », jamais
   « incompatible », et le texte dit « à confirmer ». (Avec des fenêtres de 50 m et sans lissage, le banc a
   produit des pentes de 39 % en Île-de-France : artefacts du modèle, d'où la règle.)
+- **Pente située (recette 0.46)** : les bornes des portions où une fenêtre ≥ 100 m dépasse le seuil du
+  mode découpent les segments (`SegmentConfidence.steepIntervals`, même lissage que `slopeStats`) ; une
+  borne à moins de 60 m d'une frontière de données s'y rattache. Avant : 100 m raides rendaient
+  « difficile » tout un segment de plusieurs kilomètres (un GPX sans données de voie devenait « difficile
+  à 100 % ») ; après : la portion raide seule, le reste « incertain ». Test
+  `aSteepPitchIsLocatedNotSpreadOverTheWholeRoute`.
 
 ## 4. Résultats sur les données publiques (JVM de développement)
 
 | Itinéraire | Mode | Résultat |
 | --- | --- | --- |
 | Trek Guillestre → Saint-Véran (IGN, 51,7 km, 5 tronçons) | marche | géométrie valide avec **2 raccords non prouvés** (0,24 et 3,42 m) ; **48 %** probablement adapté (chemins, routes empierrées, routes) ; **52 % incertain** — tous des sentiers dont « difficulté et relief » sont inconnus ; 122 ms |
-| Boucle BRouter publique (210 km) | vélo de route | 93 % probablement adapté ; 7 % atypique (sentiers à km 51, 99 et 129 ; pente ≈ 14 % à km 141–144) ; 730 m incertains (passages piétons sans autorisation vélo explicite, obstacle) ; **aucune restriction** — cohérent avec l'acceptation par Work |
+| Boucle BRouter publique (210 km) | vélo de route | 94 % probablement adapté ; 6 % atypique (sentiers à km 51, 99 et 129, trafic élevé sans aménagement à km 130 ; les pentes > 12 % sont désormais situées sur leur seule portion — avant la pente située : 93 % / 7 %, pente ≈ 14 % étalée sur km 141–144) ; 730 m incertains (passages piétons sans autorisation vélo explicite, obstacle) ; **aucune restriction** — cohérent avec l'acceptation par Work. Rejoué le 2026-10-11 (`SafetyReport`). |
 | Même boucle | marche | les pistes cyclables `foot=no` deviennent **interdites selon la source** |
 | Tracé BRouter refusé par Work (215 km) | vélo de route | Work le refuse sans dire où ; ici : **interdit aux vélos au km 139,3** (`bicycle=no`, ponctuel), plus 13 km atypiques localisés |
 
@@ -101,7 +107,7 @@ a.geometry; a.segments /* fromM, toM, verdict, reasons, slope, sources */; a.sum
 Coût mesuré (JVM) : 110–840 ms pour 52 à 215 km **lecture JSON comprise** ; à faire hors fil
 principal, une fois par itinéraire calculé (résultat mémorisable avec l'itinéraire).
 
-## 8. Tests (8)
+## 8. Tests (9)
 
 Boucle IGN placée et majoritairement adaptée à pied, même verdict depuis le résumé de Work ; trek
 réel : raccords non prouvés et sentiers « incertains » ; boucle BRouter : vélo sans restriction mais

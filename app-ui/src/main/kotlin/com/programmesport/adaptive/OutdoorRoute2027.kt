@@ -8,6 +8,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -45,7 +50,21 @@ internal fun OutdoorRoute2027(
     onExport: (() -> Unit)?,
     terrain: @Composable () -> Unit = {},
     extras: @Composable () -> Unit = {},
+    /** Praticabilité par segment (route-safety-v2), calculée hors du fil principal par l'hôte. */
+    confidence: ConfidenceScene? = null,
+    relief: ReliefScene? = null,
+    preparation: PreparationScene? = null,
+    onPrepare: (PrepItem) -> Unit = {},
+    /** Montrer une distance quand le profil manque : l'hôte place le point sur la carte. */
+    onShowAt: (Double) -> Unit = {},
 ) {
+    var window by remember(scene.profile) { mutableStateOf<ClosedFloatingPointRange<Double>?>(null) }
+    // Un passage ou une montée montrés : même point sur le profil et sur la carte (curseur partagé).
+    fun showAt(m: Double) {
+        val p = scene.profile
+        val sample = p?.let { OutdoorScenes.nearest(it, m) }
+        if (sample != null) { window?.let { w -> if (m !in w) window = null }; onCursor(sample) } else onShowAt(m)
+    }
     Column(Modifier.fillMaxWidth().testTag("outdoor-route"), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(scene.subtitleFr)
@@ -77,8 +96,12 @@ internal fun OutdoorRoute2027(
         }
         scene.profile?.let { p ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Profil", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-                RouteProfile2027(p, cursor, onCursor = onCursor)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Relief et passages", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    if (window != null) TextButton({ window = null }, Modifier.testTag("outdoor-profile-all")) { Text("Tout le parcours") }
+                }
+                RouteProfile2027(p, cursor, confidence = confidence, climbs = relief?.climbs.orEmpty(), window = window, onWindow = { window = it }, onCursor = onCursor)
+                if (confidence?.placed == true) ToneLegend(confidence)
                 // Alternative visible au geste : passer d'un point à l'autre sans glisser.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton({ OutdoorScenes.step(p, cursor, -1)?.let(onCursor) }, enabled = cursor == null || cursor != p.samples.first(),
@@ -87,11 +110,31 @@ internal fun OutdoorRoute2027(
                         modifier = Modifier.testTag("outdoor-profile-next")) { Text("Point suivant ›") }
                 }
                 val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
-                Text(cursor?.let { OutdoorScenes.readingFr(it, multi) } ?: "Touchez ou glissez sur le profil : la carte montre le même point.",
+                Text(cursor?.let { c -> OutdoorScenes.readingFr(c, multi) + (confidence?.at(c.distanceM)?.let { " · ${it.labelFr.lowercase()}" } ?: "") }
+                    ?: "Touchez ou glissez sur le profil : la carte montre le même point. Pincez pour agrandir une portion.",
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-profile-reading"))
                 p.gaps.forEach { Text(it.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
+                relief?.let { r ->
+                    Text(r.summaryFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outdoor-relief-summary"))
+                    if (r.climbs.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        r.climbs.forEach { c ->
+                            val range = climbWindow(c, p.totalM)
+                            FilterChip(window == range, {
+                                if (window == range) window = null
+                                else { window = range; OutdoorScenes.nearest(p, c.toM)?.let(onCursor) }
+                            }, label = { Text("Montée ${c.index + 1} · +${c.gainM.roundToInt()} m") },
+                                modifier = Modifier.semantics { contentDescription = "Montée ${c.index + 1}, ${c.labelFr}" }.testTag("outdoor-climb-${c.index}"))
+                        }
+                    }
+                    window?.let { w -> r.climbs.firstOrNull { climbWindow(it, p.totalM) == w }?.let { c ->
+                        Text(c.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("outdoor-climb-reading"))
+                    } }
+                    r.resolutionFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
             }
         }
+        confidence?.let { c -> RouteConfidence2027(c) { passage -> showAt(passage.midM) } }
+        preparation?.let { prep -> RoutePreparation2027(prep) { item -> if (item.action == PrepAction.SHOW_AT) item.atM?.let(::showAt) else onPrepare(item) } }
         if (scene.legs.isNotEmpty()) Column(Modifier.testTag("outdoor-legs"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Tronçon par tronçon", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
             scene.legs.forEach { leg ->
@@ -138,78 +181,186 @@ private fun StatusRow(s: OutdoorStatus) {
 /**
  * Profil-instrument : suites de relief jamais reliées entre elles, lacunes dites, curseur partagé avec
  * la carte. [hereM] marque la position fiable de la personne sur l'axe — un trait, jamais une altitude
- * déduite du GPS.
+ * déduite du GPS. [confidence] trace sous l'axe le ruban de praticabilité (hachuré là où l'on ne sait
+ * pas) ; [climbs] marque les montées qui comptent ; [window] agrandit une portion (pincer, ou l'hôte).
  */
 @Composable
 internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, hereM: Double? = null, height: Dp = 170.dp,
+    confidence: ConfidenceScene? = null, climbs: List<Climb> = emptyList(),
+    window: ClosedFloatingPointRange<Double>? = null, onWindow: ((ClosedFloatingPointRange<Double>?) -> Unit)? = null,
     onCursor: (ProfileSample) -> Unit) {
     val line = MaterialTheme.colorScheme.primary
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = .14f)
     val grid = MaterialTheme.colorScheme.outlineVariant
     val ink = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val climbTint = MaterialTheme.colorScheme.tertiary
+    val tones = toneColors()
     val measurer = rememberTextMeasurer()
     val label = MaterialTheme.typography.labelSmall.copy(color = muted)
     val current by rememberUpdatedState(scene)
     val selected by rememberUpdatedState(cursor)
-    val span = (scene.maxM - scene.minM).coerceAtLeast(20.0)
-    val lo = scene.minM - span * .08; val hi = scene.maxM + span * .08
-    val left = 44.dp; val bottom = 20.dp
+    val view by rememberUpdatedState(window)
+    val zoom by rememberUpdatedState(onWindow)
+    val w0 = window?.start ?: 0.0
+    val w1 = window?.endInclusive ?: scene.totalM
+    // Agrandi : l'échelle verticale suit la portion visible, pour lire une montée de près.
+    val visible = remember(scene, window) { if (window == null) emptyList() else scene.samples.filter { it.distanceM in window } }
+    val zMin = visible.minOfOrNull { it.elevationM } ?: scene.minM
+    val zMax = visible.maxOfOrNull { it.elevationM } ?: scene.maxM
+    val span = (zMax - zMin).coerceAtLeast(20.0)
+    val lo = zMin - span * .08; val hi = zMax + span * .08
+    val ribbon = confidence?.takeIf { it.placed && it.bands.isNotEmpty() }
+    // Gouttière d'altitude à la largeur réelle de ses étiquettes : rien ne vient s'y coller.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val left = remember(zMin, zMax, label, density) {
+        with(density) { maxOf(44.dp, (maxOf(measurer.measure("${zMin.roundToInt()} m", label).size.width, measurer.measure("${zMax.roundToInt()} m", label).size.width)).toDp() + 8.dp) }
+    }
     // Dessin décimé (≤ 400 points par suite) ; le curseur et la lecture restent sur les échantillons exacts.
     val drawn = remember(scene) {
         scene.runs.map { r -> r.samples.let { s -> if (s.size <= 400) s else (s.size / 400 + 1).let { k -> s.filterIndexed { i, _ -> i % k == 0 || i == s.lastIndex } } } }
     }
     val here = MaterialTheme.colorScheme.tertiary
-    Canvas(Modifier.fillMaxWidth().height(height).testTag("outdoor-profile")
+    fun km(m: Double) = String.format(java.util.Locale.FRANCE, "%.1f", m / 1000).removeSuffix(",0") + " km"
+    Canvas(Modifier.fillMaxWidth().height(height + if (ribbon != null) 14.dp else 0.dp).testTag("outdoor-profile")
         .semantics {
-            contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "")
-            customActions = listOf(
+            contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "") +
+                (ribbon?.let { " Praticabilité : ${it.shares.joinToString(", ") { s -> "${s.labelFr.lowercase()} ${OutdoorScenes.km(s.lengthM)}" }}." } ?: "") +
+                (window?.let { " Portion agrandie de ${km(it.start)} à ${km(it.endInclusive)}." } ?: "")
+            customActions = listOfNotNull(
                 CustomAccessibilityAction("Point précédent") { OutdoorScenes.step(current, selected, -1)?.let(onCursor); true },
                 CustomAccessibilityAction("Point suivant") { OutdoorScenes.step(current, selected, 1)?.let(onCursor); true },
+                ribbon?.passages?.takeIf { it.isNotEmpty() }?.let { ps ->
+                    CustomAccessibilityAction("Passage suivant à regarder") {
+                        val from = selected?.distanceM ?: -1.0
+                        (ps.firstOrNull { it.midM > from + 1 } ?: ps.first()).let { p -> OutdoorScenes.nearest(current, p.midM)?.let(onCursor) }; true
+                    }
+                },
+                window?.let { CustomAccessibilityAction("Voir tout le parcours") { zoom?.invoke(null); true } },
             )
         }
-        .pointerInput(scene) {
+        .pointerInput(scene, left) {
             fun pick(x: Float) {
                 val w = size.width - left.toPx()
-                OutdoorScenes.nearest(current, ((x - left.toPx()) / w).coerceIn(0f, 1f) * current.totalM)?.let(onCursor)
+                val a = view?.start ?: 0.0; val b = view?.endInclusive ?: current.totalM
+                OutdoorScenes.nearest(current, a + ((x - left.toPx()) / w).coerceIn(0f, 1f) * (b - a))?.let(onCursor)
             }
             detectTapGestures { pick(it.x) }
         }
-        .pointerInput(scene) {
+        .pointerInput(scene, left) {
             detectHorizontalDragGestures { change, _ ->
                 val w = size.width - left.toPx()
-                OutdoorScenes.nearest(current, ((change.position.x - left.toPx()) / w).coerceIn(0f, 1f) * current.totalM)?.let(onCursor)
+                val a = view?.start ?: 0.0; val b = view?.endInclusive ?: current.totalM
+                OutdoorScenes.nearest(current, a + ((change.position.x - left.toPx()) / w).coerceIn(0f, 1f) * (b - a))?.let(onCursor)
+            }
+        }
+        .pointerInput(scene, left) {
+            // Pincer : écarter agrandit la portion sous les doigts (×2), resserrer revient vers tout le parcours.
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                var factor = 1f
+                var centerX = 0f
+                do {
+                    val event = awaitPointerEvent()
+                    if (event.changes.size >= 2) {
+                        factor *= event.calculateZoom()
+                        centerX = event.changes.map { it.position.x }.average().toFloat()
+                        if (event.changes.any { it.positionChanged() }) event.changes.forEach { it.consume() }
+                    }
+                } while (event.changes.any { it.pressed })
+                val apply = zoom ?: return@awaitEachGesture
+                val total = current.totalM
+                val a = view?.start ?: 0.0; val b = view?.endInclusive ?: total
+                val w = size.width - left.toPx()
+                val c = a + ((centerX - left.toPx()) / w).coerceIn(0f, 1f) * (b - a)
+                when {
+                    factor > 1.25f -> {
+                        val half = ((b - a) / 4).coerceAtLeast(200.0)
+                        val s = (c - half).coerceIn(0.0, (total - 2 * half).coerceAtLeast(0.0))
+                        apply(s..minOf(total, s + 2 * half))
+                    }
+                    factor < 0.8f -> {
+                        val half = (b - a)
+                        if (2 * half >= total * .95) apply(null)
+                        else { val s = (c - half).coerceIn(0.0, total - 2 * half); apply(s..s + 2 * half) }
+                    }
+                }
             }
         }) {
-        val l = left.toPx(); val h = size.height - bottom.toPx(); val w = size.width - l
-        fun X(d: Double) = l + (d / scene.totalM).toFloat().coerceIn(0f, 1f) * w
+        val l = left.toPx(); val h = height.toPx() - 20.dp.toPx(); val w = size.width - l
+        fun X(d: Double) = l + ((d - w0) / (w1 - w0).coerceAtLeast(1.0)).toFloat() * w
         fun Y(z: Double) = ((hi - z) / (hi - lo)).toFloat() * h
-        listOf(scene.minM, scene.maxM).forEach { z ->
+        listOf(zMin, zMax).forEach { z ->
             drawLine(grid, Offset(l, Y(z)), Offset(size.width, Y(z)), 1f)
             val t = measurer.measure("${z.roundToInt()} m", label)
             drawText(t, topLeft = Offset(0f, Y(z) - t.size.height / 2))
         }
-        scene.gaps.forEach { g -> drawRect(grid.copy(alpha = .35f), Offset(X(g.fromM), 0f), Size(X(g.toM) - X(g.fromM), h)) }
-        drawn.filter { it.size > 1 }.forEach { run ->
-            val path = Path(); val area = Path()
-            run.forEachIndexed { i, s -> if (i == 0) path.moveTo(X(s.distanceM), Y(s.elevationM)) else path.lineTo(X(s.distanceM), Y(s.elevationM)) }
-            area.addPath(path); area.lineTo(X(run.last().distanceM), h); area.lineTo(X(run.first().distanceM), h); area.close()
-            drawPath(area, fill)
-            drawPath(path, line, style = Stroke(2.5.dp.toPx()))
+        clipRect(l, 0f, size.width, size.height) {
+            climbs.filterNot { it.descending }.forEach { c ->
+                if (c.toM < w0 || c.fromM > w1) return@forEach
+                drawRect(climbTint.copy(alpha = .08f), Offset(X(c.fromM), 0f), Size(X(c.toM) - X(c.fromM), h))
+                val t = measurer.measure("+${c.gainM.roundToInt()} m", label.copy(color = climbTint, fontWeight = FontWeight.Bold))
+                // Étiquette en pied de bande : le haut appartient à l'échelle d'altitude.
+                if (X(c.toM) - X(c.fromM) > t.size.width + 6.dp.toPx()) drawText(t, topLeft = Offset(maxOf(X(c.fromM), l) + 3.dp.toPx(), h - t.size.height - 3.dp.toPx()))
+            }
+            scene.gaps.forEach { g -> drawRect(grid.copy(alpha = .35f), Offset(X(g.fromM), 0f), Size(X(g.toM) - X(g.fromM), h)) }
+            drawn.filter { it.size > 1 }.forEach { run ->
+                val path = Path(); val area = Path()
+                run.forEachIndexed { i, s -> if (i == 0) path.moveTo(X(s.distanceM), Y(s.elevationM)) else path.lineTo(X(s.distanceM), Y(s.elevationM)) }
+                area.addPath(path); area.lineTo(X(run.last().distanceM), h); area.lineTo(X(run.first().distanceM), h); area.close()
+                drawPath(area, fill)
+                drawPath(path, line, style = Stroke(2.5.dp.toPx()))
+            }
+            ribbon?.let { c ->
+                val top = h + 6.dp.toPx(); val bh = 8.dp.toPx()
+                // Bandes voisines de même ton dessinées d'un seul trait (la lecture, elle, garde chaque segment et ses raisons).
+                c.bands.fold(mutableListOf<ConfidenceBand>()) { acc, b ->
+                    val last = acc.lastOrNull()
+                    if (last != null && last.tone == b.tone) acc[acc.lastIndex] = last.copy(toM = b.toM) else acc += b; acc
+                }.forEach { b ->
+                    if (b.toM < w0 || b.fromM > w1) return@forEach
+                    val x0 = X(b.fromM); val x1 = X(b.toM)
+                    val color = tones.getValue(b.tone)
+                    if (b.tone == ConfidenceTone.UNKNOWN) {
+                        // Hachures : on ne sait pas — ni vert, ni rouge.
+                        drawRect(color.copy(alpha = .18f), Offset(x0, top), Size(x1 - x0, bh))
+                        clipRect(x0, top, x1, top + bh) {
+                            var x = x0 - bh
+                            while (x < x1) { drawLine(color.copy(alpha = .7f), Offset(x, top + bh), Offset(x + bh, top), 1.dp.toPx()); x += 4.dp.toPx() }
+                        }
+                    } else drawRect(color.copy(alpha = if (b.tone == ConfidenceTone.CLEAR) .75f else 1f), Offset(x0, top), Size((x1 - x0).coerceAtLeast(2f), bh))
+                }
+            }
         }
-        val endLabel = measurer.measure(OutdoorScenes.km(scene.totalM), label)
-        drawText(endLabel, topLeft = Offset(size.width - endLabel.size.width, h + 4.dp.toPx()))
-        drawText(measurer.measure("0", label), topLeft = Offset(l, h + 4.dp.toPx()))
-        hereM?.let { m ->
+        val axisY = h + (if (ribbon != null) 18.dp else 4.dp).toPx()
+        val endLabel = measurer.measure(if (window == null) OutdoorScenes.km(scene.totalM) else km(w1), label)
+        drawText(endLabel, topLeft = Offset(size.width - endLabel.size.width, axisY))
+        drawText(measurer.measure(if (window == null) "0" else km(w0), label), topLeft = Offset(l, axisY))
+        hereM?.takeIf { it in w0..w1 }?.let { m ->
             drawLine(here, Offset(X(m), 0f), Offset(X(m), h), 2.5.dp.toPx())
             val t = measurer.measure("vous", label.copy(color = here, fontWeight = FontWeight.Bold))
             drawText(t, topLeft = Offset((X(m) + 4.dp.toPx()).coerceAtMost(size.width - t.size.width), 0f))
         }
-        cursor?.let { c ->
+        cursor?.takeIf { it.distanceM in w0..w1 }?.let { c ->
             drawLine(ink.copy(alpha = .55f), Offset(X(c.distanceM), 0f), Offset(X(c.distanceM), h), 1.5f)
             drawCircle(ink, 5.dp.toPx(), Offset(X(c.distanceM), Y(c.elevationM)), style = Stroke(2.dp.toPx()))
         }
     }
+}
+
+/** Couleurs du ruban : vert prudent, gris hachuré (inconnu), terre (difficile), rouge (restreint). */
+@Composable
+internal fun toneColors(): Map<ConfidenceTone, androidx.compose.ui.graphics.Color> = mapOf(
+    ConfidenceTone.CLEAR to MaterialTheme.colorScheme.secondary,
+    ConfidenceTone.UNKNOWN to MaterialTheme.colorScheme.outline,
+    ConfidenceTone.CAUTION to MaterialTheme.colorScheme.tertiary,
+    ConfidenceTone.BLOCKED to MaterialTheme.colorScheme.error,
+)
+
+/** La portion d'une montée, avec un peu de marge pour la voir arriver. */
+internal fun climbWindow(c: Climb, totalM: Double): ClosedFloatingPointRange<Double> {
+    val pad = ((c.toM - c.fromM) * .25).coerceAtLeast(150.0)
+    return (c.fromM - pad).coerceAtLeast(0.0)..(c.toM + pad).coerceAtMost(totalM)
 }
 
 /**
@@ -222,6 +373,8 @@ internal fun OutdoorOuting2027(
     scene: OutingScene,
     onStop: () -> Unit,
     onShowRoute: () -> Unit,
+    /** Ruban de praticabilité sous le profil, et le prochain passage à regarder depuis une position fiable. */
+    confidence: ConfidenceScene? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
@@ -252,8 +405,11 @@ internal fun OutdoorOuting2027(
                     }
                 }
                 scene.aheadFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-ahead")) }
+                val passage = confidence?.let { c -> scene.hereM?.let { OutdoorConfidence.ahead(c, it) } }
+                passage?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("outing-passage")) }
                 scene.profile?.let { p ->
-                    RouteProfile2027(p, cursor, hereM = scene.hereM, height = 110.dp) { cursor = it }
+                    RouteProfile2027(p, cursor, hereM = scene.hereM, height = 110.dp, confidence = confidence) { cursor = it }
                     cursor?.let { c ->
                         val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
                         Text(OutdoorScenes.readingFr(c, multi), style = MaterialTheme.typography.bodySmall,

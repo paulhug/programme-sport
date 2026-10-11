@@ -41,7 +41,7 @@ incertaine n'est pas affichée comme une progression. Le profil est calculé hor
 
 | Relais | Arbitrage |
 | --- | --- |
-| **WC-OUTDOOR-C01** — modules V2 candidats | `map-v2`, `navigation-v2`, `route-safety-v2`, `route-export-v2` **restent candidats, non raccordés dans ce lot** : le suivi produit est un suivi de progression sur tracé, pas un guidage tour par tour ; la confiance par segment et le transfert vers une montre seront repris avec une conception dédiée. Aucune demande de raccord à Work. |
+| **WC-OUTDOOR-C01** — modules V2 candidats | `map-v2`, `navigation-v2`, `route-export-v2` **restent candidats** : le suivi produit est un suivi de progression sur tracé, pas un guidage tour par tour. **`route-safety-v2` est raccordé depuis la recette 0.46** (§7) : sa présentation est conçue. |
 | **WC-OUTDOOR-C02** — signalements | Aucun signalement exposé dans ce lot ⇒ aucune persistance demandée. Fermé tant qu'aucune surface ne les montre. |
 | **WC-OUTDOOR-C03** — alternatives et JSON | Décision Experience : au plus **12 alternatives** gardées par jeu de paramètres, les plus anciennes retirées **et dit** (« les 12 plus récentes sont gardées ») ; jamais de troncature silencieuse. Préparation JSON native et imbrication : performance, à Work. Relais CW-OUTDOOR-002. |
 
@@ -86,3 +86,84 @@ Montage : **CW-OUTDOOR-003** (Work) — la page n'est pas raccordée par Claude,
 la carte native dans une autre mise en page (cycle de vie de la vue, gestes, caméra : plateforme).
 Preuves : `OutdoorOutingTest` (4), deux parcours de banc dans `OutdoorRoute2027JourneyTest`, rendus
 clair/sombre relus (`t21-outing`).
+
+## 7. Carte au centre, relief, praticabilité, préparation (recette Galaxy 0.46, WC-G46-MAP-01)
+
+État : **conçu et codé par Claude** (branche Claude), **intégration et validation à faire par Work**
+(CW-OUTDOOR-004). Rien n'est validé sur Galaxy.
+
+**Ordre de la page « Carte et parcours »** (décision Experience) : en-tête → **carte** (celle de
+Work, inchangée : instance, gestes, caméra, consentement des fonds) → parcours proposés → **le parcours
+choisi** (faits, états, relief et passages, praticabilité, « Avant de partir », tronçons, terrain,
+export) → **Préparer un parcours** (étapes, départ, quelle sortie, terrain d'entraînement, calcul) →
+mes parcours → hors ligne. Un parcours choisi, calculé ou rouvert ramène en haut, sur la carte ; une
+recherche d'étape ou de départ ramène à « Préparer un parcours » ; poser un point sur la carte reste en
+haut.
+
+**Relief** (`OutdoorRelief`, sur les suites reçues du profil) : montées qui comptent (≥ 25 m et ≥ 3 %
+de moyenne, hystérésis de 10 m, médiane glissante sur 3 points — un pic isolé ne fabrique ni montée ni
+pente), descentes, pente la plus raide en montée et en descente (fenêtres ≥ 100 m, comme la confiance par
+segment). Une montée ne traverse jamais une lacune ; un profil clairsemé (> 150 m entre deux points) le
+dit. Sur l'écran : bandes des montées sur le profil, puces « Montée 1 · +161 m » qui **agrandissent la
+portion** (et placent le curseur au sommet), pincer pour agrandir ou revenir, « Tout le parcours » ; en
+portion agrandie, l'échelle verticale suit la portion visible.
+
+**Praticabilité** (`OutdoorConfidence`, sur `route-safety-v2` avec le résumé de terrain déjà reçu
+avec l'itinéraire) :
+- **Ruban** sous l'axe du profil, sur la même échelle : vert « sans obstacle connu », **gris hachuré
+  « inconnu »** (ni vert ni rouge), terre « difficile ou atypique », rouge « restreint ou interdit » ;
+  légende des seuls tons présents ; la lecture du curseur ajoute le ton du point (« 1,4 km · 1811 m ·
+  sans obstacle connu »).
+- **Une phrase honnête** : « Aucun obstacle connu dans les données — ce n'est pas une garantie », « 1
+  passage restreint… à regarder avant de partir », « Praticabilité surtout inconnue… », « Aucune donnée
+  de voie pour ce tracé : on ne sait pas s'il est praticable » (GPX), « Données de voie non situées… :
+  seules des proportions sont connues » (pas de ruban dans ce cas).
+- **Répartition** : barre et longueurs exactes par ton.
+- **Passages à regarder** (difficile, incompatible, restreint) : où (« km 4,1 → 4,5 · 379 m »),
+  pourquoi (raisons de la source, attributs bruts relégués en preuve), quoi vérifier sur place (« renoncez
+  au gué si l'eau est haute ou rapide »), d'après quoi ; **toucher un passage place le même point sur le
+  profil et sur la carte** (curseur partagé ; sans profil, l'hôte situe la distance sur le tracé).
+- **Ce que les données ne disent pas**, cumulé par longueur : difficulté de sentier non cotée, trafic et
+  trottoir inconnus, ouverture d'un portail, aucune donnée de voie.
+- Avertissement de la source (`DISCLAIMER_FR`) toujours visible.
+
+Doctrine (WC-G46-MAP-01) : le mieux qu'on dise est « sans obstacle connu » — jamais « sûr ». **Un
+sentier n'est jamais présumé sûr** : sa cotation absente est dite, une cotation T3+ rend « difficile »,
+T5/T6 et via ferrata « incompatible ». **Une route n'est jamais présumée impraticable** : trafic et
+trottoir inconnus sont dits, pas punis ; seules une voie rapide, une route principale sans trottoir,
+une interdiction de la source changent le verdict. **Sans donnée, inconnu — pas dangereux.** Une pente
+issue d'un modèle de relief rend au plus « difficile », est **située** (ses bornes découpent le segment,
+voir ROUTE-SAFETY-V2 §3) et reste « à confirmer ».
+
+Décisions inclinaison/relief : la carte reste à plat par défaut (orientation et retour au nord : Work) ;
+**le relief se lit sur le profil**, seule surface où les nombres sont sourcés et exacts. Une inclinaison
+3D n'est proposée que si le moteur natif dispose d'un vrai relief (MNT) pour la zone, comme geste
+volontaire, sans nombre lu dessus. Hiérarchie du risque : restreint > incompatible > difficile >
+inconnu > sans obstacle connu ; l'inconnu n'est jamais fondu dans le vert.
+
+**Avant de partir** (`OutdoorPreparation`) : carte sans réseau (prête / à préparer / périmée →
+« Préparer la carte » mène au panneau hors ligne), itinéraire à jour (si modifié ou interrompu),
+passages (« Voir le premier »), relief (« Voir la plus raide »), **durée et lumière** (coucher du
+soleil astronomique calculé sur le téléphone au point de départ, « partez avant 16:16 pour finir de
+jour » ; sortie de nuit dite ; sans allure, « renseignez votre allure »), **conditions du jour
+toujours inconnues** (météo, neige, crue, travaux, fermetures : jamais consultées, jamais présumées
+favorables), retour (arrivée loin du départ), prévenir un proche (export GPX). Chaque état est dit par
+un signe **et** des mots (vérifié, à faire, attention, inconnu).
+
+**Sortie en cours** : le profil compact porte le ruban ; depuis une position fiable seulement,
+« Dans 380 m — Gué : impraticable en crue. » / « Passage en cours jusqu'à km 1,3 — … ».
+
+**Preuves (banc, JVM de développement — pas Android, pas Galaxy)** : `OutdoorConfidenceTest` (6 :
+sentier jamais « sûr », route jamais impraticable, passages où/pourquoi/vérifier/preuve, ruban continu,
+sans donnée = inconnu, données non placées = proportions sans ruban, passage dehors), `OutdoorReliefTest`
+(3), `OutdoorPreparationTest` (3, dont coucher du soleil à ±4 min et jour polaire), route-safety
+`aSteepPitchIsLocatedNotSpreadOverTheWholeRoute` ; `OutdoorRoute2027JourneyTest` (7, banc desktop :
+passage → même point, montée → portion agrandie puis « Tout le parcours », actions « Avant de
+partir »). Rendus clair/sombre relus (`OutdoorRender`). **Non compilé ici** : `RoutePlanner.kt`
+(réordonné et raccordé, relu ligne à ligne, équilibre syntaxique vérifié).
+
+Limites : signalements de la personne non exposés (WC-OUTDOOR-C02 reste fermé) ; topologie OSM
+candidate de Work (`OsmTopologyEvidence`) non branchée : elle entrera par `OutdoorConfidence.scene(extra
+= …)` si Work l'adapte (CW-OUTDOOR-004) ; aucune météo ; le ruban n'est pas dessiné sur la carte native
+(décision : la carte garde le tracé ; le point touché y est montré).
+

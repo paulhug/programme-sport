@@ -173,6 +173,19 @@ class SegmentConfidenceTest {
         SegmentVerdict.entries.forEach { assertFalse(it.labelFr, Regex("sûr|sécuris|garanti", RegexOption.IGNORE_CASE).containsMatchIn(it.labelFr)) }
     }
 
+    /** Recette Galaxy 0.46 (Outdoor) : une pente raide de 150 m ne rend pas « difficile » un tracé de 5 km entier. */
+    @Test
+    fun aSteepPitchIsLocatedNotSpreadOverTheWholeRoute() {
+        // DÉMONSTRATION : 0,0005° ≈ 55,6 m ; plat, puis +60 m sur 3 pas (≈ 36 %), puis plat.
+        val pts = (0..90).map { k -> GeoPoint(45.0 + k * 0.0005, 6.0, 1000.0 + when { k < 40 -> 0.0; k < 43 -> (k - 39) * 20.0; else -> 60.0 }) }
+        val route = RunningRoute("s", "s", pts.first(), pts, 0.0, null, null, mode = RunMode.TRAIL, computedAt = 0, travel = TravelMode.WALK)
+        val a = engine.assess(SegmentConfidence.Input(route, walk))
+        val steep = a.segments.filter { it.verdict == ATYPICAL_OR_DIFFICULT }
+        assertEquals(1, steep.size)
+        assertTrue("la portion raide est située : ${steep.single().fromM}–${steep.single().toM}", steep.single().lengthM < 400 && steep.single().fromM > 1900)
+        assertTrue("le reste n'est pas déclaré difficile", (a.lengthByVerdict[INSUFFICIENT_DATA] ?: 0.0) > 4000)
+    }
+
     @Test
     fun userFeedbackIsAppliedWhereItWasMadeAndNeverOverridesTheSource() {
         val pts = (0..60).map { GeoPoint(45.0 + it * 0.0005, 6.0) }

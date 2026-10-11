@@ -14,11 +14,11 @@ A=$SRC/app-ui/src/main/kotlin/com/programmesport/adaptive; L=$SRC/tools/local-jv
 OUT=${V2_HARNESS_OUT:-$SRC/tools/v2/.out}; LIBS=$OUT/compose-libs; O=$OUT
 COMPILER="$L/kotlin-compiler-embeddable-2.4.20.jar:$L/kotlin-stdlib-2.4.20.jar:$L/kotlin-script-runtime-2.4.20.jar:$L/kotlin-reflect-2.4.20.jar:$L/annotations-26.0.2.jar:$L/kotlinx-coroutines-core-jvm-1.10.2.jar"
 DEPS=$(ls $L/kotlin-stdlib-*.jar $L/kotlinx-serialization-json-jvm-*.jar $L/kotlinx-serialization-core-jvm-*.jar $L/kotlinx-coroutines-core-jvm-1.10.2.jar $L/hamcrest-core-1.3.jar | tr '\n' ':')
-MODULES="$O/domain-model:$O/engine-core:$O/anatomy-v2:$O/editorial-2027:$O/experience-2027:$O/exercise-visual-2027"
+MODULES="$O/domain-model:$O/engine-core:$O/anatomy-v2:$O/editorial-2027:$O/map-v2:$O/route-safety-v2:$O/experience-2027:$O/exercise-visual-2027"
 PLUGIN=$LIBS/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar
 SANTE="$A/DesignSystem.kt $A/SportIcons.kt $A/HealthDashboardReading.kt $A/HealthMetricReading.kt $A/HealthReading2027.kt $A/HealthCharts2027.kt $A/Health2027.kt $A/HealthMetricViews.kt"
 # Entraînement 2027 : écrans de présentation pure (l'hôte branché sur AppModel n'est pas compilé ici).
-TRAINING="$A/Training2027.kt $A/LiveSessionBar2027.kt $A/GlobalSearch2027.kt $A/TodayModules2027.kt $A/AssistantReadiness2027.kt $A/HealthHistory2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt"
+TRAINING="$A/Training2027.kt $A/LiveSessionBar2027.kt $A/GlobalSearch2027.kt $A/TodayModules2027.kt $A/AssistantReadiness2027.kt $A/HealthHistory2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt $A/OutdoorReadings2027.kt"
 OPTS="-no-stdlib -jvm-target 17 -module-name app-ui -opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
 cp_of() { ls $LIBS/$1/*.jar | grep -v "kotlinx-coroutines-core\|annotations-23" | tr '\n' ':'; }
 kc() { java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin=$PLUGIN -Xplugin=$L/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar "$@" > $OUT/.compose-check.log 2>&1 || true
