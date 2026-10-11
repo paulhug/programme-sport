@@ -15,6 +15,16 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
+## Grand cycle — clôture interne du lot B (11 octobre)
+
+Les deux contre-épreuves tactiles du checkpoint A sont vertes. Défaut réel de transmission de
+source Santé corrigé et vérifié jusqu’à l’original/retour à la période. Effacement immédiat du
+diagnostic de position/rendu à la fermeture vérifié dans la fenêtre hôte protégée. Recyclage des
+vignettes/thème/guide absent vert. Union de 459 cas ciblés : aucun échec/skipped restant ; dernier
+passage Android Samsung 44/44 vert, compilation unit/instrumentation source réussie.
+[Portée et reçus](docs/WORK-CYCLE-2027-20261011.md). **Aucune clôture physique** de GPS/tuiles/GPU,
+Gemma réel, grande archive SQLCipher, TalkBack/mort OS ou SEC-O2. Aucun APK/Release nouveau.
+
 ## Grand cycle mandat 6108581566 — checkpoint A (11 octobre)
 
 Huit relais adoptés raccordés dans Android ; compilation avec le vrai SDK Samsung et sources

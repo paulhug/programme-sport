@@ -477,4 +477,39 @@ class Health2027JourneyTest {
             tap("health-back");waitTag("health-home-fine-heart")
         } finally { database.helper.close() }
     }
+
+    @Test fun longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth() {
+        val database=SyntheticHealthDatabase();val data=database.data
+        val older=heart(601,today.minusYears(4),62,84)
+        val current=heart(602,today,60,70)
+        val other=heart(603,today,120,130).copy(provenance=current.provenance.copy(deviceId="SYNTHETIC-OTHER"))
+        data.confirm(EpisodeFixtures.put(data,listOf(older,current,other)).id,true)
+        val key=com.programmesport.experience.health.SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(current))
+        val otherKey=HealthMetricExplorer.sourceKey(other)
+        fun choosePeriod(label:String) {
+            val actions=compose.onNodeWithTag("health-history-chart").performScrollTo()
+                .fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            compose.runOnIdle {assertTrue(actions.first {it.label.startsWith(label)}.action())}
+            tap("health-history-open")
+        }
+        try {
+            compose.setContent {MaterialTheme {Health2027({},{},{_,_->},data,
+                initialMetricKey=HealthReading2027.keyText(key),metricRequest=1,clock=noon)}}
+            waitTag("health-metric-chart");tap("health-metric-history");waitTag("health-history-chart")
+            tap("health-history-source-$otherKey")
+            choosePeriod(today.year.toString())
+            waitTag("health-history-chart")
+            choosePeriod(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.FRENCH).format(today))
+            waitTag("health-history-chart")
+            choosePeriod(DateTimeFormatter.ofPattern("d MMMM yyyy",Locale.FRENCH).format(today))
+            waitTag("health-metric-chart");tap("health-find-min")
+            readout().assertTextContains("120 bpm",substring=true) // not 60 bpm from the entry source
+            tap("health-point-evidence");waitText("Fermer")
+            compose.onNodeWithText("Fermer").performClick();waitTag("health-metric-chart")
+            tap("health-back");waitTag("health-history-chart")
+            compose.onNodeWithTag("health-history-res-day").assertIsSelected()
+            compose.onNodeWithTag("health-history-source-$otherKey").assertIsSelected()
+            assertEquals(setOf(older,current,other),data.current(Instant.parse(older.time.start),Instant.parse(other.time.end!!)).records.map {it.raw}.toSet())
+        } finally {database.helper.close()}
+    }
 }

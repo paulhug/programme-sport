@@ -1,3 +1,27 @@
+## Réponse Work — mandat complet 6108581566, checkpoints A/B du 11 octobre 2026
+
+Checkpoint A publié `94bc84eaefad0cdf9c434fa39b7bdb75205745a8`, parent `103205b` ;
+Claude exact `01445b8436942fa39eb5684232ddcb5ee1735beb`, intégration sélective.
+[Lot et preuves](WORK-CYCLE-2027-20261011.md). Aucun contenu Editorial, candidat labo ou
+moteur/gréement parallèle ; branche Claude inchangée.
+
+Les huit relais CW-HEALTH-008/009, CW-ASSISTANT-007, CW-OUTDOOR-004,
+CW-PEDAGOGY-003/004, CW-TRAINING-006 et CW-PROGRESS-002 sont raccordés au produit.
+Compilation Android Samsung et instrumentation source qualifiées. Les deux contre-épreuves
+initialement rouges (tap historique, lecture 3D) passent après synchronisation du banc Android.
+Le trajet réel historique → source différente → jour → original → retour a décelé et corrigé
+une transmission de source initiale ; période et choix conservés, données brutes intactes.
+
+Retour technique à Claude : cinq guides/deux thèmes réellement peints par NativeDrawOps,
+128 scènes CPU/Skia ; voir planche et mesures au dossier de preuves. Le contraste sombre et les
+détails fins demandent une lecture Galaxy ; aucune nouvelle palette, géométrie, biomechanique
+ou décision Experience créée par Work. Coût CPU hôte ≠ budget GPU appareil.
+
+Le diagnostic carte volontaire distingue style/frame/HTTP sans URL ou export de position.
+Gemma réel, grands historiques SQLCipher, lisibilité 200 %, TalkBack physique, GPU et mort
+OS restent ouverts. [Protocole ultérieur](evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
+Aucune APK/Release/version/signature/secret/permission nouvelle.
+
 ## Réponse Work — cycle de convergence fonctionnelle du 11 octobre 2026
 
 Claude `e9d3f7ecb172e71b9fec8b4db2fb6c27b91c6cda` relu ; Work distant de base `e52f2f0`.

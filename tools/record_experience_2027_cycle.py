@@ -20,7 +20,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     suites = []
     for module, task in [("experience-2027", "test"), ("exercise-visual-2027", "test"),
-                         ("route-safety-v2", "test"), ("app-ui", "testDebugUnitTest")]:
+                         ("route-safety-v2", "test"), ("engine-core", "test"), ("app-ui", "testDebugUnitTest")]:
         for path in sorted((ROOT / module / "build/test-results" / task).glob("TEST-*.xml")):
             root = ET.parse(path).getroot()
             cases = []
@@ -42,7 +42,8 @@ def main():
     log = args.log.read_text()
     result = dict(phase=args.phase, runtime="Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
                   samsungOfficialSdk=args.samsung, buildSuccessful="BUILD SUCCESSFUL" in log,
-                  sourceFingerprint=digest, suites=suites,
+                  sourceFingerprint=digest, sourceFingerprintScope="Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+                  suites=suites,
                   totals={key: sum(s[key] for s in suites) for key in ("tests", "failures", "errors", "skipped")})
     (out / "results.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     (out / "sources.json").write_text(json.dumps(dict(fingerprint=digest, files=files), indent=2) + "\n")

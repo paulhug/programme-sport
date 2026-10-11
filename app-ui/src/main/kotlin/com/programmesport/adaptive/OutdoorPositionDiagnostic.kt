@@ -51,10 +51,16 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
         probe.renderer.begin(NativeTileDiagnostics.snapshot())
         onDispose {probe.renderer.end()}
     }
+    fun close() {
+        // Explicit close clears before the next Compose disposal/frame, including system back.
+        latitude="";longitude="";measured=null;rendering=null;attempted=false
+        probe.renderer.end()
+        dismiss()
+    }
     fun point()=latitude.replace(',','.').toDoubleOrNull()?.let {lat->longitude.replace(',','.').toDoubleOrNull()?.let {lon->GeoPoint(lat,lon).takeIf {it.valid()}}}
     fun coord(p:GeoPoint?)=p?.let {String.format(Locale.ROOT,"%.7f, %.7f",it.lat,it.lon)} ?: "indisponible"
     fun metres(d:Double?)=d?.let {String.format(Locale.ROOT,"%.2f m",it)} ?: "non mesuré"
-    Dialog(dismiss,properties=DialogProperties(securePolicy=SecureFlagPolicy.SecureOn)) {
+    Dialog(::close,properties=DialogProperties(securePolicy=SecureFlagPolicy.SecureOn)) {
         Surface {Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("Diagnostic de position local",style=MaterialTheme.typography.titleLarge)
             Text("Mesure volontaire, sans fichier, journal ni transmission. Les coordonnées disparaissent à la fermeture ou en quittant Outdoor.")
@@ -86,7 +92,7 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Transport du processus depuis l’ouverture, hors cache interne : ${r.tiles.summary()}")
                 Text("Une réponse HTTP ou une image complète du SDK ne prouve pas que le fond et le marqueur sont correctement visibles. Le contrôle visuel sur appareil reste nécessaire.")
             }
-            TextButton(dismiss) {Text("Fermer et effacer la mesure")}
+            TextButton(::close) {Text("Fermer et effacer la mesure")}
         }}
     }
 }

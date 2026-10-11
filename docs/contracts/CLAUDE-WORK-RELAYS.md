@@ -638,3 +638,23 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 | 2026-10-09 | `4e6dfe9` | `c504c87` | Primitives Santé de Work arbitrées : 001–004 adoptées, 005 adaptée, 006 fermée ; intégration à la fusion. |
 | 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |
+
+## Réponse Work — mandat 6108581566, checkpoints A/B du 11 octobre 2026
+
+Copie Work du registre Claude exact `01445b8436942fa39eb5684232ddcb5ee1735beb` ; branche Claude inchangée.
+Checkpoint A publié `94bc84e`, puis lot B de contre-épreuves. [Bilan et portée](../WORK-CYCLE-2027-20261011.md).
+
+| Relais | État sur Work | Preuve restante |
+| --- | --- | --- |
+| CW-HEALTH-008 | Raccordé, compilé Android Samsung, lecteur et trajet réel jusqu’à l’original/retour testés. Source changée réellement transmise. | Archive réelle SQLCipher/latence Galaxy. |
+| CW-HEALTH-009 | Brief/synchronisation raccordés, compilés, parcours/auto-sync/reprise du stockage testés hôte. | Provider/permissions et cycle physique. |
+| CW-ASSISTANT-007 | Runtime courant du modèle sélectionné, fichier/reçu/moteur/modèle/inférence distincts ; tests état/identité/processus/conversation verts. | Vraie conversation avec poids Gemma. |
+| CW-OUTDOOR-004 | Carte retenue, préparation/relief/confiance Claude intégrés ; tests scènes, gestes, transport, location/permissions/âge verts. | Carte GPU/terrain, retour tactile dehors ; topologie Grok non transférée. |
+| CW-PEDAGOGY-003 | Figure réelle, worker/cache borné, test Android recyclage/thème/repli vert. | Coût et lisibilité des listes Galaxy. |
+| CW-TRAINING-006 | Partition et durée d’affichage commune, Assistant aligné sans changer Coach/prescriptions ; tests verts. | 360 dp, police 200 %, gestes/TalkBack physique. |
+| CW-PROGRESS-002 | Régularité dessinée raccordée aux faits du journal, tests moteur/Compose verts. | Année à 360 dp, grands caractères/TalkBack physique. |
+| CW-PEDAGOGY-004 | Cinq guides fermés par défaut, native DrawOps préparés hors Main, 128 scènes CPU/Skia et interactions/playback/mouvement réduit/actions accessibles verts. | GPU, contraste sombre/détails, coût réel et relecture professionnelle. |
+
+Union de 459 cas ciblés verts, dernier passage app-ui 44/44 ; compilation Samsung réelle et
+sources instrumentées réussie. Les reçus rouges initiaux restent visibles. KVM/appareil absents,
+aucun succès instrumenté/Galaxy inventé. Aucune APK/Release/version/signature/secret/permission.

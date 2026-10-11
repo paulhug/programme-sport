@@ -198,10 +198,10 @@ internal fun Health2027(
     if (historyVisible && historyKey != null && bounds != null) {
         holder.SaveableStateProvider("history:${HealthReading2027.keyText(historyKey)}") {
             HealthHistoryHost2027(d, historyKey, bounds!!, zone, now.toLocalDate(), refresh,
-                onDay = { day ->
+                onDay = { dayKey, day ->
                     historyReturnDepth = HealthNav.decode(navText).size
                     historyVisible = false
-                    go(HealthNav.Place.Metric(historyKey, HealthPeriod.DAY, day))
+                    go(HealthNav.Place.Metric(dayKey, HealthPeriod.DAY, day))
                 }, onBack = { historyVisible = false })
         }
         return

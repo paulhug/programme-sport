@@ -1,0 +1,4146 @@
+{
+  "scope": "Union of completed targeted suites; last receipt per test ID, not a full gate or all tests rerun at final source",
+  "tests": 459,
+  "failures": 0,
+  "skipped": 0,
+  "modules": {
+    "app-ui": 207,
+    "engine-core": 45,
+    "exercise-visual-2027": 44,
+    "experience-2027": 154,
+    "route-safety-v2": 9
+  },
+  "cases": [
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "name": "nothingIsRetainedOnceNoTurnIsInFlight",
+      "phase": "consolidated-final",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "name": "aReplySaysWhenTheHealthArchiveWasRead",
+      "phase": "consolidated-final",
+      "seconds": 0.01,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "name": "theDraftNeverEntersSavedStateAndFollowsItsThread",
+      "phase": "consolidated-final",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "name": "ordinaryQuestionsAreNotPulledTowardsSportOrHealth",
+      "phase": "consolidated-final",
+      "seconds": 0.296,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "name": "theWelcomeIsGeneralistAndDataIsAChoice",
+      "phase": "consolidated-final",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "name": "aLateAnswerNeverRecreatesAnErasedThread",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "name": "anInstalledFileIsNeverPresentedAsAWorkingConversation",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "name": "eachReplySaysWhenItDidNotComeFromTheModel",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "name": "everyPhaseIsDistinctAndSaysWhatHappensToAMessage",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "name": "sameDayRestoresReadingButKeepsTheBottomWhenTheUserWasThere",
+      "phase": "consolidated-final",
+      "seconds": 0.011,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "name": "aGlanceAwayKeepsTheExactReadingPosition",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "name": "noHistoryOrAClockGoingBackwardsOpensAtTheBottom",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "name": "aNewDayOpensAtTheBottomWithADayMarkerAndAWayBack",
+      "phase": "consolidated-final",
+      "seconds": 0.017,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "name": "midnightAloneDoesNotResetAConversationInProgress",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chart.TimeGapsTest",
+      "name": "aDailyMetricMissingThreeDaysIsAGapNotASlope",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chart.TimeGapsTest",
+      "name": "noInferenceFromTooFewOrUnorderedPoints",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chart.TimeGapsTest",
+      "name": "ordinaryIrregularityIsNotAGap",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chart.TimeGapsTest",
+      "name": "theFloorKeepsShortSkipsTogether",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthBriefTest",
+      "name": "theMorningBriefReadsTheNightAndTheHeartFirstAndIsDated",
+      "phase": "consolidated-final",
+      "seconds": 0.212,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthBriefTest",
+      "name": "theEveningBriefFollowsTheDayAndARecentSessionOpensAGentleOption",
+      "phase": "consolidated-final",
+      "seconds": 0.095,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthBriefTest",
+      "name": "anOldSessionIsNotNewsAndNothingIsInventedWhenLittleIsKnown",
+      "phase": "consolidated-final",
+      "seconds": 0.022,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthBriefTest",
+      "name": "theMomentFollowsTheClock",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "revisionMarkerFollowsProviderEvidenceAndPreservesExactObservation",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "aggregateWithoutIntervalProofIsStillExplicitlyUnverified",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "otherProducersAndTransportReplayNeverChangeThisSourceTotal",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "crossingMidnightAndUnknownWindowNeverBecomeVerifiedDayTotals",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "compactSleepFactsGiveTotalsWithoutInventingABandOrAnAwakening",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "verifiedReceivedSumAndOverlapAreDifferentAndUncertainTotalsHaveNoStatistics",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "probableAndAmbiguousEpisodeCandidatesStaySeparateRegardlessOfOverlap",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "name": "dstDaysUseTheirReal23And25HourBoundaries",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "silenceIsReportedOnlyWhenItExceedsTheSeriesOwnCadence",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "relativeAgesAreHuman",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "aDenseSeriesKeepsTrueExtremesInEachSlice",
+      "phase": "consolidated-final",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "futureDaysAreNeitherDataNorAbsence",
+      "phase": "consolidated-final",
+      "seconds": 0.014,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "emptySeriesSaysSoAndSparseSeriesInventsNoGapCadence",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "severalSourcesForOneMetricAreCountedNeverAveraged",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "absenceIsNeverDrawnAndEveryPlottedPointIsARealObservation",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "unusualIsACountNeverADiagnosis",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "noNightsIsAnHonestEmptyState",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "daylightSavingDaysKeepTheirOwnValues",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "nightsAreDatedByWakeCountedOnceAndNeverGivenInventedPhases",
+      "phase": "consolidated-final",
+      "seconds": 0.01,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "anActivitySeenTwiceCountsOnceAndEmptyWeeksCountZero",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "aDayWithoutStepsIsAbsentNotZeroAndTodayIsPartial",
+      "phase": "consolidated-final",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "valuesNeverGainPrecisionTheyDoNotHave",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "emptyAndLimitedHomesAreHonest",
+      "phase": "consolidated-final",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "usualRangeNeedsEnoughPriorObservationsAndIsPersonal",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "aggregatedDaysAreCalculationsAndSayItAndALimitedReadIsPartial",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "inspectionAlwaysLandsOnARealObservationAndStepsAreAccessible",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "heartDistributionCountsMeasuresNotTimeAndPressureIsPairedStrictly",
+      "phase": "consolidated-final",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "homeShowsOnlyWhatExistsAndSaysChangesAndSilencesFactually",
+      "phase": "consolidated-final",
+      "seconds": 0.017,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "aDailyValueReceivedTodayIsCompleteOnlyQuantitiesArePartial",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "name": "sourcesAreNeverMixedAndDuplicatesCountOnce",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthHistoryTest",
+      "name": "readingRefusalAndEmptinessAreSaidPlainly",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthHistoryTest",
+      "name": "resolutionsAreOfferedByWhatFitsAScreenNotRefusedAsTooDense",
+      "phase": "consolidated-final",
+      "seconds": 0.012,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthHistoryTest",
+      "name": "intervalQuantitiesShowOnlyVerifiedDailyTotals",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthHistoryTest",
+      "name": "yearsShowEachSourceSeparatelyAndAGapIsSaidNeverZero",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthSyncTest",
+      "name": "pauseDisconnectAndEraseAreThreeDifferentThings",
+      "phase": "consolidated-final",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthSyncTest",
+      "name": "upToDateSaysWhenAndWhatComesNext",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthSyncTest",
+      "name": "pendingItemsWaitForYouNeverForAnAutomaticConfirmation",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthSyncTest",
+      "name": "lostPermissionsPausesAndUnavailabilityAreNamed",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "periodsMoveByTheirOwnLength",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "numbersReadTheSameWayWhateverTheirSizeOrOrigin",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "aLateImportOfOldMeasuresLandsOnItsMeasureDateNotOnToday",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "durationAxesStartAtZeroHours",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "unmergedNightSourcesStayDistinctAndEachOriginalCanBeOpened",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "missingProvenanceStaysVisibleAsSuch",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "navigationRestoresExactPlacesAndSurvivesCorruption",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "unmergedSessionsKeepBothSourcesWithoutExperienceIdentityHeuristics",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "unreadPhasesAreNeitherDrawnNorDeclaredMissing",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "metricDetailChoosesPointsOrDaysByNatureAndComparesHonestly",
+      "phase": "consolidated-final",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "eachMetricGetsTheViewOfItsNatureAndEachSourceItsOwnSection",
+      "phase": "consolidated-final",
+      "seconds": 0.029,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "longWindowsUseWorkAggregatesWithoutTurningSingleMeasuresIntoCalculations",
+      "phase": "consolidated-final",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes",
+      "phase": "consolidated-final",
+      "seconds": 0.997,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "navigationDepthStaysBounded",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "eachNightOfTheSleepChartsReadsExactlyAndANightAfterMidnightKeepsItsEve",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "sleepUniverseShowsNightsNotDuplicatedDurationSeries",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "daysBeforeTheArchiveBeginsAreNotAbsences",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "name": "shortWindowsAreGraduatedAtTheScaleOfTheirMinutes",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "name": "aPassageCanBeShownOnTheMapWithoutAProfile",
+      "phase": "consolidated-final",
+      "seconds": 0.029,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "name": "passagesSayWhereWhyWhatToCheckAndOnWhichEvidence",
+      "phase": "consolidated-final",
+      "seconds": 0.029,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "name": "aRoadIsNeverPresumedImpassableOnFoot",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "name": "withoutAnyWayDataTheRouteIsUnknownNotDangerous",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "name": "aTrailIsNeverPresentedAsSafeAndItsSilenceIsSaid",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "name": "unplacedDataGivesProportionsButNoRibbon",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "name": "aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes",
+      "phase": "consolidated-final",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "name": "anUncertainPositionGivesTheReasonAndNoProgress",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "name": "withoutRouteOrProfileTheScreenSaysSo",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "name": "theReliefAheadIsReadOnlyOnReceivedRelief",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "name": "everyLineComesFromARealFactOrAnAdmittedSilence",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "name": "sunsetIsComputedOnThePhoneWithinMinutes",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "name": "lateStartsAndMissingPaceAreSaid",
+      "phase": "consolidated-final",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorReliefTest",
+      "name": "aClimbNeverCrossesAGapAndTotalsBecomeMinimums",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorReliefTest",
+      "name": "aSparseProfileSaysItCanHideASteeperPart",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorReliefTest",
+      "name": "climbsAreTheOnesThatCountInRouteOrder",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "name": "theCursorIsSharedBetweenProfileAndMap",
+      "phase": "consolidated-final",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "name": "statusesSayStalePartialAndOutdatedOffline",
+      "phase": "consolidated-final",
+      "seconds": 0.007,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "name": "reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "name": "durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "name": "progressIsShownOnlyWhenReliableOtherwiseTheReason",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "name": "withoutReliefTheAscentIsSaidUnknownOrSourceEstimated",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "name": "everyPrescribedExerciseHasMoreThanTheCatalogueSheet",
+      "phase": "consolidated-final",
+      "seconds": 0.069,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "name": "aGuideNeverPrescribesNorPromisesNorAttributes",
+      "phase": "consolidated-final",
+      "seconds": 0.039,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "name": "theSheetUsesTheBestContentAndNeverInventsACorrection",
+      "phase": "consolidated-final",
+      "seconds": 0.011,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "name": "everyEssentialGuideIsCompleteAndNamesARealExercise",
+      "phase": "consolidated-final",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "name": "aSheetNeverDropsTheCatalogueCoachingCaution",
+      "phase": "consolidated-final",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.programs.ProgramsHubTest",
+      "name": "referenceProgrammesNeverDisappearAndRealMeasuresAloneMakeAGauge",
+      "phase": "consolidated-final",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressRhythmTest",
+      "name": "longHistoriesShowTheLastYearAndSaySo",
+      "phase": "consolidated-final",
+      "seconds": 0.024,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressRhythmTest",
+      "name": "activeDaysAreDatedColouredByNatureAndReadable",
+      "phase": "consolidated-final",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "name": "aGapFollowsTheSeriesCadenceNotAFixedDuration",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "name": "chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "name": "aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "name": "theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchTest",
+      "name": "personalDataIsSearchedOnlyInItsScopeAndNothingIsInvented",
+      "phase": "consolidated-final",
+      "seconds": 0.058,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchTest",
+      "name": "accentsTyposPluralsAndOtherNamesStillFind",
+      "phase": "consolidated-final",
+      "seconds": 0.058,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchTest",
+      "name": "descriptionsAnswerButCountLessThanNames",
+      "phase": "consolidated-final",
+      "seconds": 0.007,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchTest",
+      "name": "tractionFindsRealContentNotOnlyADestination",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchVolumeTest",
+      "name": "largeJournalKeepsTheExactCountAndEditorialOrderWithBoundedVisibleGroups",
+      "phase": "consolidated-final",
+      "seconds": 0.066,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchVolumeTest",
+      "name": "cancellationOfAnObsoleteQueryNeverReturnsAPartialScene",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "theGestureOfTheDayComesFromTheNextSessionAndChangesWithTheDay",
+      "phase": "consolidated-final",
+      "seconds": 0.185,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "sessionHeroShowsStructureFromThePrescriptionNotInventedTimes",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "everyHeroStateIsTruthful",
+      "phase": "consolidated-final",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "muscleFocusComesFromTheAnatomyCatalogWeightedBySets",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "aRetiredPhraseIsSaidNotReplaced",
+      "phase": "consolidated-final",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "anOpenSessionIsResumedByTheHeroNotStartedAgain",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "headerAndEpigraphCarryDateWeekAndFullAttribution",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "pagesTraversePastDaysTodayAndUndatedNextSessions",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "rhythmCountsOnlyVerifiedDurationsAndNeverTurnsUnknownIntoZero",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "signalsKeepInstantSourceAndAskForASecureWindow",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "theWeekIsSplitBySportFamilyFromVerifiedDurationsOnly",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "name": "capAndQuickActionsKeepEveryCapabilityOfTheOldScreen",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "name": "signalsProgressAndGoalsNavigate",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "name": "heroOpensTheSessionAndLongPressOffersEveryQuickAction",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "name": "reducedMotionShowsTheFinalStateImmediately",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "name": "theEpigraphFollowsTheDayItWasShownOn",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "name": "scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "name": "swipingBetweenDaysSettlesWithOneHapticAndAnnouncesTheDay",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.LivePresenceTest",
+      "name": "noTechnicalIdentifierReachesTheScreen",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.LivePresenceTest",
+      "name": "theBadgeSaysWhatIsHappeningNowWithHumanNamesAndOnlyProvenProgress",
+      "phase": "consolidated-final",
+      "seconds": 0.031,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.LivePresenceTest",
+      "name": "startDatesAreCivilFacts",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.LivePresenceTest",
+      "name": "aSessionLeftOpenStaysInTheBarAndDoesNotTakeOverTheAppAtLaunch",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.PlanDurationConvergenceTest",
+      "name": "tempoSidesIntervalsAndRestsUseOneDurationAcrossPreviewsAndAssistantText",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.SessionScoreTest",
+      "name": "eachMomentSaysWhatYouWouldBeDoing",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.SessionScoreTest",
+      "name": "everySetIsABeatAndRestsAreThePrescribedOnes",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.SessionScoreTest",
+      "name": "runningPlansAndEmptyPlansStayHonest",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "loadStepsFollowTheRealInventoryThenTheUsualGrid",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning",
+      "phase": "consolidated-final",
+      "seconds": 0.024,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "aLiveReplacementIsReportedAndItsResultsAreKept",
+      "phase": "consolidated-final",
+      "seconds": 0.021,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "cuesNeverReplayAndRespectWhatHappened",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone",
+      "phase": "consolidated-final",
+      "seconds": 0.009,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts",
+      "phase": "consolidated-final",
+      "seconds": 0.031,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt",
+      "phase": "consolidated-final",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "name": "finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone",
+      "phase": "consolidated-final",
+      "seconds": 0.012,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "anglesArePlausibleAndKneesBendForward",
+      "phase": "consolidated-final",
+      "seconds": 0.093,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "realConstraintsHoldAtEveryInstant",
+      "phase": "consolidated-final",
+      "seconds": 0.06,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+      "phase": "consolidated-final",
+      "seconds": 0.343,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+      "phase": "consolidated-final",
+      "seconds": 0.024,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "optionsReducedMotionAndDeterminism",
+      "phase": "consolidated-final",
+      "seconds": 0.528,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+      "phase": "consolidated-final",
+      "seconds": 0.026,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "name": "boneLengthsNeverChangeOnlyForeshortenWithinBounds",
+      "phase": "consolidated-final",
+      "seconds": 0.024,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.GuideThumbnailsTest",
+      "name": "anExerciseWithoutGuideKeepsItsSheetDrawing",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.GuideThumbnailsTest",
+      "name": "everyGuideHasAThumbnailCutFromItsOwnFigure",
+      "phase": "consolidated-final",
+      "seconds": 0.372,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "selectingAnErrorShowsItsFaultAtTheRightStep",
+      "phase": "consolidated-final",
+      "seconds": 0.04,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "corruptNativeEventsAreIgnored",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "explicitSelectionMatchesTouchAndRefusesHiddenTargets",
+      "phase": "consolidated-final",
+      "seconds": 0.131,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "viewportFollowsZoomAndPanAndStaysOnTheFigure",
+      "phase": "consolidated-final",
+      "seconds": 0.022,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "hapticsFollowGesturesNotPlayback",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+      "phase": "consolidated-final",
+      "seconds": 0.009,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+      "phase": "consolidated-final",
+      "seconds": 0.028,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "theSessionTempoNotationIsReadWithoutGuessing",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "theFrameIsStableThroughTheRepAndHoldsEveryMarker",
+      "phase": "consolidated-final",
+      "seconds": 0.419,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "setupViewShowsTheBarInTheHooksWithSetupMarkers",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+      "phase": "consolidated-final",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+      "phase": "consolidated-final",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "name": "timelineFollowsTheGuideTempoAndBreathing",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "name": "everyGuideCoversEveryTopicOrSaysWhyNot",
+      "phase": "consolidated-final",
+      "seconds": 0.073,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "name": "theDrawingObeysItsOwnCues",
+      "phase": "consolidated-final",
+      "seconds": 0.058,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "name": "identifiersAreUniqueAndReferencesResolve",
+      "phase": "consolidated-final",
+      "seconds": 0.025,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "name": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+      "phase": "consolidated-final",
+      "seconds": 0.041,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "name": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+      "phase": "consolidated-final",
+      "seconds": 0.031,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "profileViewIsExactlyThePlaneOfTheFigure",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "readingsAreMeasuredInTheJointPlane",
+      "phase": "consolidated-final",
+      "seconds": 0.009,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "touchPicksTheJointNearestTheEyeWhenTwoOverlap",
+      "phase": "consolidated-final",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage",
+      "phase": "consolidated-final",
+      "seconds": 0.006,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "whatThe3DMovedFromTheProfileIsMeasuredAndBounded",
+      "phase": "consolidated-final",
+      "seconds": 0.043,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "rendererIsStableDeterministicAndDescribed",
+      "phase": "consolidated-final",
+      "seconds": 2.664,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "standingMeansStraightKnees",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "pushUpElbowsAt45AndNeverTowardTheFloor",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "squatKneesFollowTheToesAndTheFaultDoesNot",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "identitiesMatchTheProfileGuides",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "benchGripFollowsTheGuideAndTheElbowsLandInItsRange",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "name": "everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges",
+      "phase": "consolidated-final",
+      "seconds": 0.036,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "theRealTrekIsGeometricallyValidButItsTrailsAreNotGuaranteed",
+      "phase": "consolidated-final",
+      "seconds": 0.289,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "publicIgnLoopIsPlacedAndMostlyLikelyForWalking",
+      "phase": "consolidated-final",
+      "seconds": 0.038,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "anImportedTraceWithoutDataIsNeverCalledSuitable",
+      "phase": "consolidated-final",
+      "seconds": 0.023,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "aSteepPitchIsLocatedNotSpreadOverTheWholeRoute",
+      "phase": "consolidated-final",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "workTerrainWithAMissingStepCannotBePlaced",
+      "phase": "consolidated-final",
+      "seconds": 0.009,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "rulesAreExplainableAndModeSpecific",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "theRouteWorkRejectsShowsWhereAndWhy",
+      "phase": "consolidated-final",
+      "seconds": 0.382,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "userFeedbackIsAppliedWhereItWasMadeAndNeverOverridesTheSource",
+      "phase": "consolidated-final",
+      "seconds": 0.023,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "name": "publicBrouterLoopDependsOnTheMode",
+      "phase": "consolidated-final",
+      "seconds": 1.012,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "name": "filePresenceReceiptLoadingAndConversationAreDifferentEvidence",
+      "phase": "consolidated-final",
+      "seconds": 0.04,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+      "name": "actualNativeLabelMetricsAreFiniteAndTheirPhoneScaleIsReportedToClaude",
+      "phase": "samsung-first-pass",
+      "seconds": 3.635,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord",
+      "phase": "samsung-first-pass",
+      "seconds": 3.017,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "theChartCanBeExploredWithoutTouchThroughAccessibilityActions",
+      "phase": "samsung-first-pass",
+      "seconds": 0.286,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "nothingBeforeTheArchiveBeginsCanBeBrowsedAsIfItWereAbsent",
+      "phase": "samsung-first-pass",
+      "seconds": 0.238,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "healthConnectSleepWindowsSpanThreeMonthsWithoutInventingASleepDuration",
+      "phase": "samsung-first-pass",
+      "seconds": 0.338,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "aMonthOfCalculatedDaysOpensTheOriginalMeasuresOfADay",
+      "phase": "samsung-first-pass",
+      "seconds": 0.502,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "samsungScoresAndSuppliedSkinExtremaStayOpenableAsReceived",
+      "phase": "samsung-first-pass",
+      "seconds": 0.494,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "aMetricOpenedFromTodayReopensOnEachRequestButNotOnRecreation",
+      "phase": "samsung-first-pass",
+      "seconds": 0.334,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "allHistoryHasNeitherPreviousWindowNorComparison",
+      "phase": "samsung-first-pass",
+      "seconds": 0.234,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "revisionExclusionOriginalAndExplicitAssistantContextShareTheIntegratedFacts",
+      "phase": "samsung-first-pass",
+      "seconds": 0.36,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "chartScrubPeriodAndBackRemainInsideTheRealScrollableHealthPage",
+      "phase": "samsung-first-pass",
+      "seconds": 0.272,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "aNightChosenOnTheDurationsChartReadsExactlyAndOpens",
+      "phase": "samsung-first-pass",
+      "seconds": 0.198,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "aPinnedMetricStaysOnTheHomeAcrossReopening",
+      "phase": "samsung-first-pass",
+      "seconds": 0.193,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep",
+      "phase": "samsung-first-pass",
+      "seconds": 0.321,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "searchFindsAnOldFineMetricAcrossTheWholeHistoryAndKeepsTheQuery",
+      "phase": "samsung-first-pass",
+      "seconds": 0.51,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt",
+      "phase": "samsung-first-pass",
+      "seconds": 0.225,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "aDayWithoutMeasuresSaysSoAndNeverDrawsAZero",
+      "phase": "samsung-first-pass",
+      "seconds": 0.155,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "providedSleepDurationsAndAMarch2024BikeRideAreFoundWithTheirSourceDates",
+      "phase": "samsung-first-pass",
+      "seconds": 0.651,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "name": "aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack",
+      "phase": "consolidated-final",
+      "seconds": 5.403,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "name": "sourcesNeverMixAndARefusalOffersRetry",
+      "phase": "consolidated-final",
+      "seconds": 0.174,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "name": "fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail",
+      "phase": "consolidated-final",
+      "seconds": 4.64,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "name": "fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions",
+      "phase": "consolidated-final",
+      "seconds": 0.136,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "name": "revisionDuringReadRefusesWholeResultAndCancellationPropagates",
+      "phase": "consolidated-final",
+      "seconds": 0.052,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "name": "intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst",
+      "phase": "consolidated-final",
+      "seconds": 0.086,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 3.251,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen",
+      "phase": "platform-before-close-fix",
+      "seconds": 5.846,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableRoundTripTest",
+      "name": "encryptedPortableArchiveRetainsRawSourcesAndCorrectionsWithoutDuplicateRestore",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.32,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "name": "failureAfterRecordsWereStagedRollsBackEveryTableAndCorrection",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.327,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "name": "wrongPasswordAndCiphertextTruncationDoNotCreatePendingRestoreRows",
+      "phase": "platform-before-close-fix",
+      "seconds": 1.181,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "name": "freshSeparateStoreRestoresRevisionsCorrectionsAndTombstonesWithoutTokensThenReplayIsIdempotent",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.391,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "name": "storageQuotaOrWriteFailurePreservesExistingHcAndItsPendingImport",
+      "phase": "platform-before-close-fix",
+      "seconds": 1.623,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "name": "personalActivityAndPointExclusionSurvivePortableRestoreAndUndo",
+      "phase": "platform-before-close-fix",
+      "seconds": 1.662,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "name": "existingCurrentDataAndPersonalDecisionWinWhileBackupAlternativesRemainAuditable",
+      "phase": "platform-before-close-fix",
+      "seconds": 1.194,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "pendingV1ReviewSurvivesMigrationAndOnlyAppearsAfterConfirmation",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.044,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "v2ToV3IndexMigrationResumesAfterRollbackAndDoesNotRewriteArchive",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.568,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "v3ToV4ProducerCacheRollsBackAndRebuildsByWindowWithoutTouchingArchivedBytes",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.566,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "interruptedSchemaTransactionRollsBackThenRetriesWithoutDeletingRawPages",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.543,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "corruptV1MetadataBlocksMigrationWithoutSilentReset",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.538,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "run47SeventeenRecordsSurviveUpgradeReopenAndNewImportWithoutSourceMutation",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.035,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "name": "emptyV1MigratesAndAcceptsFirstImport",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.022,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "name": "theBriefIsDatedAndItsOpeningIsPassedOn",
+      "phase": "consolidated-final",
+      "seconds": 4.999,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "name": "nothingToPauseWhenAlreadyPaused",
+      "phase": "consolidated-final",
+      "seconds": 0.437,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "name": "waitingItemsLeadToTheirPreviewAndTheThreeStopsAreDistinct",
+      "phase": "consolidated-final",
+      "seconds": 0.249,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "name": "recreatedWindowDoesNotInheritReleasedOwnersFromAnOlderActivity",
+      "phase": "samsung-first-pass",
+      "seconds": 1.714,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "name": "shellUnlockWhileHealthIsVisibleKeepsPrivacyUntilTheLastOwnerLeaves",
+      "phase": "samsung-first-pass",
+      "seconds": 0.043,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "name": "shellRecompositionAndNestedDisposalCannotExposeHealthWindow",
+      "phase": "samsung-first-pass",
+      "seconds": 0.042,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls[34]",
+      "phase": "samsung-first-pass",
+      "seconds": 0.03,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation[34]",
+      "phase": "samsung-first-pass",
+      "seconds": 0.066,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+      "phase": "samsung-first-pass",
+      "seconds": 2.49,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+      "phase": "samsung-first-pass",
+      "seconds": 0.065,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "name": "talkBackReachesEveryViewWithoutGestures",
+      "phase": "consolidated-final",
+      "seconds": 0.363,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "name": "closedByDefaultThenViewsReadingsAndFault",
+      "phase": "consolidated-final",
+      "seconds": 0.518,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+      "phase": "consolidated-final",
+      "seconds": 0.108,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+      "phase": "consolidated-final",
+      "seconds": 0.834,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "name": "allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames",
+      "phase": "consolidated-final",
+      "seconds": 1.172,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap[34]",
+      "phase": "consolidated-final",
+      "seconds": 2.04,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+      "phase": "consolidated-final",
+      "seconds": 3.741,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "name": "lateCallbackFromIdenticalOldStyleCannotDeclareNewStyleLoaded",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeRenderWitnessTest",
+      "name": "optInCountsOnlyEventsDuringTheLocalDiagnosticAndErasesOnClose",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeRenderWitnessTest",
+      "name": "oldStyleAndDisposedRendererCannotLookReadyOrProduceFreshFrames",
+      "phase": "consolidated-final",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "name": "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+      "phase": "samsung-first-pass",
+      "seconds": 0.007,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "name": "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement",
+      "phase": "samsung-first-pass",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "passagesClimbsAndPreparationLeadToTheSamePoint",
+      "phase": "consolidated-final",
+      "seconds": 5.427,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+      "phase": "consolidated-final",
+      "seconds": 0.108,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+      "phase": "consolidated-final",
+      "seconds": 0.114,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+      "phase": "consolidated-final",
+      "seconds": 0.13,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+      "phase": "consolidated-final",
+      "seconds": 0.147,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "trackingGivesProgressOnlyWhenReliable",
+      "phase": "consolidated-final",
+      "seconds": 0.083,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+      "phase": "consolidated-final",
+      "seconds": 0.113,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+      "phase": "consolidated-final",
+      "seconds": 0.11,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+      "name": "healthAndAssistantContextOwnPrivacyIndependentlyThroughRestoreAndGlobalLock",
+      "phase": "samsung-first-pass",
+      "seconds": 6.404,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "name": "thePeriodChangesTheFactsAndNothingIsInvented",
+      "phase": "samsung-first-pass",
+      "seconds": 3.806,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "name": "aSessionInADifferentContextStaysVisibleButIsNotCompared",
+      "phase": "samsung-first-pass",
+      "seconds": 0.224,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "name": "withoutDataTheStoryStartsHereWithoutZeros",
+      "phase": "samsung-first-pass",
+      "seconds": 0.108,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "name": "theChartIsAnInstrumentAndSaysWhatIsNotComparable",
+      "phase": "samsung-first-pass",
+      "seconds": 0.258,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "name": "anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo",
+      "phase": "samsung-first-pass",
+      "seconds": 0.118,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "name": "theLastActiveDayOpensReadAndActiveDaysFollowEachOther",
+      "phase": "consolidated-final",
+      "seconds": 0.151,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "name": "anEmptyDaySaysNothingWasRecordedNeverRest",
+      "phase": "consolidated-final",
+      "seconds": 0.078,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the raw model smoke test is reachable from settings with its three canned prompts",
+      "phase": "samsung-first-pass",
+      "seconds": 5.091,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the normal interface never names the inference runtime",
+      "phase": "samsung-first-pass",
+      "seconds": 0.365,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the engine diagnostic badge is hidden by default",
+      "phase": "samsung-first-pass",
+      "seconds": 0.265,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the bottom bar holds five destinations at phone width",
+      "phase": "samsung-first-pass",
+      "seconds": 0.267,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the composer accepts a multi-line message and keeps its send control",
+      "phase": "samsung-first-pass",
+      "seconds": 0.472,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "developer diagnostics are off by default and gate the engine badge toggle",
+      "phase": "samsung-first-pass",
+      "seconds": 0.35,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the inference memory profile is an explicit persisted choice",
+      "phase": "samsung-first-pass",
+      "seconds": 0.358,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the assistant bar keeps its secondary actions in an overflow menu",
+      "phase": "samsung-first-pass",
+      "seconds": 0.337,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "theFinderStillListsEverySecondaryDestination",
+      "phase": "samsung-first-pass",
+      "seconds": 0.483,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "without a model the thread shows a compact banner that leads to the settings",
+      "phase": "samsung-first-pass",
+      "seconds": 0.336,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "settings is reachable from Plus and its toggles persist",
+      "phase": "samsung-first-pass",
+      "seconds": 0.286,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the appearance choice is stored and overrides the system theme",
+      "phase": "samsung-first-pass",
+      "seconds": 0.301,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "the Programmes hub names the three usages and keeps every plan reachable",
+      "phase": "samsung-first-pass",
+      "seconds": 0.487,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "name": "secondaryTrainingDestinationsRemainReachable",
+      "phase": "samsung-first-pass",
+      "seconds": 0.248,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SessionScore2027JourneyTest",
+      "name": "aHorizontalDragScrubsAndTalkBackHasTheSameSteps",
+      "phase": "consolidated-final",
+      "seconds": 4.782,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SessionScore2027JourneyTest",
+      "name": "walkingTheScoreSetBySetSaysWhatYouWouldDo",
+      "phase": "consolidated-final",
+      "seconds": 0.173,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "name": "realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts",
+      "phase": "samsung-first-pass",
+      "seconds": 2.338,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap",
+      "phase": "samsung-first-pass",
+      "seconds": 0.107,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown",
+      "phase": "samsung-first-pass",
+      "seconds": 0.492,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "pauseLeavesOnlyResume",
+      "phase": "samsung-first-pass",
+      "seconds": 0.271,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "busyEquipmentWaitsAndComesBackFromTheRail",
+      "phase": "samsung-first-pass",
+      "seconds": 0.319,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone",
+      "phase": "samsung-first-pass",
+      "seconds": 0.331,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "restNeverAdvancesByItselfAndUndoRemovesTheSet",
+      "phase": "samsung-first-pass",
+      "seconds": 0.219,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "name": "minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry",
+      "phase": "samsung-first-pass",
+      "seconds": 0.473,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "name": "longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth",
+      "phase": "consolidated-final",
+      "seconds": 1.747,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "name": "diskIdentityChangeInvalidatesLoadedProofAndBackendWithoutDeletingWeights",
+      "phase": "platform-before-close-fix",
+      "seconds": 1.8,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "name": "rejectedDigestIsReportedBeforeJniAndRetainsEvidenceForDiagnosis",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.083,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.221,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.341,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.508,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.197,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.213,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+      "name": "recycledExerciseAndThemeNeverRetainTheOtherGuidesIdentity",
+      "phase": "consolidated-final",
+      "seconds": 4.671,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.351,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "invalidSettingsFailClosedAndWorkDataContainNoHealthPayload[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.034,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.218,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.112,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.049,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings[35]",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.548,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "invalidSettingsFailClosedAndWorkDataContainNoHealthPayload[35]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.033,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal[35]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.164,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen[35]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.093,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead[35]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.05,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.508,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "invalidSettingsFailClosedAndWorkDataContainNoHealthPayload",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.029,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.175,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.105,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "name": "statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.045,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "name": "encryptedCheckpointSurvivesReopenAndIsExcludedFromBackupAndInvalidatedByRestore",
+      "phase": "platform-before-close-fix",
+      "seconds": 3.92,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "name": "linkedManualActivityRemainsIntactWhenTheExternalSessionDisappears",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.122,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "name": "commitBeforeAcknowledgementReplaysAsAlreadyPresentThenCanClearTheQueue",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.067,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "name": "authenticatedEncryptionRejectsTamperingAndUsesFreshNonces",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.033,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "name": "sourceDeletionCannotEraseALocalCorrectionAndIgnoredDeletionIsTraceable",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.09,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "name": "sourceDeletionRequiresSelectionAndCreatesAnAuditedTombstoneWithoutReplay",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.083,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "name": "revalidationKeepsServerPolicyAndDoesNotRequireAnImageBody",
+      "phase": "consolidated-final",
+      "seconds": 0.047,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "name": "nativeSdkReceives429AndRetryAfterWithoutClientRetryStorm",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+      "phase": "consolidated-final",
+      "seconds": 0.028,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+      "phase": "consolidated-final",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+      "phase": "consolidated-final",
+      "seconds": 0.175,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "onlyExactPublishedTilesCanCrossTheNativeTransport",
+      "phase": "consolidated-final",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreTransportTest",
+      "name": "consentDoesNotAllowARemoteStyleOrAnotherHost",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreTransportTest",
+      "name": "missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls",
+      "phase": "consolidated-final",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 1.118,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.038,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.03,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.02,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.017,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.014,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.073,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.021,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.016,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.017,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.024,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.026,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.019,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.017,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.018,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 3.716,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.083,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.112,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.238,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.106,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.092,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.116,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.139,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.061,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.064,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.064,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "unavailablePositionHasNoInventedZeroDistanceOrProgress[34]",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.061,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance",
+      "phase": "platform-before-close-fix",
+      "seconds": 3.976,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.091,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.085,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.181,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.12,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.087,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.173,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession",
+      "phase": "platform-before-close-fix",
+      "seconds": 2.161,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.086,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.084,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.084,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "unavailablePositionHasNoInventedZeroDistanceOrProgress",
+      "phase": "platform-before-close-fix",
+      "seconds": 0.066,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest",
+      "name": "noFixStillAllowsRendererMeasurementAndClosingErasesTheSession",
+      "phase": "consolidated-final",
+      "seconds": 4.153,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "une preface changee change la cle de conversation",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.225,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "un tour sans calcul n envoie que le message",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.022,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "la note se place en tete des notes du message",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "la preface porte le profil, une seule fois",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "le modele sait quels boutons suivront et ce qu un oui ouvrira",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "une reponse raccourcie est signalee au tour suivant, sans reconstruire la conversation",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.005,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "un tour avec calcul joint le bloc du moteur",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "le chiffre du moteur d un tour precedent reste citable",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.034,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "la reprise rejoue les derniers echanges avec leurs calculs",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "name": "les instructions restent courtes, parce qu elles sont preremplies a chaque ouverture",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "one sentence yields separate reviewed intentions",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "pain intensity is retained when explicitly declared",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "existing goal update must resolve to one canonical goal",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "missing pain intensity is retained as unknown without blocking other declarations",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "planned activities remain planned and assistant provenance is explicit",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "independently reviewed alert is preserved without inventing pain intensity",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.012,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "objective statement reuses the canonical goal parser",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.048,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "negated or conditional pain is not a new pain declaration",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "completed activity rejects invalid effort before writing",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "invalid hour is reviewed without crashing and tomorrow keeps its date",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "name": "completed run declaration is raw evidence for later reconciliation",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "sans seance compatible, aucun bouton n ouvre un ecran vide",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.053,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "une salutation ne sollicite aucun calcul",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "une seance qui prepare un objectif n est pas une course de cette distance",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.009,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "hanche et epaule, la contrainte entiere part au moteur",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.015,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "un objectif declare est compris, chiffre par le moteur, et jamais enregistre seul",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.004,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "adapte ma seance exploite les contraintes du profil",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.008,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "sans aucun objectif, le moteur demande distance et chrono au lieu d inventer",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.0,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "la seance est decrite avec ses allures et ses blocs",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "un objectif annonce s enregistre une fois, quelle que soit la formulation",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.02,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "les faits parlent comme un coach, pas comme une mecanique",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.033,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "la fatigue et le temps disponible deviennent des contraintes du moteur",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "le profil envoye au modele est lisible",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "un plan sans objectif dans la conversation prend l objectif unique du journal",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "un accord bref execute la proposition precedente",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.001,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "un oui sans proposition precedente n est pas une confirmation",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "apres un objectif annonce, un oui prepare le plan",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "alors designe l objectif du tour precedent, sous plusieurs formulations",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.013,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "demain se calcule pour demain et le dit",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "une douleur de hanche ouverte bloque la course, et le moteur le dit",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "une question de fond sportive ne recoit plus de bilan proactif ni de plan",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "aucun objectif n est cree d une question sur une performance",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.003,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "la seance du jour vient du moteur et tient compte du profil",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.011,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "l assistant dit clairement son acces aux donnees sans refourguer un programme",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.011,
+      "failed": false,
+      "skipped": false
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnPlannerTest",
+      "name": "le calcul est celui du moteur, sous toutes ses formes",
+      "phase": "assistant-duration-regression",
+      "seconds": 0.002,
+      "failed": false,
+      "skipped": false
+    }
+  ]
+}
