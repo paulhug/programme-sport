@@ -5,7 +5,7 @@ on:
       campaign:
         description: 'Experience JVM/Robolectric ou fixtures natives internes'
         required: true
-        default: lab
+        default: native
         type: choice
         options:
           - experience
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      WORK_CAMPAIGN: ${{ inputs.campaign || 'lab' }}
+      WORK_CAMPAIGN: ${{ inputs.campaign || 'native' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -65,29 +65,21 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'system-images;android-34;google_apis;x86_64'
-      - name: Qualifier le chemin AVD possédé et mesurer deux nettoyages KVM
+      - name: Vérifier le prérequis KVM et le nettoyage possédé avant les deux cas T
         if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tools/native-durability -p 'test_accelerated.py'
           python3 -m unittest discover -s tools/native-durability -p 'test_platform_progress.py'
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
-          # Le premier démarrage peut réinitialiser l'accès au device KVM du runner.
-          # Réappliquer uniquement l'ACL de l'utilisateur courant, comme avant ART.
-          test -c /dev/kvm
-          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
-            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          fi
-          test -r /dev/kvm && test -w /dev/kvm
-          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight-reopen
-      - name: Compiler les fixtures internes et contre-éprouver le second START visible
+      - name: Contre-éprouver le transport MapLibre et compiler les deux fixtures natives
         if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
           ./gradlew :app-ui:testDebugUnitTest \
-            --tests 'com.programmesport.adaptive.ActiveSessionAndroidTest.repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources*' \
-            --tests 'com.programmesport.adaptive.ActiveSessionAndroidTest.pausedSessionUsesOrdinaryNotificationAndNoLiveService*' \
-            --tests 'com.programmesport.adaptive.ActiveSessionAndroidTest.resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService*' \
+            --tests 'com.programmesport.adaptive.MapLibreCancellationBoundaryTest' \
+            --tests 'com.programmesport.adaptive.MapLibreCacheProtocolTest' \
+            --tests 'com.programmesport.adaptive.MapLibreTransportTest' \
             :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
@@ -119,10 +111,10 @@ jobs:
           if test -f build/reports/work-native/host-build-volatile.log; then
             if test "$WORK_CAMPAIGN" = experience; then
               phase=R-integration
-              runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34 CPU Skia; no ART, physical device or Galaxy'
+              runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34/36 CPU Skia/legacy; no ART, physical device or Galaxy'
             else
-              phase=P-compile
-              runtime='GitHub runner; Android and instrumented-fixture compilation plus selected Robolectric SDK34/36 service regression; ART separately; no physical device or Galaxy'
+              phase=T-compile
+              runtime='GitHub runner; Android and instrumented-fixture compilation plus JVM transport/consent regression (not Robolectric); ART separately; no physical device or Galaxy'
             fi
             python3 tools/record_experience_2027_cycle.py --phase "$phase" \
               --log build/reports/work-native/host-build-volatile.log \
@@ -156,7 +148,7 @@ jobs:
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
           test -r /dev/kvm && test -w /dev/kvm
-          python3 tools/native-durability/accelerated.py --campaign pending-K --output build/reports/work-native
+          python3 tools/native-durability/accelerated.py --campaign pending-Q --output build/reports/work-native
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
