@@ -72,7 +72,8 @@ internal fun GlobalSearch2027(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 FilterChip(personal, { onPersonal(!personal) }, label = { Text("Mes données") }, modifier = Modifier.testTag("global-search-personal"))
                 Text(scene.summaryFr, Modifier.align(Alignment.CenterVertically).semantics { liveRegion = LiveRegionMode.Polite }.testTag("global-search-summary"),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 6,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding()
