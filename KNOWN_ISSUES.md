@@ -17,6 +17,11 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 
 ## Reprise G — qualification native encore ouverte (11 octobre)
 
+Run G `38156734140` : boot KVM 53,993 s, puis accès `/dev/kvm` absent avant le second
+précontrôle ; aucun build, cas 3D ou ART exécuté. H réapplique l'ACL bornée de l'utilisateur
+du runner entre les deux boots. [Reçus exacts](docs/evidence/resume-2027-20261011/H-KVM.md).
+Le défaut de nettoyage AVD est éprouvé sur hôte ; son effet sur le fatal F reste non attribué.
+
 [État exact G](docs/evidence/resume-2027-20261011/G-REPRISE.md). Run F récupéré : boot KVM
 52,223 s, build strict vert, second lancement fatal non classifié, **zéro cas ART**.
 Défaut de durée de vie AVD corrigé : arrêt de son groupe avant suppression des fichiers,

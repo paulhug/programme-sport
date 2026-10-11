@@ -52,6 +52,13 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
+          # Le premier démarrage peut réinitialiser l'accès au device KVM du runner.
+          # Réappliquer uniquement l'ACL de l'utilisateur courant, comme avant ART.
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight-reopen
       - name: Compiler les fixtures internes et vérifier le complément 3D Android
         run: |

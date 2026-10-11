@@ -22,7 +22,12 @@ Mistral PR4 `655ac20b`, Grok PR3 `df6a9f04` relus, drafts/candidats non adoptés
 Mistral expose un candidat, types et provenance à éprouver avant raccord ; aucune fusion automatique.
 Les garanties A–F Assistant/Santé/GPX et la carte native sont conservées. Aucun Editorial nouveau.
 
-Prochaine action : lire la campagne interne G, distinguer ses résultats JVM/Robolectric/ART,
+Campagne G `38156734140` : premier boot KVM 53,993 s, puis accès KVM absent avant le
+second précontrôle ; build/3D/ART non exécutés. H réapplique l'ACL bornée de l'utilisateur
+du runner avant ce second précontrôle, comme déjà avant ART. Cause de la révocation inconnue.
+[Preuves G et reprise H](docs/evidence/resume-2027-20261011/H-KVM.md).
+
+Prochaine action : lire la campagne interne H, distinguer ses résultats JVM/Robolectric/ART,
 corriger tout défaut démontré puis continuer les priorités accessibles. Galaxy/GPS/tuiles/GPU,
 archive privée/SQLCipher dense, Gemma réel, TalkBack physique et SEC-O2 restent ouverts sans preuve.
 [Recette Galaxy préparée](docs/evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
