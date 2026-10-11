@@ -29,10 +29,15 @@ class Movement3DNativePipelineTest {
                 for((index,motion) in Motions3D.ALL.withIndex()) {
                     var paintedGuide=false
                     val cases=NamedView.entries.flatMap {view->listOf(0f,.5f,1f).map {Triple(view,it,null as Fault3?)}} +
-                        motion.faults.map {Triple(NamedView.FRONT,1f,it)}
+                        motion.faults.map {fault->com.programmesport.visual.rig3d.FaultStudies.of(motion,fault).let {Triple(it.view,it.phase,fault)}}
                     for((view,phase,fault) in cases) {
                         val before=System.nanoTime()
-                        val scene=figure.render(motion,phase,view.view,Figure3D.Options(fault=fault,ghost=0f.takeIf {phase>0}))
+                        val study=fault?.let {com.programmesport.visual.rig3d.FaultStudies.of(motion,it)}
+                        val reading=study?.readingKey?.let {key->com.programmesport.visual.rig3d.Readings3D.of(motion,phase,fault).firstOrNull {it.key==key}}
+                        val selectedText=reading?.takeIf {it.key !in setOf("elbow","knee")}?.let {"${it.valueFr} · ${it.labelFr.lowercase()}"}
+                        val scene=figure.render(motion,phase,view.view,Figure3D.Options(fault=fault,
+                            ghost=0f.takeIf {phase>0 && fault==null},guideGhost=fault!=null,
+                            selected=reading?.joint,selectedText=selectedText))
                         val rendered=System.nanoTime()
                         val ops=NativeDrawOps.compile(listOf(scene.ops),listOf(0f to 0f),scene.viewBox)
                         val compiled=System.nanoTime()

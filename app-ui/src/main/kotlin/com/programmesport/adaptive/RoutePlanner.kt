@@ -269,6 +269,7 @@ internal fun RoutePlannerScreen(
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
                     location=location.state,locationEnabled=location.requested,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
+                    acquisitionProbe=location.acquisitionProbe,
                 )
     }
     if (outingVisible) {

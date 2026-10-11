@@ -31,10 +31,19 @@ class Rig3DTest {
             assertTrue("${m.exerciseId} $ph : ${r.breaches}", r.breaches.isEmpty())
             assertTrue(f.contacts.isNotEmpty())
         }
-        // Les postures fautives restent des postures possibles : seule la consigne est trahie.
-        for (m in Motions3D.ALL) for (fault in m.faults) for (ph in listOf(0.5f, 1f)) {
+        // Les postures fautives gardent os, contacts (sauf ceux que la faute rompt par définition : talons levés,
+        // pieds instables) et symétrie. Une borne de plausibilité franchie est la faute elle-même : elle est dite.
+        for (m in Motions3D.ALL) for (fault in m.faults) for (ph in phases) {
             val f = m.frame(ph, fault)
-            assertTrue("${m.exerciseId} ${fault.name} $ph", Invariants3.check(f.pose, f.contacts).ok)
+            val r = Invariants3.check(f.pose, f.contacts)
+            val tag = "${m.exerciseId} ${fault.name} $ph"
+            assertTrue("$tag os ${r.boneErrorMm}", r.boneErrorMm < 0.05f)
+            assertTrue("$tag contact ${r.contactErrorMm}", r.contactErrorMm < 1f)
+            assertTrue("$tag symétrie ${r.symmetryErrorMm}", r.symmetryErrorMm < 0.5f)
+            if (r.breaches.isNotEmpty()) {
+                val said = FaultStudies.beyondFr(m, fault, ph)
+                r.breaches.forEach { b -> assertTrue("$tag : $said", said != null && said.contains(b.range.labelFr)) }
+            }
         }
     }
 

@@ -15,7 +15,14 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
-## Mandat renforcé — lots C à E (11 octobre)
+## Mandat renforcé — lots C à F (11 octobre)
+
+Lot F : 20 fautes de Claude raccordées, 119 cas ciblés JVM/Robolectric verts. Diagnostic volontaire
+GPS distingue attente observée/callbacks/fix de la projection/caméra/rendu. Physique toujours ouvert.
+Run E : boot réel en 55,07 s puis build strict vert, mais accès KVM absent après build ; zéro cas ART.
+ACL revérifiée juste avant lancement dans F. Conflit du nom Python platform.py démontré et corrigé
+par ui_platform.py. Reprise ciblée à qualifier, cause de la révocation KVM non déterminée.
+Banc Mistral : AndroidTest absent au candidat f12349de, passation à rectifier ; aucun faux vert natif.
 
 Lot E : complément 3D Claude `db8c4859` raccordé, 69 cas ciblés verts ; conservation des pixels
 pendant préparation, retrait au changement de guide/thème et police 200 % éprouvés sur hôte.

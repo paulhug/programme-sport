@@ -61,6 +61,13 @@ class Figure3D(val theme: AnatomyTheme) {
         val selected: Joint3? = null,
         /** Trajet de la barre (ou des épaules) sur toute la répétition. */
         val trace: Boolean = true,
+        /** Avec une faute : la posture **du guide au même moment**, en transparence derrière la posture fautive (remplace [ghost]). */
+        val guideGhost: Boolean = false,
+        /**
+         * Ce que dit l'étiquette de l'articulation désignée : `null` = sa flexion vraie, avec son arc ; sinon la
+         * lecture choisie (« 90° · écartement des coudes »), sans arc de flexion qui dirait autre chose.
+         */
+        val selectedText: String? = null,
     )
 
     private val palette = AnatomyPalette2027.of(theme)
@@ -87,17 +94,19 @@ class Figure3D(val theme: AnatomyTheme) {
         setting(m, view, prims)
         val ops = mutableListOf<DrawOp>()
         m.floorY?.let { floor(it, m, view, ops) }
-        o.ghost?.let { g ->
-            val gp = m.frame(g).pose
+        // Fantôme : la posture du guide au même moment derrière une faute (plus présente, pour comparer), sinon le départ.
+        val guideGhost = o.guideGhost && o.fault != null
+        (if (guideGhost) m.frame(phase).pose else o.ghost?.let { m.frame(it).pose })?.let { gp ->
             val ghostPrims = mutableListOf<Prim>()
-            figure(gp, view, body, 0.14f, { 0f }, ghostPrims, outline = false)
+            // Le guide dans la couleur froide de la sélection (et de la courbe du guide), la faute en chaud : lisible clair comme sombre.
+            figure(gp, view, if (guideGhost) selectedTone else body, if (guideGhost) 0.34f else 0.14f, { 0f }, ghostPrims, outline = guideGhost)
             ghostPrims.sortedBy { it.depth }.forEach { it.emit(ops) }
         }
         prims.sortedBy { it.depth }.forEach { it.emit(ops) }
         // Le trajet est un repère, pas un objet : par-dessus la figure.
         if (o.trace) trace(m, view, ops)
         val labels = mutableListOf<Label3>()
-        o.selected?.let { j -> selection(pose, j, view, ops, labels) }
+        o.selected?.let { j -> selection(pose, j, view, ops, labels, o.selectedText) }
         val joints = pose.joints().mapValues { view.project(it.value) }
         return Scene3D(m.exerciseId, view, frame(m, view), bg, ops, joints, labels, describe(m, phase, view, o))
     }
@@ -314,11 +323,13 @@ class Figure3D(val theme: AnatomyTheme) {
 
     // — Désignation —
 
-    private fun selection(p: Pose3D, j: Joint3, v: View3D, ops: MutableList<DrawOp>, labels: MutableList<Label3>) {
+    private fun selection(p: Pose3D, j: Joint3, v: View3D, ops: MutableList<DrawOp>, labels: MutableList<Label3>, text: String? = null) {
         val at = p.joints()[j] ?: return
         val c = v.project(at).xy()
         ops += DrawOp.Glow(Smooth.circle(c, 22f), selectedTone.base, 12f, 0.55f)
         ops += DrawOp.StrokePath(Smooth.circle(c, 22f), selectedTone.base, 3f, 1f)
+        // Une autre lecture que la flexion : son étiquette, au-dessus de l'articulation, sans arc trompeur.
+        if (text != null) { labels += Label3(c + Vec(0f, -48f), text, emphasis = true); return }
         val chain = when (j.kind) {
             JointKind.KNEE -> p.leg(j.side!!).let { Triple(it.hip, it.knee, it.ankle) }
             JointKind.ELBOW -> p.arm(j.side!!).let { Triple(it.shoulder, it.elbow, it.wrist) }
@@ -374,7 +385,8 @@ class Figure3D(val theme: AnatomyTheme) {
         val viewFr = NamedView.near(v, 1f)?.labelFr?.lowercase() ?: Orbit3D(v.yawDeg, v.pitchDeg).describeFr().replaceFirstChar { it.lowercase() }
         val phaseFr = m.motion.phases.minBy { kotlin.math.abs(it.at - phase) }.labelFr.lowercase()
         val readings = Readings3D.of(m, phase, o.fault).take(2).joinToString(", ") { "${it.labelFr.lowercase()} ${it.valueFr}" }
-        val fault = o.fault?.let { " Posture fautive : ${it.titleFr.replaceFirstChar { c -> c.lowercase() }}." } ?: ""
+        val fault = o.fault?.let { " Posture fautive : ${it.titleFr.replaceFirstChar { c -> c.lowercase() }}." +
+            (if (o.guideGhost) " En transparence, la posture du guide au même moment." else "") } ?: ""
         return "$name en 3D, vue $viewFr, $phaseFr : $readings.$fault"
     }
 

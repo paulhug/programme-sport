@@ -64,3 +64,28 @@ et doit refuser un raccord accidentel/stale avant stockage de provenance.
 | Performance/gestes | Probe CPU ≠ GPU Galaxy. Garder pinch deux doigts validé ; banc MapLibre réel/fixtures et diagnostic opt-in sans export privé, puis appareil physique. |
 
 La préparation ne fige aucune décision Experience de Claude. SEC-O2 reste au propriétaire.
+
+## Relecture F — nouveaux HEAD, aucune intégration automatique
+
+Mistral `f12349de7b6f595d6434118fb4525f6f116c9c12`, Grok
+`740ea893a5b5c2a2a60b921b708ba545023d189f`, Work base E `937a4c9b`, Claude `b804c87c`.
+Mistral ajoute trois classes `sport-android-probe/src/test/java` (14 cas Robolectric annoncés,
+non réexécutés par Work). Arbre complet non tronqué relu : aucun `src/androidTest`/`sharedTest` ;
+Gradle déclare seulement `testImplementation`. `testInstrumentationRunner` seul ne rend pas
+ces cas disponibles sous ART. [Contre-exemple transmis à Mistral](https://github.com/paulhug/programme-sport-lab/pull/4#issuecomment-6110153730).
+Aucune dépendance/checksum AGP lab copié, vérification Work toujours strict. La persistance
+`Activity.targets` déjà présente est la frontière correcte, pas un journal parallèle.
+
+Grok ajoute contrats multisport/lieux et passation instrumentée. Sources des quatre contre-exemples
+D inchangées dans ce delta ; [contre-exemples transmis](https://github.com/paulhug/programme-sport-lab/pull/3#issuecomment-6109796362),
+non réputés corrigés. La passation d'émulation recommande encore un mode indirect obsolète ;
+le runner Work utilise software officiel et un boot préalable, aucune copie de workflow lab.
+
+| Nouveau raccord candidat | Préparation / limite de l'adoption |
+| --- | --- |
+| Itinerary/Segment/Transition | Modèle lab non persistant ; aucun type Room/Codec Work existant compatible par cast. IDs et discipline doivent rester par segment ; aucune migration choisie. |
+| Eau et lacunes | Aucun appel RouteService de routage pour SWIM/PADDLE ; géométrie absente reste absente, pas de ligne droite créée. Réutilisation MapLibre en couches distinctes seulement après contrat retenu. |
+| GPX multisport | Segments vides/durées de transition non représentables : refus/avis avant export, aucune prétention de round-trip complet. |
+| Placement des lieux | Recherche réseau soumise au consentement existant, résultat AREA distinct d'un point confirmé. État candidat/confirmé à arbitrer par Claude ; conserver le choix courant jusqu'à confirmation et annuler sans mutation. |
+| Métadonnées IGN | Catégorie/commune/pays perdus au connecteur actuel selon Grok ; contrat à adopter avant enrichissement de PlaceResult. Aucun nouveau fournisseur, homonyme fusionné ou pays inventé par Work. |
+| Portée | Nouveaux candidats relus pour anticiper ; aucune fonction inédite produit commencée sans sélection propriétaire. |

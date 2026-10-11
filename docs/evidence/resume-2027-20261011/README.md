@@ -133,3 +133,49 @@ les seules catégories d'erreur/code retour. Précontrôle boot avant compilatio
 et trois contrôles CI verts ; ne qualifie pas une instrumentation. Documentation primaire :
 https://developer.android.com/studio/run/emulator-acceleration (modes graphiques).
 La reprise ciblée doit être qualifiée après exécution ; aucun fallback TCG ni APK utilisateur.
+
+## Lot F — Claude b804c87c et acquisition GPS volontaire
+
+119/119 verts dans `F-consolidated` (48 visuel, 71 app, zéro skipped/échec), sources compilées
+avec Samsung officiel, instrumentation source incluse. Fingerprint
+`d01cbcec413f740ccb4f66a4aa07b6c8c1d002a385b4ffc20a828135e997eef4` à collecte avant modifications
+ultérieures du harness Python/CI. Les sources de produit sont celles de ce passage ; le banc
+Canvas sera approfondi ensuite aux moments/vues de faute. `location-intermediate` garde 47 cas
+verts du passage précédent : le terminal a retourné BUILD SUCCESSFUL/exit0, mais le fichier log
+local est incomplet ; son buildSuccessful=false est conservé, pas remplacé par un vert fabriqué.
+Les 47 cas ont ensuite été réellement réexécutés dans le passage consolidé complet.
+
+20 fautes dessinables de Claude raccordées, avec mots du guide, consigne/moment/vue/correction,
+transparence guide/fautif et étiquette correcte. Aucune validation biomécanique ou choix Work.
+Le diagnostic GPS observe seulement quand la fenêtre volontaire est ouverte ; compte callbacks
+retenus/non retenus/réponse ponctuelle vide et première mesure **observée** depuis cette ouverture.
+L'âge de la session Android à l'ouverture est séparé ; un premier fix antérieur reste non mesuré.
+Stop/pause/revocation ferme la collecte et les callbacks d'une ancienne session sont ignorés.
+Fournisseurs limités à GPS/NETWORK/FUSED/OTHER, toString redacted, aucune coordonnée nouvelle,
+permission, écriture, export ou télémétrie. Le dialogue reste sécurisé et efface tout à fermeture.
+
+### Runner E — boot prouvé, instrumentation toujours absente
+
+`native-E` vient de l'artefact du run 38147100281, SHA256 ZIP
+`b3c402b16472ec347fada06e188493d9465dcb2bb9600d6b4cd99dbe09bb1027` vérifié avant extraction.
+Boot réel API34/KVM 55,07 s, emulator 37.2.12, mode software ; compile strict vert 11 min 14 s.
+Avant deuxième boot, /dev/kvm non accessible en lecture/écriture : zéro test ART, NOT_COMPLETED.
+Le mode moderne permet ce boot ; la cause du premier crash D reste inconnue. F réapplique au
+besoin l'ACL limitée à l'utilisateur runner juste avant lancement, jamais MODE=0666 global.
+Le hook Ubuntu a aussi importé notre platform.py à la place du module standard : reproduit sur
+hôte, corrigé par ui_platform.py, commandes actuelles mises à jour et reçus historiques intacts.
+20 tests Python verts + contrôles supply-chain/refs/self-trigger ; reprise F à qualifier après CI.
+
+`F-fault-paint` : un cas pipeline réexécuté après renforcement du banc, vert. 160 scènes
+réellement compilées/peintes, dont les 20 fautes × deux thèmes à leur moment/vue de Claude,
+avec guide transparent et étiquettes de lecture. Timings incluent le calcul de la faute dans
+ces scènes ; passage descriptif non comparable aux 128 scènes anciennes. Aucune assertion de
+FPS, fidélité biomécanique ou contraste GPU. Le fingerprint de ce passage inclut le harness F
+modifié ; les 119 cas précédents ne sont pas présentés comme réexécutés avec ce nouveau test.
+
+Le premier collecteur du passage F-fault-paint a trouvé les 71 XML app conservés par Gradle,
+bien qu'un seul cas ait réellement été exécuté (`unfiltered-results.json` conservé). Ajout de
+`--suites` exactes au collecteur, reçu recollecté à un cas ; aucune addition de 70 résultats anciens
+au compteur de ce passage. Le fingerprint recollecté décrit ce moment, pas une recompilation
+après le changement du collecteur Python. Les 119 sources produit/cas du passage consolidé restent
+leur preuve séparée. Les fichiers XML conservés ne suffisent pas à démontrer une réexécution.

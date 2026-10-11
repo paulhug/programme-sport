@@ -68,6 +68,49 @@ class OutdoorLocationControllerTest {
         time = 1_000L
     }
     private fun gpsListener(): LocationListener = providers.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+    @Test fun acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge() {
+        grantPrecise();active()
+        val callback=gpsListener()
+        callback.onLocationChanged(location())
+        assertNull(controller.acquisitionProbe.snapshot()) // No diagnostic opt-in.
+        now+=2_000_000_000L
+        controller.acquisitionProbe.begin()
+        callback.onLocationChanged(location(at=now-120_000_000_000L))
+        now+=1_234_000_000L
+        val fresh=location(at=now,accuracy=2f)
+        callback.onLocationChanged(fresh)
+        callback.onLocationChanged(fresh) // Duplicate is not a newly retained fix.
+        val snapshot=controller.acquisitionProbe.snapshot()!!
+        assertEquals(1L,snapshot.accepted)
+        assertEquals(2L,snapshot.rejected)
+        assertEquals(1_234L,snapshot.firstAcceptedMs)
+        assertEquals(2_000L,snapshot.requestAgeAtOpenMs)
+        assertEquals(listOf("GPS","NETWORK"),snapshot.providers)
+        assertEquals(OutdoorLocationPermission.PRECISE,snapshot.permission)
+        assertEquals("OutdoorAcquisitionSnapshot(REDACTED)",snapshot.toString())
+        controller.acquisitionProbe.end()
+        callback.onLocationChanged(location(at=now+1))
+        assertNull(controller.acquisitionProbe.snapshot())
+    }
+
+    @Test fun pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation() {
+        controller.close()
+        val replies=mutableListOf<(Location?)->Unit>()
+        controller=OutdoorLocationController(context,{now},requestCurrent={_,_,reply->replies+=reply},requestProvider=null)
+        grantPrecise();active();controller.acquisitionProbe.begin()
+        replies.single()(null)
+        assertEquals(1L,controller.acquisitionProbe.snapshot()!!.emptyCurrent)
+        controller.setSession(true,false)
+        assertNull(controller.acquisitionProbe.snapshot())
+        active();controller.acquisitionProbe.begin()
+        replies.first()(null)
+        assertEquals(0L,controller.acquisitionProbe.snapshot()!!.emptyCurrent)
+        replies.last()(null)
+        assertEquals(1L,controller.acquisitionProbe.snapshot()!!.emptyCurrent)
+        shadowOf(context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
+        controller.refresh()
+        assertNull(controller.acquisitionProbe.snapshot())
+    }
     private fun assertStopped() {
         assertTrue(providers.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         assertTrue(providers.getLocationUpdateListeners(LocationManager.NETWORK_PROVIDER).isEmpty())

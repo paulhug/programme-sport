@@ -56,6 +56,14 @@ jobs:
           ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
       - name: Éprouver SQLCipher, Binder, carte et reprise sous ART
         run: |
+          set -euo pipefail
+          # Le device peut être recréé/reconfiguré pendant le build : vérifier l'accès
+          # immédiatement avant le second boot, sans élargir les permissions globales.
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
           python3 tools/native-durability/accelerated.py --output build/reports/work-native
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

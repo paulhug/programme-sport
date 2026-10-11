@@ -41,7 +41,7 @@ binaires internes puis utiliser les deux runners existants :
 python tools/native-durability/run.py --serial emulator-5554 \
   --classes 'com.programmesport.NativeDatabaseDurabilityTest#productionFactoryUsesCipherKeystoreWalAndReopensExactly,com.programmesport.NativeJournalRecoveryTest#independentDatabaseHandlesCannotResurrectAPurgedConversation,com.programmesport.NativeJournalRecoveryTest#sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation' \
   --output docs/evidence/experience-convergence-2027-3/native-library
-python tools/native-durability/platform.py --serial emulator-5554 --disposable-install \
+python tools/native-durability/ui_platform.py --serial emulator-5554 --disposable-install \
   --classes 'com.programmesport.adaptive.NativePlatformDurabilityTest#all201ExerciseSheetsLoadFromTheInstalledApplicationResources,com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss,com.programmesport.adaptive.NativePlatformDurabilityTest#realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle,com.programmesport.adaptive.NativePlatformDurabilityTest#productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload,com.programmesport.adaptive.NativePlatformDurabilityTest#realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish,com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary' \
   --output docs/evidence/experience-convergence-2027-3/native-platform
 ```

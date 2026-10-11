@@ -1,6 +1,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 spec = importlib.util.spec_from_file_location("accelerated", Path(__file__).with_name("accelerated.py"))
@@ -26,6 +28,14 @@ class LaunchDiagnosticsTest(unittest.TestCase):
     def test_host_library_and_gpu_failures_remain_distinct(self):
         self.assertEqual(["HOST_LIBRARY_MISSING"], module.launch_diagnostics("error while loading shared libraries: private.so", 127)["signals"])
         self.assertEqual(["GPU_MODE_UNSUPPORTED"], module.launch_diagnostics("Invalid GPU mode selected", 1)["signals"])
+
+    def test_runner_directory_does_not_shadow_python_platform(self):
+        # This is the same import context as a script/Ubuntu exception hook, not this
+        # test process, which may already have cached the standard module.
+        result = subprocess.run([sys.executable, "-c",
+            "import platform; assert callable(platform.system); assert callable(platform.freedesktop_os_release)"],
+            cwd=Path(__file__).parent, capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, "Runner directory masked the standard platform module")
 
 
 if __name__ == "__main__":

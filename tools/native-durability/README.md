@@ -13,7 +13,7 @@ JDK/SDK et AAR Samsung officiels selon les instructions Android du dépôt. Sur 
 ```sh
 ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest
 python tools/native-durability/run.py --serial emulator-5554 --output /tmp/native-library --force-stop
-python tools/native-durability/platform.py --serial emulator-5554 --disposable-install --output /tmp/native-platform --force-stop
+python tools/native-durability/ui_platform.py --serial emulator-5554 --disposable-install --output /tmp/native-platform --force-stop
 python -m unittest discover -s tools/native-durability -p 'test_*.py'
 ```
 
@@ -28,7 +28,7 @@ verts d'une autre campagne ou des identités dupliquées sont refusés. Après t
 partielle et `timeout.json` sont conservés, sans qualification verte. Le wrapper arrête seulement
 son paquet de fixture déjà vérifié, puis vérifie connexion et absence du PID UI ; un échec d'arrêt
 reste explicite et ne masque pas le timeout original.
-La commande `platform.py --classes ...NativePlatformDurabilityTest#nomDuCas` cible aussi un cas.
+La commande `ui_platform.py --classes ...NativePlatformDurabilityTest#nomDuCas` cible aussi un cas.
 Aucun APK utilisateur, Release, changement de version ni CI complète.
 
 La suite bibliothèque vit exclusivement dans `com.programmesport.datalocal.test`. Le wrapper
@@ -144,3 +144,9 @@ Le journal de lancement est temporaire et non exporté ; seuls code retour, vers
 catégories whitelisted sont conservés. Sans signal connu, la cause reste inconnue. Pas de retry
 TCG, pas de logs gRPC/URLs/path privés dans le rapport. Puis les suites normales et reprises après
 force-stop vérifient des résultats réellement complets ; leur absence reste NOT_COMPLETED.
+
+Après le précontrôle, le workflow revérifie `/dev/kvm` juste avant le second boot et réapplique
+si nécessaire son ACL limitée à l'utilisateur runner (pas MODE=0666 global). L'accès a disparu
+pendant les onze minutes de build du run E ; cause de cette révocation non déterminée.
+L'entrée `ui_platform.py` remplace `platform.py`, qui masquait le module standard Python dans
+le hook d'exception Ubuntu. Les commandes vivantes sont mises à jour ; reçus historiques intacts.

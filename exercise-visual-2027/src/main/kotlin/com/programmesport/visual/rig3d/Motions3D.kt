@@ -14,6 +14,7 @@ import com.programmesport.visual.UNIT_MM
 import com.programmesport.visual.Vec
 import com.programmesport.visual.deg
 import com.programmesport.visual.guide.FaultKind
+import com.programmesport.visual.guide.Guides
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -25,11 +26,50 @@ import kotlin.math.sqrt
  */
 data class Setting3(val key: String, val labelFr: String, val valueFr: String, val sourceFr: String)
 
-/** Postures fautives que seule la 3D peut dessiner (vues de face ou de dessus dans les guides). */
-enum class Fault3(val titleFr: String, val guideErrorId: String) {
-    ELBOWS_FLARED("Coudes ouverts en T", "err-elbows"),
-    KNEES_IN("Genoux qui rentrent", "err-knees"),
-    GRIP_TOO_WIDE("Prise trop large", "err-wide"),
+/**
+ * Une posture fautive montrée en 3D, toujours rattachée à une erreur du guide ([guideErrorId]) : celles
+ * que seule la 3D dessine (vues de face ou de dessus dans les guides) et celles que le profil dessine déjà
+ * ([sagittal], la même posture plane que l'explorateur, complétée par le gréement).
+ */
+data class Fault3(
+    val name: String,
+    val titleFr: String,
+    val guideErrorId: String,
+    val sagittal: FaultKind? = null,
+    /** Vue où elle se lit (les fautes de profil se lisent de profil). */
+    val view: NamedView? = null,
+    /** Contacts que la faute rompt **par définition** (début du libellé : « talon », « avant-pied ») ; les autres restent tenus. */
+    val releases: List<String> = emptyList(),
+) {
+    /** Faute que la vue de profil ne peut pas montrer. */
+    val only3D: Boolean get() = sagittal == null
+
+    companion object {
+        val ELBOWS_FLARED = Fault3("ELBOWS_FLARED", "Coudes ouverts en T", "err-elbows", view = NamedView.TOP)
+        val KNEES_IN = Fault3("KNEES_IN", "Genoux qui rentrent", "err-knees", view = NamedView.FRONT)
+        val GRIP_TOO_WIDE = Fault3("GRIP_TOO_WIDE", "Prise trop large", "err-wide", view = NamedView.FRONT)
+        fun of(kind: FaultKind, titleFr: String, guideErrorId: String) = Fault3(kind.name, titleFr, guideErrorId, kind, NamedView.PROFILE,
+            when (kind) {
+                FaultKind.HEELS_UP -> listOf("talon")
+                FaultKind.FEET_UNSTABLE -> listOf("talon", "avant-pied")
+                else -> emptyList()
+            })
+    }
+}
+
+/** Les fautes montrables d'un mouvement, dans l'ordre des erreurs de son guide. */
+object Faults3 {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, List<Fault3>>()
+
+    fun of(m: Motion3D): List<Fault3> = cache.getOrPut(m.exerciseId) {
+        val errors = runCatching { Guides.of(m.exerciseId)?.errors }.getOrNull().orEmpty()
+        val own = m.only3DFaults
+        val fromGuide = errors.mapNotNull { e ->
+            own.firstOrNull { it.guideErrorId == e.id }
+                ?: e.fault?.takeIf { m.motion.sagittalFault(it, 0.5f) != null }?.let { Fault3.of(it, e.titleFr, e.id) }
+        }
+        fromGuide + own.filter { it !in fromGuide }
+    }
 }
 
 /** Barre tenue : son axe (le long du côté du corps) et sa demi-longueur entre les manchons. */
@@ -53,11 +93,18 @@ interface Motion3D {
     val exerciseId: String get() = motion.exerciseId
     val settings: List<Setting3>
     val floorY: Float? get() = motion.floorY
-    val faults: List<Fault3> get() = emptyList()
+    /** Fautes que seule la 3D dessine pour ce mouvement (les autres viennent du guide, voir [Faults3]). */
+    val only3DFaults: List<Fault3> get() = emptyList()
+    /** Toutes les fautes montrables, dans l'ordre des erreurs du guide. */
+    val faults: List<Fault3> get() = Faults3.of(this)
 
-    fun frame(phase: Float, fault: Fault3? = null): Frame3 = frameFrom(base(phase, fault), phase, fault)
-    /** La posture plane de départ (profil résolu dans le plan) que le gréement complète. */
-    fun base(phase: Float, fault: Fault3? = null): Pose = motion.sagittal(phase)
+    fun frame(phase: Float, fault: Fault3? = null): Frame3 = frameFrom(base(phase, fault), phase, fault).let { f ->
+        if (fault == null || fault.releases.isEmpty()) f
+        else f.copy(contacts = f.contacts.filterNot { c -> fault.releases.any { c.labelFr.startsWith(it) } })
+    }
+    /** La posture plane de départ (profil résolu dans le plan) que le gréement complète ; fautive si la faute est de profil. */
+    fun base(phase: Float, fault: Fault3? = null): Pose =
+        fault?.sagittal?.let { motion.sagittalFault(it, phase) } ?: motion.sagittal(phase)
     /** Résout la 3D à partir d'une posture plane donnée (posture juste, fautive ou d'installation). */
     fun frameFrom(base: Pose, phase: Float, fault: Fault3? = null): Frame3
     fun pose(phase: Float) = frame(phase).pose
@@ -192,7 +239,7 @@ object Bench3D : Motion3D {
     /** Demi-largeur de prise (centre des mains) : celle du mouvement plan, qui en règle aussi les crochets. */
     val gripHalf: Float get() = BenchPress.gripHalf3D
 
-    override val faults = listOf(Fault3.ELBOWS_FLARED)
+    override val only3DFaults = listOf(Fault3.ELBOWS_FLARED)
 
     override val settings: List<Setting3> = listOf(
         Setting3("grip", "Largeur de prise", "${Solve3.cm(gripHalf * 2)} entre les centres des mains",
@@ -202,7 +249,7 @@ object Bench3D : Motion3D {
     )
 
     override fun base(phase: Float, fault: Fault3?) =
-        if (fault == Fault3.ELBOWS_FLARED) BenchPress.sagittalFault(FaultKind.BAR_TOO_HIGH, phase)!! else BenchPress.sagittal(phase)
+        if (fault == Fault3.ELBOWS_FLARED) BenchPress.sagittalFault(FaultKind.BAR_TOO_HIGH, phase)!! else super.base(phase, fault)
 
     /** Poignets sur la barre à cette phase, ramenés à l'allonge réelle si le profil les plaçait trop haut. */
     private fun wrists(p: Pose): Map<Side, Vec3> {
@@ -249,7 +296,9 @@ object Bench3D : Motion3D {
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val p = base
-        val (pose, w) = solve(p, if (fault == Fault3.ELBOWS_FLARED) elbowsT else keepsBottomFlare)
+        // « Barre trop haute » : le guide dit « coudes à 90° » ; la 3D le dessine ainsi (même règle que les coudes en T).
+        val tee = fault == Fault3.ELBOWS_FLARED || fault?.sagittal == FaultKind.BAR_TOO_HIGH
+        val (pose, w) = solve(p, if (tee) elbowsT else keepsBottomFlare)
         val barY = w.getValue(Side.RIGHT).y - WRIST_BELOW_BAR
         val bar = Bar3(Vec3(w.getValue(Side.RIGHT).x, barY, 0f), Vec3.Z, Equipment2027.BAR_R, BAR_HALF, plates = true)
         return Frame3(pose, bar, Solve3.wristsOn(pose, w, "sur la barre") + Solve3.feetOnFloor(pose, BenchPress.floorY),
@@ -271,7 +320,7 @@ object PullUp3D : Motion3D {
     /** 70 cm entre les centres des mains, ≈ 1,6 × l'écart des centres d'épaules. */
     val gripHalf = 183f
     private val feet = Solve3.Feet(half = 30f, toeOutDeg = 6f, free = true)
-    override val faults = listOf(Fault3.GRIP_TOO_WIDE)
+    override val only3DFaults = listOf(Fault3.GRIP_TOO_WIDE)
 
     override val settings = listOf(
         Setting3("grip", "Largeur de prise", "${Solve3.cm(gripHalf * 2)} entre les centres des mains",
@@ -322,7 +371,7 @@ object Squat3D : Motion3D {
     override val motion = BackSquat
     private val feet = Solve3.Feet(half = 105f, toeOutDeg = 22f)
     val gripHalf = 200f
-    override val faults = listOf(Fault3.KNEES_IN)
+    override val only3DFaults = listOf(Fault3.KNEES_IN)
 
     override val settings = listOf(
         Setting3("feet", "Pieds", "${Solve3.cm(feet.half * 2)} entre les chevilles, pointes ouvertes de ${feet.toeOutDeg.roundToInt()}°",
@@ -341,11 +390,16 @@ object Squat3D : Motion3D {
         val w = Side.entries.associateWith { s -> Vec3(w2.x, w2.y, s.sign * gripHalf) }
         // Faute : le genou part vers l'intérieur du pied au lieu de suivre la pointe.
         val pole: (Side, Vec3) -> Vec3 = if (fault == Fault3.KNEES_IN) { s, f -> f - Vec3.Z * (0.32f * s.sign) } else { _, f -> f }
-        val pose = Solve3.pose(p, lift, feet, w, rule, pole)
+        val solved = Solve3.pose(p, lift, feet, w, rule, pole)
+        // Talons levés (faute) : le pied pivote, l'avant-pied doit rester au sol — tout le corps descend d'autant.
+        val down = if (fault?.releases?.contains("talon") == true) BackSquat.floorY!! - Side.entries.maxOf { solved.leg(it).ball.y } else 0f
+        val d = Vec3(0f, down, 0f)
+        val pose = if (down == 0f) solved else solved.map { it + d }
+        val grips = w.mapValues { it.value + d }
         val barAt = BackSquat.tracked(p) + lift
-        val bar = Bar3(Vec3(barAt.x, barAt.y, 0f), pose.right, Equipment2027.BAR_R, BAR_HALF, plates = true)
-        return Frame3(pose, bar, Solve3.wristsOn(pose, w, "sur la barre") + Solve3.feetOnFloor(pose, BackSquat.floorY!!),
-            bodyShiftMm = lift.y * UNIT_MM, barShiftMm = lift.y * UNIT_MM)
+        val bar = Bar3(Vec3(barAt.x, barAt.y, 0f) + d, pose.right, Equipment2027.BAR_R, BAR_HALF, plates = true)
+        return Frame3(pose, bar, Solve3.wristsOn(pose, grips, "sur la barre") + Solve3.feetOnFloor(pose, BackSquat.floorY!!),
+            bodyShiftMm = (lift.y + down) * UNIT_MM, barShiftMm = (lift.y + down) * UNIT_MM)
     }
 }
 
@@ -419,7 +473,7 @@ object PushUp3D : Motion3D {
     private val feet = Solve3.Feet(half = Body3D.HIP_HALF, toeOutDeg = 0f, tuckedFloorY = PushUp.floorY)
     /** Écartement visé du coude (guide : ≈ 45° vu de dessus). */
     const val FLARE_DEG = 45f
-    override val faults = listOf(Fault3.ELBOWS_FLARED)
+    override val only3DFaults = listOf(Fault3.ELBOWS_FLARED)
 
     override val settings = listOf(
         Setting3("hands", "Mains", "${Solve3.cm(handHalf * 2)} entre les centres des mains", "« Un peu plus larges que les épaules »."),

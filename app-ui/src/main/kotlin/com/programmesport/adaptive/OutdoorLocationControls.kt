@@ -61,6 +61,7 @@ internal data class OutdoorLocationSession(
     val openAppSettings: () -> Unit,
     val openLocationSettings: () -> Unit,
     val settingsError: String? = null,
+    val acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
 )
 
 @Composable
@@ -153,6 +154,7 @@ internal fun rememberOutdoorLocationSession(): OutdoorLocationSession {
         openAppSettings = { settings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app = true) },
         openLocationSettings = { settings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) },
         settingsError = settingsError,
+        acquisitionProbe = controller.acquisitionProbe,
     )
 }
 

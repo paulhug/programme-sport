@@ -162,6 +162,7 @@ fun NativeRouteMap(
     privateViewport: Boolean = false,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -177,7 +178,7 @@ fun NativeRouteMap(
         onDispose {lifecycleOwner.lifecycle.removeObserver(observer);positionProbe.capture=null}
     }
     LaunchedEffect(locationEnabled) {if(!locationEnabled)positionDiagnostic=false}
-    if(positionDiagnostic && locationEnabled)OutdoorPositionDiagnostic(location,origin,positionProbe) {positionDiagnostic=false}
+    if(positionDiagnostic && locationEnabled)OutdoorPositionDiagnostic(location,origin,positionProbe,acquisitionProbe) {positionDiagnostic=false}
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
     val inspectCallback = rememberUpdatedState(onInspectPoint)

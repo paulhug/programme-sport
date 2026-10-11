@@ -42,19 +42,23 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
 }
 
 @Composable internal fun OutdoorPositionDiagnostic(state:OutdoorLocationState,start:GeoPoint?,probe:OutdoorPositionProbe,
+    acquisitionProbe:OutdoorLocationAcquisitionProbe?=null,
     dismiss:()->Unit) {
     var latitude by remember {mutableStateOf("")};var longitude by remember {mutableStateOf("")}
     var measured by remember {mutableStateOf<OutdoorPositionMeasurement?>(null)}
     var attempted by remember {mutableStateOf(false)}
     var rendering by remember {mutableStateOf<NativeRenderSnapshot?>(null)}
-    DisposableEffect(probe) {
+    var acquisition by remember {mutableStateOf<OutdoorAcquisitionSnapshot?>(null)}
+    DisposableEffect(probe,acquisitionProbe) {
         probe.renderer.begin(NativeTileDiagnostics.snapshot())
-        onDispose {probe.renderer.end()}
+        acquisitionProbe?.begin()
+        onDispose {probe.renderer.end();acquisitionProbe?.end()}
     }
     fun close() {
         // Explicit close clears before the next Compose disposal/frame, including system back.
-        latitude="";longitude="";measured=null;rendering=null;attempted=false
+        latitude="";longitude="";measured=null;rendering=null;acquisition=null;attempted=false
         probe.renderer.end()
+        acquisitionProbe?.end()
         dismiss()
     }
     fun point()=latitude.replace(',','.').toDoubleOrNull()?.let {lat->longitude.replace(',','.').toDoubleOrNull()?.let {lon->GeoPoint(lat,lon).takeIf {it.valid()}}}
@@ -70,6 +74,7 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
             val validReference=latitude.isBlank() && longitude.isBlank() || point()!=null
             Button({attempted=true;val now=android.os.SystemClock.elapsedRealtimeNanos()
                 rendering=probe.renderer.snapshot(now,NativeTileDiagnostics.snapshot())
+                acquisition=acquisitionProbe?.snapshot()
                 measured=state.fix?.let {fix->outdoorPositionMeasurement(state,now,probe.capture?.invoke(fix),point(),start)}},
                 enabled=validReference,modifier=Modifier.testTag("outdoor-position-measure")) {Text("Mesurer maintenant")}
             if(!validReference)Text("Coordonnées de référence invalides.")
@@ -86,6 +91,12 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Cet aller-retour contrôle la projection numérique, pas l’alignement du fond avec le terrain ni le placement visuel du symbole sur le GPU.")
             }
             if(measured==null && attempted)Text("Pas de position Android récente utilisable. Aucune mesure inventée.")
+            acquisition?.let {a->
+                Text("Observation volontaire : ${a.observedMs} ms · fournisseurs enregistrés ${a.providers.joinToString().ifBlank { "aucun" }} · permission ${a.permission}.")
+                Text("Depuis l’ouverture : ${a.accepted} mesures retenues, ${a.rejected} callbacks non retenus, ${a.emptyCurrent} réponses ponctuelles sans mesure.")
+                Text("Première mesure retenue observée : ${a.firstAcceptedMs?.let { "après $it ms" } ?: "non observée"}. La session Android avait ${a.requestAgeAtOpenMs?.let { "$it ms" } ?: "un âge non mesuré"} à l’ouverture.")
+                Text("Ces durées ne reconstituent pas le premier fix avant l’ouverture et ne mesurent pas le rendu des tuiles.")
+            }
             rendering?.let {r->
                 Text("Renderer natif : ${if(r.attached) "attaché" else "indisponible"} · style ${if(r.styleReady) "chargé" else "non chargé"}.")
                 Text("Depuis l’ouverture du diagnostic : ${r.frames} images signalées par le SDK, dont ${r.fullFrames} complètes ; ${r.failures} erreurs de chargement. Dernière image : ${r.lastFrameAgeMs?.let {"il y a $it ms"} ?: "non observée"}.")

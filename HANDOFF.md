@@ -4,10 +4,12 @@
 Checkpoints publiés : A `94bc84eaefad0cdf9c434fa39b7bdb75205745a8`, B `869792f535775b00339f521e1720ad30c6294e9a`.
 C publié : `d79904fce9bbf9d00adc47729e2b35859fd6dbd4`, vrai parent B.
 D publié : `f25c2bffa9e4d54aca530a84f069b1f70fa6c458`, vrai parent C.
+E publié : `937a4c9b52add15135a428c4f404c48fa714cc18`, vrai parent D.
 Reprise du mandat renforcé : lot C basé sur B, préservation du checkout existant et comparaison
 de tous ses blobs utiles avec GitHub. Une copie de restauration au chemin tronqué était seule
 hors arbre distant ; conservée à part, jamais publiée comme code produit.
-Claude final revérifié : `db8c4859307fbfe487b89141c30ce580cf6cfeef`.
+Claude repris au lot E : `db8c4859307fbfe487b89141c30ce580cf6cfeef` ; au lot F :
+`b804c87c6e44bb2d9f7ff55aaa0c76769b833efd`.
 Complément CW-PEDAGOGY-004 raccordé sélectivement au lot E : courbe, coude et préparation
 native de Claude conservés ; aucune fusion aveugle.
 Mandat : [issue #2, commentaire 6108581566](https://github.com/paulhug/programme-sport/issues/2#issuecomment-6108581566).
@@ -53,6 +55,24 @@ contre-épreuves pixels/préparation bloquée/fermeture et police 200 % ; deux �
 fixtures conservés puis corrigés par capture réelle. Scènes CPU/Skia : 128, P95 5,10 ms descriptif,
 pas FPS ni GPU Galaxy. Contrats et registre mis à jour sans retirer les réponses Work A/B.
 19 tests Python du harness et trois contrôles CI verts ; poids réels, Galaxy et SEC-O2 inchangés.
+
+**Lot F — convergence et diagnostic volontaire :** les 20 fautes 3D de Claude, cartes et
+corrections exactes, raccordées. 119 cas ciblés verts (48 visuel, 71 app), dont 44 localisation
+sur SDK34/36 ; sources Samsung et instrumentation compilées. Pipeline renforcé réexécuté
+vert : 160 scènes CPU/Skia dont 20 fautes × deux thèmes à leur moment/vue ; pas de GPU Galaxy. Délais/callbacks comptés seulement
+dans le diagnostic ouvert, première mesure observée ≠ premier fix historique ; effacement à
+fermeture/pause/retrait permission, fournisseur whitelisté. Pas de journal/permission nouvelle.
+
+Run E [38147100281](https://github.com/paulhug/programme-sport/actions/runs/38147100281) : boot KVM
+API34 réel en 55,07 s, build strict 11 min 14 s ; accès /dev/kvm indisponible après build, zéro
+cas ART. F revérifie et restaure l'ACL runner étroite immédiatement avant second boot ; rename
+`platform.py` → `ui_platform.py` pour ne plus masquer le module Python standard. 20 tests harness
+verts, trois contrôles CI verts. Résultat de la reprise F à lire/qualifier, pas de Galaxy/Gemma réel.
+
+Mistral `f12349de`, Grok `740ea893` relus sans adoption. Banc Mistral sans sources AndroidTest
+malgré passation ART : contre-exemple transmis sur PR4, commentaire 6110153730. Quatre anciens
+contre-exemples Grok transmis sur PR3, commentaire 6109796362, restent sur sources inchangées.
+Multisport/lieux lab : contrats relus, aucune nouvelle fonction produit non sélectionnée.
 
 Huit relais Claude intégrés sélectivement : historique/brief/sync Santé, preuves runtime Assistant,
 Outdoor préparation/relief/confiance, vignettes des guides, partition/durée d’affichage, régularité

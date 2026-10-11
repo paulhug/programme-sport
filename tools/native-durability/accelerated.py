@@ -121,7 +121,7 @@ def main():
             # Preserve normal animation scales: these scenes must settle naturally.
             suites = [
                 ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"]),
-                ("platform", [sys.executable, "tools/native-durability/platform.py", "--disposable-install", "--force-stop",
+                ("platform", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--force-stop",
                               "--classes", ",".join("com.programmesport.adaptive.NativePlatformDurabilityTest#"+x for x in PLATFORM_METHODS)]),
             ]
             failures = []

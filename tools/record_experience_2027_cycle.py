@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--samsung", action="store_true")
     parser.add_argument("--evidence-root", default="work-2027-20261011")
     parser.add_argument("--modules", nargs="+", default=["experience-2027", "exercise-visual-2027", "route-safety-v2", "engine-core", "app-ui"])
+    parser.add_argument("--suites", nargs="+", help="Exact selected JUnit suite names; excludes retained XML of earlier runs")
     args = parser.parse_args()
     out = ROOT / "docs/evidence" / args.evidence_root / args.phase
     out.mkdir(parents=True, exist_ok=True)
@@ -28,6 +29,8 @@ def main():
             continue
         for path in sorted((ROOT / module / "build/test-results" / task).glob("TEST-*.xml")):
             root = ET.parse(path).getroot()
+            if args.suites is not None and root.attrib["name"] not in args.suites:
+                continue
             cases = []
             for case in root.findall("testcase"):
                 failure = case.find("failure")

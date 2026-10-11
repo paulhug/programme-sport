@@ -528,7 +528,9 @@ object Deadlift : ExerciseMotion {
     }
 
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
-        FaultKind.HIPS_SHOOT_UP -> solve(phase, trunkD = deg(16f), hipsFirst = true)
+        // Les hanches montent seules en quittant le sol ; la faute s'éteint vers le verrouillage, où les jambes
+        // tendues ne peuvent plus suivre des hanches plus hautes (le talon décollait de 16 mm, mesuré par la 3D).
+        FaultKind.HIPS_SHOOT_UP -> solve(phase, trunkD = deg(16f) * ((phase / 0.4f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }), hipsFirst = true)
         FaultKind.BAR_AWAY_FROM_LEGS -> solve(phase, barDx = 34f)
         // Verrouillage en arrière : bassin projeté, buste penché derrière les hanches.
         FaultKind.LOCKOUT_HYPEREXTENSION -> solve(0f, trunkD = deg(-15f), hipDx = 16f)

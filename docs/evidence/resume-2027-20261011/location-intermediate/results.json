@@ -1,0 +1,328 @@
+{
+  "phase": "location-final",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "19cb63189130059ab5362d529e6a07be30a632821d7135dfa393a3ec9102151d",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession[34]",
+          "seconds": 1.699,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider[34]",
+          "seconds": 0.031,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition[34]",
+          "seconds": 0.032,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration[34]",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt[34]",
+          "seconds": 0.033,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission[34]",
+          "seconds": 0.033,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider[34]",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint[34]",
+          "seconds": 0.096,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart[34]",
+          "seconds": 0.025,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint[34]",
+          "seconds": 0.029,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge[34]",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix[34]",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops[34]",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy[34]",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn[34]",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint[34]",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult[34]",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider[34]",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders[34]",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence[34]",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation[34]",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty[34]",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+          "seconds": 2.7,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+          "seconds": 0.027,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+          "seconds": 0.01,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "noFixStillAllowsRendererMeasurementAndClosingErasesTheSession",
+          "seconds": 4.447,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 47,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

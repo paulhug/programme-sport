@@ -62,6 +62,11 @@ class OutdoorLocationController internal constructor(
     // tear down a working fallback. A settings/permission change or explicit retry retries it.
     private var providerSnapshot = emptyList<String>()
     private var startedAtNanos = 0L
+    private var registeredProviders = emptyList<String>()
+    val acquisitionProbe = OutdoorLocationAcquisitionProbe(nowNanos) {
+        OutdoorAcquisitionContext(registeredProviders, permission(),
+            startedAtNanos.takeIf { listener != null })
+    }
     private val providersChanged = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == LocationManager.PROVIDERS_CHANGED_ACTION) refresh()
@@ -166,6 +171,7 @@ class OutdoorLocationController internal constructor(
                     )
                     val old = mutableState.value.fix
                     val accepted = OutdoorProgress.acceptedFix(old, incoming, nowNanos())
+                    acquisitionProbe.observation(accepted != null && accepted != old)
                     if (accepted != null && accepted != old) {
                         mutableState.value = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, permission, accepted)
                     } else if (old != null && !old.fresh(nowNanos())) {
@@ -210,6 +216,7 @@ class OutdoorLocationController internal constructor(
                 mutableState.value = OutdoorLocationState(OutdoorLocationStatus.UNAVAILABLE, permission)
             } else {
                 providerSnapshot = available
+                registeredProviders = registered.toList()
                 if (mutableState.value.fix?.provider !in registered) {
                     mutableState.value = OutdoorLocationState(OutdoorLocationStatus.WAITING, permission)
                 }
@@ -224,9 +231,11 @@ class OutdoorLocationController internal constructor(
                 try {
                     if (requestCurrent != null) requestCurrent.invoke(first, signal) { fix ->
                         if (fix != null) callback.onLocationChanged(fix)
+                        else if (isCurrent(sessionGeneration)) acquisitionProbe.emptyCurrentResponse()
                     } else if (requestProvider == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         locationManager.getCurrentLocation(first, signal, context.mainExecutor) { fix ->
                             if (fix != null) callback.onLocationChanged(fix)
+                            else if (isCurrent(sessionGeneration)) acquisitionProbe.emptyCurrentResponse()
                         }
                     }
                 } catch (_: IllegalArgumentException) { /* Continuous fallback remains registered. */ }
@@ -261,6 +270,7 @@ class OutdoorLocationController internal constructor(
 
     private fun stopLocationListener() {
         generation++
+        acquisitionProbe.end()
         currentRequest?.cancel()
         currentRequest = null
         handler.removeCallbacks(freshnessCheck)
@@ -269,6 +279,7 @@ class OutdoorLocationController internal constructor(
         }
         listener = null
         providerSnapshot = emptyList()
+        registeredProviders = emptyList()
     }
 
     private fun stopCallbacks() {

@@ -1,0 +1,14 @@
+{
+  "run_id": 38147100281,
+  "job_id": 114492647789,
+  "source_sha": "937a4c9b52add15135a428c4f404c48fa714cc18",
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/38147100281",
+  "compileStrictSuccessful": true,
+  "compileSeconds": 674,
+  "preflightBootSeconds": 55.07,
+  "instrumentedCasesExecuted": 0,
+  "failurePhase": "SECOND_KVM_CHECK",
+  "observation": "KVM read/write access unavailable after build; no second emulator start; no ART result",
+  "secondaryFailure": "Local platform.py shadowed Python standard platform in Ubuntu exception hook",
+  "artifact_zip_sha256": "b3c402b16472ec347fada06e188493d9465dcb2bb9600d6b4cd99dbe09bb1027"
+}

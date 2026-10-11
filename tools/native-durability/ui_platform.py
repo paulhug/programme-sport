@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Real SportApplication/Activity/service proof on an explicitly disposable debug install."""
+"""Real SportApplication/Activity/service proof on an explicitly disposable debug install.
+
+The entry point avoids 'platform.py', which shadows Python's standard platform module
+in exception hooks and dependencies when this directory is on sys.path.
+"""
 import argparse, hashlib, importlib.util, json, pathlib, re, subprocess
 from phase_costs import collect as collect_phase_costs, collect_fine_history
 
