@@ -1,5 +1,12 @@
 # Défauts et validations ouvertes — 11 octobre 2026
 
+## Checkpoint N — qualification Experience acquise, lab en cours
+
+M source d87c11bf, run 38166999008 : compilation stricte et 33 Robolectric exécutés/verts, dont trois 360 dp / 200 %. La mention « Android à qualifier » du checkpoint M ci-dessous est désormais historique. Aucun ART, TalkBack physique ou Galaxy ajouté. [Reçu M](docs/evidence/resume-2027-20261011/M-CI-RESULTS.md).
+
+N prépare la requalification des nouveaux candidats J/L avec les contre-épreuves Work intactes et des contrôles d'invalidation/comparaison et écritures temporaires ; aucune fermeture avant résultat. Les inspections internes renvoyées aux propriétaires sont précisément identifiées dans le registre. Les six cas natifs K échoués/non terminés et la publication des originaux K/M restent nécessaires. Terminal encore indisponible, API GitHub opérationnelle.
+
+
 ## Checkpoint M — état actif du 11 octobre 2026
 
 K a exécuté neuf tests ART de bibliothèque et un lecteur après arrêt forcé, tous verts. La plateforme reste incomplète : service en échec après 120 s, trois cas individuellement verts, Santé interrompue et quatre cas non commencés à la limite commune 600 s. Work doit isoler ces cas et capturer la phase du service. Le million de points fins est fidèle sous SQLCipher natif, mais l'année froide prend 195,462 s sur émulateur ; aucune mesure Galaxy déduite. [Reçu exact dérivé](docs/evidence/resume-2027-20261011/K-NATIVE-RESULTS.md).

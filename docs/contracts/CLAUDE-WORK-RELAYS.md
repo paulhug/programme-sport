@@ -106,7 +106,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
 | CW-ENGINES-001 | Contrat candidat SPORT (décisions de séance, puis trajectoire, attentes et reprises alignées sur la sortie réelle du moteur) et besoins GEO/multisport pour l'Experience : à transmettre par la coordination aux moteurs Mistral et Grok ; Work : rien maintenant, placement et branchement quand un moteur l'expose | C → coordination / W | P2 | non | REÇU PAR WORK M — présentation legacy reportée, adaptateur SPORT complet ouvert |
-| CW-A11Y-001 | Grand texte et petit écran : compiler `LargeText2027` et les dispositions qui l'utilisent ; vérifier sur Galaxy à la plus grande police (et taille d'affichage maximale) Aujourd'hui (bas), séance en cours, barre de reprise, 3D, Progrès, Santé, Outdoor ; TalkBack sur les rangées empilées | C → W | P2 | oui (Galaxy : police maximale, rotation, TalkBack) | REPORT PRÉPARÉ WORK M — 16 JVM verts ; Android/Robolectric en qualification ; Galaxy/TalkBack ouverts |
+| CW-A11Y-001 | Grand texte et petit écran : compiler `LargeText2027` et les dispositions qui l'utilisent ; vérifier sur Galaxy à la plus grande police (et taille d'affichage maximale) Aujourd'hui (bas), séance en cours, barre de reprise, 3D, Progrès, Santé, Outdoor ; TalkBack sur les rangées empilées | C → W | P2 | oui (Galaxy : police maximale, rotation, TalkBack) | RACCORDÉ ET QUALIFIÉ WORK M — 16 JVM purs + 33 Robolectric verts (38166999008) ; Galaxy/TalkBack ouverts |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
@@ -782,3 +782,8 @@ source officielles. Peinture native de chaque faute dans sa vue/moment : cas ren
 CPU/Skia dont 20 fautes × deux thèmes, distinct des 119 cas précédents. Diagnostic GPS opt-in étendu aux délais/callbacks sans coordonnées
 supplémentaires sauvegardées ni export. Aucun choix UX ou moteur SPORT/GEO Work concurrent.
 GPU/Galaxy, TalkBack physique et relecture professionnelle toujours ouverts.
+
+
+### Résultat Work M, checkpoint N
+
+Source d87c11bf : run 38166999008 vert, compilation stricte et 33 cas Robolectric exécutés (sept suites), dont trois 360 dp / police 200 %. Ce reçu clôt la compilation et les parcours hôte du report CW-A11Y-001 ; Galaxy, taille d'affichage et TalkBack réel restent ouverts. Le raccord legacy est qualifié, aucun adaptateur global SPORT adopté. Voir [M-CI-RESULTS](../evidence/resume-2027-20261011/M-CI-RESULTS.md).

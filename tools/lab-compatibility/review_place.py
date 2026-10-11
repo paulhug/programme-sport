@@ -19,6 +19,20 @@ HERE = Path(__file__).resolve().parent
 def blob(data):
     return hashlib.sha1(("blob " + str(len(data)) + "\0").encode() + data).hexdigest()
 
+def project_jar(file):
+    """Source-built Work jar, separate from externally verified dependencies."""
+    try:
+        relative = file.resolve().relative_to(ROOT.resolve())
+    except ValueError:
+        return None
+    parts = relative.parts
+    if len(parts) != 4 or parts[0] not in {"domain-model", "engine-core", "content"} or parts[1:3] != ("build", "libs"):
+        return None
+    name = parts[3]
+    if name != parts[0] + ".jar" and not name.startswith(parts[0] + "-"):
+        return None
+    return str(relative)
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--java", required=True)
@@ -28,8 +42,11 @@ def main():
     p.add_argument("--work-compiled-sha", required=True)
     p.add_argument("--retry-failures", type=Path)
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--manifest", type=Path, default=HERE / "place-candidates.json")
+    p.add_argument("--suite", action="append")
+    p.add_argument("--temporary-counterexamples", action="store_true")
     a = p.parse_args()
-    manifest = json.loads((HERE / "place-candidates.json").read_text())
+    manifest = json.loads(a.manifest.read_text())
     records = []
     for item in manifest["candidates"]:
         data = (ROOT / item["storedPath"]).read_bytes()
@@ -41,11 +58,16 @@ def main():
         if item.tag.endswith("artifact"):
             allowed[item.attrib["name"]] = [v.attrib["value"] for v in item if v.tag.endswith("sha256")]
     tools = {}
+    built_artifacts = {}
     for path in set((a.compiler_classpath + os.pathsep + a.runtime_classpath + os.pathsep + a.junit_classpath).split(os.pathsep)):
         file = Path(path)
         if file.suffix != ".jar":
             continue
         digest = hashlib.sha256(file.read_bytes()).hexdigest()
+        built = project_jar(file)
+        if built is not None:
+            built_artifacts[built] = digest
+            continue
         if digest not in allowed.get(file.name, []):
             raise RuntimeError("Unverified compiler/runtime artifact: " + file.name)
         tools[file.name] = digest
@@ -53,7 +75,7 @@ def main():
     prior = json.loads(a.retry_failures.read_text()) if a.retry_failures else None
     if prior and prior["candidateSha"] != manifest["sha"]:
         raise RuntimeError("Cannot reuse results across different candidates")
-    selections = ["com.programmesport.place.GeoNamesIndexTest", "com.programmesport.place.PlaceIndexStoreTest"]
+    selections = a.suite or ["com.programmesport.place.GeoNamesIndexTest", "com.programmesport.place.PlaceIndexStoreTest"]
     if prior:
         selections = []
         for failed in prior["results"]["candidateJUnit"]["details"]:
@@ -64,6 +86,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="work-place-bench-") as classes:
         cp = a.runtime_classpath + os.pathsep + a.junit_classpath
         sources = [str(ROOT / x["storedPath"]) for x in records if x["path"].endswith(".kt")]
+        if a.temporary_counterexamples:
+            sources.append(str(HERE / "PlaceTemporaryCounterexamples.kt"))
         compiled = subprocess.run([a.java, "-Xmx768m", "-cp", a.compiler_classpath,
             "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", "-no-stdlib", "-no-reflect", "-jvm-target", "17",
             "-classpath", cp, "-d", classes, *sources, str(HERE / "PlaceCounterexamples.kt"), str(HERE / "LabJUnitRunner.kt")],
@@ -79,10 +103,11 @@ def main():
             # Candidate suites emit fixture diagnostics before the collector JSON.
             return json.loads(result.stdout.strip().splitlines()[-1])
         invariants = prior["results"]["invariants"] if prior else run("com.programmesport.labreview.place.PlaceCounterexamplesKt")
+        temporary_checks = run("com.programmesport.labreview.temporary.PlaceTemporaryCounterexamplesKt") if a.temporary_counterexamples else None
         junit = run("com.programmesport.labreview.LabJUnitRunnerKt", selections)
     report = dict(candidateOnly=True, notIntegrated=True, candidateSha=manifest["sha"],
-        workCompiledSha=a.work_compiled_sha, sources=records, verifiedToolchain=tools, compiled=True,
-        results=dict(invariants=invariants, candidateJUnit=junit), selections=selections,
+        workCompiledSha=a.work_compiled_sha, sources=records, verifiedToolchain=tools, sourceBuiltWorkArtifacts=built_artifacts, compiled=True,
+        results=dict(invariants=invariants, temporaryWrites=temporary_checks, candidateJUnit=junit), selections=selections,
         status="COMPLETED; CANDIDATE NOT ADOPTED")
     if prior:
         first = prior["results"]["candidateJUnit"]

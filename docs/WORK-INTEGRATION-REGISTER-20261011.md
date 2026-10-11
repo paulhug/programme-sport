@@ -99,3 +99,12 @@ Aucune fermeture Work des violations J/L avant requalification des nouveaux blob
 
 Ordre courant : résultats M → contre-épreuves lab corrigées → phases et cas natifs restants → passation.
 Aucun schéma SPORT parallèle, sidecar GPS, permission, clé ou bêta ajouté. Les six transferts restent des propositions.
+
+
+## N — qualification M acquise, contre-épreuves lab en exécution
+
+M run 38166999008/source d87c11bf : build strict et **33 Robolectric exécutés, verts**, dont trois 200 %. Aucun ART/Galaxy. [Reçu](evidence/resume-2027-20261011/M-CI-RESULTS.md). CW-A11Y-001 raccordé et qualifié hôte ; physique/TalkBack ouverts.
+
+N gèle les correctifs J/L 4fdfc507 / 6a23db1 dans un banc hors produit, avec les fixtures Work originales et contrôles supplémentaires. Les HEAD cbd54a72 / f8d689dc ajoutent course/simulation et guidage ; aucune modification des blobs N concernés. Ces ajouts sont inventoriés, sans adoption ni exécution Work annoncée. [Plan de preuve N](evidence/resume-2027-20261011/N-LAB-REQUALIFICATION.md).
+
+WORK-TERMINAL-01 reste ouvert ; publication contrôlée via API. Retours d'inspection : SPORT PR4/6112712968 (refus présenté comme protection), GEO PR3/6112713123 (temporaires liés non validés). L'exécution N déterminera les violations effectives : ne pas confondre ces inspections avec des cas exécutés.

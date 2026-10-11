@@ -1,0 +1,173 @@
+{
+  "kind": "Derived from exact completed CI log and printed XML totals; original artifact not rewritten",
+  "run": 38166999008,
+  "job": 114551520455,
+  "sourceSha": "d87c11bffd5074858fe92b449662aa22ebf75c88",
+  "status": "completed",
+  "conclusion": "success",
+  "startedAt": "2026-10-11T19:12:01Z",
+  "completedAt": "2026-10-11T19:22:02Z",
+  "runtime": "Gradle Android compilation and selected Robolectric SDK34; no native instrumentation, physical device or Galaxy",
+  "androidCompilation": "passed",
+  "gradleBuildDuration": "9m 12s",
+  "sourceFingerprint": "0a8eb0d526a625ae4773289f9269f709bdbc89b358644b03f043d90a624d4018",
+  "totals": {
+    "tests": 33,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "observedStartedCases": [
+    {
+      "suite": "GlobalSearch2027JourneyTest",
+      "test": "personalDataLeavesWithItsChipAndDefinitionsOpenInPlace"
+    },
+    {
+      "suite": "GlobalSearch2027JourneyTest",
+      "test": "tractionFindsAndOpensTheRealExercise"
+    },
+    {
+      "suite": "HealthHistory2027JourneyTest",
+      "test": "aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack"
+    },
+    {
+      "suite": "HealthHistory2027JourneyTest",
+      "test": "sourcesNeverMixAndARefusalOffersRetry"
+    },
+    {
+      "suite": "LargeText2027IntegrationTest",
+      "test": "prototypeKeepsItsViewAndPhaseActionsReachableAtTwoHundredPercent"
+    },
+    {
+      "suite": "LargeText2027IntegrationTest",
+      "test": "liveSessionKeepsValidationAndHonestFinishReachableAtTwoHundredPercent"
+    },
+    {
+      "suite": "LargeText2027IntegrationTest",
+      "test": "previewKeepsTheRealReferenceAndStartReachableAtTwoHundredPercent"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "musclesShowOnTheirSideAndTheGuideSaysTheirRole"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "aProfileFaultIsExplainedAtItsMomentAndABoundCrossedIsSaid"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "talkBackReachesEveryViewWithoutGestures"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "closedByDefaultThenViewsReadingsAndFault"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "reducedMotionOffersNoPlaybackButEveryPhase"
+    },
+    {
+      "suite": "Movement3D2027JourneyTest",
+      "test": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "passagesClimbsAndPreparationLeadToTheSamePoint"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "anUncertainOutingSaysWhyAndShowsNoProgress"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "touchingOrDraggingTheProfileReadsTheExactPoint"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "trackingGivesProgressOnlyWhenReliable"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "theRouteSaysWhatItIsAndWhatIsMissing"
+    },
+    {
+      "suite": "OutdoorRoute2027JourneyTest",
+      "test": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo"
+    },
+    {
+      "suite": "ProgressRhythm2027JourneyTest",
+      "test": "theLastActiveDayOpensReadAndActiveDaysFollowEachOther"
+    },
+    {
+      "suite": "ProgressRhythm2027JourneyTest",
+      "test": "anEmptyDaySaysNothingWasRecordedNeverRest"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "pauseLeavesOnlyResume"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "busyEquipmentWaitsAndComesBackFromTheRail"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "restNeverAdvancesByItselfAndUndoRemovesTheSet"
+    },
+    {
+      "suite": "Training2027JourneyTest",
+      "test": "minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry"
+    }
+  ],
+  "suiteCounts": {
+    "GlobalSearch2027JourneyTest": 2,
+    "HealthHistory2027JourneyTest": 2,
+    "LargeText2027IntegrationTest": 3,
+    "Movement3D2027JourneyTest": 8,
+    "OutdoorRoute2027JourneyTest": 8,
+    "ProgressRhythm2027JourneyTest": 2,
+    "Training2027JourneyTest": 8
+  },
+  "largeTextNativeCpuCases": 3,
+  "emulatorStepsSkipped": true,
+  "instrumentedFixturesExecuted": 0,
+  "artifact": {
+    "id": 11712178595,
+    "bytes": 82524,
+    "name": "work-native-2027-evidence",
+    "digestReportedByGitHub": "sha256:cbf11c33d2cf7f46f26cc0e1e114e1bd49b4f52643875bdd5a93d3d3a0812790",
+    "rawFilesCommitted": false
+  }
+}

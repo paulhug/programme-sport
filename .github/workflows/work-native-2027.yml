@@ -5,11 +5,12 @@ on:
       campaign:
         description: 'Experience JVM/Robolectric ou fixtures natives internes'
         required: true
-        default: experience
+        default: lab
         type: choice
         options:
           - experience
           - native
+          - lab
   push:
     branches:
       - 'chatgpt/samsung-health-android-043'
@@ -26,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      WORK_CAMPAIGN: ${{ inputs.campaign || 'experience' }}
+      WORK_CAMPAIGN: ${{ inputs.campaign || 'lab' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -99,6 +100,14 @@ jobs:
             --tests 'com.programmesport.adaptive.OutdoorRoute2027JourneyTest' \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
+      - name: Requalifier les correctifs lab sans les adopter dans les sourceSets
+        if: env.WORK_CAMPAIGN == 'lab'
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/lab-compatibility -p 'test_classpath_guard.py'
+          ./gradlew -I tools/lab-compatibility/requalify.init.gradle :engine-core:reviewSportFix :engine-core:reviewPlaceFix \
+            --continue --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          # Les reçus signalent les violations : exit 0 du collecteur ne vaut pas adoption.
       - name: Conserver les reçus ciblés hôte, même en cas d'échec
         if: always()
         run: |
