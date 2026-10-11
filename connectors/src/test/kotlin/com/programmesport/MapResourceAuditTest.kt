@@ -146,6 +146,42 @@ class MapResourceAuditTest {
     }
 
     @Test
+    fun replacingAFullCacheEntryKeepsItsNeighboursWhenTheBytesStillFit() {
+        val folder = Files.createTempDirectory("map-audit-replace-").toFile()
+        try {
+            val cache = MapDiskCache(folder, 10000, 3)
+            assertTrue(cache.write(File(folder, "a"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "b"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "c"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "a"), ByteArray(12)))
+            assertEquals(setOf("a", "b", "c"), folder.listFiles()!!.map { it.name }.toSet())
+            assertEquals(12, File(folder, "a").length())
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun replacingAnEntryThatExceedsTheByteBudgetEvictsTheOldestNeighbour() {
+        val folder = Files.createTempDirectory("map-audit-replace-over-").toFile()
+        try {
+            val cache = MapDiskCache(folder, 30, 3)
+            assertTrue(cache.write(File(folder, "a"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "b"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "c"), ByteArray(10)))
+            File(folder, "a").setLastModified(1_000)
+            File(folder, "b").setLastModified(2_000)
+            File(folder, "c").setLastModified(3_000)
+            assertTrue(cache.write(File(folder, "c"), ByteArray(20)))
+            assertEquals(setOf("b", "c"), folder.listFiles()!!.map { it.name }.toSet())
+            assertEquals(20, File(folder, "c").length())
+            assertTrue(folder.listFiles()!!.sumOf { it.length() } <= 30)
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
     fun cacheEntryCountIsBoundedEvenForTinyResponses() {
         val folder = Files.createTempDirectory("map-audit-count-").toFile()
         try {
