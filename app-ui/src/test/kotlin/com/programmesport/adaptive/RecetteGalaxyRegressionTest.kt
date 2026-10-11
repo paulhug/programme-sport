@@ -73,7 +73,9 @@ class RecetteGalaxyRegressionTest {
         ready()
         compose.onNodeWithTag("nav-assistant").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-model-banner").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Assistant local indisponible").assertExists()
+        // Recette 0.46 (WC-G46-AI-01) : la bannière nomme la phase réelle, jamais un « indisponible » vague.
+        compose.onNodeWithTag("assistant-model-banner")
+            .assert(hasText("Aucun modèle installé", substring = true) or hasText("Le modèle local est désactivé", substring = true))
         compose.onNodeWithTag("assistant-configure").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Assistant / IA").assertExists()

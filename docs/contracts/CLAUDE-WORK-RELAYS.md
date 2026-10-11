@@ -98,6 +98,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | À FAIRE PAR WORK (convergence + tests Robolectric + Galaxy) |
 | CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-007 | Disponibilité du modèle : alimenter l'échelle de preuves par `AssistantRuntimeEvidence` ; Robolectric ; Galaxy avec Gemma réel | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
@@ -126,6 +127,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-G46-TRAINING-01 | Retrouver Today sans terminer la séance ; durée inconnue et noms techniques | W → C | P1 | — | **LIVRÉ PAR CLAUDE** (CW-TRAINING-005) — convergence et Galaxy ouverts |
 | WC-G46-SEARCH-01 | « traction » doit retrouver des contenus, pas seulement des destinations | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([SEARCH-2027](SEARCH-2027.md), CW-SEARCH-001) ; `ObjectSearch` Work (`e52f2f0`) ADAPTÉ : classement et présentation Claude |
 | WC-G46-TODAY-01 | Bas de Today plat/vide | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([TODAY-2027 §1](TODAY-2027.md), CW-TODAY-002) — haut inchangé |
+| WC-G46-AI-01 | Fichier installé ≠ inférence opérationnelle ; états et conversation libre | W → C | P1 | — | **LIVRÉ PAR CLAUDE** ([ASSISTANT-2027 §6 bis](ASSISTANT-2027.md), CW-ASSISTANT-007) — preuves runtime à brancher par Work |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -326,6 +328,22 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   `ClaudeTodayRelayTest`, `TodayInteraction*`) ; Galaxy : lecture du graphique empilé et de sa
   légende (daltonisme, grand texte), coût du geste du jour au premier affichage, TalkBack.
 - **Ne pas figer** : couleurs de familles, nombre d'objectifs montrés, seuil « bientôt » (14 jours).
+
+### CW-ASSISTANT-007 — Disponibilité du modèle
+
+- **Date / HEAD** : 2026-10-11 · Claude (lot Experience « reprise ») · Work `e52f2f0`.
+- **Livré par Claude** : `AssistantReadiness` (phases, échelle de preuves, origine des réponses,
+  testé), `ReadinessBanner` / `ReadinessSheet` / `TurnOrigin` (vérifiés sur le banc), raccord dans
+  `AssistantScreen` (`assistantReadiness`, ligne d'état touchable ; `LocalModelBanner` et
+  `assistantStatus` remplacés ; balises `assistant-model-banner`, `assistant-configure`,
+  `assistant-status` conservées ; `RecetteGalaxyRegressionTest` adapté au libellé de phase).
+- **Besoin Work** : à la convergence, remplir `ReadinessFacts.installationVerified`,
+  `engineAvailable`, `modelLoaded`, `inferenceOperational` et `failure` depuis
+  `AssistantRuntimeEvidence` (aujourd'hui « ? » sur la branche Claude, faute de cette source) ;
+  garder la règle « preuve du processus courant seulement » ; compiler `AssistantScreen.kt` ; exécuter
+  les parcours Assistant (Robolectric) ; Galaxy : conversation généraliste réelle avec Gemma (film,
+  voyage, histoire), passage préparation → opérationnel, échec thermique ou mémoire visible.
+- **Ne pas figer** : libellés, ordre des étapes.
 
 ### CW-PROGRAMS-001 — Programmes 2027
 

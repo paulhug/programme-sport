@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -240,12 +241,17 @@ fun AssistantScreen(
         perform(action, owner)
     }
 
+    // Disponibilité du modèle (WC-G46-AI-01) : phases distinctes, preuves de cette session seulement.
+    val readiness = assistantReadiness(vm, settings, installed, generating, history)
+    var readinessOpen by remember { mutableStateOf(false) }
+
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AssistantTopBar(
-            subtitle = assistantStatus(vm, settings, installed, generating),
+            subtitle = readiness.chipFr,
+            onSubtitle = { readinessOpen = true },
             dismiss = dismiss,
             onNewConversation = {
                 if (!generating) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
@@ -255,7 +261,7 @@ fun AssistantScreen(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
-        if (!usable) LocalModelBanner(vm, settings) { navigate(AssistantNavigation("assistant-settings")) }
+        if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
         resumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
             Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("assistant-resume-day"),
@@ -312,6 +318,7 @@ fun AssistantScreen(
         onOpen = { id -> vm.openAssistantConversation(id); text = ""; vm.assistantFailed.value = null; showConversations = false },
     )
     if (showAlerts) AlertsSheet(vm, state, { showAlerts = false }) { completing = it; showAlerts = false }
+    if (readinessOpen) ReadinessSheet(readiness, { readinessOpen = false; navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = false }
     whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }
     diagnosticTurn?.let { turn -> TurnDiagnosticSheet(turn) { diagnosticTurn = null } }
     completing?.let { activity ->
@@ -331,22 +338,46 @@ fun AssistantScreen(
     }
 }
 
-/** Une ligne sous le titre : ce que l'Assistant fait ou peut faire, sans jargon. */
+/**
+ * Faits de disponibilité connus sur cette branche : activation, installation, téléchargement, préparation,
+ * écriture ; une réponse du modèle **dans ce processus** prouve l'inférence ; le dernier échec du modèle
+ * vient de la dernière réponse de repli. À la convergence, `AssistantRuntimeEvidence` (Work) remplit
+ * vérification, moteur, modèle chargé et inférence sans changer l'écran (relais CW-ASSISTANT-007).
+ */
 @Composable
-private fun assistantStatus(vm: AppModel, settings: Settings, installed: Boolean, generating: Boolean): String {
-    val preparing by vm.localAssistant.preparing.collectAsState()
-    val model by vm.localAssistant.selected.collectAsState()
-    return when {
-        !settings.localAssistantEnabled || !installed -> "Réponses du moteur, sans conversation"
-        generating -> "Écrit…"
-        preparing -> "Se prépare…"
-        else -> "${model.title.substringBefore(" (")} · sur ce téléphone"
-    }
+private fun assistantReadiness(vm: AppModel, settings: Settings, installed: Boolean, generating: Boolean, history: List<AssistantTurn>):
+    com.programmesport.experience.assistant.ReadinessScene {
+    val runtime = vm.localAssistant
+    val preparing by runtime.preparing.collectAsState()
+    val model by runtime.selected.collectAsState()
+    val stage by runtime.downloadStage.collectAsState()
+    val received by runtime.downloadBytes.collectAsState()
+    val target = remember(stage) { runtime.requiredBytes() }
+    val downloading = stage == "downloading" || stage == "verifying" || stage == "resolving"
+    val thisProcess = history.filter { it.at >= AssistantProcess.started }
+    val runtimeFailures = setOf(AssistantFallbackReason.SYSTEM_MEMORY_LOW, AssistantFallbackReason.DEVICE_TOO_HOT, AssistantFallbackReason.MODEL_FILE_ALTERED,
+        AssistantFallbackReason.ENGINE_START_FAILED, AssistantFallbackReason.ENGINE_PROCESS_LOST, AssistantFallbackReason.TIMEOUT, AssistantFallbackReason.MODEL_OUTPUT_REJECTED)
+    val last = thisProcess.lastOrNull { it.engineReport.engine == AssistantEngine.LOCAL_MODEL || it.engineReport.reason in runtimeFailures }
+    return com.programmesport.experience.assistant.AssistantReadiness.scene(com.programmesport.experience.assistant.ReadinessFacts(
+        enabled = settings.localAssistantEnabled,
+        modelTitle = model.title,
+        downloadPercent = if (downloading) (if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0) else null,
+        awaitingConfirmation = stage == "awaiting-confirmation",
+        filePresent = installed,
+        preparing = preparing,
+        inferenceOperational = if (thisProcess.any { it.engineReport.engine == AssistantEngine.LOCAL_MODEL }) true else null,
+        generating = generating,
+        failure = last?.takeIf { it.engineReport.engine != AssistantEngine.LOCAL_MODEL }?.engineReport?.reason?.name,
+    ))
 }
+
+/** Début du processus : une preuve d'exécution ne vaut que pour le processus qui l'a obtenue. */
+internal object AssistantProcess { val started: Long = System.currentTimeMillis() }
 
 @Composable
 private fun AssistantTopBar(
     subtitle: String,
+    onSubtitle: () -> Unit = {},
     dismiss: () -> Unit,
     onNewConversation: () -> Unit,
     onOpenConversations: () -> Unit,
@@ -363,7 +394,7 @@ private fun AssistantTopBar(
         Column(Modifier.weight(1f)) {
             Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, modifier = Modifier.testTag("assistant-status"))
+                maxLines = 1, modifier = Modifier.clickable(onClickLabel = "Où en est le modèle", onClick = onSubtitle).testTag("assistant-status"))
         }
         TextButton(onNewConversation, modifier = Modifier.testTag("assistant-new")) { Text("Nouveau") }
         Box {
@@ -385,37 +416,6 @@ private fun AssistantTopBar(
                     modifier = Modifier.testTag("assistant-settings"),
                 )
             }
-        }
-    }
-}
-
-/**
- * Le seul reste de la gestion du modèle dans le fil : une ligne, et un bouton qui mène aux
- * réglages. Pendant une installation, la progression ; sinon, la raison en quelques mots.
- */
-@Composable
-private fun LocalModelBanner(vm: AppModel, settings: Settings, onConfigure: () -> Unit) {
-    val runtime = vm.localAssistant
-    val stage by runtime.downloadStage.collectAsState()
-    val received by runtime.downloadBytes.collectAsState()
-    val target = remember(stage) { runtime.requiredBytes() }
-    val percent = if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0
-    val running = stage == "downloading" || stage == "verifying" || stage == "resolving"
-    val label = when {
-        !settings.localAssistantEnabled -> "Assistant local désactivé"
-        running -> "Installation du modèle : $percent %"
-        stage == "awaiting-confirmation" -> "Modèle reçu : empreinte à confirmer"
-        else -> "Assistant local indisponible"
-    }
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("assistant-model-banner"),
-    ) {
-        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer)
-            TextButton(onConfigure, modifier = Modifier.testTag("assistant-configure")) { Text("Configurer") }
         }
     }
 }
@@ -654,6 +654,8 @@ private fun AssistantBubble(
             ) {
                 Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
+                    // D'où vient la réponse quand ce n'est pas le modèle (WC-G46-AI-01) : jamais un repli déguisé en conversation.
+                    com.programmesport.experience.assistant.AssistantReadiness.turnOriginFr(turn.engineReport.engine.name, turn.engineReport.reason.name)?.let { TurnOrigin(it) }
                     // Ce que le tour a lu : l'archive Santé n'est jamais lue en silence (AssistantSources).
                     com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts)?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
