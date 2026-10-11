@@ -1,0 +1,208 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.programmesport.experience.health.Crumb
+import com.programmesport.experience.health.HistoryResolution
+import com.programmesport.experience.health.HistoryScene
+import java.time.LocalDate
+
+/**
+ * Historique long d'une mesure (WC-G46-HEALTH-02) : des années aux jours, une source à la fois,
+ * sans « fenêtre trop dense » ni faux zéro. Présentation pure de `HealthHistory` ; l'hôte (Work)
+ * lit la synthèse multirésolution et garde la période, l'échelle et la source choisies.
+ *
+ * Gestes : toucher ou glisser une colonne la lit ; « Ouvrir » ou pincer pour agrandir descend d'une
+ * échelle (année → mois → jours → la journée) ; pincer pour réduire remonte d'un cran. Chaque geste a
+ * son bouton visible et son action d'accessibilité.
+ */
+@Composable
+internal fun HealthHistory2027(
+    scene: HistoryScene,
+    focus: Int?,
+    onFocus: (Int?) -> Unit,
+    onResolution: (HistoryResolution) -> Unit,
+    onCrumb: (Crumb) -> Unit,
+    onSource: (String) -> Unit,
+    onDrill: (Crumb) -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+    onRetry: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val current = scene.breadcrumb.lastOrNull()
+    val up = scene.breadcrumb.dropLast(1).lastOrNull()
+    fun open(i: Int) {
+        val c = scene.columns.getOrNull(i) ?: return
+        if (c.count == 0L) return
+        c.drill?.let(onDrill) ?: onOpenDay(c.from)
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin, vertical = 12.dp)
+        .testTag("health-history"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onBack, Modifier.testTag("health-history-back")) { Text("← Retour") }
+        }
+        Text("HISTORIQUE", style = SportType.overline, color = colors.onSurfaceVariant)
+        Text(scene.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        // Fil d'Ariane : tout l'historique › 2024 › mars 2024.
+        FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("health-history-crumbs")) {
+            scene.breadcrumb.forEachIndexed { i, c ->
+                if (i > 0) Text("›", Modifier.align(Alignment.CenterVertically), color = colors.onSurfaceVariant)
+                val last = i == scene.breadcrumb.lastIndex
+                TextButton({ if (!last) onCrumb(c) }, enabled = !last, contentPadding = PaddingValues(horizontal = 6.dp)) {
+                    Text(c.labelFr, fontWeight = if (last) FontWeight.Bold else FontWeight.Normal, color = if (last) colors.onSurface else colors.primary)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            scene.resolutions.forEach { r ->
+                FilterChip(selected = current?.resolution == r.resolution, onClick = { onResolution(r.resolution) }, enabled = r.enabled,
+                    label = { Text(r.resolution.labelFr) }, modifier = Modifier.testTag("health-history-res-${r.resolution.name.lowercase()}"))
+            }
+        }
+        scene.resolutions.firstOrNull { !it.enabled }?.whyNotFr?.let {
+            Text("${it.replaceFirstChar { c -> c.uppercase() }}.", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+        if (scene.sources.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            scene.sources.forEach { s ->
+                FilterChip(s.selected, { onSource(s.key) }, label = { Text("${s.labelFr} · ${s.count}") }, modifier = Modifier.testTag("health-history-source-${s.key}"))
+            }
+        }
+        scene.statusFr?.let { status ->
+            Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("health-history-status"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (status.startsWith("Lecture de l'archive")) LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(status, style = MaterialTheme.typography.bodyMedium)
+                if (scene.retry) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onRetry, Modifier.testTag("health-history-retry")) { Text("Réessayer") }
+                    up?.let { u -> TextButton({ onCrumb(u) }) { Text("Échelle plus large") } }
+                }
+            }
+        }
+        if (scene.columns.isNotEmpty()) {
+            HistoryChart(scene, focus, onFocus, ::open) { up?.let(onCrumb) }
+            val f = focus?.let { scene.columns.getOrNull(it) } ?: scene.columns.lastOrNull { it.count > 0 }
+            f?.let { c ->
+                Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceVariant.copy(alpha = .5f), modifier = Modifier.fillMaxWidth().testTag("health-history-detail")) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(c.detailFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        if (c.count > 0) TextButton({ open(scene.columns.indexOf(c)) }, Modifier.testTag("health-history-open")) {
+                            Text(if (c.drill != null) "Ouvrir" else "La journée")
+                        }
+                    }
+                }
+            }
+            Text(scene.legendFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+        scene.coverageFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-coverage")) }
+        scene.summaryFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun HistoryChart(scene: HistoryScene, focus: Int?, onFocus: (Int?) -> Unit, open: (Int) -> Unit, zoomOut: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val n = scene.columns.size
+    val latestFocus by rememberUpdatedState(focus)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.fillMaxWidth().height(220.dp)) {
+            Canvas(Modifier.fillMaxSize().testTag("health-history-chart")
+                .semantics {
+                    contentDescription = scene.descriptionFr
+                    customActions = scene.columns.mapIndexedNotNull { i, c -> CustomAccessibilityAction(c.detailFr) { onFocus(i); true } } +
+                        listOfNotNull(focus?.takeIf { scene.columns.getOrNull(it)?.count ?: 0 > 0 }?.let { CustomAccessibilityAction("Ouvrir la période lue") { open(it); true } })
+                }
+                .pointerInput(scene.columns) {
+                    detectTapGestures(onDoubleTap = { p -> open((p.x / size.width * n).toInt().coerceIn(0, n - 1)) }) { p -> onFocus((p.x / size.width * n).toInt().coerceIn(0, n - 1)) }
+                }
+                .pointerInput(scene.columns) {
+                    detectHorizontalDragGestures { change, _ -> onFocus((change.position.x / size.width * n).toInt().coerceIn(0, n - 1)) }
+                }
+                .pointerInput(scene.columns) {
+                    // Pincer : agrandir descend dans la colonne lue (ou la plus proche des doigts), réduire remonte d'un cran.
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var zoom = 1f
+                        var centerX = 0f
+                        do {
+                            val event = awaitPointerEvent()
+                            if (event.changes.size >= 2) {
+                                zoom *= event.calculateZoom()
+                                centerX = event.changes.map { it.position.x }.average().toFloat()
+                                if (event.changes.any { it.positionChanged() }) event.changes.forEach { it.consume() }
+                            }
+                        } while (event.changes.any { it.pressed })
+                        when {
+                            zoom > 1.3f -> open(latestFocus ?: (centerX / size.width * n).toInt().coerceIn(0, n - 1))
+                            zoom < 0.75f -> zoomOut()
+                        }
+                    }
+                }) {
+                val w = size.width; val h = size.height
+                scene.yTicks.forEach { t -> drawLine(colors.outlineVariant.copy(alpha = .6f), Offset(0f, t.position * h), Offset(w, t.position * h), 1f) }
+                scene.columns.forEachIndexed { i, c ->
+                    val x0 = c.x0 * w; val x1 = c.x1 * w; val cx = (x0 + x1) / 2
+                    val bw = ((x1 - x0) * .6f).coerceIn(2f, 26.dp.toPx())
+                    if (focus == i) drawRoundRect(colors.primary.copy(alpha = .10f), Offset(x0, 0f), Size(x1 - x0, h), CornerRadius(8f, 8f))
+                    when {
+                        c.count == 0L -> drawLine(colors.outline, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 2f,
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
+                        c.low != null && c.high != null -> {
+                            val top = h * (1 - c.high!!); val bottom = h * (1 - c.low!!)
+                            drawRoundRect(colors.primary.copy(alpha = if (focus == i) .55f else .32f), Offset(cx - bw / 2, top), Size(bw, (bottom - top).coerceAtLeast(3f)), CornerRadius(bw / 2, bw / 2))
+                            c.mid?.let { m -> drawCircle(colors.primary, (bw / 2).coerceIn(2.5f, 6f), Offset(cx, h * (1 - m))) }
+                        }
+                        c.mid != null -> {
+                            val top = h * (1 - c.mid!!)
+                            drawRoundRect(colors.primary.copy(alpha = if (focus == i) 1f else .75f), Offset(cx - bw / 2, top), Size(bw, h - top), CornerRadius(5f, 5f))
+                        }
+                        else -> drawLine(colors.tertiary, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 3f)
+                    }
+                }
+            }
+            // Graduations lisibles, alignées sur les lignes.
+            scene.yTicks.forEach { t ->
+                Text(t.labelFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.TopStart).padding(start = 2.dp).offset(y = (220 * t.position - 14).coerceAtLeast(0f).dp))
+            }
+        }
+        // Étiquettes de temps : au plus huit, pour qu'elles ne se chevauchent pas.
+        val every = ((n + 7) / 8).coerceAtLeast(1)
+        Row(Modifier.fillMaxWidth()) {
+            scene.columns.forEachIndexed { i, c ->
+                Text(if (i % every == 0) c.labelFr else "", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                    color = if (focus == i) colors.primary else colors.onSurfaceVariant, textAlign = TextAlign.Center, softWrap = false)
+            }
+        }
+    }
+}

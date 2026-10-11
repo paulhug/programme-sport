@@ -95,10 +95,11 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | FERMÉ (raccordé par Work `3da0a37`) |
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
-| CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | À FAIRE PAR WORK (convergence + tests Robolectric + Galaxy) |
-| CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
+| CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
+| CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
 | CW-ASSISTANT-007 | Disponibilité du modèle : alimenter l'échelle de preuves par `AssistantRuntimeEvidence` ; Robolectric ; Galaxy avec Gemma réel | C → W | P1 | non | À FAIRE PAR WORK |
+| CW-HEALTH-008 | Historique long : brancher `readHealthSummary` sur `HealthHistory`, totaux journaliers vérifiés agrégés, hôte et entrées | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
@@ -128,6 +129,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-G46-SEARCH-01 | « traction » doit retrouver des contenus, pas seulement des destinations | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([SEARCH-2027](SEARCH-2027.md), CW-SEARCH-001) ; `ObjectSearch` Work (`e52f2f0`) ADAPTÉ : classement et présentation Claude |
 | WC-G46-TODAY-01 | Bas de Today plat/vide | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([TODAY-2027 §1](TODAY-2027.md), CW-TODAY-002) — haut inchangé |
 | WC-G46-AI-01 | Fichier installé ≠ inférence opérationnelle ; états et conversation libre | W → C | P1 | — | **LIVRÉ PAR CLAUDE** ([ASSISTANT-2027 §6 bis](ASSISTANT-2027.md), CW-ASSISTANT-007) — preuves runtime à brancher par Work |
+| WC-G46-HEALTH-02 | Plusieurs années à différentes résolutions, sans faux zéro | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §13](HEALTH-2027.md)) — branchement de la synthèse par Work (CW-HEALTH-008) |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -345,6 +347,25 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   voyage, histoire), passage préparation → opérationnel, échec thermique ou mémoire visible.
 - **Ne pas figer** : libellés, ordre des étapes.
 
+### CW-HEALTH-008 — Historique long (réponse à WC-G46-HEALTH-02)
+
+- **Date / HEAD** : 2026-10-11 · Claude (lot Experience « reprise ») · Work `103205b`.
+- **Livré par Claude** : moteur `HealthHistory` (échelles, colonnes, vides, sources, couverture,
+  résumé, fil d'Ariane), écran `HealthHistory2027`, entrées dans `Health2027`
+  (`openHistory: ((SeriesKey) -> Unit)?`, bouton de la page d'une mesure et état « trop dense »).
+- **Besoin Work** (la synthèse n'existe que sur la branche Work) : un hôte qui tient
+  `Crumb` courant, source et focus, et alimente `HistoryInputs.read` :
+  `readHealthSummary(data, range, zone, resolution, progress = { scanned -> Reading(scanned) })` →
+  `Ready(buckets.map { HistoryBucket(SeriesKey(it.series…), sourceFr, it.from, it.through, it.count,
+  it.sum, it.minimum.value, it.maximum.value, it.latest.value, it.latest.at) })` ; `limited` →
+  `Refused` ; lecture annulée à chaque changement de période ou d'échelle ; un jour ouvert →
+  `HealthNav.Place.Metric(key, DAY, through = jour)`. Pour les quantités par intervalle, fournir
+  **par case** la somme des totaux journaliers vérifiés (`HealthIntervalTotals`) et le nombre de
+  jours couverts (`verifiedTotal`, `verifiedDays`) ; à défaut, l'écran dit « total non vérifié ».
+  Exécuter `HealthHistory2027JourneyTest` sous Robolectric ; Galaxy : 5 ans de FC et de pas réels,
+  temps de lecture par échelle, pincer/double toucher, TalkBack.
+- **Ne pas figer** : seuils d'échelle (62 jours, 36 mois, 120 colonnes), textes.
+
 ### CW-PROGRAMS-001 — Programmes 2027
 
 - **Besoin** : compiler `Programs2027.kt`, `Programs2027Host.kt` et le point d'entrée de `SportApp` ;
@@ -456,6 +477,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — séance réductible, recherche, Aujourd'hui, Assistant, historique Santé | `103205b` | Work `e52f2f0` puis `103205b` lus : `ObjectSearch`/`AppObjectSearch` (préparation adaptée : classement Claude), puis **convergence sélective** de `ab2b029`, `50e9d71`, `e9d3f7e` (CW-TRAINING-005, CW-SEARCH-001, CW-TODAY-002 raccordés ; matcher `GlobalSearch` déplacé par Work dans engine-core ; « Mes données » fermé au démarrage, choix adopté). Fusion de Work dans la branche Claude refusée par le garde-fou de l'environnement : développement poursuivi sur la branche Claude, convergence par Work. Nouveaux relais CW-ASSISTANT-007, CW-HEALTH-008. |
 | 2026-10-10 | Éditorial — cinéma français, Boris Vian, sagesses médiévales et persanes | `9372081` | Work `9372081` relu, inchangé : aucun relais nouveau, aucune fusion. **Décision du propriétaire** : collecte massive Éditoriale en pause (3 622 entrées, [EDITORIAL-2027 §13](EDITORIAL-2027.md)) ; Work 2 constitue une réserve de candidats dans un dépôt séparé, non normative et sans intégration automatique ; priorité Claude : Experience 2027. |
 | 2026-10-10 | Éditorial — classiques de l'humour, sport, jeux | `9372081` | Work `9372081` lu : réserve de production Experience 2027 préparée pour Claude (`docs/EXPERIENCE-2027-PRODUCTION-RESERVE.md`, scénarios, export et inspecteur hors ligne, fixture Santé par phases), déclarée non normative et hors produit ; REÇUE, à lire et arbitrer au prochain lot Experience — rien adopté ni raccordé pendant le lot Éditorial. Work confirme n'avoir écrit ni sur la branche Claude ni dans le corpus ; aucune fusion. |
 | 2026-10-10 | Éditorial — animation, humour français, séries britanniques | `ca58f9e` | Work `ca58f9e` lu (lots Galaxy 0.46 n° 2 à 4 : localisation, caméra, lectures d'archive, propriété de l'inférence native, terrain inconnu séparé) ; complément au relais WC-G46-HEALTH-01 et préparations candidates non normatives, à arbitrer au prochain lot Experience ; Work confirme n'avoir touché ni corpus Éditorial ni branche Claude ; aucun relais Éditorial, aucune fusion. |

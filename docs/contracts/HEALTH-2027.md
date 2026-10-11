@@ -252,3 +252,36 @@ risque ; « exact » ne désigne que la valeur reçue). Les besoins §10 sont le
 `CW-HEALTH-001` à `006`, la validation §11 est `CW-HEALTH-007` dans le
 [registre des relais](CLAUDE-WORK-RELAYS.md) ; aucun n'est bloquant pour l'Experience. Santé n'est
 rouverte que pour un défaut réel, une primitive Work nouvelle ou un gain démontré.
+
+## 13. Historique long : des années aux jours (recette Galaxy 0.46, 2026-10-11)
+
+Sur le Galaxy, « fenêtre trop dense » apparaissait dès quelques mois : la longue période était
+refusée au lieu d'être lue à une échelle plus large. L'historique (`experience/health/HealthHistory.kt`,
+écran `HealthHistory2027.kt`, relais **CW-HEALTH-008**) la lit par **années, mois ou jours** :
+
+- **Échelle conseillée** selon la période (≤ 62 jours : jours ; ≤ 36 mois : mois ; au-delà : années) ;
+  une échelle qui ferait plus de 120 colonnes est désactivée **et dit pourquoi** (« 2 841 jours :
+  choisissez d'abord une période plus courte ») — jamais un refus muet.
+- **Descendre et remonter** : une année s'ouvre sur ses mois, un mois sur ses jours, un jour sur sa
+  journée (vue Jour existante) ; fil d'Ariane « Tout l'historique › 2024 › mars 2024 » ; « Ouvrir »,
+  double toucher ou pincer pour agrandir descend, pincer pour réduire remonte.
+- **Une source à la fois** (la plus fournie d'abord, puces pour les autres) : jamais de moyenne entre
+  producteurs.
+- **Ce qu'une colonne montre dépend de la nature** : une mesure (FC, poids, VFC, sommeil…) → plage
+  minimum–maximum et moyenne des mesures ; une quantité par intervalle (pas, énergie, eau) →
+  **moyenne journalière des totaux journaliers vérifiés** seulement ; sans ces totaux, la colonne dit
+  « N intervalles reçus ; total non vérifié à cette échelle » et rien n'est tracé.
+- **Une période sans mesure est un vide dit** (« 2023 : aucune mesure de cette source », tiret au
+  pied de la colonne), jamais un zéro ; la couverture est écrite (« Mesures sur 41 mois des 60 ·
+  18 420 mesures · 2 sources, montrées séparément ») ; un résumé nomme la moyenne la plus basse et
+  la plus haute et la dernière mesure, sans tendance inventée.
+- **Lecture** : progression réelle (« 184 250 enregistrements parcourus… ») ; un refus de la
+  plateforme (archive modifiée pendant la lecture, ou budget dépassé — les deux causes sont dites)
+  propose « Réessayer » et « Échelle plus large ».
+- **Entrées** : la page d'une mesure (« Tout l'historique, par années et mois »), et l'état « trop
+  dense » d'une longue période, qui devient « Cette période se lit par mois ou par années ». Les deux
+  n'apparaissent que si l'hôte fournit la synthèse (`Health2027(openHistory = …)`).
+
+Preuves : `HealthHistoryTest` (4), `HealthHistory2027JourneyTest` (2, Compose desktop), parcours
+`Health2027JourneyTest` inchangés (15), captures (`HistoryRender`). Non vérifié ici : la synthèse
+réelle de Work sur l'archive privée, Robolectric, Galaxy.

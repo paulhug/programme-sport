@@ -86,6 +86,8 @@ internal fun Health2027(
     /** Incrémenté à chaque demande d'ouverture (même métrique deux fois) ; une recréation ne rouvre rien. */
     metricRequest: Long = 0,
     clock: () -> Instant = Instant::now,
+    /** Historique long d'une mesure (années → mois → jours, WC-G46-HEALTH-02) ; null tant que l'hôte ne fournit pas la synthèse. */
+    openHistory: ((SeriesKey) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -202,7 +204,7 @@ internal fun Health2027(
         backLabel = previous?.let { santePlaceLabel(it) },
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
-        assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null })
+        assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = openHistory)
 
     // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
     // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
@@ -294,6 +296,8 @@ private class SanteEnv(
     val pin: (SeriesKey) -> Unit,
     val retry: () -> Unit,
     val dismissNotice: () -> Unit,
+    /** Historique long (années, mois, jours) : remplace « fenêtre trop dense » par une échelle plus large. */
+    val history: ((SeriesKey) -> Unit)? = null,
 ) {
     val today: LocalDate get() = now.toLocalDate()
     fun age(at: Instant) = HealthHomeComposer(zone).age(at, now)
@@ -1086,6 +1090,9 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
             val selectedDay = santeTokenDay(selected) ?: v?.let { santeFind(it, selected) }?.at?.atZone(env.zone)?.toLocalDate()
             env.swap(place.copy(period = p, through = if (p == HealthPeriod.DAY) (selectedDay ?: place.through) else place.through, inspectedId = null))
         }
+        env.history?.let { history ->
+            TextButton({ history(key) }, Modifier.testTag("health-metric-history")) { Text("Tout l'historique, par années et mois") }
+        }
         if (period != HealthPeriod.ALL) {
             val label = if (period == HealthPeriod.DAY) SANTE_DAY.format(through) else "${SANTE_DAY.format(period.from(through, first))} → ${SANTE_DAY.format(through)}"
             SanteMove(label, first == null || period.from(through, first) > first, through < env.today,
@@ -1120,7 +1127,12 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
             dayLimited && slice is SanteLoad.Unavailable -> SanteFailure(env)
             !dayLimited && state is SanteLoad.Pending -> SanteLoading(state.progressFr ?: if (fine && period != HealthPeriod.DAY) "Calcul local des jours observés…" else "Lecture des mesures…")
             !dayLimited && state is SanteLoad.Unavailable -> SanteFailure(env)
-            !dayLimited && state is SanteLoad.TooDense -> EmptyState(SportIcons.Progress, "Fenêtre trop dense pour une vue sûre",
+            !dayLimited && state is SanteLoad.TooDense -> env.history?.let { history ->
+                // Recette 0.46 : la longue période se lit à une échelle plus large plutôt que d'être refusée.
+                EmptyState(SportIcons.Progress, "Cette période se lit par mois ou par années",
+                    "Trop de mesures pour les tracer une à une : l'historique les résume par mois ou par années, source par source, sans rien inventer.",
+                    "Voir l'historique") { history(key) }
+            } ?: EmptyState(SportIcons.Progress, "Fenêtre trop dense pour une vue sûre",
                 "Rien de partiel n'est affiché. Choisissez une période plus courte ; vos mesures restent intactes.", "Voir un jour") {
                 env.swap(place.copy(period = HealthPeriod.DAY, inspectedId = null))
             }
