@@ -15,6 +15,25 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_data_partition_is_explicit_and_preserves_unrelated_sdk_properties(self):
+        with tempfile.TemporaryDirectory() as directory:
+            avd=Path(directory)/"avd/fixture.avd";avd.mkdir(parents=True)
+            config=avd/"config.ini";config.write_text("disk.dataPartition.size=6G\nhw.lcd.width=1080\n")
+            report=module.configure_owned_data_partition(directory,"fixture")
+            self.assertEqual(6*1024**3,report["previousDataPartitionBytes"])
+            self.assertEqual(2*1024**3,report["configuredDataPartitionBytes"])
+            self.assertIn("hw.lcd.width=1080",config.read_text())
+            self.assertIn("disk.dataPartition.path="+str(avd/"userdata-qemu.img"),config.read_text())
+            self.assertEqual(report["configuredDataPartitionBytes"],module.configure_owned_data_partition(directory,"fixture")["configuredDataPartitionBytes"])
+
+    def test_config_symlink_cannot_modify_an_unowned_file(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            avd=Path(directory)/"avd/fixture.avd";avd.mkdir(parents=True)
+            sentinel=Path(outside)/"sentinel";sentinel.write_text("SYNTHETIC SENTINEL")
+            (avd/"config.ini").symlink_to(sentinel)
+            with self.assertRaises(ValueError):module.configure_owned_data_partition(directory,"fixture")
+            self.assertEqual("SYNTHETIC SENTINEL",sentinel.read_text())
+
     def test_manager_has_an_explicit_owned_data_path(self):
         with tempfile.TemporaryDirectory() as directory:
             command = module.owned_avd_command("synthetic-manager", "fixture", directory)
@@ -154,16 +173,23 @@ class LaunchDiagnosticsTest(unittest.TestCase):
                 state["avd"] = Path(kwargs["env"]["ANDROID_AVD_HOME"])
                 self.assertTrue(state["avd"].is_dir())
                 self.assertTrue(kwargs["start_new_session"])
-                self.assertIn("-partition-size",args[0])
-                self.assertEqual("2048",args[0][args[0].index("-partition-size")+1])
+                self.assertNotIn("-partition-size",args[0])
+                config = next(state["avd"].glob("*.avd/config.ini")).read_text()
+                self.assertIn("disk.dataPartition.size=2147483648", config)
+                self.assertTrue(Path(kwargs["env"]["TMPDIR"]).parent == state["avd"].parent)
                 return process
             def stop(owned):
                 self.assertIs(process, owned)
                 self.assertTrue(state["avd"].is_dir(), "AVD images removed before the emulator stopped")
                 state["stopped"] = True
+            def fixture_command(args, **kwargs):
+                if "--path" in args:
+                    avd = Path(args[args.index("--path") + 1]); avd.mkdir(parents=True)
+                    (avd / "config.ini").write_text("disk.dataPartition.size=6G\nhw.lcd.width=1080\n")
+                return "synthetic-source\n"
             argv = ["accelerated.py", "--output", str(output)] + (["--preflight-only"] if preflight else [])
             with patch.dict(os.environ, {"ANDROID_HOME": str(sdk)}), patch.object(sys, "argv", argv), \
-                 patch.object(module, "command", return_value="synthetic-source\n"), \
+                 patch.object(module, "command", side_effect=fixture_command), \
                  patch.object(module.os, "access", return_value=True), \
                  patch.object(module.shutil,"disk_usage",return_value=type("Usage",(),{"free":8*1024**3})()), \
                  patch.object(module.subprocess, "Popen", side_effect=launch), \

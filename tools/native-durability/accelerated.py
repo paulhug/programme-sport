@@ -110,7 +110,7 @@ def isolated_avd_environment(directory):
     directory = Path(directory)
     locations = {"ANDROID_USER_HOME": directory / "user",
                  "ANDROID_EMULATOR_HOME": directory / "emulator",
-                 "ANDROID_AVD_HOME": directory / "avd"}
+                 "ANDROID_AVD_HOME": directory / "avd", "TMPDIR": directory / "tmp"}
     for path in locations.values():
         path.mkdir(parents=True, exist_ok=True)
     return dict(os.environ, **{key: str(value) for key, value in locations.items()})
@@ -124,6 +124,40 @@ def owned_avd_command(manager, avd_name, directory):
             "--path", str(target),
             "--package", "system-images;android-34;google_apis;x86_64",
             "--device", "pixel_2"]
+
+
+
+def partition_bytes(value):
+    match = re.fullmatch(r"([0-9]{1,13})([KMG]?B?)", value.strip(), re.IGNORECASE)
+    if not match:
+        return None
+    unit = match.group(2).upper().removesuffix("B")
+    return int(match.group(1)) * {"": 1, "K": 1024, "M": 1024**2, "G": 1024**3}[unit]
+
+
+def configure_owned_data_partition(directory, avd_name):
+    """Configure actual userdata, not the CLI's separate system partition."""
+    root = Path(directory)
+    avd = root / "avd" / (avd_name + ".avd")
+    config = avd / "config.ini"
+    for candidate in (root, root / "avd", avd, config):
+        if candidate.is_symlink():
+            raise ValueError("Refusing symlink in owned AVD configuration")
+    if not config.is_file() or not config.resolve().is_relative_to(root.resolve()):
+        raise ValueError("Owned AVD config missing")
+    lines = config.read_text().splitlines()
+    properties = dict(line.split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#"))
+    previous = partition_bytes(properties.get("disk.dataPartition.size", ""))
+    size = DISPOSABLE_PARTITION_MB * 1024**2
+    replacements = {"disk.dataPartition.size": str(size),
+                    "disk.dataPartition.path": str(avd / "userdata-qemu.img")}
+    kept = [line for line in lines if line.split("=", 1)[0].strip() not in replacements]
+    config.write_text("\n".join(kept + [key + "=" + value for key, value in replacements.items()]) + "\n")
+    checked = dict(line.split("=", 1) for line in config.read_text().splitlines() if "=" in line)
+    if partition_bytes(checked.get("disk.dataPartition.size", "")) != size:
+        raise ValueError("Userdata configuration not applied")
+    return dict(previousDataPartitionBytes=previous, configuredDataPartitionBytes=size,
+                explicitOwnedDataPath=True)
 
 
 def owned_storage(directory):
@@ -204,6 +238,9 @@ def main():
         report["phase"] = "AVD_CREATE"
         command(owned_avd_command(manager, avd_name, temporary.name),
                 env=environment, timeout=90, input="no\n")
+        report["storage"].update(configure_owned_data_partition(temporary.name, avd_name))
+        initial = sdk / "system-images/android-34/google_apis/x86_64/userdata.img"
+        report["storage"]["initialUserdataImageBytes"] = initial.stat().st_size if initial.is_file() else None
         # 'software' selects a supported renderer (indirect modes were deprecated
         # in emulator 36.4.9). Software graphics still require KVM for the CPU.
         report["phase"] = "EMULATOR_BOOT"
@@ -214,7 +251,7 @@ def main():
                 process = subprocess.Popen([str(emulator), "-avd", avd_name, "-port", "5554",
                     "-accel", "on", "-gpu", "software", "-no-window", "-no-audio",
                     "-no-snapshot", "-no-boot-anim", "-camera-back", "none", "-camera-front", "none",
-                    "-cores", "2", "-memory", "3072", "-partition-size", str(DISPOSABLE_PARTITION_MB)], env=environment,
+                    "-cores", "2", "-memory", "3072"], env=environment,
                     stdout=launch_log, stderr=subprocess.STDOUT, start_new_session=True)
                 serial = "emulator-5554"
                 command([str(adb), "start-server"])

@@ -1,0 +1,186 @@
+{
+  "object_graph_complete": true,
+  "history_scan_passed": false,
+  "scope": "all locally fetched refs; repository scan is a separate mandatory step",
+  "source_sha": "f44e381658f2f90bdcc821769efdc8e22aaebee6",
+  "source_tree": "0592fa84706476870c8d0f96bb680b76e8eb083d",
+  "workflow_sha": "f44e381658f2f90bdcc821769efdc8e22aaebee6",
+  "event_sha": "f44e381658f2f90bdcc821769efdc8e22aaebee6",
+  "run_id": "38184455208",
+  "run_attempt": "1",
+  "commits": 660,
+  "refs": [
+    {
+      "ref": "refs/heads/chatgpt/samsung-health-android-043",
+      "sha": "f44e381658f2f90bdcc821769efdc8e22aaebee6"
+    },
+    {
+      "ref": "refs/remotes/origin/beta/v0.40.0-source",
+      "sha": "dc30f0b679acf1b7a686b7afb6f9da246baa35f1"
+    },
+    {
+      "ref": "refs/remotes/origin/beta/v0.41.0-source",
+      "sha": "e4769ec65086afe6efc9563ee00c338e9b5beb73"
+    },
+    {
+      "ref": "refs/remotes/origin/chatgpt/samsung-health-android-043",
+      "sha": "f44e381658f2f90bdcc821769efdc8e22aaebee6"
+    },
+    {
+      "ref": "refs/remotes/origin/chatgpt/samsung-health-direct",
+      "sha": "e486b50976b70a54e5cbdc3b847139ba93a69a3b"
+    },
+    {
+      "ref": "refs/remotes/origin/chatgpt/samsung-health-integration-043",
+      "sha": "95f46eedd0b77e8ac21fa9a69456e6236a2b0a10"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/dreamy-ride-lzuhsy",
+      "sha": "1d3aa88e6368e0edb909d3e94b4e4da26441785f"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/programme-sport-handoff-jjr9go",
+      "sha": "ea6f0028eb18de3d89ec02586fe5c7b92f05df38"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/v2-specialized-systems",
+      "sha": "023b59080614570f4e13e55ec57191ec62b5cd80"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/youthful-faraday-jfif52",
+      "sha": "26a8d167c2d416a89e544161857ec3213e5279d4"
+    },
+    {
+      "ref": "refs/remotes/origin/coordination/2027-direction-multiagents",
+      "sha": "abf58904ffe1f724d1e4891c9ab07b8ae953a57a"
+    },
+    {
+      "ref": "refs/remotes/origin/coordination/inventaire-experience-2027",
+      "sha": "433c5dbd6563495739628779f2509d6db6914648"
+    },
+    {
+      "ref": "refs/remotes/origin/cycle/mega-beta-90",
+      "sha": "1af71449ebe0387761946e32e1d806067b5829fb"
+    },
+    {
+      "ref": "refs/remotes/origin/cycle/programmes-assistant-canonique",
+      "sha": "0c5a388fd22113d2074e2e369bdccb60b0997033"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/android-integration-pilot-2027",
+      "sha": "198a8e72c04aa8435fb106e0d55f45552ca96356"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate",
+      "sha": "f8ea82512eec35fec7e3da06a3fcb146c91ab267"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate2",
+      "sha": "15f56bcc1f1ebaca7939e268a83c7b0d383eedd7"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate3",
+      "sha": "e1d6896c3297277be3ad05dee2babda9b015a6c7"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate4",
+      "sha": "b1bdf9faeb89fc7a886f6f6a738547bf270352ea"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/coach-cycle-validation-fix",
+      "sha": "41468ea74a51675768fb8ffad948210b893098a9"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/coach-multi-objectifs-periodisation",
+      "sha": "b25fcf05e2653f6ce35e1c887707b5cb01b107ff"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/run52-physical-feedback-gate",
+      "sha": "f39fe9816adc3c9f684603ed2b0433a818129420"
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "sha": "b468ff3edd1947f2838dcbdac5544bd78143cb71"
+    },
+    {
+      "ref": "refs/tags/checkpoint-git-2026-09-18",
+      "sha": "86c0c6d5cc1eea39c147ef27306444f75d377efd"
+    },
+    {
+      "ref": "refs/tags/checkpoint-github-2026-09-18",
+      "sha": "f839194ec9b28a56f78fbbead951181b742cbb96"
+    },
+    {
+      "ref": "refs/tags/checkpoint-v0.29.1-code39",
+      "sha": "df0325658c96bc7ad2bbbe140fb2920630169550"
+    },
+    {
+      "ref": "refs/tags/import-git-2026-09-18",
+      "sha": "e7fb48791a05bb591e8774a6879ea1efba8df002"
+    },
+    {
+      "ref": "refs/tags/v0.28.0-beta",
+      "sha": "6fafc20cd967659e2ded2ded92ed60247aaf0bd7"
+    },
+    {
+      "ref": "refs/tags/v0.29.0-beta",
+      "sha": "13eef47cc710fe5c88a737d04214ba80a6ff712e"
+    },
+    {
+      "ref": "refs/tags/v0.30.0-beta",
+      "sha": "7506e594d7f27fdba5637b8cc2c7021d1fc2b6b9"
+    },
+    {
+      "ref": "refs/tags/v0.31.0-beta",
+      "sha": "eac0c6a66e3a52cb638b9255065208be51e7eefd"
+    },
+    {
+      "ref": "refs/tags/v0.32.0-beta",
+      "sha": "22a3353a27cb9c0f21ea20a8f490351e3c7e4f5f"
+    },
+    {
+      "ref": "refs/tags/v0.33.0-beta",
+      "sha": "fb00746a8665eea88ad22e9826d070defad68128"
+    },
+    {
+      "ref": "refs/tags/v0.34.0-beta",
+      "sha": "16560b56d223c8695751bf51259c22fbae268773"
+    },
+    {
+      "ref": "refs/tags/v0.35.0-beta",
+      "sha": "14c7da6fc038bebbc2e45e19a4e8949b4c644c22"
+    },
+    {
+      "ref": "refs/tags/v0.36.0-beta",
+      "sha": "ad93875b1e42a9127d0397128a7725ce8cedbcbb"
+    },
+    {
+      "ref": "refs/tags/v0.37.0-beta",
+      "sha": "424e191cbf45114b5a09f6ea5863e148dfd4b765"
+    },
+    {
+      "ref": "refs/tags/v0.38.0-beta",
+      "sha": "792c6adbce859b7cfba2cffd55717ba672d79f4d"
+    },
+    {
+      "ref": "refs/tags/v0.39.0-beta",
+      "sha": "dbac9bff137dbf4e73ddbf0145a61f569c426b28"
+    },
+    {
+      "ref": "refs/tags/v0.40.0-beta",
+      "sha": "dc30f0b679acf1b7a686b7afb6f9da246baa35f1"
+    },
+    {
+      "ref": "refs/tags/v0.41.0-beta",
+      "sha": "e4769ec65086afe6efc9563ee00c338e9b5beb73"
+    },
+    {
+      "ref": "refs/tags/v0.42.0-beta",
+      "sha": "ec0ef2994d27a6bed1fb88ae619a27ac798aae41"
+    },
+    {
+      "ref": "refs/tags/v0.43.0-beta",
+      "sha": "3a3b7384c037ac2ccb8e20d8afe34d92e327bedb"
+    }
+  ]
+}

@@ -72,15 +72,11 @@ jobs:
           python3 -m unittest discover -s tools/native-durability -p 'test_accelerated.py'
           python3 -m unittest discover -s tools/native-durability -p 'test_platform_progress.py'
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
-      - name: Contre-éprouver le transport MapLibre et compiler les deux fixtures natives
+      - name: Compiler les deux fixtures sans rejouer les six JVM T acquis
         if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest \
-            --tests 'com.programmesport.adaptive.MapLibreCancellationBoundaryTest' \
-            --tests 'com.programmesport.adaptive.MapLibreCacheProtocolTest' \
-            --tests 'com.programmesport.adaptive.MapLibreTransportTest' \
-            :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
+          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
       - name: Compiler et éprouver le raccordement Experience sous Robolectric
@@ -113,8 +109,8 @@ jobs:
               phase=R-integration
               runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34/36 CPU Skia/legacy; no ART, physical device or Galaxy'
             else
-              phase=T-compile
-              runtime='GitHub runner; Android and instrumented-fixture compilation plus JVM transport/consent regression (not Robolectric); ART separately; no physical device or Galaxy'
+              phase=U-compile
+              runtime='GitHub runner; Android and instrumented-fixture compilation only; no repeated JVM/Robolectric; ART separately; no physical device or Galaxy'
             fi
             python3 tools/record_experience_2027_cycle.py --phase "$phase" \
               --log build/reports/work-native/host-build-volatile.log \
