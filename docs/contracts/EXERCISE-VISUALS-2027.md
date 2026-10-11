@@ -218,3 +218,194 @@ tempo de l'étape (`RepTimeline.parseTempo`, notation « retour contrôlé / pau
 répétitions ») ; notation illisible → repères du guide, jamais de valeur devinée. L'empreinte de
 l'état sauvegardé change avec la frise. Depuis l'éditeur d'adaptation, la fiche garde les repères
 du guide (la dose y est en cours de modification).
+
+
+## 11. Vignettes : le dessin de la fiche (recette Galaxy 0.46, WC-G46-PED-01)
+
+État : **conçu et codé par Claude** ; compilation Android, Robolectric et Galaxy : Work (CW-PEDAGOGY-003).
+
+Constat Galaxy : la vignette du développé couché (catalogue, sélecteurs, recherche, éditeur de séance)
+était encore l'ancien croquis, alors que sa fiche montre la figure 2027. **Standard** : la vignette d'un
+exercice est le dessin de **sa** fiche.
+
+- **Exercice guidé** (`GuideThumbnails`, `GuideThumbnail2027`) : la figure de l'explorateur — même
+  gréement, mêmes mains et pieds, même matériel — à **une phase retenue**, rendu léger (sans fibres ni
+  contours découpés), **sans texte**, sans trajectoire, sans amplitude ni articulations, rôle principal
+  seul en couleur, cadre carré autour du corps. Le test vérifie que ses opérations de dessin sont celles
+  de la figure de la fiche à la même phase (rien n'est redessiné ni simplifié à part).
+
+  | Guide | Phase retenue | Pourquoi |
+  | --- | --- | --- |
+  | Développé couché | Descente | banc, prise et trajet se lisent ensemble ; bras tendus, la figure ne dirait qu'un maintien de barre |
+  | Squat | Bas | silhouette du geste, barre sur les trapèzes |
+  | Soulevé de terre | Départ au sol | ce qui le distingue d'une station debout barre en main |
+  | Traction | Menton au-dessus | la suspension seule ne dit pas la traction |
+  | Pompe | Haut | la planche se lit en petit ; plus bas, la figure se colle au sol et le muscle principal sort du champ |
+
+  ![Choix des vignettes, clair](previews/guide-thumbnails-light.png)
+  ([sombre](previews/guide-thumbnails-dark.png) ; phase retenue entourée, 160 px et 48 px.)
+
+- **Exercice sans guide** : la posture de départ de **sa** planche de poses, celle que sa fiche montre —
+  inchangé, donc cohérent exercice par exercice. Aucune vignette générique, aucune pose d'un autre
+  exercice.
+- **Repli** : si la préparation échoue, la planche de l'exercice ; pendant la préparation (une fois par
+  thème et par processus, hors fil principal), le fond seul.
+- Lisibilité à 40–48 px : le développé couché, le squat et le soulevé de terre se reconnaissent ; la
+  traction reste une silhouette fine (la barre fixe, vue de bout en profil, est un point) — limite connue,
+  pas de barre inventée en travers.
+
+## 12. Vers une vraie 3D manipulable — choix et programme de production
+
+État (2026-10-11, second lot) : **P0 codé et testé sur JVM — le profil est la projection de la 3D (§12.6) ;
+P1 et l'étude P2 codés en prototype, fermé par défaut dans la fiche ; rien validé sur Galaxy, rien relu par
+un professionnel.** La vue de profil reste la référence des fiches, vignettes et explorateurs (§12.1 à §12.6).
+
+**Choix** : un gréement 3D maison, en Kotlin pur dans ce module, **prolongement du gréement de profil**
+(mêmes os, mêmes contraintes de cinématique inverse — pied au sol, mains sur la barre, barre au-dessus du
+milieu du pied) auquel s'ajoutent les degrés de liberté hors du plan que les guides disent déjà en mots et
+en gros plans : écartement des coudes au développé couché (45–70° du tronc), largeur de prise, largeur des
+pieds et ouverture des genoux au squat, rotation des épaules à la traction. Rendu : caméra orbitale
+projetée en logiciel, volumes ombrés triés en profondeur, sortie dans le **même format neutre `DrawOp`**
+— donc le même pipeline natif (`NativeDrawOps`), les mêmes couleurs de rôle, des zones de toucher
+projetées. Ni moteur 3D tiers, ni modèle humain sous licence, ni WebView.
+
+**Écartés** : Filament/SceneView avec un modèle glTF articulé (licence et provenance des actifs humains,
+poids de l'APK, GPU et chaleur, et surtout un mouvement qui serait celui d'un fichier et non celui de nos
+contraintes pédagogiques) ; three.js en WebView (hors ligne, sécurité, accessibilité) ; vidéos ou images
+à 360° pré-rendues (rien à toucher, aucune cohérence avec la fiche).
+
+**Ce que la 3D garde** : aucune image qui fait glisser un pied ; aucune articulation hors de ses
+amplitudes ; **le profil reste la vue de référence** (une amplitude chiffrée ne se lit que dans le plan de
+l'articulation) ; vues nommées (profil, face, trois-quarts, dessus) pour TalkBack et le mouvement réduit ;
+jamais d'auto-rotation ; la vignette reste la figure de profil tant que la 3D n'est pas relue.
+
+**Programme** (Claude conçoit, Work mesure) :
+
+| Étape | Contenu | Preuve attendue |
+| --- | --- | --- |
+| P0 | `Rig3D` pur : cinématique inverse **en 3D** (deux os par membre, angle d'écartement nommé, mains fixes sur la barre à la largeur de prise du guide), invariants (longueurs d'os, contacts, symétrie, amplitudes) ; **le profil devient la projection de la 3D** | tests JVM, dont « vue de profil ≈ figure actuelle » à tolérance dite ; rendus 5 guides × 4 vues |
+| P1 | Projection orbitale et volumes ombrés en `DrawOp` ; couche « 3D » de l'explorateur, désactivée par défaut, sans toucher | Work : temps de préparation d'image et mémoire sur Galaxy |
+| P2 | Toucher projeté (articulations, muscles) ; orbite à un doigt sans voler le défilement de la fiche | Work : gestes, Robolectric, TalkBack |
+| P3 | Guides suivants dès leur conception (ancrages de matériel, tenue, portage) | même méthode |
+| — | Relecture professionnelle des angles hors plan avant toute publication | décision du propriétaire |
+
+**Constat d'étude (2026-10-11), qui fixe P0.** Le profil actuel ne se « relève » pas en 3D : au
+développé couché et à la traction, il raccourcit le bras (`upperArmScale`, coude hors du plan) mais
+dessine l'avant-bras à pleine longueur. À prise fixe sur la barre, aucune posture 3D aux os de
+longueur exacte ne projette à la fois ce bras raccourci et cet avant-bras entier : relever le profil
+ferait glisser les mains le long de la barre pendant la répétition (prise de 36 cm en haut, 89 cm en
+bas). La 3D ne peut donc pas être déduite du profil ; c'est l'inverse — résoudre la 3D sous les
+contraintes réelles, puis dessiner le profil comme sa projection. Jambes et tronc, eux, sont dans le
+plan et se relèveraient sans perte. Rien n'est codé tant que P0 n'est pas conçu ainsi.
+
+
+
+### 12.1 P0 codé — `Rig3D` (`exercise-visual-2027`, paquet `visual.rig3d`)
+
+- **Espace** (`Space3`) : même repère que le profil prolongé d'un axe z vers l'œil ; la vue de profil
+  est exactement la projection (x, y). `IK3.twoBone` rend le **cercle** des coudes ou genoux possibles,
+  à longueurs exactes ; une cible hors de portée n'allonge rien, l'écart est rendu en mm.
+- **Gréement** (`Rig3D`) : os canoniques de `Bones`, deux côtés réels (droit vers l'œil de profil),
+  largeurs de conception (centres de hanches ≈ 17,6 cm, d'épaules ≈ 35 cm, approximations de conception,
+  pas des mesures sourcées). Angles mesurés **dans le plan de chaque articulation** (`Angles3`) ;
+  bornes de plausibilité (`Limits3`, garde-fous, pas des normes cliniques) ; invariants (`Invariants3`) :
+  longueurs d'os, contacts, symétrie, bornes.
+- **Cinq mouvements** (`Motions3D`) : mêmes identités, phases et tronc que le profil ; bras et jambes
+  résolus en 3D sous les réglages hors plan **nommés et justifiés par la phrase du guide** (`Setting3`) :
+
+| Guide | Réglage hors plan | Ce que la 3D en déduit ou vérifie |
+| --- | --- | --- |
+| Développé couché | prise **déduite** de « avant-bras verticaux, de face comme de profil » : 91 cm entre centres des mains | écartement des coudes **mesuré** 61°, 57°, 67° (descente → contact) : dans les 45–70° du guide, sans l'imposer ; en haut, bras tendus à cette largeur, la barre monte 5,3 cm moins haut que sur le profil |
+| Traction | prise 70 cm | à la hauteur d'épaules du profil, 51 cm demanderaient 150° de flexion du coude en haut (borne) ; 70 cm : 136° ; en bas, le corps remonte de 2,7 cm (bras écartés) |
+| Squat arrière | pieds 40 cm, pointes à 22°, genoux dans l'axe des pointes, prise 77 cm | écart genou/axe du pied < 1° ; debout jambes tendues, bassin 8 mm plus bas (pieds plus écartés que les hanches) |
+| Soulevé de terre | pieds 20 cm, pointes à 10°, prise **déduite** du passage des genoux : 53 cm | barre posée au sol au départ (disques au sol à 1,5 mm), bras à l'extérieur des genoux à toutes les phases ; corps abaissé de 4 à 8 mm |
+| Pompe | mains 52 cm, coudes **résolus** à 45° du buste vus de dessus, pieds largeur de hanches | ligne du corps à 2,4 mm ; orteils repliés au sol |
+
+- **Fautes que seule la 3D dessine** (`Fault3`) : coudes en T (développé couché, pompe), genoux qui
+  rentrent (squat), prise trop large (traction) — postures possibles (invariants tenus), consigne trahie.
+- **Tests** (`Rig3DTest`, 14) : invariants à 41 phases × 5 guides (os < 0,05 mm, contacts < 1 mm,
+  symétrie < 0,5 mm, aucune borne franchie) et fautes ; identités ; consignes chiffrées ci-dessus ;
+  genoux tendus debout ; barre au sol ; déplacements bornés (tronc et bassin à moins de 3 cm du profil) ;
+  projection orthographique ; orbite ; toucher ; lectures ; rendu stable et décrit.
+
+### 12.2 Ce que la 3D a corrigé dans le profil
+
+Mesuré par le gréement, corrigé dans `ExerciseMotions` (constante `STRAIGHT_LEG`), 30 tests du module
+toujours verts :
+
+- **Pompe** : genoux en **hyperextension de 11°** sur toute la répétition (genou 3,9 cm derrière la ligne
+  hanche–cheville) → jambes tendues à moins de 5°, le genou plie vers le sol.
+- **Squat, « Debout »** : genoux fléchis de **20°** (le guide dit « genoux tendus ») → moins de 5°.
+- **Soulevé de terre, « Verrouillage »** : genoux fléchis de **16°** → moins de 5°.
+
+Les bras raccourcis à la main du développé couché et de la traction et la barre trop haute du
+développé couché sont corrigés par le §12.6 : le profil est désormais la projection de la 3D.
+
+### 12.3 P1 prototype — `Figure3D`
+
+Mannequin de cinématique en volumes ombrés (cônes arrondis, tronc en deux volumes dont avant et arrière
+reprennent `ProfileBody.TORSO`, pied d'un seul volume), triés de l'arrière vers l'avant ; barre découpée
+en tronçons triés ; disque proche en transparence comme sur le profil ; banc, rack, barre fixe, tapis ;
+sol quadrillé ; trajet de la barre ; posture fantôme ; articulation désignée avec l'**arc de son angle
+vrai, dans son plan**. Sortie `DrawOp` : **le même pipeline natif** que la figure de profil. Les muscles
+et leurs rôles restent sur la figure de profil, où ils sont anatomiquement placés.
+
+Mesures (JVM de développement, **pas le Galaxy**) : 0,8–1,6 ms par image de la 3D, ≈ 145 opérations.
+
+Preuves : `previews/rig3d-sheet-{light,dark}.png` (5 guides × 4 vues), `previews/rig3d-faults-light.png`
+(juste / fautif).
+
+### 12.4 P2 étudié et codé en prototype — vues, orbite, toucher, lectures
+
+- **Vues nommées** : Profil, Trois-quarts, Face, Dessus — seules proposées au mouvement réduit et à
+  TalkBack (actions « Vue suivante », « Phase suivante », « Phase précédente »).
+- **Orbite** (`Orbit3D`) : un doigt à l'horizontale tourne ; un glissé vertical est rendu à la page
+  (la fiche défile) ; l'élévation passe par les vues nommées (deux doigts : étudié, non branché) ;
+  aimantation à une vue proche au lâcher ; **jamais d'auto-rotation**.
+- **Toucher** (`Hit3D`) : l'articulation la plus proche du doigt, la plus proche de l'œil quand deux se
+  superposent ; elle ouvre sa lecture.
+- **Lectures** (`Readings3D`) : flexion vraie du coude et du genou, écartement des coudes vu de dessus,
+  avant-bras et verticale, angle tronc–cuisse, cheville, genou et axe du pied, ligne du corps. Choisir une
+  lecture montre l'articulation **dans la vue qui la lit**.
+- **Composant** `Movement3D2027` (app-ui), entrée `Movement3DEntry2027` dans la fiche des cinq guides :
+  **fermée par défaut**, dite « prototype », rien ne se calcule tant qu'elle est fermée ; peintre injecté
+  (`NativeScene3DPainter` en production ; peintre de banc pour les captures). Parcours
+  `Movement3D2027JourneyTest` (3) sur le banc desktop ; captures `previews/movement3d-{light,dark}.png`
+  (peintre de banc, pas le rendu natif).
+
+### 12.5 Ce qui n'est pas fait
+
+- Relecture professionnelle des angles hors plan (décision du propriétaire) ; aucune validation
+  biomécanique n'est revendiquée.
+- Compilation Android, Robolectric, Galaxy (CW-PEDAGOGY-004).
+- Rôles musculaires sur les volumes ; deux doigts pour l'élévation ; guides suivants (P3).
+- Cinq guides avancés sur 201 exercices : la 3D ne concerne qu'eux.
+
+### 12.6 Le profil est la projection de la 3D
+
+`ExerciseMotion.sagittal(phase)` garde la résolution plane (tronc, bassin, trajet de la barre, pieds) ;
+`pose(phase)`, `faultPose` et `setupPose` sont désormais **la projection de profil du gréement 3D**
+(`ProfileProjection`) : chaque segment a la direction et la longueur qu'il a vu de côté (`Pose` porte un
+raccourci par segment : bras, avant-bras, cuisse, jambe ; jamais un allongement). Le membre proche est
+exactement la projection du côté droit ; le membre lointain garde le décalage de dessin du profil, aux
+mêmes longueurs projetées. Un seul moteur de figure : fiches, vignettes, explorateurs, aperçus et 3D
+dessinent la même posture.
+
+Conséquences visibles, mesurées :
+
+- **Développé couché** : bras tendus à la largeur de prise, la barre est 5,3 cm plus bas en haut ; les
+  crochets du rack sont réglés à l'allonge réelle **à cette largeur** (sans quoi ils étaient hors de
+  portée) ; en bas, l'avant-bras est vertical et le bras paraît raccourci par son écartement.
+- **Traction** : le coude se place là où l'avant-bras s'écarte le moins de la verticale de face et de
+  profil (les deux ne peuvent être vrais à la fois à cette hauteur d'épaules : constat 3D) ; en haut,
+  coudes le long du corps, avant-bras presque verticaux de profil.
+- **Squat, soulevé de terre, pompe** : cuisses et jambes raccourcies par l'ouverture vers les pointes de
+  pieds ; genoux tendus debout (§12.2).
+
+Preuves : `ExerciseVisualsTest` (segment dessiné ≤ son os, et membre proche = projection exacte du
+gréement à 21 phases × 5 guides), 44 tests du module verts ; parcours `ExplorerTest` réécrit sur sa
+preuve (un muscle filtré n'est jamais choisi — un muscle encore visible sous le doigt peut l'être) ;
+vignettes régénérées (`previews/guide-thumbnails-{light,dark}.png`).
+
+La 3D peut aussi **jouer une répétition au tempo du guide** (`RepTimeline`, repères et jamais une
+prescription) : l'étape et la respiration s'écrivent pendant la lecture ; désactivé en mouvement réduit.

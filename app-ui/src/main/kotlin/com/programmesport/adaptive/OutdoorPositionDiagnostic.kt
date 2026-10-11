@@ -20,6 +20,7 @@ import java.util.Locale
  * person (known point / another app read at the same place), not fabricated by this application. */
 internal class OutdoorPositionProbe {
     var capture:((OutdoorLocationFix)->NativePositionProjection?)?=null
+    val renderer=NativeRenderWitness()
     override fun toString()="OutdoorPositionProbe(REDACTED)"
 }
 internal data class NativePositionProjection(val rendered:GeoPoint?,val camera:GeoPoint?,
@@ -45,6 +46,11 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
     var latitude by remember {mutableStateOf("")};var longitude by remember {mutableStateOf("")}
     var measured by remember {mutableStateOf<OutdoorPositionMeasurement?>(null)}
     var attempted by remember {mutableStateOf(false)}
+    var rendering by remember {mutableStateOf<NativeRenderSnapshot?>(null)}
+    DisposableEffect(probe) {
+        probe.renderer.begin(NativeTileDiagnostics.snapshot())
+        onDispose {probe.renderer.end()}
+    }
     fun point()=latitude.replace(',','.').toDoubleOrNull()?.let {lat->longitude.replace(',','.').toDoubleOrNull()?.let {lon->GeoPoint(lat,lon).takeIf {it.valid()}}}
     fun coord(p:GeoPoint?)=p?.let {String.format(Locale.ROOT,"%.7f, %.7f",it.lat,it.lon)} ?: "indisponible"
     fun metres(d:Double?)=d?.let {String.format(Locale.ROOT,"%.2f m",it)} ?: "non mesuré"
@@ -56,7 +62,9 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
             OutlinedTextField(latitude,{latitude=it.take(32)},label={Text("Latitude de référence")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(longitude,{longitude=it.take(32)},label={Text("Longitude de référence")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth())
             val validReference=latitude.isBlank() && longitude.isBlank() || point()!=null
-            Button({attempted=true;measured=state.fix?.let {fix->outdoorPositionMeasurement(state,android.os.SystemClock.elapsedRealtimeNanos(),probe.capture?.invoke(fix),point(),start)}},
+            Button({attempted=true;val now=android.os.SystemClock.elapsedRealtimeNanos()
+                rendering=probe.renderer.snapshot(now,NativeTileDiagnostics.snapshot())
+                measured=state.fix?.let {fix->outdoorPositionMeasurement(state,now,probe.capture?.invoke(fix),point(),start)}},
                 enabled=validReference,modifier=Modifier.testTag("outdoor-position-measure")) {Text("Mesurer maintenant")}
             if(!validReference)Text("Coordonnées de référence invalides.")
             measured?.let {m->
@@ -72,6 +80,12 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Cet aller-retour contrôle la projection numérique, pas l’alignement du fond avec le terrain ni le placement visuel du symbole sur le GPU.")
             }
             if(measured==null && attempted)Text("Pas de position Android récente utilisable. Aucune mesure inventée.")
+            rendering?.let {r->
+                Text("Renderer natif : ${if(r.attached) "attaché" else "indisponible"} · style ${if(r.styleReady) "chargé" else "non chargé"}.")
+                Text("Depuis l’ouverture du diagnostic : ${r.frames} images signalées par le SDK, dont ${r.fullFrames} complètes ; ${r.failures} erreurs de chargement. Dernière image : ${r.lastFrameAgeMs?.let {"il y a $it ms"} ?: "non observée"}.")
+                Text("Transport du processus depuis l’ouverture, hors cache interne : ${r.tiles.summary()}")
+                Text("Une réponse HTTP ou une image complète du SDK ne prouve pas que le fond et le marqueur sont correctement visibles. Le contrôle visuel sur appareil reste nécessaire.")
+            }
             TextButton(dismiss) {Text("Fermer et effacer la mesure")}
         }}
     }

@@ -101,6 +101,8 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
             if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
             else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
+            // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
+            if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
             ExerciseVocabulary(e)
             // Pédagogie 2027 (PEDAGOGY-2027) : même fiche pour tout le catalogue, meilleur contenu disponible
             // (fiche essentielle, sinon technique du catalogue), niveau et provenance dits.
@@ -508,11 +510,17 @@ fun SketchCard(sketch: ExerciseSketch) {
         }
 }
 
-/** Preview is the authored starting posture for this exact exercise, never a substitute pose. */
+/**
+ * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01) : figure 2027 à la phase retenue
+ * pour un exercice guidé, sinon la posture de départ de sa planche de poses — jamais une pose de substitution.
+ */
 @Composable
 internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modifier) {
     val sketch = ExerciseSketches[exerciseId]
-    if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    if (ExplorerGuides.has(exerciseId)) GuideThumbnail2027(exerciseId, modifier) {
+        if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    }
+    else if (sketch != null) SketchDrawing(sketch, 0, modifier)
     else Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Box(contentAlignment = Alignment.Center) {
             Text("Geste", style = MaterialTheme.typography.labelSmall,

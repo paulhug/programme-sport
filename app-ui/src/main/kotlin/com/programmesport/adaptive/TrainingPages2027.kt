@@ -55,7 +55,11 @@ internal fun TrainingPreview2027(
                 Text("${scene.estimatedFr} · ${scene.stepsFr}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-summary"))
             }
-            BlockFrieze(scene.blocks)
+            val score = remember(scene.planId, scene.blocks) { com.programmesport.experience.training.SessionScores.of(scene.blocks) }
+            if (score != null) {
+                SessionScore2027(score, tag = "training-preview-score")
+                BlockLegend(scene.blocks)
+            } else BlockFrieze(scene.blocks)
             scene.calibrationFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (scene.issuesFr.isNotEmpty()) Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().testTag("training-preview-issues")) {
@@ -134,12 +138,18 @@ private fun BlockFrieze(blocks: List<PreviewBlock>) {
                 drawRoundRect(colors[i], Offset(x, 0f), Size(w, size.height), CornerRadius(7f))
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            blocks.forEachIndexed { i, b ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(colors[i]))
-                    Text("${b.blockFr} ${b.minutesFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+        BlockLegend(blocks)
+    }
+}
+
+/** Légende des blocs : couleur, nom, durée estimée. */
+@Composable
+private fun BlockLegend(blocks: List<PreviewBlock>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        blocks.forEach { b ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(blockColor(b.block)))
+                Text("${b.blockFr} ${b.minutesFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

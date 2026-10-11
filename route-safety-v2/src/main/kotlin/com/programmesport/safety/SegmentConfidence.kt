@@ -17,6 +17,8 @@ class SegmentConfidence(
     companion object {
         /** Fenêtre minimale d'une pente (m). */
         const val WINDOW_M = 100.0
+        /** Une borne de portion raide plus proche que ceci d'une frontière de données s'y rattache. */
+        const val STEEP_SNAP_M = 60.0
     }
 
     data class Input(
@@ -45,9 +47,13 @@ class SegmentConfidence(
         val elevations = (input.sources.flatMap { it.elevations } + EvidenceSources.routeElevations(route)).sortedBy { it.first }
 
         // Découpage aux frontières de toutes les données.
-        val cuts = (listOf(0.0, length) + placed.flatMap { listOf(it.fromM, it.toM) } + feedback.flatMap { listOf(it.first, it.second) } +
-            index.legs.drop(1).map { it.startM })
-            .map { it.coerceIn(0.0, length) }.sorted().fold(mutableListOf<Double>()) { acc, d -> if (acc.isEmpty() || d - acc.last() > 0.5) acc += d; acc }
+        val dataCuts = (listOf(0.0, length) + placed.flatMap { listOf(it.fromM, it.toM) } + feedback.flatMap { listOf(it.first, it.second) } +
+            index.legs.drop(1).map { it.startM }).map { it.coerceIn(0.0, length) }
+        // Et aux bornes des portions très raides : 100 m raides ne rendent pas « difficile » tout un tronçon de plusieurs
+        // kilomètres. Une borne à moins de STEEP_SNAP_M d'une autre s'y rattache (pas de fragment sans pente mesurable).
+        val steepCuts = steepIntervals(elevations, SegmentRules.hardGradePct(input.mode)).flatMap { listOf(it.first, it.second) }
+            .map { it.coerceIn(0.0, length) }.filter { c -> dataCuts.none { kotlin.math.abs(it - c) < STEEP_SNAP_M } }
+        val cuts = (dataCuts + steepCuts).sorted().fold(mutableListOf<Double>()) { acc, d -> if (acc.isEmpty() || d - acc.last() > 0.5) acc += d; acc }
         val raw = cuts.zipWithNext().map { (a, b) ->
             val mid = (a + b) / 2
             val here = placed.filter { mid >= it.fromM && mid <= it.toM }
@@ -106,6 +112,24 @@ class SegmentConfidence(
         if (hits.size < f.geometry.size * 0.8 || hits.size < 2) return null
         val a = hits.min(); val b = hits.max()
         return if (b - a < 1.0) null else a to b
+    }
+
+    /** Intervalles où une fenêtre d'au moins [WINDOW_M] dépasse [hard] %, sur les altitudes lissées comme pour [slopeStats]. */
+    internal fun steepIntervals(ele: List<Pair<Double, Double>>, hard: Double): List<Pair<Double, Double>> {
+        if (ele.size < 3) return emptyList()
+        val pts = ele.indices.map { i -> ele[i].first to listOf(ele.getOrNull(i - 1), ele[i], ele.getOrNull(i + 1)).filterNotNull().map { it.second }.sorted().let { it[it.size / 2] } }
+        val out = mutableListOf<Pair<Double, Double>>()
+        var j = 0
+        for (i in pts.indices) {
+            if (j <= i) j = i + 1
+            while (j < pts.size && pts[j].first - pts[i].first < WINDOW_M) j++
+            if (j >= pts.size) break
+            if (abs(pts[j].second - pts[i].second) / (pts[j].first - pts[i].first) * 100 < hard) continue
+            val last = out.lastOrNull()
+            if (last != null && pts[i].first <= last.second) out[out.lastIndex] = last.first to maxOf(last.second, pts[j].first)
+            else out += pts[i].first to pts[j].first
+        }
+        return out
     }
 
     private fun slopeStats(ele: List<Pair<Double, Double>>, a: Double, b: Double): SlopeStats? {

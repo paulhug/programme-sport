@@ -76,13 +76,20 @@ data class Pose(
     /** Orteils retournés au sol (planche, pompe). */
     val tucked: Boolean = false,
     /**
-     * Raccourci perspectif du bras (0,5–1) quand le coude s'écarte hors du plan de profil
-     * (développé couché, traction) : la longueur PROJETÉE diminue, l'os ne s'allonge jamais.
+     * Raccourci perspectif de chaque segment (0,15–1) : la longueur PROJETÉE dans le plan de profil
+     * quand le segment en sort (coude écarté, genou ouvert vers la pointe du pied, bras tendus à une
+     * prise large). Calculé par la projection du gréement 3D (`ProfileProjection`) ; l'os ne s'allonge
+     * jamais.
      */
-    val upperArmScale: Map<Near, Float> = mapOf(Near.NEAR to 1f, Near.FAR to 1f),
+    val upperArmScale: Map<Near, Float> = ONE,
+    val forearmScale: Map<Near, Float> = ONE,
+    val thighScale: Map<Near, Float> = ONE,
+    val shankScale: Map<Near, Float> = ONE,
 ) {
     init {
-        require(upperArmScale.values.all { it in 0.5f..1f }) { "Raccourci du bras hors de [0,5 ; 1]" }
+        listOf(upperArmScale, forearmScale, thighScale, shankScale).forEach { m ->
+            require(m.values.all { it in 0.15f..1.0001f }) { "Raccourci de segment hors de [0,15 ; 1]" }
+        }
     }
     enum class Grip { FIST, FLAT }
 
@@ -94,11 +101,14 @@ data class Pose(
     val shoulder get() = trunkPoint(Bones.SHOULDER)
     val neckBase get() = trunkPoint(Bones.NECK_BASE)
     val headPivot get() = neckBase + Vec.dir(neck) * Bones.NECK
-    fun knee(s: Near) = hip + Vec.dir(thigh.getValue(s)) * Bones.THIGH
-    fun ankle(s: Near) = knee(s) + Vec.dir(shank.getValue(s)) * Bones.SHANK
+    fun thighLength(s: Near) = Bones.THIGH * thighScale.getValue(s)
+    fun shankLength(s: Near) = Bones.SHANK * shankScale.getValue(s)
     fun upperArmLength(s: Near) = Bones.UPPER_ARM * upperArmScale.getValue(s)
+    fun forearmLength(s: Near) = Bones.FOREARM * forearmScale.getValue(s)
+    fun knee(s: Near) = hip + Vec.dir(thigh.getValue(s)) * thighLength(s)
+    fun ankle(s: Near) = knee(s) + Vec.dir(shank.getValue(s)) * shankLength(s)
     fun elbow(s: Near) = shoulder + Vec.dir(upperArm.getValue(s)) * upperArmLength(s)
-    fun wrist(s: Near) = elbow(s) + Vec.dir(forearm.getValue(s)) * Bones.FOREARM
+    fun wrist(s: Near) = elbow(s) + Vec.dir(forearm.getValue(s)) * forearmLength(s)
 
     /** Angle intérieur d'une articulation (180° = tendue), pour l'amplitude affichée. */
     fun jointAngle(joint: Joint, s: Near = Near.NEAR): Float {
@@ -121,9 +131,14 @@ data class Pose(
             return a + d * t
         }
         fun lm(a: Map<Near, Float>, b: Map<Near, Float>) = Near.entries.associateWith { la(a.getValue(it), b.getValue(it)) }
+        fun ls(a: Map<Near, Float>, b: Map<Near, Float>) = Near.entries.associateWith { a.getValue(it) + (b.getValue(it) - a.getValue(it)) * t }
         return Pose(hip + (o.hip - hip) * t, la(trunk, o.trunk), la(neck, o.neck), la(head, o.head), lm(thigh, o.thigh), lm(shank, o.shank),
             lm(foot, o.foot), lm(upperArm, o.upperArm), lm(forearm, o.forearm), lm(hand, o.hand), facing, if (t < 0.5f) grip else o.grip, tucked,
-            Near.entries.associateWith { upperArmScale.getValue(it) + (o.upperArmScale.getValue(it) - upperArmScale.getValue(it)) * t })
+            ls(upperArmScale, o.upperArmScale), ls(forearmScale, o.forearmScale), ls(thighScale, o.thighScale), ls(shankScale, o.shankScale))
+    }
+
+    companion object {
+        val ONE: Map<Near, Float> = mapOf(Near.NEAR to 1f, Near.FAR to 1f)
     }
 }
 

@@ -2,6 +2,8 @@
 
 package com.programmesport.adaptive
 
+import com.programmesport.experience.training.SessionScores
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,7 +77,9 @@ internal fun TrainingHome2027(
                     modifier = Modifier.semantics { heading() })
                 Text(hero.metaFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 hero.goalsFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                MiniFrieze(hero.blocks)
+                // La partition de la séance : son rythme prévu, parcourable ; la frise reste le repli sans rythme connu.
+                val score = remember(hero.planId, hero.blocks) { SessionScores.of(hero.blocks) }
+                if (score != null) SessionScore2027(score, compact = true, tag = "training-home-score") else MiniFrieze(hero.blocks)
                 hero.issuesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 WideButton(if (scene.live == null) "Voir et commencer" else "Voir la séance") { preview(hero.planId) }
                 if (hero.reasonsFr.isNotEmpty()) {

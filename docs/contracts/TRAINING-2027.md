@@ -213,3 +213,32 @@ Les capacités de correction d'une séance historique restent dans `SessionCorre
 Refonte visuelle de l'éditeur d'adaptation lui-même (formulaire de dose → réglages directs), (remplacer depuis le détail d'étape, ajouter, retirer,
 réordonner par glisser avec alternative accessible, revue avant engagement), puis chapitre
 Programmes / objectifs / tests.
+
+## 9. La partition de la séance (2026-10-11)
+
+État : **conçu et codé par Claude**, banc desktop ; compilation Android, Robolectric et Galaxy : Work
+(CW-TRAINING-006).
+
+L'univers Entraînement dit « effort et contrôle » : la séance prévue devient un **objet qu'on parcourt**.
+`SessionScores.of(blocks)` (moteur pur) en fait une partition : une barre par série (durée estimée),
+un silence par repos **prescrit**, un temps court d'installation, aux couleurs des blocs, dans l'ordre
+réel des étapes. `SessionScore2027` la montre sur l'accueil Entraînement (« Prochaine séance », forme
+compacte) et en tête de l'aperçu de séance (avec la part d'effort, de repos et d'installation) :
+
+- toucher ou glisser à l'horizontale (un glissé vertical reste à la page) place un curseur ; une phrase
+  dit ce qu'on ferait à ce moment (« vers 12 min · Développé couché · série 2 sur 4 : 8 répétitions,
+  60 kg au total, barre comprise », « Repos 2 min avant la série 3 ») ;
+- « Série précédente / suivante » et, pour TalkBack, « Série suivante », « Série précédente »,
+  « Exercice suivant » ; accroche haptique discrète au changement de série, jamais au pixel ;
+- l'estimation est dite sous la partition ; rien n'est présenté comme mesuré.
+
+**Une seule durée de séance côté Experience** : `PlanDurations` (somme des étapes de `Prescriptions`)
+sert l'aperçu, la partition, l'accueil Entraînement (« Prochaine séance », « Ensuite ») et le haut
+d'Aujourd'hui. Avant, l'accueil affichait la durée transmise par la trajectoire (`Coach.estimateMinutes`,
+4 s par répétition, sans installation) et l'aperçu la sienne : la même séance pouvait annoncer deux
+durées. L'Assistant lit encore `Coach.estimateMinutes` (moteur, Work) : alignement demandé
+(CW-TRAINING-006).
+
+Preuves : `SessionScoreTest` (3 : une série = un battement, repos prescrits exacts, pas de repos après la
+dernière série, total = estimation de l'aperçu, chaque instant dit, estimation dite) ; `TrainingEngineTest`
+(durées de l'accueil = aperçu) ; `SessionScore2027JourneyTest` (2) ; 50 parcours du banc verts.

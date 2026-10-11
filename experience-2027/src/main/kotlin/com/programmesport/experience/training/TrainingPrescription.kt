@@ -35,11 +35,20 @@ data class Prescription(
     val issues: List<PrescriptionIssue>,
     /** Estimation de durée de l'étape (travail + repos), pour situer la séance ; jamais un fait. */
     val estimatedSeconds: Int,
+    /** Le rythme prévu de l'étape (séries, travail estimé, repos prescrit), pour la partition de la séance. */
+    val rhythm: StepRhythm? = null,
 ) {
     /** Une ligne complète, pour TalkBack et les listes : rien de la prescription n'y manque. */
     val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
         .joinToString(" · ")
 }
+
+/**
+ * Rythme d'une étape : `sets` séries d'environ `workSeconds` (estimation : tempo prescrit, sinon 3,5 s par
+ * répétition ; durée ou distance prescrites telles quelles), séparées par `restSeconds` **prescrits**, après
+ * `setupSeconds` d'installation estimée.
+ */
+data class StepRhythm(val sets: Int, val workSeconds: Double, val restSeconds: Int, val setupSeconds: Int, val workIsEstimated: Boolean)
 
 data class TempoView(val raw: String, val phases: List<TempoPhase>, val shortFr: String, val textFr: String) {
     /** Durée d'une répétition selon le tempo, si toutes les phases sont chiffrées. */
@@ -83,7 +92,12 @@ object Prescriptions {
         }
         val rir = step.rir?.let { if (it == 0) "Jusqu'à ne plus pouvoir faire une répétition propre (RIR 0)"
             else "Garder $it répétition${if (it > 1) "s" else ""} en réserve (RIR $it)" }
-        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo))
+        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo), rhythm(step, tempo))
+    }
+
+    fun rhythm(step: Step, tempo: TempoView?): StepRhythm {
+        val r = com.programmesport.PlanDurationPresentation.timing(step)
+        return StepRhythm(r.sets, r.workSeconds, r.restSeconds, r.setupSeconds, r.workIsEstimated)
     }
 
     fun loadFr(load: Load): String = when (load.kind) {
@@ -133,17 +147,19 @@ object Prescriptions {
         return TempoView(raw, phases, short, "Tempo ${parts.joinToString("-") { it.uppercase() }} : $text")
     }
 
-    private fun estimate(step: Step, tempo: TempoView?): Int {
-        val sides = if (step.perSide) 2 else 1
-        val work = when {
-            step.seconds != null -> step.seconds!!.toDouble()
-            step.distanceM != null -> step.distanceM!! / 1000.0 * (step.paceLow?.let { (it + (step.paceHigh ?: it)) / 2.0 } ?: 360.0)
-            step.reps != null -> step.reps!! * (tempo?.secondsPerRep ?: 3.5)
-            else -> 30.0
-        } * sides
-        val sets = step.sets.coerceAtLeast(1)
-        val rest = step.rest.coerceAtLeast(0) * (sets - 1)
-        val setup = if (step.block == Block.MAIN) 60 else 30
-        return (work * sets + rest + setup).toInt()
-    }
+    /** Durée estimée d'une étape (travail + repos + installation) : la même partout (aperçu, partition, accueils). */
+    fun estimatedSeconds(step: Step): Int = estimate(step, tempo(step.tempo))
+
+    private fun estimate(step: Step, tempo: TempoView?): Int =
+        com.programmesport.PlanDurationPresentation.stepSeconds(step)
+}
+
+/**
+ * Durée estimée d'une séance : **une seule formule** pour l'aperçu, la partition, l'accueil
+ * Entraînement et Aujourd'hui (somme des étapes : séries au tempo prescrit, sinon ≈ 3,5 s par
+ * répétition ; repos prescrits ; installation estimée). Une estimation, dite comme telle.
+ */
+object PlanDurations {
+    fun seconds(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.seconds(plan)
+    fun minutes(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.minutes(plan)
 }

@@ -15,6 +15,21 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
+## Grand cycle mandat 6108581566 — checkpoint A (11 octobre)
+
+Huit relais adoptés raccordés dans Android ; compilation avec le vrai SDK Samsung et sources
+instrumentation réussie, 207 tests modules verts. 103 tests hôte consolidés : 101 verts, deux
+contre-épreuves tactiles à terminer (historique long et playback 3D), reçus rouges conservés.
+[État et preuves](docs/WORK-CYCLE-2027-20261011.md). Aucun défaut physique fermé.
+
+G46-MAP-02/05 : diagnostic local volontaire étendu aux témoins style/frame/transport, y compris
+sans position ; âge monotone, référence, projection et caméra restent séparés. Absence de frame
+ou HTTP 304 n’atteste pas un fond correct. Carte GPU/Galaxy toujours ouverte.
+G46-HEALTH-02 : lecture multirésolution source réelle, compteur fin et total quotidien couvert
+sans overlap ; refus si révision/annulation. Banc synthétique cinq ans 18 000 points ; SQLCipher
+et coût d’archive réelle restent ouverts. Gemma réel, process death, accessibilité physique et
+SEC-O2 inchangés. Aucune APK/Release/version/secret/permission nouvelle.
+
 ## État courant — convergence fonctionnelle (11 octobre)
 
 - **Raccordé / séance réductible** : Today ne remplace plus son accueil par la séance active ;

@@ -66,7 +66,9 @@ data class LineGroup(val titleFr: String, val lines: List<ProgressLine>)
 data class ProgressFacts(val rangeFr: String, val activitiesFr: String, val activeDaysFr: String, val durationFr: String?, val notesFr: List<String>,
     val empty: Boolean = false)
 
-data class ProgressHomeScene(val period: ProgressPeriod, val facts: ProgressFacts, val groups: List<LineGroup>, val emptyFr: String?)
+data class ProgressHomeScene(val period: ProgressPeriod, val facts: ProgressFacts, val groups: List<LineGroup>, val emptyFr: String?,
+    /** La régularité dessinée (semaines × jours) ; `null` sans activité réalisée. */
+    val rhythm: RhythmScene? = null)
 
 data class DetailRow(val id: String, val dateFr: String, val valueFr: String, val noteFr: String?, val comparable: Boolean)
 
@@ -132,7 +134,8 @@ object ProgressUniverse {
         val goals = goalLines(input)
         if (goals.isNotEmpty()) groups += LineGroup("Objectifs", goals)
         return ProgressHomeScene(input.period, facts, groups,
-            if (groups.isEmpty()) "Aucune valeur comparable pour l'instant : une séance guidée, une course enregistrée ou un test suffisent à commencer." else null)
+            if (groups.isEmpty()) "Aucune valeur comparable pour l'instant : une séance guidée, une course enregistrée ou un test suffisent à commencer." else null,
+            ProgressRhythm.of(input))
     }
 
     // --- Course ------------------------------------------------------------------------------

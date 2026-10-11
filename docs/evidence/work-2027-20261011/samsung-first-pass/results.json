@@ -1,0 +1,2475 @@
+{
+  "phase": "samsung-first-pass",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "87b1e404edb368dd8f1e199901f02c53de8d0ca4023919e397cd7db0ed18b335",
+  "suites": [
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "nothingIsRetainedOnceNoTurnIsInFlight",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aReplySaysWhenTheHealthArchiveWasRead",
+          "seconds": 0.01,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theDraftNeverEntersSavedStateAndFollowsItsThread",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "ordinaryQuestionsAreNotPulledTowardsSportOrHealth",
+          "seconds": 0.296,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theWelcomeIsGeneralistAndDataIsAChoice",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLateAnswerNeverRecreatesAnErasedThread",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anInstalledFileIsNeverPresentedAsAWorkingConversation",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "eachReplySaysWhenItDidNotComeFromTheModel",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyPhaseIsDistinctAndSaysWhatHappensToAMessage",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "sameDayRestoresReadingButKeepsTheBottomWhenTheUserWasThere",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aGlanceAwayKeepsTheExactReadingPosition",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noHistoryOrAClockGoingBackwardsOpensAtTheBottom",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aNewDayOpensAtTheBottomWithADayMarkerAndAWayBack",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "midnightAloneDoesNotResetAConversationInProgress",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chart.TimeGapsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aDailyMetricMissingThreeDaysIsAGapNotASlope",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noInferenceFromTooFewOrUnorderedPoints",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "ordinaryIrregularityIsNotAGap",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theFloorKeepsShortSkipsTogether",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthBriefTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theMorningBriefReadsTheNightAndTheHeartFirstAndIsDated",
+          "seconds": 0.212,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theEveningBriefFollowsTheDayAndARecentSessionOpensAGentleOption",
+          "seconds": 0.095,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anOldSessionIsNotNewsAndNothingIsInventedWhenLittleIsKnown",
+          "seconds": 0.022,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theMomentFollowsTheClock",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "revisionMarkerFollowsProviderEvidenceAndPreservesExactObservation",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aggregateWithoutIntervalProofIsStillExplicitlyUnverified",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "otherProducersAndTransportReplayNeverChangeThisSourceTotal",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "crossingMidnightAndUnknownWindowNeverBecomeVerifiedDayTotals",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "compactSleepFactsGiveTotalsWithoutInventingABandOrAnAwakening",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "verifiedReceivedSumAndOverlapAreDifferentAndUncertainTotalsHaveNoStatistics",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "probableAndAmbiguousEpisodeCandidatesStaySeparateRegardlessOfOverlap",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "dstDaysUseTheirReal23And25HourBoundaries",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthEngineTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "silenceIsReportedOnlyWhenItExceedsTheSeriesOwnCadence",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "relativeAgesAreHuman",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aDenseSeriesKeepsTrueExtremesInEachSlice",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "futureDaysAreNeitherDataNorAbsence",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "emptySeriesSaysSoAndSparseSeriesInventsNoGapCadence",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "severalSourcesForOneMetricAreCountedNeverAveraged",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "absenceIsNeverDrawnAndEveryPlottedPointIsARealObservation",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unusualIsACountNeverADiagnosis",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noNightsIsAnHonestEmptyState",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "daylightSavingDaysKeepTheirOwnValues",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "nightsAreDatedByWakeCountedOnceAndNeverGivenInventedPhases",
+          "seconds": 0.01,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anActivitySeenTwiceCountsOnceAndEmptyWeeksCountZero",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aDayWithoutStepsIsAbsentNotZeroAndTodayIsPartial",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "valuesNeverGainPrecisionTheyDoNotHave",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "emptyAndLimitedHomesAreHonest",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "usualRangeNeedsEnoughPriorObservationsAndIsPersonal",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aggregatedDaysAreCalculationsAndSayItAndALimitedReadIsPartial",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "inspectionAlwaysLandsOnARealObservationAndStepsAreAccessible",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "heartDistributionCountsMeasuresNotTimeAndPressureIsPairedStrictly",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "homeShowsOnlyWhatExistsAndSaysChangesAndSilencesFactually",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aDailyValueReceivedTodayIsCompleteOnlyQuantitiesArePartial",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sourcesAreNeverMixedAndDuplicatesCountOnce",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthHistoryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "readingRefusalAndEmptinessAreSaidPlainly",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "resolutionsAreOfferedByWhatFitsAScreenNotRefusedAsTooDense",
+          "seconds": 0.012,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "intervalQuantitiesShowOnlyVerifiedDailyTotals",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "yearsShowEachSourceSeparatelyAndAGapIsSaidNeverZero",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthSyncTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "pauseDisconnectAndEraseAreThreeDifferentThings",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "upToDateSaysWhenAndWhatComesNext",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pendingItemsWaitForYouNeverForAnAutomaticConfirmation",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "lostPermissionsPausesAndUnavailabilityAreNamed",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.health.HealthUniverseTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "periodsMoveByTheirOwnLength",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "numbersReadTheSameWayWhateverTheirSizeOrOrigin",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLateImportOfOldMeasuresLandsOnItsMeasureDateNotOnToday",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "durationAxesStartAtZeroHours",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unmergedNightSourcesStayDistinctAndEachOriginalCanBeOpened",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missingProvenanceStaysVisibleAsSuch",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "navigationRestoresExactPlacesAndSurvivesCorruption",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unmergedSessionsKeepBothSourcesWithoutExperienceIdentityHeuristics",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unreadPhasesAreNeitherDrawnNorDeclaredMissing",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "metricDetailChoosesPointsOrDaysByNatureAndComparesHonestly",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "eachMetricGetsTheViewOfItsNatureAndEachSourceItsOwnSection",
+          "seconds": 0.029,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "longWindowsUseWorkAggregatesWithoutTurningSingleMeasuresIntoCalculations",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes",
+          "seconds": 0.997,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "navigationDepthStaysBounded",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "eachNightOfTheSleepChartsReadsExactlyAndANightAfterMidnightKeepsItsEve",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sleepUniverseShowsNightsNotDuplicatedDurationSeries",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "daysBeforeTheArchiveBeginsAreNotAbsences",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "shortWindowsAreGraduatedAtTheScaleOfTheirMinutes",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aPassageCanBeShownOnTheMapWithoutAProfile",
+          "seconds": 0.029,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "passagesSayWhereWhyWhatToCheckAndOnWhichEvidence",
+          "seconds": 0.029,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aRoadIsNeverPresumedImpassableOnFoot",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "withoutAnyWayDataTheRouteIsUnknownNotDangerous",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aTrailIsNeverPresentedAsSafeAndItsSilenceIsSaid",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unplacedDataGivesProportionsButNoRibbon",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anUncertainPositionGivesTheReasonAndNoProgress",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "withoutRouteOrProfileTheScreenSaysSo",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theReliefAheadIsReadOnlyOnReceivedRelief",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "everyLineComesFromARealFactOrAnAdmittedSilence",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sunsetIsComputedOnThePhoneWithinMinutes",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "lateStartsAndMissingPaceAreSaid",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorReliefTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aClimbNeverCrossesAGapAndTotalsBecomeMinimums",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSparseProfileSaysItCanHideASteeperPart",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "climbsAreTheOnesThatCountInRouteOrder",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theCursorIsSharedBetweenProfileAndMap",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "statusesSayStalePartialAndOutdatedOffline",
+          "seconds": 0.007,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "progressIsShownOnlyWhenReliableOtherwiseTheReason",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "withoutReliefTheAscentIsSaidUnknownOrSourceEstimated",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "everyPrescribedExerciseHasMoreThanTheCatalogueSheet",
+          "seconds": 0.069,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aGuideNeverPrescribesNorPromisesNorAttributes",
+          "seconds": 0.039,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theSheetUsesTheBestContentAndNeverInventsACorrection",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyEssentialGuideIsCompleteAndNamesARealExercise",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSheetNeverDropsTheCatalogueCoachingCaution",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.programs.ProgramsHubTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "referenceProgrammesNeverDisappearAndRealMeasuresAloneMakeAGauge",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressRhythmTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "longHistoriesShowTheLastYearAndSaySo",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "activeDaysAreDatedColouredByNatureAndReadable",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aGapFollowsTheSeriesCadenceNotAFixedDuration",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "personalDataIsSearchedOnlyInItsScopeAndNothingIsInvented",
+          "seconds": 0.058,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "accentsTyposPluralsAndOtherNamesStillFind",
+          "seconds": 0.058,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "descriptionsAnswerButCountLessThanNames",
+          "seconds": 0.007,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "tractionFindsRealContentNotOnlyADestination",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.search.GlobalSearchVolumeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "largeJournalKeepsTheExactCountAndEditorialOrderWithBoundedVisibleGroups",
+          "seconds": 0.066,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cancellationOfAnObsoleteQueryNeverReturnsAPartialScene",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theGestureOfTheDayComesFromTheNextSessionAndChangesWithTheDay",
+          "seconds": 0.185,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sessionHeroShowsStructureFromThePrescriptionNotInventedTimes",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyHeroStateIsTruthful",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "muscleFocusComesFromTheAnatomyCatalogWeightedBySets",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aRetiredPhraseIsSaidNotReplaced",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anOpenSessionIsResumedByTheHeroNotStartedAgain",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "headerAndEpigraphCarryDateWeekAndFullAttribution",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pagesTraversePastDaysTodayAndUndatedNextSessions",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rhythmCountsOnlyVerifiedDurationsAndNeverTurnsUnknownIntoZero",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "signalsKeepInstantSourceAndAskForASecureWindow",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theWeekIsSplitBySportFamilyFromVerifiedDurationsOnly",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "capAndQuickActionsKeepEveryCapabilityOfTheOldScreen",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "signalsProgressAndGoalsNavigate",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "heroOpensTheSessionAndLongPressOffersEveryQuickAction",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionShowsTheFinalStateImmediately",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theEpigraphFollowsTheDayItWasShownOn",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "swipingBetweenDaysSettlesWithOneHapticAndAnnouncesTheDay",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.LivePresenceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "noTechnicalIdentifierReachesTheScreen",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theBadgeSaysWhatIsHappeningNowWithHumanNamesAndOnlyProvenProgress",
+          "seconds": 0.031,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "startDatesAreCivilFacts",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSessionLeftOpenStaysInTheBarAndDoesNotTakeOverTheAppAtLaunch",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.PlanDurationConvergenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "tempoSidesIntervalsAndRestsUseOneDurationAcrossPreviewsAndAssistantText",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.SessionScoreTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "eachMomentSaysWhatYouWouldBeDoing",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everySetIsABeatAndRestsAreThePrescribedOnes",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "runningPlansAndEmptyPlansStayHonest",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "loadStepsFollowTheRealInventoryThenTheUsualGrid",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLiveReplacementIsReportedAndItsResultsAreKept",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cuesNeverReplayAndRespectWhatHappened",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone",
+          "seconds": 0.009,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts",
+          "seconds": 0.031,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone",
+          "seconds": 0.012,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anglesArePlausibleAndKneesBendForward",
+          "seconds": 0.093,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "realConstraintsHoldAtEveryInstant",
+          "seconds": 0.06,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+          "seconds": 0.343,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "optionsReducedMotionAndDeterminism",
+          "seconds": 0.528,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "boneLengthsNeverChangeOnlyForeshortenWithinBounds",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.GuideThumbnailsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anExerciseWithoutGuideKeepsItsSheetDrawing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyGuideHasAThumbnailCutFromItsOwnFigure",
+          "seconds": 0.372,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "selectingAnErrorShowsItsFaultAtTheRightStep",
+          "seconds": 0.04,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "corruptNativeEventsAreIgnored",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "explicitSelectionMatchesTouchAndRefusesHiddenTargets",
+          "seconds": 0.131,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "viewportFollowsZoomAndPanAndStaysOnTheFigure",
+          "seconds": 0.022,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "hapticsFollowGesturesNotPlayback",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+          "seconds": 0.009,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theSessionTempoNotationIsReadWithoutGuessing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theFrameIsStableThroughTheRepAndHoldsEveryMarker",
+          "seconds": 0.419,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "setupViewShowsTheBarInTheHooksWithSetupMarkers",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "timelineFollowsTheGuideTempoAndBreathing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "everyGuideCoversEveryTopicOrSaysWhyNot",
+          "seconds": 0.073,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theDrawingObeysItsOwnCues",
+          "seconds": 0.058,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "identifiersAreUniqueAndReferencesResolve",
+          "seconds": 0.025,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+          "seconds": 0.041,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+          "seconds": 0.031,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "profileViewIsExactlyThePlaneOfTheFigure",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "readingsAreMeasuredInTheJointPlane",
+          "seconds": 0.009,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "touchPicksTheJointNearestTheEyeWhenTwoOverlap",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "whatThe3DMovedFromTheProfileIsMeasuredAndBounded",
+          "seconds": 0.043,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rendererIsStableDeterministicAndDescribed",
+          "seconds": 2.664,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "standingMeansStraightKnees",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pushUpElbowsAt45AndNeverTowardTheFloor",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "squatKneesFollowTheToesAndTheFaultDoesNot",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "identitiesMatchTheProfileGuides",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "benchGripFollowsTheGuideAndTheElbowsLandInItsRange",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges",
+          "seconds": 0.036,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theRealTrekIsGeometricallyValidButItsTrailsAreNotGuaranteed",
+          "seconds": 0.289,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "publicIgnLoopIsPlacedAndMostlyLikelyForWalking",
+          "seconds": 0.038,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anImportedTraceWithoutDataIsNeverCalledSuitable",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSteepPitchIsLocatedNotSpreadOverTheWholeRoute",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "workTerrainWithAMissingStepCannotBePlaced",
+          "seconds": 0.009,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rulesAreExplainableAndModeSpecific",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRouteWorkRejectsShowsWhereAndWhy",
+          "seconds": 0.382,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "userFeedbackIsAppliedWhereItWasMadeAndNeverOverridesTheSource",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "publicBrouterLoopDependsOnTheMode",
+          "seconds": 1.012,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "filePresenceReceiptLoadingAndConversationAreDifferentEvidence",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "actualNativeLabelMetricsAreFiniteAndTheirPhoneScaleIsReportedToClaude",
+          "seconds": 3.635,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Health2027JourneyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord",
+          "seconds": 3.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theChartCanBeExploredWithoutTouchThroughAccessibilityActions",
+          "seconds": 0.286,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "nothingBeforeTheArchiveBeginsCanBeBrowsedAsIfItWereAbsent",
+          "seconds": 0.238,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "healthConnectSleepWindowsSpanThreeMonthsWithoutInventingASleepDuration",
+          "seconds": 0.338,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aMonthOfCalculatedDaysOpensTheOriginalMeasuresOfADay",
+          "seconds": 0.502,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "samsungScoresAndSuppliedSkinExtremaStayOpenableAsReceived",
+          "seconds": 0.494,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aMetricOpenedFromTodayReopensOnEachRequestButNotOnRecreation",
+          "seconds": 0.334,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "allHistoryHasNeitherPreviousWindowNorComparison",
+          "seconds": 0.234,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "revisionExclusionOriginalAndExplicitAssistantContextShareTheIntegratedFacts",
+          "seconds": 0.36,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "chartScrubPeriodAndBackRemainInsideTheRealScrollableHealthPage",
+          "seconds": 0.272,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aNightChosenOnTheDurationsChartReadsExactlyAndOpens",
+          "seconds": 0.198,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aPinnedMetricStaysOnTheHomeAcrossReopening",
+          "seconds": 0.193,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep",
+          "seconds": 0.321,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "searchFindsAnOldFineMetricAcrossTheWholeHistoryAndKeepsTheQuery",
+          "seconds": 0.51,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt",
+          "seconds": 0.225,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aDayWithoutMeasuresSaysSoAndNeverDrawsAZero",
+          "seconds": 0.155,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "providedSleepDurationsAndAMarch2024BikeRideAreFoundWithTheirSourceDates",
+          "seconds": 0.651,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack",
+          "seconds": 5.206,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "sourcesNeverMixAndARefusalOffersRetry",
+          "seconds": 0.228,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail",
+          "seconds": 4.223,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions",
+          "seconds": 0.105,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "revisionDuringReadRefusesWholeResultAndCancellationPropagates",
+          "seconds": 0.063,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst",
+          "seconds": 0.099,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+          "seconds": 6.817,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen",
+          "seconds": 5.782,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableRoundTripTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "encryptedPortableArchiveRetainsRawSourcesAndCorrectionsWithoutDuplicateRestore",
+          "seconds": 2.56,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "failureAfterRecordsWereStagedRollsBackEveryTableAndCorrection",
+          "seconds": 2.318,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "wrongPasswordAndCiphertextTruncationDoNotCreatePendingRestoreRows",
+          "seconds": 1.228,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "freshSeparateStoreRestoresRevisionsCorrectionsAndTombstonesWithoutTokensThenReplayIsIdempotent",
+          "seconds": 2.451,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "storageQuotaOrWriteFailurePreservesExistingHcAndItsPendingImport",
+          "seconds": 1.737,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "personalActivityAndPointExclusionSurvivePortableRestoreAndUndo",
+          "seconds": 1.729,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "existingCurrentDataAndPersonalDecisionWinWhileBackupAlternativesRemainAuditable",
+          "seconds": 1.174,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "pendingV1ReviewSurvivesMigrationAndOnlyAppearsAfterConfirmation",
+          "seconds": 0.06,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "v2ToV3IndexMigrationResumesAfterRollbackAndDoesNotRewriteArchive",
+          "seconds": 0.576,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "v3ToV4ProducerCacheRollsBackAndRebuildsByWindowWithoutTouchingArchivedBytes",
+          "seconds": 0.565,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "interruptedSchemaTransactionRollsBackThenRetriesWithoutDeletingRawPages",
+          "seconds": 0.55,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "corruptV1MetadataBlocksMigrationWithoutSilentReset",
+          "seconds": 0.533,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "run47SeventeenRecordsSurviveUpgradeReopenAndNewImportWithoutSourceMutation",
+          "seconds": 0.039,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "emptyV1MigratesAndAcceptsFirstImport",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theBriefIsDatedAndItsOpeningIsPassedOn",
+          "seconds": 4.95,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "nothingToPauseWhenAlreadyPaused",
+          "seconds": 0.339,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "waitingItemsLeadToTheirPreviewAndTheThreeStopsAreDistinct",
+          "seconds": 0.224,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "recreatedWindowDoesNotInheritReleasedOwnersFromAnOlderActivity",
+          "seconds": 1.714,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "shellUnlockWhileHealthIsVisibleKeepsPrivacyUntilTheLastOwnerLeaves",
+          "seconds": 0.043,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "shellRecompositionAndNestedDisposalCannotExposeHealthWindow",
+          "seconds": 0.042,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls[34]",
+          "seconds": 0.03,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation[34]",
+          "seconds": 0.066,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+          "seconds": 2.49,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+          "seconds": 0.065,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 4,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "talkBackReachesEveryViewWithoutGestures",
+          "seconds": 0.37,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "closedByDefaultThenViewsReadingsAndFault",
+          "seconds": 0.538,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+          "seconds": 0.111,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+          "seconds": 0.151,
+          "failed": true,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames",
+          "seconds": 1.092,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap[34]",
+          "seconds": 0.643,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+          "seconds": 1.509,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "lateCallbackFromIdenticalOldStyleCannotDeclareNewStyleLoaded",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeRenderWitnessTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "optInCountsOnlyEventsDuringTheLocalDiagnosticAndErasesOnClose",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "oldStyleAndDisposedRendererCannotLookReadyOrProduceFreshFrames",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+          "seconds": 0.007,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "passagesClimbsAndPreparationLeadToTheSamePoint",
+          "seconds": 0.414,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+          "seconds": 0.112,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+          "seconds": 0.087,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+          "seconds": 0.095,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+          "seconds": 0.119,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "trackingGivesProgressOnlyWhenReliable",
+          "seconds": 0.067,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+          "seconds": 0.087,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+          "seconds": 0.075,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "healthAndAssistantContextOwnPrivacyIndependentlyThroughRestoreAndGlobalLock",
+          "seconds": 6.404,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "thePeriodChangesTheFactsAndNothingIsInvented",
+          "seconds": 3.806,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSessionInADifferentContextStaysVisibleButIsNotCompared",
+          "seconds": 0.224,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "withoutDataTheStoryStartsHereWithoutZeros",
+          "seconds": 0.108,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theChartIsAnInstrumentAndSaysWhatIsNotComparable",
+          "seconds": 0.258,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo",
+          "seconds": 0.118,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theLastActiveDayOpensReadAndActiveDaysFollowEachOther",
+          "seconds": 0.117,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anEmptyDaySaysNothingWasRecordedNeverRest",
+          "seconds": 0.077,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "the raw model smoke test is reachable from settings with its three canned prompts",
+          "seconds": 5.091,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the normal interface never names the inference runtime",
+          "seconds": 0.365,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the engine diagnostic badge is hidden by default",
+          "seconds": 0.265,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar holds five destinations at phone width",
+          "seconds": 0.267,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the composer accepts a multi-line message and keeps its send control",
+          "seconds": 0.472,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "developer diagnostics are off by default and gate the engine badge toggle",
+          "seconds": 0.35,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the inference memory profile is an explicit persisted choice",
+          "seconds": 0.358,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the assistant bar keeps its secondary actions in an overflow menu",
+          "seconds": 0.337,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theFinderStillListsEverySecondaryDestination",
+          "seconds": 0.483,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "without a model the thread shows a compact banner that leads to the settings",
+          "seconds": 0.336,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "settings is reachable from Plus and its toggles persist",
+          "seconds": 0.286,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the appearance choice is stored and overrides the system theme",
+          "seconds": 0.301,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the Programmes hub names the three usages and keeps every plan reachable",
+          "seconds": 0.487,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "secondaryTrainingDestinationsRemainReachable",
+          "seconds": 0.248,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SessionScore2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aHorizontalDragScrubsAndTalkBackHasTheSameSteps",
+          "seconds": 5.637,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "walkingTheScoreSetBySetSaysWhatYouWouldDo",
+          "seconds": 0.157,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts",
+          "seconds": 2.338,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap",
+          "seconds": 0.107,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown",
+          "seconds": 0.492,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pauseLeavesOnlyResume",
+          "seconds": 0.271,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "busyEquipmentWaitsAndComesBackFromTheRail",
+          "seconds": 0.319,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone",
+          "seconds": 0.331,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "restNeverAdvancesByItselfAndUndoRemovesTheSet",
+          "seconds": 0.219,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry",
+          "seconds": 0.473,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 310,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  }
+}

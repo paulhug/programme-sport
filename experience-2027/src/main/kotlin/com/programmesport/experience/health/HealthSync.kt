@@ -1,0 +1,211 @@
+package com.programmesport.experience.health
+
+import com.programmesport.HealthAutoStatus
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * La synchronisation Santé, lisible (recette Galaxy 0.46, WC-G46-SYNC-01) : où l'on en est dans
+ * **lecture → aperçu → votre confirmation → journal**, ce qui se passera ensuite, et trois façons
+ * **différentes** d'arrêter — mettre en pause, déconnecter, effacer — chacune avec ce qu'elle change
+ * et ce qu'elle garde. Aucune politique nouvelle : le moteur dit ce que la plateforme fait déjà
+ * (aperçu chiffré local, confirmation toujours demandée, absence jamais lue comme zéro ni comme
+ * suppression, rien envoyé à un serveur).
+ */
+enum class SyncAvailability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
+
+/** Une catégorie de Health Connect : voulue pour les lectures automatiques, et autorisée ou non. */
+data class SyncCategory(val titleFr: String, val wanted: Boolean, val granted: Boolean)
+
+/** Faits fournis par l'hôte (accès Health Connect, lectures automatiques, aperçu manuel). */
+data class SyncFacts(
+    val availability: SyncAvailability,
+    val categories: List<SyncCategory>,
+    val autoEnabled: Boolean,
+    val autoStatus: HealthAutoStatus,
+    val backgroundWanted: Boolean,
+    val backgroundAvailable: Boolean,
+    val backgroundGranted: Boolean,
+    val lastAttempt: Long?,
+    val lastSuccess: Long?,
+    /** Éléments lus, en attente de votre confirmation (aperçu automatique). */
+    val pending: Int,
+    /** Un aperçu de lecture manuelle est prêt dans l'écran Health Connect. */
+    val manualReview: Boolean,
+    val readingNow: Boolean,
+    val nextWindow: Long?,
+    val error: String?,
+    val now: Long,
+    val zone: ZoneId,
+)
+
+enum class SyncStage { UNAVAILABLE, NOT_CONNECTED, PERMISSION_LOST, READING, AWAITING_YOU, INTERRUPTED, PAUSED, UP_TO_DATE }
+enum class SyncStepState { DONE, CURRENT, WAITING, BLOCKED }
+enum class SyncAction { OPEN_HEALTH_CONNECT, REVIEW, READ_NOW, GRANT, SET_UP, RESUME }
+enum class StopKind { PAUSE, DISCONNECT, ERASE }
+
+data class SyncStep(val key: String, val titleFr: String, val factFr: String, val state: SyncStepState)
+
+/** Ce qu'un arrêt change ou garde, ligne par ligne (« Lectures à venir » → « arrêtées »). */
+data class Consequence(val whatFr: String, val effectFr: String, val kept: Boolean)
+
+data class StopChoice(
+    val kind: StopKind,
+    val titleFr: String,
+    /** Libellé court du sélecteur (« Pause », « Déconnecter », « Effacer »). */
+    val shortFr: String,
+    val summaryFr: String,
+    val consequences: List<Consequence>,
+    /** Texte du bouton ; `null` : l'action se fait ailleurs (dit dans [whereFr]). */
+    val actionFr: String?,
+    val whereFr: String?,
+    val available: Boolean,
+)
+
+data class SyncScene(
+    val stage: SyncStage,
+    val headlineFr: String,
+    val detailFr: String?,
+    val steps: List<SyncStep>,
+    val facts: List<Pair<String, String>>,
+    val primary: SyncAction?,
+    val primaryFr: String?,
+    val neverFr: List<String>,
+    val stops: List<StopChoice>,
+)
+
+object HealthSync {
+    private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
+    private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+
+    /** « aujourd'hui à 15:02 », « hier à 23:04 », « lundi 5 octobre à 09:12 ». */
+    fun whenFr(at: Long, now: Long, zone: ZoneId): String {
+        val t = Instant.ofEpochMilli(at).atZone(zone)
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val d = t.toLocalDate()
+        val day = when (d) {
+            today -> "aujourd’hui"
+            today.minusDays(1) -> "hier"
+            today.plusDays(1) -> "demain"
+            else -> DAY.format(t)
+        }
+        return "$day à ${TIME.format(t)}"
+    }
+
+    fun scene(f: SyncFacts): SyncScene {
+        val granted = f.categories.filter { it.granted }
+        val lost = f.categories.filter { it.wanted && !it.granted }
+        val waiting = f.pending > 0 || f.manualReview
+        val lastOk = f.lastSuccess?.let { whenFr(it, f.now, f.zone) }
+        val stage = when {
+            f.availability == SyncAvailability.UNAVAILABLE -> SyncStage.UNAVAILABLE
+            f.availability == SyncAvailability.UPDATE_REQUIRED -> SyncStage.UNAVAILABLE
+            granted.isEmpty() && f.lastSuccess == null && !waiting -> SyncStage.NOT_CONNECTED
+            f.readingNow || f.autoStatus == HealthAutoStatus.READING -> SyncStage.READING
+            waiting || f.autoStatus == HealthAutoStatus.NEEDS_REVIEW || f.autoStatus == HealthAutoStatus.PREVIEW_READY -> SyncStage.AWAITING_YOU
+            granted.isEmpty() || (f.autoEnabled && (f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED || lost.isNotEmpty())) -> SyncStage.PERMISSION_LOST
+            f.autoEnabled && f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED, HealthAutoStatus.UNAVAILABLE) -> SyncStage.INTERRUPTED
+            !f.autoEnabled -> SyncStage.PAUSED
+            else -> SyncStage.UP_TO_DATE
+        }
+        val count = if (f.pending > 0) f.pending else 0
+        fun items(n: Int) = if (n > 1) "$n éléments" else "$n élément"
+        val headline = when (stage) {
+            SyncStage.UNAVAILABLE -> if (f.availability == SyncAvailability.UPDATE_REQUIRED) "Health Connect demande une mise à jour avant toute lecture."
+                else "Health Connect n’est pas disponible sur ce téléphone."
+            SyncStage.NOT_CONNECTED -> "Rien n’est lu : aucune donnée de santé n’est autorisée."
+            SyncStage.PERMISSION_LOST -> if (granted.isEmpty()) "Autorisations retirées : plus aucune donnée n’est lue."
+                else "${lost.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
+            SyncStage.READING -> "Lecture en cours…"
+            SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent votre confirmation." else "Un aperçu attend votre confirmation."
+            SyncStage.INTERRUPTED -> "Dernière lecture interrompue" + (f.nextWindow?.let { " ; nouvel essai prévu ${whenFr(it, f.now, f.zone)}" } ?: "") + "."
+            SyncStage.PAUSED -> "Lectures automatiques en pause : rien n’est relu sans vous."
+            SyncStage.UP_TO_DATE -> "À jour" + (lastOk?.let { " · dernière lecture complète $it" } ?: "") + "."
+        }
+        val detail = when (stage) {
+            SyncStage.AWAITING_YOU -> "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
+            SyncStage.PAUSED -> if (granted.isNotEmpty()) "Les autorisations restent accordées ; vous pouvez lire à la main quand vous voulez." else null
+            SyncStage.UP_TO_DATE -> f.nextWindow?.let { "Prochaine lecture souhaitée ${whenFr(it, f.now, f.zone)} ; Android peut la retarder pour la batterie." }
+            SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
+            SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans votre journal."
+            else -> f.error
+        }
+        val readFact = when {
+            stage == SyncStage.READING -> "en cours"
+            lastOk != null -> "dernière complète $lastOk"
+            f.lastAttempt != null -> "tentée ${whenFr(f.lastAttempt, f.now, f.zone)}, pas encore aboutie"
+            else -> "jamais"
+        }
+        val readState = when (stage) {
+            SyncStage.READING -> SyncStepState.CURRENT
+            SyncStage.UNAVAILABLE, SyncStage.NOT_CONNECTED, SyncStage.PERMISSION_LOST -> SyncStepState.BLOCKED
+            else -> if (f.lastSuccess != null || waiting) SyncStepState.DONE else SyncStepState.WAITING
+        }
+        val steps = listOf(
+            SyncStep("read", "Lecture", readFact, readState),
+            SyncStep("preview", "Aperçu", when {
+                count > 0 -> "${items(count)} prêts, chiffrés sur ce téléphone"
+                f.manualReview -> "prêt, chiffré sur ce téléphone"
+                stage == SyncStage.READING -> "en préparation"
+                else -> "rien en attente"
+            }, if (waiting) SyncStepState.DONE else if (stage == SyncStage.READING) SyncStepState.WAITING else SyncStepState.WAITING),
+            SyncStep("confirm", "Votre confirmation", "toujours demandée, jamais automatique", if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
+            SyncStep("journal", "Journal", "ce que vous avez confirmé ; révisions et corrections gardées",
+                if (f.lastSuccess != null && !waiting && stage != SyncStage.READING) SyncStepState.DONE else SyncStepState.WAITING),
+        )
+        val facts = buildList {
+            add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
+            if (lost.isNotEmpty()) add("Voulues mais non autorisées" to lost.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
+            add("Lectures automatiques" to if (f.autoEnabled) "activées" else "en pause")
+            if (f.autoEnabled) add("En arrière-plan" to when {
+                !f.backgroundWanted -> "non demandé (seulement application ouverte)"
+                !f.backgroundAvailable -> "indisponible sur ce téléphone"
+                !f.backgroundGranted -> "autorisation Android manquante"
+                else -> "autorisé"
+            })
+            f.lastAttempt?.let { add("Dernière tentative" to whenFr(it, f.now, f.zone)) }
+        }
+        val (primary, primaryFr) = when (stage) {
+            SyncStage.UNAVAILABLE -> SyncAction.OPEN_HEALTH_CONNECT to if (f.availability == SyncAvailability.UPDATE_REQUIRED) "Mettre à jour Health Connect" else null
+            SyncStage.NOT_CONNECTED -> SyncAction.SET_UP to "Choisir les données à lire"
+            SyncStage.PERMISSION_LOST -> SyncAction.GRANT to "Revoir les autorisations"
+            SyncStage.READING -> null to null
+            SyncStage.AWAITING_YOU -> SyncAction.REVIEW to "Vérifier l’aperçu"
+            SyncStage.INTERRUPTED -> SyncAction.READ_NOW to "Relire maintenant"
+            SyncStage.PAUSED -> SyncAction.RESUME to "Reprendre les lectures automatiques"
+            SyncStage.UP_TO_DATE -> SyncAction.READ_NOW to "Lire maintenant"
+        }
+        val never = listOf(
+            "Aucun import n’est confirmé à votre place : chaque lecture passe par un aperçu.",
+            "Une mesure absente n’est jamais un zéro, et une absence ne vaut pas suppression.",
+            "Une correction faite à la source arrive comme une révision datée ; vos propres choix (exclure une mesure, préférer une source) la suivent.",
+            "Rien n’est envoyé à un serveur, à une IA ni à un annonceur.",
+        )
+        val connected = granted.isNotEmpty()
+        val stops = listOf(
+            StopChoice(StopKind.PAUSE, "Mettre en pause", "Pause", "Arrête les lectures automatiques ; tout le reste est gardé.", listOf(
+                Consequence("Lectures automatiques", "arrêtées, reprise quand vous voulez", false),
+                Consequence("Autorisations Health Connect", "inchangées", true),
+                Consequence("Aperçu en attente", "gardé", true),
+                Consequence("Journal déjà confirmé", "gardé", true),
+                Consequence("Health Connect et l’application source", "inchangés", true),
+            ), "Mettre en pause", null, f.autoEnabled),
+            StopChoice(StopKind.DISCONNECT, "Déconnecter Health Connect", "Déconnecter", "Retire l’accès de Programme Sport ; votre journal reste.", listOf(
+                Consequence("Lectures", "impossibles jusqu’à une nouvelle autorisation", false),
+                Consequence("Autorisations Health Connect", "retirées pour Programme Sport", false),
+                Consequence("Lectures automatiques", "désactivées", false),
+                Consequence("Aperçu en attente", "abandonné : il n’était pas encore dans votre journal", false),
+                Consequence("Journal déjà confirmé", "gardé, consultable et effaçable", true),
+                Consequence("Health Connect et l’application source", "inchangés", true),
+            ), "Déconnecter", null, connected),
+            StopChoice(StopKind.ERASE, "Effacer", "Effacer", "Efface le journal local entier — pas seulement la santé.", listOf(
+                Consequence("Journal local (séances, objectifs, santé importée) et ses révisions", "effacé", false),
+                Consequence("Autorisations Health Connect", "inchangées", true),
+                Consequence("Health Connect et l’application source", "inchangés : leurs données restent chez elles", true),
+            ), null, "Réglages → « Effacer toutes les données locales », avec confirmation. Pour retirer une seule copie importée : depuis l’aperçu, ligne par ligne.", true),
+        )
+        return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops)
+    }
+}

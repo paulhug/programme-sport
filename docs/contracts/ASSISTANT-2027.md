@@ -74,6 +74,28 @@ Règle de journée inchangée ([ASSISTANT-RESUME-2027](ASSISTANT-RESUME-2027.md)
 le fil s'ouvre en bas un autre jour alors qu'on lisait plus haut, un bouton **« Revenir à ma
 lecture »** ramène au tour lu (les tours nécessaires sont chargés) ; il disparaît au premier envoi.
 
+## 6 bis. Disponibilité du modèle : installé n'est pas opérationnel (recette 0.46, 2026-10-11)
+
+Sur le Galaxy, un modèle « installé » et sélectionné répondait en repli : l'écran affirmait plus que
+la preuve. Désormais (`AssistantReadiness`, écran `AssistantReadiness2027.kt`) :
+
+- **Dix phases distinctes**, chacune avec son libellé sous le titre « Assistant » : désactivé,
+  aucun modèle, installation (pourcentage), reçu à confirmer, à vérifier, en préparation, prêt à
+  essayer (rien d'éprouvé dans cette session), opérationnel (une réponse a réussi dans ce
+  processus), écrit…, échec (dernière raison en clair : téléphone trop chaud, mémoire insuffisante,
+  processus arrêté…).
+- **« Où en est le modèle »** (toucher la ligne d'état ou la bannière) : l'échelle des preuves —
+  Fichier, Vérification, Moteur, Modèle, Réponse — chacune faite, à faire, en échec ou **« ? » (pas
+  encore éprouvée dans cette session)** ; une preuve d'exécution ne survit pas au processus.
+- **Ce que devient un message** est dit à chaque phase : gardé pendant la préparation, traité par le
+  moteur local (données, calculs) quand le modèle manque — la conversation libre attend le modèle.
+- **Chaque réponse dit son origine** quand ce n'est pas le modèle : « Réponse du moteur local, sans
+  le modèle : téléphone trop chaud », « Calcul exact du moteur local ». Un repli n'est jamais
+  présenté comme une conversation du modèle.
+
+Sur la branche Claude, vérification, moteur ouvert et modèle chargé restent « ? » : ces preuves
+viennent de `AssistantRuntimeEvidence` (Work) à la convergence (relais **CW-ASSISTANT-007**).
+
 ## 7. Preuves et limites
 
 - `AssistantExperienceTest` (6) dans `experience-2027` ; tests Assistant d'engine-core (86) relancés

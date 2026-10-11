@@ -131,6 +131,47 @@ class OutdoorRoute2027JourneyTest {
         compose.onAllNodesWithTag("outing-ahead").assertCountEquals(0)
     }
 
+    /**
+     * Recette 0.46 (Outdoor) : la praticabilité se lit et se touche. Un passage, une montée, une ligne
+     * « Avant de partir » mènent au même point du profil (donc de la carte) ; ce que l'application ne
+     * sait pas faire est confié à l'hôte, jamais simulé.
+     */
+    @Test fun passagesClimbsAndPreparationLeadToTheSamePoint() {
+        val length = route.segments.sumOf { s -> s.zipWithNext { x, y -> RouteMath.distance(x, y) }.sum() }
+        val r = route.copy(terrain = listOf(RouteTerrain("Chemin", length * .2), RouteTerrain("Chemin", length * .1, ford = "yes"), RouteTerrain("Sentier", length * .7)))
+        val profile = OutdoorScenes.profile(r)!!
+        val relief = OutdoorRelief.scene(profile)
+        val confidence = OutdoorConfidence.scene(r, profile.totalM)!!
+        val inputs = OutdoorInputs(r)
+        val prep = OutdoorPreparation.scene(PrepInputs(inputs, profile, relief, confidence, java.time.Instant.parse("2026-10-11T10:00:00Z")))!!
+        val asked = mutableListOf<PrepAction>()
+        compose.setContent {
+            var cursor by remember { mutableStateOf<ProfileSample?>(null) }
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    OutdoorRoute2027(OutdoorScenes.route(inputs, profile), cursor, { cursor = it }, {}, {}, onSave = {}, onExport = {},
+                        confidence = confidence, relief = relief, preparation = prep, onPrepare = { asked += it.action })
+                }
+            }
+        }
+        compose.onNodeWithTag("outdoor-confidence-headline").performScrollTo().assertTextEquals("1 passage difficile ou atypique à connaître avant de partir.")
+        compose.onNodeWithTag("outdoor-passage-0").performScrollTo().performClick()
+        assertTrue(text("outdoor-profile-reading"), text("outdoor-profile-reading").endsWith("difficile ou atypique"))
+        // Une montée : la portion s'agrandit, sa lecture s'affiche ; « Tout le parcours » revient.
+        compose.onNodeWithTag("outdoor-climb-0").performScrollTo().performClick()
+        compose.onNodeWithTag("outdoor-climb-reading").assertExists()
+        compose.onNodeWithTag("outdoor-profile-all").performScrollTo().performClick()
+        compose.onAllNodesWithTag("outdoor-profile-all").assertCountEquals(0)
+        // « Avant de partir » : montrer un point reste sur place ; télécharger la carte est demandé à l'hôte.
+        compose.onNodeWithTag("outdoor-prep-action-passages").performScrollTo().performClick()
+        assertTrue(asked.isEmpty())
+        assertTrue(text("outdoor-profile-reading").endsWith("difficile ou atypique"))
+        compose.onNodeWithTag("outdoor-prep-action-offline").performScrollTo().performClick()
+        assertEquals(listOf(PrepAction.DOWNLOAD_OFFLINE), asked)
+        assertUnder("outdoor-prep-conditions", "ne les consulte pas")
+        compose.onNodeWithTag("outdoor-confidence-disclaimer").performScrollTo().assertExists()
+    }
+
     @Test fun trackingGivesProgressOnlyWhenReliable() {
         show(OutdoorInputs(route, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.APPROXIMATE),
             progress = OutdoorRouteProgress(distanceToTraceM = 120.0, reason = OutdoorProgressReason.APPROXIMATE)))

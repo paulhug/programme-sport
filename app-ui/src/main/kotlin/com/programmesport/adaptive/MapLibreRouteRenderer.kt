@@ -189,6 +189,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             .compassEnabled(true).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
+            positionProbe?.renderer?.attach()
+            addOnDidFinishRenderingFrameListener(MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
+                if(lifetime.alive)positionProbe?.renderer?.frame(complete,android.os.SystemClock.elapsedRealtimeNanos())
+            })
+            addOnDidFailLoadingMapListener {
+                // Native error text can contain a tile URL. Only count the event locally.
+                if(lifetime.alive)positionProbe?.renderer?.failure()
+            }
             NativeMapDiagnostics.created.incrementAndGet()
             lifetime.bind(::onStart,::onResume,::onPause,::onStop,
                 { onDestroy(); NativeMapDiagnostics.destroyed.incrementAndGet() },::onLowMemory)
@@ -255,6 +263,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             owner.lifecycle.removeObserver(observer)
             context.applicationContext.unregisterComponentCallbacks(memory)
             positionProbe?.capture=null
+            positionProbe?.renderer?.detach()
             lifetime.destroy()
         }
     }
@@ -273,10 +282,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         loaded = false
         renderedPosition=null
         val epoch=styleEpoch.next()
+        positionProbe?.renderer?.requested(epoch)
         val json = styleJson ?: return@LaunchedEffect
         map?.setStyle(Style.Builder().fromJson(json)) {
             if(!lifetime.alive || latestStyle != json || !styleEpoch.current(epoch))return@setStyle
             loaded = true
+            positionProbe?.renderer?.ready(epoch)
         }
     }
     // A new local viewport updates data in place. Reloading the entire style at every pan

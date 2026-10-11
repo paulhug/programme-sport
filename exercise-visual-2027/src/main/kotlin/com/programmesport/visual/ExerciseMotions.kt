@@ -33,7 +33,20 @@ interface ExerciseMotion {
     val trackedFr: String
     val floorY: Float?
 
-    fun pose(phase: Float): Pose
+    /**
+     * Posture résolue dans le plan de profil (tronc, bassin, trajet de la barre, pieds au sol) : la base
+     * que le gréement 3D complète. Ce n'est plus ce qui se dessine (voir [pose]).
+     */
+    fun sagittal(phase: Float): Pose
+
+    /**
+     * Posture dessinée : **la projection de profil du gréement 3D** (EXERCISE-VISUALS-2027 §12.6) — bras
+     * et jambes raccourcis par la perspective quand ils sortent du plan, jamais allongés. Un mouvement
+     * sans gréement 3D garde sa posture plane.
+     */
+    fun pose(phase: Float): Pose = com.programmesport.visual.rig3d.ProfileProjection.pose(this, phase)
+    /** Décalage de dessin des membres lointains (lisibilité), appliqué à la projection. */
+    val farOffset: Vec get() = FAR
     fun tracked(pose: Pose): Vec
     /** Matériel derrière le personnage, puis devant le tronc mais derrière le bras proche. */
     fun equipmentBehind(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) {}
@@ -53,8 +66,10 @@ interface ExerciseMotion {
     /** Décor fixe placé devant le personnage (montant et sécurité proches, en transparence). */
     fun settingTop(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {}
 
-    /** Posture d'installation, quand elle diffère du départ (barre encore dans les crochets). */
-    fun setupPose(): Pose? = null
+    /** Posture d'installation, quand elle diffère du départ (barre encore dans les crochets), dans le plan. */
+    fun sagittalSetup(): Pose? = null
+    /** Posture d'installation dessinée (projection du gréement 3D). */
+    fun setupPose(): Pose? = sagittalSetup()?.let { com.programmesport.visual.rig3d.ProfileProjection.of(this, it, GuideRigSetup) }
     /** Barre (ou point suivi) à l'installation. */
     fun setupTracked(): Vec? = null
 
@@ -67,16 +82,28 @@ interface ExerciseMotion {
         else -> null
     }
 
-    /** Posture fautive dessinable de profil, à comparer à la posture juste de même phase. */
-    fun faultPose(kind: FaultKind, phase: Float): Pose? = null
+    /** Posture fautive dans le plan, à comparer à la posture juste de même phase. */
+    fun sagittalFault(kind: FaultKind, phase: Float): Pose? = null
+    /** Posture fautive dessinée (projection du gréement 3D, mêmes contraintes que la posture juste). */
+    fun faultPose(kind: FaultKind, phase: Float): Pose? = sagittalFault(kind, phase)?.let { com.programmesport.visual.rig3d.ProfileProjection.of(this, it, phase) }
     /** Point suivi de la posture fautive (la barre ne suit pas toujours le même chemin). */
     fun faultTracked(kind: FaultKind, phase: Float): Vec? = faultPose(kind, phase)?.let { tracked(it) }
 }
 
 data class Phase(val at: Float, val labelFr: String, val cueFr: String)
 
+/**
+ * Jambe « tendue » : à 0,5 unité (≈ 1 mm) de l'allonge complète, soit moins de 5° de flexion du genou.
+ * Une marge de quelques unités suffit à plier visiblement le genou (−4 → 16°, −6 → 20°) : le gréement 3D
+ * l'a mesuré sur le verrouillage du soulevé de terre et le « debout » du squat (EXERCISE-VISUALS-2027 §12).
+ */
+internal const val STRAIGHT_LEG = Bones.THIGH + Bones.SHANK - 0.5f
+
 /** Décalage des membres lointains : profondeur lisible sans dédoubler la silhouette. */
-private val FAR = Vec(9f, -7f)
+internal val FAR = Vec(9f, -7f)
+
+/** Phase conventionnelle de l'installation (voir `GuideRig.SETUP`). */
+internal const val GuideRigSetup = -1f
 
 private fun pick(root: Vec, target: Vec, l1: Float, l2: Float, score: (Vec) -> Float): Pair<Float, Float> {
     val a = IK.twoBone(root, target, l1, l2, 1)
@@ -164,16 +191,32 @@ object BenchPress : ExerciseMotion {
         armScale = lerp(1f, 0.62f, ease(p)),
     )
 
-    override fun pose(phase: Float): Pose = solve(phase, ankle)
+    override fun sagittal(phase: Float): Pose = solve(phase, ankle)
 
     // Installation : barre dans les crochets, à l'aplomb des yeux, bras presque tendus vers l'arrière.
     private val eyesX: Float = run {
-        val p = pose(0f)
+        val p = sagittal(0f)
         val up = Vec.dir(p.head); val front = up.rot(deg(90f) * p.facing)
         (p.headPivot + front * 44f + up * 50f).x
     }
+    /**
+     * Demi-largeur de prise (centres des mains), déduite de « en bas, avant-bras verticaux, de face comme
+     * de profil » : la même que le gréement 3D (EXERCISE-VISUALS-2027 §12.1).
+     */
+    internal val gripHalf3D: Float = run {
+        val p = solve(1f, ankle)
+        val w = p.wrist(Near.NEAR)
+        val dx = w.x - p.shoulder.x; val dy = w.y + Bones.FOREARM - p.shoulder.y
+        com.programmesport.visual.rig3d.Body3D.SHOULDER_HALF + kotlin.math.sqrt(Bones.UPPER_ARM * Bones.UPPER_ARM - dx * dx - dy * dy)
+    }
+    /**
+     * Crochets à hauteur de bras presque tendus **à cette largeur de prise** : l'allonge dans le plan de
+     * profil est ce qui reste une fois l'écart latéral des mains pris (sans quoi les crochets seraient
+     * hors de portée, constat 3D).
+     */
     private val hookBar: Vec = run {
-        val reach = (Bones.UPPER_ARM + Bones.FOREARM) * 0.97f
+        val dz = gripHalf3D - com.programmesport.visual.rig3d.Body3D.SHOULDER_HALF
+        val reach = kotlin.math.sqrt(((Bones.UPPER_ARM + Bones.FOREARM) * 0.97f).let { it * it } - dz * dz)
         val dx = shoulder.x - eyesX
         Vec(eyesX, shoulder.y - kotlin.math.sqrt(reach * reach - dx * dx) - 18f)
     }
@@ -181,7 +224,7 @@ object BenchPress : ExerciseMotion {
     /** Haut des sécurités : un peu sous la barre au contact (barre au contact ≈ poitrine cambrée). */
     private val safetyY = bottom.y + 22f
 
-    override fun setupPose(): Pose = solvePose(
+    override fun sagittalSetup(): Pose = solvePose(
         hip = hip, trunk = trunk, neck = PI.toFloat() + deg(4f), head = PI.toFloat() + deg(2f),
         ankle = ankle, footAngle = 0f, knee = { -it.y },
         wrist = hookBar + Vec(0f, 18f), handAngle = null, elbow = { it.y },
@@ -198,7 +241,7 @@ object BenchPress : ExerciseMotion {
         else -> null
     }
 
-    override fun faultPose(kind: FaultKind, phase: Float): Pose? = when (kind) {
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         // Bassin décollé : épaules au banc, hanches 8 cm plus haut, tronc incliné.
         FaultKind.HIPS_OFF_BENCH -> {
             val t = PI.toFloat() - deg(9f)
@@ -239,6 +282,7 @@ object PullUp : ExerciseMotion {
     override val amplitudeJoint = Joint.ELBOW
     override val trackedFr = "haut du sternum"
     override val floorY: Float? = null
+    override val farOffset = Vec(9f, -5f)
     private val bar = Vec(520f, 118f)
     override val sideBySideDx = -470f
     override val levelGuide = bar.y to "hauteur de la barre"
@@ -265,18 +309,18 @@ object PullUp : ExerciseMotion {
             hip = hip, trunk = trunk, neck = trunk + (neckD ?: deg(lerp(0f, -6f, p))), head = trunk + (headD ?: deg(lerp(2f, -12f, p))),
             ankle = ankle, footAngle = deg(lerp(36f, 40f, p)), knee = { it.x },
             wrist = bar + Vec(0f, 18f), handAngle = deg(-90f), elbow = { it.x },
-            farOffset = Vec(9f, -5f), armScale = lerp(1f, 0.6f, p),
+            farOffset = farOffset, armScale = lerp(1f, 0.6f, p),
         )
     }
 
-    override fun pose(phase: Float): Pose = solve(phase)
+    override fun sagittal(phase: Float): Pose = solve(phase)
 
     override fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
         Anchor.BAR -> bar
         else -> null
     }
 
-    override fun faultPose(kind: FaultKind, phase: Float): Pose? = when (kind) {
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         // Élan : hanches et genoux fléchis, jambes lancées vers l'avant pour aider le tirage.
         FaultKind.KIPPING -> solve(phase, legs = Legs(deg(42f), deg(118f)))
         // Demi-répétition : la montée s'arrête menton sous la barre.
@@ -323,7 +367,8 @@ object BackSquat : ExerciseMotion {
         val barOffset = axis * barOnBack.y + axis.rot(deg(90f)) * barOnBack.x
         val right = Vec(midfoot, 0f) - Vec(barOffset.x, 0f)
         val hipX = if (keepBarOverFoot) right.x else (midfoot - (Vec.dir(deg(lerp(-86f, -46f, p))) * barOnBack.y + Vec.dir(deg(lerp(-86f, -46f, p))).rot(deg(90f)) * barOnBack.x).x)
-        val standY = a.y - sqrt((Bones.THIGH + Bones.SHANK - 6f).let { it * it } - (a.x - hipX).let { it * it })
+        // Debout, genoux tendus (le guide le dit) : jambe à l'allonge, à moins de 5° de flexion (constat 3D, §12).
+        val standY = a.y - sqrt(STRAIGHT_LEG.let { it * it } - (a.x - hipX).let { it * it })
         val hip = Vec(hipX, lerp(standY, 724f + (a.y - ankle.y), p))
         val bar = hip + barOffset
         return solvePose(
@@ -333,7 +378,7 @@ object BackSquat : ExerciseMotion {
         )
     }
 
-    override fun pose(phase: Float): Pose = solve(phase)
+    override fun sagittal(phase: Float): Pose = solve(phase)
 
     override fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
         Anchor.BAR -> tracked(pose)
@@ -341,7 +386,7 @@ object BackSquat : ExerciseMotion {
         else -> null
     }
 
-    override fun faultPose(kind: FaultKind, phase: Float): Pose? = when (kind) {
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         FaultKind.HEELS_UP -> solve(phase, footAngle = deg(24f))
         // Buste qui s'effondre : le tronc plonge de 16°, la barre passe devant le milieu du pied.
         FaultKind.TORSO_COLLAPSE -> solve(phase, trunkD = deg(16f), keepBarOverFoot = false)
@@ -362,9 +407,11 @@ object PushUp : ExerciseMotion {
     override val amplitudeJoint = Joint.ELBOW
     override val trackedFr = "épaule"
     override val floorY = 930f
+    override val farOffset = Vec(10f, -6f)
     private val wrist = Vec(735f, 930f - 16f)
     private val ankleY = 930f - 100f
-    private const val BODY = 418f
+    /** Cheville → hanche, jambe tendue (moins de 5° de flexion). */
+    private const val BODY = STRAIGHT_LEG
     override val phases = listOf(
         Phase(0f, "Haut", "Bras tendus sous les épaules, corps aligné des talons à la tête."),
         Phase(0.5f, "Descente", "Coudes vers l'arrière à environ 45°, gainage maintenu."),
@@ -390,20 +437,21 @@ object PushUp : ExerciseMotion {
         val hip = if (hipDy == 0f) straight else hipForShoulder(shoulder, trunk)
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + neckD, head = trunk + headD,
-            ankle = ankle, footAngle = deg(70f), knee = { -it.y },
+            // Le genou plie vers le sol (l'avant du corps), jamais vers le plafond : ce serait une hyperextension.
+            ankle = ankle, footAngle = deg(70f), knee = { it.y },
             wrist = wrist, handAngle = 0f, elbow = { -it.y }, grip = Pose.Grip.FLAT, tucked = true,
-            farOffset = Vec(10f, -6f), armScale = lerp(1f, 0.8f, p),
+            farOffset = farOffset, armScale = lerp(1f, 0.8f, p),
         )
     }
 
-    override fun pose(phase: Float): Pose = solve(phase)
+    override fun sagittal(phase: Float): Pose = solve(phase)
 
     override fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
         Anchor.FLOOR -> Vec(pose.shoulder.x, 930f)
         else -> null
     }
 
-    override fun faultPose(kind: FaultKind, phase: Float): Pose? = when (kind) {
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         FaultKind.SAGGING_HIPS -> solve(phase, hipDy = 46f)
         FaultKind.PIKED_HIPS -> solve(phase, hipDy = -52f)
         // Tête qui tombe : le menton part vers le sol avant la poitrine.
@@ -458,7 +506,7 @@ object Deadlift : ExerciseMotion {
         } else {
             val shoulderX = midfoot + lerp(4f, 16f, p) + barDx
             val hipX = shoulderX - off.x + hipDx
-            val standY = ankle.y - sqrt((Bones.THIGH + Bones.SHANK - 4f).let { it * it } - (ankle.x - hipX).let { it * it })
+            val standY = ankle.y - sqrt(STRAIGHT_LEG.let { it * it } - (ankle.x - hipX).let { it * it })
             val hipFloorY = floorShoulderY - off.y
             hip = Vec(hipX, lerp(standY, hipFloorY, p))
             val shoulder = hip + off
@@ -471,7 +519,7 @@ object Deadlift : ExerciseMotion {
         )
     }
 
-    override fun pose(phase: Float): Pose = solve(phase)
+    override fun sagittal(phase: Float): Pose = solve(phase)
 
     override fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
         Anchor.BAR -> tracked(pose)
@@ -479,7 +527,7 @@ object Deadlift : ExerciseMotion {
         else -> null
     }
 
-    override fun faultPose(kind: FaultKind, phase: Float): Pose? = when (kind) {
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         FaultKind.HIPS_SHOOT_UP -> solve(phase, trunkD = deg(16f), hipsFirst = true)
         FaultKind.BAR_AWAY_FROM_LEGS -> solve(phase, barDx = 34f)
         // Verrouillage en arrière : bassin projeté, buste penché derrière les hanches.

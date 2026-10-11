@@ -1,0 +1,262 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.programmesport.adaptive
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.programmesport.anatomy.AnatomyTheme
+import com.programmesport.visual.rig3d.Fault3
+import com.programmesport.visual.rig3d.Figure3D
+import com.programmesport.visual.rig3d.Hit3D
+import com.programmesport.visual.rig3d.Motion3D
+import com.programmesport.visual.rig3d.Motions3D
+import com.programmesport.visual.rig3d.NamedView
+import com.programmesport.visual.rig3d.Orbit3D
+import com.programmesport.visual.rig3d.Readings3D
+import com.programmesport.visual.rig3d.Scene3D
+import com.programmesport.visual.explorer.RepTimeline
+import com.programmesport.visual.guide.Guides
+import kotlin.math.abs
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * Peint une scène 3D (opérations neutres) dans un Canvas Compose : le pipeline natif
+ * (`NativeDrawOps`) en production, un peintre de banc en test. Un seul format de scène, un seul
+ * moteur de figure (`Figure3D`) : aucun rendu concurrent.
+ */
+internal fun interface Scene3DPainter { fun paint(scope: DrawScope, scene: Scene3D) }
+
+/** Transformation scène → écran : centrée, proportions gardées (la même que `NativeDrawOps.draw`). */
+internal data class Fit3D(val scale: Float, val tx: Float, val ty: Float) {
+    fun screen(x: Float, y: Float) = Offset(x * scale + tx, y * scale + ty)
+    fun model(o: Offset) = Offset((o.x - tx) / scale, (o.y - ty) / scale)
+
+    companion object {
+        fun of(scene: Scene3D, w: Float, h: Float): Fit3D {
+            val vb = scene.viewBox
+            val s = minOf(w / vb.width, h / vb.height)
+            return Fit3D(s, w / 2 - (vb.left + vb.right) / 2 * s, h / 2 - (vb.top + vb.bottom) / 2 * s)
+        }
+    }
+}
+
+/**
+ * Entrée de la 3D dans la fiche d'un exercice guidé (EXERCISE-VISUALS-2027 §12, P1) : **fermée par
+ * défaut**, dite prototype, ouverte à la demande. Rien ne tourne tant qu'elle est fermée.
+ */
+@Composable
+internal fun Movement3DEntry2027(exerciseId: String, reducedMotion: Boolean, painter: Scene3DPainter) {
+    val motion = remember(exerciseId) { Motions3D.of(exerciseId) } ?: return
+    var open by rememberSaveable(exerciseId) { mutableStateOf(false) }
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .4f),
+        modifier = Modifier.fillMaxWidth().testTag("m3d-entry")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Overline("Le mouvement en 3D · prototype")
+                    Text(if (open) "Tournez autour, choisissez une vue, lisez les angles vrais." else "Voir la largeur de prise, l'angle des coudes, l'axe des genoux.",
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+                FilledTonalButton({ open = !open }, Modifier.heightIn(min = 48.dp).testTag("m3d-toggle")) { Text(if (open) "Fermer" else "Ouvrir") }
+            }
+            if (open) Movement3D2027(motion, reducedMotion, painter)
+        }
+    }
+}
+
+@Composable
+internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: Scene3DPainter) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < .2f
+    val figure = remember(dark) { Figure3D(if (dark) AnatomyTheme.DARK else AnatomyTheme.LIGHT) }
+    val phases = motion.motion.phases.sortedBy { it.at }
+    var phase by rememberSaveable(motion.exerciseId) { mutableStateOf(phases.last().at) }
+    var yaw by rememberSaveable(motion.exerciseId) { mutableStateOf(NamedView.THREE_QUARTER.view.yawDeg) }
+    var pitch by rememberSaveable(motion.exerciseId) { mutableStateOf(NamedView.THREE_QUARTER.view.pitchDeg) }
+    var readingKey by rememberSaveable(motion.exerciseId) { mutableStateOf<String?>(null) }
+    var faultName by rememberSaveable(motion.exerciseId) { mutableStateOf<String?>(null) }
+    val fault = faultName?.let { n -> motion.faults.firstOrNull { it.name == n } }
+    val scope = rememberCoroutineScope()
+    val turn = remember { Animatable(0f) }
+    // Une répétition au tempo du guide (repères, jamais une prescription) ; jamais en mouvement réduit.
+    // Un guide illisible ne retire que la lecture au tempo, jamais la 3D.
+    val timeline = remember(motion.exerciseId) { runCatching { Guides.of(motion.exerciseId)?.let { RepTimeline.of(it) } }.getOrNull() }
+    var playing by remember(motion.exerciseId) { mutableStateOf(false) }
+    var step by remember(motion.exerciseId) { mutableStateOf<RepTimeline.Sample?>(null) }
+    LaunchedEffect(playing, reducedMotion, timeline) {
+        val t = timeline
+        if (!playing || reducedMotion || t == null) { if (reducedMotion) playing = false; step = null; return@LaunchedEffect }
+        val start = withFrameNanos { it }
+        while (isActive) {
+            val now = withFrameNanos { it }
+            val s = t.at((now - start) / 1e9f)
+            step = s; phase = s.rigPhase
+        }
+    }
+
+    fun goTo(v: NamedView) {
+        val from = Orbit3D(yaw, pitch); val to = Orbit3D.of(v)
+        if (reducedMotion) { yaw = to.yawDeg; pitch = to.pitchDeg; return }
+        scope.launch {
+            turn.snapTo(0f)
+            turn.animateTo(1f, tween(420)) { val o = Orbit3D.between(from, to, value); yaw = o.yawDeg; pitch = o.pitchDeg }
+        }
+    }
+
+    val readings = remember(motion, phase, fault) { Readings3D.of(motion, phase, fault) }
+    val reading = readings.firstOrNull { it.key == readingKey }
+    val orbit = Orbit3D(yaw, pitch)
+    val scene = remember(motion, phase, yaw, pitch, fault, reading?.joint, figure) {
+        figure.render(motion, phase, orbit.view, Figure3D.Options(fault = fault, ghost = phases.first().at.takeIf { phase != it }, selected = reading?.joint))
+    }
+    val prepared = if (painter === NativeScene3DPainter) rememberNative3DPainter(scene) else painter
+    val named = NamedView.near(orbit.view, 1f)
+    val phaseFr = phases.minBy { abs(it.at - phase) }.labelFr
+    val text = rememberTextMeasurer()
+    val ink = MaterialTheme.colorScheme.onSurface
+    val halo = Color(scene.background.value.toInt())
+
+    Column(Modifier.fillMaxWidth().testTag("m3d"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(20.dp)).background(halo)
+            .semantics {
+                contentDescription = scene.descriptionFr
+                stateDescription = named?.labelFr ?: orbit.describeFr()
+                customActions = listOf(
+                    CustomAccessibilityAction("Vue suivante") { goTo(NamedView.entries[((named?.ordinal ?: -1) + 1) % NamedView.entries.size]); true },
+                    CustomAccessibilityAction("Phase suivante") { playing = false; phase = phases.firstOrNull { it.at > phase + 1e-3f }?.at ?: phase; true },
+                    CustomAccessibilityAction("Phase précédente") { playing = false; phase = phases.lastOrNull { it.at < phase - 1e-3f }?.at ?: phase; true },
+                )
+            }
+            .testTag("m3d-canvas")) {
+            Canvas(Modifier.fillMaxSize()
+                // Un doigt à l'horizontale tourne autour de la figure ; un glissé vertical reste à la page.
+                .pointerInput(reducedMotion) {
+                    if (!reducedMotion) detectHorizontalDragGestures(onDragEnd = { Orbit3D(yaw, pitch).release().let { yaw = it.yawDeg; pitch = it.pitchDeg } }) { change, dx ->
+                        change.consume()
+                        Orbit3D(yaw, pitch).drag(dx / density, 0f, 1).let { yaw = it.yawDeg; pitch = it.pitchDeg }
+                    }
+                }
+                .pointerInput(scene) {
+                    detectTapGestures { at ->
+                        val fit = Fit3D.of(scene, size.width.toFloat(), size.height.toFloat())
+                        val m = fit.model(at)
+                        val j = Hit3D.joint(motion.frame(phase, fault).pose, orbit.view, m.x, m.y, 28f / fit.scale * density)
+                        readingKey = readings.firstOrNull { it.joint == j }?.key ?: readingKey.takeIf { j == null }
+                    }
+                }) {
+                prepared?.paint(this, scene)
+                val fit = Fit3D.of(scene, size.width, size.height)
+                scene.labels.forEach { l ->
+                    val layout = text.measure(l.text, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink))
+                    val p = fit.screen(l.at.x, l.at.y)
+                    val tl = Offset(p.x - layout.size.width / 2f, p.y - layout.size.height / 2f)
+                    drawRoundRect(halo.copy(alpha = .82f), tl - Offset(6f, 3f), androidx.compose.ui.geometry.Size(layout.size.width + 12f, layout.size.height + 6f),
+                        androidx.compose.ui.geometry.CornerRadius(8f, 8f))
+                    drawText(layout, topLeft = tl)
+                }
+            }
+            Text(named?.labelFr ?: orbit.describeFr(), Modifier.align(Alignment.TopStart).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                .testTag("m3d-view-label"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // Quatre vues, une seule ligne : un choix exclusif, pas des filtres.
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f)).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            NamedView.entries.forEach { v ->
+                val on = named == v
+                Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                    .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
+                    .clickable { goTo(v) }
+                    .semantics { selected = on; contentDescription = "${v.labelFr} : ${v.whyFr}" }
+                    .testTag("m3d-view-${v.name.lowercase()}"), contentAlignment = Alignment.Center) {
+                    Text(v.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(step?.let { "${it.segment.phase.labelFr}" + (it.segment.breathing?.let { b -> " · ${b.labelFr.lowercase()}" } ?: "") } ?: "Phase : $phaseFr",
+                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("m3d-phase-label"),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (timeline != null) OutlinedButton({ playing = !playing }, Modifier.heightIn(min = 48.dp).testTag("m3d-play"), enabled = !reducedMotion) {
+                    Text(if (reducedMotion) "Mouvement réduit" else if (playing) "Pause" else "Lire au tempo")
+                }
+            }
+            Slider(phase, { playing = false; phase = it }, Modifier.fillMaxWidth().semantics { stateDescription = phaseFr }.testTag("m3d-phase"))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                phases.forEach { p ->
+                    TextButton({ playing = false; phase = p.at }, Modifier.heightIn(min = 48.dp).testTag("m3d-phase-${phases.indexOf(p)}"),
+                        contentPadding = PaddingValues(horizontal = 8.dp)) { Text(p.labelFr, fontWeight = if (abs(p.at - phase) < 1e-3f) FontWeight.Bold else FontWeight.Normal) }
+                }
+            }
+        }
+        if (reducedMotion && timeline != null) Text("Mouvement réduit : parcourez la répétition au curseur ou par phase.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.testTag("m3d-readings"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Overline("Ce que l'on lit sur le gréement")
+            readings.forEach { r ->
+                val on = r.key == readingKey
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                    .clickable { readingKey = if (on) null else r.key; if (!on) goTo(r.bestView) }
+                    .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp)
+                    .semantics(mergeDescendants = true) { selected = on }.testTag("m3d-reading-${r.key}"),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(r.labelFr, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(r.whereFr + (r.guideFr?.let { " · guide : $it" } ?: ""), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(r.valueFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        if (motion.faults.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            motion.faults.forEach { f ->
+                FilterChip(fault == f, { faultName = if (fault == f) null else f.name }, label = { Text("Voir la faute : ${f.titleFr.replaceFirstChar { it.lowercase() }}") },
+                    modifier = Modifier.testTag("m3d-fault-${f.name.lowercase()}"))
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            motion.settings.forEach { s ->
+                Text("${s.labelFr} : ${s.valueFr}. ${s.sourceFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text("Positions et angles du gréement de démonstration, pas une mesure de vous. Les angles hors du plan attendent une relecture professionnelle.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("m3d-boundary"))
+        }
+    }
+}
