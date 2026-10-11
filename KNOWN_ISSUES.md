@@ -297,3 +297,7 @@ raster/caméra et position injectée avec lifecycle ; ce ne sont pas des tests G
 Bancs hôte/Android et refus/timeout conservés ; wrapper arrête uniquement ses fixtures après
 expiration et rejette les cas de sélection différente. Aucun schéma, sauvegarde, Preview ou
 SEC-O2 modifié, aucune APK utilisateur. Les preuves historiques natives restent historiques.
+
+## Reprise I après interruption
+
+H `38157176267` : deux boots KVM réussis, 73 cas JVM/Robolectric dont un échec d’identité VectorPath, zéro ART. Fixture corrigée par comparaison exacte des pixels ; preuve attendue, aucun rendu produit changé. [Reçus H](docs/evidence/resume-2027-20261011/I-RECOVERY-AND-H.md). PR lab #3/#4 restent candidates ; [registre des défauts et responsables](docs/WORK-INTEGRATION-REGISTER-20261011.md). Le checkout moderne et le banc non publié en mémoire n’ont pas été récupérés.

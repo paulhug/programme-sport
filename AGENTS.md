@@ -8,6 +8,8 @@ AGENTS, CLAUDE et GEMINI pointent vers la même hiérarchie ; aucune loi dupliqu
 
 Work et Claude restent sur leurs branches respectives. Lecture sélective, aucune fusion automatique. Ce point d’entrée ne mandate aucune délégation ou travail multi-agent.
 
+Mandat Work précisé par le propriétaire le 11 octobre 2026 : [intégration et qualité exclusives](docs/WORK-INTEGRATOR-2027.md). Les grands développements fonctionnels sont proposés au transfert ; aucun abandon de code engagé.
+
 Mandat plateforme actif : [WORK-PLATFORM-2027](docs/WORK-PLATFORM-2027.md), [contrats](docs/contracts/WORK-PLATFORM-2027.md), [preuves](docs/PLATFORM-2027-VALIDATION.md). Claude porte Experience/visuels/pédagogie ; Work porte Android/données/sécurité/gestes/performance/build. Vérifier les deux HEAD à chaque reprise, conserver les modifications locales et comparer les nouveaux commits avant de poursuivre. Aucune CI complète ni APK intermédiaire pour ce lot.
 
 Préparations Work destinées à Claude : candidates non normatives jusqu’à adoption explicite. Appliquer la règle canonique de PROJECT-LAWS et les statuts HANDOFF ; aucune hypothèse ouverte figée ni coût investi invoqué pour imposer une intégration.

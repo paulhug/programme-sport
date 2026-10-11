@@ -35,3 +35,7 @@ Le natif Kotlin/Compose reste le socle réel ; Room/SQLCipher, moteurs et contra
 | Probe Claude hors graphe produit, ressource content de test explicite | Guide a635 manque une dépendance testRuntimeOnly upstream ; ni fusion ni nouvelle candidate |
 | Editorial utilisateur dans le journal chiffré existant, corpus séparé | Transactions/export/effacement réutilisés ; kinds versionnés, aucune nouvelle table. [Contrat](docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md) ; adapter de test non branché |
 | Reprise par données engagées, état temporaire qualifié | Favoris/historique durables ; chunks non engagés/brouillons sans Bundle non promis. [Matrice](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md) ; backup système désactivé, vraie mort de processus Galaxy ouverte |
+
+## Work intégrateur exclusif — instruction du 11 octobre 2026
+
+Le propriétaire confie à Work l’intégration, la qualité et la préparation des bêta générales. Aucun nouveau grand développement métier indépendant. Corrections fonctionnelles limitées aux raccords et défauts transversaux ; défauts internes renvoyés aux propriétaires. Les travaux partiels sont sauvegardés avant transfert proposé. Claude garde son périmètre jusqu’à décision explicite. [Mandat](docs/WORK-INTEGRATOR-2027.md).

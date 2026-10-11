@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--phase", required=True)
     parser.add_argument("--log", type=Path, required=True)
     parser.add_argument("--samsung", action="store_true")
+    parser.add_argument("--runtime", default="Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy")
     parser.add_argument("--evidence-root", default="work-2027-20261011")
     parser.add_argument("--modules", nargs="+", default=["experience-2027", "exercise-visual-2027", "route-safety-v2", "engine-core", "app-ui"])
     parser.add_argument("--suites", nargs="+", help="Exact selected JUnit suite names; excludes retained XML of earlier runs")
@@ -48,7 +49,7 @@ def main():
         files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     digest = hashlib.sha256("".join(f"{name}\0{sha}\n" for name, sha in files.items()).encode()).hexdigest()
     log = args.log.read_text()
-    result = dict(phase=args.phase, runtime="Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+    result = dict(phase=args.phase, runtime=args.runtime,
                   samsungOfficialSdk=args.samsung, buildSuccessful="BUILD SUCCESSFUL" in log,
                   sourceFingerprint=digest, sourceFingerprintScope="Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
                   suites=suites,
@@ -60,3 +61,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

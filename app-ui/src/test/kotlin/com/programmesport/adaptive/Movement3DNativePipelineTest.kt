@@ -77,6 +77,7 @@ class Movement3DNativePipelineTest {
     @Test fun muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide() {
         var visibleScenes=0
         var paintedScenes=0
+        var restoredScenes=0
         for(theme in AnatomyTheme.entries)for(motion in Motions3D.ALL)for(view in NamedView.entries) {
             val figure=Figure3D(theme)
             val roles=Muscles3D.roles(motion.exerciseId)
@@ -84,26 +85,40 @@ class Movement3DNativePipelineTest {
             val base=figure.render(motion,.6f,view.view)
             val shown=figure.render(motion,.6f,view.view,Figure3D.Options(muscles=roles))
             val cleared=figure.render(motion,.6f,view.view)
-            assertEquals(base.ops,cleared.ops)
             assertEquals(base.viewBox,shown.viewBox)
             assertEquals(base.joints,shown.joints)
+            assertEquals(base.viewBox,cleared.viewBox)
+            assertEquals(base.joints,cleared.joints)
+            assertEquals(base.background,cleared.background)
             assertTrue(cleared.muscles.isEmpty())
-            if(shown.muscles.isEmpty())continue
-            visibleScenes++
             val a=Bitmap.createBitmap(360,330,Bitmap.Config.ARGB_8888)
             val b=Bitmap.createBitmap(360,330,Bitmap.Config.ARGB_8888)
+            val c=Bitmap.createBitmap(360,330,Bitmap.Config.ARGB_8888)
             try {
-                for((scene,bitmap) in listOf(base to a,shown to b)) {
+                for((scene,bitmap) in listOf(base to a,shown to b,cleared to c)) {
                     bitmap.eraseColor(scene.background.value.toInt())
                     NativeDrawOps.compile(listOf(scene.ops),listOf(0f to 0f),scene.viewBox)
                         .draw(Canvas(bitmap),360f,330f)
                 }
+                // VectorPath intentionally has identity equality. Verify the rendered guide,
+                // including every pixel, rather than comparing newly allocated path objects.
+                assertTrue("Retrait exact des muscles ${motion.exerciseId} $theme $view",a.sameAs(c))
+                restoredScenes++
+                if(shown.muscles.isEmpty())continue
+                visibleScenes++
                 var changed=0
                 for(y in 0 until 330 step 2)for(x in 0 until 360 step 2)if(a.getPixel(x,y)!=b.getPixel(x,y))changed++
                 if(changed>8)paintedScenes++
-            } finally {a.recycle();b.recycle()}
+            } finally {a.recycle();b.recycle();c.recycle()}
         }
         assertTrue("Zones orientées vers la caméra",visibleScenes>=10)
         assertEquals("Chaque scène avec zones visibles doit changer les pixels Android",visibleScenes,paintedScenes)
+        assertEquals(AnatomyTheme.entries.size*Motions3D.ALL.size*NamedView.entries.size,restoredScenes)
+        val output=File("build/reports/experience-2027-native").apply {mkdirs()}
+        File(output,"muscle-layer.json").writeText(buildJsonObject {
+            put("runtime","Robolectric SDK34 Android Canvas CPU Skia; synthetic; not GPU/Galaxy")
+            put("restoredScenes",restoredScenes);put("visibleScenes",visibleScenes);put("paintedScenes",paintedScenes)
+            put("everyRestoredPixelIdentical",true)
+        }.toString())
     }
 }

@@ -63,11 +63,8 @@ jobs:
       - name: Compiler les fixtures internes et vérifier le complément 3D Android
         run: |
           set -euo pipefail
-          ./gradlew :exercise-visual-2027:test :app-ui:testDebugUnitTest \
-            --tests 'com.programmesport.adaptive.Movement3D2027JourneyTest' \
-            --tests 'com.programmesport.adaptive.Movement3DNativePipelineTest' \
-            --tests 'com.programmesport.adaptive.ExerciseExplorer2027Test' \
-            --tests 'com.programmesport.adaptive.ExerciseSheet2027JourneyTest' \
+          ./gradlew :app-ui:testDebugUnitTest \
+            --tests 'com.programmesport.adaptive.Movement3DNativePipelineTest.muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide' \
             :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
@@ -76,14 +73,18 @@ jobs:
         run: |
           set -euo pipefail
           if test -f build/reports/work-native/host-build-volatile.log; then
-            python3 tools/record_experience_2027_cycle.py --phase G-host \
+            python3 tools/record_experience_2027_cycle.py --phase I-host \
               --log build/reports/work-native/host-build-volatile.log \
-              --evidence-root resume-2027-20261011 --modules exercise-visual-2027 app-ui
+              --evidence-root resume-2027-20261011 --modules app-ui \
+              --runtime 'GitHub runner; Gradle compile and Robolectric SDK34 CPU Skia; ART recorded separately; not physical/Galaxy'
             mkdir -p build/reports/work-native/host
-            cp docs/evidence/resume-2027-20261011/G-host/*.json build/reports/work-native/host/
+            cp docs/evidence/resume-2027-20261011/I-host/*.json build/reports/work-native/host/
             if test -f app-ui/build/reports/experience-2027-native/pipeline.json; then
               cp app-ui/build/reports/experience-2027-native/pipeline.json build/reports/work-native/host/
               cp app-ui/build/reports/experience-2027-native/five-guides-native-skia.png build/reports/work-native/host/
+            fi
+            if test -f app-ui/build/reports/experience-2027-native/muscle-layer.json; then
+              cp app-ui/build/reports/experience-2027-native/muscle-layer.json build/reports/work-native/host/
             fi
             rm build/reports/work-native/host-build-volatile.log
           fi

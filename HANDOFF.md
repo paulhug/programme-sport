@@ -1,37 +1,42 @@
-# Reprise Work — Experience 2027, 11 octobre 2026
+# Reprise Work — intégration et qualité, 11 octobre 2026
 
 [HEAD Work réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043).
-Base G : `9ae656561142f0559e461b07f600347153679ef2` ; A–F publiés et vérifiés, aucun raccord refait.
+Base I : H `578e299f4a0fac9116d43a7479aceeecd4a8023a`, après G et A–F publiés.
 Claude relu : `4665c91cb7113fa6698d7986a7571a0142cb5aa5`.
-[Reprise G et preuves](docs/evidence/resume-2027-20261011/G-REPRISE.md),
-[passation F intacte](docs/evidence/resume-2027-20261011/handoff-F-before.md).
+[Reprise et reçus H](docs/evidence/resume-2027-20261011/I-RECOVERY-AND-H.md),
+[passation H intacte](docs/evidence/resume-2027-20261011/handoff-H-before.md).
 
-Ancien checkout récent non retrouvé ; journaux plus anciens conservés. Reconstruction par SHA
-Git exact, bundles uniquement comme réserve de blobs concordants. Snapshot local réduit :
-publier la différence sur le vrai arbre intégral, parent Work distant, update sans force et sous
-lease. Ne jamais pousser le graphe local réduit ni écraser un fichier non publié.
+Checkout moderne G/H disparu après la coupure ; aucun code non publié retrouvé.
+Blobs exacts reconstruits ; journaux et bundles plus anciens conservés.
+Snapshot réduit : publier uniquement la différence sur l'arbre complet distant, parent réel,
+lease et update sans force. Ne jamais pousser le graphe local réduit ni rétablir F aveuglément.
 
-G : complément musculaire 3D exact de Claude reporté (CW-PEDAGOGY-004), contre-épreuve
-NativeDrawOps/pixels ajoutée. **Compilation et tests Android du complément à qualifier**.
-Le runner arrête launcher/qemu avant suppression de l'AVD ; configurations privées, noms uniques,
-deux boots préalables et catégories de panne précises. 25 cas Python hôte + trois contrôles CI verts.
-Run F `38148899087` récupéré/vérifié : boot 52,223 s, compilation strict 10 min 52 s, second boot
-fatal non classifié, **zéro cas ART**. Aucun succès natif/physique attribué à ce correctif.
+**Work intégrateur/qualité exclusif**, instruction récente du propriétaire.
+[Périmètre](docs/WORK-INTEGRATOR-2027.md), [registre A/B/C et lots](docs/WORK-INTEGRATION-REGISTER-20261011.md).
+Pas de nouveau grand chantier métier ; défauts internes SPORT → Mistral, GEO → Grok.
+Claude conserve Experience/3D/pédagogie ; propositions de transfert sans affectation imposée.
 
-Mistral PR4 `655ac20b`, Grok PR3 `df6a9f04` relus, drafts/candidats non adoptés. CW-ENGINES-001 :
-Mistral expose un candidat, types et provenance à éprouver avant raccord ; aucune fusion automatique.
-Les garanties A–F Assistant/Santé/GPX et la carte native sont conservées. Aucun Editorial nouveau.
+H [run38157176267](https://github.com/paulhug/programme-sport/actions/runs/38157176267) :
+25 Python verts, deux boots KVM API34 réussis (61,607/59,238 s).
+73 cas JVM/Robolectric, un échec de fixture VectorPath, 72 verts ; build strict rouge ;
+**zéro cas ART**. Les reçus originaux sont préservés.
+I remplace l'égalité d'identité par tous les pixels base/après retrait des muscles.
+Trois contrôles CI locaux verts ; nouveau test et ART **à qualifier**.
+Campagne existante ciblée sur la seule méthode en échec, mêmes fixtures internes,
+KVM obligatoire, 35 min, rapports uniquement. Aucune preuve physique/Galaxy.
 
-Campagne G `38156734140` : premier boot KVM 53,993 s, puis accès KVM absent avant le
-second précontrôle ; build/3D/ART non exécutés. H réapplique l'ACL bornée de l'utilisateur
-du runner avant ce second précontrôle, comme déjà avant ART. Cause de la révocation inconnue.
-[Preuves G et reprise H](docs/evidence/resume-2027-20261011/H-KVM.md).
+Lab : Mistral PR4 draft `76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c`,
+Grok PR3 draft `898250b182d6eca743da22ed91353784ea2c120d`.
+Candidats non adoptés ; banc isolé à reconstituer et exécuter.
+Décisions SPORT/progression/types à éprouver ; CE1–4 Outdoor corrigés côté lab à requalifier.
+Aucune fusion automatique, aucune écriture sur branches partenaires.
 
-Prochaine action : lire la campagne interne H, distinguer ses résultats JVM/Robolectric/ART,
-corriger tout défaut démontré puis continuer les priorités accessibles. Galaxy/GPS/tuiles/GPU,
-archive privée/SQLCipher dense, Gemma réel, TalkBack physique et SEC-O2 restent ouverts sans preuve.
+Prochaines actions : lire I sans relance aveugle, sauver ses reçus ; exécuter les bancs candidats,
+renvoyer les défauts reproduits, intégrer sélectivement ce qui satisfait les contrats,
+documenter les transferts et préparer une future base de bêta.
+Galaxy/GPS/tuiles/GPU, archive privée dense, Gemma réel, TalkBack physique et SEC-O2 restent ouverts.
 [Recette Galaxy préparée](docs/evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
 
-Dernière candidate utilisateur historique : **0.46.0/code56**, Run65 `38052466440`,
-source `eaa99df1581ff53c330272ed6ce73743764cc882`. Aucune nouvelle APK utilisateur, Release,
-Preview/signature, version, clé, secret ou permission ; seuls rapports des fixtures internes autorisées.
+Candidate utilisateur historique **0.46.0/code56**, Run65 `38052466440`,
+source `eaa99df1581ff53c330272ed6ce73743764cc882`.
+Aucune APK utilisateur, Release, Preview/signature, version, clé, secret, poids ou permission nouvelle.
