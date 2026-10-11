@@ -32,6 +32,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.currentCoroutineContext
+import com.programmesport.ScreenFailures
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
@@ -174,7 +177,8 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             activeBackend.value=backend
             if(note.isNotBlank())backendNote.value=note
             runtimeEvidence.update {if(answered)it.answered() else it.loaded()}
-        }
+            true
+        } else false
     }
 
     init {
@@ -328,9 +332,14 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     fun releaseEngine() {
         synchronized(evidenceGate) {
             engineGeneration.incrementAndGet()
+            prepareJob?.cancel()
+            prepareJob = null
+            preparing.value = false
             runtimeEvidence.update { it.unloaded() }
             activeBackend.value = ""
         }
+        // Connection-loss callbacks acquire evidenceGate from bindingGate. Never hold the
+        // evidence lock while taking the client's binding lock in the opposite order.
         remoteClient.release()
     }
 
@@ -730,6 +739,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     val preparing = MutableStateFlow(false)
 
     private val prepareScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var prepareJob: Job? = null // owned by evidenceGate, not by a screen composition
 
     private fun checkUsable() {
         val model = card
@@ -751,12 +761,19 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      */
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
         withContext(Dispatchers.Default) {
-            refreshEvidence()
-            val generation = engineGeneration.get()
+            val (generation, identity) = synchronized(evidenceGate) {
+                refreshEvidence()
+                engineGeneration.get() to assistantModelIdentity(context,card)
+            }
             try {
                 checkUsable()
-                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, onChunk)
-                recordSuccess(generation,wire.backend,wire.backendNote,true)
+                val expected = identity ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED,"Modèle local absent.")
+                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, expected) {
+                    if (engineGeneration.get() == generation) onChunk(it)
+                }
+                currentCoroutineContext().ensureActive()
+                if (!recordSuccess(generation,wire.backend,wire.backendNote,true))
+                    throw CancellationException("Local inference retired")
                 wire.toDomain()
             } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {
                 recordFailure(generation, AssistantFallbackReason.TIMEOUT)
@@ -781,24 +798,38 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * ici — le tour suivant le rencontrera avec sa cause exacte.
      */
     fun prepare(conversation: ChatConversation) {
-        if (!installed() || preparing.value) return
-        preparing.value = true
-        refreshEvidence()
-        val generation = engineGeneration.get()
-        prepareScope.launch {
+        val request = synchronized(evidenceGate) {
+            if (!installed() || prepareJob != null) return
+            refreshEvidence()
+            val generation = engineGeneration.get()
+            val identity = assistantModelIdentity(context,card) ?: return
+            preparing.value = true
+            prepareScope.launch(start = CoroutineStart.LAZY) {
             try {
+                ensureActive()
+                synchronized(evidenceGate) {
+                    if (engineGeneration.get() != generation) throw CancellationException("Preparation retired")
+                }
                 checkUsable()
-                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS)
+                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS,identity)
                 recordSuccess(generation,ready.backend,ready.backendNote,false)
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
+                if (ScreenFailures.fatal(t)) throw t
                 recordFailure(generation, (t as? LocalInferenceUnavailable)?.reason ?: AssistantFallbackReason.UNKNOWN)
-                if(engineGeneration.get()==generation)backendNote.value = "Préparation interrompue : ${runtimeEvidence.value.failureFr()}"
+                synchronized(evidenceGate) {
+                    if(engineGeneration.get()==generation)backendNote.value = "Préparation interrompue : ${runtimeEvidence.value.failureFr()}"
+                }
             } finally {
-                preparing.value = false
+                val currentJob = currentCoroutineContext()[Job]
+                synchronized(evidenceGate) {
+                    if (prepareJob === currentJob) { prepareJob = null; preparing.value = false }
+                }
             }
+            }.also { prepareJob = it }
         }
+        request.start()
     }
 
     /**

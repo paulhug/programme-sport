@@ -123,7 +123,7 @@ internal suspend fun interpretAssistant(
         selectedContext = selectedContext,
         resumeNote = resumeNote,
     )
-    val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) backend?.modelId.orEmpty() else "moteur"
+    val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     val turn = AssistantTurn(
         id = UUID.randomUUID().toString(),
         conversation = conversation,

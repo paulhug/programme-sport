@@ -49,11 +49,13 @@ internal data class ChatReplyWire(
     val backendNote: String = "",
     /** Les recherches faites par le modèle pendant le tour, avec ce qu'elles ont rendu. */
     val searches: List<String> = emptyList(),
+    val modelIdentity: InferenceModelIdentity? = null,
 ) {
     fun toDomain() = ChatReply(
         text = text,
         stopped = stopped,
         searches = searches,
+        modelId = modelIdentity?.modelId,
         stats = ChatStats(
             backend = backend, firstTokenMs = firstTokenMs, totalMs = totalMs,
             prefillTokens = prefillTokens, prefillTokensPerSecond = prefillTokensPerSecond,
@@ -64,7 +66,7 @@ internal data class ChatReplyWire(
     )
 
     companion object {
-        fun of(reply: ChatReply, note: String) = ChatReplyWire(
+        fun of(reply: ChatReply, note: String, identity: InferenceModelIdentity? = null) = ChatReplyWire(
             text = reply.text, stopped = reply.stopped, backend = reply.stats.backend,
             firstTokenMs = reply.stats.firstTokenMs, totalMs = reply.stats.totalMs,
             prefillTokens = reply.stats.prefillTokens, prefillTokensPerSecond = reply.stats.prefillTokensPerSecond,
@@ -72,10 +74,12 @@ internal data class ChatReplyWire(
             contextTokens = reply.stats.contextTokens, conversationReused = reply.stats.conversationReused,
             hitOutputLimit = reply.stats.hitOutputLimit, engineStartMs = reply.stats.engineStartMs, backendNote = note,
             searches = reply.searches,
+            modelIdentity = identity,
         )
     }
 }
 
 /** Le résultat d'une préparation : le processeur retenu, et pourquoi. */
 @Serializable
-internal data class PrepareWire(val backend: String, val backendNote: String)
+internal data class PrepareWire(val backend: String, val backendNote: String,
+    val modelIdentity: InferenceModelIdentity? = null)

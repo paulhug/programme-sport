@@ -1,0 +1,66 @@
+# Reprise du mandat renforcé — preuves ciblées
+
+Base GitHub Work `869792f535775b00339f521e1720ad30c6294e9a`, Claude
+`01445b8436942fa39eb5684232ddcb5ee1735beb`, vérifiés avant le lot et son checkpoint.
+Le checkout existait et ses 1 646 blobs utiles correspondaient à Work. Bundle de sauvegarde
+local conservé avant intervention. Un seul chemin tronqué parasite de restauration, copie exacte
+de TodayComposer, a été mis à part ; il n'existe pas sur GitHub et ne produit aucune suppression
+distante. Publication différentielle sur l'arbre complet, parent réel et lease sans force.
+
+## Lot C — sources compilées et tests exécutés
+
+Java 21, Gradle 9.6.0, Android SDK 37/build-tools 36 ; vérification des dépendances stricte.
+Samsung Health Data SDK officiel 1.1.0, AAR SHA-256
+`f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`.
+Aucune permission/clé/version modifiée, aucune APK utilisateur/Preview/Release.
+
+| Reçu | Résultat réel | Portée |
+| --- | --- | --- |
+| preparation-before-fix | 2/2 échoués | Une préparation mise en file survit au release ; l'ancienne tâche empêche le nouveau lancement. Échecs initiaux conservés. |
+| identity-first-pass | 37/37 verts | Passage intermédiaire des frontières Assistant/Binder et régressions. Sources évoluant pendant ce passage : son fingerprint à collecte n'atteste pas tout son instant d'exécution. |
+| health-before-fix | 2/2 échoués | Annulation ignorée jusqu'aux 600 jours ; changement de résolution relisant 10 pages brutes. |
+| core-consolidated | 41/41 verts | Trois nouvelles contre-épreuves Santé (dont archive dense), préparation/release, identité Binder/fichier, runtime/préparation/binding/purge existants. Compilation app-ui et instrumentation source officielle réussie. |
+| regression | 74/74 verts | Pipeline des tours/conversation/intake, stress/volumes/agrégations Santé et persistance mémoire/session/thread Assistant. |
+
+Les deux derniers passages sont successifs sur les mêmes sources non documentaires gelées,
+fingerprint `6e10700b54f1253837547df4efeaf5486195c6064928325eda964ad93267e992`.
+Les rapports détaillent les identifiants des cas et leur statut. Aucun skipped ni échec final.
+Ce sont 41 puis 74 cas ciblés, pas un gate complet ni une nouvelle union avec les 459 historiques.
+Le premier essai de reprise qui n'a produit ni fin Gradle ni reçu JUnit est non qualifié.
+
+## Archive fine dense
+
+[Mesures exactes](core-consolidated/dense-history.json) : 3 652 enregistrements synthétiques,
+1 095 600 points fins, deux sources séparées, cinq années calendaires. Construction par lots
+bornés ; aucun historique tronqué pour accélérer. Annulation de l'index contrôlée toutes les
+64 entrées, avant décodage brut. Correction invalidant le cache, puis effacement, vérifiés.
+Réouverture froide de la base et original exact, nanosecondes/unités/provenance conservées.
+
+| Lecture | Temps complet | Progrès index initial | Pages brutes |
+| --- | ---: | ---: | ---: |
+| YEAR froid, cinq ans | 16 228 ms | 1 375 ms | 459 |
+| MONTH, même période et reçu | 350 ms | 38 ms | 0 |
+| DAY, dernier mois | 234 ms | 6 ms | 8 |
+
+Le progrès initial concerne l'index scalaire ; les valeurs fines utiles sont disponibles à la fin
+de la lecture, pas dès ce progrès. Mémoire aux extrémités seulement, pas pic ni mesure de rétention.
+Robolectric SDK34 et Framework SQLite natif : **ni SQLCipher, ni ART, ni GPU, ni Galaxy**.
+Le cache contient seulement un résumé compact borné (trois entrées existantes), jamais les tableaux
+bruts ; contrôles de reçu avant/après et cancellation maintenus. La première lecture reste lente
+et doit être mesurée avec SQLCipher sur Android accéléré puis Galaxy.
+
+## Assistant : limites exactes
+
+Les fichiers minuscules des fixtures attestent l'identité et le refus avant JNI, jamais un modèle
+Gemma utilisable. Aucun poids réel ni inférence réelle de ce lot. Le token de fichier associe
+modèle attendu, empreinte connue, taille et date ; il ne remplace pas la vérification de hash
+préexistante dans le service. Identité contrôlée avant ouverture native, après vérification et
+aux fragments/réponse finale. Une réponse de mauvais modèle ne peut plus devenir une preuve
+chargée/répondue ni une provenance persistée sous la sélection suivante. Poids conservés en cas
+de refus ; aucun téléchargement forcé. La mort réelle du processus reste à éprouver sous ART.
+
+## Suite utile
+
+Ownership et annulation des imports GPX, préparation de contre-exemples reproductibles des PR
+lab non adoptées, banc Android ciblé accéléré sans fallback TCG, puis recette Galaxy regroupée.
+G46-MAP-01/02/05 physiques, Samsung/HC réels, Gemma réel, GPU, TalkBack et SEC-O2 ouverts.

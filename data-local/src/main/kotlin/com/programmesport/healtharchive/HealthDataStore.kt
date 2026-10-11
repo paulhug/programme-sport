@@ -607,7 +607,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     /** Conservative occupied source dates, not receipt/import dates. Null requires exhaustive fallback. */
     fun observationDays(from: Instant, until: Instant, zone: java.time.ZoneId,
-        types: Set<String> = HealthBrowseProjection.dashboardTypes): List<java.time.LocalDate>? = synchronized(gate) {
+        types: Set<String> = HealthBrowseProjection.dashboardTypes,
+        checkActive: () -> Unit = {}): List<java.time.LocalDate>? = synchronized(gate) {
+        checkActive()
         require(from < until && types.isNotEmpty() && types.all { it.length in 1..100 })
         if (java.time.Duration.between(from, until) > java.time.Duration.ofDays(36601)) return@synchronized null
         val days = sortedSetOf<java.time.LocalDate>()
@@ -616,14 +618,17 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         sql("SELECT DISTINCT r.startSecond,r.endSecond FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) LIMIT 100001", *args.toTypedArray()).use { c ->
             while (c.moveToNext()) {
                 if (++count > 100000) return@synchronized null
+                if (count % 64 == 1) checkActive()
                 var day = maxOf(from, Instant.ofEpochSecond(c.getLong(0))).atZone(zone).toLocalDate()
                 val last = minOf(until.minusNanos(1), Instant.ofEpochSecond(c.getLong(1)).plusSeconds(1)).atZone(zone).toLocalDate()
                 while (day <= last) {
                     if (++expansions > 200000) return@synchronized null
+                    if (expansions % 64 == 1) checkActive()
                     days.add(day); day = day.plusDays(1)
                 }
             }
         }
+        checkActive()
         days.toList()
     }
     /** Range of actual source measurement dates. Import and modification timestamps are excluded. */

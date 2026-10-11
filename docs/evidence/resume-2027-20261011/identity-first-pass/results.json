@@ -1,0 +1,318 @@
+{
+  "phase": "identity-first-pass",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": true,
+  "sourceFingerprint": "6bd705dd4521e3c9b80a813f178dec2a010d8a55fd45aff724eee934b34c2d1a",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "diskIdentityChangeInvalidatesLoadedProofAndBackendWithoutDeletingWeights",
+          "seconds": 1.658,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rejectedDigestIsReportedBeforeJniAndRetainsEvidenceForDiagnosis",
+          "seconds": 0.085,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantPreparationLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "oldCompletionCannotClearOrBlockNewPreparation",
+          "seconds": 0.937,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "releaseRetiresQueuedPreparationBeforeItCanRebind",
+          "seconds": 0.033,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository[34]",
+          "seconds": 1.485,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]",
+          "seconds": 0.065,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "simultaneousCommitAndPurgeNeverResurrectTheConversation[34]",
+          "seconds": 0.131,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners[34]",
+          "seconds": 0.027,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer[34]",
+          "seconds": 0.166,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "committingBeforePurgeLeavesNoPayloadOrMetadata[34]",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anInvalidPurgeDoesNotInvalidateAValidSend[34]",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository",
+          "seconds": 2.538,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+          "seconds": 0.069,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "simultaneousCommitAndPurgeNeverResurrectTheConversation",
+          "seconds": 0.119,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners",
+          "seconds": 0.038,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer",
+          "seconds": 0.14,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "committingBeforePurgeLeavesNoPayloadOrMetadata",
+          "seconds": 0.033,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anInvalidPurgeDoesNotInvalidateAValidSend",
+          "seconds": 0.032,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "shortResumeRestoresAnchorRatherThanLatest",
+          "seconds": 1.882,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+          "seconds": 0.416,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+          "seconds": 0.144,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.InferenceIdentityBindingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "queuedNativeRequestRejectsFileChangeBeforeHashingOrJni",
+          "seconds": 1.591,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "finalReplyIsRejectedUnlessItAttestsTheSameFile",
+          "seconds": 0.104,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "preparationMustAttestTheRequestedModelAndFile",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "wrongOrMissingChunkIdentityIsNeverDisplayed",
+          "seconds": 0.03,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "cancellingAQueuedMessageDoesNotReleaseThePreparationGate",
+          "seconds": 0.923,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "messageWaitsForPreparationInsteadOfReportingAnUnavailableModel",
+          "seconds": 0.05,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "queuedPreparationCannotReturnAnUnverifiedBackendWhileAnotherRequestOwnsEngine",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.LocalAssistantRuntimeTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "releaseEngine and onTrimMemory never throw even without a bound service",
+          "seconds": 2.426,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "preparing without a model is a no-op, and stop or forget never throw",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "chat fails cleanly without crashing when no model is installed",
+          "seconds": 0.033,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "connectionTimeoutUnbindsExactlyOnceAndDoesNotLeakIntoNextAttempt",
+          "seconds": 1.661,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unavailableCallbackCannotSweepTheFreshRequestItStarts",
+          "seconds": 0.081,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cancelledBindingIsUnboundAndLateConnectionCannotResurrectIt",
+          "seconds": 0.033,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "releasingWhileTwoRequestsWaitCannotRebindTheRetiredRequest",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "bindingDeathWakesInitialWaiterAndAllowsFreshAttempt",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "refusedServiceIsAnErrorReportRatherThanAFabricatedTimeout",
+          "seconds": 0.047,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

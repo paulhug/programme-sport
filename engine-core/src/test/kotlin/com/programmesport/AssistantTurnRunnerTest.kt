@@ -44,6 +44,32 @@ class AssistantTurnRunnerTest {
                 onChunk = { chunks?.add(it) })
         }
 
+    @Test fun replyProvenanceDoesNotFollowALaterModelSelection() {
+        val backend=object:LocalChatBackend {
+            override var modelId="SYNTHETIC-requested"
+            override suspend fun chat(conversation:ChatConversation,message:String,onChunk:(String)->Unit):ChatReply {
+                modelId="SYNTHETIC-next-selection"
+                return ChatReply("On peut poursuivre ce sujet demain.",modelId="SYNTHETIC-verified-reply")
+            }
+            override fun forget()=Unit
+        }
+        assertEquals("SYNTHETIC-verified-reply",run("Parlons de littérature.",backend).report.modelId)
+    }
+    @Test fun legacyReplyAndFailureKeepTheIdentityAtRequestTime() {
+        for(fails in listOf(false,true)) {
+            val backend=object:LocalChatBackend {
+                override var modelId="SYNTHETIC-requested"
+                override suspend fun chat(conversation:ChatConversation,message:String,onChunk:(String)->Unit):ChatReply {
+                    modelId="SYNTHETIC-next-selection"
+                    if(fails)throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_PROCESS_LOST,"SYNTHETIC")
+                    return ChatReply("On peut poursuivre ce sujet demain.")
+                }
+                override fun forget()=Unit
+            }
+            assertEquals("SYNTHETIC-requested",run("Parlons de littérature.",backend).report.modelId)
+        }
+    }
+
     @Test
     fun `sans modele, le moteur repond et dit pourquoi`() {
         val o = run("Combien de temps pour 15 km à 4:33/km ?", null)

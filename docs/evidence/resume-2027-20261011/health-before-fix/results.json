@@ -1,0 +1,38 @@
+{
+  "phase": "health-before-fix",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "87a054b247319939a8ac5c26c0b8271c03e30edae926b18d22321e391932d921",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthDenseHistory2027Test",
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "changingResolutionReusesCompleteFineResultsButCorrectionsInvalidateThem",
+          "seconds": 4.893,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "cancellationStopsOccupiedDayScanWithoutWaitingForTheEntireIndex",
+          "seconds": 0.32,
+          "failed": true,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  }
+}

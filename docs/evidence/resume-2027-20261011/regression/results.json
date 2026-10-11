@@ -1,0 +1,590 @@
+{
+  "phase": "regression",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": true,
+  "sourceFingerprint": "6e10700b54f1253837547df4efeaf5486195c6064928325eda964ad93267e992",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantConversationPromptTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "une preface changee change la cle de conversation",
+          "seconds": 0.215,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "un tour sans calcul n envoie que le message",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "la note se place en tete des notes du message",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "la preface porte le profil, une seule fois",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "le modele sait quels boutons suivront et ce qu un oui ouvrira",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "une reponse raccourcie est signalee au tour suivant, sans reconstruire la conversation",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "un tour avec calcul joint le bloc du moteur",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "le chiffre du moteur d un tour precedent reste citable",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "la reprise rejoue les derniers echanges avec leurs calculs",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "les instructions restent courtes, parce qu elles sont preremplies a chaque ouverture",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantIntakeTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "one sentence yields separate reviewed intentions",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pain intensity is retained when explicitly declared",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "existing goal update must resolve to one canonical goal",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missing pain intensity is retained as unknown without blocking other declarations",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "planned activities remain planned and assistant provenance is explicit",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "independently reviewed alert is preserved without inventing pain intensity",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "objective statement reuses the canonical goal parser",
+          "seconds": 0.042,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "negated or conditional pain is not a new pain declaration",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "completed activity rejects invalid effort before writing",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "invalid hour is reviewed without crashing and tomorrow keeps its date",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "completed run declaration is raw evidence for later reconciliation",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantTurnRunnerTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "sans modele, le moteur repond et dit pourquoi",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "replyProvenanceDoesNotFollowALaterModelSelection",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "une reponse entierement inventee est ecartee, avec sa cause et sa sortie brute",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "une phrase inventee est retiree sans perdre le reste, et le tour suivant le dit au modele",
+          "seconds": 0.062,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "une generation interrompue garde ce qui a ete dit et le signale",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "une reponse affichee telle quelle ne force aucune reconstruction",
+          "seconds": 0.007,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "le modele recoit le calcul du moteur et sa reponse est diffusee puis affichee",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "legacyReplyAndFailureKeepTheIdentityAtRequestTime",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "la conversation rejoue les tours precedents et compte ceux deja echanges",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "un delai depasse retombe sur le moteur avec la cause exacte",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "kilometre search uses canonical distance metadata and follows corrections[34]",
+          "seconds": 3.265,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "old facts remain retrievable while superseded values and SQL operators do not become authority[34]",
+          "seconds": 0.062,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "large canonical history returns bounded pages without losing the oldest matching event[34]",
+          "seconds": 1.36,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "conversation pages retain old turns and resume only the chosen thread[34]",
+          "seconds": 0.168,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "dashboard excludes dense routes and chat while route metadata is paginated[34]",
+          "seconds": 0.174,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "kilometre search uses canonical distance metadata and follows corrections",
+          "seconds": 2.958,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "old facts remain retrievable while superseded values and SQL operators do not become authority",
+          "seconds": 0.063,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "large canonical history returns bounded pages without losing the oldest matching event",
+          "seconds": 1.262,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "conversation pages retain old turns and resume only the chosen thread",
+          "seconds": 0.139,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "dashboard excludes dense routes and chat while route metadata is paginated",
+          "seconds": 0.111,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantMemoryJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "olderFactsRemainReachableWithoutLoadingTheWholeArchive[34]",
+          "seconds": 2.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "olderFactsRemainReachableWithoutLoadingTheWholeArchive",
+          "seconds": 1.668,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantSessionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "the model claiming a write creates nothing and its sentence is not shown",
+          "seconds": 0.197,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "conversation retrieval remains isolated beyond the latest global turns",
+          "seconds": 0.087,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "alors refers to the goal named in the previous turn",
+          "seconds": 0.126,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "without a model the engine answers, and says why in the diagnostics",
+          "seconds": 0.055,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "a timeout falls back on the engine sentence without losing the turn",
+          "seconds": 0.055,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "a long thread keeps counting every turn, so the model conversation is reused past twelve",
+          "seconds": 0.066,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the engine computes, the model explains, and the reply is streamed then stored",
+          "seconds": 0.036,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn",
+          "seconds": 0.068,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "confirmation is atomic, keeps the answer, and cannot replay the same turn",
+          "seconds": 0.045,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "shortResumeRestoresAnchorRatherThanLatest",
+          "seconds": 0.305,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+          "seconds": 0.39,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+          "seconds": 0.095,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration",
+          "seconds": 6.812,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent",
+          "seconds": 0.057,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sessionCannotLeakAcrossStoresRevisionsClearOrClose",
+          "seconds": 0.035,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "unknownSkinSeriesUnitDoesNotBecomeZeroOrOverrideItsDeclaredSourceHeader",
+          "seconds": 3.459,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "streamingDaysKeepWeightedMeanMissingDaySourceIsolationAndCorrections",
+          "seconds": 0.12,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "excludedOriginalAliasesCannotReappearInLongSourceStatistics",
+          "seconds": 0.118,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "denseDayRechunksByActualHoursWithoutCountingHeadersOrDroppingPoints",
+          "seconds": 0.534,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "realisticArchiveRetainsEveryFactAndMeasuresReadersInAlternatingOrder",
+          "seconds": 7.748,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPlatformPerformanceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "importsAndRevisionsAfterWarmPreparationRemainVisible",
+          "seconds": 0.035,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fiveSyntheticYearsEqualExactRun57ReaderWithoutReadingEmptyDays",
+          "seconds": 0.517,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sparseFineAggregatesKeepOriginalPrecisionSourcesAndCorrections",
+          "seconds": 0.035,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "occupiedSourceIntervalsCoverDstWithoutInventedReceiptDays",
+          "seconds": 0.026,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "denseSeriesNeverCountsItsScalarSummaryAsAnOriginalPoint",
+          "seconds": 0.221,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthSummaryRecipeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "keysetPagesCoverEveryRevisionExactlyOnceAndMutationDiscardsTheWholeSummary",
+          "seconds": 4.038,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "denseArchiveSearchCanReturnASmallCompleteResultWithoutRemovingOverviewLimits",
+          "seconds": 7.893,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "cancellingAStreamDoesNotPublishAPartialSummaryOrChangeSources",
+          "seconds": 0.18,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "differentSourcesAndUnitsNeverMergeInGlobalBuckets",
+          "seconds": 0.027,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "globalAndFamiliesBeyond20000HeadersAreSummarisedBySourceAndYearWithoutZeros",
+          "seconds": 8.779,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthVolumeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "threeYearsOfFineSamplesStayPagedAndThirtyDayViewDoesNotLoadWholeHistory",
+          "seconds": 7.031,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 74,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

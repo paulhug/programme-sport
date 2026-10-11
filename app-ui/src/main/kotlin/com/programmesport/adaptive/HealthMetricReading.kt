@@ -100,10 +100,17 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
         data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }
     }
     val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true)
+    val cacheKey = "fine:$metric:$unit:$sourceKey:$range:$zone:$receipt"
+    (HealthReadCache.get(data,cacheKey) as? HealthMetricAggregationRead)?.let { cached ->
+        ensureActive()
+        return@withContext if (receipt == stamp()) cached else HealthMetricAggregationRead(emptyList(),true)
+    }
     val first = range.from.atZone(zone).toLocalDate()
     val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
-    val occupied = withContext(Dispatchers.IO) { data.observationDays(range.from, range.until, zone, types) }
+    val occupied = withContext(Dispatchers.IO) {
+        data.observationDays(range.from, range.until, zone, types) { readingContext.ensureActive() }
+    }
     val dates = occupied ?: generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }.toList()
     var observations = 0L; var readings = 0
     val fineSession=data.fineReadSession()
@@ -161,5 +168,9 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     // whole result rather than mix two versions of the archive or its personal corrections.
     ensureActive()
     if (receipt != stamp()) return@withContext HealthMetricAggregationRead(emptyList(), true)
-    HealthMetricAggregationRead(days, false, HealthExclusionCounts(counts.map { (s,c) -> HealthSeriesExclusions(s,c.first,c.second) },true))
+    val result=HealthMetricAggregationRead(days, false, HealthExclusionCounts(counts.map { (s,c) -> HealthSeriesExclusions(s,c.first,c.second) },true))
+    // Only compact, exhaustive day statistics are retained; never decoded source pages.
+    // Resolution switches and details can reuse these after both current receipts are checked.
+    if (days.size <= 2048 && counts.size <= 256) HealthReadCache.put(data,cacheKey,result)
+    result
 }

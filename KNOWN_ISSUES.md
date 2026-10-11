@@ -15,6 +15,18 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
+## Mandat renforcé — lot C (11 octobre)
+
+Défauts démontrés et corrigés : préparation Assistant réactivée après release ; fragments/réponses
+non liés au fichier demandé ; provenance du tour pouvant suivre une sélection ultérieure ; scan
+des jours Santé poursuivi après annulation ; relecture brute redondante lors du seul changement
+YEAR/MONTH. Reçus rouges et verts conservés dans
+[la reprise](docs/evidence/resume-2027-20261011/README.md). 41 cas ciblés puis 74 régressions verts,
+compilation Android/Samsung et sources instrumentation réussie, aucun gate complet.
+Un million de points fins exacts au banc hôte ; première lecture complète encore 16,23 s.
+Le cache accélère la revisite, pas la première lecture. SQLCipher/ART/Galaxy et poids Gemma réels
+restent non éprouvés dans ce lot. GPS/tuiles/GPU, Samsung/HC réels, TalkBack et SEC-O2 restent ouverts.
+
 ## Grand cycle — clôture interne du lot B (11 octobre)
 
 Les deux contre-épreuves tactiles du checkpoint A sont vertes. Défaut réel de transmission de

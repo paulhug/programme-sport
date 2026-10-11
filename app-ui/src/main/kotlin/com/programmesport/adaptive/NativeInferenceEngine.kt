@@ -105,11 +105,12 @@ internal class NativeInferenceEngine(private val context: Context) {
     // ------------------------------------------------------------------------------------------
 
     /** Le fichier installé et vérifié, ou la raison exacte de son absence. */
-    private suspend fun installedModelFile(): File {
+    private suspend fun installedModelFile(expected: InferenceModelIdentity? = null): File {
         val installed = assistantInstalledModel(context) ?: throw LocalInferenceUnavailable(
             AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
         )
         val modelFile = installed.file
+        expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context, installed.card)) }
         if (!modelFile.isFile || modelFile.length() != installed.expectedBytes) throw LocalInferenceUnavailable(
             AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
         )
@@ -119,6 +120,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             // but deleting gigabytes here would hide the cause and impose another download.
             throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_FILE_ALTERED, "Empreinte du modèle refusée ; fichier conservé pour diagnostic.")
         }
+        expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
         return modelFile
     }
 
@@ -210,17 +212,22 @@ internal class NativeInferenceEngine(private val context: Context) {
      * Ouvre le moteur et préremplit la préface de [conversation], pendant que la personne écrit.
      * Rend le processeur retenu. Une préparation déjà faite ne coûte rien.
      */
-    suspend fun prepare(conversation: ChatConversation, budget: InferenceBudget, preference: String, maxOutput: Int): String {
+    suspend fun prepare(conversation: ChatConversation, budget: InferenceBudget, preference: String, maxOutput: Int,
+        expected: InferenceModelIdentity? = null): String {
         // A concurrent raw/chat request is not a preparation proof for this conversation.
         // Wait cancellably, then verify the selected file and perform this preparation.
         mutex.lock()
         try {
             guard()
-            val modelFile = installedModelFile()
-            val opened = runNative(budget.turnTimeoutMs) { openChat(modelFile, budget, preference, maxOutput).first }
+            val modelFile = installedModelFile(expected)
+            val opened = runNative(budget.turnTimeoutMs) {
+                expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
+                openChat(modelFile, budget, preference, maxOutput).first
+            }
                 ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.")
             runNative(budget.turnTimeoutMs) { opened.prepare(conversation) }
                 ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "La préparation de la conversation n'a pas abouti à temps.")
+            expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
             return opened.backend
         } finally {
             mutex.unlock()
@@ -234,6 +241,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         budget: InferenceBudget,
         preference: String,
         maxOutput: Int,
+        expected: InferenceModelIdentity? = null,
         onChunk: (String) -> Unit,
     ): ChatReply {
         // Preparation may still hold the gate while the first message arrives. Wait
@@ -243,10 +251,13 @@ internal class NativeInferenceEngine(private val context: Context) {
         try {
             guard()
             require(conversation.preface.length <= 12_000 && message.length <= 16_000)
-            val modelFile = installedModelFile()
+            val modelFile = installedModelFile(expected)
             val deadline = System.nanoTime() + budget.turnTimeoutMs * 1_000_000L
             fun remaining(): Long = ((deadline - System.nanoTime()) / 1_000_000L).coerceAtLeast(1_000L)
-            val (opened, startMs) = runNative(remaining()) { openChat(modelFile, budget, preference, maxOutput) }
+            val (opened, startMs) = runNative(remaining()) {
+                expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
+                openChat(modelFile, budget, preference, maxOutput)
+            }
                 ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.")
             val modelKey = "${modelFile.name}:${modelFile.length()}"
             val onGpu = opened.backend == "GPU"
@@ -258,6 +269,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             } finally {
                 if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", false).commit()
             }
+            expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
             return reply.copy(stats = reply.stats.copy(engineStartMs = startMs))
         } catch (t: Throwable) {
             if (t is OutOfMemoryError || t is Error) releaseEngine()

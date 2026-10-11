@@ -53,7 +53,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     // Read corrections after the first receipt. A change before/during this read must then
     // invalidate the final receipt, rather than certifying results from older corrections.
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
-    val occupied = withContext(Dispatchers.IO) { data.observationDays(start, until, zone) }
+    val occupied = withContext(Dispatchers.IO) { data.observationDays(start, until, zone) { readingContext.ensureActive() } }
     val days = occupied ?: generateSequence(from) { it.plusDays(1) }.takeWhile { it <= through }.toList()
     // Warm bounded windows need one read, not 35 SQLite trips/decodes. Reuse the existing
     // index/limits and fall back to daily pages when the whole window is too large.

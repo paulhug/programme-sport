@@ -1,10 +1,31 @@
 # Reprise Work — grand cycle Experience 2027, 11 octobre 2026
 
 [HEAD Work réel vérifiable](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043).
-Checkpoint A publié : `94bc84eaefad0cdf9c434fa39b7bdb75205745a8`, parent `103205b` ; lot B de validation ensuite.
+Checkpoints publiés : A `94bc84eaefad0cdf9c434fa39b7bdb75205745a8`, B `869792f535775b00339f521e1720ad30c6294e9a`.
+Reprise du mandat renforcé : lot C basé sur B, préservation du checkout existant et comparaison
+de tous ses blobs utiles avec GitHub. Une copie de restauration au chemin tronqué était seule
+hors arbre distant ; conservée à part, jamais publiée comme code produit.
 Claude réel revérifié : `01445b8436942fa39eb5684232ddcb5ee1735beb`.
 Mandat : [issue #2, commentaire 6108581566](https://github.com/paulhug/programme-sport/issues/2#issuecomment-6108581566).
 [Lot, sources et limites](docs/WORK-CYCLE-2027-20261011.md), [preuves](docs/evidence/work-2027-20261011/README.md).
+
+**Lot C — annulation et fidélité :** préparation Assistant désormais possédée par une tâche
+annulable ; fermeture/release interdit un réveil tardif. Identité modèle/fichier liée au protocole
+Binder, vérifiée avant JNI et aux réponses/fragments ; provenance du tour conservée malgré une
+sélection ultérieure. Aucun poids réel utilisé. Lecture des jours Santé annulable ; cache compact
+des statistiques fines avec reçu avant/après, réutilisé YEAR/MONTH sans relecture brute et invalidé
+par correction/effacement. Aucune migration ni donnée supprimée pour accélérer.
+Compilation Android et instrumentation source Samsung officielle réussie ; 41 cas ciblés puis
+74 cas de régression verts (ensembles distincts, aucun gate complet). Deux contre-épreuves de
+préparation et deux Santé rouges conservées. [Reçus C](docs/evidence/resume-2027-20261011/README.md).
+Archive cinq ans : 3 652 records / 1 095 600 points, deux sources, original exact après réouverture.
+Hôte SQLite/Robolectric : première lecture 16,23 s, même période MONTH 0,35 s ; SQLCipher/Galaxy
+non mesurés. Premier progrès index ≠ première valeur fine utile ; mémoire relevée aux extrémités,
+pas au pic. SDK Samsung compilé, aucune lecture fournisseur réelle attestée.
+
+Candidats lab relus sans adoption : Mistral PR4 `29f5a829`, Grok PR3 `d088dd2a`.
+Suite en cours : ownership des imports GPX/interruption, contre-exemples des interfaces lab,
+puis banc Android accéléré ciblé si runner légitime avec KVM disponible. Aucun essai TCG répété.
 
 Huit relais Claude intégrés sélectivement : historique/brief/sync Santé, preuves runtime Assistant,
 Outdoor préparation/relief/confiance, vignettes des guides, partition/durée d’affichage, régularité
@@ -24,7 +45,7 @@ Diagnostic carte opt-in étendu aux témoins style/frame/HTTP ; aucune URL, coor
 image ou export supplémentaire. Jour Santé partiel n’alimente aucun total rassurant. Dates source,
 originaux, précision, corrections, consentements, FLAG_SECURE et schéma SQLCipher 4 préservés.
 
-**Suite différée :** [recette Galaxy préparée](docs/evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
+**Recette physique restant à regrouper :** [recette Galaxy préparée](docs/evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
 Trajet historique/source/original/retour, recyclage vignette/thème, synchro et transport/location
 validés au banc ciblé. Aucun gate complet réexécuté ni test réel d’appareil revendiqué.
 Pas de KVM ici ; ne pas répéter les échecs TCG. Galaxy/Gemma réels, coût SQLCipher dense,

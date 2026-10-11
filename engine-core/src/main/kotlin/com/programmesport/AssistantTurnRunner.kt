@@ -45,7 +45,10 @@ data class ChatStats(
  * Le texte produit, et [stopped] quand la personne a interrompu la génération. [searches] sont les
  * recherches que le modèle a faites pendant le tour, chacune avec ce qu'elle a rendu.
  */
-data class ChatReply(val text: String, val stats: ChatStats = ChatStats(), val stopped: Boolean = false, val searches: List<String> = emptyList())
+data class ChatReply(val text: String, val stats: ChatStats = ChatStats(), val stopped: Boolean = false,
+    val searches: List<String> = emptyList(),
+    /** Identity attested by the backend for this reply, not its later mutable selection. */
+    val modelId: String? = null)
 
 /**
  * Le modèle local vu par le pipeline : il reçoit une conversation et un message, il diffuse du
@@ -144,15 +147,16 @@ object AssistantTurnRunner {
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
         val started = clock()
+        val requestedModelId = backend.modelId
         val reply = try {
             if(permittedHealthAnswer!=null)onChunk(permittedHealthAnswer.text)
             backend.chat(conversation, message, if(permittedHealthAnswer==null)onChunk else { _:String -> })
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
-            return failed(plan, backend.modelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started)
+            return failed(plan, requestedModelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started)
         } catch (t: Throwable) {
-            return failed(plan, backend.modelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
+            return failed(plan, requestedModelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
         }
 
         // Ce que le modèle a lui-même cherché fait partie de ce qu'il avait le droit de citer, et de
@@ -163,7 +167,7 @@ object AssistantTurnRunner {
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health)
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
-            engine = engine, modelId = backend.modelId, reason = reason, detail = detail,
+            engine = engine, modelId = reply.modelId ?: requestedModelId, reason = reason, detail = detail,
             latencyMs = clock() - started, backend = stats.backend, firstTokenMs = stats.firstTokenMs,
             prefillTokens = stats.prefillTokens, prefillTokensPerSecond = stats.prefillTokensPerSecond,
             decodeTokens = stats.decodeTokens, decodeTokensPerSecond = stats.decodeTokensPerSecond,

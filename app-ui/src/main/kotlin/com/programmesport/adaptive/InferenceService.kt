@@ -67,6 +67,7 @@ internal object InferenceProtocol {
     const val KEY_REPLY = "reply"
     /** Le profil mémoire complet, en JSON, plafond du fichier compris. */
     const val KEY_BUDGET_JSON = "budget_json"
+    const val KEY_MODEL_IDENTITY = "model_identity"
 }
 
 /**
@@ -122,11 +123,12 @@ class InferenceService : Service() {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
                         data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
                     val budget = Codec.json.decodeFromString<InferenceBudget>(data?.getString(InferenceProtocol.KEY_BUDGET_JSON).orEmpty())
+                    val identity = Codec.json.decodeFromString<InferenceModelIdentity>(data?.getString(InferenceProtocol.KEY_MODEL_IDENTITY).orEmpty())
                     val backend = engine.prepare(conversation, budget,
                         data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO,
-                        data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256)
+                        data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256, identity)
                     reply(replyTo, InferenceProtocol.MSG_PREPARED, requestId) {
-                        putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(PrepareWire(backend, engine.lastBackendNote)))
+                        putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(PrepareWire(backend, engine.lastBackendNote, identity)))
                     }
                 } catch (t: Throwable) {
                     replyError(replyTo, requestId, t)
@@ -142,18 +144,23 @@ class InferenceService : Service() {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
                         data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
                     val budget = Codec.json.decodeFromString<InferenceBudget>(data?.getString(InferenceProtocol.KEY_BUDGET_JSON).orEmpty())
+                    val identity = Codec.json.decodeFromString<InferenceModelIdentity>(data?.getString(InferenceProtocol.KEY_MODEL_IDENTITY).orEmpty())
                     val chat = engine.chat(
                         conversation,
                         data?.getString(InferenceProtocol.KEY_MESSAGE).orEmpty(),
                         budget,
                         data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO,
                         data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256,
+                        identity,
                     ) { chunk ->
                         // Fil natif : Messenger.send est sûr depuis n'importe quel fil.
-                        reply(replyTo, InferenceProtocol.MSG_CHUNK, requestId) { putString(InferenceProtocol.KEY_CHUNK, chunk) }
+                        reply(replyTo, InferenceProtocol.MSG_CHUNK, requestId) {
+                            putString(InferenceProtocol.KEY_CHUNK, chunk)
+                            putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(identity))
+                        }
                     }
                     reply(replyTo, InferenceProtocol.MSG_CHAT_DONE, requestId) {
-                        putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(ChatReplyWire.of(chat, engine.lastBackendNote)))
+                        putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(ChatReplyWire.of(chat, engine.lastBackendNote, identity)))
                     }
                 } catch (t: Throwable) {
                     replyError(replyTo, requestId, t)

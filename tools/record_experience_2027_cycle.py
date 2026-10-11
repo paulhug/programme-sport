@@ -15,12 +15,16 @@ def main():
     parser.add_argument("--phase", required=True)
     parser.add_argument("--log", type=Path, required=True)
     parser.add_argument("--samsung", action="store_true")
+    parser.add_argument("--evidence-root", default="work-2027-20261011")
+    parser.add_argument("--modules", nargs="+", default=["experience-2027", "exercise-visual-2027", "route-safety-v2", "engine-core", "app-ui"])
     args = parser.parse_args()
-    out = ROOT / "docs/evidence/work-2027-20261011" / args.phase
+    out = ROOT / "docs/evidence" / args.evidence_root / args.phase
     out.mkdir(parents=True, exist_ok=True)
     suites = []
     for module, task in [("experience-2027", "test"), ("exercise-visual-2027", "test"),
                          ("route-safety-v2", "test"), ("engine-core", "test"), ("app-ui", "testDebugUnitTest")]:
+        if module not in args.modules:
+            continue
         for path in sorted((ROOT / module / "build/test-results" / task).glob("TEST-*.xml")):
             root = ET.parse(path).getroot()
             cases = []
@@ -31,7 +35,7 @@ def main():
             suites.append(dict(module=module, suite=root.attrib["name"],
                                tests=int(root.attrib["tests"]), failures=int(root.attrib["failures"]),
                                errors=int(root.attrib["errors"]), skipped=int(root.attrib["skipped"]), cases=cases))
-    paths = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, text=True).splitlines()
+    paths = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, text=True).split("\0")
     files = {}
     for name in sorted(set(paths)):
         path = ROOT / name
