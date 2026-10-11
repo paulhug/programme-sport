@@ -93,6 +93,15 @@ def main():
             "-classpath", cp, "-d", classes, *sources, str(HERE / "PlaceCounterexamples.kt"), str(HERE / "LabJUnitRunner.kt")],
             capture_output=True, text=True, timeout=180)
         if compiled.returncode:
+            # Same failure boundary as SPORT: keep source provenance and the refusal
+            # before raising. A failed compiler never becomes an executed candidate.
+            report = dict(candidateOnly=True, notIntegrated=True, candidateSha=manifest["sha"],
+                workCompiledSha=a.work_compiled_sha, sources=records, verifiedToolchain=tools,
+                sourceBuiltWorkArtifacts=built_artifacts, compiled=False, executed=False,
+                compilerExit=compiled.returncode, compilerDiagnostics=compiled.stderr[-3000:],
+                status="COMPILE FAILED; CANDIDATE NOT ADOPTED")
+            a.output.parent.mkdir(parents=True, exist_ok=True)
+            a.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
             raise RuntimeError("Candidate compile: " + compiled.stderr[-3000:])
         runtime = classes + os.pathsep + cp + os.pathsep + str(module / "src/test/resources")
         def run(main, arguments=()):
@@ -122,3 +131,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
