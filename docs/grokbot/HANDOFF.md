@@ -39,3 +39,14 @@ Box : JDK 21 + JDK 17 (toolchain, `org.gradle.java.installations.paths`), SDK `p
 
 ## Résultats
 Voir `docs/grokbot/RESULTS.md` (mis à jour à chaque run).
+
+## Proposition assembleur / testeur / auditeur (faisabilité évaluée, rien créé)
+- **Assembleur** (Work aujourd'hui ; candidat Grok Bot 3) : seul à écrire dans la branche d'intégration
+  (`chatgpt/samsung-health-android-043` ou successeur). Vendorise/raccorde les composants du lab par SHA explicite, adaptateurs côté Android.
+- **Testeur** : branche `grokbot/android-integration-pilot-2027` puis `test/<campagne>` ; ne modifie que `**/androidTest`, `tools/<agent>/`,
+  son workflow dédié (déclenché sur SA branche uniquement, groupe de concurrence distinct). Rend des rapports (artefacts CI), jamais de code produit.
+- **Auditeur** : lecture seule ; commente PR/issues ; exécute les gardes existantes (`tools/check_*.py`, verification-metadata) et les contre-exemples.
+- Règles anti-conflit : une branche par rôle ; aucun push sur la branche d'un autre ; références par SHA ; workflows filtrés par `github.ref`
+  (déjà le cas pour `work-native-2027.yml` et `grokbot-pilot-2027.yml`) ; aucun émulateur sur la box partagée (KVM instable, ressources communes) :
+  émulateurs uniquement sur runners GitHub ; HANDOFF par agent dans `docs/<agent>/`.
+- Prérequis humain : jeton avec scope `workflow` ou revue de l'action reactivecircus dans `check_ci_supply_chain.py` (D4).
