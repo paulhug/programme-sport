@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "baseWorkSha": "94c155d839425e3964f53c38285c94ad4719c587",
+  "candidates": [
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/881530f13a49f7563c0cc949b82688b51b01a980/engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt",
+      "gitBlob": "05b2315241f74ac266ed12b35da2059c38e01efa",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "engine-core/src/main/kotlin/com/programmesport/ProgressionStates.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/881530f13a49f7563c0cc949b82688b51b01a980/engine-core/src/main/kotlin/com/programmesport/ProgressionStates.kt",
+      "gitBlob": "fdb664942e3b0309b073c0602fa0463d1de8dd7c",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+      "gitBlob": "b8c4d4699028a50e039883443369236e22d3d128",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "HANDOFF.md",
+      "storedPath": "tools/lab-compatibility/candidates/sport/881530f13a49f7563c0cc949b82688b51b01a980/HANDOFF.md",
+      "gitBlob": "ec7b1d0b296f9a0f8b0b2065097cc791a57e9259",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SportDecisionsTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/881530f13a49f7563c0cc949b82688b51b01a980/engine-core/src/test/kotlin/com/programmesport/SportDecisionsTest.kt",
+      "gitBlob": "05715c8b173d40b196e7fb8d8d42e82b8a53fc2f",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "engine-core/src/test/kotlin/com/programmesport/ProgressionStatesTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/881530f13a49f7563c0cc949b82688b51b01a980/engine-core/src/test/kotlin/com/programmesport/ProgressionStatesTest.kt",
+      "gitBlob": "65db346365ea4201bc0dec54d42b986165fa30f9",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "881530f13a49f7563c0cc949b82688b51b01a980",
+      "path": "engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt",
+      "gitBlob": "7bbfd26a18a4b885d6e412f7b03ebdd601dc9475",
+      "repository": "paulhug/programme-sport-lab"
+    }
+  ],
+  "sourceReuse": "Unchanged content reused only after exact Git blob comparison with latest repository tree"
+}

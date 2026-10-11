@@ -41,6 +41,15 @@ fun main() {
     val collisionA = digest(input.copy(goals = listOf(goal.copy(id = "Aa"))))
     val collisionB = digest(input.copy(goals = listOf(goal.copy(id = "BB"))))
     record("digest.distinct_goal_identity_must_not_collide", collisionA != collisionB, "digestsEqual=" + (collisionA == collisionB))
+    // SHA-256 cannot repair ambiguity in the bytes being hashed: a delimiter in
+    // two different identity/name fields must not make those goals interchangeable.
+    val joinedA = digest(input.copy(goals = listOf(goal.copy(id = "g§label", name = "name"))))
+    val joinedB = digest(input.copy(goals = listOf(goal.copy(id = "g", name = "label§name"))))
+    record("digest.field_boundaries_must_not_collide", joinedA != joinedB, "digestsEqual=" + (joinedA == joinedB))
+    val exerciseA = goal.copy(exerciseTarget = ExerciseGoalSpec("bench", GoalMeasure.REPS))
+    val exerciseB = goal.copy(exerciseTarget = ExerciseGoalSpec("squat", GoalMeasure.REPS))
+    record("digest.exercise_goal_target", digest(input.copy(goals = listOf(exerciseA))) != digest(input.copy(goals = listOf(exerciseB))),
+        "exerciseTargetChanged")
     fun run(id: String, days: Long, distance: Double) =
         Activity(id, "run", now - days * day, "UTC", duration = 4000, distanceM = distance, sources = emptyList())
     val comparable = listOf(run("r1", 45, 10000.0), run("r2", 25, 10000.0), run("r3", 2, 10000.0))

@@ -34,6 +34,18 @@ fun main() {
                 put("sentinelUnchanged", sentinel.isFile && sentinel.readBytes().contentEquals(original))
             }
         }
+        // New lock file follows a different write path from the two fixed temporaries.
+        val lockRoot = File(temporary, "lock-store").apply { mkdirs() }
+        val lockOutside = File(temporary, "lock-outside").apply { mkdirs() }
+        val absent = File(lockOutside, "must-stay-absent")
+        Files.createSymbolicLink(File(lockRoot, ".lock").toPath(), absent.toPath())
+        val lockResult = runCatching { PlaceIndexStore(lockRoot).install(bytes.inputStream(), meta) }
+        checks += buildJsonObject {
+            put("id", "lock.must_not_create_file_outside")
+            put("passed", !absent.exists())
+            put("outcome", lockResult.getOrNull()?.javaClass?.simpleName ?: lockResult.exceptionOrNull()?.javaClass?.simpleName ?: "unknown")
+            put("outsideFileCreated", absent.exists())
+        }
         println(buildJsonObject {
             put("candidateOnly", true); put("notIntegrated", true)
             put("runtime", "Synthetic JDK filesystem fixture; no Android, personal file or network")

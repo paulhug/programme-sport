@@ -27,11 +27,11 @@ gradle.projectsEvaluated {
         prepare(delegate, 'tools/lab-compatibility/review.py', 'build/reports/work-native/lab/sport.json',
             // MultisportContractTest also needs the lab BrickPrograms API. N proved
             // that prerequisite missing on Work; qualify these two adapters separately.
-            ['--manifest', 'tools/lab-compatibility/candidates-N.json', '--owner', 'sport', '--additional-counterexamples'])
+            ['--manifest', 'tools/lab-compatibility/candidates-S.json', '--owner', 'sport', '--additional-counterexamples'])
     }
     engine.tasks.register('reviewPlaceFix', Exec) {
         prepare(delegate, 'tools/lab-compatibility/review_place.py', 'build/reports/work-native/lab/place.json',
-            ['--manifest', 'tools/lab-compatibility/place-candidates-N.json', '--temporary-counterexamples',
+            ['--manifest', 'tools/lab-compatibility/place-candidates-S.json', '--temporary-counterexamples',
              '--suite', 'com.programmesport.place.GeoNamesIndexTest',
              '--suite', 'com.programmesport.place.PlaceIndexStoreTest',
              '--suite', 'com.programmesport.place.PlaceIndexStoreSecurityTest',
