@@ -268,9 +268,11 @@ class TrainingEngineTest {
         assertEquals("Séries 2/14", scene.live?.progressFr)
         assertEquals("en repos", scene.live?.momentFr)
         val next = scene.hero as TrainingHero.Next
-        assertEquals("≈ 45 min · modérée · 7 étapes · 14 séries", next.metaFr)
+        // La durée est celle de l'aperçu et de la partition (PlanDurations), pas la valeur transmise par la trajectoire.
+        assertEquals("≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(upper).toLong())} · modérée · 7 étapes · 14 séries", next.metaFr)
+        assertTrue(PlanPreviews.of(upper, exercises).estimatedFr.startsWith(next.metaFr.substringBefore(" ·")))
         assertEquals("Sert : Force", next.goalsFr)
-        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ 32 min · modérée")), scene.trajectory)
+        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée")), scene.trajectory)
         assertEquals(listOf("Aujourd'hui", "Hier"), scene.recent.map { it.dayFr })
         assertEquals(listOf("Arrêtée", "Terminée"), scene.recent.map { it.outcomeFr })
         assertEquals("3 séries sur 3", scene.recent[1].setsFr)

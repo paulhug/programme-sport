@@ -96,6 +96,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
+| CW-TRAINING-006 | Partition de la séance (`SessionScore2027`, accueil Entraînement et aperçu) et durée unique `PlanDurations` (accueil, aperçu, haut d'Aujourd'hui) : compiler, Robolectric, Galaxy ; aligner `Coach.estimateMinutes` (Assistant) | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
 | CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
 | CW-ASSISTANT-007 | Disponibilité du modèle : alimenter l'échelle de preuves par `AssistantRuntimeEvidence` ; Robolectric ; Galaxy avec Gemma réel | C → W | P1 | non | À FAIRE PAR WORK |
@@ -308,6 +309,21 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   durée inconnue (`SessionClockWording.liveFr`). Exécuter les tests listés en
   [TRAINING-2027 §7](TRAINING-2027.md).
 - **Ne pas figer** : textes, forme de la barre, seuils (20 min, 3 h, 1 h 30).
+
+### CW-TRAINING-006 — Partition de la séance et durée unique (TRAINING-2027 §9)
+
+- **Livré par Claude** : `SessionScore.kt` (experience-2027, moteur pur, `SessionScoreTest`) ;
+  `StepRhythm` et `PlanDurations` dans `TrainingPrescription.kt` (même formule qu'avant pour l'aperçu) ;
+  `TrainingHome.meta` et `TodayComposer` (durée du haut d'Aujourd'hui) lisent `PlanDurations` ;
+  `SessionScore2027.kt` (app-ui) ; `TrainingHome2027` (partition compacte, repli sur la frise) ;
+  `TrainingPages2027` (partition et légende des blocs en tête de l'aperçu).
+- **Besoin Work** : reporter et compiler ; Robolectric (`SessionScore2027JourneyTest`, parcours
+  Entraînement et Aujourd'hui : la durée affichée peut changer de quelques minutes, c'est voulu) ;
+  Galaxy : glisser la partition sans voler le défilement, lisibilité des séries courtes à 360 dp, police
+  200 %, TalkBack ; **moteur** : `Coach.estimateMinutes` (texte de l'Assistant, « environ N min ») diffère
+  de `PlanDurations` (tempo ou 3,5 s par répétition + installation) — l'aligner, ou faire lire à
+  l'Assistant la même durée ; Claude ne modifie pas `engine-core`.
+- **Ne pas figer** : hauteur, couleurs, libellés des boutons.
 
 ### CW-SEARCH-001 — Recherche globale d'objets
 
@@ -571,6 +587,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Entraînement : partition de la séance, durée unique ; profil = projection 3D | `103205b` | Work `103205b` revérifié, inchangé. Partition parcourable de la séance prévue et une seule durée de séance côté Experience (CW-TRAINING-006). Pédagogie : le profil dessiné est la projection du gréement 3D, lecture au tempo dans la 3D (CW-PEDAGOGY-004 complété). |
 | 2026-10-11 | Experience — Pédagogie : gréement 3D et sa première interface | `103205b` | Work `103205b` revérifié au début du lot et avant ce point, inchangé ; aucun relais nouveau. P0 codé (`Rig3D`, cinq guides, invariants, 14 tests) ; P1/P2 en prototype fermé par défaut (CW-PEDAGOGY-004). Le gréement a mesuré trois défauts du profil (pompe : genoux en hyperextension de 11° ; squat debout : 20° ; verrouillage du soulevé de terre : 16°), corrigés. Aucune relecture biomécanique revendiquée. |
 | 2026-10-11 | Experience — Santé : synchronisation lisible, brief | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-SYNC-01 et WC-G46-HEALTH-01 répondus (CW-HEALTH-009) : frise lecture → aperçu → confirmation → journal, trois arrêts distincts avec conséquences, brief daté au rythme de la journée, sans diagnostic ; aucune politique de confirmation ou de rétention nouvelle. |
 | 2026-10-11 | Experience — Pédagogie : vignettes = fiche, choix 3D | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-PED-01 : vignettes des cinq guides tirées de leur figure (CW-PEDAGOGY-003) ; les autres exercices gardent la planche de leur fiche ; trajectoire 3D choisie (gréement maison prolongeant le profil, sortie `DrawOp`) et programmée P0–P3, **non codée**. |

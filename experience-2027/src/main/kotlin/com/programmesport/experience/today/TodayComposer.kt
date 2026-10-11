@@ -71,7 +71,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
             planId = p.id,
             overlineFr = "Prochaine séance",
             nameFr = p.name,
-            durationFr = HumanDuration.minutes(s.estimatedMinutes.toLong()),
+            durationFr = HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()),
             intensityFr = s.intensityFr,
             priorityFr = "Priorité ${s.priorityFr}",
             goalsFr = s.goalsFr.joinToString().ifBlank { "Entretien général" },
@@ -106,7 +106,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     }
 
     private fun teaser(s: PlannedSession, rank: Int) =
-        SessionTeaser(s.plan.id, s.plan.name, HumanDuration.minutes(s.estimatedMinutes.toLong()), s.intensityFr, rank)
+        SessionTeaser(s.plan.id, s.plan.name, HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()), s.intensityFr, rank)
 
     // ------------------------------------------------------------------ Jours passés
 

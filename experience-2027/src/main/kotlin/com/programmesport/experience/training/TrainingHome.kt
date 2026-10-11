@@ -99,7 +99,8 @@ object TrainingHome {
             when (week) { 0 -> "Aucune séance guidée cette semaine"; 1 -> "1 séance guidée cette semaine"; else -> "$week séances guidées cette semaine" })
     }
 
-    private fun meta(p: PlannedSession) = "≈ ${HumanDuration.minutes(p.estimatedMinutes.toLong())} · ${p.intensityFr.lowercase(Locale.FRANCE)}"
+    /** Même durée que l'aperçu et la partition de la séance (`PlanDurations`), pas une seconde estimation. */
+    private fun meta(p: PlannedSession) = "≈ ${HumanDuration.minutes(PlanDurations.minutes(p.plan).toLong())} · ${p.intensityFr.lowercase(Locale.FRANCE)}"
 
     private fun next(p: PlannedSession, exercises: Map<String, Exercise>): TrainingHero.Next {
         val preview = PlanPreviews.of(p.plan, exercises)
