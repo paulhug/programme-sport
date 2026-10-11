@@ -46,10 +46,14 @@ fun main() {
     val joinedA = digest(input.copy(goals = listOf(goal.copy(id = "g§label", name = "name"))))
     val joinedB = digest(input.copy(goals = listOf(goal.copy(id = "g", name = "label§name"))))
     record("digest.field_boundaries_must_not_collide", joinedA != joinedB, "digestsEqual=" + (joinedA == joinedB))
-    val exerciseA = goal.copy(exerciseTarget = ExerciseGoalSpec("bench", GoalMeasure.REPS))
-    val exerciseB = goal.copy(exerciseTarget = ExerciseGoalSpec("squat", GoalMeasure.REPS))
-    record("digest.exercise_goal_target", digest(input.copy(goals = listOf(exerciseA))) != digest(input.copy(goals = listOf(exerciseB))),
-        "exerciseTargetChanged")
+    val specA = ExerciseGoalSpec("bench", GoalMeasure.REPS, Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0))
+    val specB = specA.copy(load = Load(LoadKind.BAR_TOTAL, 65.0, "bar20", 20.0))
+    val exerciseA = goal.copy(name = "Bench synthétique", metric = "exercise_bench_reps", quality = "strength",
+        target = 10.0, unit = GoalMeasure.REPS.unit, lowerIsBetter = false, exerciseTarget = specA)
+    val exerciseB = exerciseA.copy(exerciseTarget = specB)
+    record("control.exercise_goal_specs_are_valid", specA.valid() && specB.valid() && specA.acceptsTarget(10.0) && specB.acceptsTarget(10.0), "bothSpecsValid")
+    record("digest.exercise_goal_load", digest(input.copy(goals = listOf(exerciseA))) != digest(input.copy(goals = listOf(exerciseB))),
+        "goalReferenceLoadChanged")
     fun run(id: String, days: Long, distance: Double) =
         Activity(id, "run", now - days * day, "UTC", duration = 4000, distanceM = distance, sources = emptyList())
     val comparable = listOf(run("r1", 45, 10000.0), run("r2", 25, 10000.0), run("r3", 2, 10000.0))
