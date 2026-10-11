@@ -239,11 +239,8 @@ fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rem
         verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
     ) {
         if (title.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
-            Text(
-                title,
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-            )
+            // Aucun mot coupé, même à 200 % sur un écran étroit.
+            FitText(title, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() })
             subtitle?.let {
                 Text(
                     it,

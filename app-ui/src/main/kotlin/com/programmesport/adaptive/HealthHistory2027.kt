@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -73,7 +74,7 @@ internal fun HealthHistory2027(
             TextButton(onBack, Modifier.testTag("health-history-back")) { Text("← Retour") }
         }
         Text("HISTORIQUE", style = SportType.overline, color = colors.onSurfaceVariant)
-        Text(scene.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
         // Fil d'Ariane : tout l'historique › 2024 › mars 2024.
         FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("health-history-crumbs")) {
             scene.breadcrumb.forEachIndexed { i, c ->
@@ -84,7 +85,7 @@ internal fun HealthHistory2027(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             scene.resolutions.forEach { r ->
                 FilterChip(selected = current?.resolution == r.resolution, onClick = { onResolution(r.resolution) }, enabled = r.enabled,
                     label = { Text(r.resolution.labelFr) }, modifier = Modifier.testTag("health-history-res-${r.resolution.name.lowercase()}"))
@@ -196,13 +197,24 @@ private fun HistoryChart(scene: HistoryScene, focus: Int?, onFocus: (Int?) -> Un
                     modifier = Modifier.align(Alignment.TopStart).padding(start = 2.dp).offset(y = (220 * t.position - 14).coerceAtLeast(0f).dp))
             }
         }
-        // Étiquettes de temps : au plus huit, pour qu'elles ne se chevauchent pas.
+        // Étiquettes de temps : au plus huit, entières, centrées sur leur colonne ; une étiquette qui chevaucherait la
+        // précédente (texte agrandi, années, mois) est omise plutôt que coupée ou superposée. La colonne lue garde la sienne.
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.labelSmall
         val every = ((n + 7) / 8).coerceAtLeast(1)
-        Row(Modifier.fillMaxWidth()) {
-            scene.columns.forEachIndexed { i, c ->
-                Text(if (i % every == 0) c.labelFr else "", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, maxLines = 1,
-                    color = if (focus == i) colors.primary else colors.onSurfaceVariant, textAlign = TextAlign.Center, softWrap = false)
+        val bandH = with(androidx.compose.ui.platform.LocalDensity.current) { measurer.measure("Mg", labelStyle).size.height.toDp() }
+        Canvas(Modifier.fillMaxWidth().height(bandH + 2.dp)) {
+            val cell = size.width / n.coerceAtLeast(1)
+            fun place(i: Int) = measurer.measure(scene.columns[i].labelFr, labelStyle.copy(color = if (focus == i) colors.primary else colors.onSurfaceVariant))
+                .let { l -> l to ((i + .5f) * cell - l.size.width / 2f).coerceIn(0f, (size.width - l.size.width).coerceAtLeast(0f)) }
+            val focused = focus?.takeIf { it in scene.columns.indices }?.let(::place)
+            var free = 0f
+            scene.columns.indices.filter { it % every == 0 }.forEach { i ->
+                val (l, x) = place(i)
+                val clashesFocus = focused != null && i != focus && x < focused.second + focused.first.size.width + 4f && focused.second < x + l.size.width + 4f
+                if (x >= free && !clashesFocus) { drawText(l, topLeft = Offset(x, 0f)); free = x + l.size.width + 6.dp.toPx() }
             }
+            focused?.let { (l, x) -> drawText(l, topLeft = Offset(x, 0f)) }
         }
     }
 }

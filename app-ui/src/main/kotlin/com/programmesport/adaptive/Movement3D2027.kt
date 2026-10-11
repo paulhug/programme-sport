@@ -129,12 +129,13 @@ internal fun Movement3DEntry2027(exerciseId: String, reducedMotion: Boolean, pai
     Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .4f),
         modifier = Modifier.fillMaxWidth().testTag("m3d-entry")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LabelAndTrailing(Modifier.fillMaxWidth(), spacing = 12.dp, labelShare = .55f, stackedGap = 8.dp, label = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Overline("Le mouvement en 3D · prototype")
                     Text(if (open) "Tournez autour, choisissez une vue, lisez les angles vrais." else "Voir la largeur de prise, l'angle des coudes, l'axe des genoux.",
                         style = MaterialTheme.typography.bodyMedium)
                 }
+            }) {
                 FilledTonalButton({ open = !open }, Modifier.heightIn(min = 48.dp).testTag("m3d-toggle")) { Text(if (open) "Fermer" else "Ouvrir") }
             }
             if (open) Movement3D2027(motion, reducedMotion, painter)
@@ -268,10 +269,11 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
             Text(named?.labelFr ?: orbit.describeFr(), Modifier.align(Alignment.TopStart).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("m3d-view-label"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        // Quatre vues, une seule ligne : un choix exclusif, pas des filtres.
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f)).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            NamedView.entries.forEach { v ->
+        // Quatre vues, une seule ligne : un choix exclusif, pas des filtres. Texte agrandi : deux lignes de deux, aucun nom tronqué.
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f)).padding(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) { val large = largeText(); NamedView.entries.chunked(if (large) 2 else 4).forEach { line ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            line.forEach { v ->
                 val on = named == v
                 Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
                     .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
@@ -279,21 +281,26 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
                     .semantics { selected = on; contentDescription = "${v.labelFr} : ${v.whyFr}" }
                     .testTag("m3d-view-${v.name.lowercase()}"), contentAlignment = Alignment.Center) {
                     Text(v.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (large) 2 else 1,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
-        }
+        } } }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val phaseLabel: @Composable () -> Unit = {
                 Text(step?.let { "${it.segment.phase.labelFr}" + (it.segment.breathing?.let { b -> " · ${b.labelFr.lowercase()}" } ?: "") } ?: "Phase : $phaseFr",
-                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("m3d-phase-label"),
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("m3d-phase-label"),
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (timeline != null) OutlinedButton({ playing = !playing }, Modifier.heightIn(min = 48.dp).testTag("m3d-play"), enabled = !reducedMotion) {
+            }
+            if (timeline == null) phaseLabel()
+            else LabelAndTrailing(Modifier.fillMaxWidth(), label = phaseLabel) {
+                OutlinedButton({ playing = !playing }, Modifier.heightIn(min = 48.dp).testTag("m3d-play"), enabled = !reducedMotion) {
                     Text(if (reducedMotion) "Mouvement réduit" else if (playing) "Pause" else "Lire au tempo")
                 }
             }
             Slider(phase, { playing = false; phase = it }, Modifier.fillMaxWidth().semantics { stateDescription = phaseFr }.testTag("m3d-phase"))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            // Les phases passent à la ligne plutôt que de s'écraser (texte agrandi).
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 phases.forEach { p ->
                     TextButton({ playing = false; phase = p.at }, Modifier.heightIn(min = 48.dp).testTag("m3d-phase-${phases.indexOf(p)}"),
                         contentPadding = PaddingValues(horizontal = 8.dp)) { Text(p.labelFr, fontWeight = if (abs(p.at - phase) < 1e-3f) FontWeight.Bold else FontWeight.Normal) }
@@ -373,17 +380,28 @@ internal fun ReadingCourse2027(course: ReadingCourse, phase: Float, ghost: Boole
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f))
         .padding(12.dp).testTag("m3d-course"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("${course.labelFr} au fil du mouvement", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Canvas(Modifier.fillMaxWidth().height(112.dp)
+        // La bande des phases suit la taille du texte : à 200 %, les noms ne mordent plus sur la courbe.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val markH = with(density) { text.measure("Mg", label).size.height.toDp() }
+        // Gouttière des valeurs extrêmes, mesurée : la courbe commence après elles (plus de chiffres posés sur le tracé).
+        fun valueFr(v: Float) = if (course.key == "line") "${v.roundToInt()} mm" else "${v.roundToInt()}°"
+        val gutter = with(density) { maxOf(text.measure(valueFr(hi), label).size.width, text.measure(valueFr(lo), label).size.width).toDp() } + 6.dp
+        Canvas(Modifier.fillMaxWidth().height(92.dp + markH)
             .semantics { contentDescription = course.descriptionFr }
-            .pointerInput(course) { detectTapGestures { onPhase(course.phaseAt(it.x / size.width)) } }
-            .pointerInput(course) {
-                detectHorizontalDragGestures { change, _ -> change.consume(); onPhase(course.phaseAt(change.position.x / size.width)) }
+            .pointerInput(course, gutter) {
+                val left = gutter.toPx()
+                detectTapGestures { onPhase(course.phaseAt(((it.x - left) / (size.width - left)).coerceIn(0f, 1f))) }
+            }
+            .pointerInput(course, gutter) {
+                val left = gutter.toPx()
+                detectHorizontalDragGestures { change, _ -> change.consume(); onPhase(course.phaseAt(((change.position.x - left) / (size.width - left)).coerceIn(0f, 1f))) }
             }
             .testTag("m3d-course-canvas")) {
-            val top = 6.dp.toPx(); val bottom = 20.dp.toPx(); val h = size.height - top - bottom; val w = size.width
-            fun x(i: Int) = w * i / (phases.size - 1f)
+            val top = 6.dp.toPx(); val bottom = markH.toPx() + 4.dp.toPx(); val h = size.height - top - bottom
+            val left = gutter.toPx(); val w = size.width - left
+            fun x(i: Int) = left + w * i / (phases.size - 1f)
             fun y(v: Float) = top + h * (1f - (v - lo) / (hi - lo))
-            drawLine(grid, Offset(0f, top + h), Offset(w, top + h), 1.dp.toPx())
+            drawLine(grid, Offset(left, top + h), Offset(size.width, top + h), 1.dp.toPx())
             fun curve(values: List<Float?>, color: Color, dashed: Boolean) {
                 val path = Path(); var open = false
                 values.forEachIndexed { i, v ->
@@ -398,18 +416,21 @@ internal fun ReadingCourse2027(course: ReadingCourse, phase: Float, ghost: Boole
             // Valeurs extrêmes, à gauche, au bord de la zone tracée.
             listOf(hi to top, lo to top + h).forEach { (v, at) ->
                 // Arrondi comme la lecture et la phrase : jamais « 66° » sur l'axe pour « 67° » dans le texte.
-                val l = text.measure(if (course.key == "line") "${v.roundToInt()} mm" else "${v.roundToInt()}°", label)
-                drawText(l, topLeft = Offset(2.dp.toPx(), (at - l.size.height / 2f).coerceIn(0f, top + h - l.size.height)))
+                val l = text.measure(valueFr(v), label)
+                drawText(l, topLeft = Offset(left - 6.dp.toPx() - l.size.width, (at - l.size.height / 2f).coerceIn(0f, top + h - l.size.height)))
             }
             // Phases nommées du guide, à leur place le long du mouvement.
+            // Texte agrandi : une marque qui chevaucherait la précédente est omise (son trait reste), jamais superposée.
+            var free = 0f
             course.marks.forEach { (along, name) ->
                 val l = text.measure(name, label)
-                val px = along * w
+                val px = left + along * w
                 drawLine(grid, Offset(px, top + h), Offset(px, top + h + 3.dp.toPx()), 1.dp.toPx())
-                drawText(l, topLeft = Offset((px - l.size.width / 2f).coerceIn(0f, w - l.size.width), size.height - l.size.height))
+                val x0 = (px - l.size.width / 2f).coerceIn(0f, (size.width - l.size.width).coerceAtLeast(0f))
+                if (x0 >= free) { drawText(l, topLeft = Offset(x0, size.height - l.size.height)); free = x0 + l.size.width + 6.dp.toPx() }
             }
             // Le moment montré par la figure.
-            val cx = course.along(phase) * w
+            val cx = left + course.along(phase) * w
             drawLine(ink, Offset(cx, top), Offset(cx, top + h), 1.5.dp.toPx())
             val i = (course.along(phase) * (phases.size - 1)).let { kotlin.math.round(it).toInt() }
             course.values.getOrNull(i)?.let { drawCircle(line, 4.dp.toPx(), Offset(cx, y(it))) }
@@ -470,8 +491,7 @@ internal fun MuscleList2027(muscles: List<Muscle3>, shown: Boolean, selected: St
                             onToggle: (Boolean) -> Unit, onSelect: (Muscle3) -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().testTag("m3d-muscles"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f)) { Overline("Muscles au travail") }
+        LabelAndTrailing(Modifier.fillMaxWidth(), label = { Overline("Muscles au travail") }) {
             FilterChip(shown, { onToggle(!shown) }, label = { Text("Sur la figure", style = MaterialTheme.typography.labelMedium) },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("m3d-muscles-toggle"))
         }
@@ -494,8 +514,9 @@ internal fun MuscleList2027(muscles: List<Muscle3>, shown: Boolean, selected: St
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(muscleRoleColor(mu.role, dark)))
-                    Text(mu.nameFr.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                    Text(mu.roleFr, style = MaterialTheme.typography.bodySmall, color = muted)
+                    LabelAndTrailing(Modifier.weight(1f), labelShare = .55f, label = {
+                        Text(mu.nameFr.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    }) { Text(mu.roleFr, style = MaterialTheme.typography.bodySmall, color = muted) }
                 }
                 if (on) {
                     mu.guideFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("m3d-muscle-guide")) }

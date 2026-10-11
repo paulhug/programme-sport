@@ -46,7 +46,7 @@ fun main(args: Array<String>) {
         exerciseNames = mapOf("bench" to "Développé couché à la barre", "pullup" to "Tractions pronation"),
         goals = listOf(TodayGoal("g1", "10 km en moins d'une heure", today.plusDays(9)), TodayGoal("g2", "Traction stricte × 8"), TodayGoal("g3", "Gainage 2 min", today.plusDays(45))))
     val scene = TodayComposer(null, GestureSource { facts[it] }).compose(inputs)
-    runSkikoComposeUiTest(Size(430f * 2, 1500f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.canvas(1500f), DeskWindow.density) {
         mainClock.autoAdvance = false
         setContent {
             CompositionLocalProvider(LocalContext provides android.content.Context()) {

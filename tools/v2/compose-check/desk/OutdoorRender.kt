@@ -69,7 +69,7 @@ fun main(args: Array<String>) {
     val gpxConfidence = OutdoorConfidence.scene(gpx, profile.totalM)!!
     var mode by mutableStateOf("route")
     var cursor by mutableStateOf<ProfileSample?>(null)
-    runSkikoComposeUiTest(Size(430f * 2, 1100f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.canvas(1100f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun frames(n: Int = 30) = repeat(n) { mainClock.advanceTimeByFrame() }
         fun shot(name: String) {

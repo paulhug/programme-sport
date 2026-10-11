@@ -26,7 +26,7 @@ fun main(args: Array<String>) {
     val out = File(args[0]).apply { mkdirs() }
     val dark = args.getOrNull(1) == "dark"
     var id by mutableStateOf("bench")
-    runSkikoComposeUiTest(Size(430f * 2, 1500f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.canvas(1500f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun frames(n: Int = 30) = repeat(n) { mainClock.advanceTimeByFrame() }
         fun shot(name: String) {

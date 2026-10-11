@@ -38,7 +38,7 @@ fun main(args: Array<String>) {
         at("2026-10-10T23:04:00"), at("2026-10-10T23:04:00"), pending, false, false, at("2026-10-11T15:00:00"), null, now, zone)
     var scene by mutableStateOf(HealthSync.scene(facts(HealthAutoStatus.NEEDS_REVIEW, 12)))
     var brief by mutableStateOf<HealthBriefScene?>(null)
-    runSkikoComposeUiTest(Size(430f * 2, 1500f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.canvas(1500f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun frames(n: Int = 30) = repeat(n) { mainClock.advanceTimeByFrame() }
         fun shot(name: String) { frames(); ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(out, "${if (dark) "dark-" else ""}$name.png")); println("capture $name") }

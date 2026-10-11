@@ -132,7 +132,11 @@ internal fun TrainingPreviewHost(
     route: () -> Unit,
 ) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
-    val scene = remember(plan) { PlanPreviews.of(plan, exercises) }
+    // La date d'une référence de reprise vient du journal (activité d'ancrage) ; inconnue, elle n'est pas inventée.
+    val scene = remember(plan) {
+        val dates = vm.state.value.activities.associate { it.id to it.at }
+        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }
+    }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             TrainingPreview2027(scene, busy, error, onStart, onDismiss, { id -> exercises[id]?.let(exercise) }, route)
@@ -188,7 +192,8 @@ internal fun TrainingHomeHost(
         calculation.value == null -> com.programmesport.experience.today.Trajectory.Computing
         else -> com.programmesport.experience.today.Trajectory.Ready(sessions.map {
             com.programmesport.experience.today.PlannedSession(it.plan, it.estimatedMinutes, it.intensity,
-                it.priority.label.lowercase(java.util.Locale.FRENCH), it.goals.map { g -> g.name })
+                it.priority.label.lowercase(java.util.Locale.FRENCH), it.goals.map { g -> g.name },
+                com.programmesport.experience.engines.CoachDecisions.stability(it.stability))
         })
     }
     val scene = remember(trajectory, state.live, state.sessions, tick / 60_000) {

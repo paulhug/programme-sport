@@ -88,8 +88,7 @@ internal fun WeekModule(rhythm: Rhythm, focus: Int?, motion: Boolean, dispatch: 
     val n = rhythm.days.size
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), modifier = Modifier.fillMaxWidth().testTag("today-week")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("MA SEMAINE", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text("MA SEMAINE", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant) }) {
                 TextButton({ dispatch(TodayEvent.OpenProgress) }, Modifier.testTag("today-week-details")) { Text("Mes progrès") }
             }
             Text(rhythm.headlineFr, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
@@ -173,11 +172,14 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
         .semantics(mergeDescendants = true) { contentDescription = "Le geste du jour : ${g.nameFr}. Repère : ${g.keyPointFr}." + (g.errorFr?.let { " Erreur fréquente : $it." } ?: "") }) {
         Box(Modifier.background(Brush.linearGradient(d.colors.map { it.copy(alpha = .55f) }))
             .combinedClickable(onClickLabel = "Revoir la fiche de l'exercice") { dispatch(TodayEvent.TapGesture) }) {
-            Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Box(Modifier.size(96.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+            // Texte agrandi : le croquis passe au-dessus, le texte garde toute la largeur (plus de nom coupé en syllabes).
+            val stacked = largeText()
+            val sketchBox: @Composable () -> Unit = {
+                Box(Modifier.size(if (stacked) 120.dp else 96.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
                     sketch(g.exerciseId)
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            }
+            val content: @Composable (Modifier) -> Unit = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("LE GESTE DU JOUR · ${g.tierFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = d.muted)
                     Text(g.nameFr, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = d.ink)
                     Text(g.keyPointFr, style = MaterialTheme.typography.bodyMedium, color = d.ink)
@@ -186,8 +188,9 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
                             style = MaterialTheme.typography.bodySmall, color = d.muted)
                     }
                     Text(g.whyFr, style = MaterialTheme.typography.labelSmall, color = d.muted)
-                }
-            }
+                } }
+            if (stacked) Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { sketchBox(); content(Modifier.fillMaxWidth()) }
+            else Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) { sketchBox(); content(Modifier.weight(1f)) }
         }
     }
 }
@@ -196,9 +199,9 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
 @Composable
 internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("today-cap"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("LE CAP", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            if (cap.goals.isNotEmpty()) TextButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-trajectory")) { Text("Trajectoire") }
+        if (cap.goals.isEmpty()) Text("LE CAP", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text("LE CAP", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant) }) {
+            TextButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-trajectory")) { Text("Trajectoire") }
         }
         cap.inviteFr?.let { invite ->
             Text(invite, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -209,11 +212,14 @@ internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
                 modifier = Modifier.fillMaxWidth().testTag("today-goal-${g.id}")) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(SportIcons.Goals, null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
-                    Text(g.nameFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(g.deadlineFr, style = MaterialTheme.typography.labelMedium,
-                        color = if (g.soon) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.background(if (g.soon) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent, RoundedCornerShape(50))
-                            .padding(horizontal = 8.dp, vertical = 3.dp))
+                    LabelAndTrailing(Modifier.weight(1f), labelShare = .55f, label = {
+                        Text(g.nameFr, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }) {
+                        Text(g.deadlineFr, style = MaterialTheme.typography.labelMedium,
+                            color = if (g.soon) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.background(if (g.soon) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent, RoundedCornerShape(50))
+                                .padding(horizontal = 8.dp, vertical = 3.dp))
+                    }
                 }
             }
         }

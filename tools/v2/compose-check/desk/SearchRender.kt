@@ -27,7 +27,7 @@ fun main(args: Array<String>) {
         listOf(SearchItem(SearchKind.GOAL, "g1", "Faire 10 tractions strictes", "Objectif · actif", at = 3),
             SearchItem(SearchKind.ROUTE, "r1", "Boucle des étangs", "8,4 km · D+ 120 m"))
     var query by mutableStateOf("")
-    runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.size(932f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun shot(name: String) {
             repeat(30) { mainClock.advanceTimeByFrame() }

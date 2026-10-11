@@ -52,7 +52,11 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
             Button({ onPrimary(scene.primary!!) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("health-sync-primary")) { Text(scene.primaryFr!!) }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             scene.facts.forEach { (label, value) ->
-                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Texte agrandi : le libellé au-dessus de sa valeur (deux colonnes coupaient « automatiques »).
+                if (largeText()) Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
+                    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(value, style = MaterialTheme.typography.bodySmall)
+                } else Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(label, Modifier.weight(.45f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(value, Modifier.weight(.55f), style = MaterialTheme.typography.bodySmall)
                 }

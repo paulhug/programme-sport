@@ -19,6 +19,8 @@ data class PlannedSession(
     val intensityFr: String,
     val priorityFr: String,
     val goalsFr: List<String>,
+    /** Le créneau peut-il encore bouger (moteur : « Prête à vérifier / Probable / Prévisionnelle ») ; jamais un rendez-vous. */
+    val stability: com.programmesport.experience.engines.SlotStability? = null,
 )
 
 sealed interface Trajectory {

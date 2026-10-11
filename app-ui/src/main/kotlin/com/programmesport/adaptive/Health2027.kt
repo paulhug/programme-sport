@@ -490,11 +490,15 @@ private fun SanteRow(title: String, subtitle: String?, value: String?, tag: Stri
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = onClickLabel, onClick = onClick)
         .padding(vertical = 10.dp, horizontal = 2.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            subtitle?.let { SanteNote(it) }
+        val label: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                subtitle?.let { SanteNote(it) }
+            }
         }
-        value?.let { Text(it, style = santeMono()) }
+        // Texte agrandi : la valeur passe sous le libellé au lieu de le réduire à une colonne de syllabes.
+        if (value == null) Box(Modifier.weight(1f)) { label() }
+        else LabelAndTrailing(Modifier.weight(1f), spacing = 12.dp, labelShare = .55f, label = label) { Text(value, style = santeMono()) }
         Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp), santeMuted())
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
@@ -515,16 +519,19 @@ private fun santeDefaultPeriod(key: SeriesKey) =
 private fun SanteSessionRow(env: SanteEnv, s: SessionView) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Ouvrir la séance") { env.go(HealthNav.Place.Session(s.id, s.day)) }
         .padding(vertical = 10.dp).testTag("health-session"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(s.titleFr, style = MaterialTheme.typography.bodyLarge)
-            SanteNote("${s.whenFr} · ${s.sourcesFr}")
-            s.mergedFr?.let { SanteNote(it) }
-            s.conflictsFr?.let { SanteNote(it) }
-        }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(s.durationFr, style = santeMono())
-            s.distanceFr?.let { Text(it, style = santeMono()) }
-            s.paceFr?.let { SanteNote(it) }
+        LabelAndTrailing(Modifier.weight(1f), spacing = 12.dp, labelShare = .55f, stackedGap = 4.dp, label = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(s.titleFr, style = MaterialTheme.typography.bodyLarge)
+                SanteNote("${s.whenFr} · ${s.sourcesFr}")
+                s.mergedFr?.let { SanteNote(it) }
+                s.conflictsFr?.let { SanteNote(it) }
+            }
+        }) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(s.durationFr, style = santeMono())
+                s.distanceFr?.let { Text(it, style = santeMono()) }
+                s.paceFr?.let { SanteNote(it) }
+            }
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
@@ -678,8 +685,7 @@ private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
     Surface(onClick = { env.go(HealthNav.Place.Night(n.id, n.wakeDay)) }, color = hue.copy(alpha = .08f), shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("health-object-SLEEP").semantics(mergeDescendants = true) { contentDescription = o.descriptionFr }) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                SanteOverline(o.whenFr, hue, Modifier.weight(1f))
+            LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline(o.whenFr, hue) }) {
                 Text(n.windowFr, style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace), color = santeMuted())
             }
             SanteBigValue(n.providedFr ?: n.windowDurationFr, if (n.providedFr != null) "fournies" else "entre coucher et réveil")
@@ -699,10 +705,9 @@ private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
 private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: SeriesKey?) {
     val hue = HealthHues.of(HealthFamily.CARDIO)
     Column(Modifier.fillMaxWidth().testTag("health-object-CARDIO"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SanteOverline("Cœur", hue, Modifier.weight(1f))
-            o.resting?.let { SanteNote(it.whenFr) }
-        }
+        val resting = o.resting
+        if (resting == null) SanteOverline("Cœur", hue)
+        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline("Cœur", hue) }) { SanteNote(resting.whenFr) }
         o.resting?.let { r ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir la fréquence cardiaque au repos") {
                 env.go(HealthNav.Place.Metric(r.key, HealthPeriod.MONTH, null))
@@ -728,9 +733,9 @@ private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: Seri
 private fun SanteMovementObject(env: SanteEnv, o: HomeObject.Movement) {
     val hue = HealthHues.of(HealthFamily.ACTIVITY)
     Column(Modifier.fillMaxWidth().testTag("health-object-ACTIVITY"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SanteOverline("Mouvement", hue, Modifier.weight(1f))
-            if (o.sessionsThisWeek > 0) SanteNote("${o.sessionsThisWeek} séance${if (o.sessionsThisWeek > 1) "s" else ""} cette semaine")
+        if (o.sessionsThisWeek == 0) SanteOverline("Mouvement", hue)
+        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline("Mouvement", hue) }) {
+            SanteNote("${o.sessionsThisWeek} séance${if (o.sessionsThisWeek > 1) "s" else ""} cette semaine")
         }
         val stepsKey = o.steps?.key ?: o.days?.key
         o.today?.let { t ->

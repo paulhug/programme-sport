@@ -30,6 +30,8 @@
 | Exercice sans ajustement | rien | « pourquoi cette dose ? » sans réponse |
 | Progression d'un objectif | `GoalAnalysis` (`trend`, `confidence` en texte) | confiance non structurée |
 | Après la séance | rien | l'écran ne sait pas ce qu'il faut demander |
+| Trajectoire (`Coach.build` → `CoachTrajectory`) | `sessions[]` : `priority` (`ProgrammingPriority`), `intensity` et `stability` **en texte** (« Modérée », « Prête à vérifier »), `goals`, `estimatedMinutes`, `reasons` ; `recovery[]` (`stage` en texte, `gapDays`, `volumePercent`, `confirmedExposures`, `blocksHardWork`) ; `periodization[]` (`CoachPhase`) ; `notices`, `excluded` | priorité typée, le reste en mots du moteur ; la priorité de programmation ne doit jamais se lire comme un effort |
+| Objectif en attente (`RunningPrograms.build`, et `HyroxPrograms`/`GripPrograms` côté Mistral) | `plans` vide + `blockers : List<String>` | l'état normal « en attente d'un repère » n'est pas typé : l'écran ne sait pas quelle action proposer |
 
 ### 2.2 Contrat candidat — `experience-2027/…/experience/engines/SportDecisions.kt`
 
@@ -79,11 +81,67 @@ jamais une cause devinée ; confiance, progression, retour attendu et déclenche
 - **Assistant** : ses explications citent ces décisions (avec leur date et leur moteur), jamais une
   justification inventée.
 
-### 2.5 Mesures et preuves attendues du moteur SPORT
+### 2.5 Aligné sur la sortie réelle du moteur — trajectoire et attentes (`SportTrajectory.kt`, `TrajectoryExplainer.kt`)
+
+Lu dans le contrat d'intégration de Mistral (`programme-sport-lab`, `docs/evidence/mistral-sport/CONTRATS-INTEGRATION-WORK.md`,
+§1–§2 et §7 : « les chaînes du moteur sont des faits, pas des textes de produit ») et dans le code du moteur
+présent sur la branche Claude (`Coach.kt`, `CoachRecovery.kt`, `RunningPrograms.kt`) :
+
+- `SessionDecision` gagne `priority` (`HIGH`/`MEDIUM`/`LOW`, **programmation**), `intensity` (`HARD`/`MODERATE`/`EASY`,
+  **effort**), `stability` (`READY`/`PROBABLE`/`FORECAST`, **jamais une réservation**), `calibration`,
+  `estimatedMinutes` et `goals` (`GoalLink` : objectif, priorité, jours avant l'échéance, `GoalPhase` = `CoachPhase`).
+- `TrajectoryDecision` : `sessions`, `pending` (`GoalPending` : objectif + `Blocker`s typés `NO_GOAL`,
+  `DEADLINE_PASSED`, `REST_CHOSEN`, `SESSION_LIVE`, `SPORT_PAUSED`, `PACE_MISSING`, `RED_FLAG`, `RESTRICTION`,
+  `TEST_TOO_OLD`, `UNKNOWN`), `recovery` (`GoalRecoveryState` : étape typée, jours, plafond, expositions confirmées
+  sur nécessaires, travail difficile suspendu), `engineNotes` (les `notices`, **montrées comme les mots du moteur**
+  en attendant des causes) et `excludedCount` (**diagnostic seulement, jamais montré comme un échec**).
+- `CoachDecisions` (adaptateur candidat) lit d'abord les structures typées ; les chaînes **connues** du moteur
+  actuel deviennent des causes, toute autre chaîne reste `UNKNOWN` avec ses mots (« Le moteur indique : « … » »),
+  jamais une cause devinée.
+
+Ce que l'Experience en dit (`TrajectoryExplainerTest`, sur la **sortie réelle** de `Coach.build` et
+`RunningPrograms.build`, données synthétiques) :
+
+| Situation | Ce que l'écran dit |
+| --- | --- |
+| En-tête de séance | « Priorité haute » et « Effort modéré » : deux informations, deux phrases, aucun mot commun |
+| Première séance de l'horizon | « Prochaine : à vérifier avant de commencer. » ; les lointaines : « Prévisionnelle : une piste, pas un rendez-vous. » |
+| Objectif servi | « Pour « 5 km » · échéance dans 9 jours · phase spécifique » (la phase est celle du moteur, `CoachPhase`) |
+| Séance de repères | « Séance de repères : elle mesure, elle ne prouve encore rien. » (jamais présentée comme une réussite) |
+| Journal vide | « 5 km : pas encore de repère — on commence prudemment. » |
+| Allure manquante (`plan == null` + blocage) | titre « 5 km : en attente », étape « Il manque votre allure facile actuelle pour proposer une course. », action « Renseigner mon allure » |
+| Repos choisi | « Repos choisi aujourd'hui. Rien à rattraper. » — aucune action poussée |
+| Signal d'alerte | aucune action d'effort, quelle que soit l'autre attente |
+| Texte inconnu (Hyrox, préhension…) | « Le moteur indique : « … » » |
+| Rien de proposable | « Aucune séance compatible pour l'instant : rien n'est inventé, rien n'est à rattraper. » |
+
+**Demandes au moteur SPORT** (relais CW-ENGINES-001, à arbitrer par son propriétaire) : exposer `intensity`,
+`stability`, `stage` de reprise et chaque blocage/signalement **en énumérations** (les mots restent possibles
+à côté, pour le diagnostic) ; dire le nombre d'expositions nécessaires (aujourd'hui une constante « trois ») ;
+publier les blocages de `HyroxPrograms` et `GripPrograms` dans la même typologie. Tant que ce n'est pas fait,
+l'adaptateur garde les mots et ne devine rien.
+
+### 2.6 Mesures et preuves attendues du moteur SPORT
 
 Déterminisme (mêmes entrées, même décision, même empreinte) ; temps de décision d'une semaine sur le
 Galaxy ; décisions reproductibles depuis les fixtures ; refus explicite (cause `UNKNOWN` plutôt qu'une
 cause plausible) ; aucune donnée de santé utilisée sans le périmètre consenti (règles Santé existantes).
+
+### 2.7 Candidats multisport lus (lab Mistral `fee05ba`, non intégrés)
+
+`BikeReferences` (référence vélo = sortie mesurée déclarée, datée, < 28 jours ; vitesse = celle de la sortie ;
+watts seulement si capteur ; périmée ou implausible **ignorée avec raison**), `BrickPrograms` (enchaînement :
+vitesse chiffrée ou durée seule), `MultisportJournal` (réalisé reconstruit **par phase**, correction d'une
+phase sans toucher aux autres). Ce que l'Experience devra en dire, donc ce que le moteur devra exposer :
+
+| Fait du moteur | Ce que l'écran dit | Forme attendue |
+| --- | --- | --- |
+| Origine de la référence | « 24,3 km/h : votre sortie du 2 octobre (vitesse calculée) » ; « 182 W : capteur » | origine typée (`DECLARED_RIDE`, `POWER_SENSOR`) + date + identifiant de la sortie |
+| Référence écartée | « Votre sortie du 1er septembre a plus de 28 jours : la phase vélo reste en durée. » | raison typée (`TOO_OLD`, `IMPLAUSIBLE_SPEED`, `MISSING_DISTANCE`) + nombres, pas une phrase |
+| Phase corrigée | Progrès : « course corrigée le 12 octobre ; vélo inchangé » | identifiant de phase + date de correction |
+
+Mêmes règles qu'en §2.5 : tant que ces raisons restent des chaînes, l'Experience les montre comme les mots du
+moteur et ne devine rien.
 
 ## 3. GEO — itinéraires, terrain, relief (Outdoor)
 
@@ -111,7 +169,26 @@ Préparation Work déjà lue : `OsmTopologyEvidence` (candidat, non adopté) —
 distingue géométrie, accès, difficulté canonique/inconnue, visibilité, surface et conditions inconnues,
 **sans** transfert d'attributs par voisinage ni verdict nouveau.
 
-### 3.3 Règles d'honnêteté Outdoor (inchangées, rappelées au moteur)
+### 3.3 Candidats lieux et hors ligne lus (lab Grok `ae7c2c3`, non intégrés)
+
+`WorldPlaceSearch` (IGN en ligne pour la France + GeoNames hors ligne ; `Mode` `ONLINE_FR_AND_OFFLINE` /
+`OFFLINE_ONLY` / `NO_SOURCE` ; jeton de requête ; doublons possibles ; attribution ; **placement manuel
+toujours proposé**), `PlaceIndexStore` (paquets versionnés : `Health` `OK`/`MISSING`/`CORRUPT`/`UNREADABLE`,
+`Freshness` `CURRENT`/`STALE`/`UPDATE_AVAILABLE`/`NOT_INSTALLED`, date des données), `OfflineCorridor`
+(`Plan` en emprises, arêtes non couvrables rapportées ; `Update` : gardées / devenues inutiles / à ajouter,
+points non couverts). Déjà structuré comme l'Experience le demande ; restent à exposer :
+
+| Besoin | Pourquoi (écran) | Forme attendue |
+| --- | --- | --- |
+| `notesFr` en **causes** | dire « index hors ligne à réinstaller » dans le ton de l'app, avec l'action | `PlaceNote(kind, pack?)` ; les mots du moteur à côté |
+| Source et date **par résultat** | « Mumbai (anciennement Bombay) · GeoNames, données de mars 2026 » | source + `dataDate` + nom historique sur chaque candidat |
+| Taille des emprises à ajouter | « 2 zones à ajouter (≈ 38 Mo), 1 devenue inutile » avant de partir | octets estimés par emprise (le téléchargement reste à Work) |
+| Arêtes non couvrables | « Cette portion franchit l'antiméridien : elle ne peut pas être préparée hors ligne. » | déjà exposé (`uncrossableEdges`) — l'Experience le dira tel quel |
+
+Une réponse arrivée après une nouvelle saisie n'est jamais affichée (le jeton le garantit) ; sans réseau ni
+paquet, l'écran propose de placer le point à la main plutôt qu'un échec.
+
+### 3.4 Règles d'honnêteté Outdoor (inchangées, rappelées au moteur)
 
 Aucun sentier « sûr », aucune route « impraticable » automatiquement ; une donnée absente rend un segment
 « incertain », jamais « adapté » ; la position et l'itinéraire de la personne ne quittent pas l'appareil
@@ -122,5 +199,7 @@ sans action explicite.
 - `SportDecisions.kt` (contrat candidat, sérialisable, aller-retour JSON sans perte) ;
 - `DecisionExplainer` (français de l'Experience) et `LegacyDecisions` (adaptateur depuis le moteur actuel) ;
 - trois fixtures synthétiques et `DecisionExplainerTest` (3) ;
+- `SportTrajectory.kt` (trajectoire, attentes, reprises), `TrajectoryExplainer` et `CoachDecisions` (adaptateur
+  depuis `Coach.build` et `RunningPrograms.build`), `TrajectoryExplainerTest` (3) sur la sortie réelle du moteur ;
 - ce document. Aucun écran n'est encore branché : un moteur qui expose le contrat sera dit sans autre
   travail de formulation ; le branchement des écrans suivra son arrivée.

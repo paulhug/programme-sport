@@ -53,6 +53,9 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
     val container = if (leftOpen) colors.tertiaryContainer else colors.primaryContainer
     val ink = if (leftOpen) colors.onTertiaryContainer else colors.onPrimaryContainer
     val accent = if (leftOpen) colors.tertiary else colors.primary
+    // Texte agrandi : la barre garde l'essentiel (où en est la séance, le repos) sur deux lignes ; l'anneau et
+    // « Reprendre » cèdent leur place (toute la barre se touche, et TalkBack lit la description complète).
+    val large = largeText()
     Surface(onClick = open, shape = RoundedCornerShape(24.dp), color = container, shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 6.dp)
             .semantics(mergeDescendants = true) { contentDescription = badge.accessibilityFr; role = Role.Button }
@@ -61,7 +64,7 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Anneau d'avancement : séries enregistrées / prévues, rien d'autre. Point central : la séance vit.
             val track = ink.copy(alpha = .18f)
-            Canvas(Modifier.size(38.dp)) {
+            if (!large) Canvas(Modifier.size(38.dp)) {
                 val stroke = 4.dp.toPx()
                 val inset = stroke / 2
                 val arc = Size(size.width - stroke, size.height - stroke)
@@ -71,10 +74,11 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
                 drawCircle(accent.copy(alpha = pulse), 4.5.dp.toPx())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(if (leftOpen) "Restée ouverte · " + badge.startedFr.removePrefix("commencée ") else "En cours · " + badge.startedFr,
+                // « Restée ouverte » est un état à dire, même en grand ; « En cours · commencée … » peut céder.
+                if (!large || leftOpen) Text(if (leftOpen) "Restée ouverte · " + badge.startedFr.removePrefix("commencée ") else "En cours · " + badge.startedFr,
                     style = SportType.overline, color = ink.copy(alpha = .78f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(badge.nowFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = ink,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
                 Text("${badge.titleFr} · ${badge.progressFr}", style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = .72f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -84,7 +88,8 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
                     style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ink,
                     modifier = Modifier.testTag("live-session-bar-rest"))
                 Text(if (remaining <= 0) "repos fini" else "repos", style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = .72f))
-            } else Text("Reprendre", style = MaterialTheme.typography.labelLarge, color = accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            } else if (large) Icon(SportIcons.ChevronForward, null, Modifier.size(24.dp), accent)
+            else Text("Reprendre", style = MaterialTheme.typography.labelLarge, color = accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }

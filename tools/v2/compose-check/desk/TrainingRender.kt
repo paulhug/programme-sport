@@ -93,7 +93,7 @@ fun main(args: Array<String>) {
     var outing by mutableStateOf(false)
     var bars by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
-    runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.size(932f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun frames(n: Int = 3) = repeat(n) { mainClock.advanceTimeByFrame() }
         fun shot(name: String) {

@@ -79,5 +79,16 @@ class DecisionExplainerTest {
         assertEquals("D'après 1 fait du journal.", s.lines[0].evidenceFr)
         assertEquals("Confiance non fournie par le moteur.", s.confidenceFr)
         assertTrue(s.afterSessionFr.isEmpty())
+        // L'aperçu de séance dit chaque dose ajustée dans les mots de l'Experience ; sans date connue, aucune n'est inventée.
+        val preview = com.programmesport.experience.training.PlanPreviews.of(plan, emptyMap(), zone)
+        val back = preview.blocks.flatMap { it.steps }.single { it.id == "s1" }
+        assertEquals("Reprise après 18 jours sans cet exercice : étape 2 sur 3, 80 % de la dose d'avant.", back.whyFr)
+        assertEquals("4 → 3 séries par rapport à la dernière référence.", back.changeFr)
+        assertEquals("Reprise · étape 2/3, cible 80 %…", back.adjustmentFr)
+        // Une étape sans ajustement ne dit rien (pas « raison non fournie » sur chaque exercice).
+        preview.blocks.flatMap { it.steps }.single { it.id == "s2" }.let { assertNull(it.whyFr); assertNull(it.changeFr) }
+        // Avec la date de la référence (fournie par l'hôte depuis le journal) : dite.
+        val dated = com.programmesport.experience.training.PlanPreviews.of(plan, emptyMap(), zone) { if (it == "a0") 1_790_150_400_000L else null }
+        assertEquals("4 → 3 séries depuis le 23 septembre.", dated.blocks.flatMap { it.steps }.single { it.id == "s1" }.changeFr)
     }
 }

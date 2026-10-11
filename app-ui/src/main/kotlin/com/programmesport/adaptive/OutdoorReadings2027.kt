@@ -95,9 +95,10 @@ internal fun RouteConfidence2027(scene: ConfidenceScene, show: (Passage) -> Unit
                 scene.shares.sortedBy { it.tone.ordinal }.forEach { s ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ToneSwatch(s.tone, colors.getValue(s.tone))
-                        Text(s.labelFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        Text("${OutdoorScenes.km(s.lengthM)} · ${(s.fraction * 100).roundToInt()} %", style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        LabelAndTrailing(Modifier.weight(1f), label = { Text(s.labelFr, style = MaterialTheme.typography.bodyMedium) }) {
+                            Text("${OutdoorScenes.km(s.lengthM)} · ${(s.fraction * 100).roundToInt()} %", style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -122,8 +123,9 @@ internal fun RouteConfidence2027(scene: ConfidenceScene, show: (Passage) -> Unit
             scene.unknowns.take(4).forEach { u ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline, fontWeight = FontWeight.Bold)
-                    Text(u.textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    Text(OutdoorScenes.km(u.lengthM), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LabelAndTrailing(Modifier.weight(1f), labelShare = .6f, label = { Text(u.textFr, style = MaterialTheme.typography.bodySmall) }) {
+                        Text(OutdoorScenes.km(u.lengthM), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -142,8 +144,7 @@ private fun PassageRow(p: Passage, color: Color, onClick: () -> Unit) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.padding(top = 3.dp).width(4.dp).height(40.dp).background(color, RoundedCornerShape(2.dp)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(p.titleFr, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = color)
+                LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text(p.titleFr, style = MaterialTheme.typography.titleSmall, color = color) }) {
                     Text(p.whereFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 p.whyFr.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }

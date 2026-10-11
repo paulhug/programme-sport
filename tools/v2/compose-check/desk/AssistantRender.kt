@@ -22,7 +22,7 @@ fun main(args: Array<String>) {
     val out = File(args[0]).apply { mkdirs() }
     val dark = args.getOrNull(1) == "dark"
     val base = ReadinessFacts(enabled = true, modelTitle = "Gemma 4 E2B (2 Go)", filePresent = true)
-    runSkikoComposeUiTest(Size(430f * 2, 1300f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.canvas(1300f), DeskWindow.density) {
         mainClock.autoAdvance = false
         setContent {
             CompositionLocalProvider(LocalContext provides android.content.Context()) {

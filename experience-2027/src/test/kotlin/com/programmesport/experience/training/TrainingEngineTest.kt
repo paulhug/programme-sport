@@ -273,6 +273,10 @@ class TrainingEngineTest {
         assertTrue(PlanPreviews.of(upper, exercises).estimatedFr.startsWith(next.metaFr.substringBefore(" ·")))
         assertEquals("Sert : Force", next.goalsFr)
         assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée")), scene.trajectory)
+        // Ce que le moteur dit du créneau (« Prévisionnelle ») : une piste, jamais un rendez-vous.
+        val forecast = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(listOf(planned(upper, 45),
+            planned(run, 32).copy(stability = com.programmesport.experience.engines.SlotStability.FORECAST))), null, emptyList(), exercises, now, zone))
+        assertEquals("≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée · piste, pas un rendez-vous", forecast.trajectory.single().metaFr)
         assertEquals(listOf("Aujourd'hui", "Hier"), scene.recent.map { it.dayFr })
         assertEquals(listOf("Arrêtée", "Terminée"), scene.recent.map { it.outcomeFr })
         assertEquals("3 séries sur 3", scene.recent[1].setsFr)

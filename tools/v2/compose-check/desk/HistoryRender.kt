@@ -31,7 +31,7 @@ fun main(args: Array<String>) {
     val months = (1..12).filter { it != 7 }.map { m -> val d = LocalDate.of(2024, m, 1); b("samsung", d, d.plusMonths(1).minusDays(1), 26L, 58 + (m % 4), 50 + m % 3, 66 + m % 5) }
     var scene by mutableStateOf(HealthHistory.scene(HistoryInputs("resting_heart_rate", "bpm", "FC au repos", LocalDate.of(2019, 1, 1), today, HistoryResolution.YEAR, HistoryRead.Ready(years), null, today, zone)))
     var focus by mutableStateOf<Int?>(4)
-    runSkikoComposeUiTest(Size(430f * 2, 1100f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.canvas(1100f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun shot(name: String) {
             repeat(30) { mainClock.advanceTimeByFrame() }

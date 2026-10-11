@@ -21,7 +21,7 @@ import java.time.ZoneId
         Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth().verticalScroll(scrollState).padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.pageGap),
     ) {
-        if (title.isNotBlank()) androidx.compose.material3.Text(title, style = androidx.compose.material3.MaterialTheme.typography.headlineMedium)
+        if (title.isNotBlank()) FitText(title, androidx.compose.material3.MaterialTheme.typography.headlineMedium)
         content()
         androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
     }

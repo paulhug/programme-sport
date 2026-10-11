@@ -218,14 +218,9 @@ fun Metric(
  */
 @Composable
 fun SectionHeader(title: String, trailing: (@Composable () -> Unit)? = null) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        trailing?.invoke()
-    }
+    // Texte agrandi : l'action passe sous le titre plutôt que de le réduire à quelques lettres par ligne.
+    if (trailing == null) Text(title, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium)
+    else LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text(title, style = MaterialTheme.typography.titleMedium) }, trailing = trailing)
 }
 
 /**

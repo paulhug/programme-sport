@@ -152,6 +152,14 @@ data class SessionDecision(
     val progression: List<ProgressionState> = emptyList(),
     val feedback: List<FeedbackRequest> = emptyList(),
     val wouldChange: List<ChangeTrigger> = emptyList(),
+    /** Priorité de **programmation** (jamais l'effort), effort attendu, stabilité du créneau (jamais un rendez-vous) : voir SportTrajectory. */
+    val priority: SessionPriority? = null,
+    val intensity: SessionIntensity? = null,
+    val stability: SlotStability? = null,
+    /** Séance de repères : elle mesure, elle ne prouve aucune capacité actuelle. */
+    val calibration: Boolean = false,
+    val estimatedMinutes: Int? = null,
+    val goals: List<GoalLink> = emptyList(),
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }

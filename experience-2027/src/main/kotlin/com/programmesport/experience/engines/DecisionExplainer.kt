@@ -68,14 +68,16 @@ object DecisionExplainer {
 
     private fun changeFr(d: DoseDecision, zone: ZoneId): String {
         val b = d.baseline ?: return "Première fois : pas de référence."
-        val since = d.baselineAt?.let { " depuis le ${DAY.format(Instant.ofEpochMilli(it).atZone(zone))}" } ?: " (date de la référence non fournie)"
+        // Date inconnue : on renvoie à « la dernière référence », sans inventer de date.
+        val since = d.baselineAt?.let { " depuis le ${DAY.format(Instant.ofEpochMilli(it).atZone(zone))}" } ?: " par rapport à la dernière référence"
         val parts = mutableListOf<String>()
         val bl = b.loadKg; val tl = d.target.loadKg
         if (bl != null && tl != null && abs(tl - bl) > 1e-6) parts += (if (tl > bl) "+" else "−") + "${num(abs(tl - bl))} kg"
         if (b.reps != null && d.target.reps != null && b.reps != d.target.reps) parts += "${b.reps} → ${d.target.reps} répétitions"
         if (b.sets != d.target.sets) parts += "${b.sets} → ${d.target.sets} séries"
         if (b.seconds != null && d.target.seconds != null && b.seconds != d.target.seconds) parts += "${b.seconds} → ${d.target.seconds} s"
-        return if (parts.isEmpty()) "Comme la référence$since." else parts.joinToString(", ").replaceFirstChar { it.uppercase() } + since + "."
+        return if (parts.isEmpty()) (if (d.baselineAt == null) "Comme la dernière référence." else "Comme la référence$since.")
+            else parts.joinToString(", ").replaceFirstChar { it.uppercase() } + since + "."
     }
 
     private fun whyFr(d: DoseDecision, name: (String) -> String): String = when (d.cause) {

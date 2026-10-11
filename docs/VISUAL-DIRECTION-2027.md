@@ -46,6 +46,30 @@ Lumière/matière/élévation signalent état actif et profondeur d’action. Pr
 
 Durées : langage humain global, contextualisé (`1 h 05 min`, `45 s`, `5:30/km`), temps source et précision conservés en stockage/détail. Absence affichée comme absence. Auditer toutes surfaces, pas remplacer une seule chaîne.
 
+## Grand texte et petit écran (banc 360 dp, police 200 %)
+
+Constat du banc de bureau (2026-10-11, **pas une mesure Galaxy**) : la composition « étiquette + date, valeur ou
+bouton » sur une rangée réduisait l'étiquette à une colonne de lettres ; un titre coupait ses mots ; la seconde
+action d'une paire « précédent / suivant » s'effondrait en colonne invisible ; l'en-tête de séance et le rail
+occupaient tout l'écran et la série n'avait plus de place. Règles retenues, partagées par tous les univers
+(`LargeText2027.kt`) :
+
+- **Côte à côte seulement si l'étiquette garde sa place** (`LabelAndTrailing`) : sinon le compagnon passe dessous,
+  pleine largeur. `SectionHeader` l'applique partout.
+- **Les paires d'actions passent à la ligne** (`ActionPair`) ; les rangées de phases et de puces aussi (`FlowRow`).
+- **Aucun mot de titre coupé** (`FitText`) : la taille ne baisse que si le plus long mot ne tient pas (titre de page,
+  séance, parcours, objectif, historique). Le haut d'Aujourd'hui n'est pas modifié.
+- **Texte agrandi (≥ 130 %)** : la séance en cours fait défiler en-tête et rail avec le contenu (seule l'action reste
+  fixe) ; la barre de reprise garde où en est la séance et le repos ; le geste du jour pose le croquis au-dessus ;
+  les vues 3D passent en deux lignes de deux.
+- **Graphes** : marges et bandes d'étiquettes mesurées sur le texte réel ; une date ou une phase qui chevaucherait
+  la précédente est omise (son trait reste), jamais superposée ; la colonne lue garde toujours la sienne.
+- **Tables libellé / valeur** (synchronisation, étapes du modèle) : le libellé passe au-dessus de sa valeur ; les
+  minuteurs restent dans leur anneau (chiffres réduits, anneau légèrement agrandi).
+
+Les rendus `tools/v2/compose-check/desk/*` acceptent `DESK_WIDTH_DP=360 DESK_FONT_SCALE=2` ; les longues pages
+s'allongent avec la police (`DeskWindow.canvas`), les écrans de téléphone gardent 932 dp (`DeskWindow.size`).
+
 ## Ce que la recette 0.46 change maintenant
 
 Pinch et scroll sont des problèmes d’interaction prioritaires, pas de décoration. Les étapes ont besoin d’un cycle complet edit/delete/reorder. L’Assistant doit se réouvrir après plusieurs jours et traiter des sujets ordinaires sans biais sportif. La lenteur Santé exige profilage d’archive et pipeline rendu/IO, sans amputation des données. La portée `FLAG_SECURE` se décide selon confidentialité réelle, verrou et transitions ; ne pas promettre des captures libres avant cet audit.
