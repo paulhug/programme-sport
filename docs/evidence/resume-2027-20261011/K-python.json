@@ -1,0 +1,26 @@
+{
+  "runtime": "Local Python host lifecycle/storage fixtures only; no Android/KVM/Galaxy",
+  "tests": 30,
+  "failures": 0,
+  "errors": 0,
+  "ciControls": {
+    "supplyChain": {
+      "workflows": 13,
+      "findings": []
+    },
+    "workflowRefs": "13 no default ref",
+    "workflowSelfTrigger": "13 workflows, 10 push, all bounded"
+  },
+  "scope": [
+    "accelerated emulator ownership and space",
+    "library proof parser",
+    "health phase proof parser",
+    "bounded disposable disk cleanup"
+  ],
+  "previousIArtifact": {
+    "id": 11710264361,
+    "bytes": 80140,
+    "sha256": "9c385462169c98ab3a2fd57a317b7c8675c47eb9ec6d653e6660bcbd2453bd2a"
+  },
+  "nativeExecuted": 0
+}

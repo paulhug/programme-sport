@@ -61,3 +61,7 @@ jusqu'à un choix compatible, sans ajout automatique d'un second calcul.
 ## Checkpoint J — banc exécuté et proposition de transfert
 
 [Qualification J](evidence/resume-2027-20261011/J-LAB-REVIEW.md) : 164 sources Work compilées, 19 JUnit candidats SPORT verts, 27 vérifications de raccord dont 23 violations ; 6 JUnit Outdoor verts et quatre contre-exemples corrigés. SPORT décisions/progression bloquées ; correctifs Outdoor acceptables techniquement sur leur périmètre JVM, non adoptés dans l’application. [Proposition de transfert](WORK-TRANSFER-PROPOSAL-20261011.md), aucune nouvelle affectation imposée.
+
+## K — qualification Android et retours propriétaires
+
+WORK-H-01 fermé au niveau Robolectric : I réussit le build strict et le test corrigé (40 scènes). WORK-NATIVE-01 reste ouvert : post-build disque insuffisant, zéro ART. Correction de provisioning, 30 Python verts, nouvelle preuve ciblée attendue. Défauts SPORT transmis PR4/6112054273 ; qualification CE1–4 transmise PR3/6112054409. [Reçus K/I](evidence/resume-2027-20261011/K-DISK-AND-I.md).

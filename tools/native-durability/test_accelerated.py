@@ -70,6 +70,25 @@ class LaunchDiagnosticsTest(unittest.TestCase):
     def test_failed_boot_also_stops_the_emulator_before_removing_its_files(self):
         self._directory_lifetime(preflight=False, boot_fails=True)
 
+    def test_insufficient_disk_never_launches_an_emulator_or_claims_instrumentation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sdk=Path(directory)/"sdk";(sdk/"emulator").mkdir(parents=True)
+            (sdk/"emulator/source.properties").write_text("Pkg.Revision = 37.2.12\n")
+            output=Path(directory)/"receipt"
+            usage=type("Usage",(),{"free":1024})()
+            with patch.dict(os.environ,{"ANDROID_HOME":str(sdk)}), \
+                 patch.object(sys,"argv",["accelerated.py","--output",str(output)]), \
+                 patch.object(module,"command",return_value="synthetic-source\n"), \
+                 patch.object(module.os,"access",return_value=True), \
+                 patch.object(module.shutil,"disk_usage",return_value=usage), \
+                 patch.object(module.subprocess,"Popen") as launch:
+                with self.assertRaises(RuntimeError):module.main()
+                launch.assert_not_called()
+            report=json.loads((output/"accelerated.json").read_text())
+            self.assertEqual("DISK_CHECK",report["phase"])
+            self.assertEqual("NOT_COMPLETED",report["status"])
+            self.assertNotIn("failures",report)
+
     def _directory_lifetime(self, *, preflight, boot_fails):
         with tempfile.TemporaryDirectory() as directory:
             sdk = Path(directory) / "sdk"
@@ -84,6 +103,8 @@ class LaunchDiagnosticsTest(unittest.TestCase):
                 state["avd"] = Path(kwargs["env"]["ANDROID_AVD_HOME"])
                 self.assertTrue(state["avd"].is_dir())
                 self.assertTrue(kwargs["start_new_session"])
+                self.assertIn("-partition-size",args[0])
+                self.assertEqual("2048",args[0][args[0].index("-partition-size")+1])
                 return process
             def stop(owned):
                 self.assertIs(process, owned)
@@ -93,6 +114,7 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             with patch.dict(os.environ, {"ANDROID_HOME": str(sdk)}), patch.object(sys, "argv", argv), \
                  patch.object(module, "command", return_value="synthetic-source\n"), \
                  patch.object(module.os, "access", return_value=True), \
+                 patch.object(module.shutil,"disk_usage",return_value=type("Usage",(),{"free":8*1024**3})()), \
                  patch.object(module.subprocess, "Popen", side_effect=launch), \
                  patch.object(module.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "1\n")), \
                  patch.object(module, "stop_owned_emulator", side_effect=stop):

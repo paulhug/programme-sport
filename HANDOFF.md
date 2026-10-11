@@ -42,3 +42,5 @@ source `eaa99df1581ff53c330272ed6ce73743764cc882`.
 Aucune APK utilisateur, Release, Preview/signature, version, clé, secret, poids ou permission nouvelle.
 
 J : [banc exécuté](docs/evidence/resume-2027-20261011/J-LAB-REVIEW.md), 19 JVM SPORT verts mais 23/27 violations de raccord ; 6 JVM Outdoor verts et CE1–4 corrigés. Décisions/progression Mistral bloquées ; sources inchangées isolées, aucune adoption produit. [Transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md). Campagne I `38161337242` en cours ; ne pas la relancer sur un checkpoint documentaire.
+
+K : I terminé : build Android strict réussi, test Robolectric corrigé vert (40 scènes exactes, 38 avec muscles), puis échec EMULATOR_BOOT/DISK_SPACE_LOW ; zéro ART. [Reçus I et correctif disque](docs/evidence/resume-2027-20261011/K-DISK-AND-I.md). 30 Python verts, nettoyage borné du runner, garde 6 Gio et partition jetable 2 048 Mo. Campagne suivante compile les fixtures puis tente ART, sans rejouer les tests hôte acquis. Retours propriétaires publiés PR4 6112054273 / PR3 6112054409.

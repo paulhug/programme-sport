@@ -60,12 +60,10 @@ jobs:
           fi
           test -r /dev/kvm && test -w /dev/kvm
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight-reopen
-      - name: Compiler les fixtures internes et vérifier le complément 3D Android
+      - name: Compiler les fixtures internes déjà qualifiées sous Robolectric
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest \
-            --tests 'com.programmesport.adaptive.Movement3DNativePipelineTest.muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide' \
-            :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
+          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
       - name: Conserver les reçus ciblés hôte, même en cas d'échec
@@ -73,12 +71,12 @@ jobs:
         run: |
           set -euo pipefail
           if test -f build/reports/work-native/host-build-volatile.log; then
-            python3 tools/record_experience_2027_cycle.py --phase I-host \
+            python3 tools/record_experience_2027_cycle.py --phase K-compile \
               --log build/reports/work-native/host-build-volatile.log \
               --evidence-root resume-2027-20261011 --modules app-ui \
               --runtime 'GitHub runner; Gradle compile and Robolectric SDK34 CPU Skia; ART recorded separately; not physical/Galaxy'
             mkdir -p build/reports/work-native/host
-            cp docs/evidence/resume-2027-20261011/I-host/*.json build/reports/work-native/host/
+            cp docs/evidence/resume-2027-20261011/K-compile/*.json build/reports/work-native/host/
             if test -f app-ui/build/reports/experience-2027-native/pipeline.json; then
               cp app-ui/build/reports/experience-2027-native/pipeline.json build/reports/work-native/host/
               cp app-ui/build/reports/experience-2027-native/five-guides-native-skia.png build/reports/work-native/host/
@@ -88,6 +86,11 @@ jobs:
             fi
             rm build/reports/work-native/host-build-volatile.log
           fi
+      - name: Récupérer l'espace du runner avant ART en conservant APK et reçus
+        run: |
+          set -euo pipefail
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" \
+            --output build/reports/work-native/disk-space.json
       - name: Éprouver SQLCipher, Binder, carte et reprise sous ART
         run: |
           set -euo pipefail

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,9 @@ PLATFORM_METHODS = (
     "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
     "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
 )
+
+DISPOSABLE_PARTITION_MB = 2048
+MINIMUM_FREE_BYTES = 6 * 1024**3
 
 
 def command(args, *, env=None, timeout=60, input=None):
@@ -118,6 +122,12 @@ def main():
         temporary = tempfile.TemporaryDirectory(prefix="work-native-avd-")
         environment = isolated_avd_environment(temporary.name)
         avd_name = "work-native-" + Path(temporary.name).name.removeprefix("work-native-avd-")
+        report["phase"] = "DISK_CHECK"
+        report["storage"] = dict(freeBeforeAvdBytes=shutil.disk_usage(temporary.name).free,
+                                 requiredFreeBytes=MINIMUM_FREE_BYTES,
+                                 disposablePartitionMb=DISPOSABLE_PARTITION_MB)
+        if report["storage"]["freeBeforeAvdBytes"] < MINIMUM_FREE_BYTES:
+            raise RuntimeError("Insufficient disk for disposable emulator; refusing launch")
         report["phase"] = "AVD_CREATE"
         command([str(manager), "create", "avd", "--name", avd_name,
                  "--package", "system-images;android-34;google_apis;x86_64",
@@ -132,7 +142,7 @@ def main():
                 process = subprocess.Popen([str(emulator), "-avd", avd_name, "-port", "5554",
                     "-accel", "on", "-gpu", "software", "-no-window", "-no-audio",
                     "-no-snapshot", "-no-boot-anim", "-camera-back", "none", "-camera-front", "none",
-                    "-cores", "2", "-memory", "3072"], env=environment,
+                    "-cores", "2", "-memory", "3072", "-partition-size", str(DISPOSABLE_PARTITION_MB)], env=environment,
                     stdout=launch_log, stderr=subprocess.STDOUT, start_new_session=True)
                 serial = "emulator-5554"
                 command([str(adb), "start-server"])
