@@ -113,3 +113,25 @@ Work corrige l'acquittement du second START d'un service déjà foreground, ajou
 ## Q — P retrouvé
 
 P s'est arrêté avant compilation au second contrôle disque (4143714304octets libres). Aucun test du service P exécuté. Correctif provisioning Q : chemin de données AVD explicite et reçu du nettoyage, cause de l'espace non attribuée.17Python et3gardes CI verts ; [originaux et résultats](evidence/resume-2027-20261011/Q-P-RESULTS.md). Claude023b590 lu, nouveaux compléments non reportés.
+
+## Q/R/S/T — état de reprise du 12 octobre 2026
+
+| Classe | Lot | État exact | Prochaine action |
+| --- | --- | --- | --- |
+| C | Q, service et frontières acquises | 6 exécutions Robolectric ; 4 cas ART verts, plus lecteur app-ui après arrêt forcé | Conserver ; aucun replay sans défaut nouveau |
+| A | Archives Santé denses | Réouverture, corrections, original et cache vérifiés ART ; froid 38,567 s, cache 0,872 s | Dette de performance et Galaxy ouverts |
+| C | R, Claude 023b590 | Compilation stricte et 25 exécutions Robolectric (21 méthodes) vertes | Galaxy, taille d'affichage et TalkBack ouverts |
+| A | T, MapLibre | Révocation vs annulation SDK séparées ; fixture et phases affinées, 19 Python verts | Lire run 38184455208, Kotlin/ART encore attendus |
+| A | S, SPORT | 23 JUnit verts ; 38 anciens contrôles corrigés ; 2 digests nouveaux rouges | Mistral, retour PR4/6115140265 |
+| A | S, GEO | 24 JUnit, 4 anciens invariants et 2 temporaires verts ; fichier extérieur par .lock rouge | Grok, retour PR3/6115140375 |
+| B | Développements fonctionnels lourds | Six passations proposées, code conservé | Pas de nouvelle affectation sans décision |
+
+Grok HEAD 0a588e9 : documents/preuves supplémentaires seulement, sources de stockage S inchangées.
+Son dossier rapporte 4/5 tests instrumentés sous TCG, localisation sans livraison applicative prouvée ;
+ce n'est ni la campagne Work, ni du MapLibre, ni une validation physique. Work reste KVM.
+Claude 023b590 et Mistral 881530f revérifiés. Aucune PR fusionnée ni moteur adopté.
+
+[Q](evidence/resume-2027-20261011/Q-NATIVE-RESULTS.md),
+[R](evidence/resume-2027-20261011/R-CI-RESULTS.md),
+[S](evidence/resume-2027-20261011/S-CI-RESULTS.md),
+[T](evidence/resume-2027-20261011/T-MAP-BOUNDARY.md).

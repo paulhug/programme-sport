@@ -34,3 +34,21 @@ Aucun mandat agent nouveau n'est déclaré exécuté par ce document.
 Mistral 4fdfc507 et Grok 6a23db1 ont publié des correctifs des violations J/L : conservation de leurs anciennes preuves, fermeture conditionnée aux contre-épreuves Work sur les nouveaux blobs. Claude M grand texte et projection legacy reportés : 16 JVM verts, Android en qualification. Work garde les services et la persistance ; K apporte neuf cas ART bibliothèque et un lecteur après arrêt forcé verts, la plateforme demeure partielle.
 
 Les extensions Santé/Assistant restent à un agent à désigner ; les corrections de performance de stockage et d'assemblage restent Work. Les dates GPS facultatives de Grok sont une capacité candidate : aucun sidecar importé, aucune collecte ou conservation d'heures nouvelle. Le comportement sans heures doit rester honnête sur ce qui n'est pas observé ; qualification du contrat avant raccord. Claude conserve toutes ses responsabilités actuelles et aucune charge supplémentaire ne lui est imposée.
+
+## Actualisation Q/R/S — 12 octobre 2026
+
+Les six passations ci-dessus restent des propositions ; aucun chantier abandonné ni propriétaire inventé.
+SPORT 881530f ferme les anciens contre-exemples J/O, mais deux défauts de digest S bloquent encore
+l'adoption des décisions (retour Mistral PR4/6115140265). GEO ebc86ba corrige le confinement des
+temporaires ; le nouveau verrou crée un fichier extérieur à partir d'un lien, retour Grok PR3/6115140375.
+Le HEAD documentaire suivant 0a588e9 ne change pas ces sources. Ces corrections internes leur reviennent.
+
+Work garde le transport/rendu MapLibre, les permissions, les cycles de vie et la persistance.
+Q qualifie service, JNI sans poids, recréation et archives denses sous ART ; R qualifie le report Claude
+023b590 par 25 exécutions Robolectric. Les deux cartes restantes sont isolées dans T.
+Aucun modèle 3D, langage pédagogique, moteur géographique ou Coach concurrent Work créé.
+
+La sémantique Santé et la récupération/raisonnement Assistant restent à un agent à désigner.
+Le coût froid Santé (38,567 s dans la fixture Q) reste une dette mesurée, sans comparaison trompeuse
+avec le million de points K (autre corpus). Données privées, Galaxy/GPU/TalkBack et vraie inférence Gemma
+restent ouverts. Aucune rétention GPS ou extension de consentement adoptée à partir du contrat lab v8.
