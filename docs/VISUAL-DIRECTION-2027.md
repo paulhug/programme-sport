@@ -66,7 +66,8 @@ occupaient tout l'écran et la série n'avait plus de place. Règles retenues, p
   la précédente est omise (son trait reste), jamais superposée ; la colonne lue garde toujours la sienne. Santé :
   la bande des dates fait une fois et demie la hauteur d'une étiquette (la dernière valeur, centrée sur le bas du
   tracé, ne touche plus la date), le graphe grandit d'autant et garde sa zone tracée ; l'hypnogramme mesure ses
-  couloirs et sa marge sur le nom des phases, la régularité ses heures. À 100 %, rien ne bouge.
+  couloirs et sa marge sur le nom des phases, la régularité ses heures ; le profil Outdoor allonge son pied (ruban,
+  distances) et garde ses altitudes dans le cadre. À 100 %, rien ne bouge. Nombre et unité restent insécables.
 - **Mouvement d'une métrique** (avant → après) : à 200 %, le libellé passe au-dessus et les deux valeurs gardent
   leurs bords.
 - **Tables libellé / valeur** (synchronisation, étapes du modèle) : le libellé passe au-dessus de sa valeur ; les
