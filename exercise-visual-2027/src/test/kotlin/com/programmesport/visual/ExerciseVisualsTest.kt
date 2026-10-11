@@ -24,18 +24,30 @@ class ExerciseVisualsTest {
 
     private fun near(a: Float, b: Float, tol: Float = 0.6f) = abs(a - b) <= tol
 
+    /**
+     * Le profil est la projection du gréement 3D (§12.6) : un segment dessiné n'est jamais plus long que
+     * son os, seulement raccourci par la perspective quand il sort du plan ; le membre proche est
+     * exactement la projection du côté droit du gréement.
+     */
     @Test
     fun boneLengthsNeverChangeOnlyForeshortenWithinBounds() {
         ExerciseMotions.ALL.forEach { m ->
+            val m3 = com.programmesport.visual.rig3d.Motions3D.of(m.exerciseId)!!
             PHASES.forEach { p ->
                 val pose = m.pose(p)
                 Near.entries.forEach { s ->
-                    assertTrue("${m.exerciseId} cuisse", near((pose.knee(s) - pose.hip).length, Bones.THIGH))
-                    assertTrue("${m.exerciseId} jambe", near((pose.ankle(s) - pose.knee(s)).length, Bones.SHANK))
-                    assertTrue("${m.exerciseId} avant-bras", near((pose.wrist(s) - pose.elbow(s)).length, Bones.FOREARM))
-                    val upper = (pose.elbow(s) - pose.shoulder).length
-                    assertTrue("${m.exerciseId} bras $upper : raccourci perspectif seulement", upper <= Bones.UPPER_ARM + 0.6f && upper >= Bones.UPPER_ARM * 0.5f - 0.6f)
+                    listOf(Triple("cuisse", (pose.knee(s) - pose.hip).length, Bones.THIGH),
+                        Triple("jambe", (pose.ankle(s) - pose.knee(s)).length, Bones.SHANK),
+                        Triple("bras", (pose.elbow(s) - pose.shoulder).length, Bones.UPPER_ARM),
+                        Triple("avant-bras", (pose.wrist(s) - pose.elbow(s)).length, Bones.FOREARM)).forEach { (what, len, bone) ->
+                        assertTrue("${m.exerciseId} $p $what $len : raccourci perspectif seulement", len <= bone + 0.6f && len >= bone * 0.15f)
+                    }
                 }
+                val r = m3.frame(p).pose.let { it.leg(com.programmesport.visual.rig3d.Side.RIGHT) to it.arm(com.programmesport.visual.rig3d.Side.RIGHT) }
+                assertTrue("${m.exerciseId} $p genou", (pose.knee(Near.NEAR) - r.first.knee.xy()).length < 0.6f)
+                assertTrue("${m.exerciseId} $p cheville", (pose.ankle(Near.NEAR) - r.first.ankle.xy()).length < 0.6f)
+                assertTrue("${m.exerciseId} $p coude", (pose.elbow(Near.NEAR) - r.second.elbow.xy()).length < 0.6f)
+                assertTrue("${m.exerciseId} $p poignet", (pose.wrist(Near.NEAR) - r.second.wrist.xy()).length < 0.6f)
             }
         }
     }

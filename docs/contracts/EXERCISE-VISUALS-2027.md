@@ -256,9 +256,9 @@ exercice est le dessin de **sa** fiche.
 
 ## 12. Vers une vraie 3D manipulable — choix et programme de production
 
-État (2026-10-11, second lot) : **P0 codé et testé sur JVM ; P1 et l'étude P2 codés en prototype, fermé par
-défaut dans la fiche ; rien validé sur Galaxy, rien relu par un professionnel.** La figure de profil reste la
-référence des fiches, vignettes et explorateurs (§12.1 à §12.5).
+État (2026-10-11, second lot) : **P0 codé et testé sur JVM — le profil est la projection de la 3D (§12.6) ;
+P1 et l'étude P2 codés en prototype, fermé par défaut dans la fiche ; rien validé sur Galaxy, rien relu par
+un professionnel.** La vue de profil reste la référence des fiches, vignettes et explorateurs (§12.1 à §12.6).
 
 **Choix** : un gréement 3D maison, en Kotlin pur dans ce module, **prolongement du gréement de profil**
 (mêmes os, mêmes contraintes de cinématique inverse — pied au sol, mains sur la barre, barre au-dessus du
@@ -338,10 +338,8 @@ toujours verts :
 - **Squat, « Debout »** : genoux fléchis de **20°** (le guide dit « genoux tendus ») → moins de 5°.
 - **Soulevé de terre, « Verrouillage »** : genoux fléchis de **16°** → moins de 5°.
 
-Restent dans le profil, mesurés et non corrigés : les bras raccourcis du développé couché et de la
-traction (`upperArmScale`, §12 constat) et la barre haute du développé couché. Les corriger revient à
-dessiner le profil comme projection de la 3D (raccourci par segment) : c'est l'étape suivante, après
-relecture.
+Les bras raccourcis à la main du développé couché et de la traction et la barre trop haute du
+développé couché sont corrigés par le §12.6 : le profil est désormais la projection de la 3D.
 
 ### 12.3 P1 prototype — `Figure3D`
 
@@ -380,6 +378,34 @@ Preuves : `previews/rig3d-sheet-{light,dark}.png` (5 guides × 4 vues), `preview
 - Relecture professionnelle des angles hors plan (décision du propriétaire) ; aucune validation
   biomécanique n'est revendiquée.
 - Compilation Android, Robolectric, Galaxy (CW-PEDAGOGY-004).
-- Profil dessiné comme projection de la 3D (raccourci par segment) ; vignettes inchangées.
 - Rôles musculaires sur les volumes ; deux doigts pour l'élévation ; guides suivants (P3).
 - Cinq guides avancés sur 201 exercices : la 3D ne concerne qu'eux.
+
+### 12.6 Le profil est la projection de la 3D
+
+`ExerciseMotion.sagittal(phase)` garde la résolution plane (tronc, bassin, trajet de la barre, pieds) ;
+`pose(phase)`, `faultPose` et `setupPose` sont désormais **la projection de profil du gréement 3D**
+(`ProfileProjection`) : chaque segment a la direction et la longueur qu'il a vu de côté (`Pose` porte un
+raccourci par segment : bras, avant-bras, cuisse, jambe ; jamais un allongement). Le membre proche est
+exactement la projection du côté droit ; le membre lointain garde le décalage de dessin du profil, aux
+mêmes longueurs projetées. Un seul moteur de figure : fiches, vignettes, explorateurs, aperçus et 3D
+dessinent la même posture.
+
+Conséquences visibles, mesurées :
+
+- **Développé couché** : bras tendus à la largeur de prise, la barre est 5,3 cm plus bas en haut ; les
+  crochets du rack sont réglés à l'allonge réelle **à cette largeur** (sans quoi ils étaient hors de
+  portée) ; en bas, l'avant-bras est vertical et le bras paraît raccourci par son écartement.
+- **Traction** : le coude se place là où l'avant-bras s'écarte le moins de la verticale de face et de
+  profil (les deux ne peuvent être vrais à la fois à cette hauteur d'épaules : constat 3D) ; en haut,
+  coudes le long du corps, avant-bras presque verticaux de profil.
+- **Squat, soulevé de terre, pompe** : cuisses et jambes raccourcies par l'ouverture vers les pointes de
+  pieds ; genoux tendus debout (§12.2).
+
+Preuves : `ExerciseVisualsTest` (segment dessiné ≤ son os, et membre proche = projection exacte du
+gréement à 21 phases × 5 guides), 44 tests du module verts ; parcours `ExplorerTest` réécrit sur sa
+preuve (un muscle filtré n'est jamais choisi — un muscle encore visible sous le doigt peut l'être) ;
+vignettes régénérées (`previews/guide-thumbnails-{light,dark}.png`).
+
+La 3D peut aussi **jouer une répétition au tempo du guide** (`RepTimeline`, repères et jamais une
+prescription) : l'étape et la respiration s'écrivent pendant la lecture ; désactivé en mouvement réduit.

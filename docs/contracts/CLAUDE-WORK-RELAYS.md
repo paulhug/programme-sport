@@ -527,13 +527,16 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
   l'articulation, bornes, invariants), `Motions3D` (cinq guides, réglages hors plan justifiés, fautes hors
   plan), `View3D` (vues nommées, orbite, toucher), `Readings3D`, `Figure3D` (volumes en `DrawOp`) ;
   `ExerciseMotions` : jambes tendues (`STRAIGHT_LEG`) au « debout » du squat, au verrouillage du soulevé
-  de terre et sur toute la pompe (genou qui plie vers le sol). App-ui : `Movement3D2027.kt` (composant,
+  de terre et sur toute la pompe (genou qui plie vers le sol) ; **le profil dessiné est la projection de
+  la 3D** (`ProfileProjection`, raccourci par segment dans `Pose`, crochets du rack à l'allonge réelle :
+  fiches, vignettes et explorateurs changent pour les cinq guides, §12.6). App-ui : `Movement3D2027.kt` (composant,
   entrée **fermée par défaut**, peintre injecté), `Movement3DNative.kt` (`NativeScene3DPainter` sur
   `NativeDrawOps`), une ligne dans `ExerciseDetails` (après l'explorateur, guides seulement). Test :
   `Movement3D2027JourneyTest` (3).
 - **Besoin Work** : reporter (pas de fusion : `ExerciseDetails` diffère chez Work), compiler ; Robolectric
-  (`Movement3D2027JourneyTest`, `ExerciseExplorer2027Test` et tests de la fiche : les figures de profil du
-  squat, du soulevé de terre et de la pompe ont changé aux genoux) ; **Galaxy** : temps de préparation
+  (`Movement3D2027JourneyTest`, `ExerciseExplorer2027Test` et tests de la fiche : les figures de profil des
+  cinq guides ont changé — genoux, bras raccourcis par la perspective, barre et crochets du développé
+  couché) ; rien ne change de format (`DrawOp`, zones de toucher, `SavedState`) ; **Galaxy** : temps de préparation
   d'une image 3D (une compilation `NativeDrawOps` par image pendant l'orbite ou le défilement de phase —
   si c'est trop lent, le signaler, Claude décide de la mise en cache), mémoire, glissé horizontal sans
   voler le défilement vertical de la fiche, police 200 %, TalkBack (actions « Vue suivante », « Phase

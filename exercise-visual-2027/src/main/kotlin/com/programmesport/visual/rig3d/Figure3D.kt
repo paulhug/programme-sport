@@ -267,7 +267,7 @@ class Figure3D(val theme: AnatomyTheme) {
                     box(Vec3(x, (top + 44f + 924f) / 2, 0f), Vec3.X * 12f, Vec3.DOWN * ((924f - top - 44f) / 2), Vec3.Z * 40f, frameTone, v, out)
                     box(Vec3(x, 925f, 0f), Vec3.X * 16f, Vec3.DOWN * 5f, Vec3.Z * 74f, frameTone, v, out)
                 }
-                val setup = BenchPress.setupPose()
+                val setup = BenchPress.sagittalSetup()
                 val hooks = BenchPress.landmark(Anchor.HOOKS, setup, -1f)!!
                 val safety = BenchPress.landmark(Anchor.SAFETY, setup, -1f)!!
                 val uprightX = safety.x - 150f

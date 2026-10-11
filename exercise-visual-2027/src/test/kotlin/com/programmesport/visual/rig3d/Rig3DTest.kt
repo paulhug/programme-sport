@@ -126,7 +126,7 @@ class Rig3DTest {
         assertEquals(0f, Bench3D.shiftMm(1f), 0.01f)
         // Tronc, bassin et tête restent ceux du profil à moins de 3 cm, partout.
         for (m in Motions3D.ALL) for (ph in phases) {
-            val f = m.frame(ph); val p2 = m.motion.pose(ph)
+            val f = m.frame(ph); val p2 = m.motion.sagittal(ph)
             val d = (f.pose.pelvis.xy() - p2.hip).length * UNIT_MM
             assertTrue("${m.exerciseId} $ph : $d mm", d < 30f)
             assertEquals(f.bodyShiftMm, d, 0.5f)

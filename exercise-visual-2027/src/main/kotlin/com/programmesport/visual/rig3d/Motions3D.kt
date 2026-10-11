@@ -55,7 +55,11 @@ interface Motion3D {
     val floorY: Float? get() = motion.floorY
     val faults: List<Fault3> get() = emptyList()
 
-    fun frame(phase: Float, fault: Fault3? = null): Frame3
+    fun frame(phase: Float, fault: Fault3? = null): Frame3 = frameFrom(base(phase, fault), phase, fault)
+    /** La posture plane de départ (profil résolu dans le plan) que le gréement complète. */
+    fun base(phase: Float, fault: Fault3? = null): Pose = motion.sagittal(phase)
+    /** Résout la 3D à partir d'une posture plane donnée (posture juste, fautive ou d'installation). */
+    fun frameFrom(base: Pose, phase: Float, fault: Fault3? = null): Frame3
     fun pose(phase: Float) = frame(phase).pose
 
     /** Ce que la 3D a dû déplacer par rapport au profil à cette phase (mm, 0 si rien). */
@@ -183,14 +187,8 @@ object Bench3D : Motion3D {
     private const val WRIST_BELOW_BAR = 18f
     private val feet = Solve3.Feet(half = 110f, toeOutDeg = 15f)
 
-    /** Demi-largeur de prise (centre des mains), calculée une fois. */
-    val gripHalf: Float = run {
-        val p = BenchPress.pose(1f)
-        val s = Vec3.of(p.shoulder, Body3D.SHOULDER_HALF)
-        val w = p.wrist(Near.NEAR)
-        val e = Vec3(w.x, w.y + Bones.FOREARM, 0f)
-        s.z + sqrt(Bones.UPPER_ARM * Bones.UPPER_ARM - (e.x - s.x).let { it * it } - (e.y - s.y).let { it * it })
-    }
+    /** Demi-largeur de prise (centre des mains) : celle du mouvement plan, qui en règle aussi les crochets. */
+    val gripHalf: Float get() = BenchPress.gripHalf3D
 
     override val faults = listOf(Fault3.ELBOWS_FLARED)
 
@@ -201,8 +199,8 @@ object Bench3D : Motion3D {
             "« Un peu plus écartés que les hanches, à peu près sous les genoux »."),
     )
 
-    private fun base(phase: Float, fault: Fault3?) =
-        if (fault == Fault3.ELBOWS_FLARED) BenchPress.faultPose(FaultKind.BAR_TOO_HIGH, phase)!! else BenchPress.pose(phase)
+    override fun base(phase: Float, fault: Fault3?) =
+        if (fault == Fault3.ELBOWS_FLARED) BenchPress.sagittalFault(FaultKind.BAR_TOO_HIGH, phase)!! else BenchPress.sagittal(phase)
 
     /** Poignets sur la barre à cette phase, ramenés à l'allonge réelle si le profil les plaçait trop haut. */
     private fun wrists(p: Pose): Map<Side, Vec3> {
@@ -221,8 +219,8 @@ object Bench3D : Motion3D {
         reach.circle.onPlane(t.axis, sh dot t.axis).maxByOrNull { it.y } ?: reach.circle.toward(Vec3.Z * s.sign.toFloat())
     }
 
-    override fun frame(phase: Float, fault: Fault3?): Frame3 {
-        val p = base(phase, fault)
+    override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
+        val p = base
         val w = wrists(p)
         val pose = Solve3.pose(p, Vec(0f, 0f), feet, w, if (fault == Fault3.ELBOWS_FLARED) elbowsT else forearmVertical)
         val barY = w.getValue(Side.RIGHT).y - WRIST_BELOW_BAR
@@ -264,12 +262,20 @@ object PullUp3D : Motion3D {
         return Vec(0f, minOf(0f, lowest - sh.y))
     }
 
+    /**
+     * « En haut, les avant-bras sont à peu près verticaux » : à la hauteur d'épaules du profil, ils ne
+     * peuvent pas l'être à la fois de face et de profil (constat 3D). Le coude se place là où l'avant-bras
+     * s'écarte le moins de la verticale dans les deux vues, sous la ligne épaule–main.
+     */
     private val rule = Solve3.ElbowRule { s, reach, _, w, _ ->
-        reach.circle.onPlane(Vec3.Z, w.z).maxByOrNull { it.y } ?: reach.circle.toward(Vec3.Z * s.sign.toFloat() + Vec3.DOWN)
+        reach.circle.argmin { e ->
+            val a = Angles3.fromVertical(e, w, Vec3.Z); val b = Angles3.fromVertical(e, w, Vec3.X)
+            a * a + b * b + if (e.y < reach.circle.center.y) 1e5f else 0f
+        }
     }
 
-    override fun frame(phase: Float, fault: Fault3?): Frame3 {
-        val p = PullUp.pose(phase)
+    override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
+        val p = base
         val h = half(fault)
         val w = Side.entries.associateWith { s -> Vec3(BAR.x, BAR.y + 18f, s.sign * h) }
         val lift = lift(p, h)
@@ -301,8 +307,8 @@ object Squat3D : Motion3D {
 
     private val rule = Solve3.ElbowRule { _, reach, _, _, t -> reach.circle.toward(-t.axis - t.front * 0.4f) }
 
-    override fun frame(phase: Float, fault: Fault3?): Frame3 {
-        val p = BackSquat.pose(phase)
+    override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
+        val p = base
         val lift = Vec(0f, Solve3.legLift(p, feet))
         val w2 = p.wrist(Near.NEAR) + lift
         val w = Side.entries.associateWith { s -> Vec3(w2.x, w2.y, s.sign * gripHalf) }
@@ -333,7 +339,7 @@ object Deadlift3D : Motion3D {
     val gripHalf: Float = run {
         val probe = Side.entries.associateWith { s -> Vec3(0f, 0f, s.sign * Body3D.SHOULDER_HALF) }
         val widest = (0..20).maxOf { k ->
-            val p = Deadlift.pose(k / 20f)
+            val p = Deadlift.sagittal(k / 20f)
             val w = p.wrist(Near.NEAR)
             Solve3.pose(p, Vec(0f, Solve3.legLift(p, feet)), feet, probe.mapValues { (_, v) -> Vec3(w.x, w.y, v.z) }, { _, r, _, _, t -> r.circle.toward(-t.front) })
                 .leg(Side.RIGHT).knee.z
@@ -355,14 +361,14 @@ object Deadlift3D : Motion3D {
 
     /** Ce qu'il faut descendre de plus, au départ, pour que la barre posée au sol soit atteinte bras tendus. */
     private val floorDrop: Float = run {
-        val p = Deadlift.pose(1f)
+        val p = Deadlift.sagittal(1f)
         val drop = Solve3.legLift(p, feet)
         (p.wrist(Near.NEAR).y - hangY(p, drop)).coerceAtLeast(0f)
     }
 
-    override fun frame(phase: Float, fault: Fault3?): Frame3 {
-        val p = Deadlift.pose(phase)
-        val e = phase * phase * (3 - 2 * phase)
+    override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
+        val p = base
+        val e = phase.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
         val drop = Solve3.legLift(p, feet) + floorDrop * e
         val y = hangY(p, drop)
         val w2 = p.wrist(Near.NEAR)
@@ -402,8 +408,8 @@ object PushUp3D : Motion3D {
         reach.circle.argmin { e -> kotlin.math.abs(Solve3.flare(t, s, sh, e) - flare) + if (((e - reach.circle.center) dot t.front) > 0f) 1000f else 0f }
     }
 
-    override fun frame(phase: Float, fault: Fault3?): Frame3 {
-        val p = PushUp.pose(phase)
+    override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
+        val p = base
         val w2 = p.wrist(Near.NEAR)
         val w = Side.entries.associateWith { s -> Vec3(w2.x, w2.y, s.sign * handHalf) }
         val pose = Solve3.pose(p, Vec(0f, 0f), feet, w, rule(if (fault == Fault3.ELBOWS_FLARED) 88f else FLARE_DEG))

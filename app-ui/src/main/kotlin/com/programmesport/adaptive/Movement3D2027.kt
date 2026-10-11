@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +48,10 @@ import com.programmesport.visual.rig3d.NamedView
 import com.programmesport.visual.rig3d.Orbit3D
 import com.programmesport.visual.rig3d.Readings3D
 import com.programmesport.visual.rig3d.Scene3D
+import com.programmesport.visual.explorer.RepTimeline
+import com.programmesport.visual.guide.Guides
 import kotlin.math.abs
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -108,6 +112,21 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
     val fault = faultName?.let { n -> motion.faults.firstOrNull { it.name == n } }
     val scope = rememberCoroutineScope()
     val turn = remember { Animatable(0f) }
+    // Une répétition au tempo du guide (repères, jamais une prescription) ; jamais en mouvement réduit.
+    // Un guide illisible ne retire que la lecture au tempo, jamais la 3D.
+    val timeline = remember(motion.exerciseId) { runCatching { Guides.of(motion.exerciseId)?.let { RepTimeline.of(it) } }.getOrNull() }
+    var playing by remember(motion.exerciseId) { mutableStateOf(false) }
+    var step by remember(motion.exerciseId) { mutableStateOf<RepTimeline.Sample?>(null) }
+    LaunchedEffect(playing, reducedMotion, timeline) {
+        val t = timeline
+        if (!playing || reducedMotion || t == null) { if (reducedMotion) playing = false; step = null; return@LaunchedEffect }
+        val start = withFrameNanos { it }
+        while (isActive) {
+            val now = withFrameNanos { it }
+            val s = t.at((now - start) / 1e9f)
+            step = s; phase = s.rigPhase
+        }
+    }
 
     fun goTo(v: NamedView) {
         val from = Orbit3D(yaw, pitch); val to = Orbit3D.of(v)
@@ -137,8 +156,8 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
                 stateDescription = named?.labelFr ?: orbit.describeFr()
                 customActions = listOf(
                     CustomAccessibilityAction("Vue suivante") { goTo(NamedView.entries[((named?.ordinal ?: -1) + 1) % NamedView.entries.size]); true },
-                    CustomAccessibilityAction("Phase suivante") { phase = phases.firstOrNull { it.at > phase + 1e-3f }?.at ?: phase; true },
-                    CustomAccessibilityAction("Phase précédente") { phase = phases.lastOrNull { it.at < phase - 1e-3f }?.at ?: phase; true },
+                    CustomAccessibilityAction("Phase suivante") { playing = false; phase = phases.firstOrNull { it.at > phase + 1e-3f }?.at ?: phase; true },
+                    CustomAccessibilityAction("Phase précédente") { playing = false; phase = phases.lastOrNull { it.at < phase - 1e-3f }?.at ?: phase; true },
                 )
             }
             .testTag("m3d-canvas")) {
@@ -188,15 +207,24 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Phase : $phaseFr", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Slider(phase, { phase = it }, Modifier.fillMaxWidth().semantics { stateDescription = phaseFr }.testTag("m3d-phase"))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(step?.let { "${it.segment.phase.labelFr}" + (it.segment.breathing?.let { b -> " · ${b.labelFr.lowercase()}" } ?: "") } ?: "Phase : $phaseFr",
+                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("m3d-phase-label"),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (timeline != null) OutlinedButton({ playing = !playing }, Modifier.heightIn(min = 48.dp).testTag("m3d-play"), enabled = !reducedMotion) {
+                    Text(if (reducedMotion) "Mouvement réduit" else if (playing) "Pause" else "Lire au tempo")
+                }
+            }
+            Slider(phase, { playing = false; phase = it }, Modifier.fillMaxWidth().semantics { stateDescription = phaseFr }.testTag("m3d-phase"))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 phases.forEach { p ->
-                    TextButton({ phase = p.at }, Modifier.heightIn(min = 48.dp).testTag("m3d-phase-${phases.indexOf(p)}"),
+                    TextButton({ playing = false; phase = p.at }, Modifier.heightIn(min = 48.dp).testTag("m3d-phase-${phases.indexOf(p)}"),
                         contentPadding = PaddingValues(horizontal = 8.dp)) { Text(p.labelFr, fontWeight = if (abs(p.at - phase) < 1e-3f) FontWeight.Bold else FontWeight.Normal) }
                 }
             }
         }
+        if (reducedMotion && timeline != null) Text("Mouvement réduit : parcourez la répétition au curseur ou par phase.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.testTag("m3d-readings"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline("Ce que l'on lit sur le gréement")
             readings.forEach { r ->

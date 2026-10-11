@@ -108,7 +108,10 @@ class ExerciseExplorerTest {
         assertEquals("Muscle principal", card.subtitleFr)
         assertTrue(card.lines.first().second.startsWith("Tend les coudes"))
         val (s2, _) = run(s0.copy(roles = MuscleRole.entries.toSet() - MuscleRole.PRIMARY), ExplorerEvent.Tap(c))
-        assertTrue("un muscle filtré ne se sélectionne pas", s2.selection !is Selection.Muscle)
+        // Le triceps filtré ne se sélectionne plus ; un muscle encore visible sous le doigt peut l'être.
+        val after = s2.selection
+        assertTrue("un muscle filtré ne se sélectionne pas", after !is Selection.Muscle || !after.structure.contains("triceps"))
+        assertTrue(after !is Selection.Muscle || explorer.info(after).subtitleFr != "Muscle principal")
     }
 
     @Test

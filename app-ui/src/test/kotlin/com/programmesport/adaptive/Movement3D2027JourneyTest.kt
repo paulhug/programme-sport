@@ -82,6 +82,27 @@ class Movement3D2027JourneyTest {
         val label = compose.onNodeWithTag("m3d-view-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
         assertTrue(label, label.startsWith("Vue libre") || label == "Face" || label == "Profil")
         assertTrue(label != "Trois-quarts")
+        // Une répétition au tempo du guide : l'étape et la respiration se lisent, la pause rend la main.
+        compose.onNodeWithTag("m3d-play").performScrollTo()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("m3d-play").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        repeat(90) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag("m3d-play").assertTextContains("Pause", substring = true)
+        val playing = compose.onNodeWithTag("m3d-phase-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        assertTrue(playing, !playing.startsWith("Phase :"))
+        compose.onNodeWithTag("m3d-play").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeBy(100)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("m3d-phase-label").assertTextContains("Phase :", substring = true)
+    }
+
+    @Test fun reducedMotionOffersNoPlaybackButEveryPhase() {
+        show("deadlift", reduced = true)
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.onNodeWithTag("m3d-play").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("m3d-phase-1").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Passage des genoux")
     }
 
     @Test fun talkBackReachesEveryViewWithoutGestures() {
