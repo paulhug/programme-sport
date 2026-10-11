@@ -1,0 +1,52 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.programmesport.experience.health.BriefOpening
+import com.programmesport.experience.health.HealthBriefScene
+
+/**
+ * Le brief Santé (WC-G46-HEALTH-01), en tête de l'accueil : un court texte daté, au rythme de la
+ * journée, qui n'invente rien — lignes de faits sourcés, changements démontrables rattachés à leur
+ * mesure, au plus une ouverture facultative. Un filet à gauche, pas une carte de plus.
+ */
+@Composable
+internal fun HealthBrief2027(scene: HealthBriefScene, open: (BriefOpening) -> Unit) {
+    val accent = MaterialTheme.colorScheme.secondary
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).testTag("health-brief")
+        .semantics(mergeDescendants = false) { contentDescription = "${scene.titleFr}, ${scene.datedFr}. ${scene.lines.joinToString(" ") { it.textFr }}" },
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(accent.copy(alpha = .7f), RoundedCornerShape(2.dp)))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
+                    modifier = Modifier.testTag("health-brief-title"))
+                Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("health-brief-date"))
+            }
+            scene.lines.forEachIndexed { i, line ->
+                Text(line.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("health-brief-line-$i"))
+            }
+            scene.suggestion?.let { s ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(s.textFr, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = accent)
+                    TextButton({ open(s.opening) }, Modifier.offset(x = (-12).dp).testTag("health-brief-open")) { Text(s.actionFr) }
+                }
+            }
+            Text(scene.basisFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("health-brief-basis"))
+            Text(scene.boundaryFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

@@ -285,3 +285,55 @@ refusée au lieu d'être lue à une échelle plus large. L'historique (`experien
 Preuves : `HealthHistoryTest` (4), `HealthHistory2027JourneyTest` (2, Compose desktop), parcours
 `Health2027JourneyTest` inchangés (15), captures (`HistoryRender`). Non vérifié ici : la synthèse
 réelle de Work sur l'archive privée, Robolectric, Galaxy.
+
+## 14. Synchronisation lisible (recette Galaxy 0.46, WC-G46-SYNC-01, 2026-10-11)
+
+État : **conçu et codé par Claude** ; compilation Android, Robolectric et Galaxy : Work (CW-HEALTH-009).
+
+En tête de « Données et sources » (`SyncHubScreen`), `HealthSyncOverview2027` dit l'histoire d'une
+synchronisation Health Connect en une page, à partir des faits déjà tenus par la plateforme
+(`HealthAutoState`, `HealthAccess`, aperçu manuel) — moteur pur `HealthSync` :
+
+- **Où l'on en est**, en une phrase : « 12 éléments attendent votre confirmation », « À jour ·
+  dernière lecture complète hier à 23:04 », « Sommeil quotidien : autorisation retirée, plus lu »,
+  « Lectures automatiques en pause : rien n'est relu sans vous », « Dernière lecture interrompue ;
+  nouvel essai prévu aujourd'hui à 15:00 »…
+- **Les quatre étapes** en frise verticale — lecture, aperçu (chiffré sur le téléphone), **votre
+  confirmation (toujours demandée, jamais automatique)**, journal (révisions et corrections gardées)
+  — chacune dite « fait / à vous / en attente / bloqué » en mots et en signe.
+- **L'action utile maintenant** (vérifier l'aperçu, lire maintenant, reprendre, revoir les
+  autorisations), puis les faits : données autorisées, voulues mais non autorisées, arrière-plan.
+- **Ce qui ne se fait jamais** : confirmation à votre place, absence lue comme zéro ou comme
+  suppression, envoi à un serveur ; une correction source arrive comme une révision datée.
+- **Arrêter : trois choses différentes**, un sélecteur ; chacune liste ce qui change (×) et ce qui
+  reste (✓) **avant** le bouton. *Pause* : lectures automatiques arrêtées, autorisations, aperçu et
+  journal gardés. *Déconnecter* : autorisations retirées, lectures désactivées, **aperçu non confirmé
+  abandonné** (comme `HealthImporter.disconnect`), journal gardé. *Effacer* : le journal local
+  **entier** (pas seulement la santé), autorisations et source inchangées — **aucun bouton ici** :
+  Réglages, avec sa confirmation protégée ; une seule copie importée se retire ligne par ligne.
+
+Aucune politique nouvelle : pas de confirmation automatique après consentement (non adoptée ;
+toute évolution relève du propriétaire et de Work), pas de rétention inventée (SEC-O2 reste au
+propriétaire). Preuves : `HealthSyncTest` (4), `HealthSync2027JourneyTest` (3, banc desktop), rendus
+clair/sombre relus.
+
+## 15. Le brief (recette Galaxy 0.46, WC-G46-HEALTH-01, 2026-10-11)
+
+État : **conçu et codé par Claude**, raccordé dans `Health2027` (accueil) ; hôte : CW-HEALTH-009.
+
+Sous le titre de l'accueil Santé, `HealthBrief2027` (moteur `HealthBrief`) : un court texte **daté**
+(« Ce matin · vendredi 9 octobre, 09:30 ») qui suit l'heure — **matin** : la nuit, le cœur, la séance
+récente ; **après-midi** : le mouvement en cours, la séance, la nuit ; **soir** : la journée, la séance,
+le cœur. Il ne lit que la scène d'accueil déjà composée : faits sourcés, changements démontrables
+**rattachés à leur ligne** (« FC au repos 58 bpm, aujourd'hui à 06:54 (Samsung Health) — plus haute que
+27 de vos 30 mesures précédentes »), au plus deux autres écarts ; « Les écarts sont comparés à vos
+propres mesures récentes, sans autre conclusion », dit une fois. **Au plus une ouverture**, facultative
+et toujours vers du réel : « Voir vos nuits » (une nuit hors de vos habitudes, sans dire si c'est bien
+ou mal), « Voir la récupération » (un signal cardio ou de récupération hors habitudes, « sans cause
+connue ici »), « Ouvrir « Mobilité et contrôle » » (après une séance, l'après-midi ou le soir, si l'hôte
+sait ouvrir la séance type). Aucun score, aucune cause, aucun diagnostic ; « pas un avis médical ».
+Rien reçu ou lecture limitée : pas de brief (l'accueil dit déjà pourquoi). **Aujourd'hui** n'en reçoit
+pas de copie : pas de surcharge, ses « Signaux reçus » restent la synthèse discrète.
+
+Preuves : `HealthBriefTest` (4) sur les fixtures synthétiques, `HealthSync2027JourneyTest` (brief daté,
+ouverture transmise), parcours Santé existants inchangés (17/17 au banc desktop).

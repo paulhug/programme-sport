@@ -852,6 +852,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             assistant = openAssistantWithContext,
                             initialMetricKey = healthMetricKey,
                             metricRequest = healthMetricRequest,
+                            // Brief Santé (WC-G46-HEALTH-01) : séances guidées terminées du journal ; la mobilité ouvre sa vraie séance type.
+                            training = remember(state.sessions) {
+                                state.sessions.filter { it.finished != null }.sortedByDescending { it.finished }.take(3).map { s ->
+                                    com.programmesport.experience.health.TrainingFact(com.programmesport.experience.training.Readable.planFr(s.plan.name),
+                                        java.time.Instant.ofEpochMilli(s.finished!!), HumanDuration.seconds((s.finished!! - s.started) / 1000))
+                                }
+                            },
+                            openMobility = vm.pack.templates.firstOrNull { it.id == "mobility" }?.let { t -> { showPlan(t) } },
                         )
                         2 ->
                             LibraryScreen(

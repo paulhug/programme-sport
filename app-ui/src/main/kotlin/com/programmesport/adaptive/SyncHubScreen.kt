@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,12 +89,60 @@ fun SyncHubScreen(
     LaunchedEffect(Unit) { runGuarded(vm, "l'ouverture du centre") { vm.health.refresh() } }
 
     val healthRun = SyncRuns.latest(state.syncRuns, "health_connect")
+    // Synchronisation lisible (WC-G46-SYNC-01) : lecture → aperçu → confirmation → journal, et trois arrêts distincts.
+    val importState by vm.health.state.collectAsState()
+    val autoState by vm.healthAuto.preferences.state.collectAsState()
+    val autoAccess by vm.healthAuto.access.collectAsState()
+    val autoError by vm.healthAuto.error.collectAsState()
+    LaunchedEffect(Unit) { runGuarded(vm, "l'état des lectures automatiques") { vm.healthAuto.refresh() } }
+    val syncScene = remember(importState, autoState, autoAccess, autoError, now) {
+        val access = autoAccess ?: importState.access
+        val zone = java.time.ZoneId.systemDefault()
+        com.programmesport.experience.health.HealthSync.scene(com.programmesport.experience.health.SyncFacts(
+            availability = when (access?.availability) {
+                HealthAvailability.AVAILABLE -> com.programmesport.experience.health.SyncAvailability.AVAILABLE
+                HealthAvailability.UPDATE_REQUIRED -> com.programmesport.experience.health.SyncAvailability.UPDATE_REQUIRED
+                else -> com.programmesport.experience.health.SyncAvailability.UNAVAILABLE
+            },
+            categories = HealthCategory.entries.map { c ->
+                com.programmesport.experience.health.SyncCategory(c.title, c in autoState.config.categories, c in access?.granted.orEmpty())
+            },
+            autoEnabled = autoState.config.enabled, autoStatus = autoState.status,
+            backgroundWanted = autoState.config.background, backgroundAvailable = access?.backgroundAvailable == true,
+            backgroundGranted = access?.backgroundGranted == true,
+            lastAttempt = autoState.lastAttempt, lastSuccess = autoState.lastSuccess, pending = autoState.pendingCount,
+            manualReview = importState.review != null, readingNow = importState.busy,
+            nextWindow = autoState.config.windows.takeIf { autoState.config.enabled }?.map { nextHealthWindow(it, now, zone.id) }?.minOrNull(),
+            error = autoError, now = now, zone = zone))
+    }
 
     Page(
         title = "Données et sources",
         subtitle = "Votre historique, relié à ses origines.",
     ) {
         Secondary("Retour", dismiss)
+        HealthSyncOverview2027(syncScene,
+            onPrimary = { action ->
+                when (action) {
+                    com.programmesport.experience.health.SyncAction.READ_NOW -> vm.healthAuto.readNow()
+                    com.programmesport.experience.health.SyncAction.RESUME ->
+                        if (autoState.config.categories.isNotEmpty()) scope.launchGuarded(vm, "la reprise des lectures") {
+                            vm.healthAuto.configure(autoState.config.copy(enabled = true))
+                        } else onOpenHealthConnect()
+                    else -> onOpenHealthConnect()
+                }
+            },
+            onStop = { kind ->
+                when (kind) {
+                    com.programmesport.experience.health.StopKind.PAUSE -> scope.launchGuarded(vm, "la mise en pause") { vm.healthAuto.disable() }
+                    com.programmesport.experience.health.StopKind.DISCONNECT -> scope.launchGuarded(vm, "le retrait de l'accès") {
+                        vm.healthAuto.disable(); vm.health.disconnect()
+                    }
+                    // Effacer se fait dans Réglages, avec sa confirmation protégée : la scène le dit, aucun bouton ici.
+                    com.programmesport.experience.health.StopKind.ERASE -> Unit
+                }
+            })
+        GroupDivider()
         onOpenSamsungHealth?.let { WideButton("Samsung Health direct", onClick = it) }
         onOpenHealthArchive?.let { WideButton("Health Connect · archive multi-sources", onClick = it) }
         HealthDataCoverageEntry({ coverage = true })

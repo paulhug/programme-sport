@@ -88,6 +88,9 @@ internal fun Health2027(
     clock: () -> Instant = Instant::now,
     /** Historique long d'une mesure (années → mois → jours, WC-G46-HEALTH-02) ; null tant que l'hôte ne fournit pas la synthèse. */
     openHistory: ((SeriesKey) -> Unit)? = null,
+    /** Brief (WC-G46-HEALTH-01) : séances guidées récentes du journal, et la séance « Mobilité et contrôle » si l'hôte sait l'ouvrir. */
+    training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
+    openMobility: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -204,7 +207,8 @@ internal fun Health2027(
         backLabel = previous?.let { santePlaceLabel(it) },
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
-        assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = openHistory)
+        assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = openHistory,
+        training = training, mobility = openMobility)
 
     // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
     // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
@@ -298,6 +302,8 @@ private class SanteEnv(
     val dismissNotice: () -> Unit,
     /** Historique long (années, mois, jours) : remplace « fenêtre trop dense » par une échelle plus large. */
     val history: ((SeriesKey) -> Unit)? = null,
+    val training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
+    val mobility: (() -> Unit)? = null,
 ) {
     val today: LocalDate get() = now.toLocalDate()
     fun age(at: Instant) = HealthHomeComposer(zone).age(at, now)
@@ -556,6 +562,20 @@ private fun SanteHome(env: SanteEnv) {
             Text(s?.headlineFr ?: "Santé", Modifier.semantics { heading() }.testTag("health-home-headline"),
                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
             s?.lastMeasureFr?.let { SanteNote(it) }
+        }
+        // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
+        val brief = remember(s, env.now.hour, env.training) {
+            s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }
+                ?.let { b -> if (b.suggestion?.opening == com.programmesport.experience.health.BriefOpening.MOBILITY && env.mobility == null) b.copy(suggestion = null) else b }
+        }
+        if (settled.isEmpty()) brief?.let { b ->
+            HealthBrief2027(b) { opening ->
+                when (opening) {
+                    com.programmesport.experience.health.BriefOpening.SLEEP -> env.go(HealthNav.Place.Family(HealthFamily.SLEEP))
+                    com.programmesport.experience.health.BriefOpening.RECOVERY -> env.go(HealthNav.Place.Family(HealthFamily.RECOVERY))
+                    com.programmesport.experience.health.BriefOpening.MOBILITY -> env.mobility?.invoke()
+                }
+            }
         }
         OutlinedTextField(query, { query = it.take(200) }, Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true,
             placeholder = { Text("Chercher dans votre historique") },

@@ -100,6 +100,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
 | CW-ASSISTANT-007 | Disponibilité du modèle : alimenter l'échelle de preuves par `AssistantRuntimeEvidence` ; Robolectric ; Galaxy avec Gemma réel | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-HEALTH-008 | Historique long : brancher `readHealthSummary` sur `HealthHistory`, totaux journaliers vérifiés agrégés, hôte et entrées | C → W | P1 | non | À FAIRE PAR WORK |
+| CW-HEALTH-009 | Synchronisation lisible (`SyncHubScreen`) et brief Santé (`Health2027`, `MainActivity`) : reporter, compiler, Robolectric, Galaxy | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
@@ -132,6 +133,8 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-G46-TODAY-01 | Bas de Today plat/vide | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([TODAY-2027 §1](TODAY-2027.md), CW-TODAY-002) — haut inchangé |
 | WC-G46-AI-01 | Fichier installé ≠ inférence opérationnelle ; états et conversation libre | W → C | P1 | — | **LIVRÉ PAR CLAUDE** ([ASSISTANT-2027 §6 bis](ASSISTANT-2027.md), CW-ASSISTANT-007) — preuves runtime à brancher par Work |
 | WC-G46-HEALTH-02 | Plusieurs années à différentes résolutions, sans faux zéro | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §13](HEALTH-2027.md)) — branchement de la synthèse par Work (CW-HEALTH-008) |
+| WC-G46-SYNC-01 | Activer, forcer, suspendre, reprendre sans perdre l'historique ; lecture → aperçu → confirmation compréhensibles | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §14](HEALTH-2027.md), CW-HEALTH-009) — pause / déconnexion / effacement distingués ; aucune confirmation automatique adoptée |
+| WC-G46-HEALTH-01 | Brief Santé écrit, daté, ajusté à l'heure ; éventuelle synthèse discrète Today | W → C | P2 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §15](HEALTH-2027.md), CW-HEALTH-009) — accueil Santé seulement ; Today inchangé (ses signaux restent la synthèse discrète) |
 | WC-G46-PED-01 | Vignette ≠ fiche ; vraie 3D manipulable à terme | W → C | P2 | — | **VIGNETTES CONÇUES ET CODÉES PAR CLAUDE** ([EXERCISE-VISUALS-2027 §11](EXERCISE-VISUALS-2027.md), CW-PEDAGOGY-003) ; **3D : choix et programme faits (§12), rien de codé** — aucune version simplifiée adoptée |
 | WC-G46-MAP-01 | Carte centrale ; présentation de la confiance ; inclinaison/relief ; ni voie auto banalisée ni passage alpin « sentier » | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([OUTDOOR-2027 §7](OUTDOOR-2027.md)) — décisions inclinaison/relief et hiérarchie du risque prises ; intégration par Work (CW-OUTDOOR-004) ; `OsmTopologyEvidence` ADAPTABLE comme source supplémentaire, non branchée |
 
@@ -351,6 +354,23 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   voyage, histoire), passage préparation → opérationnel, échec thermique ou mémoire visible.
 - **Ne pas figer** : libellés, ordre des étapes.
 
+### CW-HEALTH-009 — Synchronisation lisible et brief (réponse à WC-G46-SYNC-01 et WC-G46-HEALTH-01)
+
+- **Livré par Claude** : moteurs `HealthSync` et `HealthBrief` (experience-2027, nouveaux fichiers : rien
+  de modifié dans `HealthHome` ni les moteurs que Work a fait évoluer) ; écrans `HealthSync2027.kt`,
+  `HealthBrief2027.kt` ; raccords : `SyncHubScreen` (faits depuis `vm.health.state`,
+  `vm.healthAuto.preferences.state`, `access`, `error` ; actions : lire maintenant, reprendre,
+  `disable()`, `disable()` + `health.disconnect()`, sinon l'écran Health Connect), `Health2027(…,
+  training, openMobility)` et son appel dans `MainActivity` (trois dernières séances guidées terminées ;
+  séance type `mobility`).
+- **Besoin Work** : `SyncHubScreen` et `HealthConnectScreen` sont identiques sur les deux branches (report
+  direct) ; `Health2027.kt` et `MainActivity.kt` ont divergé : reporter les deux paramètres et le bloc du
+  brief sous le titre de l'accueil. Vérifier sous Robolectric que `readNow()` hors visibilité ne laisse
+  pas un bouton sans effet (sinon griser l'action ou appeler `onVisible`), que la déconnexion depuis le
+  centre efface bien l'aperçu comme depuis Health Connect, et exécuter `HealthSync2027JourneyTest`.
+  Galaxy : lecture de la frise et du sélecteur d'arrêt en police 200 %, TalkBack.
+- **Ne pas figer** : libellés, seuils d'heure du brief (4 h, 12 h, 18 h), fenêtre de 36 h des séances.
+
 ### CW-HEALTH-008 — Historique long (réponse à WC-G46-HEALTH-02)
 
 - **Date / HEAD** : 2026-10-11 · Claude (lot Experience « reprise ») · Work `103205b`.
@@ -525,6 +545,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Santé : synchronisation lisible, brief | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-SYNC-01 et WC-G46-HEALTH-01 répondus (CW-HEALTH-009) : frise lecture → aperçu → confirmation → journal, trois arrêts distincts avec conséquences, brief daté au rythme de la journée, sans diagnostic ; aucune politique de confirmation ou de rétention nouvelle. |
 | 2026-10-11 | Experience — Pédagogie : vignettes = fiche, choix 3D | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-PED-01 : vignettes des cinq guides tirées de leur figure (CW-PEDAGOGY-003) ; les autres exercices gardent la planche de leur fiche ; trajectoire 3D choisie (gréement maison prolongeant le profil, sortie `DrawOp`) et programmée P0–P3, **non codée**. |
 | 2026-10-11 | Experience — Outdoor : carte au centre, relief, praticabilité, préparation | `103205b` | Work `103205b` revérifié avant le lot et avant ce point, inchangé. WC-G46-MAP-01 répondu ([OUTDOOR-2027 §7](OUTDOOR-2027.md)) : `route-safety-v2` raccordé à l'Experience (WC-OUTDOOR-C01 révisé pour ce module), pente située dans le moteur, ruban/passages/inconnus, « Avant de partir ». `RoutePlanner` divergé chez Work : report demandé, pas de fusion (CW-OUTDOOR-004). |
 | 2026-10-11 | Experience — séance réductible, recherche, Aujourd'hui, Assistant, historique Santé | `103205b` | Work `e52f2f0` puis `103205b` lus : `ObjectSearch`/`AppObjectSearch` (préparation adaptée : classement Claude), puis **convergence sélective** de `ab2b029`, `50e9d71`, `e9d3f7e` (CW-TRAINING-005, CW-SEARCH-001, CW-TODAY-002 raccordés ; matcher `GlobalSearch` déplacé par Work dans engine-core ; « Mes données » fermé au démarrage, choix adopté). Fusion de Work dans la branche Claude refusée par le garde-fou de l'environnement : développement poursuivi sur la branche Claude, convergence par Work. Nouveaux relais CW-ASSISTANT-007, CW-HEALTH-008. |

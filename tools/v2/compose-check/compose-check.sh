@@ -18,7 +18,7 @@ MODULES="$O/domain-model:$O/engine-core:$O/anatomy-v2:$O/editorial-2027:$O/map-v
 PLUGIN=$LIBS/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar
 SANTE="$A/DesignSystem.kt $A/SportIcons.kt $A/HealthDashboardReading.kt $A/HealthMetricReading.kt $A/HealthReading2027.kt $A/HealthCharts2027.kt $A/Health2027.kt $A/HealthMetricViews.kt"
 # Entraînement 2027 : écrans de présentation pure (l'hôte branché sur AppModel n'est pas compilé ici).
-TRAINING="$A/Training2027.kt $A/LiveSessionBar2027.kt $A/GlobalSearch2027.kt $A/TodayModules2027.kt $A/AssistantReadiness2027.kt $A/HealthHistory2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt $A/OutdoorReadings2027.kt"
+TRAINING="$A/Training2027.kt $A/LiveSessionBar2027.kt $A/GlobalSearch2027.kt $A/TodayModules2027.kt $A/AssistantReadiness2027.kt $A/HealthHistory2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt $A/OutdoorReadings2027.kt $A/HealthSync2027.kt $A/HealthBrief2027.kt"
 OPTS="-no-stdlib -jvm-target 17 -module-name app-ui -opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
 cp_of() { ls $LIBS/$1/*.jar | grep -v "kotlinx-coroutines-core\|annotations-23" | tr '\n' ':'; }
 kc() { java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin=$PLUGIN -Xplugin=$L/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar "$@" > $OUT/.compose-check.log 2>&1 || true
@@ -51,10 +51,12 @@ case "$1" in
     need; colors15; rm -rf $OUT/compose-desktop
     EXTRA="$H/desk"; MAIN=${RENDER_MAIN:-demo2027.RenderKt}
     if [ "$1" = journeys ]; then
-      EXTRA="$H/tstubs $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/GlobalSearch2027JourneyTest.kt $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Progress2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt"
+      EXTRA="$H/tstubs $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/GlobalSearch2027JourneyTest.kt $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Progress2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSync2027JourneyTest.kt"
       MAIN="org.junit.runner.JUnitCore ${JOURNEYS:-com.programmesport.adaptive.Health2027JourneyTest com.programmesport.adaptive.Training2027JourneyTest com.programmesport.adaptive.Progress2027JourneyTest com.programmesport.adaptive.ExerciseSheet2027JourneyTest com.programmesport.adaptive.OutdoorRoute2027JourneyTest}"
     fi
     CP="$DEPS$(cp_of desktop)$MODULES"
+    # Rendus de démonstration : les fixtures synthétiques des tests Experience (HealthDemo…), si le banc les a compilées.
+    if [ "$1" = render ] && [ -d $O/experience-2027-test ]; then CP="$CP:$O/experience-2027-test"; fi
     kc $OPTS -nowarn -opt-in=androidx.compose.material3.ExperimentalMaterial3Api -opt-in=androidx.compose.foundation.ExperimentalFoundationApi -opt-in=androidx.compose.ui.test.ExperimentalTestApi \
       -cp "$CP" -d $OUT/compose-desktop $H/stubs $H/stubs15 $OUT/compose-gen/SportColors.kt $SANTE $TRAINING $EXTRA
     shift
