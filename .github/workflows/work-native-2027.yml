@@ -104,7 +104,7 @@ jobs:
             --tests 'com.programmesport.adaptive.OutdoorRoute2027JourneyTest' \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
-      - name: Terminer la requalification SPORT après diagnostic d'assemblage N
+      - name: Requalifier SPORT et GEO sur leurs snapshots S complets
         if: env.WORK_CAMPAIGN == 'lab'
         run: |
           set -euo pipefail
