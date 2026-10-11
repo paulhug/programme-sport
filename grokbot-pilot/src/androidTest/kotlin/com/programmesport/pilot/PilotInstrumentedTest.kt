@@ -129,11 +129,19 @@ class PilotInstrumentedTest {
         lm.addTestProvider(p, ProviderProperties.Builder().build()); lm.setTestProviderEnabled(p, true)
         try {
             val loc = Location(p).apply { latitude = 45.8326; longitude = 6.8652; accuracy = 5f; time = System.currentTimeMillis(); elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() }
-            lm.setTestProviderLocation(p, loc)
-            // D2 (défaut de test corrigé) : publication asynchrone, lecture immédiate = null sur émulateur lent.
+            // D2 (bis, constaté sur émulateur GitHub) : getLastKnownLocation reste null pour un fournisseur
+            // de test sans abonné. On s'abonne (requestLocationUpdates) puis on republie jusqu'à réception.
+            val received = java.util.concurrent.LinkedBlockingQueue<Location>()
+            val listener = android.location.LocationListener { received.offer(it) }
+            lm.requestLocationUpdates(p, 0L, 0f, listener, android.os.Looper.getMainLooper())
             var last: Location? = null
-            val deadline = SystemClock.elapsedRealtime() + 20_000
-            while (last == null && SystemClock.elapsedRealtime() < deadline) { last = lm.getLastKnownLocation(p); if (last == null) SystemClock.sleep(250) }
+            try {
+                val deadline = SystemClock.elapsedRealtime() + 20_000
+                while (last == null && SystemClock.elapsedRealtime() < deadline) {
+                    lm.setTestProviderLocation(p, Location(loc).apply { time = System.currentTimeMillis(); elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() })
+                    last = received.poll(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+                }
+            } finally { lm.removeUpdates(listener) }
             assertNotNull("position simulée reçue", last); assertEquals(45.8326, last!!.latitude, 1e-6)
             // Parcours interrompu : fournisseur désactivé -> plus de position fraîche publiée.
             lm.setTestProviderEnabled(p, false); assertFalse(lm.isProviderEnabled(p))
