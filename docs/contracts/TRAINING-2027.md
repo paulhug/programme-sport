@@ -40,6 +40,37 @@ un objet qu'on voit en entier et qu'on manipule :
   cible »), séries corrigeables, changements en séance, corrections, interruptions, chronologie,
   volume calculé (séries de travail chargées seulement), lien vers la fiche d'activité.
 
+### Séance réductible (recette Galaxy 0.46, 2026-10-10)
+
+Le propriétaire n'a retrouvé Aujourd'hui qu'après avoir quitté une séance restée active : l'onglet
+Aujourd'hui était remplacé par la séance. Désormais :
+
+- **La séance est une surface qu'on ouvre et qu'on réduit**, rattachée à l'univers Entraînement
+  (l'onglet Entraînement est mis en avant pendant qu'elle est ouverte). Aujourd'hui reste
+  Aujourd'hui. « Réduire » (chevron en haut à gauche, ou retour système) ne fait rien d'autre que
+  rendre l'application : aucune action de séance n'est écrite.
+- **Barre de reprise** (`LiveSessionBar`, au-dessus de la navigation, sur toutes les pages) : anneau
+  des séries enregistrées / prévues, le moment présent en nom humain (« Développé couché · série 2
+  sur 4 », « Repos après Tirage haltère », « En pause »), le compte à rebours du repos s'il est
+  lisible, l'heure civile du départ (« commencée à 18:42 »). Un toucher rouvre la séance.
+- **Une séance nouvelle et récente s'ouvre d'elle-même** (démarrage, ou reprise dans l'heure et
+  demie) ; une séance **restée ouverte** (autre jour, ou plusieurs heures sans geste) n'impose plus
+  son écran : la barre dit « Séance restée ouverte · commencée hier à 18:42 — Reprendre ou terminer ».
+  Un « réduire » est respecté jusqu'à la séance suivante, rotation et recréation comprises.
+- **Durée inconnue = inconnue** : un code d'anomalie d'horloge (`LEGACY_NO_ORIGIN`…) n'atteint
+  jamais l'écran (`SessionClockWording`) ; l'en-tête dit « Durée non mesurée · commencée à 18:42 »
+  plutôt qu'un temps inventé, et le bilan la raison en clair (« séance commencée avant que
+  l'application mesure le temps », « le téléphone a redémarré pendant la séance »).
+- **Hiérarchie des commandes** : l'action principale reste seule sous le pouce ; l'en-tête porte
+  Réduire, « Mettre en pause » et Outils ; sous le contenu, deux portes seulement (« Adapter ou
+  signaler… », « Terminer la séance »/« Arrêter ici »). Les outils secondaires sont rangés **par
+  intention** dans une feuille : Adapter (adapter, ajouter, ordre, annuler l'adaptation), Signaler et
+  consulter (douleur, parcours, chronologie, interruption), Fin de séance (recommencer, terminer).
+  Rien n'est retiré ; chaque bouton reste soumis au réducteur.
+
+Moteur : `experience-2027/…/training/LivePresence.kt` (`LivePresence`, `Readable`,
+`SessionClockWording`, tests `LivePresenceTest`). Écran : `LiveSessionBar2027.kt`, `Training2027.kt`.
+
 ## 2. Doctrine (vérifiée par les tests)
 
 1. **Un seul écrivain.** Chaque geste devient une `TrainingCommand` ; l'hôte l'engage par les
@@ -165,6 +196,17 @@ Les capacités de correction d'une séance historique restent dans `SessionCorre
   pas pu être exécutées hors Robolectric ; sur Galaxy : portée du pouce, TalkBack sur les réglages et l'anneau, vibrations,
   rotation pendant le réglage d'une série (le réglage survit), retour depuis la notification sur
   la bonne étape, police 200 %.
+
+- **CW-TRAINING-005** (séance réductible, 2026-10-10) : à la convergence, garder le modèle de
+  `SportApp` (`liveOpen`/`liveSeenId`, surface avant les autres pages, barre de reprise dans
+  `bottomBar`) ; la notification de séance ouvre l'application avec `liveOpen = true` ; la barre lit
+  le repos avec `SessionTime.remaining(t, runtime.clock.now()).millis` (`null` → rien d'affiché) ;
+  `TrainingLiveHost` passe `SessionClockWording.liveFr(LivePresence.startedFr(…))` quand
+  `exactMillis` est nul, et `DurationView.Unknown(issue.name)` reste accepté (traduit à l'écran).
+  Tests à exécuter : `Training2027JourneyTest` (7, dont `minimizingWritesNothing…`),
+  `LiveEditJourneyTest` réécrit (adaptation via la feuille d'outils, reprise depuis la barre), et
+  les parcours qui démarrent une séance. Galaxy : barre au-dessus de la navigation (pouce, grand
+  texte), reprise depuis toutes les pages, séance restée ouverte le lendemain.
 
 ## 8. Suite de ce chapitre
 

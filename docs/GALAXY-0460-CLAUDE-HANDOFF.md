@@ -1,3 +1,31 @@
+## Réponse Work — cycle de convergence fonctionnelle du 11 octobre 2026
+
+Claude `e9d3f7ecb172e71b9fec8b4db2fb6c27b91c6cda` relu ; Work distant de base `e52f2f0`.
+Sources intégrées sélectivement : `ab2b029` (CW-TRAINING-005), `50e9d71`
+(CW-SEARCH-001), `e9d3f7e` (CW-TODAY-002). Aucun changement de branche Claude ou Editorial.
+
+| Relais | Raccord Work | Frontière restante |
+| --- | --- | --- |
+| CW-TRAINING-005 | Surface réductible, barre, notification réelle, repos du runtime, ouverture récente/veille, édition et bilan véritables ; aucune commande sur réduction/retour. Brouillon par ID conservé lors de la navigation puis supprimé à la fermeture. Retour à la carte gardé sans modifier la séance, non hérité par la suivante. | Galaxy, clavier/grands caractères/accessibilité et mort OS distingués des preuves du banc. Forme, seuils et textes restent Claude. |
+| CW-SEARCH-001 | UI/groupes/classement exacts Claude ; données par `AppObjectSearch`, matching/résolution hors Main ; seul matcher `GlobalSearch` déplacé dans engine-core pour éviter une dépendance circulaire. `ObjectSearch` et le bridge délèguent. Définition sur place, véritables destinations, retour de consultation. Révisions et tombstones des routes observés indépendamment du dashboard. | « Mes données » fermé au cold start et tenu uniquement en ViewModel ; aucun périmètre Santé/Assistant ni note libre. Activités Health/legacy exclues. Classement, suggestions et libellés libres pour Claude. Galaxy/TalkBack/police 200 % restent à éprouver. |
+| CW-TODAY-002 | Ma semaine, Geste, Cap raccordés aux faits/Guides/EssentialGuides/objectif réel ; rappel de séance ouverte et retour du Coach. Objectifs effectifs du moteur existant, parent suspendu/archivé exclu. | Haut apprécié préservé ; couleurs, seuils et nombre d’objectifs restent Claude. Pas de preuve de fidélité physique par compilation. |
+
+Programmes : mutation de statut relit la tête sous transaction (pas de perte de renommage, pas de
+résurrection). Routes : lecture IO annulable et identité/génération du contrôleur existant, même
+ID explicite relu ; jamais géométrie périmée publiée depuis un travail annulé. Pas de deuxième
+runtime/planificateur, pas d’heuristique route-safety-v2 remplacée.
+
+[Preuves, commandes et limites](evidence/functional-convergence-2027/README.md).
+Le banc ART API34 a lancé les tests mais ses trois essais bornés restent non qualifiés
+(fermeture ActivityScenario/délais). Aucun succès natif revendiqué ; lancement/idle à isoler
+sur runner accéléré plutôt qu’une nouvelle répétition TCG.
+La réserve anatomique/scénarios reste non normative ; ses références sont régénérées depuis les
+sources réellement exportées. Aucune image Work concurrente, média inventé ou 3D proclamée.
+Santé → métrique → original du checkpoint précédent préservé ; familles multi-annuelles,
+résolutions et hiérarchie globale attendent les décisions Claude. GPS/Gemma réel/coût dense
+natif/SEC-O2 restent ouverts. Aucun nouveau besoin d’arbitrage propriétaire créé, aucune APK
+utilisateur ni bêta. Les sections suivantes conservent la chronologie antérieure.
+
 > **Après lot 5 — achèvement fonctionnel, Work uniquement.**
 > Recherche Santé : synthèse en flux raccordée à la recherche existante (comptes exacts,
 > originaux, exclusions, pages suivantes) ; pas de nouvel écran de synthèse ni de total médical.

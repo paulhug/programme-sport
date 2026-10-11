@@ -1,4 +1,4 @@
-# Défauts et validations ouvertes — 10 octobre 2026
+# Défauts et validations ouvertes — 11 octobre 2026
 
 Source : **retour physique 0.46 fourni par le propriétaire dans la demande de réorganisation**. Ce registre ne prétend ni connaître les causes ni disposer de traces privées détaillées. Les corrections ultérieures exigent des contre-épreuves sur le chemin réel ; CI verte ≠ défaut physique réfuté.
 
@@ -14,6 +14,36 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-08 · Santé trop lente | Temps ouverture/filtrage/drill-down/retour, mémoire et coût recalcul sur archive réelle volumineuse ; charges synthétiques pluriannuelles et fenêtres/drill-down vertes dans le gate local ; pas de réduction d’historique ni faux total pour masquer la lenteur. |
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
+
+## État courant — convergence fonctionnelle (11 octobre)
+
+- **Raccordé / séance réductible** : Today ne remplace plus son accueil par la séance active ;
+  réduction/retour/navigation sans mutation, barre et notification sur le runtime autoritaire,
+  reprise de l’édition réelle et durée non mesurée en langage humain. CW-TRAINING-005 intégré
+  sélectivement. Brouillons par ID conservés lors de la navigation, supprimés à la fermeture ;
+  une nouvelle séance n’hérite pas du retour carte précédent. Lisibilité et comportements
+  Galaxy restent ouverts, pas de clôture physique.
+- **Raccordé / recherche globale** : écran et classement SEARCH-2027 adoptés, objets réels et
+  canonical IDs, périmètre personnel fermé par défaut, exclusions Santé/conversations/notes.
+  Actualisation par têtes immuables du journal, y compris routes et tombstones ; sélection relue
+  et travaux hors Main. « traction » retrouve une fiche dans les bancs ; clavier/TalkBack/police
+  200 % et journal privé Galaxy non validés. CW-SEARCH-001 ne reste plus un adaptateur isolé.
+- **Raccordé / bas Today** : modules Claude Ma semaine/Geste/Cap ; véritables activités, fiches
+  et trajectoires, retour à Today. Parent programme suspendu/archivé écarté et échéance héritée
+  conservée ; mutation de statut sur tête courante. CW-TODAY-002 intégré, haut préservé.
+- **Raccordé / parcours enregistrés** : chargement IO annulable dans le contrôleur existant,
+  réouverture explicite du même ID relisant la révision, sans variante ni remplacement de brouillon
+  automatique. Cela ne valide ni position GPS, ni tuiles, ni sécurité d’un itinéraire.
+
+[Preuves et limites du cycle](docs/evidence/functional-convergence-2027/README.md).
+**Banc ART API34 non qualifié** : trois essais bornés ont atteint des erreurs de fermeture
+ActivityScenario/délais sans succès du corps. Cause de lancement/idle non attribuée au produit ;
+reprise utile sur runner accéléré, sans répéter les timeouts TCG. Instrumentation compilée
+distincte d’une validation native, rotation et mort OS toujours ouvertes.
+**Toujours ouverts** : G46-MAP-01/02/05 physiques, Gemma réel, coût Santé SQLCipher dense,
+présentations Santé globales/résolutions multi-familles, vignettes/3D/pédagogie Claude,
+accessibilité physique et SEC-O2 propriétaire. Les entrées « Finder fonctions seul » et « recherche
+non raccordée » ci-dessous sont désormais **historiques** ; aucune autre limite n’est effacée.
 
 ## Nouvelle recette Galaxy 0.46.0 — causes et travaux Work
 
@@ -54,7 +84,7 @@ Les causes hôte identifiées ne constituent pas l’attribution définitive des
 aboutissement Claude, puis capacités inédites, convergence complète et bêta tardive. Le lot technique
 n’annonce pas de prochaine bêta ; aucun nouveau Run de livraison à la seule fin de ce ticket.
 
-## Après lot 5 — achèvement fonctionnel, statut actuel des raccords
+## Historique après lot 5 — premiers raccords (état avant convergence)
 
 - **RACCORDÉ / recherche Santé dense** : l’écran existant utilise la synthèse streaming filtrée,
   compte exact et premières/dernières observations par producteur, zéro fourni distinct d’absence

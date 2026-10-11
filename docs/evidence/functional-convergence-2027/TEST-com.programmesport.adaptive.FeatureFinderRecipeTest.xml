@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FeatureFinderRecipeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-11T00:49:43.096Z" hostname="ef0a05925c46" time="6.469">
+  <properties/>
+  <testcase name="multiWordAndTypoQueriesOpenActualDestinationsAndEmptyQueryKeepsTheBrowse" classname="com.programmesport.adaptive.FeatureFinderRecipeTest" time="5.94"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

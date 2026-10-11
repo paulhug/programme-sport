@@ -81,10 +81,12 @@ class TodayInteractionTest {
     }
 
     @Test
-    fun signalsAndContextNavigate() {
+    fun signalsProgressAndGoalsNavigate() {
         assertEquals(listOf(TodayEffect.OpenMetric("sleep")), run(TodayEvent.TapSignal("sleep")).second)
-        assertEquals(listOf(TodayEffect.Navigate("progress")), run(TodayEvent.TapContext(0)).second)
-        assertEquals(emptyList<TodayEffect>(), run(TodayEvent.TapContext(42)).second)
+        assertEquals(listOf(TodayEffect.Navigate("progress")), run(TodayEvent.OpenProgress).second)
+        // Un objectif inconnu de la scène ouvre la trajectoire entière, jamais un objet inventé.
+        assertEquals(listOf(TodayEffect.OpenGoal(null)), run(TodayEvent.TapGoal("absent")).second)
+        assertEquals(listOf(TodayEffect.OpenGoal(null)), run(TodayEvent.TapGoal(null)).second)
         assertEquals(listOf(TodayEffect.OpenActivity("a1")), run(TodayEvent.OpenActivity("a1")).second)
     }
 

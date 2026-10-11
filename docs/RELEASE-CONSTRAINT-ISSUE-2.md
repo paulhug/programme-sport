@@ -45,3 +45,13 @@ fabriquer un sixième lot de seuls inventaires/bancs. Un raccord dont la présen
 adoptée reste explicite comme préparation, sans UX Work concurrente. GPS Galaxy, vrais poids
 Gemma et banc natif accéléré restent ouverts sans arrêter les autres parcours. Aucun changement
 de version/signature/schéma, aucun APK utilisateur, micro-bêta, Release ou Editorial fusionné.
+
+## Cycle fonctionnel autorisé — 11 octobre 2026
+
+Le propriétaire mandate un cycle conséquent de convergence sélective CW-TRAINING-005,
+CW-SEARCH-001 et des autres réalisations adoptées, puis achèvement des raccords connus.
+Ce cycle ne vise aucun état « prêt bêta ». Assemblages **debug et instrumentation internes**
+autorisés seulement pour apporter une preuve utile ; aucune APK utilisateur, Actions de
+livraison, Release, version/code, secret/clé, schéma, sauvegarde ou corpus Editorial modifié.
+Le snapshot local de vérification ne remplace jamais l’arbre GitHub complet : publication
+seulement des différences vérifiées sur parent distant réel, avec lease. SEC-O2 reste ouvert.

@@ -42,6 +42,8 @@ internal fun RoutePlannerScreen(
     controller: RouteController = vm.routeController,
     offlineController: OfflineRouteController = vm.offlineMaps,
     onOutingVisibilityChanged: (Boolean) -> Unit = {},
+    openSavedRouteId: String? = null,
+    openSavedRouteRequest: Long = 0L,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val offline by offlineController.state.collectAsStateWithLifecycle()
@@ -112,6 +114,38 @@ internal fun RoutePlannerScreen(
     var online by rememberSaveable { mutableStateOf(false) }
     var mode by rememberSaveable { mutableStateOf("EASY") }
     var travel by rememberSaveable { mutableStateOf("RUN") }
+    // One recipe for the saved list and global search. An explicit new selection reloads
+    // its current head; rotation preserves form edits, a new controller reloads the same ID.
+    var openedSavedRoute by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedSavedRequest by rememberSaveable { mutableLongStateOf(-1L) }
+    var openedControllerOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    fun showSavedRoute(id: String, request: Long? = null, populateForm: Boolean = true) = controller.loadSaved(
+        read = {requireNotNull(vm.repo.route(id)) {"Ce parcours n’est plus disponible."}},
+        loaded = { route ->
+        if (populateForm) {
+            lat = route.origin.lat.toString()
+            lon = route.origin.lon.toString()
+            shape=route.shape.name
+            stopsJson=Codec.json.encodeToString(route.waypoints)
+            undoStopsJson=null;editingStopId=null
+            searchingStop=null
+            mode = route.mode.name
+            travel = route.travel.name
+            venueLat = ""
+            venueLon = ""
+            venueLabel = ""
+            startLabel = "Départ du parcours enregistré"
+        }
+        if (request != null) {
+            openedSavedRoute=id;openedSavedRequest=request;openedControllerOwner=vm.routeUiIdentity
+        }
+    })
+    LaunchedEffect(openSavedRouteId,openSavedRouteRequest,vm.routeUiIdentity) {
+        val id=openSavedRouteId
+        val newSelection=openedSavedRoute!=id || openedSavedRequest!=openSavedRouteRequest
+        if (id!=null && (newSelection || openedControllerOwner!=vm.routeUiIdentity))
+            showSavedRoute(id,openSavedRouteRequest,populateForm=newSelection)
+    }
     var walkPace by rememberSaveable { mutableStateOf("") }
     var bikeSpeed by rememberSaveable { mutableStateOf("") }
     val plannedRun = plan?.steps?.filter { it.exercise == "run" }.orEmpty()
@@ -751,24 +785,7 @@ internal fun RoutePlannerScreen(
             if (savedRoutes.isNotEmpty() || savedOffset>0)
                 Panel("Mes parcours prévus") {
                     savedRoutes.take(10).forEach { summary ->
-                        Secondary("${summary.name} · ${number(summary.distanceM/1000)} km") {
-                            vm.run {
-                                val route=requireNotNull(vm.repo.route(summary.id)) {"Ce parcours n’est plus disponible."}
-                                lat = route.origin.lat.toString()
-                                lon = route.origin.lon.toString()
-                                shape=route.shape.name
-                                stopsJson=Codec.json.encodeToString(route.waypoints)
-                                undoStopsJson=null;editingStopId=null
-                                searchingStop=null
-                                mode = route.mode.name
-                                travel = route.travel.name
-                                venueLat = ""
-                                venueLon = ""
-                                venueLabel = ""
-                                startLabel = "Départ du parcours enregistré"
-                                controller.showSaved(route)
-                            }
-                        }
+                        Secondary("${summary.name} · ${number(summary.distanceM/1000)} km") { showSavedRoute(summary.id) }
                         TextButton({ vm.delete("route", summary.id) }) { Text("Retirer ce parcours") }
                     }
                     if(savedOffset>0) Secondary("Parcours plus récents") {savedOffset=(savedOffset-10).coerceAtLeast(0)}

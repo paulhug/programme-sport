@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveEditJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-11T01:16:24.365Z" hostname="ef0a05925c46" time="13.68">
+  <properties/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="9.653"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.654"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.93"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.84"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

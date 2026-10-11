@@ -42,7 +42,9 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             onNodeWithTag("find-feature").performClick()
             waitUntil(15000) { onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText("Que cherchez-vous ?").performTextReplacement("profil")
-            onAllNodesWithText(AppDestinations.all.first { it.id==id }.title).onLast().performClick()
+            // The adopted finder now reads/matches off Main; idle alone does not await it.
+            awaitOrDump("le résultat canonique $id") {onAllNodesWithTag("global-search-hit-feature-$id").fetchSemanticsNodes().isNotEmpty()}
+            onNodeWithTag("global-search-hit-feature-$id").performScrollTo().performClick()
         }
         else -> {
             val label=mapOf("exercises" to "Bibliothèque d’exercices","programs" to "Programmes", "routes" to "Outdoor",

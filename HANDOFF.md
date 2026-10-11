@@ -1,56 +1,62 @@
-## Après le lot 5 — premiers raccords fonctionnels Experience 2027
+## Cycle de convergence fonctionnelle Experience 2027 — 11 octobre 2026
 
-Base Work distante relue `93720812e760548d23adc1e9a1b9feb2d053f06c`. Claude `f87ab65d` à
-l’ouverture, puis `064e6d79d9be82a22b56dbe2ec99ee6e75cb52e2` et registre canonique relus avant
-publication : Editorial et pause propriétaire, aucune nouvelle adoption Experience. Snapshot local
-initial `e76c226` propre, graphe distinct de GitHub. Publication différentielle sur le parent distant
-réel, arborescence complète conservée et lease ; toujours reprendre sur les HEAD réels.
+Base Work distante réelle `e52f2f04e4fcaba580fae7b1dd99b7cc09986159`, snapshot local initial
+`de54366` propre (graphe de vérification distinct). Claude relu au début et pendant le cycle :
+`e9d3f7ecb172e71b9fec8b4db2fb6c27b91c6cda`. Intégration sélective : `ab2b029` (séance
+réductible), `50e9d71` (recherche) et `e9d3f7e` (bas Today). Aucun commit Editorial intégré,
+aucune écriture sur Claude ou Work 2. La publication se fait par différence sur l’arbre distant
+complet et avec lease ; ne jamais pousser le graphe local réduit par-dessus GitHub.
 
-**Deux parcours désormais raccordés dans l’application :**
+**Raccords réalisés dans le produit :**
 
-- **Santé → recherche → métrique → période → original.** `HealthReading2027.search` consomme
-  désormais `readHealthSummary` en streaming : compte exact, premières/dernières observations,
-  producteurs distincts, zéro et exclusions, révisions et reçus vérifiés. L’écran existant lit des
-  séries compactes, sans conserver toutes les mesures fines. Pagination des métriques au-delà de
-  40, accès aux sources et retour à la requête conservés. Budgets, cancellation et refus sans résultat
-  partiel préservés. Les accueils/familles Santé et leur synthèse pluriannuelle visuelle restent ouverts.
-- **Progrès → objectif → gérer → modifier/suspendre/reprendre/archiver/réactiver.** Réutilisation
-  de `GoalActionsSheet` et du formulaire existants selon PROGRAMS-2027 §4 / PROGRESS-2027 §7.
-  Le détail reste accessible après suspension/archivage et recréation d’Activity. Les mutations de
-  statut relisent la tête courante sous transaction : aucun écrasement d’un renommage concurrent,
-  aucune résurrection d’un objectif supprimé, activités/faits conservés. Le placement de l’action
-  reste libre pour Claude ; aucune règle de planification modifiée.
+- **Séance réductible / CW-TRAINING-005.** Surface Entraînement ouverte au démarrage récent,
+  barre de reprise sur les univers navigables, Today normal retrouvé par Réduire ou retour.
+  Navigation/réduction sans commande de pause/fin/validation. Notification ouvre la vraie séance,
+  y compris depuis une recherche ou la carte ; son intent n’est pas rejoué après recréation.
+  Repos lu par le runtime Work autoritaire, édition et résultats réels conservés. Brouillon de
+  série gardé par ID lors de la réduction/navigation, supprimé après fermeture/changement d’ID. Une séance de
+  la veille attend dans la barre ; durée non mesurée en français, aucun code legacy à l’écran.
+- **Recherche globale / CW-SEARCH-001.** Écran/groupes/classement Claude raccordés à
+  `AppModel.objectSearch`. Un seul matcher : `GlobalSearch` dans engine-core, façade
+  `ObjectSearch` compatible. Catalogue, matériel, modèles, définitions et fonctions réels ;
+  programmes, objectifs, séances terminées, activités et parcours après activation explicite de
+  « Mes données ». Archives/mesures Santé, activités de provenance Santé, conversations et notes
+  libres exclues. Lecture/matching/résolution hors Main ; révocation, suppression et révision
+  invalident les résultats. Les têtes de parcours sont observées séparément du snapshot d’accueil.
+  Sélection revérifiée par type/ID, retour au contexte de recherche tenu dans le ViewModel,
+  jamais requête privée ni activation dans le Bundle ou une préférence persistante.
+- **Bas Today / CW-TODAY-002.** Ma semaine sur les activités réellement terminées ; Geste du jour
+  vers la fiche canonique, Cap vers la trajectoire du véritable objectif puis retour à Today.
+  Primitives Claude inchangées, haut apprécié conservé. Les objectifs d’un programme suspendu
+  ou archivé ne sont pas proposés comme actifs ; échéance héritée prise dans le moteur existant.
+- **Programmes.** Suspension/archivage/reprise relisent la tête courante sous transaction :
+  renommage récent préservé, objet supprimé non ressuscité, aucune règle sportive modifiée.
+- **Parcours enregistrés.** Ouverture via la recherche et la liste existante sur IO, dans le
+  contrôleur autoritaire de routes. Requête annulée/périmée sans publication ; sélection précédente
+  invalidée pendant le chargement. Une sélection explicite du même ID relit sa géométrie actuelle,
+  sans remplacer arbitrairement le brouillon lors d’une simple recréation.
 
-**Recherche transversale : moteur et adaptateur Android prêts, écran global non raccordé.**
-`ObjectSearch` est l’unique matcher, déplacé depuis le bridge de réserve ; `AppModel.objectSearch`
-lit les objets réels courants hors Main et résout par type/ID canonique. Exercices, matériels,
-définitions, modèles et destinations publiques ; programmes, objectifs, séances, activités et
-parcours uniquement avec scopes explicites. Activités de provenance Santé/legacy soumises à une
-autorisation supplémentaire ; aucune copie des archives Santé ou conversations dans un index.
-Résolution revérifiée après modification/suppression/retrait d’accès. Finder reste fonctions seul :
-groupes, classement, consentements et navigation globale attendent Claude, aucun faux résultat
-ni deuxième écran de démonstration. [Entrée et API](docs/EXPERIENCE-2027-PRODUCTION-RESERVE.md).
+**Validation du cycle :** voir [preuves, commandes et limites](docs/evidence/functional-convergence-2027/README.md).
+Le bilan y distingue moteurs, Compose/Robolectric, instrumentation compilée et résultats Android
+réellement obtenus. Aucun test Galaxy revendiqué, aucune campagne Santé dense de 600 secondes rejouée.
 
-**Validation : 42 cas ciblés distincts verts**, compilation stricte incluse ; parcours Compose,
-révisions/exclusions, sources et pagination, confidentialité, têtes courantes et recréation Activity.
-[XML, commandes, hashes et limites](docs/evidence/functional-completion-2027/README.md).
-Recherche synthétique de 20 161 observations : **4 795 ms hôte**, une série retenue avec compte exact ;
-pas de mesure de pic mémoire ni de performance Galaxy. Export réel de la réserve et trois paquets
-publiés régénérés/vérifiés ; scénarios/anatomie/aperçu identiques. Aucun nouveau cas natif :
-Framework SQLite/Robolectric API34 et Compose Skia, pas SQLCipher ART, Keystore, GPU ou mort OS.
+**Acquis conservés :** Santé → recherche → métrique → période → original et actions d’objectif
+Progrès du checkpoint précédent ; 201 fiches/cinq guides, réserve synthétique/anatomique,
+consentements, données, sauvegardes, version 0.46.0/code56 et signature Preview. Aucun deuxième
+accueil Santé, moteur sportif, renderer pédagogique ou concept Outdoor inédit créé.
 
-**Point de reprise :** Claude peut raccorder l’API de recherche et choisir les synthèses Santé sur
-les primitives existantes ; Work pourra monter ces décisions adoptées sans nouvel index. GPS/tuiles
-Galaxy, inférence avec vrais poids Gemma, coût natif Santé >600 s et SEC-O2 restent ouverts, sans
-être des blocages globaux. L’instrumentation par phases du lot 5 reste disponible, aucun rerun dense
-sans meilleures conditions. Bas Today, accueil avec séance active, vignettes/3D et axes terrain
-restent décisions Experience ; ne pas lancer les concepts futurs ni retoucher le haut Today.
+**Reprise utile :** suivre les nouveaux relais Claude. Pour le banc ART, diagnostiquer le
+lancement/idle de la règle Compose sur un runner accéléré, sans répéter les mêmes timeouts TCG.
+Aucun succès natif de ce cycle ; preuves négatives conservées, cause non attribuée au produit. Synthèses globales Santé/résolutions visuelles multi-familles restent à adopter ;
+primitives streaming/originaux déjà disponibles. GPS/tuiles Galaxy, Gemma avec vrais poids,
+coût SQLCipher de la grande archive et SEC-O2 restent ouverts. Accessibilité physique, police 200 %,
+rotation/process death, cartes GPU et clavier Galaxy doivent être distingués de leurs bancs.
+Les scènes/illustrations/3D/vignettes et leur relecture restent chez Claude ; aucun contenu Work 2
+intégré. Aucun arbitrage propriétaire nouveau imposé ; SEC-O2 reste sa décision.
 
-Aujourd’hui/201 fiches/5 guides, données, consentements, Preview, version/code56, schémas et
-sauvegardes préservés. Aucune APK nouvelle, bêta, Release, Actions, fusion Editorial, écriture Claude
-ou accès Work 2. [Réserve et limites du lot 5 acquis](docs/GALAXY-0460-LOT5.md),
-[relais Claude détaillé](docs/GALAXY-0460-CLAUDE-HANDOFF.md).
-
+Passation détaillée : [relais Work](docs/GALAXY-0460-CLAUDE-HANDOFF.md),
+[registre canonique](docs/contracts/CLAUDE-WORK-RELAYS.md),
+[réserve réutilisable](docs/EXPERIENCE-2027-PRODUCTION-RESERVE.md).
 
 Dernière candidate utilisateur **historique connue** : 0.46.0/code56, Run65 `38052466440`,
 source `eaa99df1581ff53c330272ed6ce73743764cc882`, Preview historique ; aucune livraison nouvelle.

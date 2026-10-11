@@ -36,7 +36,35 @@ data class DayActivity(
     val seconds: Long?,
     /** Données à relire (source douteuse, doublon possible) : exclues des volumes, jamais cachées. */
     val needsReview: Boolean = false,
+    /** Clé de sport du journal (`run`, `strength`…) : famille et couleur dans la semaine. */
+    val sportKey: String = "",
 )
+
+/** Familles de sport de la semaine : une couleur chacune, jamais un score. */
+enum class SportFamily(val labelFr: String) {
+    STRENGTH("Musculation"), RUN("Course"), WALK("Marche"), BIKE("Vélo"), SWIM("Natation"), OTHER("Autres");
+    companion object {
+        fun of(key: String): SportFamily = when (key) {
+            "strength", "hyrox", "mobility" -> STRENGTH
+            "run" -> RUN
+            "walk", "ruck", "hike" -> WALK
+            "bike" -> BIKE
+            "swim" -> SWIM
+            else -> OTHER
+        }
+    }
+}
+
+/** Objectif actif, tel que le journal le connaît (la progression chiffrée reste dans Progrès). */
+data class TodayGoal(val id: String, val nameFr: String, val deadline: LocalDate? = null)
+
+/** Séance ouverte en ce moment (barre de reprise) : le héros la reprend au lieu d'en proposer une autre. */
+data class LiveNote(val nameFr: String, val nowFr: String)
+
+/** Repères pédagogiques d'un exercice (guide complet ou fiche essentielle), pour le geste du jour. */
+data class GestureFacts(val keyPointsFr: List<String>, val errors: List<Pair<String, String?>>, val tierFr: String)
+
+fun interface GestureSource { fun facts(exerciseId: String): GestureFacts? }
 
 /** Une mesure réellement reçue d'une source santé, avec son instant et sa source. */
 data class ObservedSignal(val key: String, val labelFr: String, val valueFr: String, val at: Instant, val sourceFr: String)
@@ -70,6 +98,9 @@ data class TodayInputs(
     val exerciseNames: Map<String, String> = emptyMap(),
     /** Nombre de jours passés traversables par balayage (0 = pas de traversée vers le passé). */
     val pastDays: Int = 2,
+    /** Objectifs actifs (le cap) ; [activeGoalsFr] reste lu quand cette liste est vide. */
+    val goals: List<TodayGoal> = emptyList(),
+    val live: LiveNote? = null,
 )
 
 // ---------------------------------------------------------------------------------------------
@@ -84,7 +115,10 @@ data class TodayScene(
     /** Rythme des derniers jours ; null si la section « Ma semaine » est masquée. */
     val rhythm: Rhythm?,
     val signals: SignalsView,
-    val context: List<ContextRow>,
+    /** Le geste à revoir avant la prochaine séance ; null sans séance proposée ni fiche. */
+    val gesture: GestureFocus?,
+    /** Le cap : objectifs suivis et leur échéance ; null si la section est masquée. */
+    val cap: Cap?,
     /** Actions rapides du jour (sous l'objet principal et au toucher long). */
     val actions: List<QuickAction>,
     val contentDescriptionFr: String,
@@ -154,6 +188,8 @@ sealed interface Hero {
         val reasonsFr: List<String>,
         val engineMessageFr: String?,
         val withoutEquipment: Boolean,
+        /** Une séance est ouverte : l'action principale la reprend. */
+        val live: LiveNote? = null,
     ) : Hero
 
     /** Repos choisi : la proposition reste à portée, rien n'est perdu. */
@@ -212,7 +248,18 @@ data class Rhythm(
     val scaleSeconds: Long,
     val headlineFr: String,
     val descriptionFr: String,
+    /** Jours actifs des 7 jours précédents (jours 8 à 14) : une comparaison, pas un objectif. */
+    val previousActiveDays7: Int = 0,
+    /** Familles présentes sur les 14 jours, dans l'ordre de la légende. */
+    val families: List<SportFamily> = emptyList(),
+    /** Dernière activité (« Course · hier · 42 min ») ; null si la section « récent » est masquée. */
+    val last: LastActivity? = null,
 )
+
+data class LastActivity(val id: String, val textFr: String)
+
+/** Part d'une famille dans la barre d'un jour (durées vérifiées seulement). */
+data class RhythmSegment(val family: SportFamily, val seconds: Long, val height: Float)
 
 data class RhythmDay(
     val date: LocalDate,
@@ -227,6 +274,10 @@ data class RhythmDay(
     /** 0–1 : hauteur de la barre des durées vérifiées. */
     val height: Float,
     val detailFr: String,
+    /** La barre découpée par famille de sport, de bas en haut. */
+    val segments: List<RhythmSegment> = emptyList(),
+    /** Familles des activités sans durée connue (des points, pas des barres). */
+    val unknownFamilies: List<SportFamily> = emptyList(),
 )
 
 sealed interface SignalsView {
@@ -241,9 +292,24 @@ enum class Freshness { FRESH, TODAY, OLDER }
 
 data class SignalCard(val key: String, val labelFr: String, val valueFr: String, val whenFr: String, val sourceFr: String, val freshness: Freshness)
 
-data class ContextRow(val kind: Kind, val titleFr: String, val subtitleFr: String, val target: String) {
-    enum class Kind { LAST_ACTIVITY, GOALS, TRAINING, HEALTH }
-}
+/**
+ * Le geste du jour : un exercice principal de la prochaine séance et un repère de sa fiche, qui
+ * changent d'un jour à l'autre. Rien n'est prescrit ici (la dose est celle de la séance).
+ */
+data class GestureFocus(
+    val exerciseId: String,
+    val nameFr: String,
+    val keyPointFr: String,
+    val errorFr: String?,
+    val fixFr: String?,
+    val tierFr: String,
+    /** « Au programme de votre prochaine séance : 3 séries × 8 répétitions » */
+    val whyFr: String,
+)
+
+data class Cap(val goals: List<GoalLine>, val inviteFr: String?, val moreFr: String?)
+
+data class GoalLine(val id: String, val nameFr: String, val deadlineFr: String, val soon: Boolean)
 
 data class QuickAction(val id: Id, val labelFr: String, val active: Boolean = false) {
     enum class Id { OTHER_SPORT, PAIN, EQUIPMENT, REST, ASK_WHY, PERSONALIZE }

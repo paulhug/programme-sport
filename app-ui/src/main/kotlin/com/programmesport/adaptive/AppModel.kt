@@ -282,6 +282,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // A 20,000-point GPX can exceed Binder's saved-state budget. Keep the temporary
     // export in this ViewModel, never in rememberSaveable or SavedStateHandle.
     private var pendingRouteExport: RunningRoute? = null
+    internal val routeUiIdentity = java.util.UUID.randomUUID().toString() // Volatile controller owner, never a route identity.
+    internal var globalSearchContext by androidx.compose.runtime.mutableStateOf(GlobalSearchContext())
     val dataEpoch = MutableStateFlow(0L)
     val rawActivityCount=repo.rawActivityCount.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),0)
     val state =
@@ -420,6 +422,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         var erased = 0
         if (categoryId == "conversations") eraseAssistant(null) { erased = repo.deleteCategory(categoryId) }
         else erased = repo.deleteCategory(categoryId)
+        globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
         message.value = "$erased entrée(s) effacée(s) sur cet appareil"
     }
@@ -489,7 +492,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setProgramStatus(program: GoalProgram, status: GoalProgramStatus) = run {
-        repo.put("goal_program", program.id, Codec.json.encodeToString(program.copy(status = status, modified = System.currentTimeMillis())))
+        repo.setGoalProgramStatus(program.id, status)
         message.value = when (status) {
             GoalProgramStatus.PAUSED -> "Programme mis en pause"
             GoalProgramStatus.ARCHIVED -> "Programme archivé"
@@ -1179,6 +1182,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         health.discardPreview()
         routeController.invalidate()
         closeShuttleAudio()
+        globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
         message.value = "Sauvegarde restaurée"
     }
@@ -1197,6 +1201,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         prepared.value = null
         health.discardPreview()
         closeShuttleAudio()
+        globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
         withContext(Dispatchers.IO) {
             listOf("map-responses", "map-tiles").forEach {

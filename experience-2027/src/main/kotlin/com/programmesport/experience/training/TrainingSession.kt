@@ -197,7 +197,7 @@ object LiveSessions {
                 "Toutes les étapes sont faites ou volontairement passées. ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
                 "Terminer")
         else FinishChoice(ActionKind.ABORT, "Arrêter la séance ici ?",
-            "Seules les ${s.actual.size} séries validées seront comptées. ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
+            "${when (s.actual.size) { 0 -> "Aucune série validée : rien ne sera compté comme réalisé."; 1 -> "Seule la série validée sera comptée."; else -> "Seules les ${s.actual.size} séries validées seront comptées." }} ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
             "Arrêter et enregistrer")
 
         val actions = LiveActions(

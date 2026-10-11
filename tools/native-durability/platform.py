@@ -19,7 +19,7 @@ def main():
     p.add_argument('--force-stop',action='store_true')
     p.add_argument('--classes',default='com.programmesport.adaptive.NativePlatformDurabilityTest',help='Targeted platform suite or #method')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
-    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.NativePlatformDurabilityTest(#\w+)?',x) for x in a.classes.split(',')):
+    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest)(#\w+)?',x) for x in a.classes.split(',')):
         raise ValueError('Only the disposable platform suite may run')
     adb=[a.adb,'-P',str(a.server_port),'-s',a.serial]
     def call(*args,check=True,timeout=90):

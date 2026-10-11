@@ -164,6 +164,11 @@ interface EventDao {
     @Query("SELECT h.event FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity")
     fun observeSessionRevisions(): Flow<List<String>>
 
+    // IDs of current immutable journal heads only. Includes tombstones so deletion invalidates
+    // search without decoding route geometry or copying private content into an index.
+    @Query("SELECT j.id FROM journal j JOIN heads h ON h.event=j.id WHERE j.kind IN (:kinds) ORDER BY j.kind,j.entity")
+    fun observeObjectSearchRevisions(kinds:List<String>): Flow<List<String>>
+
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity LIMIT 100 OFFSET :offset")
     suspend fun sessionPage(offset: Int): List<EventRow>
 
@@ -402,6 +407,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
+    fun objectSearchRevisions(kinds:Set<String>): Flow<List<String>> = dao.observeObjectSearchRevisions(kinds.toList()).distinctUntilChanged()
     override fun observeActiveSession(): Flow<Session?> = dao.observeSessionRevisions().distinctUntilChanged()
         .map { activeSession() }.distinctUntilChanged()
 
@@ -498,6 +504,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction {
             require(goals.all { dao.head("goal:${it.id}")==null }) {"Cette proposition a déjà été enregistrée. Relisez les objectifs existants."}
             goals.forEach { append("goal",it.id,Codec.json.encodeToString(it),it.created) }
+        }
+    }
+
+    /** Status commands change the current program head without restoring a stale screen copy. */
+    suspend fun setGoalProgramStatus(id: String, status: GoalProgramStatus) = mutex.withLock {
+        db.withTransaction {
+            val head = dao.head("goal_program:$id")?.takeUnless { it.deleted }
+                ?: error("Ce programme n’est plus disponible.")
+            val current = Codec.json.decodeFromString<GoalProgram>(head.payload)
+            check(current.id == id)
+            val now = clock.millis()
+            append("goal_program", id, Codec.json.encodeToString(current.copy(status = status, modified = now)), now)
         }
     }
 

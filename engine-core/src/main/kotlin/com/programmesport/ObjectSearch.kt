@@ -1,7 +1,9 @@
 package com.programmesport
 
+import com.programmesport.experience.search.*
 
-/** Canonical object search. Pure matching; no persistent index, navigation layout or editorial rank. */
+
+/** Canonical object search. Compatibility API over Claude’s accepted GlobalSearch matcher; no persistent index. */
 enum class ObjectKind { EXERCISE, EQUIPMENT, DEFINITION, TEMPLATE, PROGRAM, GOAL, SESSION, ACTIVITY, ROUTE, DESTINATION }
 data class ObjectSearchInputs(val pack: Pack?, val programs: List<GoalProgram> = emptyList(), val goals: List<Goal> = emptyList(),
     val sessions: List<Session> = emptyList(), val activities: List<Activity> = emptyList(), val routes: List<RunningRoute> = emptyList(), val healthActivitiesAllowed: Boolean = false) { override fun toString()="ObjectSearchInputs(REDACTED)" }
@@ -12,18 +14,18 @@ object ObjectSearch {
     val privateKinds=setOf(ObjectKind.PROGRAM,ObjectKind.GOAL,ObjectKind.SESSION,ObjectKind.ACTIVITY,ObjectKind.ROUTE)
     /** Callers supply objects already readable in their consent context. Explicit scopes are a
      * SECOND boundary, never a permission request/grant. Empty query returns no bulk listing.
-     * Source order is retained; Claude owns ranking, layout, labels and navigation. */
+     * Claude’s accepted matcher/ranking is shared; free activity notes are never searched. */
     fun find(query: String, input: ObjectSearchInputs, privateScopes: Set<ObjectKind> = emptySet(),
         kinds: Set<ObjectKind> = ObjectKind.entries.toSet(), limit: Int = 50): ObjectSearchSlice {
         require(limit in 1..500 && privateScopes.all {it in privateKinds})
         val omitted=privateKinds.intersect(kinds)-privateScopes
         if(query.take(200).none {it.isLetterOrDigit()})return ObjectSearchSlice(emptyList(),false,omitted)
-        val found=ArrayList<ObjectHit>()
-        var limited=false
+        val items=ArrayList<SearchItem>()
         val seen=hashSetOf<Pair<ObjectKind,String>>()
         fun offer(kind: ObjectKind,id: String,label: String,words: List<String>) {
-            if(limited || kind !in kinds || !seen.add(kind to id) || !ContentSearch.matches(query,words))return
-            if(found.size==limit)limited=true else found+=ObjectHit(kind,id,label)
+            if(kind !in kinds || !seen.add(kind to id))return
+            val searchKind=if(kind==ObjectKind.DESTINATION)SearchKind.FEATURE else SearchKind.valueOf(kind.name)
+            items+=SearchItem(searchKind,id,label,"",aliases=words.filter {it!=label})
         }
         if(ObjectKind.DESTINATION in kinds)AppDestinations.all.forEach {offer(ObjectKind.DESTINATION,it.id,it.title,listOf(AppDestinations.haystack(it)))}
         input.pack?.let { p ->
@@ -40,10 +42,13 @@ object ObjectSearch {
         if(ObjectKind.SESSION in privateScopes && ObjectKind.SESSION in kinds)input.sessions.forEach {
             offer(ObjectKind.SESSION,it.id,it.plan.name,listOf(it.plan.name))}
         if(ObjectKind.ACTIVITY in privateScopes && ObjectKind.ACTIVITY in kinds)input.activities.filter { input.healthActivitiesAllowed || !AssistantModelPrivacy.containsHealth(it) }.forEach {
-            offer(ObjectKind.ACTIVITY,it.id,it.sport,listOfNotNull(it.sport,it.notes))}
+            offer(ObjectKind.ACTIVITY,it.id,it.sport,listOf(it.sport))}
         if(ObjectKind.ROUTE in privateScopes && ObjectKind.ROUTE in kinds)input.routes.forEach {
             offer(ObjectKind.ROUTE,it.id,it.name,listOf(it.name))}
-        return ObjectSearchSlice(found,limited,omitted)
+        val scene=GlobalSearch.scene(query,items,SearchScope(personal=true),expanded=SearchKind.entries.toSet())
+        val hits=GlobalSearch.hits(query,items,SearchScope(personal=true)).groupBy {it.item.kind}
+        val ordered=scene.groups.flatMap {g -> hits[g.kind].orEmpty().sortedWith(compareByDescending<SearchHit> {it.score}.thenByDescending {it.item.at ?: 0L}.thenBy {it.item.titleFr.length}.thenBy {it.item.titleFr})}
+        return ObjectSearchSlice(ordered.take(limit).map {h -> ObjectHit(if(h.item.kind==SearchKind.FEATURE)ObjectKind.DESTINATION else ObjectKind.valueOf(h.item.kind.name),h.item.id,h.item.titleFr)},ordered.size>limit,omitted)
     }
 }
 

@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import com.programmesport.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** Host must supply its current authorised scope on each call. No scope is saved or inferred
  * from Assistant consent. Health archive, measurements and conversations are never indexed. */
@@ -15,6 +17,15 @@ internal data class ObjectSearchAccess(val privateScopes:Set<ObjectKind> = empty
 internal class AppObjectSearch(private val pack:Pack,private val repo:Repository) {
     private val storageKinds=mapOf(ObjectKind.PROGRAM to "goal_program",ObjectKind.GOAL to "goal",
         ObjectKind.SESSION to "session",ObjectKind.ACTIVITY to "activity",ObjectKind.ROUTE to "route")
+    private fun globalKinds(personal:Boolean)=if(personal)storageKinds.values.toSet()+"equipment" else emptySet()
+    /** No private head IDs are read until the user enables the personal perimeter. */
+    fun globalRevisions(personal:Boolean):Flow<List<String>> =
+        if(personal)repo.objectSearchRevisions(globalKinds(true)) else flowOf(emptyList())
+    /** Current authorised heads for the accepted global search; owned equipment is personal too. */
+    suspend fun globalSnapshot(personal:Boolean):Snapshot = withContext(Dispatchers.IO) {
+        val kinds=globalKinds(personal)
+        Snapshot(repo.currentKinds(kinds),true)
+    }
     private suspend fun inputs(access:ObjectSearchAccess):ObjectSearchInputs {
         val entries=withContext(Dispatchers.IO) {repo.currentKinds(access.privateScopes.mapNotNull {storageKinds[it]}.toSet())}
         val state=Snapshot(entries,true)

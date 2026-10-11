@@ -47,9 +47,15 @@ class LiveEditJourneyTest {
             vm.repo.start(session, Decision("edit-test", session.started, plan.id, emptyList()))
         }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Adapter la séance").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("training-live").fetchSemanticsNodes().isNotEmpty()
         }
         return vm to session
+    }
+
+    private fun adapt() {
+        compose.onNodeWithTag("training-tools-entry").performScrollTo().performClick()
+        compose.awaitOrDump("outils de séance") { compose.onAllNodesWithTag("training-tools-sheet").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("training-adapt").performScrollTo().assertIsEnabled().performClick()
     }
 
     private fun click(text: String) {
@@ -92,7 +98,12 @@ class LiveEditJourneyTest {
         val restored = ViewModelProvider(compose.activity)[AppModel::class.java]
         assertEquals(paused, compose.repositoryFixture { Snapshot(restored.repo.current(), true).live })
         compose.onNodeWithTag("nav-today").performClick()
-        compose.awaitOrDump("la même séance en pause retrouvée depuis Aujourd’hui") {
+        compose.awaitOrDump("Aujourd’hui et barre de reprise") {
+            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("live-session-bar").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("live-session-bar").performClick()
+        compose.awaitOrDump("la même séance en pause retrouvée depuis la barre") {
             compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
         }
         click("Reprendre")
@@ -105,13 +116,13 @@ class LiveEditJourneyTest {
         assertEquals(original.done, resumed.done)
         assertEquals(original.actual, resumed.actual)
         assertNull(resumed.finished)
-        compose.onNodeWithText("Adapter la séance").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("training-tools-entry").performScrollTo().assertIsDisplayed()
     }
 
     @Test
     fun replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults() {
         val (vm, original) = seed()
-        click("Adapter la séance")
+        adapt()
         field("Chercher un mouvement", "squat")
         choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "squat" }.fr)
         field("Séries à effectuer", "1")
@@ -135,6 +146,9 @@ class LiveEditJourneyTest {
         assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         capture("40-live-edit-review")
         click("Appliquer à la suite de la séance")
+        compose.awaitOrDump("adaptation réellement engagée") {!vm.busy.value && vm.state.value.live?.plan != original.plan}
+        // Claude groups secondary operations in the tools sheet; undo still uses the real runtime.
+        compose.onNodeWithTag("training-tools-entry").performScrollTo().performClick()
         compose.waitUntil(15000) {
             compose
                 .onAllNodesWithText("Annuler la dernière adaptation")
@@ -168,7 +182,7 @@ class LiveEditJourneyTest {
             androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
         repeat(2) { compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick() }
         val draft = reps()
-        click("Adapter la séance")
+        adapt()
         choose("Modification", "Changer l’ordre")
         val first = original.current!!
         compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
@@ -178,7 +192,7 @@ class LiveEditJourneyTest {
         compose.onNodeWithText("Abandonner").performClick()
         assertEquals(draft, reps())
         assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
-        click("Adapter la séance")
+        adapt()
         choose("Modification", "Changer l’ordre")
         compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
         click("Vérifier l’adaptation")
@@ -202,7 +216,7 @@ class LiveEditJourneyTest {
     @Test
     fun ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise() {
         val (vm, original) = seed()
-        click("Adapter la séance")
+        adapt()
         field("Chercher un mouvement", "incline")
         choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "incline_pushup" }.fr)
         compose.waitUntil(15000) {
@@ -241,7 +255,7 @@ class LiveEditJourneyTest {
     @Test
     fun proposedDoseCanBeEditedAndKeepsItsOriginalRationale() {
         val (vm, original) = seed()
-        click("Adapter la séance")
+        adapt()
         field("Chercher un mouvement", "incline")
         choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "incline_pushup" }.fr)
         compose.waitUntil(15000) {

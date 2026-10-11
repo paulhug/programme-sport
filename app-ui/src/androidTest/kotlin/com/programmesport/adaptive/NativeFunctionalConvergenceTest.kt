@@ -1,0 +1,118 @@
+package com.programmesport.adaptive
+
+import android.content.Intent
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.programmesport.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+
+/** Actual Android/SQLCipher/Keystore, only in the explicitly disposable debug fixture. */
+@RunWith(AndroidJUnit4::class)
+class NativeFunctionalConvergenceTest {
+    @get:Rule(order=0) val fixture=object:ExternalResource() {
+        override fun before() {
+            check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true")
+            val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
+            check(app.packageName=="com.programmesport.adaptive.debug")
+            val marker=File(app.noBackupFilesDir,"native-durability-disposable")
+            check(marker.readTextOrNull()=="fixture-only" || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) {"EXISTING_USER_DATABASE_REFUSED"}
+            marker.writeText("fixture-only")
+            runBlocking {app.repo.reset()}
+        }
+    }
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
+    private var phase="not started"
+    // Inner rule records the body failure before ActivityScenario.close can mask it. Metadata only.
+    @get:Rule(order=2) val bodyEvidence=object:TestWatcher() {
+        override fun failed(failure:Throwable,description:Description) {
+            val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+            android.util.AtomicFile(File(app.filesDir,"native-functional-body-error.json")).let {file ->
+                val stream=file.startWrite()
+                try {stream.write(org.json.JSONObject().put("test",description.methodName).put("phase",phase)
+                    .put("category",failure.javaClass.simpleName).toString().toByteArray());file.finishWrite(stream)}
+                catch(error:Throwable) {file.failWrite(stream);throw error}
+            }
+        }
+    }
+    private fun File.readTextOrNull()=if(exists())readText() else null
+    private fun waitTag(tag:String) {
+        phase="waiting for $tag"
+        compose.waitUntil(120_000) {compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()}
+    }
+    private fun model()=ViewModelProvider(compose.activity)[AppModel::class.java]
+    private fun current(vm:AppModel)=runBlocking {Snapshot(vm.repo.current(),true).live}
+
+    @Test fun sessionNavigationNotificationActivityRecreationAndActualFinish() {
+        waitTag("today-2027")
+        val vm=model();val now=System.currentTimeMillis()-86_400_000L
+        val step=Step("SYNTHETIC_NATIVE_STEP","pushup",Block.MAIN,1,reps=8,rest=0,
+            instruction="Consigne synthétique",purpose="Fixture native")
+        val plan=Plan("SYNTHETIC_NATIVE_PLAN","Séance synthétique native","strength",listOf(step))
+        val session=SessionReducer.start("SYNTHETIC_NATIVE_SESSION",plan,now).copy(current=step.id,stage=Stage.WORK)
+        runBlocking {vm.repo.start(session,Decision("SYNTHETIC_NATIVE_DECISION",now,plan.id,emptyList()))}
+        waitTag("live-session-bar")
+        compose.onNodeWithTag("training-live").assertDoesNotExist()
+        compose.onNodeWithTag("find-feature").performClick();waitTag("global-search")
+        compose.runOnIdle {compose.activity.startActivity(Intent(compose.activity,MainActivity::class.java)
+            .setAction(ActiveSessionNotification.OPEN_SESSION).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP))}
+        waitTag("training-live");compose.onNodeWithTag("global-search").assertDoesNotExist()
+        compose.onNode(hasText("Durée non mesurée",substring=true)).assertExists()
+        assertEquals(session,current(vm))
+        compose.onNodeWithTag("training-minimize").performClick();waitTag("today-2027")
+        val previous=compose.activity
+        compose.activityRule.scenario.recreate()
+        waitTag("today-2027");waitTag("live-session-bar")
+        assertNotSame(previous,compose.activity)
+        compose.onNodeWithTag("training-live").assertDoesNotExist()
+        assertEquals(session,current(model()))
+        for(id in listOf("progress","health","today")) {
+            compose.onNodeWithTag("nav-$id").performClick();waitTag("live-session-bar")
+            assertEquals(session,current(model()))
+        }
+        compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")
+        compose.onNodeWithText("Mettre en pause").performClick()
+        compose.waitUntil(60_000) {model().state.value.live?.stage==Stage.PAUSED}
+        compose.onNodeWithText("Reprendre").performClick()
+        compose.waitUntil(60_000) {model().state.value.live?.stage==Stage.WORK}
+        compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick()
+        compose.onNodeWithTag("training-validate").performClick()
+        compose.waitUntil(60_000) {model().state.value.live?.actual?.size==1}
+        val result=current(model())!!.actual.single();assertEquals(9,result.reps)
+        compose.onNodeWithTag("training-minimize").performClick();waitTag("live-session-bar")
+        compose.onNodeWithTag("nav-progress").performClick()
+        compose.activityRule.scenario.recreate();waitTag("live-session-bar")
+        assertEquals(listOf(result.id),current(model())!!.actual.map {it.id})
+        compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")
+        compose.onNodeWithTag("training-finish").performScrollTo().performClick()
+        compose.onNodeWithTag("training-finish-confirm").performClick();waitTag("training-recap")
+        val facts=runBlocking {Snapshot(model().repo.current(),true)}
+        assertNull(facts.live);assertEquals(1,facts.activities.count {it.id==session.id})
+        assertEquals(listOf(result.id),facts.sessions.single {it.id==session.id}.actual.map {it.id})
+    }
+    @Test fun globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation() {
+        waitTag("today-2027")
+        compose.onNodeWithTag("find-feature").performClick();waitTag("global-search")
+        val field=compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction())
+        field.performTextReplacement("tractions");waitTag("global-search-hit-exercise-pullup")
+        field.assertIsFocused()
+        compose.onNodeWithTag("global-search-hit-exercise-pullup").performScrollTo().performClick();waitTag("exercise-sheet")
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()};waitTag("global-search-hit-exercise-pullup")
+        val previous=compose.activity
+        compose.activityRule.scenario.recreate();waitTag("global-search-hit-exercise-pullup")
+        assertNotSame(previous,compose.activity);assertEquals("tractions",model().globalSearchContext.query)
+        assertFalse(model().globalSearchContext.personal)
+        compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement("développée coucher")
+        waitTag("global-search-hit-exercise-bench")
+    }
+}

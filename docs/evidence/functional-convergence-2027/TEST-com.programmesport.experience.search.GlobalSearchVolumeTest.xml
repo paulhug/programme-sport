@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.search.GlobalSearchVolumeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-11T00:26:13.915Z" hostname="ef0a05925c46" time="0.082">
+  <properties/>
+  <testcase name="largeJournalKeepsTheExactCountAndEditorialOrderWithBoundedVisibleGroups" classname="com.programmesport.experience.search.GlobalSearchVolumeTest" time="0.077"/>
+  <testcase name="cancellationOfAnObsoleteQueryNeverReturnsAPartialScene" classname="com.programmesport.experience.search.GlobalSearchVolumeTest" time="0.005"/>
+  <system-out><![CDATA[SYNTHETIC_SEARCH items=10000 elapsed_ms=39
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

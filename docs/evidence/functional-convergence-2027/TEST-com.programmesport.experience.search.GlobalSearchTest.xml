@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.search.GlobalSearchTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-11T00:26:13.622Z" hostname="ef0a05925c46" time="0.29">
+  <properties/>
+  <testcase name="personalDataIsSearchedOnlyInItsScopeAndNothingIsInvented" classname="com.programmesport.experience.search.GlobalSearchTest" time="0.186"/>
+  <testcase name="accentsTyposPluralsAndOtherNamesStillFind" classname="com.programmesport.experience.search.GlobalSearchTest" time="0.073"/>
+  <testcase name="descriptionsAnswerButCountLessThanNames" classname="com.programmesport.experience.search.GlobalSearchTest" time="0.013"/>
+  <testcase name="tractionFindsRealContentNotOnlyADestination" classname="com.programmesport.experience.search.GlobalSearchTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

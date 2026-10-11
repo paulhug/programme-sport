@@ -60,6 +60,7 @@ class AndroidSessionRuntime(private val app: SportApplication) {
 /** Production notification adapter; only stage and a clock, never personal context. */
 object ActiveSessionNotification {
     const val CHANNEL = "active_session"
+    const val OPEN_SESSION = "com.programmesport.OPEN_ACTIVE_SESSION"
     const val ID = 7031
 
     fun channel(context: Context) {
@@ -72,7 +73,7 @@ object ActiveSessionNotification {
     }
 
     private fun open(context: Context) = PendingIntent.getActivity(context, ID,
-        Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
+        Intent(context, MainActivity::class.java).setAction(OPEN_SESSION)
             .addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 

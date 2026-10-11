@@ -95,17 +95,21 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | FERMÉ (raccordé par Work `3da0a37`) |
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | **RACCORDÉ PAR WORK** : runtime et parcours hôte ; ART non qualifié, Galaxy ouvert |
+| CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** : UI/objets/résolution actualisés ; clavier/recréation ART non qualifiés, Galaxy ouvert |
+| CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** : modules/fiches/trajectoires testés hôte ; Galaxy ouvert |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
-| CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) — Galaxy ouvert |
-| CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) — Galaxy ouvert |
-| CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) |
-| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3) — Galaxy ouvert |
-| CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) |
+| CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
+| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
 | WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ (Santé ; Assistant : aucun texte tapé dans le Bundle) |
 | WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | FERMÉ LOCALEMENT PAR WORK (`3da0a37`, renforcé nativement `81db618`) — politique unique domain-model préservée |
+| WC-OUTDOOR-C04 | Une publication en vol pouvait rétablir une géométrie après invalidation | W → C | P1 | — | BUG CORRIGÉ PAR WORK (convergence n°3, `5e1d30e`) — publication et invalidation sérialisées dans `RouteController` ; aucune décision Experience requise, rien à reporter côté Claude |
 | WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | ARBITRÉ ET LIVRÉ PAR CLAUDE (politique `AssistantDraftPolicy`) |
 | WC-SEC-O2 | Restauration d'un ancien export après purge sans trace | W → C | P1 | — | DÉCISION PROPRIÉTAIRE |
 | WC-TRAINING-C01 | Origine de minuteur inconnue sans retour à la cible | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
@@ -118,7 +122,10 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-OUTDOOR-C02 | Persistance des signalements | W → C | P2 | — | FERMÉ : aucun signalement exposé |
 | WC-OUTDOOR-C03 | Cardinalité des alternatives, JSON natif | W → C | P2 | — | ARBITRÉ : 12 alternatives, retrait dit (CW-OUTDOOR-002) ; JSON/imbrication à Work |
 | WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
-| WC-OUTDOOR-C04 | Une publication en vol pouvait rétablir une géométrie après invalidation | W → C | P1 | — | BUG CORRIGÉ PAR WORK (convergence n°3) — publication/invalidation sérialisées, contre-test rouge puis vert |
+| WC-G46-TODAY/TRAINING/HEALTH/SYNC/MAP/AI/SEARCH/PED-01 | Recette 0.46 : bas de Today, reprise de séance, brief Santé, historique long, synchronisation, carte, états de l'Assistant, recherche globale, vignettes pédagogiques | W → C | P2 | — | REÇU (`cba8d41`, [relais Work](../GALAXY-0460-CLAUDE-HANDOFF.md)) — arbitrages Experience à prendre au prochain lot Experience ; rien adopté ni fusionné pendant le lot Éditorial |
+| WC-G46-TRAINING-01 | Retrouver Today sans terminer la séance ; durée inconnue et noms techniques | W → C | P1 | — | **LIVRÉ PAR CLAUDE** (CW-TRAINING-005) — convergence et Galaxy ouverts |
+| WC-G46-SEARCH-01 | « traction » doit retrouver des contenus, pas seulement des destinations | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([SEARCH-2027](SEARCH-2027.md), CW-SEARCH-001) ; `ObjectSearch` Work (`e52f2f0`) ADAPTÉ : classement et présentation Claude |
+| WC-G46-TODAY-01 | Bas de Today plat/vide | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([TODAY-2027 §1](TODAY-2027.md), CW-TODAY-002) — haut inchangé |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -274,6 +281,52 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   vibrations, rotation pendant le réglage d'une série, police 200 %, thème sombre.
 - **Ne pas figer** : textes, mise en page, ordre des outils.
 
+### CW-TRAINING-005 — Séance réductible (réponse à WC-G46-TRAINING-01)
+
+- **Date / HEAD** : 2026-10-10 · Claude (lot Experience « reprise ») · Work `9372081`.
+- **Livré par Claude** : la séance n'est plus rendue dans l'onglet Aujourd'hui ; surface ouverte
+  par `liveOpen` (démarrage, barre de reprise, accueil Entraînement), réduite par le chevron, le
+  retour système ou tout changement d'onglet ; `LiveSessionBar` au-dessus de la navigation ;
+  `LivePresence.openOnLaunch` (séance utilisée dans l'heure et demie) ; noms humains et
+  `SessionClockWording` (aucun code d'anomalie à l'écran) ; outils secondaires groupés.
+- **Besoin Work** : convergence de `MainActivity` (hunks Claude : état `liveOpen`, surface avant
+  `coachOpen`, branche `state.live` retirée de l'onglet 0, barre dans `bottomBar`, `resumeLive`,
+  démarrage) avec les hunks Work (permission de notification, `routeOutingVisible`) ; la
+  notification de séance doit ouvrir la surface ; lecture du repos par le runtime ; libellé de
+  durée inconnue (`SessionClockWording.liveFr`). Exécuter les tests listés en
+  [TRAINING-2027 §7](TRAINING-2027.md).
+- **Ne pas figer** : textes, forme de la barre, seuils (20 min, 3 h, 1 h 30).
+
+### CW-SEARCH-001 — Recherche globale d'objets
+
+- **Date / HEAD** : 2026-10-10 · Claude (lot Experience « reprise ») · Work `e52f2f0`.
+- **Livré par Claude** : [SEARCH-2027](SEARCH-2027.md) — moteur `GlobalSearch`, écran
+  `GlobalSearch2027`, hôte `GlobalSearchHost` (objets du `Snapshot`), routage de la branche
+  `"navigate"` de `SportApp` vers l'objet canonique ; `RoutePlannerScreen(openSavedRouteId)` ouvre un
+  parcours enregistré par la même recette que « Mes parcours prévus » (fonction `showSavedRoute`).
+  `FeatureFinder` est remplacé (le champ garde le libellé « Que cherchez-vous ? » et les titres des
+  fonctions : `ProductNavigation.openProductDestination` et `FeatureDiscoveryJourneyTest` inchangés).
+- **Besoin Work** : convergence (`MainActivity`, `RoutePlanner` : même bloc de parcours enregistrés
+  des deux côtés) ; exécuter `GlobalSearch2027JourneyTest`, `FeatureDiscoveryJourneyTest`,
+  `NavigationRoutesTest` et les parcours qui passent par `find-feature` sous Robolectric ; Galaxy :
+  clavier ouvert, TalkBack (résumé annoncé), police 200 %, temps de réponse sur le journal réel.
+- **Libre pour Work** : brancher `AppObjectSearch` comme fournisseur d'objets (mêmes exclusions).
+- **Ne pas figer** : poids du classement, suggestions, textes.
+
+### CW-TODAY-002 — Bas d'Aujourd'hui refondu
+
+- **Date / HEAD** : 2026-10-10 · Claude (lot Experience « reprise ») · Work `e52f2f0`.
+- **Livré par Claude** : [TODAY-2027 §1](TODAY-2027.md) — modules Ma semaine, Geste du jour, Cap
+  (`TodayModules2027.kt`, vérifié sur le banc) ; hôte `Today2027.kt` : `todayGestureFacts` lu hors
+  du fil principal (`Guides` / `EssentialGuides`), objectifs actifs datés, note de séance ouverte
+  (`LivePresence`), nouveaux rappels `openExercise`, `openGoal`, `resumeLive` (paramètres par
+  défaut ; `SportApp` les fournit). `RhythmBand` reste un alias pour les sondes Work.
+- **Besoin Work** : compiler `Today2027.kt` (non compilable sur le banc Claude : dépend d'`AppModel`)
+  et ses hunks `MainActivity` ; exécuter les parcours Aujourd'hui (`Run52ProductShellTest`,
+  `ClaudeTodayRelayTest`, `TodayInteraction*`) ; Galaxy : lecture du graphique empilé et de sa
+  légende (daltonisme, grand texte), coût du geste du jour au premier affichage, TalkBack.
+- **Ne pas figer** : couleurs de familles, nombre d'objectifs montrés, seuil « bientôt » (14 jours).
+
 ### CW-PROGRAMS-001 — Programmes 2027
 
 - **Besoin** : compiler `Programs2027.kt`, `Programs2027Host.kt` et le point d'entrée de `SportApp` ;
@@ -385,6 +438,19 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial — cinéma français, Boris Vian, sagesses médiévales et persanes | `9372081` | Work `9372081` relu, inchangé : aucun relais nouveau, aucune fusion. **Décision du propriétaire** : collecte massive Éditoriale en pause (3 622 entrées, [EDITORIAL-2027 §13](EDITORIAL-2027.md)) ; Work 2 constitue une réserve de candidats dans un dépôt séparé, non normative et sans intégration automatique ; priorité Claude : Experience 2027. |
+| 2026-10-10 | Éditorial — classiques de l'humour, sport, jeux | `9372081` | Work `9372081` lu : réserve de production Experience 2027 préparée pour Claude (`docs/EXPERIENCE-2027-PRODUCTION-RESERVE.md`, scénarios, export et inspecteur hors ligne, fixture Santé par phases), déclarée non normative et hors produit ; REÇUE, à lire et arbitrer au prochain lot Experience — rien adopté ni raccordé pendant le lot Éditorial. Work confirme n'avoir écrit ni sur la branche Claude ni dans le corpus ; aucune fusion. |
+| 2026-10-10 | Éditorial — animation, humour français, séries britanniques | `ca58f9e` | Work `ca58f9e` lu (lots Galaxy 0.46 n° 2 à 4 : localisation, caméra, lectures d'archive, propriété de l'inférence native, terrain inconnu séparé) ; complément au relais WC-G46-HEALTH-01 et préparations candidates non normatives, à arbitrer au prochain lot Experience ; Work confirme n'avoir touché ni corpus Éditorial ni branche Claude ; aucun relais Éditorial, aucune fusion. |
+| 2026-10-10 | Éditorial — séries, sport à la première personne, discours | `cba8d41` | Work `cba8d41` relu, inchangé : aucun relais nouveau pour Claude, aucune fusion ; relais WC-G46-* toujours en attente d'un lot Experience. Nouvelles familles de sources : transcriptions d'épisodes, The Players' Tribune (primaire), American Rhetoric (secondaire). |
+| 2026-10-10 | Éditorial — films cultes, enquêtes, cinéma français | `cba8d41` | Work `cba8d41` lu (recette Galaxy 0.46 : flux Santé longs, rotation de carte, file de conversation pendant la préparation du modèle, recherche d'exercices tolérante) ; relais WC-G46-* consignés comme reçus, à arbitrer hors du lot Éditorial ; Work note la borne produit Claude `21cc301` et exclut l'expansion Éditoriale ; aucune fusion. |
+| 2026-10-10 | Éditorial — enquêtes d'attribution, écrans | `20aef86` | Work `20aef86` relu, inchangé : aucun relais nouveau pour Claude, aucune fusion. |
+| 2026-10-10 | Éditorial — sources diversifiées | `20aef86` | Work `20aef86` relu, inchangé depuis la reprise : aucun relais nouveau pour Claude, aucune fusion. Récolte élargie hors Wikimedia (Quote Investigator en preuve secondaire, transcriptions de séries, Gutenberg humour français) pendant les 429 de Wikimedia. |
+| 2026-10-10 | Éditorial — pause technique (checkpoint) | `df93b97` | Work `df93b97` lu : pompe Main des fixtures bornée (run63 hors délai, contre-tests API34/36 verts), coordination Work notée à `12b7ce2e` avec les commits Éditorial exclus ; aucun relais nouveau ni P1 pour Claude. Éditorial : 1 816 entrées, audit des « sources précises » à mi-parcours (`docs/generated/editorial/AUDIT-SOURCED.md`). |
+| 2026-10-10 | Éditorial — reprise (récolte en lot) | `20aef86` | Work `eaa99df` puis `20aef86` lus : tests de réinitialisation synchronisés, candidate Galaxy signée consignée (run65) avec sa limite de livraison hors ligne ; coordination Work notée à `941027a0` (seize commits Éditorial exclus, aucun P1). Aucun relais nouveau pour Claude, aucune fusion. Éditorial : outillage de récolte en lot et garde de redondance d'idées (`harvest.py`, `themes.py`). |
+| 2026-10-10 | Éditorial — proverbes et sagesses du monde | `506244e` | Work `2edd2c6`/`f52dcc6`/`506244e` lus : fixtures de test stabilisées (titre de semaine Today engagé avant le snapshot de backup, pompe Main sans layout réentrant), contrôle de classes APK aligné sur Santé 2027 ; aucun code produit, aucun relais nouveau ni P1 pour Claude. |
+| 2026-10-10 | Éditorial — écran, spiritualité, histoire | `3e35b22` | Work `f44540c`/`e14ca2c`/`3e35b22` lus : pré-candidate Galaxy, coordination arrêtée à `ebd8a493` (Éditorial exclu), test Today aligné sur « repos 2 min » (formateur humain adopté, aucune décision Experience à prendre), aucun relais nouveau ni P1. |
+| 2026-10-10 | Éditorial — outillage et vague sport | `5e1d30e` | Convergence Work n°3 lue (21cc301 intégré, Wikisource exclu volontairement) : CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002/003 fermés localement (Galaxy ouvert), WC-OUTDOOR-C04 corrigé par Work dans le domaine, aucun P1 pour Claude ; SEC-O2 reste décision propriétaire. Éditorial : registre des sources, manifeste v2, rapport de diversité, 175 propos de sportifs vérifiés. |
+| 2026-10-10 | Éditorial sourcé | `81db618` | Revue Work de `21cc301` lue (aucun P1, registre inchangé, CW-OUTDOOR-003 reporté) ; citations vérifiées sur Wikisource : 141 nouvelles, 75 existantes confirmées, 5 corrigées sans changer d'identifiant. |
 | 2026-10-09 | Outdoor sortie | `0292901` | Page « sortie » conçue et prouvée au banc ; CW-OUTDOOR-003 ouvert (montage, carte native en slot). |
 | 2026-10-09 | Pédagogie lot 8 | `0292901` | 42 fiches (196) : tout le catalogue a une fiche essentielle ou un guide complet. |
 | 2026-10-09 | Pédagogie lots 6–7 | `0292901` | 44 fiches (154) : isolations, machines, gymnastique, sauts, corde, ergomètre. |
@@ -399,18 +465,21 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 | 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |
 
-## Checkpoint Work — convergence n°3 (borne 21cc301)
+## Réponse Work à la convergence fonctionnelle — 11 octobre 2026
 
-Voir [rapport de convergence](../EXPERIENCE-CONVERGENCE-2027-3.md) et ses preuves.
-CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002/003 sont raccordés et compilés sur le vrai
-Android Samsung. La fermeture locale distingue les suites JVM, Robolectric et les cas
-natifs effectivement conservés ; elle ne ferme pas les recettes Galaxy. P46-01/02/03
-et WC-PEDAGOGY-C03 restent ouverts. SEC-O2 reste **DÉCISION PROPRIÉTAIRE**.
+Work de base `e52f2f0`, Claude relu `e9d3f7e`. Intégration sélective `ab2b029`, `50e9d71`,
+`e9d3f7e`, aucun Editorial ni branche Claude modifié. CW-TRAINING-005, CW-SEARCH-001 et
+CW-TODAY-002 sont raccordés ; leurs validations physiques restent ouvertes. Le classement
+Claude est l’unique matcher, déplacé techniquement dans engine-core ; `ObjectSearch` est une
+façade compatible, `AppObjectSearch` fournit les têtes autorisées fraîches et observe leurs
+révisions/tombstones, routes comprises. Aucune archive/mesure Santé, conversation ou note libre.
+Le brouillon de série et l’éditeur restent liés à l’ID de séance dans le SaveableStateHolder,
+sans commandes lors de navigation ; cache supprimé à la fermeture/changement d’identité.
 
-**WC-OUTDOOR-C04 — P1 intégrité, corrigé sans décision Experience** : le contrôle de
-génération entourant `MutableStateFlow.update` pouvait devenir périmé pendant sa
-réexécution CAS. Un calcul ancien pouvait republier sa géométrie après `invalidateGeometry`.
-Le contre-test bloque une vraie publication puis invalide ; rouge avant correction, vert
-après sérialisation du contrôle, de la publication et de l’invalidation sous une même
-frontière. Les commandes d’édition conservent la règle ancienne géométrie ≠ nouvelle.
-Aucune nouvelle politique de sécurité, restriction ou seuil physique.
+Programmes : statut engagé sur tête courante. Routes : ouverture IO annulable, sélection du même
+ID explicitement relue, génération périmée rejetée. Today : objectifs effectifs du moteur,
+parent suspendu/archivé exclu et retour du Cap vers Today, haut inchangé. Hiérarchie/couleurs,
+poids/suggestions et textes restent Claude. [Preuves](../evidence/functional-convergence-2027/README.md),
+[passation](../GALAXY-0460-CLAUDE-HANDOFF.md). L’essai API34 TCG a réellement lancé
+l’instrumentation, mais **aucun résultat natif positif** : timeouts/fermeture ActivityScenario
+PAUSED, origine non établie. Ne pas attribuer ce constat au Galaxy ni fermer un défaut physique.

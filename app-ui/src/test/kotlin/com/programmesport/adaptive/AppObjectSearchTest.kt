@@ -45,7 +45,7 @@ class AppObjectSearchTest {
         assertTrue(search.find("PRIVATE_SENTINEL",history).hits.isEmpty())
         assertNull(search.resolve(ObjectHit(ObjectKind.ACTIVITY,a.id,"fake"),history))
         val consent=history.copy(healthActivitiesAllowed=true)
-        assertEquals(a,(search.resolve(search.find("PRIVATE_SENTINEL",consent).hits.single(),consent) as ObjectSearchTarget.ActivityItem).value)
+        assertEquals(a,(search.resolve(search.find("run",consent).hits.single {it.kind==ObjectKind.ACTIVITY},consent) as ObjectSearchTarget.ActivityItem).value)
         assertTrue(search.find("PRIVATE_SENTINEL",history).hits.isEmpty())
     }
 }

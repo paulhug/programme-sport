@@ -18,7 +18,7 @@ import java.util.Locale
  * prochaine séance (ou le repos choisi, ou la première étape réelle) ; viennent ensuite le rythme
  * des derniers jours, les signaux réellement reçus, puis le cap et les univers.
  */
-class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
+class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private val pedagogy: GestureSource? = null) {
 
     fun compose(input: TodayInputs): TodayScene {
         val today = input.now.toLocalDate()
@@ -34,9 +34,10 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
             ?.takeIf { it.isNotEmpty() && !input.declined }
             ?.let { DayPage.Next("Ensuite", it, "Ordre indicatif, sans date : il évolue avec ce que vous réalisez et votre récupération.") }
         val pages = past + todayPage + listOfNotNull(next)
-        val rhythm = if ("week" in input.sections) rhythm(input.activities, today) else null
+        val rhythm = if ("week" in input.sections) rhythm(input.activities, today, "recent" in input.sections) else null
         val signals = signals(input)
-        val scene = TodayScene(header, pages, past.size, rhythm, signals, context(input), actions(input), "")
+        val gesture = (hero as? Hero.Session)?.let { gesture(input, today) }
+        val scene = TodayScene(header, pages, past.size, rhythm, signals, gesture, cap(input, today), actions(input), "")
         return scene.copy(contentDescriptionFr = describe(scene, todayPage))
     }
 
@@ -79,6 +80,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
             reasonsFr = p.reasons,
             engineMessageFr = engineMessage,
             withoutEquipment = input.withoutEquipment,
+            live = input.live,
         )
     }
 
@@ -135,7 +137,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
 
     // ------------------------------------------------------------------ Rythme
 
-    private fun rhythm(activities: List<DayActivity>, today: LocalDate): Rhythm {
+    private fun rhythm(activities: List<DayActivity>, today: LocalDate, recent: Boolean): Rhythm {
         val days = (WINDOW - 1 downTo 0).map { today.minusDays(it.toLong()) }
         val byDay = activities.groupBy { it.date }
         val verifiedByDay = days.associateWith { d -> byDay[d].orEmpty().filter { !it.needsReview }.mapNotNull { it.seconds }.sum() }
@@ -145,10 +147,14 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
             val verified = verifiedByDay.getValue(d)
             val unknown = acts.count { !it.needsReview && it.seconds == null }
             val review = acts.count { it.needsReview }
+            val byFamily = acts.filter { !it.needsReview && it.seconds != null }.groupBy { SportFamily.of(it.sportKey) }
+                .map { (f, list) -> f to list.sumOf { it.seconds!! } }.sortedBy { it.first.ordinal }
             RhythmDay(
                 date = d, labelFr = SHORT_DAY.format(d), initialFr = INITIAL.format(d).take(1).uppercase(FR), isToday = d == today,
                 count = acts.size, verifiedSeconds = verified, unknownDuration = unknown, toReview = review,
                 height = (verified.toFloat() / scale).coerceIn(0f, 1f),
+                segments = byFamily.map { (f, sec) -> RhythmSegment(f, sec, (sec.toFloat() / scale).coerceIn(0f, 1f)) },
+                unknownFamilies = acts.filter { !it.needsReview && it.seconds == null }.map { SportFamily.of(it.sportKey) },
                 detailFr = buildString {
                     append(LONG_DAY.format(d).replaceFirstChar { it.uppercase(FR) }).append(" : ")
                     if (acts.isEmpty()) append("aucune activité enregistrée")
@@ -173,7 +179,14 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
             if (review7 > 0) append(" $review7 activités à relire, exclues du volume.")
             append(" Ce n'est pas un objectif.")
         }
-        return Rhythm(rows, active, verified7.takeIf { it > 0 }?.let { HumanDuration.seconds(it) }, review7, scale, headline, description)
+        val previous = rows.take(7).count { it.count > 0 }
+        val families = activities.filter { it.date in days.first()..today }.map { SportFamily.of(it.sportKey) }.distinct().sortedBy { it.ordinal }
+        val last = if (!recent) null else activities.filter { it.date <= today }.maxByOrNull { it.date }?.let { a ->
+            val detail = when { a.needsReview -> "données à relire"; a.seconds != null -> HumanDuration.seconds(a.seconds); else -> "durée non renseignée" }
+            LastActivity(a.id, "${a.sportFr} · ${relative(a.date, today)} · $detail")
+        }
+        return Rhythm(rows, active, verified7.takeIf { it > 0 }?.let { HumanDuration.seconds(it) }, review7, scale, headline, description,
+            previous, families, last)
     }
 
     // ------------------------------------------------------------------ Signaux
@@ -195,17 +208,40 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
 
     // ------------------------------------------------------------------ Cap, univers, actions
 
-    private fun context(input: TodayInputs): List<ContextRow> = buildList {
-        if ("recent" in input.sections) input.activities.maxByOrNull { it.date }?.let { a ->
-            val detail = when { a.needsReview -> "données à relire"; a.seconds != null -> HumanDuration.seconds(a.seconds); else -> "durée non renseignée" }
-            add(ContextRow(ContextRow.Kind.LAST_ACTIVITY, a.sportFr, "${relative(a.date, input.now.toLocalDate())} · $detail", "progress"))
+    /**
+     * Geste du jour : parmi les exercices principaux (puis de gainage) de la prochaine séance qui ont
+     * une fiche, un par jour, et un repère de sa fiche qui change aussi d'un jour à l'autre.
+     */
+    private fun gesture(input: TodayInputs, today: LocalDate): GestureFocus? {
+        val source = pedagogy ?: return null
+        val plan = (input.trajectory as? Trajectory.Ready)?.sessions?.firstOrNull()?.plan ?: return null
+        val steps = (plan.steps.filter { it.block == Block.MAIN } + plan.steps.filter { it.block == Block.CORE }).distinctBy { it.exercise }
+        val candidates = steps.mapNotNull { st -> source.facts(st.exercise)?.takeIf { it.keyPointsFr.isNotEmpty() }?.let { st to it } }
+        if (candidates.isEmpty()) return null
+        val day = today.dayOfYear
+        val (step, facts) = candidates[day % candidates.size]
+        val error = facts.errors.takeIf { it.isNotEmpty() }?.let { it[(day / candidates.size) % it.size] }
+        return GestureFocus(step.exercise, input.exerciseNames[step.exercise] ?: step.exercise,
+            facts.keyPointsFr[(day / candidates.size) % facts.keyPointsFr.size], error?.first, error?.second, facts.tierFr,
+            "Au programme de votre prochaine séance : ${step.label()}")
+    }
+
+    private fun cap(input: TodayInputs, today: LocalDate): Cap? {
+        if ("trajectory" !in input.sections) return null
+        val goals = input.goals.ifEmpty { input.activeGoalsFr.mapIndexed { i, n -> TodayGoal("goal-$i", n) } }
+        if (goals.isEmpty()) return Cap(emptyList(), "Aucun objectif suivi : construisez une trajectoire adaptée à votre point de départ.", null)
+        val sorted = goals.sortedWith(compareBy<TodayGoal> { it.deadline == null }.thenBy { it.deadline })
+        val lines = sorted.take(3).map { g ->
+            val days = g.deadline?.let { java.time.temporal.ChronoUnit.DAYS.between(today, it) }
+            GoalLine(g.id, g.nameFr, when {
+                days == null -> "sans échéance"
+                days > 1 -> "échéance dans ${days} jours"
+                days == 1L -> "échéance demain"
+                days == 0L -> "échéance aujourd'hui"
+                else -> "échéance passée de ${-days} jour${if (days < -1) "s" else ""}"
+            }, days != null && days <= 14)
         }
-        if ("trajectory" in input.sections) add(ContextRow(ContextRow.Kind.GOALS,
-            input.activeGoalsFr.firstOrNull() ?: "Construire ma trajectoire",
-            if (input.activeGoalsFr.isEmpty()) "Des objectifs adaptés à votre point de départ" else plural(input.activeGoalsFr.size, "objectif suivi", "objectifs suivis ensemble"),
-            "coach"))
-        add(ContextRow(ContextRow.Kind.TRAINING, "Entraînement", "Programmes, exercices et Outdoor", "training"))
-        add(ContextRow(ContextRow.Kind.HEALTH, "Santé", "Tendances et historique", "health"))
+        return Cap(lines, null, (goals.size - lines.size).takeIf { it > 0 }?.let { "et ${plural(it, "autre objectif", "autres objectifs")}" })
     }
 
     private fun actions(input: TodayInputs) = listOf(

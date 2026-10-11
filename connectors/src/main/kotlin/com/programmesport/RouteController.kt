@@ -82,6 +82,19 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     fun showSaved(route: RunningRoute) = showImported(listOf(route))
 
+    /** Saved-head loading shares the existing cancellation/publication owner. Callback runs
+     * on the supplied scope (Android ViewModel Main), only for the accepted generation. */
+    fun loadSaved(read: suspend () -> RunningRoute, loaded: (RunningRoute) -> Unit = {}) {
+        invalidate()
+        execute { token ->
+            val route = withContext(Dispatchers.IO) { read() }
+            update(token) {
+                loaded(route)
+                PlannerState(loading = true, routes = listOf(route), selected = route)
+            }
+        }
+    }
+
     private fun mutate(change: (PlannerState) -> PlannerState): Unit = synchronized(publicationBoundary) {
         mutableState.value = change(mutableState.value)
     }

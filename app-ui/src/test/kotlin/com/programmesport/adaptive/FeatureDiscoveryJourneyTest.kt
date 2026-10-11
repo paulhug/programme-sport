@@ -33,11 +33,18 @@ class FeatureDiscoveryJourneyTest {
     }
 
     private fun click(text: String) {
+        compose.awaitOrDump("action $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         val node = compose.onAllNodesWithText(text).onLast()
         if (text == "Enregistrer") node.assertIsDisplayed().performClick()
         else node.performScrollTo().performClick()
     }
-    private fun field(text: String, value: String) = compose.onNodeWithText(text).performScrollTo().performTextReplacement(value)
+    private fun field(text: String, value: String) {
+        compose.awaitOrDump("champ $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText(text).let {node ->
+        if(!node.isDisplayed())node.performScrollTo()
+        node.assertIsDisplayed().performTextReplacement(value)
+        }
+    }
 
     private fun capture(name: String) {
         val file = File("build/screenshots/023-$name-api${android.os.Build.VERSION.SDK_INT}.png")
@@ -103,7 +110,8 @@ class FeatureDiscoveryJourneyTest {
         val vm = ready()
         compose.onNodeWithTag("find-feature").performClick()
         field("Que cherchez-vous ?", "composer")
-        click("Composer une séance")
+        compose.awaitOrDump("fonction composer canonique") {compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         field("Chercher un exercice", "course")
         compose.onNodeWithText("Squat au poids du corps").assertDoesNotExist()
         compose.onNodeWithText("Choisir dans les résultats").assertExists()
@@ -125,7 +133,8 @@ class FeatureDiscoveryJourneyTest {
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id } }
         compose.onNodeWithTag("find-feature").performClick()
         field("Que cherchez-vous ?", "poids")
-        click("Matériel et charges")
+        compose.awaitOrDump("fonction matériel canonique") {compose.onAllNodesWithTag("global-search-hit-feature-equipment").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-feature-equipment").performScrollTo().performClick()
         click(pair.name + " · confirmé")
         compose.onNodeWithText("Masses disponibles par main, séparées par ;").assertTextContains("2 ; 50")
         compose.onNodeWithTag("choice-Saisie des charges").performScrollTo().performClick()

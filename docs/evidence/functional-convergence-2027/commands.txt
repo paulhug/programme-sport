@@ -1,0 +1,40 @@
+Cycle du 11 octobre 2026 — sélections effectivement exécutées
+
+Les commandes Gradle ci-dessous regroupent les sélections, pas leur ordre chronologique.
+Elles s'exécutent depuis la racine sur un environnement Android/JDK/Samsung SDK configuré.
+Sur ce banc : Gradle 9.6 via un wrapper externe temporaire, dependency-verification=strict,
+JDK21 de build/JDK17 de tests, API34 Robolectric et transport des dépendances en cache.
+Aucun changement de configuration/verification-metadata du dépôt.
+
+./gradlew --dependency-verification=strict :engine-core:test --tests com.programmesport.ObjectSearchTest
+./gradlew --dependency-verification=strict :connectors:test --tests com.programmesport.SavedRouteLoadingTest
+./gradlew --dependency-verification=strict :experience-2027:test --tests com.programmesport.experience.search.GlobalSearchTest --tests com.programmesport.experience.search.GlobalSearchVolumeTest --tests com.programmesport.experience.training.LivePresenceTest --tests com.programmesport.experience.today.TodayComposerTest --tests com.programmesport.experience.today.TodayInteractionTest
+
+./gradlew --dependency-verification=strict :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AppObjectSearchTest --tests com.programmesport.adaptive.FeatureFinderRecipeTest --tests com.programmesport.adaptive.Training2027JourneyTest --tests com.programmesport.adaptive.GlobalSearch2027JourneyTest --tests com.programmesport.adaptive.ProgramStatusCurrentHeadTest
+./gradlew --dependency-verification=strict :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest --tests com.programmesport.adaptive.TodayFunctionalConvergenceTest
+./gradlew --dependency-verification=strict :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.Wave2SavedStateJourneyTest --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --tests com.programmesport.adaptive.Programs2027PlatformJourneyTest --tests com.programmesport.adaptive.Run52ProductShellTest
+./gradlew --dependency-verification=strict :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.FeatureDiscoveryJourneyTest --tests com.programmesport.adaptive.LiveEditJourneyTest.replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults --tests com.programmesport.adaptive.LiveEditJourneyTest.reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft --tests com.programmesport.adaptive.LiveEditJourneyTest.proposedDoseCanBeEditedAndKeepsItsOriginalRationale --tests com.programmesport.adaptive.LiveEditJourneyTest.ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise
+./gradlew --dependency-verification=strict :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest
+
+./gradlew --dependency-verification=strict -I tools/experience-reserve/reserve.init.gradle :experience-2027:test --tests com.programmesport.production.ProductionReserveTest :experience-2027:exportExperienceReserve
+python tools/experience-reserve/exercise_packets.py export --exercise bench neutral_pullup bird_dog --output docs/generated/experience-reserve/exercises
+python tools/experience-reserve/exercise_packets.py check docs/generated/experience-reserve/exercises/bench.json docs/generated/experience-reserve/exercises/neutral_pullup.json docs/generated/experience-reserve/exercises/bird_dog.json
+python -m unittest discover -s tools/experience-reserve -p 'test_*.py'
+python -m unittest discover -s tools/native-durability -p 'test_*.py'
+python tools/check_destinations.py
+git diff --check
+git diff --cached --check
+python tools/check_repository.py --output docs/evidence/functional-convergence-2027/index-scan.json
+
+Compilations internes réussies AVANT le dernier correctif de brouillon :
+./gradlew --dependency-verification=strict :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest
+./gradlew --dependency-verification=strict :app-ui:compileDebugAndroidTestKotlin
+La source produit du dernier correctif a ensuite été recompilée par LiveSessionNavigationStateTest.
+
+Essais ART NON QUALIFIÉS (fixture jetable uniquement, aucun Galaxy) :
+python tools/native-durability/platform.py --serial emulator-5556 --adb <ANDROID_SDK>/platform-tools/adb --server-port 5038 --disposable-install --output <scratch>/cycle-native-evidence-ready --classes com.programmesport.adaptive.NativeFunctionalConvergenceTest --timeout 420
+Les deux essais isolés ont utilisé le même harness :
+  NativeFunctionalConvergenceTest#sessionNavigationNotificationActivityRecreationAndActualFinish, délai 240 s, affichage réveillé/keyguard écarté dans la fixture ;
+  NativeFunctionalConvergenceTest#globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation, délai 180 s, témoin du corps avant fermeture ActivityScenario.
+Voir les noms de méthodes exacts et résultats instrumentation.txt ; aucune réussite native comptée.
+NavigationRoutesTest SDK36 sélectionné mais filtré faute de SDK en cache : aucun cas compté.

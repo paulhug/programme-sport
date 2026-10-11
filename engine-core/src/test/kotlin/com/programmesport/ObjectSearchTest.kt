@@ -32,8 +32,9 @@ class ObjectSearchTest {
         val file=health.copy(id="file",sources=listOf(Source(Origin.IMPORTED,"public-name",at=0,dataDomain=SourceDataDomain.USER_FILE)))
         val input=ObjectSearchInputs(pack,activities=listOf(health,legacy,file))
         val scope=setOf(ObjectKind.ACTIVITY)
-        assertEquals(listOf("file"),ObjectSearch.find("CONFIDENTIAL",input,scope).hits.map {it.id})
+        assertEquals(listOf("file"),ObjectSearch.find("run",input,scope).hits.filter {it.kind==ObjectKind.ACTIVITY}.map {it.id})
         assertNull(ObjectSearch.resolve(ObjectHit(ObjectKind.ACTIVITY,"health","x"),input,scope))
-        assertEquals(3,ObjectSearch.find("CONFIDENTIAL",input.copy(healthActivitiesAllowed=true),scope).hits.size)
+        assertEquals(3,ObjectSearch.find("run",input.copy(healthActivitiesAllowed=true),scope).hits.count {it.kind==ObjectKind.ACTIVITY})
+        assertTrue(ObjectSearch.find("CONFIDENTIAL",input.copy(healthActivitiesAllowed=true),scope).hits.isEmpty())
     }
 }
