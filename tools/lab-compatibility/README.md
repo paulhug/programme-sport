@@ -27,3 +27,17 @@ Ne pas refaire les anciennes sources déjà prouvées pour produire un nouveau c
 Pour un nouveau candidat : revérifier HEAD/PR, lire son contrat, actualiser les copies exactes
 et leurs blobs, puis exécuter seulement la qualification nécessaire. Conserver les anciens reçus.
 Un résultat JVM ne devient jamais un résultat Robolectric/ART/appareil/Galaxy.
+
+## Stockage des lieux — L
+
+`place-candidates.json` fixe les 25 blobs Grok 241a983 et ressources publiques.
+`review_place.py` compile séparément les candidats et collecte les quatre invariants / suites JUnit.
+Fournir `--java`, `--compiler-classpath`, `--runtime-classpath` (classes Work incluses),
+`--junit-classpath`, `--work-compiled-sha`, `--output`. Tous les jars sont vérifiés par le metadata.
+Sans `--retry-failures`, il exécute les deux suites entières ; avec ce paramètre, il rejoue
+uniquement les méthodes échouées du reçu initial au même SHA, garde les invariants acquis et
+trace le reçu. Il ne faut pas utiliser le mode de reprise pour un candidat différent.
+Le répertoire module et les ressources sont fixés explicitement ; les données IGN/OSM/GeoNames
+sont les fixtures publiques déjà publiées au laboratoire, aucun réseau demandé par le banc.
+[Reçus L](../../docs/evidence/resume-2027-20261011/L-PLACE-REVIEW.md) : 15 cas distincts verts,
+mais trois violations de stockage bloquent l’adoption. Un collecteur terminé n’est pas un gate vert.

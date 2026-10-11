@@ -12,9 +12,9 @@ des preuves Work ; les contre-épreuves et leurs reçus sont publiés séparéme
 | C | C : annulation/identité Assistant, Santé dense | Publié ; preuves JVM/Robolectric, pas Gemma réel/Galaxy | Conserver ; qualification ART restante |
 | C | D : génération imports GPX et banc Outdoor | Publié ; rappels obsolètes invalidés, quatre défauts candidats prouvés | Requalifier seulement les correctifs nouveaux |
 | C | E/F : pédagogie 3D, fautes et GPS volontaire | Publié ; 69 puis 119 cas ciblés, 160 scènes CPU ; physique ouvert | Conserver |
-| A | G/H : muscles Claude et infrastructure KVM | Code publié ; H un test de fixture en échec ; zéro ART | Corriger la comparaison et terminer ART ciblé |
+| A | G/H : muscles Claude et infrastructure KVM | Code publié ; défaut H corrigé et exécuté I ; K en cours, zéro ART acquis | Terminer ART ciblé |
 | A | Contrats SPORT/GEO vers Experience | Candidats lus, incompatibilités identifiées | Banc isolé et adaptateurs seulement après acceptation |
-| A | Banc SPORT/Outdoor préparé avant coupure | Quatre textes en mémoire ; aucun fichier/commit/test récupéré | Reconstituer explicitement, qualifier et sauvegarder |
+| A | Banc SPORT/Outdoor préparé avant coupure | Non récupéré ; reconstitué, exécuté et publié J/L | Conserver les reçus ; vérifier les correctifs propriétaires |
 | B | Extensions métier Santé/Assistant/moteurs | Aucun nouveau développement lourd lancé | Préparer transfert, conserver interfaces existantes |
 
 Les sources A–F et preuves sont dans [le cycle](WORK-CYCLE-2027-20261011.md) et
@@ -24,12 +24,12 @@ Les sources A–F et preuves sont dans [le cycle](WORK-CYCLE-2027-20261011.md) e
 
 | Propriétaire | Dépôt / branche | PR | HEAD vérifié | Preuves annoncées | Statut Work |
 | --- | --- | --- | --- | --- | --- |
-| Mistral | programme-sport-lab / mistral/sport-2027 | #4, ouverte, brouillon | `76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c` | 1 150 JVM, 17 Robolectric ; 4 instrumentés compilés, non exécutés | NON ADOPTÉ ; contrats/décisions/progression à contre-éprouver |
-| Grok | programme-sport-lab / grok/outdoor-2027 | #3, ouverte, brouillon | `898250b182d6eca743da22ed91353784ea2c120d` | 1 376 JVM, 42 exécutions Robolectric ; instrumentés non exécutés | NON ADOPTÉ ; correctifs CE1–4 à requalifier, façade/index à contrôler |
-| Claude | programme-sport / claude/v2-specialized-systems | relais canoniques | `4665c91cb7113fa6698d7986a7571a0142cb5aa5` | CW-PEDAGOGY-004, CW-ENGINES-001 | Muscles reportés G ; décisions explicables candidates, pas de moteur concurrent |
+| Mistral | programme-sport-lab / mistral/sport-2027 | #4, ouverte, brouillon | `c38bbfbddd53b3683e62fd4f272fd0188ac2b70b` | Ancienne annonce à 76ff971 : 1 150 JVM, 17 Robolectric ; 4 instrumentés compilés, non exécutés | NON ADOPTÉ ; J exécuté, 23 violations toujours présentes dans les mêmes blobs |
+| Grok | programme-sport-lab / grok/outdoor-2027 | #3, ouverte, brouillon | `241a9839d8717c3674d9f440bd3e6814845ba57e` | Nouvelle annonce : 1 394 JVM, 44 Robolectric ; instrumentés compilés, non exécutés | NON ADOPTÉ ; CE1–4 qualifiés J, stockage bloqué L, façade v2 candidate |
+| Claude | programme-sport / claude/v2-specialized-systems | relais canoniques | `c77522bf974d77082d023e3a4a40779c5135365d` | CW-PEDAGOGY-004, CW-ENGINES-001 complété, CW-A11Y-001 | Muscles reportés G ; grand texte à converger, décisions candidates |
 
-Mistral : identités des doses répétées, digest des entrées, dates/preuves, latéralité et stagnation
-sont des hypothèses de défaut issues de la lecture ; aucune réussite ou reproduction nouvelle anticipée.
+Mistral : identités répétées, digest, dates/preuves, latéralité, protection et stagnation
+reproduits J : 23 violations ; aucun de ces trois blobs changé dans les 13 nouveaux commits.
 Grok : `898250b` porte le correctif solaire autorisé par son propriétaire ; la réserve de propriété
 ancienne ne doit pas bloquer sa revue. Le moteur solaire actuellement raccordé reste conservé
 jusqu'à un choix compatible, sans ajout automatique d'un second calcul.
@@ -47,13 +47,13 @@ jusqu'à un choix compatible, sans ajout automatique d'un second calcul.
 
 | ID | Défaut / limite | Responsable | Preuve / suite |
 | --- | --- | --- | --- |
-| WORK-H-01 | Égalité d'identité VectorPath dans la fixture native | Work | H rouge ; correction I, exécution attendue |
+| WORK-H-01 | Égalité d'identité VectorPath dans la fixture native | Work | FERMÉ Robolectric : H rouge, I correction exécutée, 40 scènes |
 | WORK-NATIVE-01 | ART après précontrôles non encore exécuté | Work | H étape sautée ; campagne ciblée |
-| SPORT-CONTRACT-01 | Identité de phase répétée et écart de types Claude/Mistral | Mistral + raccord Work/Claude | J exécuté ; 23 violations de raccord, retour propriétaire requis |
-| SPORT-EVIDENCE-01 | Digest incomplet, preuve datée 0 et latéralité dérivée du RIR | Mistral | J exécuté ; 23 violations de raccord, retour propriétaire requis |
-| SPORT-PROGRESSION-01 | Meilleure durée/stagnation non comparable, index filtré | Mistral | J exécuté ; 23 violations de raccord, retour propriétaire requis |
+| SPORT-CONTRACT-01 | Identité de phase répétée et écart de types Claude/Mistral | Mistral + raccord Work/Claude | J exécuté ; 23 violations, retour PR4/6112054273 publié |
+| SPORT-EVIDENCE-01 | Digest incomplet, preuve datée 0 et latéralité dérivée du RIR | Mistral | J exécuté ; 23 violations, retour PR4/6112054273 publié |
+| SPORT-PROGRESSION-01 | Meilleure durée/stagnation non comparable, index filtré | Mistral | J exécuté ; 23 violations, retour PR4/6112054273 publié |
 | GEO-CE1–4 | Horodatage GPX, locale des hashes, fin nocturne | Grok | J : les quatre corrigés + 6 JUnit verts ; adoption produit ouverte |
-| GEO-ANDROID-01 | Index mmap/atomicité/cancellation : physique non qualifié | Grok interne / Work plateforme | Analyse et banc ciblé requis |
+| GEO-ANDROID-01 | Index mmap/atomicité/cancellation : physique non qualifié | Grok interne / Work plateforme | L : 15 JUnit distincts verts, 3 violations stockage ; ART restant |
 | PHYSICAL-01 | GPS réel, MapLibre/tuiles/GPU, santé privée dense, Gemma réel | Work recette ; données/appareil propriétaire | Aucune preuve physique disponible |
 | SEC-O2 | Purge sans trace vs résurrection par ancien export | Décision propriétaire | Déjà ouvert, aucune rétention inventée |
 
@@ -65,3 +65,16 @@ jusqu'à un choix compatible, sans ajout automatique d'un second calcul.
 ## K — qualification Android et retours propriétaires
 
 WORK-H-01 fermé au niveau Robolectric : I réussit le build strict et le test corrigé (40 scènes). WORK-NATIVE-01 reste ouvert : post-build disque insuffisant, zéro ART. Correction de provisioning, 30 Python verts, nouvelle preuve ciblée attendue. Défauts SPORT transmis PR4/6112054273 ; qualification CE1–4 transmise PR3/6112054409. [Reçus K/I](evidence/resume-2027-20261011/K-DISK-AND-I.md).
+
+## L — stockage des lieux et nouveaux HEAD
+
+[Preuves L](evidence/resume-2027-20261011/L-PLACE-REVIEW.md) : quatre invariants synthétiques, trois violations.
+GEO-STORE-01 (schéma invalide provoque une exception), GEO-STORE-02 (entrée invalide masque un pack sain),
+GEO-STORE-03 (rollback sort du répertoire à partir d’un manifeste altéré) → Grok, adoption bloquée.
+Le code testé reste inchangé, aucune donnée personnelle ou branche partenaire touchée.
+Les 15 JUnit d’origine sont qualifiés en deux tentatives : 13 verts puis deux seuls échecs du banc corrigés/rejoués.
+Ne pas présenter les 17 exécutions comme 17 cas distincts ni comme preuve Android.
+
+Claude 3154a335 : registre relu, CW-A11Y-001 reçu ; grand texte Compose et contrat de trajectoire
+à examiner dans un lot d’intégration distinct. Aucun adaptateur SPORT anticipé sur des faits incomplets.
+K natif 38162987228 poursuit sa compilation à source K exacte ; les checkpoints documentaires ne le relancent pas.

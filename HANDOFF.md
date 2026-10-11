@@ -1,46 +1,45 @@
-# Reprise Work — intégration et qualité, 11 octobre 2026
+# Work — intégration exclusive, reprise du 11 octobre 2026
 
-[HEAD Work réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043).
-Base I : H `578e299f4a0fac9116d43a7479aceeecd4a8023a`, après G et A–F publiés.
-Claude relu : `4665c91cb7113fa6698d7986a7571a0142cb5aa5`.
-[Reprise et reçus H](docs/evidence/resume-2027-20261011/I-RECOVERY-AND-H.md),
-[passation H intacte](docs/evidence/resume-2027-20261011/handoff-H-before.md).
+[HEAD réel de la branche Work](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043).
+Dernière base de ce checkpoint : K `c582a0e7f8b9d5bd6cfd1514979b0afa82e27c57` ;
+[histoire K intacte](docs/evidence/resume-2027-20261011/handoff-K-before.md).
+Claude vérifié : `c77522bf974d77082d023e3a4a40779c5135365d` ; CW-A11Y-001 de 3154a335 reçu,
+puis correctif du banc de défilement Santé (aucun nouveau relais).
 
-Checkout moderne G/H disparu après la coupure ; aucun code non publié retrouvé.
-Blobs exacts reconstruits ; journaux et bundles plus anciens conservés.
-Snapshot réduit : publier uniquement la différence sur l'arbre complet distant, parent réel,
-lease et update sans force. Ne jamais pousser le graphe local réduit ni rétablir F aveuglément.
+Checkout moderne G/H disparu après coupure ; aucun code moderne non publié retrouvé.
+Blobs exacts reconstruits, anciens journaux/bundles préservés. Le banc seulement en mémoire
+avant coupure a été **reconstitué puis exécuté**, pas récupéré.
+Publication différentielle sur arbre GitHub complet, parent réel, lease, `force=false`.
+Ne jamais pousser le graphe local réduit ni rétablir F `9ae6565` aveuglément.
 
-**Work intégrateur/qualité exclusif**, instruction récente du propriétaire.
-[Périmètre](docs/WORK-INTEGRATOR-2027.md), [registre A/B/C et lots](docs/WORK-INTEGRATION-REGISTER-20261011.md).
-Pas de nouveau grand chantier métier ; défauts internes SPORT → Mistral, GEO → Grok.
-Claude conserve Experience/3D/pédagogie ; propositions de transfert sans affectation imposée.
+**Work intégrateur/qualité exclusif** ; pas de grand chantier métier indépendant.
+[Périmètre](docs/WORK-INTEGRATOR-2027.md), [registre A/B/C](docs/WORK-INTEGRATION-REGISTER-20261011.md),
+[transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md). Claude garde son périmètre.
+A–F acquis et reçus conservés ; ne pas les refaire sans défaut nouveau.
 
-H [run38157176267](https://github.com/paulhug/programme-sport/actions/runs/38157176267) :
-25 Python verts, deux boots KVM API34 réussis (61,607/59,238 s).
-73 cas JVM/Robolectric, un échec de fixture VectorPath, 72 verts ; build strict rouge ;
-**zéro cas ART**. Les reçus originaux sont préservés.
-I remplace l'égalité d'identité par tous les pixels base/après retrait des muscles.
-Trois contrôles CI locaux verts ; nouveau test et ART **à qualifier**.
-Campagne existante ciblée sur la seule méthode en échec, mêmes fixtures internes,
-KVM obligatoire, 35 min, rapports uniquement. Aucune preuve physique/Galaxy.
+H : 72/73 cas JVM/Robolectric verts ; échec de fixture VectorPath.
+I `38161337242` : build Android strict et correction Robolectric verts,
+40 scènes exactes après retrait des muscles, 38 avec muscles ; **zéro ART**, disque insuffisant.
+[K : reçus I et garde disque](docs/evidence/resume-2027-20261011/K-DISK-AND-I.md) :
+30 Python verts, nettoyage borné du runner, 6 Gio libres et partition jetable 2 048 Mo.
+**K run 38162987228/source c582a0e en cours** ; lire son résultat exact, sauver artefact un jour,
+qualifier ART sans relance documentaire. Aucun test physique/Galaxy ajouté.
 
-Lab : Mistral PR4 draft `76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c`,
-Grok PR3 draft `898250b182d6eca743da22ed91353784ea2c120d`.
-Candidats non adoptés ; banc isolé à reconstituer et exécuter.
-Décisions SPORT/progression/types à éprouver ; CE1–4 Outdoor corrigés côté lab à requalifier.
-Aucune fusion automatique, aucune écriture sur branches partenaires.
+Lab #3/#4 ouvertes et brouillons, non fusionnées :
+Mistral `c38bbfbddd53b3683e62fd4f272fd0188ac2b70b` ; Grok `241a9839d8717c3674d9f440bd3e6814845ba57e`.
+[J](docs/evidence/resume-2027-20261011/J-LAB-REVIEW.md) : SPORT 19 JUnit verts,
+23 violations sur 27 invariants ; blobs concernés inchangés au nouveau HEAD, adoption bloquée.
+Outdoor : 6 JUnit verts et CE1–4 corrigés, pas d'adoption automatique.
+[L](docs/evidence/resume-2027-20261011/L-PLACE-REVIEW.md) : stockage lieux 15 JUnit distincts verts,
+3 violations sur 4 vérifications synthétiques (manifeste et confinement rollback) : adoption bloquée.
+Retours propriétaires : PR4/6112054273, PR3/6112054409 ; nouveaux défauts L à transmettre.
 
-Prochaines actions : lire I sans relance aveugle, sauver ses reçus ; exécuter les bancs candidats,
-renvoyer les défauts reproduits, intégrer sélectivement ce qui satisfait les contrats,
-documenter les transferts et préparer une future base de bêta.
-Galaxy/GPS/tuiles/GPU, archive privée dense, Gemma réel, TalkBack physique et SEC-O2 restent ouverts.
-[Recette Galaxy préparée](docs/evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
+Prochaines actions : conserver K natif, retourner L à Grok, intégrer sélectivement le lot Claude
+CW-A11Y-001 (revue et compilation), poursuivre les interfaces candidates indépendantes.
+CW-ENGINES-001 : pas d'adaptateur tant que les faits moteurs ne satisfont pas le contrat.
+Galaxy/GPS/tuiles/GPU, archive privée dense, Gemma réel et TalkBack physique ouverts ;
+SEC-O2 reste arbitrage propriétaire. [Recette publiée](docs/evidence/work-2027-20261011/GALAXY-NEXT-RECIPE.md).
 
-Candidate utilisateur historique **0.46.0/code56**, Run65 `38052466440`,
+APK utilisateur historique **0.46.0/code56**, Run65 `38052466440`,
 source `eaa99df1581ff53c330272ed6ce73743764cc882`.
-Aucune APK utilisateur, Release, Preview/signature, version, clé, secret, poids ou permission nouvelle.
-
-J : [banc exécuté](docs/evidence/resume-2027-20261011/J-LAB-REVIEW.md), 19 JVM SPORT verts mais 23/27 violations de raccord ; 6 JVM Outdoor verts et CE1–4 corrigés. Décisions/progression Mistral bloquées ; sources inchangées isolées, aucune adoption produit. [Transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md). Campagne I `38161337242` en cours ; ne pas la relancer sur un checkpoint documentaire.
-
-K : I terminé : build Android strict réussi, test Robolectric corrigé vert (40 scènes exactes, 38 avec muscles), puis échec EMULATOR_BOOT/DISK_SPACE_LOW ; zéro ART. [Reçus I et correctif disque](docs/evidence/resume-2027-20261011/K-DISK-AND-I.md). 30 Python verts, nettoyage borné du runner, garde 6 Gio et partition jetable 2 048 Mo. Campagne suivante compile les fixtures puis tente ART, sans rejouer les tests hôte acquis. Retours propriétaires publiés PR4 6112054273 / PR3 6112054409.
+Aucune APK utilisateur, Release, Preview/signature, version, clé, poids ou permission nouvelle.

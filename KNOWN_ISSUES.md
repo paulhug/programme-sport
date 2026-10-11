@@ -305,3 +305,10 @@ H `38157176267` : deux boots KVM réussis, 73 cas JVM/Robolectric dont un échec
 J : 23 violations du banc SPORT reproduites contre `76ff971` (digest, dates/latéralité, protection, phase répétée, stagnation). 19 JUnit candidats passent mais ne couvrent pas ces défauts. Grok `898250b` : CE1–4 corrigés et 6 JUnit solaires verts ; index/manifeste Android en examen, non adopté. [Détails](docs/evidence/resume-2027-20261011/J-LAB-REVIEW.md).
 
 K : WORK-H-01 fermé au niveau Robolectric (I, 40 scènes exactes). WORK-NATIVE-01 reste ouvert : I échoue avant ART faute de disque. Nettoyage limité aux caches/intermédiaires CI et précontrôle 6 Gio, 30 Python verts ; natif encore à qualifier. [Preuves](docs/evidence/resume-2027-20261011/K-DISK-AND-I.md).
+
+L : Grok 241a983, 15 JUnit stockage distincts qualifiés mais trois violations synthétiques :
+schéma de manifeste invalide, entrée défectueuse masque les packs sains, chemin de rollback hors racine
+à partir d’un manifeste altéré. Magasin non adopté ; correction interne à Grok, confinement et santé
+dégradée à garantir. [Preuves L](docs/evidence/resume-2027-20261011/L-PLACE-REVIEW.md).
+Mistral c38bbfb : blobs des 23 violations J inchangés ; sérialisation ajoutée ne les corrige pas.
+Claude 3154a335 : CW-A11Y-001 disponible, compilation/convergence à effectuer.
