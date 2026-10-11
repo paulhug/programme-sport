@@ -48,6 +48,15 @@ class UiJourneyTest {
         compose.waitForIdle()
     }
 
+    // Today drops its recommendation when the tab leaves the composition. computed()
+    // republishes it on Dispatchers.Default. assertExists reads one idle pass and can
+    // observe the label only in the unmerged tree. The merged tree is the settled UI.
+    private fun awaitTodaySessionInMergedTree() {
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun screenshot(name: String) {
         val f = File("build/screenshots/$name-api${android.os.Build.VERSION.SDK_INT}.png")
         f.parentFile!!.mkdirs()
@@ -228,7 +237,18 @@ class UiJourneyTest {
         compose.onNodeWithText("Courbes de niveau").performScrollTo().performClick()
         compose.onNodeWithText("Photos IGN").performScrollTo().performClick()
         compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
+        awaitTodaySessionInMergedTree()
         compose.onNodeWithText("Voir la séance complète").assertExists()
+    }
+
+    @Test
+    fun returnFromDedicatedMapPublishesSessionInMergedTree() {
+        ready()
+        compose.onNodeWithText("Carte", useUnmergedTree = true).performClick()
+        compose.onNodeWithText("Carte et parcours").assertExists()
+        compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
+        awaitTodaySessionInMergedTree()
+        compose.onNodeWithText("Voir la séance complète").assertExists().assertIsDisplayed()
     }
 
     @Test
