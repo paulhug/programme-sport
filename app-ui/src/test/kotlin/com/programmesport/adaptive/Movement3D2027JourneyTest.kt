@@ -77,7 +77,8 @@ class Movement3D2027JourneyTest {
         compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(Offset(centerX, centerY), Offset(centerX, centerY + 300f), 300) }
         compose.waitForIdle()
         compose.onNodeWithTag("m3d-view-label").assertTextEquals("Trois-quarts")
-        compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(Offset(centerX + 300f, centerY), Offset(centerX - 300f, centerY), 400) }
+        // Les deux extrémités dans la fenêtre Android de 360/411 dp (correction de Work, 94bc84e).
+        compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f, .5f), percentOffset(.15f, .5f), 400) }
         compose.waitForIdle()
         val label = compose.onNodeWithTag("m3d-view-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
         assertTrue(label, label.startsWith("Vue libre") || label == "Face" || label == "Profil")
@@ -85,16 +86,71 @@ class Movement3D2027JourneyTest {
         // Une répétition au tempo du guide : l'étape et la respiration se lisent, la pause rend la main.
         compose.onNodeWithTag("m3d-play").performScrollTo()
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithTag("m3d-play").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        repeat(90) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag("m3d-play").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        repeat(90) { compose.mainClock.advanceTimeByFrame(); compose.waitForIdle() }
         compose.onNodeWithTag("m3d-play").assertTextContains("Pause", substring = true)
         val playing = compose.onNodeWithTag("m3d-phase-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
         assertTrue(playing, !playing.startsWith("Phase :"))
-        compose.onNodeWithTag("m3d-play").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        compose.onNodeWithTag("m3d-play").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         compose.mainClock.advanceTimeBy(100)
+        compose.waitForIdle()
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         compose.onNodeWithTag("m3d-phase-label").assertTextContains("Phase :", substring = true)
+    }
+
+    @Test fun aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt() {
+        show("bench", reduced = true)
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.onNodeWithTag("m3d-reading-elbow").performScrollTo().performClick()
+        // Calculée hors du fil principal : on attend la courbe, sans horloge truquée.
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-course").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-course-range").assertTextContains("de « Départ » à « Contact »", substring = true)
+        val curve = compose.onNodeWithTag("m3d-course-canvas")
+        curve.assertContentDescriptionContains("Flexion du coude au fil du mouvement : entre ", substring = true)
+        // Toucher le début de la courbe ramène la figure au départ ; glisser jusqu'au bout l'amène au contact.
+        curve.performScrollTo().performTouchInput { click(Offset(2f, centerY)) }
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Départ")
+        curve.performTouchInput { swipe(Offset(left + 4f, centerY), Offset(right - 1f, centerY), 300) }
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Contact")
+        // La faute, en pointillés à côté du juste, dite en mots.
+        compose.onNodeWithTag("m3d-fault-elbows_flared").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Avec la faute : 90° tout du long", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("(coudes ouverts en T).", substring = true)
+        compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("ne se lit qu'à partir de", substring = true)
+        // Dit à l'écran aussi, pas seulement à TalkBack.
+        compose.onNodeWithTag("m3d-course-gap").assertTextEquals("Ne se lit qu'à partir de « Descente ».")
+        // Désélectionner la lecture retire sa courbe.
+        compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-course").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test fun aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure() {
+        // Peintre préparé lent (40 ms, plus qu'une image) : la préparation suit la dernière scène sans être annulée.
+        val drawn = java.util.concurrent.CopyOnWriteArrayList<Scene3D>()
+        val slow = object : PreparedScene3DPainter {
+            override fun paint(scope: androidx.compose.ui.graphics.drawscope.DrawScope, scene: Scene3D) {}
+            @androidx.compose.runtime.Composable
+            override fun rememberFor(scene: Scene3D): Scene3DPainter? {
+                val ready = rememberPreparedScene(scene) { Thread.sleep(40); it } ?: return null
+                return androidx.compose.runtime.remember(ready) { Scene3DPainter { _, _ -> drawn += ready.value } }
+            }
+        }
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column(Modifier.verticalScroll(rememberScrollState())) { Movement3DEntry2027("back_squat", false, slow) }
+            }
+        }
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.waitUntil(5_000) { drawn.isNotEmpty() }
+        compose.onNodeWithTag("m3d-canvas").performScrollTo()
+        compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f, .5f), percentOffset(.15f, .5f), 1_200) }
+        // Pendant et après le geste : plusieurs angles de vue réellement préparés, et la dernière vue finit peinte.
+        compose.waitUntil(5_000) { drawn.map { it.view }.distinct().size >= 3 }
+        val label = compose.onNodeWithTag("m3d-view-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        assertTrue(label, label != "Trois-quarts")
+        assertTrue("jamais une autre figure", drawn.all { it.exerciseId == "back_squat" })
     }
 
     @Test fun reducedMotionOffersNoPlaybackButEveryPhase() {

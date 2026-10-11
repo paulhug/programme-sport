@@ -49,7 +49,13 @@ fun main(args: Array<String>) {
         click("m3d-toggle"); shot("m02-bench-three-quarter")
         click("m3d-reading-flare"); shot("m03-bench-flare-top")
         click("m3d-view-front"); click("m3d-reading-forearm"); shot("m04-bench-forearm-front")
+        // La courbe d'une lecture se calcule hors du fil principal : on lui laisse le temps réel d'arriver.
+        fun settle() = repeat(60) { Thread.sleep(10); frames(1) }
+        click("m3d-fault-elbows_flared"); click("m3d-reading-flare"); settle()
+        onNodeWithTag("m3d-course").performScrollTo(); frames(5); shot("m07-bench-flare-course")
+        click("m3d-fault-elbows_flared")
         id = "back_squat"; frames(); click("m3d-toggle"); click("m3d-view-front"); click("m3d-fault-knees_in"); shot("m05-squat-knees-in")
+        click("m3d-reading-tracking"); settle(); onNodeWithTag("m3d-course").performScrollTo(); frames(5); shot("m08-squat-tracking-course")
         id = "deadlift"; frames(); click("m3d-toggle"); shot("m06-deadlift")
     }
 }

@@ -23,6 +23,36 @@ data class Reading3(
     val value: Float = 0f,
 )
 
+/**
+ * Une lecture suivie sur toute la répétition (de la première à la dernière phase du guide) : ce qui
+ * rend le mouvement **inspectable**, pas seulement une image. Valeurs du gréement, pas de la personne.
+ */
+data class ReadingCourse(
+    val key: String,
+    val labelFr: String,
+    /** Phases du gréement, dans l'ordre du mouvement. */
+    val phases: List<Float>,
+    /** Valeur à chaque phase ; `null` là où la lecture ne se lit pas (écartement trop tôt dans la descente). */
+    val values: List<Float?>,
+    /** Même lecture avec la posture fautive montrée, s'il y en a une. */
+    val faultValues: List<Float?>?,
+    /** « Entre 4° et 118° de « Départ » à « Contact » » */
+    val rangeFr: String,
+    val faultRangeFr: String?,
+    val descriptionFr: String,
+    /** Les phases nommées du guide, à leur place le long du mouvement (0 → 1). */
+    val marks: List<Pair<Float, String>> = emptyList(),
+    /** Quand la lecture ne se lit pas dès le début : « Ne se lit qu'à partir de « Descente ». » — dit à l'écran, pas seulement à TalkBack. */
+    val gapFr: String? = null,
+) {
+    val start get() = phases.first()
+    val end get() = phases.last()
+    /** Position (0 → 1, gauche → droite) d'une phase du gréement le long du mouvement. */
+    fun along(phase: Float) = if (end == start) 0f else ((phase - start) / (end - start)).coerceIn(0f, 1f)
+    /** Phase du gréement à une position le long du mouvement. */
+    fun phaseAt(along: Float) = start + (end - start) * along.coerceIn(0f, 1f)
+}
+
 object Readings3D {
     private val R = Side.RIGHT
     private fun d(v: Float) = "${v.roundToInt()}°"
@@ -73,6 +103,46 @@ object Readings3D {
             )
             else -> emptyList()
         }
+    }
+
+    private fun fmt(key: String, v: Float) = if (key == "line") "${v.roundToInt()} mm" else d(v)
+
+    /**
+     * La lecture [key] suivie d'un bout à l'autre du mouvement, dans l'ordre des phases du guide (le
+     * soulevé de terre part du sol) : l'amplitude, où elle se joue, et ce que la faute change. `null`
+     * si ce mouvement n'a pas cette lecture.
+     */
+    fun course(m: Motion3D, key: String, fault: Fault3? = null, samples: Int = 33): ReadingCourse? {
+        val ordered = m.motion.phases
+        val start = ordered.first().at; val end = ordered.last().at
+        val at = (0 until samples).map { start + (end - start) * it / (samples - 1f) }
+        fun series(f: Fault3?) = at.map { ph -> of(m, ph, f).firstOrNull { it.key == key }?.value }
+        val values = series(null)
+        val first = values.indices.firstNotNullOfOrNull { i -> values[i]?.let { i } } ?: return null
+        val label = of(m, at[first]).first { it.key == key }.labelFr
+        val faultValues = fault?.let { series(it) }
+        fun range(v: List<Float?>): String {
+            val known = v.filterNotNull()
+            val lo = fmt(key, known.min()); val hi = fmt(key, known.max())
+            return if (lo == hi) "$lo tout du long" else "entre $lo et $hi"
+        }
+        val from = ordered.first().labelFr; val to = ordered.last().labelFr
+        val span = "${range(values)}, de « $from » à « $to »"
+        val rangeFr = span.replaceFirstChar { it.uppercase() }
+        val faultRangeFr = faultValues?.takeIf { v -> v.any { it != null } }?.let { "Avec la faute : ${range(it)}" }
+        // Où la lecture commence : à une phase nommée, ou « pas tout au début » (articulation presque tendue).
+        val startsAt = ordered.minBy { kotlin.math.abs(it.at - at[first]) }
+        val gapFr = when {
+            first == 0 -> null
+            startsAt == ordered.first() -> "ne se lit pas tout au début, segment presque dans l'axe"
+            else -> "ne se lit qu'à partir de « ${startsAt.labelFr} »"
+        }
+        val gap = gapFr?.let { " ; $it" } ?: ""
+        // « + 0f » : jamais de -0 quand le mouvement va de 1 vers 0.
+        val marks = ordered.map { (if (end == start) 0f else (it.at - start) / (end - start) + 0f) to it.labelFr }
+        return ReadingCourse(key, label, at, values, faultValues, rangeFr, faultRangeFr, marks = marks, gapFr = gapFr?.let { it.replaceFirstChar { c -> c.uppercase() } + "." }, descriptionFr =
+            "$label au fil du mouvement : $span$gap." +
+                (if (fault != null && faultRangeFr != null) " $faultRangeFr (${fault.titleFr.replaceFirstChar { it.lowercase() }})." else ""))
     }
 
     /** Écart du bassin à la droite épaules–chevilles (mm) : 0 = gainé en planche. */

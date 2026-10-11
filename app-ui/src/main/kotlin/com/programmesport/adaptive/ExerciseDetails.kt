@@ -62,7 +62,7 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(
-            "${remaining.coerceAtLeast(0)} s",
+            HumanDuration.seconds(remaining.coerceAtLeast(0).toLong(), HumanDuration.Precision.SECONDS),
             Modifier.testTag("countdown-seconds"),
             fontSize = 52.sp,
             fontWeight = FontWeight.Bold,

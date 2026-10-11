@@ -139,9 +139,14 @@ object Angles3 {
      * hanches. 0 = coude collé au corps, 90 = bras en T. `null` si le bras est presque perpendiculaire
      * à ce plan (vu de dessus, il n'a alors pas de direction lisible).
      */
+    /** Part du bras visible de dessus (sin 30°) au-dessous de laquelle l'écartement n'est pas lu. */
+    const val FLARE_READABLE = 0.5f
+
     fun elbowFlare(p: Pose3D, s: Side): Float? {
         val d = inPlane(p.arm(s).elbow - p.arm(s).shoulder, p.front)
-        if (d.length < Bones.UPPER_ARM * 0.25f) return null
+        // Bras presque dans l'axe du buste (barre en haut, bras tendus) : vu de dessus, le bras n'est qu'un point et
+        // l'angle ne dit plus rien (il valait 86° au début de la descente). Lisible à partir de 30° de l'axe.
+        if (d.length < Bones.UPPER_ARM * FLARE_READABLE) return null
         return Math.toDegrees(atan2(((d dot p.right) * s.sign).toDouble(), (d dot -p.axis).toDouble())).toFloat()
     }
 

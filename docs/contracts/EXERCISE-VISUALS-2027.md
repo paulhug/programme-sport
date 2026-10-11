@@ -379,6 +379,7 @@ Preuves : `previews/rig3d-sheet-{light,dark}.png` (5 guides × 4 vues), `preview
   biomécanique n'est revendiquée.
 - Compilation Android, Robolectric, Galaxy (CW-PEDAGOGY-004).
 - Rôles musculaires sur les volumes ; deux doigts pour l'élévation ; guides suivants (P3).
+- Le mouvement inspectable (§12.7) lit le gréement ; aucune lecture de la personne (capteur, vidéo).
 - Cinq guides avancés sur 201 exercices : la 3D ne concerne qu'eux.
 
 ### 12.6 Le profil est la projection de la 3D
@@ -409,3 +410,35 @@ vignettes régénérées (`previews/guide-thumbnails-{light,dark}.png`).
 
 La 3D peut aussi **jouer une répétition au tempo du guide** (`RepTimeline`, repères et jamais une
 prescription) : l'étape et la respiration s'écrivent pendant la lecture ; désactivé en mouvement réduit.
+
+### 12.7 Le mouvement inspectable — une lecture sur toute la répétition
+
+Choisir une lecture (flexion du coude, écartement, genou et pointe du pied…) ouvre **sa courbe d'un bout
+à l'autre du mouvement**, dans l'ordre des phases du guide (le soulevé de terre part du sol) : phases
+nommées sous l'axe, valeurs extrêmes au bord, la phase montrée par la figure en curseur. Toucher ou
+glisser à l'horizontale sur la courbe amène la figure à ce moment ; le curseur de phase reste la voie
+TalkBack. Avec une faute montrée, **sa courbe en pointillés** à côté de celle du guide, et la phrase :
+« Écartement des coudes : 67° tout du long, de « Départ » à « Contact ». Avec la faute : 90° tout du
+long ». Une lecture qui ne se lit pas au début le dit (« ne se lit qu'à partir de « Descente » »).
+
+- Moteur : `Readings3D.course` → `ReadingCourse` (33 postures, 66 avec la faute ; 0,5 à 9 ms au JVM de
+  développement, **pas le Galaxy**), calculé hors du fil principal (`produceState`, `Dispatchers.Default`).
+- **Ce que la courbe a révélé, corrigé** : au développé couché, la règle « avant-bras vertical vu des
+  pieds » — la consigne **du bas** — appliquée à toute la descente mettait le coude sous le poignet dès
+  le début, à **86° du buste**, hors de la consigne du guide (45–70°). Le coude garde maintenant
+  **l'écartement du bas** (66,8°, mesuré sur le gréement en bas, avant-bras verticaux de face comme de
+  profil) pendant toute la descente, plié **du côté du sol** (jamais vers le plafond) ; un faible rappel vers
+  l'avant-bras vertical départage les coudes possibles bras presque tendu. En bas, rien ne change. Le
+  profil dessiné (projection) suit ; vignettes et planches régénérées.
+- **Écartement lisible** seulement quand le bras s'écarte d'au moins 30° de l'axe du buste
+  (`Angles3.FLARE_READABLE`) : bras presque tendus, vu de dessus, l'angle ne dit plus rien.
+- **Peinture native préparée hors du fil principal** (idée de Work `94bc84e`, reprise et changée) :
+  `rememberPreparedScene` prépare toujours la **dernière** scène sans annuler celle en cours (sinon une
+  orbite, qui produit une scène par image, affamait le dessin : figure figée ou vide) ; la dernière figure
+  prête du même exercice et du même thème reste peinte en attendant (une image de retard, pas de
+  clignotement) ; jamais celle d'un autre exercice ou d'un autre thème.
+
+Preuves : `ReadingCourseTest` (2), `Rig3DTest` (écartement 45–70° tel qu'affiché sur toute la descente
+lisible, coude côté sol à 41 phases), 46 tests du module ; `Movement3D2027JourneyTest` (6, banc desktop :
+courbe au toucher et au glissé, faute en pointillés dite, préparation lente de 40 ms qui ne fige pas
+l'orbite et ne peint jamais une autre figure) ; `previews/movement3d-course-{light,dark}.png`.

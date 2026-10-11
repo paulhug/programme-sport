@@ -118,10 +118,12 @@ private fun LineView(line: ProgressLine, open: (String) -> Unit) {
 
 /** Page de détail : graphe-instrument, lecture exacte, faits datés, notes de comparabilité. */
 @Composable
-internal fun ProgressDetail2027(detail: ProgressDetail, back: () -> Unit) {
+internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, back: () -> Unit) {
     var selected by remember(detail.key) { mutableStateOf(detail.chart?.points?.lastOrNull()?.point?.id) }
     Page("") {
         TextButton(back, Modifier.testTag("progress-detail-back")) { Text("← Progrès") }
+        // Cycle de vie d'un objectif depuis sa page (PROGRAMS-2027 §4), raccordé par Work (94bc84e).
+        manageGoal?.let { manage -> TextButton(manage, Modifier.testTag("progress-goal-manage")) { Text("Gérer cet objectif") } }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(detail.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Text(detail.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -141,7 +143,7 @@ internal fun ProgressDetail2027(detail: ProgressDetail, back: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("progress-rows")) {
             detail.rows.take(60).forEach { r ->
                 // Date au-dessus de la valeur : rien ne se coupe sur un téléphone, même avec l'heure et « non comparable ».
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { selected = r.id }.padding(vertical = 4.dp),
+                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { selected = r.id }.padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(r.dateFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))

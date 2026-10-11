@@ -96,22 +96,22 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
-| CW-TRAINING-006 | Partition de la séance (`SessionScore2027`, accueil Entraînement et aperçu) et durée unique `PlanDurations` (accueil, aperçu, haut d'Aujourd'hui) : compiler, Robolectric, Galaxy ; aligner `Coach.estimateMinutes` (Assistant) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-TRAINING-006 | Partition de la séance (`SessionScore2027`, accueil Entraînement et aperçu) et durée unique `PlanDurations` (accueil, aperçu, haut d'Aujourd'hui) : compiler, Robolectric, Galaxy ; aligner `Coach.estimateMinutes` (Assistant) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
 | CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
 | CW-TODAY-002 | Bas d'Aujourd'hui refondu et héros conscient de la séance ouverte : convergence, Robolectric, Galaxy | C → W | P2 | non | **RACCORDÉ PAR WORK** (`103205b`) — Galaxy ouvert |
-| CW-ASSISTANT-007 | Disponibilité du modèle : alimenter l'échelle de preuves par `AssistantRuntimeEvidence` ; Robolectric ; Galaxy avec Gemma réel | C → W | P1 | non | À FAIRE PAR WORK |
-| CW-HEALTH-008 | Historique long : brancher `readHealthSummary` sur `HealthHistory`, totaux journaliers vérifiés agrégés, hôte et entrées | C → W | P1 | non | À FAIRE PAR WORK |
-| CW-HEALTH-009 | Synchronisation lisible (`SyncHubScreen`) et brief Santé (`Health2027`, `MainActivity`) : reporter, compiler, Robolectric, Galaxy | C → W | P1 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-007 | Disponibilité du modèle : alimenter l'échelle de preuves par `AssistantRuntimeEvidence` ; Robolectric ; Galaxy avec Gemma réel | C → W | P1 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Gemma réel ouvert |
+| CW-HEALTH-008 | Historique long : brancher `readHealthSummary` sur `HealthHistory`, totaux journaliers vérifiés agrégés, hôte et entrées | C → W | P1 | non | **RACCORDÉ PAR WORK** (`94bc84e`, source du détail corrigée `869792f`) — SQLCipher réel ouvert |
+| CW-HEALTH-009 | Synchronisation lisible (`SyncHubScreen`) et brief Santé (`Health2027`, `MainActivity`) : reporter, compiler, Robolectric, Galaxy | C → W | P1 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
-| CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
-| CW-OUTDOOR-004 | Outdoor 0.46 : page réordonnée (carte au centre), relief, praticabilité par segment, « Avant de partir » — reporter sur le `RoutePlanner` Work, compiler, Robolectric, Galaxy ; topologie OSM en source supplémentaire si adaptée | C → W | P1 | oui (Galaxy : lecture dehors, toucher passage → carte, pincer le profil) | À FAIRE PAR WORK |
-| CW-PEDAGOGY-003 | Vignettes des exercices guidés = figure de leur fiche (`GuideThumbnail2027`) : compiler, Robolectric, Galaxy (listes, recherche, éditeur) | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-PEDAGOGY-004 | 3D des cinq guides (`Rig3D`, `Figure3D`, `Movement3D2027`, entrée fermée dans `ExerciseDetails`) et profil corrigé (genoux) : compiler, Robolectric, Galaxy (coût d'image, gestes, TalkBack) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-OUTDOOR-004 | Outdoor 0.46 : page réordonnée (carte au centre), relief, praticabilité par segment, « Avant de partir » — reporter sur le `RoutePlanner` Work, compiler, Robolectric, Galaxy ; topologie OSM en source supplémentaire si adaptée | C → W | P1 | oui (Galaxy : lecture dehors, toucher passage → carte, pincer le profil) | **RACCORDÉ PAR WORK** (`94bc84e`) — GPU/terrain ouverts |
+| CW-PEDAGOGY-003 | Vignettes des exercices guidés = figure de leur fiche (`GuideThumbnail2027`) : compiler, Robolectric, Galaxy (listes, recherche, éditeur) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
+| CW-PEDAGOGY-004 | 3D des cinq guides (`Rig3D`, `Figure3D`, `Movement3D2027`, entrée fermée dans `ExerciseDetails`) et profil corrigé (genoux) : compiler, Robolectric, Galaxy (coût d'image, gestes, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) ; complément Claude du 11 octobre (courbe, coude du développé couché, préparation native) **À REPORTER** — GPU, relecture professionnelle ouvertes |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -578,6 +578,23 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 - **Ne pas figer** : largeurs, couleurs, ordre des lectures, phase d'ouverture, vue d'ouverture.
 - **Rien n'est validé biomécaniquement** : la relecture professionnelle des angles hors plan reste une
   décision du propriétaire.
+- **Complément du 11 octobre (après `94bc84e`, à reporter)** — [§12.7](EXERCISE-VISUALS-2027.md) :
+  - `Readings3D.course`/`ReadingCourse` (moteur) et `ReadingCourse2027` (courbe d'une lecture sur toute
+    la répétition, faute en pointillés, toucher/glisser = phase, écart de lisibilité dit à l'écran) ;
+  - **`Motions3D.Bench3D` : le coude garde l'écartement du bas pendant la descente** (il s'ouvrait à 86°) ;
+    `Angles3.FLARE_READABLE` (30°) ; le profil du développé couché change donc encore un peu entre
+    « Départ » et « Contact » (vignettes et explorateurs du développé couché) ;
+  - `rememberPreparedScene` + `PreparedScene3DPainter` : **remplace** `rememberNative3DPainter` de Work
+    (même idée hors fil principal, mais la préparation n'est plus annulée à chaque scène — une orbite en
+    produit une par image — et la dernière figure prête du même exercice/thème reste peinte : ni figure
+    figée, ni clignotement) ; `NativeScene3DPainter` devient un `object` qui l'implémente.
+  - **Mesures Galaxy demandées** (aucune faite ici) : temps de `NativeDrawOps.compile` d'une scène 3D
+    (≈ 145 opérations) et nombre d'images peintes par seconde pendant une orbite d'un doigt de 1 s ;
+    temps de `Readings3D.course` (JVM : 0,5–9 ms ; 66 postures pour la pompe avec faute) ; mémoire au
+    repos et après dix orbites ; police 200 % sur la carte de la courbe (titre sur deux lignes) ; TalkBack :
+    la courbe se lit par sa description, la phase se change par le curseur.
+  - Tests : `ReadingCourseTest` (2), `Rig3DTest` renforcé, `Movement3D2027JourneyTest` (6 : dont
+    courbe et préparation lente de 40 ms qui ne fige pas l'orbite).
 
 ### CW-PEDAGOGY-001 et 002
 
@@ -589,6 +606,28 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 - **002** : `TempoInput` / éditeur de séance acceptent `3111`, `3-1-1-1`, `3 / 1 / 1` et `3 / 1 / 1 / 1`
   avec la sémantique de PEDAGOGY-2027 §4 ; stockage inchangé, aucune conversion silencieuse.
 - **Contrat** : [PEDAGOGY-2027](PEDAGOGY-2027.md).
+
+### Work `94bc84e` / `869792f` — checkpoints A et B du 11 octobre
+
+Lu sélectivement (aucune fusion) : les huit relais ci-dessus sont raccordés ; 459 cas ciblés verts,
+compilation Samsung réelle, aucune preuve Galaxy. Décisions Claude :
+
+- **Adopté tel quel côté données** : `ActivityComposer` ne rapproche plus lui-même deux séances qui se
+  recouvrent (l'identité vient du rapprocheur de Work, `HealthEpisodeIdentity`, notes « identité
+  ambiguë » / « probablement commun, non rapproché ») ; totaux journaliers **vérifiés** par
+  `HealthIntervalTotals`, sinon « somme des valeurs reçues · total non vérifié », exclue des
+  comparaisons. C'est une garantie de données : l'Experience la suit. Ces fichiers de `experience-2027`
+  (`HealthActivity`, `HealthDaily`, `HealthFamilies`, `HealthHome`, `HealthSeries`, `HealthIdentityNotes`)
+  dépendent de types `healtharchive` absents de la branche Claude : **Claude ne les modifie pas** avant la
+  prochaine convergence, pour ne pas créer de conflit ; la version de Work fait foi.
+- **Adopté** : déplacement du matcher `GlobalSearch` dans engine-core, `PlanDurationPresentation`
+  (Assistant aligné sur la durée unique), retrait d'`AssistantCommitGate` (remplacé chez Work).
+- **Repris sur la branche Claude** : lignes de faits de Progrès à 48 dp et bouton « Gérer cet objectif »
+  (paramètre `manageGoal`) ; compte à rebours en `HumanDuration` ; balayage 3D dans la fenêtre de 360 dp
+  et invocations d'accessibilité explicites dans `Movement3D2027JourneyTest`.
+- **Repris en le changeant** : préparation native hors fil principal (voir CW-PEDAGOGY-004, complément).
+- **Retour de Work sur la 3D noté** : contraste sombre et détails fins à lire sur le Galaxy ; aucune
+  palette changée sans cette lecture.
 
 ## 5. Relais Work → Claude
 
@@ -605,6 +644,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Pédagogie : le mouvement inspectable ; lecture de Work A/B | `869792f` | Work `103205b` → `94bc84e` → `869792f` lus sélectivement : huit relais raccordés, statuts reportés ; garanties Santé de Work adoptées (identité, totaux vérifiés), fichiers Santé d'experience-2027 gelés côté Claude jusqu'à la convergence ; trois améliorations app-ui reprises, préparation native reprise en la corrigeant. Courbe de lecture sur toute la répétition ; elle a révélé un coude du développé couché hors consigne en début de descente (86°), corrigé (CW-PEDAGOGY-004, complément). |
 | 2026-10-11 | Experience — Progrès : régularité dessinée | `103205b` | Work `103205b` revérifié avant ce point, inchangé ; aucun relais nouveau. Grille semaines × jours sous les faits de l'accueil, jour lu au toucher, aux boutons et par TalkBack ; un jour vide reste « rien d'enregistré » (CW-PROGRESS-002). Un survol synthétique du banc desktop a été diagnostiqué et documenté, sans affaiblir la preuve du graphe-instrument. |
 | 2026-10-11 | Experience — Entraînement : partition de la séance, durée unique ; profil = projection 3D | `103205b` | Work `103205b` revérifié, inchangé. Partition parcourable de la séance prévue et une seule durée de séance côté Experience (CW-TRAINING-006). Pédagogie : le profil dessiné est la projection du gréement 3D, lecture au tempo dans la 3D (CW-PEDAGOGY-004 complété). |
 | 2026-10-11 | Experience — Pédagogie : gréement 3D et sa première interface | `103205b` | Work `103205b` revérifié au début du lot et avant ce point, inchangé ; aucun relais nouveau. P0 codé (`Rig3D`, cinq guides, invariants, 14 tests) ; P1/P2 en prototype fermé par défaut (CW-PEDAGOGY-004). Le gréement a mesuré trois défauts du profil (pompe : genoux en hyperextension de 11° ; squat debout : 20° ; verrouillage du soulevé de terre : 16°), corrigés. Aucune relecture biomécanique revendiquée. |
