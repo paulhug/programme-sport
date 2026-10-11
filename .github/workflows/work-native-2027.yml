@@ -65,7 +65,7 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'system-images;android-34;google_apis;x86_64'
-      - name: Vérifier deux démarrages KVM et leur nettoyage avant la compilation
+      - name: Qualifier le chemin AVD possédé et mesurer deux nettoyages KVM
         if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
