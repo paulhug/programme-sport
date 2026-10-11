@@ -62,7 +62,7 @@ class CoachCycle029Test {
         assertEquals(ds,GoalDrafts.parse(pack,"5 km en 18:00 avant le 01/04/2027 ; 15 tractions avec +20 kg ; 70 pompes en 2 min ; 10 dips ; améliorer mon grip",now))
     }
     @Test fun DraftParserRejectsAmbiguityUnknownConditionsAndOverflow() {
-        listOf("5 km en 18:00 avant avril","5 km en 18:00 avant le 31/02/2027","15 tractions malgré douleur","70 pompes en 9223372036854775807 min","5 km en 0:00","0 km en 18:00","0 pompes","70.5 pompes","15 tractions avec +0 kg","5 km en 18:00 avec vent favorable").forEach {phrase ->
+        listOf("5 km en 18:00 avant avril","5 km en 18:00 avant le 31/02/2027","15 tractions malgré douleur","70 pompes en 9223372036854775807 min","5 km en 0:00","0 km en 18:00","0 pompes","70.5 pompes","15 tractions avec +0 kg","5 km en 18:00 avec vent favorable","5 km en 50","8,5 km en 25").forEach {phrase ->
             assertNull(phrase,GoalDrafts.parse(pack,phrase,now).single().goal)
         }
         assertNull(GoalDrafts.parse(pack,"a".repeat(4001),now).single().goal)
@@ -74,6 +74,8 @@ class CoachCycle029Test {
         assertTrue(ds.toString(),ds.all {it.goal!=null})
         assertNull(ds.first().goal!!.target);assertEquals("run_custom_8500_seconds",ds.first().goal!!.metric)
         assertEquals(1080.0,ds.last().goal!!.target!!,0.0)
+        assertEquals(1500.0,GoalDrafts.parse(pack,"5 km en 25 min",now).single().goal!!.target!!,0.0)
+        assertEquals(90.0,GoalDrafts.parse(pack,"5 km en 90 s",now).single().goal!!.target!!,0.0)
         assertTrue(ds.all {it.goal!!.baseline==null && it.goal!!.baselineAt==null})
     }
     @Test fun PreferenceRanksOnlySafeCandidatesAndNeverAddsAPrescription() {
