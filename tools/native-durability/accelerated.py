@@ -115,6 +115,31 @@ def isolated_avd_environment(directory):
     return dict(os.environ, **{key: str(value) for key, value in locations.items()})
 
 
+
+def owned_avd_command(manager, avd_name, directory):
+    """Do not rely on avdmanager's version-dependent default data directory."""
+    target = Path(directory) / "avd" / (avd_name + ".avd")
+    return [str(manager), "create", "avd", "--name", avd_name,
+            "--path", str(target),
+            "--package", "system-images;android-34;google_apis;x86_64",
+            "--device", "pixel_2"]
+
+
+def owned_storage(directory):
+    """Only aggregate sizes of this fixture; no file names or host paths in reports."""
+    allocated = logical = files = 0
+    for root, dirs, names in os.walk(directory, followlinks=False):
+        for name in names:
+            item = Path(root) / name
+            if item.is_symlink():
+                continue
+            info = item.stat()
+            allocated += info.st_blocks * 512
+            logical += info.st_size
+            files += 1
+    return dict(allocatedBytes=allocated, logicalBytes=logical, files=files)
+
+
 def stop_owned_emulator(process):
     """Stop the launcher's whole session before its AVD files are removed, including orphaned qemu."""
     if process is None:
@@ -176,9 +201,8 @@ def main():
         if report["storage"]["freeBeforeAvdBytes"] < MINIMUM_FREE_BYTES:
             raise RuntimeError("Insufficient disk for disposable emulator; refusing launch")
         report["phase"] = "AVD_CREATE"
-        command([str(manager), "create", "avd", "--name", avd_name,
-                 "--package", "system-images;android-34;google_apis;x86_64",
-                 "--device", "pixel_2"], env=environment, timeout=90, input="no\n")
+        command(owned_avd_command(manager, avd_name, temporary.name),
+                env=environment, timeout=90, input="no\n")
         # 'software' selects a supported renderer (indirect modes were deprecated
         # in emulator 36.4.9). Software graphics still require KVM for the CPU.
         report["phase"] = "EMULATOR_BOOT"
@@ -232,7 +256,11 @@ def main():
             stop_owned_emulator(process)
         finally:
             if temporary is not None:
+                # Record the owned footprint after the process stops, before removal.
+                report.setdefault("storage", {})["ownedBeforeCleanup"] = owned_storage(temporary.name)
                 temporary.cleanup()
+                report["storage"]["ownedDirectoryRemoved"] = not Path(temporary.name).exists()
+                report["storage"]["freeAfterCleanupBytes"] = shutil.disk_usage(args.output).free
             (args.output/"accelerated.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n")
             print(json.dumps(report, ensure_ascii=False))
 

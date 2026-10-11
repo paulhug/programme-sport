@@ -109,3 +109,7 @@ Grok24 JUnit+4 invariants acquis,2 temporaires rouges ; non adopté. SPORT N arr
 O réellement exécuté : SPORT19 JUnit dont1 échec,27+11 invariants dont10 violations ; responsable moteur Mistral, aucun adaptateur accepté. HEAD82e4312 apporte ensuite un correctif douleur, non testé dans O. Grok64aaee4 conserve les2 écritures temporaires hors répertoire ; 24 JUnit/4 anciens invariants acquis. Retour Grok6113121401. Claudeff7987e ajoute les graphes Santé grand texte, report suivant.
 
 Work corrige l'acquittement du second START d'un service déjà foreground, ajoute des phases typées et une campagne six cas K restants.15 tests hôte et3 gardes CI verts ; la compilation/ART attendent les reçus P. Données/notifications/permissions inchangées. OriginalO archivé avec SHA256 ; K/M/N également. Voir O-CI-RESULTS et P-NATIVE-PLAN.
+
+## Q — P retrouvé
+
+P s'est arrêté avant compilation au second contrôle disque (4143714304octets libres). Aucun test du service P exécuté. Correctif provisioning Q : chemin de données AVD explicite et reçu du nettoyage, cause de l'espace non attribuée.17Python et3gardes CI verts ; [originaux et résultats](evidence/resume-2027-20261011/Q-P-RESULTS.md). Claude023b590 lu, nouveaux compléments non reportés.

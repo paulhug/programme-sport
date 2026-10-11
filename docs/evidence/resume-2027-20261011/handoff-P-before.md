@@ -1,0 +1,20 @@
+# Work — intégration exclusive, checkpoint P, 11 octobre 2026
+
+[HEAD réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043). Base P : O `ce9270b94819c14306418820991fa6246c69a123`. [Handoff O intact](docs/evidence/resume-2027-20261011/handoff-O-before.md).
+
+Ancien workspace moderne perdu deux fois ; aucun code local moderne non publié retrouvé. Terminal restauré sur environnement réinitialisé, sources exactes reconstituées depuis GitHub. [Récupération](docs/evidence/resume-2027-20261011/O-RECOVERY.md). Dossier réduit : publication différentielle, arbre distant complet, parent réel, lease, force=false. Ne jamais pousser son historique.
+
+Work intégrateur/qualité exclusif ; A–F acquis, aucune reprise inutile ni grand moteur concurrent. [Registre](docs/WORK-INTEGRATION-REGISTER-20261011.md), [six transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md), Claude garde ses responsabilités.
+
+M : [33 Robolectric verts et compilation](docs/evidence/resume-2027-20261011/M-CI-RESULTS.md),16 JUnit purs distincts ; grand texte/legacy qualifiés. Claude intégré a6a2326 ; **ff7987e** lu (graphes Santé), report suivant à qualifier, aucune adoption inventée.
+
+K : [ART partiel](docs/evidence/resume-2027-20261011/K-NATIVE-RESULTS.md), bibliothèque9+lecteur data-local1 verts ; plateforme3 succès individuels, service rouge/Santé interrompue/4 non commencés. Les [originaux K/M/N/O](docs/evidence/resume-2027-20261011/ORIGINAL-ARTIFACTS.json) sont archivés, ZIP octets SHA256 vérifiés.
+
+N : [24 JUnit Grok+4 invariants verts,2 temporaires rouges](docs/evidence/resume-2027-20261011/N-CI-RESULTS.md). O : [19 JUnit SPORT dont1 rouge ;27+11 contrôles dont10 violations](docs/evidence/resume-2027-20261011/O-CI-RESULTS.md). Collecteurs verts ≠ candidats acceptés. PR3/4 ouvertes brouillons. Grok64aaee4 inchangé sur PlaceIndexStore ; Mistral82e4312 contient un nouveau correctif douleur, **non testé dans O**. Aucun moteur adopté.
+
+P : [correctif service et plan natif](docs/evidence/resume-2027-20261011/P-NATIVE-PLAN.md), second START acquitté sans dupliquer ressources.15 Python et3 gardes CI verts. Campagne native autorisée ciblée :3 méthodes Robolectric SDK34/36, compilation fixtures, six cas K restants séparés, phases de service et lecteur UI après force-stop. Aucun ART P annoncé avant résultat. Pas de répétition des acquis K.
+
+Suite : lire P réel et corriger tout défaut Android transversal ; préparer l'adoption sélective du complément Santé Claude et la requalification du correctif Mistral. Retours Grok6113121401 et précédents6112713123 ; Mistral6112712968/6112054273, retour O à publier.
+
+Galaxy/GPS/MapLibre/GPU, Santé privée dense, vraie inférence Gemma, TalkBack et SEC-O2 ouverts. Aucun nouveau stockage d'heures GPS/consentement. APK utilisateur0.46.0/code56, Run65 38052466440, source eaa99df1581ff53c330272ed6ce73743764cc882.
+**Aucune APK utilisateur, Release, nouvelle Preview/version/signature/clé/poids/permission.** Fixtures CI internes, rapports seuls, rétention1jour.

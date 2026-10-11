@@ -15,6 +15,25 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_manager_has_an_explicit_owned_data_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            command = module.owned_avd_command("synthetic-manager", "fixture", directory)
+            target = Path(command[command.index("--path") + 1])
+            self.assertEqual(Path(directory) / "avd" / "fixture.avd", target)
+            self.assertTrue(target.is_relative_to(directory))
+
+    def test_storage_receipt_does_not_follow_links_or_export_names(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            root = Path(directory)
+            (root / "fixture").write_bytes(b"123")
+            (Path(outside) / "private").write_bytes(b"x" * 8192)
+            (root / "foreign").symlink_to(outside, target_is_directory=True)
+            (root / "foreign-file").symlink_to(Path(outside) / "private")
+            receipt = module.owned_storage(root)
+            self.assertEqual(3, receipt["logicalBytes"])
+            self.assertEqual(1, receipt["files"])
+            self.assertEqual({"allocatedBytes", "logicalBytes", "files"}, set(receipt))
+
     def test_pending_campaign_never_repeats_acquired_k_cases(self):
         suites = module.suite_plan("pending-K")
         self.assertEqual(6, len(suites))
