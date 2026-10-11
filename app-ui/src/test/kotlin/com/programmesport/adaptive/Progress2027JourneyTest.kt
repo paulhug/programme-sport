@@ -91,7 +91,10 @@ class Progress2027JourneyTest {
 
     @Test fun theChartIsAnInstrumentAndSaysWhatIsNotComparable() {
         show(history)
-        tap("progress-line-run")
+        // Ouverture par l'action de la ligne (le toucher d'une ligne est prouvé par le parcours « contexte différent ») :
+        // sur le banc desktop (CMP 1.5.12), le pointeur de survol laissé par un toucher d'ouverture capte le toucher
+        // suivant et l'enverrait à la ligne de faits placée dessous ; Android n'a pas ce survol synthétique.
+        compose.onNodeWithTag("progress-line-run").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         // La lecture exacte part du dernier point (r4, 5 km).
         assertTrue(text("progress-readout").contains("5:12 /km"))
         val chart = compose.onNodeWithTag("progress-chart")

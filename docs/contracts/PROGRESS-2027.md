@@ -79,7 +79,36 @@ changement du journal, de la période ou de la ligne ouverte). Une ligne disparu
 - Test Work réécrit : `EnduranceReviewV2JourneyTest` (monte `Progress2027Host`). Contrôle APK :
   `Progress2027Kt` exigé à la place de `ProgressHomeScreenKt`. Relais : CW-PROGRESS-001.
 
-## 7. Suite
+## 7. Régularité dessinée (11 octobre 2026)
+
+Le chiffre « N jours actifs » prend forme sous les faits de l'accueil : `ProgressRhythm`
+(experience-2027, moteur pur) et `ProgressRhythm2027` (app-ui).
+
+- **Grille** : une colonne par semaine (lundi en haut), une case par jour de la période ; au plus
+  53 semaines, et l'écran le dit au-delà (« Les 53 dernières semaines de la période. »). Aucune case
+  dans le futur, aucune avant le début de la période. Le mois est écrit une fois, à la première
+  semaine qui l'ouvre ; repères L, M, V à gauche quand la case est assez grande.
+- **Case pleine** = au moins une activité **réalisée** ce jour-là, à la couleur de sa nature
+  (endurance, force, mobilité, autre) ; deux natures le même jour partagent la case. Les séances
+  prévues ne comptent pas. **Case vide** = rien d'enregistré — jamais « repos », jamais « jour
+  manqué » : l'application ne sait pas ce qui s'est passé.
+- **Lecture** : le dernier jour actif s'ouvre lu (« Mercredi 7 octobre · Course · 8 km · 45 min ·
+  Mobilité · 15 min ») ; toucher une case la lit ; « Jour actif précédent » / « Suivant » sautent
+  d'un jour actif à l'autre ; TalkBack : description de la grille, état = le jour lu, actions « Jour
+  actif suivant/précédent », lecture en région vivante polie. Une activité à relire est dite « à relire ».
+- **Synthèse** sous la grille : « N jours actifs sur M · S semaines sur T avec au moins une activité ·
+  au plus K jours actifs dans une semaine ». Ni score, ni série à tenir, ni objectif de régularité.
+- **Preuves** : `ProgressRhythmTest` (2 : jours datés et colorés, séance prévue exclue, hors période,
+  53 semaines dites, état vide) ; `ProgressRhythm2027JourneyTest` (2, banc desktop : jour lu à
+  l'ouverture, boutons et action TalkBack, jour vide « Aucune activité enregistrée ce jour-là. »,
+  jamais « repos ») ; `Progress2027JourneyTest` (5) toujours vert. Rendus relus : `t13b`/`t13c`
+  de `TrainingRender` (3 mois de démonstration), clair et sombre : `previews/progress-rhythm-{light,dark}.png`.
+- **Banc, pas l'application** : sur Compose desktop 1.5.12, le pointeur de survol laissé par un
+  toucher d'ouverture capte le toucher suivant ; le parcours « graphe-instrument » ouvre donc la
+  ligne Course par son action (le toucher d'une ligne reste prouvé par le parcours « contexte
+  différent »). Android n'a pas ce survol synthétique ; Robolectric doit le confirmer (CW-PROGRESS-002).
+
+## 8. Suite
 
 Fusion des primitives Santé adoptées (`sleepSummaries`, totaux d'intervalles) pour une vue
 « repos et charge » côte à côte **sans causalité** ; détail des mesures corporelles au même

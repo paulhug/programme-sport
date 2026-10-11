@@ -197,6 +197,8 @@ fun main(args: Array<String>) {
         home = true; frames(10); shot("t11-home")
         programs = true; frames(10); shot("t12-programs")
         progress = true; frames(10); shot("t13-progress")
+        onNodeWithTag("progress-rhythm").performScrollTo(); frames(10); shot("t13b-progress-rhythm")
+        click("progress-rhythm-previous"); frames(5); shot("t13c-progress-rhythm-previous")
         click("progress-line-run"); frames(10); shot("t14-progress-run")
         click("progress-detail-back"); scrollClick("progress-line-exercise:bench"); frames(10); shot("t15-progress-exercise")
         sheet = true; frames(10); shot("t16-sheet")

@@ -63,6 +63,8 @@ internal fun Progress2027(
             }
             TextButton(history, Modifier.testTag("progress-history")) { Text("Explorer tout l’historique →") }
         }
+        // « 12 jours actifs » prend forme : les semaines de la période, et chaque jour se lit.
+        scene.rhythm?.let { ProgressRhythm2027(it) }
         scene.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         scene.groups.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {

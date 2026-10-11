@@ -104,6 +104,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-HEALTH-009 | Synchronisation lisible (`SyncHubScreen`) et brief Santé (`Health2027`, `MainActivity`) : reporter, compiler, Robolectric, Galaxy | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
@@ -440,6 +441,23 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   (glisser horizontal sur le graphe-instrument, défilement vertical par `Page`).
 - **Contrat** : [PROGRESS-2027](PROGRESS-2027.md).
 
+### CW-PROGRESS-002 — Régularité dessinée (PROGRESS-2027 §7)
+
+- **Date / HEAD** : 2026-10-11 · Claude (lot Experience « univers ») · Work `103205b`.
+- **Livré par Claude** : `ProgressRhythm.kt` (experience-2027, moteur pur, `ProgressRhythmTest`) ;
+  `ProgressHomeScene.rhythm` (champ optionnel, `null` sans activité réalisée) rempli par
+  `ProgressUniverse.home` ; `ProgressRhythm2027.kt` (app-ui) placé sous les faits de `Progress2027`.
+  Aucune donnée nouvelle : la grille lit les mêmes activités que les faits de la période.
+- **Besoin Work** : reporter et compiler ; Robolectric : `ProgressRhythm2027JourneyTest` (2) et
+  `Progress2027JourneyTest` (le parcours « graphe-instrument » ouvre la ligne Course par son action
+  `OnClick` à cause d'un survol synthétique propre au banc desktop — vérifier qu'il passe aussi avec
+  le toucher sous Robolectric et le dire) ; balises conservées de l'accueil inchangées. Galaxy :
+  période « 1 an » (53 colonnes, cases d'environ 5 dp à 360 dp — dire si le toucher d'une case reste
+  praticable ; les boutons « Jour actif précédent/Suivant » restent la voie sûre), police 200 %,
+  TalkBack (état lu, actions personnalisées), coût de calcul avec un long journal (le calcul suit
+  `ProgressUniverse.home`, déjà hors fil principal).
+- **Ne pas figer** : taille des cases, couleurs des natures, libellés des boutons.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
@@ -587,6 +605,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Progrès : régularité dessinée | `103205b` | Work `103205b` revérifié avant ce point, inchangé ; aucun relais nouveau. Grille semaines × jours sous les faits de l'accueil, jour lu au toucher, aux boutons et par TalkBack ; un jour vide reste « rien d'enregistré » (CW-PROGRESS-002). Un survol synthétique du banc desktop a été diagnostiqué et documenté, sans affaiblir la preuve du graphe-instrument. |
 | 2026-10-11 | Experience — Entraînement : partition de la séance, durée unique ; profil = projection 3D | `103205b` | Work `103205b` revérifié, inchangé. Partition parcourable de la séance prévue et une seule durée de séance côté Experience (CW-TRAINING-006). Pédagogie : le profil dessiné est la projection du gréement 3D, lecture au tempo dans la 3D (CW-PEDAGOGY-004 complété). |
 | 2026-10-11 | Experience — Pédagogie : gréement 3D et sa première interface | `103205b` | Work `103205b` revérifié au début du lot et avant ce point, inchangé ; aucun relais nouveau. P0 codé (`Rig3D`, cinq guides, invariants, 14 tests) ; P1/P2 en prototype fermé par défaut (CW-PEDAGOGY-004). Le gréement a mesuré trois défauts du profil (pompe : genoux en hyperextension de 11° ; squat debout : 20° ; verrouillage du soulevé de terre : 16°), corrigés. Aucune relecture biomécanique revendiquée. |
 | 2026-10-11 | Experience — Santé : synchronisation lisible, brief | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-SYNC-01 et WC-G46-HEALTH-01 répondus (CW-HEALTH-009) : frise lecture → aperçu → confirmation → journal, trois arrêts distincts avec conséquences, brief daté au rythme de la journée, sans diagnostic ; aucune politique de confirmation ou de rétention nouvelle. |
