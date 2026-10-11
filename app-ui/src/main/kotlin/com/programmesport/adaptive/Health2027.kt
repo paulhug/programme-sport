@@ -478,10 +478,20 @@ private fun SantePeriods(options: List<HealthPeriod>, current: HealthPeriod, sel
 
 @Composable
 private fun SanteMove(labelFr: String, canPrevious: Boolean, canNext: Boolean, previous: () -> Unit, next: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val before: @Composable () -> Unit = {
         TextButton(previous, enabled = canPrevious, modifier = Modifier.testTag("health-previous").semantics { contentDescription = "Période précédente" }) { Text("‹ Avant") }
-        Text(labelFr, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+    val after: @Composable () -> Unit = {
         TextButton(next, enabled = canNext, modifier = Modifier.testTag("health-next").semantics { contentDescription = "Période suivante" }) { Text("Après ›") }
+    }
+    // Texte agrandi : la période sur sa propre ligne, les deux flèches dessous (elle ne se coupe plus en syllabes).
+    if (largeText()) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(labelFr, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        ActionPair(Modifier.fillMaxWidth(), start = before, end = after)
+    } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        before()
+        Text(labelFr, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        after()
     }
 }
 

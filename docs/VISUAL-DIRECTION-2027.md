@@ -63,7 +63,12 @@ occupaient tout l'écran et la série n'avait plus de place. Règles retenues, p
   fixe) ; la barre de reprise garde où en est la séance et le repos ; le geste du jour pose le croquis au-dessus ;
   les vues 3D passent en deux lignes de deux.
 - **Graphes** : marges et bandes d'étiquettes mesurées sur le texte réel ; une date ou une phase qui chevaucherait
-  la précédente est omise (son trait reste), jamais superposée ; la colonne lue garde toujours la sienne.
+  la précédente est omise (son trait reste), jamais superposée ; la colonne lue garde toujours la sienne. Santé :
+  la bande des dates fait une fois et demie la hauteur d'une étiquette (la dernière valeur, centrée sur le bas du
+  tracé, ne touche plus la date), le graphe grandit d'autant et garde sa zone tracée ; l'hypnogramme mesure ses
+  couloirs et sa marge sur le nom des phases, la régularité ses heures. À 100 %, rien ne bouge.
+- **Mouvement d'une métrique** (avant → après) : à 200 %, le libellé passe au-dessus et les deux valeurs gardent
+  leurs bords.
 - **Tables libellé / valeur** (synchronisation, étapes du modèle) : le libellé passe au-dessus de sa valeur ; les
   minuteurs restent dans leur anneau (chiffres réduits, anneau légèrement agrandi).
 
