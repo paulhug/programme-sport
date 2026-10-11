@@ -1,0 +1,29 @@
+# Proposition de transfert — Work intégrateur exclusif
+
+Proposition documentée, pas une nouvelle affectation. Instruction du propriétaire du 11 octobre 2026.
+Tous les travaux publiés restent conservés ; aucun fragment moderne non publié n'a été récupéré.
+Claude garde son périmètre actuel ; sa disponibilité limitée n'est pas un mandat pour lui ajouter
+Santé, Assistant ou des moteurs SPORT/GEO. Un agent absent reste « à désigner ».
+
+| Chantier | État et code conservé | Dépendances | Agent candidat | Contrat de passation et acceptation | Risques / conditions de reprise |
+| --- | --- | --- | --- | --- | --- |
+| Prescription, progression, objectifs concurrents et enchaînements | Moteur historique Work publié : Engine, Coach, ExerciseProgress, PrescriptionPlanning, RunningPrograms ; extensions lab 76ff971 hors produit | Pack versionné, Input, Activity.targets, SetResult.step, TestResult datés | Mistral, propriétaire SPORT | Sources exactes ; sorties numériques/causes/evidence ; boucle prescrit → réalisé → correction → nouvelle prescription sans double comptage ; banc J | 23 violations J à corriger avant décisions/progression ; pas de fusion globale Coach ni schéma parallèle |
+| Géographie, recherche mondiale de lieux, itinéraires et index | Topologie Work publiée dans docs/source/platform/OsmTopologyEvidence.kt ; extensions Grok 898250b en lab | RunningRoute, MapBounds, preuves de praticabilité, GTFS/OSM/GeoNames selon source réelle, index public | Grok, propriétaire GEO/Outdoor | Façade pure bornée et annulable ; identités/geometries stables ; données reçues séparées des déductions ; erreurs typées ; index reprenable après corruption | Work garde MapLibre/GPS/SAF/IO/caches privés et publication ; correctifs CE1–4 qualifiés JVM seulement ; index/manifeste à éprouver |
+| Sémantique et intelligence Santé denses | A–C publiés : domain-model/healtharchive, HealthEpisodeIdentity, HealthIntervalTotals, HealthMetricAggregates, EvidenceQuery ; projections Experience adoptées par Claude | Unités/dates/provenance/révisions/granularités ; HealthJournalSource ; index reconstruisibles | Agent Santé/Data à désigner | Préserver les mesures et identités, aucune somme non vérifiée ni donnée inventée ; corpus synthétique/corrections/import tardif ; contrats SQL maintenus par Work | Acquis terminés à conserver ; pas de transfert au seul motif de disponibilité Claude ; données personnelles/Galaxy non disponibles |
+| Assistant : raisonnement contextuel, récupération, prompts et explications | C publié : AssistantTurnOwnership et identité d'inférence ; moteur historique AssistantConversationPrompt, AssistantHealth, AssistantSignals, AssistantTurnPlanner | Consentements, contexte compact daté/sourcé, fil chiffré, traces de réalisation distinctes | Agent Assistant/IA à désigner | Préparer les entrées/sorties et corpus ; questions générales préservées ; écritures confirmées ; réponses tardives annulées ; absence honnête de poids | Work garde Binder/LiteRT, cycle de vie, fichiers de poids/identité, annulation et persistance ; Gemma réel non éprouvé faute de poids retrouvés |
+| Décisions explicables pour Experience | Claude CW-ENGINES-001 publié : SportDecisions, DecisionExplainer, LegacyDecisions ; candidats Mistral lus et éprouvés J | Step/phase stable, nombres avec unités, facts et confidence typed | Mistral pour les faits ; Claude pour la présentation | Adaptateur Work une fois les faits complets ; aucune phrase, date ou cause reconstruite arbitrairement ; contrats mutuellement compatibles | Types candidats incompatibles aujourd'hui ; pas de moteur ou pédagogie concurrente Work |
+| Pédagogie, gréement et muscles 3D | E/F/G : reports exacts Claude, pipeline natif et parcours testés ; fixture H corrigée I | AnatomyCatalogV2, NativeDrawOps, renderer CPU/GPU, accessibilité | Claude, responsabilité déjà conservée | Work termine le raccord et qualifie natif/performance/cycles ; modèle et langage restent à Claude | H : 72/73 verts, aucun ART ; I en cours au checkpoint ; contraste/GPU/TalkBack physique ouverts |
+
+Les changements fonctionnels déjà **terminés** ne sont pas abandonnés ni remis en chantier.
+Les nouvelles extensions lourdes attendent leur propriétaire et une reprise explicite.
+Le code de raccord, les migrations, les diagnostics et tests de sécurité/cycle de vie restent Work.
+Aucun mandat agent nouveau n'est déclaré exécuté par ce document.
+
+## Conditions communes
+
+1. HEAD et fichiers publiés exacts, HANDOFF et critères accessibles ; conserver l'état précédent.
+2. API pure/versionnée, absence explicite, cause démontrable, erreur/refus/annulation honnêtes.
+3. Pas de réseau, permission, secret, clé ou fournisseur nouvellement autorisé par le transfert.
+4. Dépendances et migrations listées ; données confirmées et identités conservées.
+5. Reproductions contre Work, tests propriétaires, puis validations Android nécessaires.
+6. Adoption d'un lot précis, sans fusion automatique des drafts ; propriété interne maintenue.

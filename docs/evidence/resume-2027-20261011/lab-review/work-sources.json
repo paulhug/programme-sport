@@ -1,0 +1,1397 @@
+{
+  "remoteSha": "7b274d989ef42dc4eea2d39513cd5840d9c363da",
+  "files": [
+    {
+      "path": "content/build.gradle.kts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85b22263396aa1868b1ba478bdf5a9f95040d807",
+      "size": 175,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/85b22263396aa1868b1ba478bdf5a9f95040d807"
+    },
+    {
+      "path": "content/src/main/kotlin/com/programmesport/ContentPack.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abfc5baa19cd5a0cafacd169c4756640393e926b",
+      "size": 5944,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/abfc5baa19cd5a0cafacd169c4756640393e926b"
+    },
+    {
+      "path": "content/src/main/kotlin/com/programmesport/KnowledgePacks.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef060dab9830078124a476a9ac4d1984369beb01",
+      "size": 6875,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ef060dab9830078124a476a9ac4d1984369beb01"
+    },
+    {
+      "path": "content/src/main/resources/assistant-chat-fr.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af9dcd0945e119cbb9de04ababfc5233b172d6fb",
+      "size": 2049,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/af9dcd0945e119cbb9de04ababfc5233b172d6fb"
+    },
+    {
+      "path": "content/src/main/resources/assistant-conversation-fr.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d7882962bca9c599920d76ad858410aae1507a1",
+      "size": 1690,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/6d7882962bca9c599920d76ad858410aae1507a1"
+    },
+    {
+      "path": "content/src/main/resources/assistant-system-fr.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d918f8eabff82399fcf6f19ef6bac68573dad9f1",
+      "size": 5174,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d918f8eabff82399fcf6f19ef6bac68573dad9f1"
+    },
+    {
+      "path": "content/src/main/resources/base-fr.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2274d23262ad9d9821b5bb9e641d5c9cae3d34fd",
+      "size": 586031,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/2274d23262ad9d9821b5bb9e641d5c9cae3d34fd"
+    },
+    {
+      "path": "content/src/main/resources/base-fr.sha256",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "237b4bd1d1886fb333f357253fcbb48b7f2e1ef6",
+      "size": 65,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/237b4bd1d1886fb333f357253fcbb48b7f2e1ef6"
+    },
+    {
+      "path": "content/src/main/resources/knowledge-fr.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85768643a7441b3469ed045633c8ac3d32dab60d",
+      "size": 20593,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/85768643a7441b3469ed045633c8ac3d32dab60d"
+    },
+    {
+      "path": "content/src/main/resources/knowledge-fr.sha256",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5c10eee579f93bc3d9f35b8ac603ba93debae19",
+      "size": 65,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f5c10eee579f93bc3d9f35b8ac603ba93debae19"
+    },
+    {
+      "path": "domain-model/build.gradle.kts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb09a058f9214a20228d42edae69a6c278b0a60e",
+      "size": 207,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/eb09a058f9214a20228d42edae69a6c278b0a60e"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/AdaptiveRoadmapModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be106d49d981f4053b61e3c56027196e2cc57ae3",
+      "size": 3425,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/be106d49d981f4053b61e3c56027196e2cc57ae3"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/AssistantContextSelection.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "163a2b5dc6bb7ceaaca5da8834ff173d23e1348c",
+      "size": 838,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/163a2b5dc6bb7ceaaca5da8834ff173d23e1348c"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/AssistantHealthMetricContext.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c167fe15df12713826593ec25f36b02a99e96e4",
+      "size": 3725,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/0c167fe15df12713826593ec25f36b02a99e96e4"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a284315b783c19dc7c7d8dd8f49f4b89a603570",
+      "size": 14182,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/2a284315b783c19dc7c7d8dd8f49f4b89a603570"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/BenchmarkModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d25806ba6f203893e7b45176733ea5f96492caf",
+      "size": 3584,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/8d25806ba6f203893e7b45176733ea5f96492caf"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/BodyLocation.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87d64401fca761f25226de10eee4686783e49d2d",
+      "size": 5996,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/87d64401fca761f25226de10eee4686783e49d2d"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/CoachModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "447e461681395d958f997670b011df06087f3a53",
+      "size": 1639,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/447e461681395d958f997670b011df06087f3a53"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/EditorialUserData.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e47ab4ffeeb2d49a1d0426f4a7158f2c717c54fa",
+      "size": 2066,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e47ab4ffeeb2d49a1d0426f4a7158f2c717c54fa"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/HealthAutoModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b54062310ac25972d2294ca1f9d840450cf22b4a",
+      "size": 2164,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b54062310ac25972d2294ca1f9d840450cf22b4a"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/HealthImportModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "834b790a4c17bf977e511922bc9d62e2f9ee596f",
+      "size": 2520,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/834b790a4c17bf977e511922bc9d62e2f9ee596f"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/HealthSyncModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4a806e8f261a92113f98dabc9cfc499db99f7fe",
+      "size": 2098,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f4a806e8f261a92113f98dabc9cfc499db99f7fe"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/HumanDuration.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0977bf5ac7bc1544e59463157fe8daa4fc3726e",
+      "size": 2474,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/c0977bf5ac7bc1544e59463157fe8daa4fc3726e"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/KnowledgeModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b50232e58522285cc892396d25417abef0f78639",
+      "size": 904,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b50232e58522285cc892396d25417abef0f78639"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/LivePlanEdit.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55374c2c79aa1012b74b11f2b64f397ff9e1887e",
+      "size": 1096,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/55374c2c79aa1012b74b11f2b64f397ff9e1887e"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/LiveSuggestion.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60aca1552c012f74ade5e7123a56f27be5f7e4af",
+      "size": 936,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/60aca1552c012f74ade5e7123a56f27be5f7e4af"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c873195e5ce7e9ec901098b4e71ad20e706135c",
+      "size": 21493,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/6c873195e5ce7e9ec901098b4e71ad20e706135c"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/OfflineMaps.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "590870cb51d8e468efee2a28945c879040e47aee",
+      "size": 3493,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/590870cb51d8e468efee2a28945c879040e47aee"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/OutdoorLocation.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d87738b42ab7ade8bc5ef0eeb3df3bb0ea4bd8c",
+      "size": 1845,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/0d87738b42ab7ade8bc5ef0eeb3df3bb0ea4bd8c"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/Routes.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab870dd1dc368f05b4ed179fec952771a288db30",
+      "size": 2907,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ab870dd1dc368f05b4ed179fec952771a288db30"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/SessionTiming.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4dd84c3422cbe800558ab931c9058a0a30f99e0",
+      "size": 856,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e4dd84c3422cbe800558ab931c9058a0a30f99e0"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/experience/assistant/AssistantCommitGate.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82b7ad1821897231304ed6e250830546c6a22469",
+      "size": 3011,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/82b7ad1821897231304ed6e250830546c6a22469"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/ActivityTimeline.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "168b7d558f75147ef029cd594b0961ce82dc3188",
+      "size": 10935,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/168b7d558f75147ef029cd594b0961ce82dc3188"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/ArchiveIdentity.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4aad9479deec8348494549bb432b12210ef94843",
+      "size": 3187,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/4aad9479deec8348494549bb432b12210ef94843"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/ArchiveModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7cf1440432cf04826234780f513b317cd6741dff",
+      "size": 4797,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7cf1440432cf04826234780f513b317cd6741dff"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EpisodeEvidenceQuery.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "408eae72ff78a616272532de029963814ce06f26",
+      "size": 3965,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/408eae72ff78a616272532de029963814ce06f26"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EventIdentity.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91b1516eab43bc04c327d160f69bae3ebd93395d",
+      "size": 11792,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/91b1516eab43bc04c327d160f69bae3ebd93395d"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EventMetrics.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53b6c208d3802472e2dd524bb279b6152fc58afc",
+      "size": 9411,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/53b6c208d3802472e2dd524bb279b6152fc58afc"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EventProjection.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9724fc7d19d2fc5a5bdb27abcfb248c2e035b20f",
+      "size": 6074,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/9724fc7d19d2fc5a5bdb27abcfb248c2e035b20f"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73dc796f6c1891a63bee1a0bb982b62302451542",
+      "size": 6053,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/73dc796f6c1891a63bee1a0bb982b62302451542"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCorrections.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "069e165f4cf8d203af629725cfe5b1c264150e2c",
+      "size": 8066,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/069e165f4cf8d203af629725cfe5b1c264150e2c"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCoverage.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "878de74fc8c85af3dce2a137f84ea8a6259e347e",
+      "size": 9345,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/878de74fc8c85af3dce2a137f84ea8a6259e347e"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthDashboard.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "918e163b3c5067c9953e364210e6d06ba00757df",
+      "size": 10469,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/918e163b3c5067c9953e364210e6d06ba00757df"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45062aea0670fa2ef23d2048ba78b5f8856baa25",
+      "size": 27150,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/45062aea0670fa2ef23d2048ba78b5f8856baa25"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEvidenceAnalysis.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33b862546c37b3dbdbbbf8df0456f3ab17808c28",
+      "size": 9631,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/33b862546c37b3dbdbbbf8df0456f3ab17808c28"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportDiagnostics.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "448376d512928341c38435b85a45f6a0fa4b72e5",
+      "size": 3571,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/448376d512928341c38435b85a45f6a0fa4b72e5"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportModel.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d21d65569b62c534e35cac8b1f09437666bea62f",
+      "size": 4988,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d21d65569b62c534e35cac8b1f09437666bea62f"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a4a18652c765d9af8bef8e77926a1bcdeb4f8ea",
+      "size": 5392,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/9a4a18652c765d9af8bef8e77926a1bcdeb4f8ea"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricAggregates.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eca8c11cbe23f4cbb0a3ada615511213b6b07519",
+      "size": 3742,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/eca8c11cbe23f4cbb0a3ada615511213b6b07519"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38e27047b218153182b605e049de312c7910ad3a",
+      "size": 10975,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/38e27047b218153182b605e049de312c7910ad3a"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthOverviewPage.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "028c405709e50f864935062bf956d94ef0bdecdf",
+      "size": 348,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/028c405709e50f864935062bf956d94ef0bdecdf"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthPlatformFacts.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52cbbcb6b8810473a420df365d06269ec347b69a",
+      "size": 2829,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/52cbbcb6b8810473a420df365d06269ec347b69a"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthProducerLabels.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "daca331d293910732ef2c918eb3fa955d18b53e6",
+      "size": 1228,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/daca331d293910732ef2c918eb3fa955d18b53e6"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a38a8fdbc4473fd80dc2265ddabc191f4c555d5",
+      "size": 8121,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/1a38a8fdbc4473fd80dc2265ddabc191f4c555d5"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/MeasurementComparability.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32c409ee4d79e6403419111a2a0b987990e6aa54",
+      "size": 1276,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/32c409ee4d79e6403419111a2a0b987990e6aa54"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/HealthTechnicalPreview.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a01d34a42f482a5756cde173d1c25ec8fc2802ca",
+      "size": 1292,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a01d34a42f482a5756cde173d1c25ec8fc2802ca"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/SamsungPresentation.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7bb273370918378e90c8a1648a39d0a0061a53eb",
+      "size": 12418,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7bb273370918378e90c8a1648a39d0a0061a53eb"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33fe8be5d4cfcc562d37c45c8d83fcdd23325c86",
+      "size": 7388,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/33fe8be5d4cfcc562d37c45c8d83fcdd23325c86"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ActivityFusion.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecef6d34b20507b5b58379454fa8b85c28a6104d",
+      "size": 6652,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ecef6d34b20507b5b58379454fa8b85c28a6104d"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e6236346e1b275635ebe1663c9a96d4acbde38f",
+      "size": 31005,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/0e6236346e1b275635ebe1663c9a96d4acbde38f"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Analytics.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f9e5c0f3940770306a8809594a84686ff8a2102",
+      "size": 3924,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7f9e5c0f3940770306a8809594a84686ff8a2102"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AnatomicalLoad.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df4992c8ec549f048897313724fb8d8dbf163dbf",
+      "size": 3808,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/df4992c8ec549f048897313724fb8d8dbf163dbf"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AppDestinations.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5262927622237377b4015358ff4d06a233727185",
+      "size": 6327,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/5262927622237377b4015358ff4d06a233727185"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantConversationPrompt.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "445b54d15a9194438def3390c0072258c59c4570",
+      "size": 8443,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/445b54d15a9194438def3390c0072258c59c4570"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantEngineDiagnosis.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ad192e8b68b3d96f038afba5ee22369e47367bd",
+      "size": 7126,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/9ad192e8b68b3d96f038afba5ee22369e47367bd"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantExplanation.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1db39007077b993669104676ff13faf9200571a",
+      "size": 2185,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/c1db39007077b993669104676ff13faf9200571a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantGateway.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44908765db2968369659f666c5e736ba1aab4333",
+      "size": 5681,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/44908765db2968369659f666c5e736ba1aab4333"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantHealth.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdaef394472b6f38aaec8ac02fa44456a5599ba4",
+      "size": 18416,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/fdaef394472b6f38aaec8ac02fa44456a5599ba4"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantHealthMetricAnalysis.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "446c73741505e02bff0cd8446b027b7e6b902416",
+      "size": 4738,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/446c73741505e02bff0cd8446b027b7e6b902416"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantIntake.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7befff9e22c83182515c6cf95f8c76dfbfad2bdf",
+      "size": 21508,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7befff9e22c83182515c6cf95f8c76dfbfad2bdf"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantModelPrivacy.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f766f02def2253e76e1d1038ffbbed839efeb8bb",
+      "size": 2315,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f766f02def2253e76e1d1038ffbbed839efeb8bb"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantNotices.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f796d1511b863edeff34f37deefd4ae26889287",
+      "size": 9986,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/8f796d1511b863edeff34f37deefd4ae26889287"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantOrchestrator.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2951b7f888249b2c72c9bdc1e0ccbb84f28bc8c3",
+      "size": 32675,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/2951b7f888249b2c72c9bdc1e0ccbb84f28bc8c3"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantPlanEnvelope.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b760f833d2a7261f20347039696f96de89234807",
+      "size": 3133,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b760f833d2a7261f20347039696f96de89234807"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantPrivacyPolicy.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1d457a6fa577ff30407b00bf630bf70503f506e",
+      "size": 1370,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a1d457a6fa577ff30407b00bf630bf70503f506e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantPromptBudget.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1ae66a54bba02fa792ced2bd80c7c476a1ebd81",
+      "size": 4067,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d1ae66a54bba02fa792ced2bd80c7c476a1ebd81"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantPromptMode.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e4c05ba8b2cab31b91082584eb04ce1ba42a3eb",
+      "size": 3739,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7e4c05ba8b2cab31b91082584eb04ce1ba42a3eb"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantReplyComposer.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "329b5fd31487deeb09c22b65bf805612872130b9",
+      "size": 9585,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/329b5fd31487deeb09c22b65bf805612872130b9"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantReplyGuard.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da92d4697794ef10f80bb285c357ebd8afa0655c",
+      "size": 31141,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/da92d4697794ef10f80bb285c357ebd8afa0655c"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0889303491ca12ba72ca7449980b7fe99307c4ec",
+      "size": 4578,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/0889303491ca12ba72ca7449980b7fe99307c4ec"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantSignals.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "859716970b3a4423cc08ad63c758b25392539fcd",
+      "size": 26587,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/859716970b3a4423cc08ad63c758b25392539fcd"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d926c3d4533238980959893da9daa2f3694bd988",
+      "size": 55434,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d926c3d4533238980959893da9daa2f3694bd988"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34b1a11ccf89503ac17470ba23ff136242c7a033",
+      "size": 13421,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/34b1a11ccf89503ac17470ba23ff136242c7a033"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantViewportPolicy.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3bcb41f8712093f3f43313f85a8b7423aec4ff5",
+      "size": 1219,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b3bcb41f8712093f3f43313f85a8b7423aec4ff5"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AthleteContext.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7a6b11e52d63065aa702397bffd4f6b289d7356",
+      "size": 21444,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e7a6b11e52d63065aa702397bffd4f6b289d7356"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e32df6791e211a1e74c50f3d5d85661c7b0a227",
+      "size": 34814,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/9e32df6791e211a1e74c50f3d5d85661c7b0a227"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/BicycleRoutes.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e762b7eadf1ea5e54790ef4374c6cdf1522ec24a",
+      "size": 8986,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e762b7eadf1ea5e54790ef4374c6cdf1522ec24a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b6f918a114330c4a3d424a16778c39372eb1f20",
+      "size": 7157,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/8b6f918a114330c4a3d424a16778c39372eb1f20"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "578d44fa6412597e1e981f6c99f5111ce123801d",
+      "size": 13785,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/578d44fa6412597e1e981f6c99f5111ce123801d"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ChartSampling.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "266ce77908dcf1a94b15e73469aab96503bd80cc",
+      "size": 1021,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/266ce77908dcf1a94b15e73469aab96503bd80cc"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a22191383d7a1034300c4abf5c77bc9a7b69770a",
+      "size": 3162,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a22191383d7a1034300c4abf5c77bc9a7b69770a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Coach.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29ad27c73749efe9631fd4b227e918a31915d341",
+      "size": 14941,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/29ad27c73749efe9631fd4b227e918a31915d341"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CoachCoverage.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3a2642f8af771022ba32046320c1b89f02c2248",
+      "size": 2257,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f3a2642f8af771022ba32046320c1b89f02c2248"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CoachInsights.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "629a37dd2ce9ee078be992ace5ba1bb055f61027",
+      "size": 5765,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/629a37dd2ce9ee078be992ace5ba1bb055f61027"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2925f32ca0fb9c5c544e9c2f714c46d3222785eb",
+      "size": 5912,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/2925f32ca0fb9c5c544e9c2f714c46d3222785eb"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CoachPreferences.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33e547a5a357f79570b4b63667091ebe52fd3b67",
+      "size": 1102,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/33e547a5a357f79570b4b63667091ebe52fd3b67"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9e4323791a3950a1a9479d576ea0fca6d73e3f8",
+      "size": 4587,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d9e4323791a3950a1a9479d576ea0fca6d73e3f8"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ConnectorRegistry.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4c99be5d852351cff996d7f738ab4e67d405538",
+      "size": 8442,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b4c99be5d852351cff996d7f738ab4e67d405538"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ContentSearch.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7cefd816435f24662080396947ef39f467ff17e2",
+      "size": 1529,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7cefd816435f24662080396947ef39f467ff17e2"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ContextLabels.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9ac2ffcd81f4b242c21e9b86cc08dc534be82cc",
+      "size": 2015,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e9ac2ffcd81f4b242c21e9b86cc08dc534be82cc"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/DataInventory.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cfad9cdabc472c436cac3a085dd9e9524142e6fe",
+      "size": 5024,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/cfad9cdabc472c436cac3a085dd9e9524142e6fe"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/EffortScale.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3116be26ccf61840ea60b9fd172ab2fae0756ad",
+      "size": 5738,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a3116be26ccf61840ea60b9fd172ab2fae0756ad"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d5b3c54381e0c07186ed10358578a04819f15ac",
+      "size": 3792,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/1d5b3c54381e0c07186ed10358578a04819f15ac"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd42c4a88ae76c538e40e412d2d73a4e1db6a797",
+      "size": 5342,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/fd42c4a88ae76c538e40e412d2d73a4e1db6a797"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18587a7a74cf2aa58f4bba6331f31ceb6a204bef",
+      "size": 19313,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/18587a7a74cf2aa58f4bba6331f31ceb6a204bef"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ExerciseProgress.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d28db135dfe481f3b99994d5ea125986d4150613",
+      "size": 10094,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d28db135dfe481f3b99994d5ea125986d4150613"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/FollowUpQueries.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb7a9428506adbbf5a1b8f5c58df92a31a5bf0ca",
+      "size": 6660,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/cb7a9428506adbbf5a1b8f5c58df92a31a5bf0ca"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/GoalDates.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7c873630337d1d6ae498d04f3784bc2a11bd5a1",
+      "size": 1076,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a7c873630337d1d6ae498d04f3784bc2a11bd5a1"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/GoalDrafts.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77c1c699ee9a71e8733720a5226bf85021d08c48",
+      "size": 5281,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/77c1c699ee9a71e8733720a5226bf85021d08c48"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/GoalLifecycle.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0154bb0eb3e83af35011e2294d72838bc87ac3f7",
+      "size": 6374,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/0154bb0eb3e83af35011e2294d72838bc87ac3f7"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d80b965f0af66385f28857c59a9b224b5429c9f",
+      "size": 5374,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/3d80b965f0af66385f28857c59a9b224b5429c9f"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5519b82c4b30c637ec81132a40a55b3eac2698df",
+      "size": 14552,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/5519b82c4b30c637ec81132a40a55b3eac2698df"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/GpxImport.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24ba427ac4f76943cc6f33b8bbd04cb46d7ecd23",
+      "size": 9436,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/24ba427ac4f76943cc6f33b8bbd04cb46d7ecd23"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/HealthBrowseWindow.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73cbe45fbe86053db806472a277ca1fb3c615373",
+      "size": 1484,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/73cbe45fbe86053db806472a277ca1fb3c615373"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/HealthImport.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02812f020180f1a3517675d726bdb7f5daeb1c2e",
+      "size": 15358,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/02812f020180f1a3517675d726bdb7f5daeb1c2e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/HealthSourcePriority.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c8b4343e44a3f44afc6875034092a55badefec6",
+      "size": 5425,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/2c8b4343e44a3f44afc6875034092a55badefec6"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/InferenceBudget.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e6bef4bca2a340b9d2e6b585ce297a0429cb981",
+      "size": 6255,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/1e6bef4bca2a340b9d2e6b585ce297a0429cb981"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/InferenceDiagnosis.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed418a43f1130ba0911e5146b8889411a6f276c3",
+      "size": 16872,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ed418a43f1130ba0911e5146b8889411a6f276c3"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/InferenceMemoryPolicy.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cc738b0675e6b159a84ee07f15314e7c46431f0",
+      "size": 4117,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/4cc738b0675e6b159a84ee07f15314e7c46431f0"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/InputLimits.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7d424d060e4c447f463fd93ed2843309016a8b5",
+      "size": 2609,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a7d424d060e4c447f463fd93ed2843309016a8b5"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e88fd67e16f0f013ead0a88ec22463e5b58bdcb",
+      "size": 18334,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/8e88fd67e16f0f013ead0a88ec22463e5b58bdcb"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/JournalLookup.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9c70b3c4a2312ff1cc1e38aa568881cc0584d8a",
+      "size": 13912,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b9c70b3c4a2312ff1cc1e38aa568881cc0584d8a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/LiveSessionEditing.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2c5d68112567c06ed7fd5b3fe4a76296d6672cf",
+      "size": 17195,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f2c5d68112567c06ed7fd5b3fe4a76296d6672cf"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9d1036a756bf8d2f3bf01a5bc62c91b39b7ca6c",
+      "size": 16369,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e9d1036a756bf8d2f3bf01a5bc62c91b39b7ca6c"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/LocalModelBenchmark.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd51db2124646f188b16e1a1dc228ade504177d3",
+      "size": 7360,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/dd51db2124646f188b16e1a1dc228ade504177d3"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/LocalModels.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e0a28744d769f4fa2f07f3336dc1ead3a8a1e42",
+      "size": 32077,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/9e0a28744d769f4fa2f07f3336dc1ead3a8a1e42"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/MeasurementIntake.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dd59202df0829502e330179c374d66d6b3654a4",
+      "size": 10784,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7dd59202df0829502e330179c374d66d6b3654a4"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ObjectSearch.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e4ed8d1620c94dff4fbdece81b1d65be0004944",
+      "size": 7190,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7e4ed8d1620c94dff4fbdece81b1d65be0004944"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ObservationAnalytics.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4ef4c2be0e7c72cdbe6b1f345d8364dd7f6c45a",
+      "size": 4946,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a4ef4c2be0e7c72cdbe6b1f345d8364dd7f6c45a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ObservationComparison.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e37f8fd52ddfd26af9049fce3c3e2c1f4d02f26",
+      "size": 4389,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/7e37f8fd52ddfd26af9049fce3c3e2c1f4d02f26"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/OfflineMapGeometry.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e86730afad66705b544e2d3ffef2fe099c593122",
+      "size": 7510,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/e86730afad66705b544e2d3ffef2fe099c593122"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/OutdoorProgress.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "933973df396bef1297fe0a40b03bb4f07cd50b94",
+      "size": 11318,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/933973df396bef1297fe0a40b03bb4f07cd50b94"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PaceInput.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1bb2810adcff530e0833ba5c92532211ef6ae100",
+      "size": 2164,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/1bb2810adcff530e0833ba5c92532211ef6ae100"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f69e56372bc91fcc9b0adfae138b66512cfe6fc6",
+      "size": 10513,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f69e56372bc91fcc9b0adfae138b66512cfe6fc6"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PainPhrases.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d5d716e09f8ce19ca36e2dc67d2f44afb07048b",
+      "size": 12386,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/3d5d716e09f8ce19ca36e2dc67d2f44afb07048b"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PainTriage.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ca99e3ef5f0a3fccf95b9679e48a4bf4007aada",
+      "size": 16557,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/4ca99e3ef5f0a3fccf95b9679e48a4bf4007aada"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PerformanceReview.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c73728ac1ff18d8ed53e42d3dcd5d702b5eb59d5",
+      "size": 5453,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/c73728ac1ff18d8ed53e42d3dcd5d702b5eb59d5"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PersonalAnalysis.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "624481a8875daf87ac8e45b5c5d3cc9fe59656e1",
+      "size": 11858,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/624481a8875daf87ac8e45b5c5d3cc9fe59656e1"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PlanDurationPresentation.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d61e734097529ca71d653e1f45f87bfbbd4e8ec",
+      "size": 1592,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/9d61e734097529ca71d653e1f45f87bfbbd4e8ec"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PortableHealthBackup.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "904be8de560f2aa2b48675a14643458227b58c80",
+      "size": 8790,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/904be8de560f2aa2b48675a14643458227b58c80"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/PrescriptionPlanning.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46f974910f6f8cebe70424b0c1d8491c32e9343e",
+      "size": 14834,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/46f974910f6f8cebe70424b0c1d8491c32e9343e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/QualityReview.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "780f13fab1724e2b51247d03dd35015e583959ec",
+      "size": 2663,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/780f13fab1724e2b51247d03dd35015e583959ec"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RaceFeasibility.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2ff70b90b75e56648ca794ab38b7278f9e4a63c",
+      "size": 5614,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f2ff70b90b75e56648ca794ab38b7278f9e4a63c"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RawInferenceMetrics.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec7b6300708845283f6e0d74d1a3833138005bac",
+      "size": 14785,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ec7b6300708845283f6e0d74d1a3833138005bac"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Recalibration.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91ba82e1eadb267ef8f354ed969d410405637f46",
+      "size": 6820,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/91ba82e1eadb267ef8f354ed969d410405637f46"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RemoteModelListing.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebc942dfa91a4ea76667d0a47252b176a1b18167",
+      "size": 8037,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ebc942dfa91a4ea76667d0a47252b176a1b18167"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ResultValidation.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aec136f4c65283b3df6158a1746dfc7cac6403de",
+      "size": 726,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/aec136f4c65283b3df6158a1746dfc7cac6403de"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c21abcf9f413d6f2e3cafe8458212de6bf943b9c",
+      "size": 2490,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/c21abcf9f413d6f2e3cafe8458212de6bf943b9c"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteGeography.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a34865e975a62746a45887942c1820fa1fa93849",
+      "size": 1486,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a34865e975a62746a45887942c1820fa1fa93849"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteItinerary.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7694f3e43108de23dd1e9e80daf6bd6685f6ec1",
+      "size": 8261,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/c7694f3e43108de23dd1e9e80daf6bd6685f6ec1"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteMath.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "baedcce96dba634ba55ade89c185f00b4f46bb13",
+      "size": 19146,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/baedcce96dba634ba55ade89c185f00b4f46bb13"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteProfile.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e0c87dd9d45bdbcfa9fe3c811b89a342eac4310",
+      "size": 869,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/3e0c87dd9d45bdbcfa9fe3c811b89a342eac4310"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteSegments.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62099f77146803e069f797290e088d50f616ef72",
+      "size": 2986,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/62099f77146803e069f797290e088d50f616ef72"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteWaypointEdits.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b847fd0ca8989c1aa6a3a521400354db2050ae7e",
+      "size": 2106,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b847fd0ca8989c1aa6a3a521400354db2050ae7e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RunningBenchmark.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a63325d59212d09605d6de2112439b192b67cd9a",
+      "size": 13003,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a63325d59212d09605d6de2112439b192b67cd9a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoalRequest.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "783f6ed45d6fda0f6bc996c01e948c395d6c278e",
+      "size": 5958,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/783f6ed45d6fda0f6bc996c01e948c395d6c278e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "035dc626d13f7f48613d66c555bc7e2aae1b3c45",
+      "size": 7809,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/035dc626d13f7f48613d66c555bc7e2aae1b3c45"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0caba84ec99b6570c3d86b04f88634e2c538e900",
+      "size": 13386,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/0caba84ec99b6570c3d86b04f88634e2c538e900"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SamsungHealthMatrix.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "232ee60fe5cb9454faf5409c84ec818a2d211785",
+      "size": 8421,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/232ee60fe5cb9454faf5409c84ec818a2d211785"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ScreenFailures.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0edf61e8ef15ae027b7d8e742acf02eaff8f1d0",
+      "size": 3306,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/d0edf61e8ef15ae027b7d8e742acf02eaff8f1d0"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SessionActionSafety.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f99cfb2b486c2be25eeefb8e14e85b7d6e3e3a55",
+      "size": 1126,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/f99cfb2b486c2be25eeefb8e14e85b7d6e3e3a55"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SessionHealthContext.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecb4eaf99affbc92ad1f04790276a4d06f5e6325",
+      "size": 2830,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/ecb4eaf99affbc92ad1f04790276a4d06f5e6325"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d941c8385c4c27073cff773be4f60a5ec9edd52",
+      "size": 16179,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/2d941c8385c4c27073cff773be4f60a5ec9edd52"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SessionTime.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d030db7f513ce0ec1d6b12852c67399240dcd6b",
+      "size": 4091,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/3d030db7f513ce0ec1d6b12852c67399240dcd6b"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ShuttleBenchmark.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb47cd8d313dd39b5a3b114cb675d8db66503f83",
+      "size": 5660,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/bb47cd8d313dd39b5a3b114cb675d8db66503f83"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/ShuttleWave.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb053c1ad115bb83f922c4c8e3d042387659fb59",
+      "size": 2579,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/fb053c1ad115bb83f922c4c8e3d042387659fb59"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SpecificWarmup.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a89bd1e945aa6ca2292822e1b947978b92877886",
+      "size": 3955,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/a89bd1e945aa6ca2292822e1b947978b92877886"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SyncCore.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81959d78bfcc241ef042f54b260ccaa979fe9c00",
+      "size": 11449,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/81959d78bfcc241ef042f54b260ccaa979fe9c00"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SyncRuns.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46805d33fe990ba567334d698c312e802a2354ca",
+      "size": 9185,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/46805d33fe990ba567334d698c312e802a2354ca"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5deded2aa221ee180be9484b830c9b33d56d7b9e",
+      "size": 2583,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/5deded2aa221ee180be9484b830c9b33d56d7b9e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/TrainingPrograms.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b28adbc74616cf0a6a206ce43ae927e902726915",
+      "size": 9987,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/b28adbc74616cf0a6a206ce43ae927e902726915"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/WorkReference.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "218c250e973e839ab867ffd6701807bed54ca2ac",
+      "size": 3422,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/218c250e973e839ab867ffd6701807bed54ca2ac"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/experience/search/GlobalSearch.kt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4810e0111e18711e8705442cc4b4609c70c10943",
+      "size": 10006,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/4810e0111e18711e8705442cc4b4609c70c10943"
+    },
+    {
+      "path": "gradle/verification-metadata.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28b75af3760c7122599a7ca24f575c6fb49d06a5",
+      "size": 263980,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/blobs/28b75af3760c7122599a7ca24f575c6fb49d06a5"
+    }
+  ]
+}

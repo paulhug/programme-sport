@@ -40,3 +40,5 @@ Galaxy/GPS/tuiles/GPU, archive privée dense, Gemma réel, TalkBack physique et 
 Candidate utilisateur historique **0.46.0/code56**, Run65 `38052466440`,
 source `eaa99df1581ff53c330272ed6ce73743764cc882`.
 Aucune APK utilisateur, Release, Preview/signature, version, clé, secret, poids ou permission nouvelle.
+
+J : [banc exécuté](docs/evidence/resume-2027-20261011/J-LAB-REVIEW.md), 19 JVM SPORT verts mais 23/27 violations de raccord ; 6 JVM Outdoor verts et CE1–4 corrigés. Décisions/progression Mistral bloquées ; sources inchangées isolées, aucune adoption produit. [Transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md). Campagne I `38161337242` en cours ; ne pas la relancer sur un checkpoint documentaire.

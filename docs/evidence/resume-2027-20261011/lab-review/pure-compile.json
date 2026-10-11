@@ -1,0 +1,122 @@
+{
+  "sourceSha": "7b274d989ef42dc4eea2d39513cd5840d9c363da",
+  "runtime": "Local JDK17, Kotlin 2.4.20 verified jars; pure source compatibility compile, not Gradle/Android",
+  "modules": [
+    {
+      "module": "domain-model",
+      "sources": 47,
+      "compiled": true
+    },
+    {
+      "module": "engine-core",
+      "sources": 115,
+      "compiled": true
+    },
+    {
+      "module": "content",
+      "sources": 2,
+      "compiled": true
+    }
+  ],
+  "toolchain": [
+    {
+      "group": "org.jetbrains",
+      "name": "annotations",
+      "version": "13.0",
+      "file": "annotations-13.0.jar",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "bytes": 17536,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-build-tools-api",
+      "version": "2.4.20",
+      "file": "kotlin-build-tools-api-2.4.20.jar",
+      "sha256": "47a622dce7231b1916334b69a00bc1094adf6577e6492f9f06b3d9c2450fe459",
+      "bytes": 468126,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-compiler-embeddable",
+      "version": "2.4.20",
+      "file": "kotlin-compiler-embeddable-2.4.20.jar",
+      "sha256": "cf97161430683fb9af96dc6a7017ffae1fe8737b80d12eee11f2fe3e76f8ded8",
+      "bytes": 58593245,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-daemon-embeddable",
+      "version": "2.4.20",
+      "file": "kotlin-daemon-embeddable-2.4.20.jar",
+      "sha256": "eef72cf8f17e6d98d33e5b7c7e1cab31a1cf5fc34084dd5e563e7b1f3ef53435",
+      "bytes": 393409,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-reflect",
+      "version": "1.6.10",
+      "file": "kotlin-reflect-1.6.10.jar",
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+      "bytes": 3038560,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-script-runtime",
+      "version": "2.4.20",
+      "file": "kotlin-script-runtime-2.4.20.jar",
+      "sha256": "fc5a19df78be445d84e8352e0d01098a6a8181324aa50c6f7bf850338e81e1b4",
+      "bytes": 46531,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-serialization-compiler-plugin-embeddable",
+      "version": "2.4.20",
+      "file": "kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar",
+      "sha256": "2221ec78c4f8d7367df9a9bd4310c916c5ef70150fb49eeacf238f074f368b52",
+      "bytes": 452378,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-stdlib",
+      "version": "2.4.20",
+      "file": "kotlin-stdlib-2.4.20.jar",
+      "sha256": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f",
+      "bytes": 1853314,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-coroutines-core-jvm",
+      "version": "1.8.0",
+      "file": "kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+      "bytes": 1548360,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-serialization-core-jvm",
+      "version": "1.9.0",
+      "file": "kotlinx-serialization-core-jvm-1.9.0.jar",
+      "sha256": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+      "bytes": 399128,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-serialization-json-jvm",
+      "version": "1.9.0",
+      "file": "kotlinx-serialization-json-jvm-1.9.0.jar",
+      "sha256": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8",
+      "bytes": 278414,
+      "verifiedAgainst": "gradle/verification-metadata.xml at Work I"
+    }
+  ]
+}

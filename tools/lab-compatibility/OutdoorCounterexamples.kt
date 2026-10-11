@@ -31,6 +31,6 @@ fun main() {
     } finally { Locale.setDefault(oldLocale) }
     val night=SunlightWindows.plan(48.8566,2.3522,at.toEpochMilli(),30*60)
     val nightFinishCalledDay=night.departsInNight==true && night.finishesInDaylight==true
-    check(timestampAttachedToDifferentGeometry && requestChangesWithLocale && geometryChangesWithLocale && nightFinishCalledDay)
-    println("""{"candidateOnly":true,"notIntegrated":true,"matchingTimestampNanosecondsPreserved":true,"wrongGeometryReceivesTimes":$timestampAttachedToDifferentGeometry,"requestFingerprintChangesWithLocale":$requestChangesWithLocale,"geometryKeyChangesWithLocale":$geometryChangesWithLocale,"nightThirtyMinuteFinishCalledDay":$nightFinishCalledDay,"defectsReproduced":4}""")
+    val defects=listOf(timestampAttachedToDifferentGeometry,requestChangesWithLocale,geometryChangesWithLocale,nightFinishCalledDay).count {it}
+    println("""{"candidateOnly":true,"notIntegrated":true,"matchingTimestampNanosecondsPreserved":true,"wrongGeometryReceivesTimes":$timestampAttachedToDifferentGeometry,"requestFingerprintChangesWithLocale":$requestChangesWithLocale,"geometryKeyChangesWithLocale":$geometryChangesWithLocale,"nightThirtyMinuteFinishCalledDay":$nightFinishCalledDay,"defectsReproduced":$defects}""")
 }

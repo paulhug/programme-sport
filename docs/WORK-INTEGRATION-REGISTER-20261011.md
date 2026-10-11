@@ -49,11 +49,15 @@ jusqu'à un choix compatible, sans ajout automatique d'un second calcul.
 | --- | --- | --- | --- |
 | WORK-H-01 | Égalité d'identité VectorPath dans la fixture native | Work | H rouge ; correction I, exécution attendue |
 | WORK-NATIVE-01 | ART après précontrôles non encore exécuté | Work | H étape sautée ; campagne ciblée |
-| SPORT-CONTRACT-01 | Identité de phase répétée et écart de types Claude/Mistral | Mistral + raccord Work/Claude | Lecture ; banc en préparation |
-| SPORT-EVIDENCE-01 | Digest incomplet, preuve datée 0 et latéralité dérivée du RIR | Mistral | Lecture ; banc en préparation |
-| SPORT-PROGRESSION-01 | Meilleure durée/stagnation non comparable, index filtré | Mistral | Lecture ; banc en préparation |
-| GEO-CE1–4 | Horodatage GPX, locale des hashes, fin nocturne | Grok | D prouvé ; nouveaux correctifs à requalifier |
+| SPORT-CONTRACT-01 | Identité de phase répétée et écart de types Claude/Mistral | Mistral + raccord Work/Claude | J exécuté ; 23 violations de raccord, retour propriétaire requis |
+| SPORT-EVIDENCE-01 | Digest incomplet, preuve datée 0 et latéralité dérivée du RIR | Mistral | J exécuté ; 23 violations de raccord, retour propriétaire requis |
+| SPORT-PROGRESSION-01 | Meilleure durée/stagnation non comparable, index filtré | Mistral | J exécuté ; 23 violations de raccord, retour propriétaire requis |
+| GEO-CE1–4 | Horodatage GPX, locale des hashes, fin nocturne | Grok | J : les quatre corrigés + 6 JUnit verts ; adoption produit ouverte |
 | GEO-ANDROID-01 | Index mmap/atomicité/cancellation : physique non qualifié | Grok interne / Work plateforme | Analyse et banc ciblé requis |
 | PHYSICAL-01 | GPS réel, MapLibre/tuiles/GPU, santé privée dense, Gemma réel | Work recette ; données/appareil propriétaire | Aucune preuve physique disponible |
 | SEC-O2 | Purge sans trace vs résurrection par ancien export | Décision propriétaire | Déjà ouvert, aucune rétention inventée |
 
+
+## Checkpoint J — banc exécuté et proposition de transfert
+
+[Qualification J](evidence/resume-2027-20261011/J-LAB-REVIEW.md) : 164 sources Work compilées, 19 JUnit candidats SPORT verts, 27 vérifications de raccord dont 23 violations ; 6 JUnit Outdoor verts et quatre contre-exemples corrigés. SPORT décisions/progression bloquées ; correctifs Outdoor acceptables techniquement sur leur périmètre JVM, non adoptés dans l’application. [Proposition de transfert](WORK-TRANSFER-PROPOSAL-20261011.md), aucune nouvelle affectation imposée.

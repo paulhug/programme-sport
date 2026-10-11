@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "baseWorkSha": "7b274d989ef42dc4eea2d39513cd5840d9c363da",
+  "candidates": [
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt",
+      "gitBlob": "e0a9797b743d05782c6198bfef1b43e5befb5526",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "engine-core/src/main/kotlin/com/programmesport/ProgressionStates.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/main/kotlin/com/programmesport/ProgressionStates.kt",
+      "gitBlob": "cfcd3acb1b72154b99178890df886a91db0d5125",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteFreshness.kt",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/engine-core/src/main/kotlin/com/programmesport/RouteFreshness.kt",
+      "gitBlob": "d87b5c10aa04af9054eaa4d29125c80b21ac5409",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "engine-core/src/main/kotlin/com/programmesport/OfflineCoverage.kt",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/engine-core/src/main/kotlin/com/programmesport/OfflineCoverage.kt",
+      "gitBlob": "735a16eec1283166d8de0fea49d5d7c8bc175d76",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "engine-core/src/main/kotlin/com/programmesport/SunlightWindows.kt",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/engine-core/src/main/kotlin/com/programmesport/SunlightWindows.kt",
+      "gitBlob": "09f8b613e28106d0effc0c3593cb843977731eae",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/track/GpxReceivedTimes.kt",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/osm-topology-lab/src/main/kotlin/com/programmesport/track/GpxReceivedTimes.kt",
+      "gitBlob": "416c6100a4ab26cbfc68f58ca3b2a162e305dc4f",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+      "gitBlob": "b8c4d4699028a50e039883443369236e22d3d128",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "HANDOFF.md",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/HANDOFF.md",
+      "gitBlob": "4400f19835713850ccf5c0609ab83324a423109a",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SportDecisionsTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/test/kotlin/com/programmesport/SportDecisionsTest.kt",
+      "gitBlob": "3d599bc7cb105c13687c2ee8df4d32fb7de4fb00",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "engine-core/src/test/kotlin/com/programmesport/ProgressionStatesTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/test/kotlin/com/programmesport/ProgressionStatesTest.kt",
+      "gitBlob": "9029d3df52f556dd45a7fc47259bc627229e265a",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "sport",
+      "sha": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+      "path": "engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt",
+      "gitBlob": "32362fa24e586e4a075b2ade779c852966aba4b3",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "docs/grok/CONTRACT-WORK-OUTDOOR.md",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/docs/grok/CONTRACT-WORK-OUTDOOR.md",
+      "gitBlob": "84991e8de67fee711e92c3954880cedbe0b70b9e",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "docs/grok/HANDOFF-WORK-ANDROID-VALIDATION.md",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/docs/grok/HANDOFF-WORK-ANDROID-VALIDATION.md",
+      "gitBlob": "dab0d6c6f842a6ce532aeab3dbe4a70882f57580",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "engine-core/src/test/kotlin/com/programmesport/review/SunlightNightDepartureTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/engine-core/src/test/kotlin/com/programmesport/review/SunlightNightDepartureTest.kt",
+      "gitBlob": "ffc4cbce72757c0283b1fbed9bee140aa5df2e9b",
+      "repository": "paulhug/programme-sport-lab"
+    },
+    {
+      "owner": "outdoor",
+      "sha": "898250b182d6eca743da22ed91353784ea2c120d",
+      "path": "engine-core/src/test/kotlin/com/programmesport/review/NoaaSolarReference.kt",
+      "storedPath": "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/engine-core/src/test/kotlin/com/programmesport/review/NoaaSolarReference.kt",
+      "gitBlob": "ed779f1c5413443f98feb6c7c2760b383cc14c9d",
+      "repository": "paulhug/programme-sport-lab"
+    }
+  ]
+}
