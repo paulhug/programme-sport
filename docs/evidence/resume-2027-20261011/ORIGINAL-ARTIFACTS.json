@@ -65,6 +65,14 @@
       "bytes": 10971,
       "sha256": "b299338c4b77d6d428040fac58b3a935cbd79ed0ae3556b4c02f6d20ba525319",
       "files": 4
+    },
+    {
+      "campaign": "T",
+      "runId": 38184455208,
+      "artifactId": 11718994034,
+      "bytes": 85512,
+      "sha256": "1a779e629d3a0f12291a13c3bde4278327b6bf07336d45c1e1f341bcb0aa3fff",
+      "files": 7
     }
   ],
   "entries": [
@@ -391,6 +399,34 @@
     {
       "path": "docs/evidence/resume-2027-20261011/native-S/lab/place.json",
       "sha256": "dc295b72c857f4bd2e6a7b7e65a353d7f1c872d0665672daebc13fd7e8313a72"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/checkout.json",
+      "sha256": "cd9c4d8b5983793da2ae225fdfe7bf15c60ef4801228d8119d640be2985bd0cc"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/disk-space.json",
+      "sha256": "ccfa11bf0981506589b58436b1cc3feefc791538da34a52079c8695f6a98397f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/accelerated.json",
+      "sha256": "b90db365408c007c57d88f9d6b6f592d21e7968e400bf6319dcde569909c60d9"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/repository-history.json",
+      "sha256": "d077a7022f73c1555aa1d9fcc31bed07179bdd5e2ba060caea7e5da0f81bdfc1"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/preflight/accelerated.json",
+      "sha256": "cb5299b6aed9cd19f5f58861219d895214ef00fcb67f665764f480856f3d161e"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/host/results.json",
+      "sha256": "01ec5029818b920f1b83f2ea39181674e4bdeaa804a4d49423f694974c544bae"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/host/sources.json",
+      "sha256": "45bdf5048dbfb1edf7f9d6e3af1585b31769161302eb39a97fe858168bac6716"
     }
   ]
 }
