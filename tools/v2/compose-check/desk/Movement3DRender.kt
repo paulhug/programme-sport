@@ -51,11 +51,20 @@ fun main(args: Array<String>) {
         click("m3d-view-front"); click("m3d-reading-forearm"); shot("m04-bench-forearm-front")
         // La courbe d'une lecture se calcule hors du fil principal : on lui laisse le temps réel d'arriver.
         fun settle() = repeat(60) { Thread.sleep(10); frames(1) }
-        click("m3d-fault-elbows_flared"); click("m3d-reading-flare"); settle()
+        // Montrer la faute ouvre d'elle-même la lecture qui la dit (§12.8).
+        click("m3d-fault-elbows_flared"); settle()
         onNodeWithTag("m3d-course").performScrollTo(); frames(5); shot("m07-bench-flare-course")
         click("m3d-fault-elbows_flared")
         id = "back_squat"; frames(); click("m3d-toggle"); click("m3d-view-front"); click("m3d-fault-knees_in"); shot("m05-squat-knees-in")
-        click("m3d-reading-tracking"); settle(); onNodeWithTag("m3d-course").performScrollTo(); frames(5); shot("m08-squat-tracking-course")
+        settle(); onNodeWithTag("m3d-course").performScrollTo(); frames(5); shot("m08-squat-tracking-course")
         id = "deadlift"; frames(); click("m3d-toggle"); shot("m06-deadlift")
+        // Faute de profil expliquée : la figure (posture du guide en transparence), puis la carte.
+        // L'ouverture est mémorisée par exercice : ne rouvrir que si la 3D est fermée.
+        fun open() { if (onAllNodesWithTag("m3d").fetchSemanticsNodes().isEmpty()) click("m3d-toggle") }
+        id = "bench"; frames(); open(); click("m3d-fault-hips_off_bench"); settle()
+        onNodeWithTag("m3d-canvas").performScrollTo(); frames(5); shot("m09-bench-hips-fault")
+        onNodeWithTag("m3d-fault-card").performScrollTo(); frames(5); shot("m10-bench-hips-card")
+        id = "pullup"; frames(); open(); click("m3d-fault-grip_too_wide"); settle()
+        onNodeWithTag("m3d-canvas").performScrollTo(); frames(5); shot("m11-pullup-grip-fault")
     }
 }

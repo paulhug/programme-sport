@@ -52,6 +52,33 @@ object Rig3DPreviews {
     }
 
     /** Fautes hors du plan : juste (en haut) et fautif (en bas), dans la vue qui les montre. */
+    /** Toutes les fautes des cinq guides, chacune à son moment et dans sa vue, la posture du guide en transparence (§12.8). */
+    fun allFaults(theme: AnatomyTheme): String {
+        val fig = Figure3D(theme)
+        val ink = if (theme == AnatomyTheme.LIGHT) "#2A221D" else "#E8ECF2"
+        val bg = fig.render(Bench3D, 0f, NamedView.PROFILE.view).background.hex
+        val cw = 300; val ch = 290; val top = 10; val left = 130
+        val cols = Motions3D.ALL.maxOf { it.faults.size }
+        val w = left + cw * cols + 10; val h = top + ch * Motions3D.ALL.size + 10
+        val font = "font-family=\"Inter, Arial, sans-serif\""
+        val sb = StringBuilder("""<svg xmlns="http://www.w3.org/2000/svg" width="$w" height="$h" viewBox="0 0 $w $h"><rect width="$w" height="$h" fill="$bg"/>""")
+        Motions3D.ALL.forEachIndexed { r, m ->
+            sb.append("""<text x="12" y="${top + r * ch + ch / 2}" $font font-size="15" font-weight="700" fill="$ink">${AnatomySvg2027.escape(m.motion.nameFr)}</text>""")
+            m.faults.forEachIndexed { c, f ->
+                val st = FaultStudies.of(m, f)
+                val reading = st.readingKey?.let { k -> Readings3D.of(m, st.phase, f).firstOrNull { it.key == k } }
+                val sel = reading?.joint
+                val text = reading?.takeIf { it.key !in setOf("elbow", "knee") }?.let { "${it.valueFr} · ${it.labelFr.lowercase()}" }
+                sb.append("""<text x="${left + c * cw + 6}" y="${top + r * ch + 18}" $font font-size="12" font-weight="700" fill="$ink">${AnatomySvg2027.escape(st.titleFr.take(34))}</text>""")
+                sb.append("""<text x="${left + c * cw + 6}" y="${top + r * ch + 34}" $font font-size="11" fill="$ink">${AnatomySvg2027.escape("${st.phaseFr} · ${st.view.labelFr.lowercase()}")}</text>""")
+                sb.append(svg(fig.render(m, st.phase, st.view.view, Figure3D.Options(fault = f, trace = false, guideGhost = true, selected = sel, selectedText = text)),
+                    cw - 10, theme, ch - 46, "a${r}c$c").replaceFirst("<svg ", """<svg x="${left + c * cw}" y="${top + r * ch + 40}" """))
+            }
+        }
+        sb.append("</svg>")
+        return sb.toString()
+    }
+
     fun faults(theme: AnatomyTheme): String {
         val fig = Figure3D(theme)
         val ink = if (theme == AnatomyTheme.LIGHT) "#2A221D" else "#E8ECF2"
@@ -91,14 +118,15 @@ object Rig3DPreviews {
                     File(out, "${m.exerciseId}-${v.name.lowercase()}-$k.svg").writeText(svg(fig.render(m, ph, v.view, Figure3D.Options(ghost = 0f, selected = sel)), 640, theme)); count++
                 }
                 m.faults.forEach { f ->
-                    val v = when (f) { Fault3.KNEES_IN -> NamedView.FRONT; Fault3.GRIP_TOO_WIDE -> NamedView.FRONT; Fault3.ELBOWS_FLARED -> NamedView.TOP }
-                    File(out, "${m.exerciseId}-fault-${f.name.lowercase()}-$k.svg").writeText(svg(fig.render(m, ph, v.view, Figure3D.Options(fault = f, trace = false)), 640, theme)); count++
+                    val study = FaultStudies.of(m, f)
+                    File(out, "${m.exerciseId}-fault-${f.name.lowercase()}-$k.svg").writeText(svg(fig.render(m, study.phase, study.view.view, Figure3D.Options(fault = f, trace = false)), 640, theme)); count++
                 }
             }
         }
         for (theme in AnatomyTheme.entries) {
             File(out, "sheet-${theme.name.lowercase()}.svg").writeText(sheet(theme))
             File(out, "faults-${theme.name.lowercase()}.svg").writeText(faults(theme))
+            File(out, "faults-all-${theme.name.lowercase()}.svg").writeText(allFaults(theme))
         }
         val ms = (System.nanoTime() - t0) / 1e6 / count
         val fig = Figure3D(AnatomyTheme.DARK)

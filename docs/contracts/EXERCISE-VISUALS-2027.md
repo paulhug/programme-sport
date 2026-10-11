@@ -442,3 +442,40 @@ Preuves : `ReadingCourseTest` (2), `Rig3DTest` (écartement 45–70° tel qu'aff
 lisible, coude côté sol à 41 phases), 46 tests du module ; `Movement3D2027JourneyTest` (6, banc desktop :
 courbe au toucher et au glissé, faute en pointillés dite, préparation lente de 40 ms qui ne fige pas
 l'orbite et ne peint jamais une autre figure) ; `previews/movement3d-course-{light,dark}.png`.
+
+### 12.8 Les fautes du guide, expliquées sur le gréement
+
+Toutes les erreurs **dessinables** des cinq guides sont montrables en 3D : les 16 postures de profil
+(`fault` d'une erreur du guide, la même posture plane que l'explorateur, complétée par le gréement) et
+les 4 que seule la 3D dessine (coudes en T au développé couché et à la pompe, genoux qui rentrent, prise
+trop large) — 20 fautes, chacune rattachée à son erreur du guide (`Fault3.guideErrorId`, `Faults3`).
+
+- **Choisir une faute** l'amène **au moment où le guide la place** (ses étapes ; parmi elles, celui où la
+  posture fautive s'écarte le plus de celle du guide), **dans la vue où elle se lit** (profil pour une
+  faute de profil, dessus ou face pour les autres) et ouvre **la lecture qui la dit** avec sa courbe.
+- **Sur la figure** : la posture du guide au même moment **en transparence, dans la couleur froide du
+  guide** (celle de la sélection et de la courbe), la posture fautive en teinte chaude — lisible en clair
+  comme en sombre (retour de Work sur le contraste sombre).
+- **La carte** `m3d-fault-card` : « Ce qu'on voit », « Risque », « Corriger » — **les mots du guide** — puis
+  ce qui change sur le gréement **à l'endroit que le guide nomme** (`FaultStudies`) : une lecture
+  (« écartement des coudes : 67° selon le guide, 90° avec la faute »), la largeur entre les mains, le
+  déplacement de la barre, ou celui de l'articulation de la région (« bassin : 8 cm plus haut que selon le
+  guide »). Une **borne de plausibilité du gréement franchie** à la phase montrée est dite (« angle
+  tronc–cuisse −31° (borne −25°) ») : c'est souvent la faute elle-même (cambrure, dos qui s'effondre) ;
+  ce n'est pas une limite médicale. Ailleurs dans la répétition, « Revoir au moment de la faute ».
+- **Contacts rompus par définition, et seulement eux** : talons levés (l'avant-pied reste au sol : tout le
+  corps descend d'autant), pieds instables. Os, autres contacts et symétrie tenus à 21 phases pour les 20
+  fautes.
+- **L'étiquette de l'articulation dit la lecture choisie** (« 90° · écartement des coudes ») ; l'arc de
+  flexion n'est plus dessiné pour une lecture qui n'est pas une flexion (il disait autre chose).
+- **Défauts trouvés et corrigés en route** : « Hanches qui montent seules » levait le talon de 16 mm au
+  verrouillage, où la faute n'a pas de sens (les jambes tendues ne peuvent suivre des hanches plus hautes) :
+  la faute s'éteint vers le verrouillage, dans l'explorateur aussi ; « Barre trop haute » garde maintenant
+  les coudes à 90° que son texte décrit.
+
+Preuves : `FaultStudyTest` (2 : chaque erreur dessinable des guides est une faute du gréement avec les
+mots du guide, au moment de ses étapes ; mesures et bornes dites), `Rig3DTest` (20 fautes × 21 phases),
+48 tests du module ; `Movement3D2027JourneyTest` (7 : faute de profil expliquée à son moment, borne
+franchie dite, retour au moment, étiquette de lecture, faute qui ouvre sa lecture) ; planche
+`previews/rig3d-faults-all-{light,dark}.png`. **Aucune validation biomécanique** : postures du profil
+existant, angles du gréement de démonstration.

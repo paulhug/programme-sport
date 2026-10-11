@@ -54,9 +54,13 @@ class Movement3D2027JourneyTest {
         compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
         compose.onNodeWithTag("m3d-view-label").assertTextEquals("Dessus")
         compose.onNodeWithTag("m3d-reading-flare").assertIsSelected()
-        assertTrue(painted.last().labels.isEmpty() || painted.last().labels.single().text.endsWith("° de flexion"))
+        // L'étiquette dit la lecture choisie (jamais « N° de flexion » pour un écartement).
+        compose.onNodeWithTag("m3d-canvas").performScrollTo().captureToImage()
+        assertTrue(painted.last().labels.toString(), painted.last().labels.single().text.endsWith("° · écartement des coudes"))
         compose.onNodeWithTag("m3d-reading-elbow").performScrollTo().performClick()
         compose.onNodeWithTag("m3d-view-label").assertTextEquals("Trois-quarts")
+        // Robolectric ne dessine pas forcément une image parce que la sémantique est au repos (Work, 937a4c9).
+        compose.onNodeWithTag("m3d-canvas").performScrollTo().captureToImage()
         assertTrue(painted.last().labels.single().text.endsWith("° de flexion"))
         // Phases nommées.
         compose.onNodeWithTag("m3d-phase-0").performScrollTo().performClick()
@@ -66,6 +70,13 @@ class Movement3D2027JourneyTest {
         compose.onNodeWithTag("m3d-phase-2").performScrollTo().performClick()
         compose.onNodeWithTag("m3d-fault-elbows_flared").performScrollTo().performClick()
         compose.onNodeWithTag("m3d-canvas").assertContentDescriptionContains("Posture fautive : coudes ouverts en T", substring = true)
+        compose.onNodeWithTag("m3d-canvas").assertContentDescriptionContains("En transparence, la posture du guide au même moment.", substring = true)
+        // La faute expliquée : la correction du guide, la vue où elle se lit, l'écart mesuré sur le gréement.
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-fault-card").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-fault-fix", useUnmergedTree = true).assertTextEquals("Rapprocher un peu les coudes du buste, entre 45 et 70°, et viser le bas des pectoraux.")
+        compose.onNodeWithTag("m3d-fault-measure", useUnmergedTree = true).assertTextContains("67° selon le guide, 90° avec la faute", substring = true)
+        compose.onNodeWithTag("m3d-view-label").assertTextEquals("Dessus")
+        compose.onNodeWithTag("m3d-reading-flare").assertIsSelected()
         compose.onNodeWithTag("m3d-boundary").performScrollTo().assertExists()
     }
 
@@ -114,9 +125,10 @@ class Movement3D2027JourneyTest {
         curve.performTouchInput { swipe(Offset(left + 4f, centerY), Offset(right - 1f, centerY), 300) }
         compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Contact")
         // La faute, en pointillés à côté du juste, dite en mots.
+        // Montrer la faute choisit d'elle-même la lecture qui la dit (l'écartement), avec sa courbe fautive.
         compose.onNodeWithTag("m3d-fault-elbows_flared").performScrollTo().performClick()
-        compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Avec la faute : 90° tout du long", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-reading-flare").assertIsSelected()
         compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("(coudes ouverts en T).", substring = true)
         compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("ne se lit qu'à partir de", substring = true)
         // Dit à l'écran aussi, pas seulement à TalkBack.
@@ -124,6 +136,25 @@ class Movement3D2027JourneyTest {
         // Désélectionner la lecture retire sa courbe.
         compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-course").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test fun aProfileFaultIsExplainedAtItsMomentAndABoundCrossedIsSaid() {
+        show("bench", reduced = true)
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.onNodeWithTag("m3d-fault-hips_off_bench").performScrollTo().assertTextContains("Fesses qui décollent").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-fault-card").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-view-label").assertTextEquals("Profil")
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Descente")
+        compose.onNodeWithTag("m3d-fault-measure", useUnmergedTree = true).assertTextContains("bassin : 8 cm plus haut que selon le guide", substring = true)
+        compose.onNodeWithTag("m3d-fault-beyond", useUnmergedTree = true).assertTextContains("angle tronc–cuisse -31° (borne -25°)", substring = true)
+        compose.onAllNodesWithTag("m3d-fault-back").assertCountEquals(0)
+        // Ailleurs dans la répétition, la carte propose de revenir au moment de la faute.
+        compose.onNodeWithTag("m3d-phase-0").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-fault-back").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Descente")
+        // Retirer la faute retire sa carte.
+        compose.onNodeWithTag("m3d-fault-hips_off_bench").performScrollTo().performClick()
+        compose.onAllNodesWithTag("m3d-fault-card").assertCountEquals(0)
     }
 
     @Test fun aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure() {
@@ -143,11 +174,18 @@ class Movement3D2027JourneyTest {
             }
         }
         compose.onNodeWithTag("m3d-toggle").performClick()
-        compose.waitUntil(5_000) { drawn.isNotEmpty() }
         compose.onNodeWithTag("m3d-canvas").performScrollTo()
-        compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f, .5f), percentOffset(.15f, .5f), 1_200) }
-        // Pendant et après le geste : plusieurs angles de vue réellement préparés, et la dernière vue finit peinte.
-        compose.waitUntil(5_000) { drawn.map { it.view }.distinct().size >= 3 }
+        // Robolectric ne dessine pas forcément une image parce que la sémantique est au repos : on la demande (Work, 937a4c9).
+        fun paintedViews(expected: Int) = compose.waitUntil(5_000) {
+            compose.onNodeWithTag("m3d-canvas").captureToImage()
+            drawn.map { it.view }.distinct().size >= expected
+        }
+        paintedViews(1)
+        // Trois états réellement préparés puis peints ; la durée virtuelle du geste n'est pas un temps GPU ni des images/s.
+        repeat(2) { i ->
+            compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f, .5f), percentOffset(.55f, .5f), 400) }
+            paintedViews(i + 2)
+        }
         val label = compose.onNodeWithTag("m3d-view-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
         assertTrue(label, label != "Trois-quarts")
         assertTrue("jamais une autre figure", drawn.all { it.exerciseId == "back_squat" })

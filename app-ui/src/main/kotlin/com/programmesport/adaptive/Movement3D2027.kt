@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.visual.rig3d.Fault3
+import com.programmesport.visual.rig3d.FaultStudies
+import com.programmesport.visual.rig3d.FaultStudy
 import com.programmesport.visual.rig3d.Figure3D
 import com.programmesport.visual.rig3d.Hit3D
 import com.programmesport.visual.rig3d.Motion3D
@@ -184,8 +186,22 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
         value = withContext(Dispatchers.Default) { Readings3D.course(motion, key, fault) }
     }
     val orbit = Orbit3D(yaw, pitch)
-    val scene = remember(motion, phase, yaw, pitch, fault, reading?.joint, figure) {
-        figure.render(motion, phase, orbit.view, Figure3D.Options(fault = fault, ghost = phases.first().at.takeIf { phase != it }, selected = reading?.joint))
+    // Une lecture autre qu'une flexion s'écrit elle-même à l'articulation (jamais « N° de flexion » pour un écartement).
+    val selectedText = reading?.takeIf { it.key !in setOf("elbow", "knee") }?.let { "${it.valueFr} · ${it.labelFr.lowercase()}" }
+    val scene = remember(motion, phase, yaw, pitch, fault, reading?.joint, selectedText, figure) {
+        figure.render(motion, phase, orbit.view, Figure3D.Options(fault = fault, ghost = phases.first().at.takeIf { phase != it && fault == null },
+            selected = reading?.joint, guideGhost = fault != null, selectedText = selectedText))
+    }
+    // La faute expliquée : texte du guide, moment, vue et mesure (calculés hors du fil principal).
+    var study by remember(motion.exerciseId) { mutableStateOf<FaultStudy?>(null) }
+    fun showFault(f: Fault3?) {
+        faultName = f?.name
+        if (f == null) return
+        scope.launch {
+            val s = withContext(Dispatchers.Default) { FaultStudies.of(motion, f) }
+            if (faultName != f.name) return@launch
+            study = s; playing = false; phase = s.phase; readingKey = s.readingKey; goTo(s.view)
+        }
     }
     // Le peintre est fixe pour la vie du composant : l'appel conditionnel garde un ordre stable.
     val active: Scene3DPainter? = if (painter is PreparedScene3DPainter) painter.rememberFor(scene) else painter
@@ -293,10 +309,18 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
         course?.takeIf { it.key == readingKey }?.let { c ->
             ReadingCourse2027(c, phase, ghost = fault != null) { playing = false; phase = it }
         }
-        if (motion.faults.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            motion.faults.forEach { f ->
-                FilterChip(fault == f, { faultName = if (fault == f) null else f.name }, label = { Text("Voir la faute : ${f.titleFr.replaceFirstChar { it.lowercase() }}") },
-                    modifier = Modifier.testTag("m3d-fault-${f.name.lowercase()}"))
+        if (motion.faults.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Overline("Les fautes du guide, sur le gréement")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                motion.faults.forEach { f ->
+                    FilterChip(fault == f, { showFault(if (fault == f) null else f) }, label = { Text(f.titleFr, style = MaterialTheme.typography.labelMedium) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("m3d-fault-${f.name.lowercase()}"))
+                }
+            }
+            val s = study?.takeIf { fault != null && it.fault == fault }
+            if (s != null) FaultCard2027(s, beyondNow = remember(motion, fault, phase) { fault?.let { FaultStudies.beyondFr(motion, it, phase) } },
+                atItsMoment = abs(phase - s.phase) < 1e-3f && named == s.view) {
+                playing = false; phase = s.phase; readingKey = s.readingKey; goTo(s.view)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -375,5 +399,31 @@ internal fun ReadingCourse2027(course: ReadingCourse, phase: Float, ghost: Boole
         course.gapFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("m3d-course-gap")) }
         if (ghost) course.faultRangeFr?.let { Text("$it (pointillés).", style = MaterialTheme.typography.bodySmall, color = faultColor) }
+    }
+}
+
+/**
+ * Une faute expliquée (EXERCISE-VISUALS-2027 §12.8) : ce que le guide dit (voir, risque, corriger), ce qui
+ * change sur le gréement au moment où elle se lit, et une borne de plausibilité franchie, dite telle quelle.
+ */
+@Composable
+internal fun FaultCard2027(study: FaultStudy, beyondNow: String?, atItsMoment: Boolean, backToIt: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.errorContainer.copy(alpha = .35f))
+        .padding(14.dp).semantics(mergeDescendants = true) { }.testTag("m3d-fault-card"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(study.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        listOfNotNull("Ce qu'on voit" to study.seeFr, "Risque" to study.riskFr, "Corriger" to study.fixFr).forEach { (label, text) ->
+            if (text != null) Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
+                Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = if (label == "Corriger") FontWeight.Medium else FontWeight.Normal,
+                    modifier = if (label == "Corriger") Modifier.testTag("m3d-fault-fix") else Modifier)
+            }
+        }
+        Text(study.measureFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("m3d-fault-measure"))
+        beyondNow?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("m3d-fault-beyond")) }
+        Text("En transparence sur la figure : la posture du guide au même moment.", style = MaterialTheme.typography.bodySmall, color = muted)
+        if (!atItsMoment) TextButton(backToIt, Modifier.heightIn(min = 48.dp).testTag("m3d-fault-back")) {
+            Text("Revoir au moment de la faute (« ${study.phaseFr} », vue ${study.view.labelFr.lowercase()})")
+        }
     }
 }
