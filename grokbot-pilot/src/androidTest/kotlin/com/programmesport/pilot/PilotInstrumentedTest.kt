@@ -124,6 +124,9 @@ class PilotInstrumentedTest {
     @Test fun outdoor_simulationGps_fournisseurDeTest() {
         shell("appops set $pkg android:mock_location allow")
         shell("pm grant $pkg ${Manifest.permission.ACCESS_FINE_LOCATION}")
+        // D2ter : un processus sans activité au premier plan est soumis aux limites de localisation
+        // en arrière-plan (livraison bridée). Le scénario simule une navigation : écran du pilote ouvert.
+        val screen = ActivityScenario.launch(PilotActivity::class.java)
         val lm = ctx.getSystemService(LocationManager::class.java)
         val p = "grokpilot"
         lm.addTestProvider(p, ProviderProperties.Builder().build()); lm.setTestProviderEnabled(p, true)
@@ -145,7 +148,7 @@ class PilotInstrumentedTest {
             assertNotNull("position simulée reçue", last); assertEquals(45.8326, last!!.latitude, 1e-6)
             // Parcours interrompu : fournisseur désactivé -> plus de position fraîche publiée.
             lm.setTestProviderEnabled(p, false); assertFalse(lm.isProviderEnabled(p))
-        } finally { lm.removeTestProvider(p) }
+        } finally { lm.removeTestProvider(p); screen.close() }
     }
 
     // --- Sport ---

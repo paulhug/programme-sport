@@ -11,4 +11,6 @@ Niveaux : C = compilé, JVM = test JVM pur, EMU-SW = émulateur logiciel box (-a
 | GitHub run 38179243779 (commit 15358ed) | EMU-GH API 34 sdk_gphone64_x86_64 | instrumentés 12/12 exécutés, 11 verts, 1 rouge (GPS) ; scénarios hôte 7/7 verts | JVM+build 278 s, instrumentés 113 s, hôte 108 s |
 
 Boot émulateur logiciel box : 700 s, nombreux ANR système. Boot KVM GitHub : prêt < 2 min (uptime 1 min à la preuve).
-Correctif D2bis (abonnement LocationListener) poussé ensuite : voir run suivant ci-dessous.
+| GitHub run 38180065144 (commit 575dfe2, D2bis) | EMU-GH | instrumentés 12/12 exécutés, 10 verts, 2 rouges (GPS toujours ; `lifecycle_arrierePlanPremierPlan` : timeout `moveToState(CREATED)`, vert au run précédent → instable) ; hôte 7/7 | voir artefacts |
+
+Hypothèse GPS D2ter : limites de localisation en arrière-plan (instrumentation sans activité au premier plan). Correctif : activité ouverte pendant le scénario. Voir run suivant.
