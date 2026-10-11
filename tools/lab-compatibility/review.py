@@ -101,6 +101,11 @@ def main():
                        str(Path(__file__).with_name("LabJUnitRunner.kt"))]
             compiled = subprocess.run(command, capture_output=True, text=True, timeout=180)
             if compiled.returncode:
+                report["groups"][owner] = dict(compiled=False, executed=False,
+                    compilerExit=compiled.returncode, compilerDiagnostics=compiled.stderr[-3000:])
+                report["status"] = "COMPILE FAILED; NO CANDIDATE ADOPTED"
+                a.output.parent.mkdir(parents=True, exist_ok=True)
+                a.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
                 raise RuntimeError(owner + " compile failed: " + compiled.stderr[-3000:])
             runtime = temporary + os.pathsep + cp
             measured = run(a.java, runtime, group["main"])

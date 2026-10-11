@@ -1,0 +1,284 @@
+{
+  "phase": "M-integration",
+  "runtime": "GitHub runner; Gradle Android compilation and selected Robolectric SDK34 CPU Skia; no ART, physical device or Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "0a8eb0d526a625ae4773289f9269f709bdbc89b358644b03f043d90a624d4018",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GlobalSearch2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "personalDataLeavesWithItsChipAndDefinitionsOpenInPlace",
+          "seconds": 13.818,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "tractionFindsAndOpensTheRealExercise",
+          "seconds": 0.849,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack",
+          "seconds": 0.818,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sourcesNeverMixAndARefusalOffersRetry",
+          "seconds": 0.334,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.LargeText2027IntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "prototypeKeepsItsViewAndPhaseActionsReachableAtTwoHundredPercent",
+          "seconds": 1.166,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "liveSessionKeepsValidationAndHonestFinishReachableAtTwoHundredPercent",
+          "seconds": 1.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "previewKeepsTheRealReferenceAndStartReachableAtTwoHundredPercent",
+          "seconds": 0.334,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "musclesShowOnTheirSideAndTheGuideSaysTheirRole",
+          "seconds": 1.616,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure",
+          "seconds": 0.872,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aProfileFaultIsExplainedAtItsMomentAndABoundCrossedIsSaid",
+          "seconds": 0.628,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "talkBackReachesEveryViewWithoutGestures",
+          "seconds": 0.387,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "closedByDefaultThenViewsReadingsAndFault",
+          "seconds": 1.437,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt",
+          "seconds": 0.664,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+          "seconds": 0.286,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+          "seconds": 1.422,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "passagesClimbsAndPreparationLeadToTheSamePoint",
+          "seconds": 0.447,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+          "seconds": 0.161,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+          "seconds": 0.166,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+          "seconds": 0.186,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+          "seconds": 0.288,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "trackingGivesProgressOnlyWhenReliable",
+          "seconds": 0.121,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+          "seconds": 0.286,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+          "seconds": 0.198,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theLastActiveDayOpensReadAndActiveDaysFollowEachOther",
+          "seconds": 0.365,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anEmptyDaySaysNothingWasRecordedNeverRest",
+          "seconds": 0.102,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Training2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap",
+          "seconds": 0.176,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown",
+          "seconds": 0.703,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pauseLeavesOnlyResume",
+          "seconds": 0.58,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal",
+          "seconds": 0.15,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "busyEquipmentWaitsAndComesBackFromTheRail",
+          "seconds": 0.624,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone",
+          "seconds": 0.623,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "restNeverAdvancesByItselfAndUndoRemovesTheSet",
+          "seconds": 0.413,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry",
+          "seconds": 0.96,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 33,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

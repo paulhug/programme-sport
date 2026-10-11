@@ -1,0 +1,94 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 2468,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 9,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "unsupportedSchemaPreservesCiphertextAndNeverDestructivelyMigrates",
+      "status": "passed",
+      "duration_ms": 20173.591901
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "missingTruncatedAndTamperedEnvelopeNeverGeneratesReplacement",
+      "status": "passed",
+      "duration_ms": 14610.634434
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "absentDeletedInvalidOrCryptoIncompatibleKeystoreEntryPreservesDatabase",
+      "status": "passed",
+      "duration_ms": 4693.046797
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "independentConnectionsSeeCommittedTransactionsAndNeverHalfAWrite",
+      "status": "passed",
+      "duration_ms": 9466.491754
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "rollbackAndCancelledTransactionLeaveNoEventHeadOrMetadata",
+      "status": "passed",
+      "duration_ms": 5883.382789
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "wrongTruncatedAndEmptySecretsFailWithoutReplacingCiphertext",
+      "status": "passed",
+      "duration_ms": 8203.693628
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "zeroHeaderPageTruncationAndForeignDatabaseFailClosed",
+      "status": "passed",
+      "duration_ms": 7769.464439
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "simultaneousFirstOpensReuseOneKeystoreEnvelope",
+      "status": "passed",
+      "duration_ms": 4338.361963
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "productionFactoryUsesCipherKeystoreWalAndReopensExactly",
+      "status": "passed",
+      "duration_ms": 3264.130442
+    }
+  ],
+  "metrics": [
+    {
+      "operation": "journal_cold_open",
+      "samples_ms": [
+        927.070995
+      ],
+      "median_ms": 927.070995
+    },
+    {
+      "operation": "journal_simple_transaction",
+      "samples_ms": [
+        14.693327
+      ],
+      "median_ms": 14.693327
+    },
+    {
+      "operation": "journal_warm_reopen",
+      "samples_ms": [
+        728.511657,
+        736.992987,
+        771.079856
+      ],
+      "median_ms": 736.992987
+    }
+  ],
+  "apk_sha256": "1af63aa3cf9150580a4ae325fd0fe112e9a2f24748c2d14f9b76b1bb48456b5a"
+}

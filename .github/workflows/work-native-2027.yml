@@ -100,12 +100,12 @@ jobs:
             --tests 'com.programmesport.adaptive.OutdoorRoute2027JourneyTest' \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
-      - name: Requalifier les correctifs lab sans les adopter dans les sourceSets
+      - name: Terminer la requalification SPORT après diagnostic d'assemblage N
         if: env.WORK_CAMPAIGN == 'lab'
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s tools/lab-compatibility -p 'test_classpath_guard.py'
-          ./gradlew -I tools/lab-compatibility/requalify.init.gradle :engine-core:reviewSportFix :engine-core:reviewPlaceFix \
+          python3 -m unittest discover -s tools/lab-compatibility -p 'test_review_failure.py'
+          ./gradlew -I tools/lab-compatibility/requalify.init.gradle :engine-core:reviewSportFix \
             --continue --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
           # Les reçus signalent les violations : exit 0 du collecteur ne vaut pas adoption.
       - name: Conserver les reçus ciblés hôte, même en cas d'échec

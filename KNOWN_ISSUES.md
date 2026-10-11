@@ -328,3 +328,7 @@ schéma de manifeste invalide, entrée défectueuse masque les packs sains, chem
 dégradée à garantir. [Preuves L](docs/evidence/resume-2027-20261011/L-PLACE-REVIEW.md).
 Mistral c38bbfb : blobs des 23 violations J inchangés ; sérialisation ajoutée ne les corrige pas.
 Claude 3154a335 : CW-A11Y-001 disponible, compilation/convergence à effectuer.
+
+## N/O — candidats et récupération
+
+Grok6a23db1 :24 JUnit+4 anciens invariants verts,2 écritures temporaires hors répertoire rouges, responsable Grok. SPORT N : zéro test exécuté, prérequis BrickPrograms absent pour MultisportContractTest ; banc Work recentré dans O, candidats intacts. Les28 originaux K/M/N sont archivés Git avec empreintes ZIP vérifiées. Terminal revenu sur environnement réinitialisé, aucun code moderne non publié retrouvé. [Preuves N](docs/evidence/resume-2027-20261011/N-CI-RESULTS.md).

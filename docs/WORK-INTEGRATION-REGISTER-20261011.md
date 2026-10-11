@@ -100,11 +100,6 @@ Aucune fermeture Work des violations J/L avant requalification des nouveaux blob
 Ordre courant : résultats M → contre-épreuves lab corrigées → phases et cas natifs restants → passation.
 Aucun schéma SPORT parallèle, sidecar GPS, permission, clé ou bêta ajouté. Les six transferts restent des propositions.
 
+## O — résultats N et sauvegarde
 
-## N — qualification M acquise, contre-épreuves lab en exécution
-
-M run 38166999008/source d87c11bf : build strict et **33 Robolectric exécutés, verts**, dont trois 200 %. Aucun ART/Galaxy. [Reçu](evidence/resume-2027-20261011/M-CI-RESULTS.md). CW-A11Y-001 raccordé et qualifié hôte ; physique/TalkBack ouverts.
-
-N gèle les correctifs J/L 4fdfc507 / 6a23db1 dans un banc hors produit, avec les fixtures Work originales et contrôles supplémentaires. Les HEAD cbd54a72 / f8d689dc ajoutent course/simulation et guidage ; aucune modification des blobs N concernés. Ces ajouts sont inventoriés, sans adoption ni exécution Work annoncée. [Plan de preuve N](evidence/resume-2027-20261011/N-LAB-REQUALIFICATION.md).
-
-WORK-TERMINAL-01 reste ouvert ; publication contrôlée via API. Retours d'inspection : SPORT PR4/6112712968 (refus présenté comme protection), GEO PR3/6112713123 (temporaires liés non validés). L'exécution N déterminera les violations effectives : ne pas confondre ces inspections avec des cas exécutés.
+Grok24 JUnit+4 invariants acquis,2 temporaires rouges ; non adopté. SPORT N arrêté avant exécution par dépendance multisport absente ; retry des deux adaptateurs seuls, erreur de banc Work conservée. Grok64aaee4 ajoute PMTiles/style/privacy, encore candidats sans nouveaux consentements/permissions. Mistralcbd54a72/Claudea6a2326 inchangés.28 originaux K/M/N publiés à l'identique, ZIP SHA256 vérifiés ; terminal réinitialisé documenté. Voir N-CI-RESULTS et O-RECOVERY.
