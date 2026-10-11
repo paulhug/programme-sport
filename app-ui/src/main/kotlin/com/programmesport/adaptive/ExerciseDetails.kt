@@ -101,6 +101,8 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
             if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
             else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
+            // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
+            if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
             ExerciseVocabulary(e)
             // Pédagogie 2027 (PEDAGOGY-2027) : même fiche pour tout le catalogue, meilleur contenu disponible
             // (fiche essentielle, sinon technique du catalogue), niveau et provenance dits.

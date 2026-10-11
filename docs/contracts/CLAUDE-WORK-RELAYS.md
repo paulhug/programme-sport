@@ -109,6 +109,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-004 | Outdoor 0.46 : page réordonnée (carte au centre), relief, praticabilité par segment, « Avant de partir » — reporter sur le `RoutePlanner` Work, compiler, Robolectric, Galaxy ; topologie OSM en source supplémentaire si adaptée | C → W | P1 | oui (Galaxy : lecture dehors, toucher passage → carte, pincer le profil) | À FAIRE PAR WORK |
 | CW-PEDAGOGY-003 | Vignettes des exercices guidés = figure de leur fiche (`GuideThumbnail2027`) : compiler, Robolectric, Galaxy (listes, recherche, éditeur) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PEDAGOGY-004 | 3D des cinq guides (`Rig3D`, `Figure3D`, `Movement3D2027`, entrée fermée dans `ExerciseDetails`) et profil corrigé (genoux) : compiler, Robolectric, Galaxy (coût d'image, gestes, TalkBack) | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -135,7 +136,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-G46-HEALTH-02 | Plusieurs années à différentes résolutions, sans faux zéro | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §13](HEALTH-2027.md)) — branchement de la synthèse par Work (CW-HEALTH-008) |
 | WC-G46-SYNC-01 | Activer, forcer, suspendre, reprendre sans perdre l'historique ; lecture → aperçu → confirmation compréhensibles | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §14](HEALTH-2027.md), CW-HEALTH-009) — pause / déconnexion / effacement distingués ; aucune confirmation automatique adoptée |
 | WC-G46-HEALTH-01 | Brief Santé écrit, daté, ajusté à l'heure ; éventuelle synthèse discrète Today | W → C | P2 | — | **CONÇU ET CODÉ PAR CLAUDE** ([HEALTH-2027 §15](HEALTH-2027.md), CW-HEALTH-009) — accueil Santé seulement ; Today inchangé (ses signaux restent la synthèse discrète) |
-| WC-G46-PED-01 | Vignette ≠ fiche ; vraie 3D manipulable à terme | W → C | P2 | — | **VIGNETTES CONÇUES ET CODÉES PAR CLAUDE** ([EXERCISE-VISUALS-2027 §11](EXERCISE-VISUALS-2027.md), CW-PEDAGOGY-003) ; **3D : choix et programme faits (§12), rien de codé** — aucune version simplifiée adoptée |
+| WC-G46-PED-01 | Vignette ≠ fiche ; vraie 3D manipulable à terme | W → C | P2 | — | **VIGNETTES CONÇUES ET CODÉES PAR CLAUDE** ([EXERCISE-VISUALS-2027 §11](EXERCISE-VISUALS-2027.md), CW-PEDAGOGY-003) ; **3D : P0 codé et testé sur JVM, P1/P2 codés en prototype fermé par défaut** (§12.1–12.5, CW-PEDAGOGY-004) — non relu par un professionnel, non validé sur Galaxy |
 | WC-G46-MAP-01 | Carte centrale ; présentation de la confiance ; inclinaison/relief ; ni voie auto banalisée ni passage alpin « sentier » | W → C | P1 | — | **CONÇU ET CODÉ PAR CLAUDE** ([OUTDOOR-2027 §7](OUTDOOR-2027.md)) — décisions inclinaison/relief et hiérarchie du risque prises ; intégration par Work (CW-OUTDOOR-004) ; `OsmTopologyEvidence` ADAPTABLE comme source supplémentaire, non branchée |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
@@ -519,6 +520,28 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
   lisibilité à 40–56 dp clair/sombre, TalkBack (« Développé couché, descente »).
 - **Ne pas figer** : phases retenues, cadrage.
 
+### CW-PEDAGOGY-004 — La 3D des cinq guides (EXERCISE-VISUALS-2027 §12.1–12.5)
+
+- **Livré par Claude** (`exercise-visual-2027`, paquet `visual.rig3d`, Kotlin pur) : `Space3` (vecteurs,
+  cercle des coudes/genoux, cinématique inverse à deux os), `Rig3D` (côtés, angles dans le plan de
+  l'articulation, bornes, invariants), `Motions3D` (cinq guides, réglages hors plan justifiés, fautes hors
+  plan), `View3D` (vues nommées, orbite, toucher), `Readings3D`, `Figure3D` (volumes en `DrawOp`) ;
+  `ExerciseMotions` : jambes tendues (`STRAIGHT_LEG`) au « debout » du squat, au verrouillage du soulevé
+  de terre et sur toute la pompe (genou qui plie vers le sol). App-ui : `Movement3D2027.kt` (composant,
+  entrée **fermée par défaut**, peintre injecté), `Movement3DNative.kt` (`NativeScene3DPainter` sur
+  `NativeDrawOps`), une ligne dans `ExerciseDetails` (après l'explorateur, guides seulement). Test :
+  `Movement3D2027JourneyTest` (3).
+- **Besoin Work** : reporter (pas de fusion : `ExerciseDetails` diffère chez Work), compiler ; Robolectric
+  (`Movement3D2027JourneyTest`, `ExerciseExplorer2027Test` et tests de la fiche : les figures de profil du
+  squat, du soulevé de terre et de la pompe ont changé aux genoux) ; **Galaxy** : temps de préparation
+  d'une image 3D (une compilation `NativeDrawOps` par image pendant l'orbite ou le défilement de phase —
+  si c'est trop lent, le signaler, Claude décide de la mise en cache), mémoire, glissé horizontal sans
+  voler le défilement vertical de la fiche, police 200 %, TalkBack (actions « Vue suivante », « Phase
+  suivante », « Phase précédente »), mouvement réduit (vues nommées seulement, sans transition).
+- **Ne pas figer** : largeurs, couleurs, ordre des lectures, phase d'ouverture, vue d'ouverture.
+- **Rien n'est validé biomécaniquement** : la relecture professionnelle des angles hors plan reste une
+  décision du propriétaire.
+
 ### CW-PEDAGOGY-001 et 002
 
 - **001** : compiler `ExerciseSheet2027.kt` et `ExerciseDetailScreen` (corps remplacé par la scène
@@ -545,6 +568,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Pédagogie : gréement 3D et sa première interface | `103205b` | Work `103205b` revérifié au début du lot et avant ce point, inchangé ; aucun relais nouveau. P0 codé (`Rig3D`, cinq guides, invariants, 14 tests) ; P1/P2 en prototype fermé par défaut (CW-PEDAGOGY-004). Le gréement a mesuré trois défauts du profil (pompe : genoux en hyperextension de 11° ; squat debout : 20° ; verrouillage du soulevé de terre : 16°), corrigés. Aucune relecture biomécanique revendiquée. |
 | 2026-10-11 | Experience — Santé : synchronisation lisible, brief | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-SYNC-01 et WC-G46-HEALTH-01 répondus (CW-HEALTH-009) : frise lecture → aperçu → confirmation → journal, trois arrêts distincts avec conséquences, brief daté au rythme de la journée, sans diagnostic ; aucune politique de confirmation ou de rétention nouvelle. |
 | 2026-10-11 | Experience — Pédagogie : vignettes = fiche, choix 3D | `103205b` | Work `103205b` revérifié, inchangé. WC-G46-PED-01 : vignettes des cinq guides tirées de leur figure (CW-PEDAGOGY-003) ; les autres exercices gardent la planche de leur fiche ; trajectoire 3D choisie (gréement maison prolongeant le profil, sortie `DrawOp`) et programmée P0–P3, **non codée**. |
 | 2026-10-11 | Experience — Outdoor : carte au centre, relief, praticabilité, préparation | `103205b` | Work `103205b` revérifié avant le lot et avant ce point, inchangé. WC-G46-MAP-01 répondu ([OUTDOOR-2027 §7](OUTDOOR-2027.md)) : `route-safety-v2` raccordé à l'Experience (WC-OUTDOOR-C01 révisé pour ce module), pente située dans le moteur, ruban/passages/inconnus, « Avant de partir ». `RoutePlanner` divergé chez Work : report demandé, pas de fusion (CW-OUTDOOR-004). |

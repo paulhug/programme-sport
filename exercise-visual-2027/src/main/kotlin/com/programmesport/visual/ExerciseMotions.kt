@@ -75,6 +75,13 @@ interface ExerciseMotion {
 
 data class Phase(val at: Float, val labelFr: String, val cueFr: String)
 
+/**
+ * Jambe « tendue » : à 0,5 unité (≈ 1 mm) de l'allonge complète, soit moins de 5° de flexion du genou.
+ * Une marge de quelques unités suffit à plier visiblement le genou (−4 → 16°, −6 → 20°) : le gréement 3D
+ * l'a mesuré sur le verrouillage du soulevé de terre et le « debout » du squat (EXERCISE-VISUALS-2027 §12).
+ */
+internal const val STRAIGHT_LEG = Bones.THIGH + Bones.SHANK - 0.5f
+
 /** Décalage des membres lointains : profondeur lisible sans dédoubler la silhouette. */
 private val FAR = Vec(9f, -7f)
 
@@ -323,7 +330,8 @@ object BackSquat : ExerciseMotion {
         val barOffset = axis * barOnBack.y + axis.rot(deg(90f)) * barOnBack.x
         val right = Vec(midfoot, 0f) - Vec(barOffset.x, 0f)
         val hipX = if (keepBarOverFoot) right.x else (midfoot - (Vec.dir(deg(lerp(-86f, -46f, p))) * barOnBack.y + Vec.dir(deg(lerp(-86f, -46f, p))).rot(deg(90f)) * barOnBack.x).x)
-        val standY = a.y - sqrt((Bones.THIGH + Bones.SHANK - 6f).let { it * it } - (a.x - hipX).let { it * it })
+        // Debout, genoux tendus (le guide le dit) : jambe à l'allonge, à moins de 5° de flexion (constat 3D, §12).
+        val standY = a.y - sqrt(STRAIGHT_LEG.let { it * it } - (a.x - hipX).let { it * it })
         val hip = Vec(hipX, lerp(standY, 724f + (a.y - ankle.y), p))
         val bar = hip + barOffset
         return solvePose(
@@ -364,7 +372,8 @@ object PushUp : ExerciseMotion {
     override val floorY = 930f
     private val wrist = Vec(735f, 930f - 16f)
     private val ankleY = 930f - 100f
-    private const val BODY = 418f
+    /** Cheville → hanche, jambe tendue (moins de 5° de flexion). */
+    private const val BODY = STRAIGHT_LEG
     override val phases = listOf(
         Phase(0f, "Haut", "Bras tendus sous les épaules, corps aligné des talons à la tête."),
         Phase(0.5f, "Descente", "Coudes vers l'arrière à environ 45°, gainage maintenu."),
@@ -390,7 +399,8 @@ object PushUp : ExerciseMotion {
         val hip = if (hipDy == 0f) straight else hipForShoulder(shoulder, trunk)
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + neckD, head = trunk + headD,
-            ankle = ankle, footAngle = deg(70f), knee = { -it.y },
+            // Le genou plie vers le sol (l'avant du corps), jamais vers le plafond : ce serait une hyperextension.
+            ankle = ankle, footAngle = deg(70f), knee = { it.y },
             wrist = wrist, handAngle = 0f, elbow = { -it.y }, grip = Pose.Grip.FLAT, tucked = true,
             farOffset = Vec(10f, -6f), armScale = lerp(1f, 0.8f, p),
         )
@@ -458,7 +468,7 @@ object Deadlift : ExerciseMotion {
         } else {
             val shoulderX = midfoot + lerp(4f, 16f, p) + barDx
             val hipX = shoulderX - off.x + hipDx
-            val standY = ankle.y - sqrt((Bones.THIGH + Bones.SHANK - 4f).let { it * it } - (ankle.x - hipX).let { it * it })
+            val standY = ankle.y - sqrt(STRAIGHT_LEG.let { it * it } - (ankle.x - hipX).let { it * it })
             val hipFloorY = floorShoulderY - off.y
             hip = Vec(hipX, lerp(standY, hipFloorY, p))
             val shoulder = hip + off
