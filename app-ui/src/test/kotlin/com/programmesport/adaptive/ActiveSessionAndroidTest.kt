@@ -104,6 +104,33 @@ class ActiveSessionAndroidTest {
         } finally { controller.destroy(); app.activeSession.runtime.release() }
         assertEquals(0, service.resourceCounts()["deadline_jobs"])
     }
+    @Test fun repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources() = runBlocking {
+        val s = session(); val now = app.activeSession.runtime.clock.now()
+        val rest = s.copy(stage = Stage.REST, timer = Timer(now.wall, now.mono, now.boot, 600))
+        app.repo.start(rest, Decision("d", s.started, s.plan.id, emptyList()))
+        val controller = Robolectric.buildService(ActiveSessionService::class.java).create()
+        val service = controller.get()
+        try {
+            service.onStartCommand(Intent(app, ActiveSessionService::class.java)
+                .setAction(ActiveSessionService.START).putExtra("session", s.id), 0, 1)
+            waitFor { service.resourceCounts()["deadline_jobs"] == 1 }
+            val resources = service.resourceCounts()
+            val created = app.activeSession.runtime.diagnostics.snapshot()["service_created"]
+            assertEquals(SessionBackgroundState.RUNNING, app.activeSession.backgroundState.value)
+            assertTrue(app.activeSession.startFromVisibleUi(s.id))
+            assertEquals(SessionBackgroundState.STARTING, app.activeSession.backgroundState.value)
+            val request = shadowOf(app).nextStartedService
+            assertEquals(ActiveSessionService.START, request.action)
+            assertEquals(s.id, request.getStringExtra("session"))
+            service.onStartCommand(request, 0, 2)
+            waitFor { app.activeSession.backgroundState.value == SessionBackgroundState.RUNNING }
+            assertEquals(resources, service.resourceCounts())
+            assertEquals(created, app.activeSession.runtime.diagnostics.snapshot()["service_created"])
+            assertFalse(shadowOf(service).isStoppedBySelf)
+            assertEquals(rest, app.repo.activeSession())
+            assertTrue(app.repo.activeSession()!!.actions.isEmpty())
+        } finally { controller.destroy(); app.activeSession.runtime.release() }
+    }
     @Test fun pausedSessionUsesOrdinaryNotificationAndNoLiveService() = runBlocking {
         val s = session().copy(stage = Stage.PAUSED, previous = Stage.WARMUP)
         app.repo.start(s, Decision("d", s.started, s.plan.id, emptyList()))

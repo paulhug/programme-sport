@@ -14,20 +14,43 @@ import org.junit.runner.notification.RunListener
 
 /** Metadata only; deliberately omits exception messages and all repository content. */
 class NativePlatformEvidence : RunListener() {
+    enum class Phase {
+        SERVICE_START_REQUESTED, SERVICE_START_RUNNING,
+        SERVICE_REPEAT_START_REQUESTED, SERVICE_REPEAT_START_RUNNING,
+        SERVICE_PAUSE_REQUESTED, SERVICE_PAUSED,
+        SERVICE_STALE_NOTIFICATION_SENT, SERVICE_STALE_NOTIFICATION_REJECTED,
+        SERVICE_ABORT_REQUESTED, SERVICE_STOPPED,
+    }
+    companion object {
+        @Volatile private var active: NativePlatformEvidence? = null
+        internal fun phase(value: Phase) { active?.markPhase(value) }
+    }
     private val cases=JSONArray()
     private var start=0L
     private var status="passed"
     private var category: String?=null
-    override fun testStarted(description: Description) { start=SystemClock.elapsedRealtimeNanos();status="passed";category=null }
-    override fun testFailure(failure: Failure) {status="failed";category=failure.exception.javaClass.simpleName}
-    override fun testAssumptionFailure(failure: Failure) {status="skipped";category="assumption"}
-    override fun testFinished(description: Description) {
+    private var current: Description?=null
+    private var lastPhase: Phase?=null
+    @Synchronized override fun testStarted(description: Description) {
+        start=SystemClock.elapsedRealtimeNanos();status="passed";category=null
+        current=description;lastPhase=null;active=this;writeProgress()
+    }
+    @Synchronized override fun testFailure(failure: Failure) {status="failed";category=failure.exception.javaClass.simpleName;writeProgress()}
+    @Synchronized override fun testAssumptionFailure(failure: Failure) {status="skipped";category="assumption";writeProgress()}
+    @Synchronized private fun markPhase(value: Phase) {
+        if(current==null)return
+        lastPhase=value;writeProgress()
+    }
+    private fun writeProgress() = writeEvidence(false,cases.length(),(0 until cases.length()).count {cases.getJSONObject(it).getString("status")=="failed"})
+    @Synchronized override fun testFinished(description: Description) {
         cases.put(JSONObject().put("class",description.className).put("test",description.methodName)
             .put("status",status).put("failure_category",category)
+            .put("last_phase",lastPhase?.name)
             .put("duration_ms",(SystemClock.elapsedRealtimeNanos()-start)/1_000_000.0))
-        writeEvidence(false,cases.length(),(0 until cases.length()).count {cases.getJSONObject(it).getString("status")=="failed"})
+        current=null;writeProgress()
     }
-    override fun testRunFinished(result: Result) {
+    @Synchronized override fun testRunFinished(result: Result) {
+        current=null;if(active===this)active=null
         writeEvidence(true,result.runCount,result.failureCount,result.ignoreCount)
     }
     private fun writeEvidence(complete: Boolean,count: Int,failures: Int,ignored: Int=0) {
@@ -37,6 +60,12 @@ class NativePlatformEvidence : RunListener() {
             .put("abi",Build.SUPPORTED_ABIS.first()).put("process_pid",android.os.Process.myPid())
             .put("device_model",Build.MODEL).put("hardware",Build.HARDWARE)
             .put("complete",complete).put("run_count",count).put("failure_count",failures).put("ignored_count",ignored).put("tests",cases)
+        current?.let { description ->
+            proof.put("active_case",JSONObject().put("class",description.className).put("test",description.methodName)
+                .put("status",if(status=="passed")"running" else status).put("failure_category",category)
+                .put("last_phase",lastPhase?.name)
+                .put("duration_ms",(SystemClock.elapsedRealtimeNanos()-start)/1_000_000.0))
+        }
         val file=AtomicFile(File(app.filesDir,if(complete)"native-platform-results.json" else "native-platform-progress.json"))
         val stream=file.startWrite()
         try {stream.write(proof.toString(2).toByteArray());file.finishWrite(stream)}

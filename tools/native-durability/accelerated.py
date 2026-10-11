@@ -29,6 +29,52 @@ PLATFORM_METHODS = (
 DISPOSABLE_PARTITION_MB = 2048
 MINIMUM_FREE_BYTES = 6 * 1024**3
 
+# K already qualified library + reader, million fine points, Binder missing weights
+# and production offline storage. These are the six incomplete platform boundaries.
+PENDING_K = (
+    ("service", "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish", 180),
+    ("jni", "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim", 90),
+    ("raster", "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation", 180),
+    ("map-lifecycle", "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle", 180),
+    ("activity", "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle", 180),
+    ("health-dense", "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal", 300),
+)
+
+
+def suite_plan(campaign):
+    if campaign == "pending-K":
+        return [(name, [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
+                    "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#" + method]
+                    + (["--force-stop"] if name == "activity" else []), timeout, False)
+                for name, method, timeout in PENDING_K]
+    return [
+        ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"], 600, False),
+        ("platform", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--force-stop",
+            "--classes", ",".join("com.programmesport.adaptive.NativePlatformDurabilityTest#" + x for x in PLATFORM_METHODS)], 600, True),
+    ]
+
+
+def run_suites(suites, adb, serial, output, report):
+    failures = []
+    report["suites"] = []
+    for name, invocation, timeout, require_fine in suites:
+        row = dict(suite=name, timeoutSeconds=timeout, status="NOT_COMPLETED")
+        report["suites"].append(row)
+        try:
+            subprocess.run(invocation + ["--adb", str(adb), "--serial", serial,
+                "--timeout", str(timeout), "--output", str(output / name)], cwd=ROOT,
+                check=True, timeout=timeout + 180)
+            if require_fine and not (output / name / "fine-history.json").is_file():
+                raise ValueError("Validated million-point cost receipt missing")
+            row["status"] = "VALIDÉ INSTRUMENTATION"
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
+            row.update(status="FAILED_OR_INCOMPLETE", category=type(error).__name__)
+            failures.append(dict(suite=name, category=type(error).__name__))
+        # Keep the completion of each case even if a later case exhausts the job.
+        report["failures"] = failures
+        (output / "accelerated.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    return failures
+
 
 def command(args, *, env=None, timeout=60, input=None):
     result = subprocess.run(args, cwd=ROOT, env=env, input=input, capture_output=True,
@@ -95,6 +141,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
+    parser.add_argument("--campaign", choices=("full", "pending-K"), default="full")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -102,7 +149,7 @@ def main():
                   acceleration="KVM required, no software CPU fallback", api=34,
                   samsungOfficialSdk=False, realGemmaWeights=False, Galaxy_physique="NON TESTÉ",
                   gpu="software emulator, no Galaxy GPU claim", gpuMode="software",
-                  preflightOnly=args.preflight_only, status="NOT_COMPLETED")
+                  preflightOnly=args.preflight_only, campaign=args.campaign, status="NOT_COMPLETED")
     sdk = Path(os.environ["ANDROID_HOME"])
     emulator = sdk / "emulator/emulator"
     adb = sdk / "platform-tools/adb"
@@ -171,22 +218,8 @@ def main():
             return
         report["phase"] = "INSTRUMENTATION"
         # Preserve normal animation scales: these scenes must settle naturally.
-        suites = [
-            ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"]),
-            ("platform", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--force-stop",
-                          "--classes", ",".join("com.programmesport.adaptive.NativePlatformDurabilityTest#"+x for x in PLATFORM_METHODS)]),
-        ]
-        failures = []
-        for name, invocation in suites:
-            try:
-                # The existing harness verifies completed results and exact case selection.
-                subprocess.run(invocation + ["--adb", str(adb), "--serial", serial,
-                    "--timeout", "600", "--output", str(args.output/name)], cwd=ROOT,
-                    check=True, timeout=950)
-                if name == "platform" and not (args.output/name/"fine-history.json").is_file():
-                    raise ValueError("Validated million-point cost receipt missing")
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
-                failures.append(dict(suite=name,category=type(error).__name__))
+        # The existing harness verifies completed results and exact selection per call.
+        failures = run_suites(suite_plan(args.campaign), adb, serial, args.output, report)
         report["failures"] = failures
         if failures:
             raise RuntimeError("Native suite incomplete or failed")

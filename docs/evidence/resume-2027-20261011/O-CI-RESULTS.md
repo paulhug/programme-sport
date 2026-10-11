@@ -1,0 +1,9 @@
+# O — SPORT requalifié, candidat bloqué
+
+[Run 38170305291](https://github.com/paulhug/programme-sport/actions/runs/38170305291), source `ce9270b94819c14306418820991fa6246c69a123`, candidat `4fdfc507456f1790282ae7d38deef9e4769dfd5b`. Collecte et compilation strictes réussies en 3 min 37 s ; cela **ne vaut pas acceptation**. JDK21 hôte, bytecode JVM17, JUnit4. Les libellés hérités « Local JDK17 » des fixtures ne changent pas le JDK exécutant. Aucun Robolectric, ART ou Galaxy.
+
+19 JUnit candidats exécutés : 18 verts, 1 échec, 0 ignoré. Cas rouge : « seance multisport - chaque phase porte sa discipline, aucune cause fabriquee ». Il est éprouvé contre les classes Work ; aucune conclusion sur l'environnement propre de Mistral sans sa reproduction. La grande suite MultisportContractTest incompatible dans N reste conservée, non exécutée.
+
+27 invariants historiques : 25 verts, 2 violations restantes (`cause.must_not_invent_protection`, `progress.filtered_date_identity`). Les corrections des 21 autres anciennes violations sont confirmées dans ce banc. 11 contrôles supplémentaires : 3 témoins verts, 8 violations : activité annulée, repos cible, RIR cible, direction d'objectif, création d'objectif, durée maximale Coach omis du digest ; collision des identités Aa/BB ; une distance initiale atypique masque un plateau comparable réel. Les témoins prouvent le changement d'exposition/prescription et l'existence du plateau avant la perturbation. [Original complet](native-O/lab/sport.json).
+
+HEAD Mistral plus récent `82e4312a022f6de5d1b6e4c25da03af0e5a445fc` lu ensuite : correctif PAIN_PROTECTION et nouveau test, disponibilités structurées. Ce correctif n'était **pas** la source de O et n'est pas déclaré exécuté ou accepté. Requalifier ses seuls composants concernés dans un prochain banc isolé. Aucun patch interne de moteur dans Work.

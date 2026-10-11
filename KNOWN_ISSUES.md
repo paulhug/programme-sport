@@ -332,3 +332,9 @@ Claude 3154a335 : CW-A11Y-001 disponible, compilation/convergence à effectuer.
 ## N/O — candidats et récupération
 
 Grok6a23db1 :24 JUnit+4 anciens invariants verts,2 écritures temporaires hors répertoire rouges, responsable Grok. SPORT N : zéro test exécuté, prérequis BrickPrograms absent pour MultisportContractTest ; banc Work recentré dans O, candidats intacts. Les28 originaux K/M/N sont archivés Git avec empreintes ZIP vérifiées. Terminal revenu sur environnement réinitialisé, aucun code moderne non publié retrouvé. [Preuves N](docs/evidence/resume-2027-20261011/N-CI-RESULTS.md).
+
+## P — frontière Android, candidats encore bloqués
+
+O réellement exécuté : SPORT19 JUnit dont1 échec,27+11 invariants dont10 violations ; responsable moteur Mistral, aucun adaptateur accepté. HEAD82e4312 apporte ensuite un correctif douleur, non testé dans O. Grok64aaee4 conserve les2 écritures temporaires hors répertoire ; 24 JUnit/4 anciens invariants acquis. Retour Grok6113121401. Claudeff7987e ajoute les graphes Santé grand texte, report suivant.
+
+Work corrige l'acquittement du second START d'un service déjà foreground, ajoute des phases typées et une campagne six cas K restants.15 tests hôte et3 gardes CI verts ; la compilation/ART attendent les reçus P. Données/notifications/permissions inchangées. OriginalO archivé avec SHA256 ; K/M/N également. Voir O-CI-RESULTS et P-NATIVE-PLAN.

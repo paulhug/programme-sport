@@ -1,0 +1,264 @@
+{
+  "runId": 38170305291,
+  "jobId": 114561355083,
+  "sourceSha": "ce9270b94819c14306418820991fa6246c69a123",
+  "buildConclusion": "success",
+  "candidateAccepted": false,
+  "hostJava": "21",
+  "bytecodeTarget": "17",
+  "note": "Legacy fixture runtime strings say Local JDK17; actual host is setup-java21. They do not establish Android execution.",
+  "candidateSha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+  "candidateJUnit": {
+    "runtime": "Local JDK17/JUnit4; unchanged candidate tests against Work classes; not Android",
+    "tests": 19,
+    "failures": 1,
+    "ignored": 0,
+    "successful": false,
+    "details": [
+      {
+        "test": "seance multisport - chaque phase porte sa discipline, aucune cause fabriquee(com.programmesport.SportDecisionsTest)",
+        "exception": "java.lang.AssertionError",
+        "message": ""
+      }
+    ]
+  },
+  "originalControls": {
+    "candidateOnly": true,
+    "notIntegrated": true,
+    "runtime": "Local JDK17 against unchanged candidate files and exact compiled Work source; not Android",
+    "checked": 27,
+    "violations": 2,
+    "cases": [
+      {
+        "id": "digest.same_inputs",
+        "passed": true,
+        "expected": "same digest",
+        "observed": "1f2de704"
+      },
+      {
+        "id": "digest.recorded_distance_control",
+        "passed": true,
+        "expected": "different digest",
+        "observed": "4a975d4"
+      },
+      {
+        "id": "digest.goal_target",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "112b8107 == 1f2de704"
+      },
+      {
+        "id": "digest.goal_priority",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "b89bbc3 == 1f2de704"
+      },
+      {
+        "id": "digest.pain_resolved",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "4c04a252 == 1f2de704"
+      },
+      {
+        "id": "digest.pain_expiry",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "9161b0e == 1f2de704"
+      },
+      {
+        "id": "digest.pain_red_flag",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "651a3bc9 == 1f2de704"
+      },
+      {
+        "id": "digest.equipment_values",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "47b82223 == 1f2de704"
+      },
+      {
+        "id": "digest.easy_pace",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "42659c1f == 1f2de704"
+      },
+      {
+        "id": "digest.row_technique",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "4a80a279 == 1f2de704"
+      },
+      {
+        "id": "digest.row_rir",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "122271c6 == 1f2de704"
+      },
+      {
+        "id": "digest.row_laterality",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "3e24588b == 1f2de704"
+      },
+      {
+        "id": "digest.original_prescription",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "57719fa9 == 1f2de704"
+      },
+      {
+        "id": "digest.activity_context",
+        "passed": true,
+        "expected": "different digest after a decision input changes",
+        "observed": "6fae5575 == 1f2de704"
+      },
+      {
+        "id": "digest.test_respected",
+        "passed": true,
+        "expected": "different digest after test validity/protocol changes",
+        "observed": "45184c69 == 1f2de704"
+      },
+      {
+        "id": "digest.test_protocol",
+        "passed": true,
+        "expected": "different digest after test validity/protocol changes",
+        "observed": "21df23 == 1f2de704"
+      },
+      {
+        "id": "baseline.laterality_is_not_rir",
+        "passed": true,
+        "expected": "bilateral despite RIR=3",
+        "observed": "Dose(sets=3, reps=8, seconds=null, distanceM=null, loadLabel=poids du corps, perSide=false, restSeconds=60, targetRir=3)"
+      },
+      {
+        "id": "evidence.recorded_date",
+        "passed": true,
+        "expected": "at=1799654400000",
+        "observed": "EvidenceRef(kind=ACTIVITY, id=early, at=1799654400000)"
+      },
+      {
+        "id": "baseline.date_matches_cited_activity",
+        "passed": true,
+        "expected": "at=1799654400000",
+        "observed": "at=1799654400000"
+      },
+      {
+        "id": "control.real_exposures",
+        "passed": true,
+        "expected": "two real Work exposures",
+        "observed": "[early, late]"
+      },
+      {
+        "id": "control.work_rejects_red_flag",
+        "passed": true,
+        "expected": "Work rejects unchanged effort under active red flag",
+        "observed": "[Effort interrompu : signal d’alerte actif.]"
+      },
+      {
+        "id": "cause.must_not_invent_protection",
+        "passed": false,
+        "expected": "refused unchanged effort cannot claim PAIN_PROTECTION",
+        "observed": "PAIN_PROTECTION"
+      },
+      {
+        "id": "evidence.excludes_expired_pain",
+        "passed": true,
+        "expected": "expired pain absent",
+        "observed": "[EvidenceRef(kind=PAIN, id=pain, at=1799827200000)]"
+      },
+      {
+        "id": "multisport.repeated_phase_identity",
+        "passed": true,
+        "expected": "third dose refers to phase 3",
+        "observed": "[Aucune exposition récente à cet exercice., Technique non confirmée sur les séries enregistrées., Phase 3 de la discipline run.]"
+      },
+      {
+        "id": "progress.faster_fixed_distance",
+        "passed": true,
+        "expected": "no stagnation: same 10 km becomes faster",
+        "observed": "null"
+      },
+      {
+        "id": "progress.incomparable_distances",
+        "passed": true,
+        "expected": "no stagnation inferred from incomparable distances",
+        "observed": "null"
+      },
+      {
+        "id": "progress.filtered_date_identity",
+        "passed": false,
+        "expected": "if candidate reports duration plateau, date must identify d2",
+        "observed": "Stagnation(lastProgressAt=1796112000000, exposuresSince=3, evidence=[d2, d3, d4])"
+      }
+    ]
+  },
+  "additionalControls": {
+    "candidateOnly": true,
+    "notIntegrated": true,
+    "runtime": "Synthetic JVM against Work models and unchanged lab candidate; no Android or Galaxy",
+    "checked": 11,
+    "violations": 8,
+    "cases": [
+      {
+        "id": "control.cancelled_activity_changes_work_exposures",
+        "passed": true,
+        "observed": "completedCount=1, cancelledCount=0"
+      },
+      {
+        "id": "digest.activity_state",
+        "passed": false,
+        "observed": "digestChanged=false"
+      },
+      {
+        "id": "control.target_rest_changes_prescription_fact",
+        "passed": true,
+        "observed": "prescriptionFactChanged"
+      },
+      {
+        "id": "digest.target_rest",
+        "passed": false,
+        "observed": "digestChanged=false"
+      },
+      {
+        "id": "digest.target_rir",
+        "passed": false,
+        "observed": "digestChanged=false"
+      },
+      {
+        "id": "digest.goal_direction",
+        "passed": false,
+        "observed": "digestChanged=false"
+      },
+      {
+        "id": "digest.goal_creation",
+        "passed": false,
+        "observed": "digestChanged=false"
+      },
+      {
+        "id": "digest.coach_max_minutes",
+        "passed": false,
+        "observed": "digestChanged=false"
+      },
+      {
+        "id": "digest.distinct_goal_identity_must_not_collide",
+        "passed": false,
+        "observed": "digestsEqual=true"
+      },
+      {
+        "id": "control.same_distance_plateau_exists",
+        "passed": true,
+        "observed": "plateauPresent=true"
+      },
+      {
+        "id": "progress.first_distance_outlier_keeps_comparable_plateau",
+        "passed": false,
+        "observed": "baselinePresent=true, withOutlierPresent=false"
+      }
+    ]
+  },
+  "artifact": {
+    "bytes": 6112,
+    "sha256": "70827e1c55122c3539637a0e2860333def41d47287b16a5cb7308fad0553a46f"
+  }
+}

@@ -5,7 +5,7 @@ on:
       campaign:
         description: 'Experience JVM/Robolectric ou fixtures natives internes'
         required: true
-        default: lab
+        default: native
         type: choice
         options:
           - experience
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      WORK_CAMPAIGN: ${{ inputs.campaign || 'lab' }}
+      WORK_CAMPAIGN: ${{ inputs.campaign || 'native' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -69,7 +69,8 @@ jobs:
         if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+          python3 -m unittest discover -s tools/native-durability -p 'test_accelerated.py'
+          python3 -m unittest discover -s tools/native-durability -p 'test_platform_progress.py'
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
           # Le premier démarrage peut réinitialiser l'accès au device KVM du runner.
           # Réappliquer uniquement l'ACL de l'utilisateur courant, comme avant ART.
@@ -79,11 +80,15 @@ jobs:
           fi
           test -r /dev/kvm && test -w /dev/kvm
           python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight-reopen
-      - name: Compiler les fixtures internes déjà qualifiées sous Robolectric
+      - name: Compiler les fixtures internes et contre-éprouver le second START visible
         if: env.WORK_CAMPAIGN == 'native'
         run: |
           set -euo pipefail
-          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
+          ./gradlew :app-ui:testDebugUnitTest \
+            --tests 'com.programmesport.adaptive.ActiveSessionAndroidTest.repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources*' \
+            --tests 'com.programmesport.adaptive.ActiveSessionAndroidTest.pausedSessionUsesOrdinaryNotificationAndNoLiveService*' \
+            --tests 'com.programmesport.adaptive.ActiveSessionAndroidTest.resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService*' \
+            :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
       - name: Compiler et éprouver le raccordement Experience sous Robolectric
@@ -117,8 +122,8 @@ jobs:
               phase=M-integration
               runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34 CPU Skia; no ART, physical device or Galaxy'
             else
-              phase=N-compile
-              runtime='GitHub runner; Gradle Android and instrumented-fixture compilation only; no JVM/Robolectric execution; ART recorded separately; no physical device or Galaxy'
+              phase=P-compile
+              runtime='GitHub runner; Android and instrumented-fixture compilation plus selected Robolectric SDK34/36 service regression; ART separately; no physical device or Galaxy'
             fi
             python3 tools/record_experience_2027_cycle.py --phase "$phase" \
               --log build/reports/work-native/host-build-volatile.log \
@@ -152,7 +157,7 @@ jobs:
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
           test -r /dev/kvm && test -w /dev/kvm
-          python3 tools/native-durability/accelerated.py --output build/reports/work-native
+          python3 tools/native-durability/accelerated.py --campaign pending-K --output build/reports/work-native
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

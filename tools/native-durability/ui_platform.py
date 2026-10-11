@@ -6,6 +6,7 @@ in exception hooks and dependencies when this directory is on sys.path.
 """
 import argparse, hashlib, importlib.util, json, pathlib, re, subprocess
 from phase_costs import collect as collect_phase_costs, collect_fine_history
+from platform_progress import collect as collect_platform_progress
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('durability',pathlib.Path(__file__).with_name('run.py'))
@@ -57,6 +58,7 @@ def main():
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
     finally:
+        collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
     (a.output/'instrumentation.txt').write_text(log)

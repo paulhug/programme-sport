@@ -25,6 +25,14 @@
       "bytes": 6811,
       "sha256": "c60f968f40d7237615bad1ad923fc1fcc4af7f491a9f3a686894040f55870ed6",
       "files": 3
+    },
+    {
+      "campaign": "O",
+      "runId": 38170305291,
+      "artifactId": 11714007843,
+      "bytes": 6112,
+      "sha256": "70827e1c55122c3539637a0e2860333def41d47287b16a5cb7308fad0553a46f",
+      "files": 3
     }
   ],
   "entries": [
@@ -139,6 +147,18 @@
     {
       "path": "docs/evidence/resume-2027-20261011/native-N/repository-history.json",
       "sha256": "dfff04caf7b6dc080ca53fcc6b8528d047652012e3298cda7c7af3fda30f94d0"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-O/checkout.json",
+      "sha256": "d1372e45fb702530ecc3e0c6d7728cd32b48c8f7c325cb6e1a0f8bce47b6ead9"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-O/lab/sport.json",
+      "sha256": "a5d44c5c56a671aefeea431af0ac525f464617a6a0d28e17420016ec9c42fedf"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-O/repository-history.json",
+      "sha256": "ad1aa94226499533bf9833fe23ee8d1d2203d8813a7722836f5e3fed7a3f3bbe"
     }
   ]
 }

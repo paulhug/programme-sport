@@ -500,17 +500,26 @@ class NativePlatformDurabilityTest {
         val plan=ContentPack.load().templates.first {it.id=="foundation"}
         val s=SessionReducer.start("native-service-session",plan,clock.wall,clock)
         app.repo.start(s,Decision("native-service-decision",s.started,plan.id,emptyList()))
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_START_REQUESTED)
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         val rt=app.activeSession.runtime
         try {
-            scenario.onActivity { assertTrue(app.activeSession.startFromVisibleUi(s.id)) }
             withTimeout(120000) {while(!rt.diagnostics.serviceAlive || app.activeSession.backgroundState.value!=SessionBackgroundState.RUNNING)delay(50)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_START_RUNNING)
+            val created=rt.diagnostics.snapshot()["service_created"]
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_REPEAT_START_REQUESTED)
+            scenario.onActivity { assertTrue(app.activeSession.startFromVisibleUi(s.id)) }
+            withTimeout(30000) {while(!rt.diagnostics.serviceAlive || app.activeSession.backgroundState.value!=SessionBackgroundState.RUNNING)delay(50)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_REPEAT_START_RUNNING)
+            assertEquals(created,rt.diagnostics.snapshot()["service_created"])
             @Suppress("DEPRECATION")
             val services=app.getSystemService(android.app.ActivityManager::class.java).getRunningServices(20)
             assertTrue(services.single {it.service.className==ActiveSessionService::class.java.name}.foreground)
             android.util.Log.i("NativeDurability","platform_phase=service_alive")
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_PAUSE_REQUESTED)
             assertEquals(RuntimeCommandStatus.APPLIED,rt.command(rt.action(app.repo.activeSession()!!,ActionKind.PAUSE)))
             withTimeout(120000) {while(rt.diagnostics.serviceAlive)delay(50)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_PAUSED)
             val paused=app.repo.activeSession()!!
             val old=ActiveSessionNotification.build(app,paused,AndroidSessionClock(app).now())
             // An obsolete PAUSE while already paused is the established NO_CHANGE contract.
@@ -520,13 +529,17 @@ class NativePlatformDurabilityTest {
             val before=app.repo.backup().entries
             val staleBefore=rt.diagnostics.snapshot()["command_stale"]?.toLong() ?: 0L
             android.util.Log.i("NativeDurability","platform_phase=old_notification_sent")
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_STALE_NOTIFICATION_SENT)
             old.actions.single().actionIntent.send()
             withTimeout(120000) {while((rt.diagnostics.snapshot()["command_stale"]?.toLong() ?: 0L)<=staleBefore)delay(50)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_STALE_NOTIFICATION_REJECTED)
             android.util.Log.i("NativeDurability","platform_phase=old_notification_rejected")
             assertEquals(before,app.repo.backup().entries)
             assertEquals(Stage.PAUSED,app.repo.activeSession()!!.stage)
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_ABORT_REQUESTED)
             assertEquals(RuntimeCommandStatus.APPLIED,rt.command(rt.action(app.repo.activeSession()!!,ActionKind.ABORT)))
             withTimeout(120000) {while(rt.diagnostics.serviceAlive)delay(50)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.SERVICE_STOPPED)
             @Suppress("DEPRECATION")
             val after=app.getSystemService(android.app.ActivityManager::class.java).getRunningServices(20)
             assertFalse(after.any {it.service.className==ActiveSessionService::class.java.name})

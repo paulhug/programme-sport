@@ -1,20 +1,20 @@
-# Work — intégration exclusive, checkpoint O, 11 octobre 2026
+# Work — intégration exclusive, checkpoint P, 11 octobre 2026
 
-[HEAD réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043). Base : N658f2841df6a27c029fd7afb2be2b07f70968abc. [Handoff N intact](docs/evidence/resume-2027-20261011/handoff-N-before.md).
+[HEAD réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043). Base P : O `ce9270b94819c14306418820991fa6246c69a123`. [Handoff O intact](docs/evidence/resume-2027-20261011/handoff-O-before.md).
 
-Terminal revenu sur environnement **réinitialisé** ; workspace moderne absent, aucun code local non publié retrouvé. [Récupération exacte](docs/evidence/resume-2027-20261011/O-RECOVERY.md). Sources nécessaires vérifiées sur N, dossier réduit ; publication différentielle sur arbre complet, parent réel, lease, force=false. Ne jamais pousser un graphe réduit.
+Ancien workspace moderne perdu deux fois ; aucun code local moderne non publié retrouvé. Terminal restauré sur environnement réinitialisé, sources exactes reconstituées depuis GitHub. [Récupération](docs/evidence/resume-2027-20261011/O-RECOVERY.md). Dossier réduit : publication différentielle, arbre distant complet, parent réel, lease, force=false. Ne jamais pousser son historique.
 
-Work **intégrateur/qualité exclusif**, aucun nouveau grand moteur métier. A–F conservés. [Registre A/B/C](docs/WORK-INTEGRATION-REGISTER-20261011.md), [six transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md), Claude conserve ses responsabilités ; aucune affectation imposée.
+Work intégrateur/qualité exclusif ; A–F acquis, aucune reprise inutile ni grand moteur concurrent. [Registre](docs/WORK-INTEGRATION-REGISTER-20261011.md), [six transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md), Claude garde ses responsabilités.
 
-**M acquis** : [38166999008](docs/evidence/resume-2027-20261011/M-CI-RESULTS.md), compilation stricte et33 Robolectric verts ;16 JUnit purs locaux distincts. Grand texte/parcours Android et présentation legacy raccordés, aucun SPORT global adopté.
+M : [33 Robolectric verts et compilation](docs/evidence/resume-2027-20261011/M-CI-RESULTS.md),16 JUnit purs distincts ; grand texte/legacy qualifiés. Claude intégré a6a2326 ; **ff7987e** lu (graphes Santé), report suivant à qualifier, aucune adoption inventée.
 
-**K ART partiel** : [38162987228](docs/evidence/resume-2027-20261011/K-NATIVE-RESULTS.md), bibliothèque9+lecteur data-local après force-stop1 verts ; plateforme3 succès individuels, service rouge, Santé interrompue,4 non commencés. Aucun Galaxy/vrai Gemma. Les [28 originaux K/M/N](docs/evidence/resume-2027-20261011/ORIGINAL-ARTIFACTS.json) sont maintenant archivés Git, ZIP SHA256 vérifiés.
+K : [ART partiel](docs/evidence/resume-2027-20261011/K-NATIVE-RESULTS.md), bibliothèque9+lecteur data-local1 verts ; plateforme3 succès individuels, service rouge/Santé interrompue/4 non commencés. Les [originaux K/M/N/O](docs/evidence/resume-2027-20261011/ORIGINAL-ARTIFACTS.json) sont archivés, ZIP octets SHA256 vérifiés.
 
-**N terminé rouge** : [résultats](docs/evidence/resume-2027-20261011/N-CI-RESULTS.md). Grok6a23db1 :24 JUnit et4 anciens invariants verts,2 temporaires hors répertoire rouges ; adoption bloquée. SPORT4fdfc507 : suite multisport incompatible avec BrickPrograms Work, aucun test N exécuté. O réessaie les deux adaptateurs seuls avec27+11 invariants, sans replay Grok ; un test de reçu de compilation en échec passe.
+N : [24 JUnit Grok+4 invariants verts,2 temporaires rouges](docs/evidence/resume-2027-20261011/N-CI-RESULTS.md). O : [19 JUnit SPORT dont1 rouge ;27+11 contrôles dont10 violations](docs/evidence/resume-2027-20261011/O-CI-RESULTS.md). Collecteurs verts ≠ candidats acceptés. PR3/4 ouvertes brouillons. Grok64aaee4 inchangé sur PlaceIndexStore ; Mistral82e4312 contient un nouveau correctif douleur, **non testé dans O**. Aucun moteur adopté.
 
-PR3/4 ouvertes en brouillon. Grok64aaee4 (PlaceIndexStore inchangé), Mistralcbd54a72, Claudea6a2326 revérifiés. PMTiles/style/privacy restent candidats. Retours PR4/6112054273/6112712968, PR3/6112054409/6112272087/6112713123. Aucun merge ni écriture partenaire.
+P : [correctif service et plan natif](docs/evidence/resume-2027-20261011/P-NATIVE-PLAN.md), second START acquitté sans dupliquer ressources.15 Python et3 gardes CI verts. Campagne native autorisée ciblée :3 méthodes Robolectric SDK34/36, compilation fixtures, six cas K restants séparés, phases de service et lecteur UI après force-stop. Aucun ART P annoncé avant résultat. Pas de répétition des acquis K.
 
-Suite : lire SPORT O puis rendre les défauts internes ; corriger l'idempotence START d'un service déjà foreground et contre-éprouver sous Robolectric/ART. Phases de service pour localiser l'attente K, budgets individuels pour six cas restants. Bibliothèque/million/Binder/offline acquis non rejoués. Le checkpoint force-stop app-ui n'a pas été atteint dans K ; distinct du lecteur data-local.
+Suite : lire P réel et corriger tout défaut Android transversal ; préparer l'adoption sélective du complément Santé Claude et la requalification du correctif Mistral. Retours Grok6113121401 et précédents6112713123 ; Mistral6112712968/6112054273, retour O à publier.
 
-Galaxy/GPS/MapLibre/GPU, Santé privée dense, Gemma réel, TalkBack et SEC-O2 ouverts. Aucune rétention nouvelle d'heures GPS. APK utilisateur0.46.0/code56, Run65 38052466440, source eaa99df1581ff53c330272ed6ce73743764cc882.
-**Aucune APK utilisateur, Release, nouvelle Preview/version/signature/clé/poids/permission.** Fixtures debug CI internes, rapports seuls, rétention1jour.
+Galaxy/GPS/MapLibre/GPU, Santé privée dense, vraie inférence Gemma, TalkBack et SEC-O2 ouverts. Aucun nouveau stockage d'heures GPS/consentement. APK utilisateur0.46.0/code56, Run65 38052466440, source eaa99df1581ff53c330272ed6ce73743764cc882.
+**Aucune APK utilisateur, Release, nouvelle Preview/version/signature/clé/poids/permission.** Fixtures CI internes, rapports seuls, rétention1jour.

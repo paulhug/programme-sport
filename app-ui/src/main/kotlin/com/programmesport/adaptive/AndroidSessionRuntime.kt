@@ -173,13 +173,15 @@ class ActiveSessionService : Service() {
                 stop(); platform.background(SessionBackgroundState.BLOCKED); return START_NOT_STICKY
             }
             foreground = true
-            platform.background(SessionBackgroundState.RUNNING)
         }
         if (runtime.state.value.session?.id?.let { it != id } == true) {
             runtime.diagnostics.count("stale_service_intent")
             if (expectedSession == null) stop()
             return START_NOT_STICKY
         }
+        // A second visible START resets the adapter to STARTING while this service
+        // is already foreground. Acknowledge it without another observer/deadline.
+        platform.background(SessionBackgroundState.RUNNING)
         expectedSession = id
         runtime.restore()
         val kind = when (intent.getStringExtra("kind")) {

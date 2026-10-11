@@ -103,3 +103,9 @@ Aucun schéma SPORT parallèle, sidecar GPS, permission, clé ou bêta ajouté. 
 ## O — résultats N et sauvegarde
 
 Grok24 JUnit+4 invariants acquis,2 temporaires rouges ; non adopté. SPORT N arrêté avant exécution par dépendance multisport absente ; retry des deux adaptateurs seuls, erreur de banc Work conservée. Grok64aaee4 ajoute PMTiles/style/privacy, encore candidats sans nouveaux consentements/permissions. Mistralcbd54a72/Claudea6a2326 inchangés.28 originaux K/M/N publiés à l'identique, ZIP SHA256 vérifiés ; terminal réinitialisé documenté. Voir N-CI-RESULTS et O-RECOVERY.
+
+## P — frontière Android, candidats encore bloqués
+
+O réellement exécuté : SPORT19 JUnit dont1 échec,27+11 invariants dont10 violations ; responsable moteur Mistral, aucun adaptateur accepté. HEAD82e4312 apporte ensuite un correctif douleur, non testé dans O. Grok64aaee4 conserve les2 écritures temporaires hors répertoire ; 24 JUnit/4 anciens invariants acquis. Retour Grok6113121401. Claudeff7987e ajoute les graphes Santé grand texte, report suivant.
+
+Work corrige l'acquittement du second START d'un service déjà foreground, ajoute des phases typées et une campagne six cas K restants.15 tests hôte et3 gardes CI verts ; la compilation/ART attendent les reçus P. Données/notifications/permissions inchangées. OriginalO archivé avec SHA256 ; K/M/N également. Voir O-CI-RESULTS et P-NATIVE-PLAN.

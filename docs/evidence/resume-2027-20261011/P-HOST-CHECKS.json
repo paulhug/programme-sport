@@ -1,0 +1,61 @@
+{
+  "runtime": "Local Python3 host; no Android/ART",
+  "tests": {
+    "accelerator": {
+      "executed": 12,
+      "failures": 0
+    },
+    "platformProgress": {
+      "executed": 3,
+      "failures": 0
+    }
+  },
+  "ciGuards": {
+    "workflows": 13,
+    "supplyChain": "passed",
+    "refs": "passed",
+    "selfTrigger": "passed"
+  },
+  "changedSources": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSessionRuntime.kt",
+      "sha256": "5ebd6dd6223f774e87d478ecc44c10cab94f407db515c2d71da65304f9b7bc31"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionAndroidTest.kt",
+      "sha256": "54dc4e828f74b3304de9637505476036874592b763c1ec959e24a1211b24c3ed"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "sha256": "7f7745ac370fd53738bd6a8c675f4295935c321979a9a0da3fa33cc5129b71a3"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "sha256": "4459acac58de91a3ff5e4b355fc6c6e25caf8dee92c81203a4aaef01cabee60b"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "sha256": "2c343f2d698fca456d0c3d3506607a607875b94aab84dd9176385bab91f6fdfc"
+    },
+    {
+      "path": "tools/native-durability/test_accelerated.py",
+      "sha256": "9fe27b210857b90da4235cc0c69b2f05953cca59a76cae37971424dad3b41450"
+    },
+    {
+      "path": "tools/native-durability/platform_progress.py",
+      "sha256": "5e6c217f047d51a96100b99f7c920f2b6c48fc13df8cf5b4e358e56a696bc288"
+    },
+    {
+      "path": "tools/native-durability/test_platform_progress.py",
+      "sha256": "86a7aa75409739b1d91e71159d6fc44ec5944106ea6fd4e1a35eaf43b95ca7ef"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha256": "9266988cd126ce1dfc5f1c4f612ee8afd9ba84185dbede81c47f7646ae794965"
+    },
+    {
+      "path": ".github/workflows/work-native-2027.yml",
+      "sha256": "77de2c4da5d12692b836cf6e2ba752840e4556aed3db706c28f9a180a08d29cb"
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "format": 1,
+  "candidateOnly": true,
+  "notIntegrated": true,
+  "workRemoteSha": "ce9270b94819c14306418820991fa6246c69a123",
+  "candidateSources": [
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt",
+      "gitBlob": "a388b74f07200b41401cec124c03d25ea091a9e9",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "b9296b002abc82f37ef032a4e7e755c6b9dd2977b384334fe249e6f0cc85a76f"
+    },
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "engine-core/src/main/kotlin/com/programmesport/ProgressionStates.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/main/kotlin/com/programmesport/ProgressionStates.kt",
+      "gitBlob": "380ade938a40e453576fba8dfb5f415f9a7cd7de",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "31547de771ba383c53f6879c3935fdce84cb87129aaa51fd86119b8ca0797541"
+    },
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+      "gitBlob": "b8c4d4699028a50e039883443369236e22d3d128",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "692cb35d0f69f1498be260e0b91d7c1bcc162d24973156630c1fb19c5095f37b"
+    },
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "HANDOFF.md",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/HANDOFF.md",
+      "gitBlob": "beef1bc7a695afad2678f91c2650470063c66e71",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "60768c6b9b36ecae3adb522b75c2cef126f43ba80082e91efd0b44bc9e0c48a0"
+    },
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SportDecisionsTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/SportDecisionsTest.kt",
+      "gitBlob": "3d599bc7cb105c13687c2ee8df4d32fb7de4fb00",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "dc5d84d0ea8849028a7bc64dafe3b209818b77d8d0eb5c148da06a57d316451c"
+    },
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "engine-core/src/test/kotlin/com/programmesport/ProgressionStatesTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/ProgressionStatesTest.kt",
+      "gitBlob": "30fcd27aeb270d0951e117e970cf9c860fc2e1e1",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "c1133e9b1082c22871b2e34aeaee097f258f31ca3b55cc6c3932c9c0b38bef19"
+    },
+    {
+      "owner": "sport",
+      "sha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+      "path": "engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt",
+      "gitBlob": "7bbfd26a18a4b885d6e412f7b03ebdd601dc9475",
+      "repository": "paulhug/programme-sport-lab",
+      "sha256": "ee78d40963682ef5258f3ee6af3d688853f058c5274fd65621bd0aaaa18141f4"
+    }
+  ],
+  "verifiedToolchain": {
+    "kotlin-build-tools-compat-2.4.20.jar": "937d2961fc0b957a50c3d85a14fcc1bd0585f2229164136895b623691660c9b4",
+    "kotlinx-coroutines-core-jvm-1.8.0.jar": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+    "kotlin-tooling-core-2.4.20.jar": "5fc5db083803232857408ed5c25bcc307c703b04bdef6cb2c34ebf4db611a622",
+    "kotlin-stdlib-2.4.20.jar": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f",
+    "kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8",
+    "kotlin-daemon-client-2.4.20.jar": "89532756fc258fbde177cf1654383f15127c048d17525141c922e9aa0969d997",
+    "kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+    "kotlin-build-tools-api-2.4.20.jar": "47a622dce7231b1916334b69a00bc1094adf6577e6492f9f06b3d9c2450fe459",
+    "kotlin-reflect-1.6.10.jar": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "hamcrest-core-1.3.jar": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+    "kotlin-build-tools-cri-impl-2.4.20.jar": "277d2acc8f7dbef364dca33f777b9ceeaf5fd803f07652c2bda14e155f83076f",
+    "kotlin-build-tools-impl-2.4.20.jar": "68fb6f266a66463a1ba3ddb99b96e5eb202ab19a5ca4e3b56dad5eec62641c7d",
+    "kotlin-daemon-embeddable-2.4.20.jar": "eef72cf8f17e6d98d33e5b7c7e1cab31a1cf5fc34084dd5e563e7b1f3ef53435",
+    "kotlin-compiler-embeddable-2.4.20.jar": "cf97161430683fb9af96dc6a7017ffae1fe8737b80d12eee11f2fe3e76f8ded8",
+    "kotlin-script-runtime-2.4.20.jar": "fc5a19df78be445d84e8352e0d01098a6a8181324aa50c6f7bf850338e81e1b4",
+    "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "junit-4.13.2.jar": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+    "kotlin-compiler-runner-2.4.20.jar": "cc467c5b63daa7441d6bfb72f3d559d68836ce61cdbf9fc8e1e3a76ec4883d2e"
+  },
+  "sourceBuiltWorkArtifacts": {
+    "domain-model/build/libs/domain-model.jar": "e56deb17f62040e8565a27cc977cab6ec76eec60ad0c078e5ba2532871f7e86a"
+  },
+  "groups": {
+    "sport": {
+      "compiled": true,
+      "fixture": {
+        "candidateOnly": true,
+        "notIntegrated": true,
+        "runtime": "Local JDK17 against unchanged candidate files and exact compiled Work source; not Android",
+        "checked": 27,
+        "violations": 2,
+        "cases": [
+          {
+            "id": "digest.same_inputs",
+            "passed": true,
+            "expected": "same digest",
+            "observed": "1f2de704"
+          },
+          {
+            "id": "digest.recorded_distance_control",
+            "passed": true,
+            "expected": "different digest",
+            "observed": "4a975d4"
+          },
+          {
+            "id": "digest.goal_target",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "112b8107 == 1f2de704"
+          },
+          {
+            "id": "digest.goal_priority",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "b89bbc3 == 1f2de704"
+          },
+          {
+            "id": "digest.pain_resolved",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "4c04a252 == 1f2de704"
+          },
+          {
+            "id": "digest.pain_expiry",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "9161b0e == 1f2de704"
+          },
+          {
+            "id": "digest.pain_red_flag",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "651a3bc9 == 1f2de704"
+          },
+          {
+            "id": "digest.equipment_values",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "47b82223 == 1f2de704"
+          },
+          {
+            "id": "digest.easy_pace",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "42659c1f == 1f2de704"
+          },
+          {
+            "id": "digest.row_technique",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "4a80a279 == 1f2de704"
+          },
+          {
+            "id": "digest.row_rir",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "122271c6 == 1f2de704"
+          },
+          {
+            "id": "digest.row_laterality",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "3e24588b == 1f2de704"
+          },
+          {
+            "id": "digest.original_prescription",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "57719fa9 == 1f2de704"
+          },
+          {
+            "id": "digest.activity_context",
+            "passed": true,
+            "expected": "different digest after a decision input changes",
+            "observed": "6fae5575 == 1f2de704"
+          },
+          {
+            "id": "digest.test_respected",
+            "passed": true,
+            "expected": "different digest after test validity/protocol changes",
+            "observed": "45184c69 == 1f2de704"
+          },
+          {
+            "id": "digest.test_protocol",
+            "passed": true,
+            "expected": "different digest after test validity/protocol changes",
+            "observed": "21df23 == 1f2de704"
+          },
+          {
+            "id": "baseline.laterality_is_not_rir",
+            "passed": true,
+            "expected": "bilateral despite RIR=3",
+            "observed": "Dose(sets=3, reps=8, seconds=null, distanceM=null, loadLabel=poids du corps, perSide=false, restSeconds=60, targetRir=3)"
+          },
+          {
+            "id": "evidence.recorded_date",
+            "passed": true,
+            "expected": "at=1799654400000",
+            "observed": "EvidenceRef(kind=ACTIVITY, id=early, at=1799654400000)"
+          },
+          {
+            "id": "baseline.date_matches_cited_activity",
+            "passed": true,
+            "expected": "at=1799654400000",
+            "observed": "at=1799654400000"
+          },
+          {
+            "id": "control.real_exposures",
+            "passed": true,
+            "expected": "two real Work exposures",
+            "observed": "[early, late]"
+          },
+          {
+            "id": "control.work_rejects_red_flag",
+            "passed": true,
+            "expected": "Work rejects unchanged effort under active red flag",
+            "observed": "[Effort interrompu : signal d’alerte actif.]"
+          },
+          {
+            "id": "cause.must_not_invent_protection",
+            "passed": false,
+            "expected": "refused unchanged effort cannot claim PAIN_PROTECTION",
+            "observed": "PAIN_PROTECTION"
+          },
+          {
+            "id": "evidence.excludes_expired_pain",
+            "passed": true,
+            "expected": "expired pain absent",
+            "observed": "[EvidenceRef(kind=PAIN, id=pain, at=1799827200000)]"
+          },
+          {
+            "id": "multisport.repeated_phase_identity",
+            "passed": true,
+            "expected": "third dose refers to phase 3",
+            "observed": "[Aucune exposition récente à cet exercice., Technique non confirmée sur les séries enregistrées., Phase 3 de la discipline run.]"
+          },
+          {
+            "id": "progress.faster_fixed_distance",
+            "passed": true,
+            "expected": "no stagnation: same 10 km becomes faster",
+            "observed": "null"
+          },
+          {
+            "id": "progress.incomparable_distances",
+            "passed": true,
+            "expected": "no stagnation inferred from incomparable distances",
+            "observed": "null"
+          },
+          {
+            "id": "progress.filtered_date_identity",
+            "passed": false,
+            "expected": "if candidate reports duration plateau, date must identify d2",
+            "observed": "Stagnation(lastProgressAt=1796112000000, exposuresSince=3, evidence=[d2, d3, d4])"
+          }
+        ]
+      },
+      "additional": {
+        "candidateOnly": true,
+        "notIntegrated": true,
+        "runtime": "Synthetic JVM against Work models and unchanged lab candidate; no Android or Galaxy",
+        "checked": 11,
+        "violations": 8,
+        "cases": [
+          {
+            "id": "control.cancelled_activity_changes_work_exposures",
+            "passed": true,
+            "observed": "completedCount=1, cancelledCount=0"
+          },
+          {
+            "id": "digest.activity_state",
+            "passed": false,
+            "observed": "digestChanged=false"
+          },
+          {
+            "id": "control.target_rest_changes_prescription_fact",
+            "passed": true,
+            "observed": "prescriptionFactChanged"
+          },
+          {
+            "id": "digest.target_rest",
+            "passed": false,
+            "observed": "digestChanged=false"
+          },
+          {
+            "id": "digest.target_rir",
+            "passed": false,
+            "observed": "digestChanged=false"
+          },
+          {
+            "id": "digest.goal_direction",
+            "passed": false,
+            "observed": "digestChanged=false"
+          },
+          {
+            "id": "digest.goal_creation",
+            "passed": false,
+            "observed": "digestChanged=false"
+          },
+          {
+            "id": "digest.coach_max_minutes",
+            "passed": false,
+            "observed": "digestChanged=false"
+          },
+          {
+            "id": "digest.distinct_goal_identity_must_not_collide",
+            "passed": false,
+            "observed": "digestsEqual=true"
+          },
+          {
+            "id": "control.same_distance_plateau_exists",
+            "passed": true,
+            "observed": "plateauPresent=true"
+          },
+          {
+            "id": "progress.first_distance_outlier_keeps_comparable_plateau",
+            "passed": false,
+            "observed": "baselinePresent=true, withOutlierPresent=false"
+          }
+        ]
+      },
+      "candidateTests": {
+        "runtime": "Local JDK17/JUnit4; unchanged candidate tests against Work classes; not Android",
+        "tests": 19,
+        "failures": 1,
+        "ignored": 0,
+        "successful": false,
+        "details": [
+          {
+            "test": "seance multisport - chaque phase porte sa discipline, aucune cause fabriquee(com.programmesport.SportDecisionsTest)",
+            "exception": "java.lang.AssertionError",
+            "message": ""
+          }
+        ]
+      }
+    }
+  },
+  "status": "COMPLETED; CANDIDATES NOT ADOPTED"
+}

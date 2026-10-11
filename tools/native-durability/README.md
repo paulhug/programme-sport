@@ -150,3 +150,9 @@ si nécessaire son ACL limitée à l'utilisateur runner (pas MODE=0666 global). 
 pendant les onze minutes de build du run E ; cause de cette révocation non déterminée.
 L'entrée `ui_platform.py` remplace `platform.py`, qui masquait le module standard Python dans
 le hook d'exception Ubuntu. Les commandes vivantes sont mises à jour ; reçus historiques intacts.
+
+## Campagne P : `pending-K`
+
+`python3 tools/native-durability/accelerated.py --campaign pending-K --output build/reports/work-native`
+
+Six frontières K incomplètes, invocations et budgets individuels, poursuite après un échec et bilan persisté après chaque cas. Bibliothèque/data-local reader/million/Binder/offline acquis exclus. Le lecteur UI force-stop suit le cas Activity, distinct du lecteur data-local. Listener AtomicFile avant attentes ; collecteur strict de progression en finally, rapport partiel jamais qualifiant. [Plan et budgets](../../docs/evidence/resume-2027-20261011/P-NATIVE-PLAN.md). Aucun APK publié/Galaxy/poids réel.

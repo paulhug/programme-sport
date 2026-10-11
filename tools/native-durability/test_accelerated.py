@@ -15,6 +15,32 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_pending_campaign_never_repeats_acquired_k_cases(self):
+        suites = module.suite_plan("pending-K")
+        self.assertEqual(6, len(suites))
+        joined = repr(suites)
+        for acquired in (module.LIBRARY, "nativeCipherMillionFinePoints", "isolatedInferenceServiceReportsMissingWeights", "productionOfflineFactoryReopensReadyPackages"):
+            self.assertNotIn(acquired, joined)
+        for name, command, timeout, require_fine in suites:
+            self.assertEqual(1, command[command.index("--classes") + 1].count("#"))
+            self.assertFalse(require_fine)
+            self.assertLessEqual(timeout, 300)
+            self.assertEqual(name == "activity", "--force-stop" in command)
+
+    def test_failed_case_keeps_its_receipt_and_does_not_starve_the_next_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = {"status": "NOT_COMPLETED"}
+            plans = [("first", ["first-harness"], 7, False), ("second", ["second-harness"], 11, False)]
+            failure = subprocess.CalledProcessError(1, ["first-harness"])
+            with patch.object(module.subprocess, "run", side_effect=[failure, subprocess.CompletedProcess([], 0)]) as invoke:
+                failures = module.run_suites(plans, "synthetic-adb", "synthetic-serial", Path(directory), report)
+            self.assertEqual(2, invoke.call_count)
+            self.assertEqual([{"suite": "first", "category": "CalledProcessError"}], failures)
+            saved = json.loads((Path(directory) / "accelerated.json").read_text())
+            self.assertEqual("FAILED_OR_INCOMPLETE", saved["suites"][0]["status"])
+            self.assertEqual("VALIDÉ INSTRUMENTATION", saved["suites"][1]["status"])
+            self.assertEqual("NOT_COMPLETED", saved["status"])
+
     def test_failure_categories_do_not_export_private_host_content(self):
         log = """PANIC: Unknown AVD name /private/person/device
         Failed to initialize GL emulation https://private.invalid/map?token=secret
