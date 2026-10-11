@@ -22,6 +22,12 @@ def receipt():
 
 
 class PlatformProgressTest(unittest.TestCase):
+    def test_map_phase_is_metadata_without_a_coordinate_or_an_invented_pass(self):
+        data = receipt()
+        data["active_case"]["last_phase"] = "MAP_FIRST_FIX"
+        self.assertEqual(data, module.validate(data, [CASE]))
+        with self.assertRaises(ValueError): runner.classify(data)
+
     def test_timeout_phase_is_retained_but_cannot_qualify_native_execution(self):
         data = receipt()
         self.assertEqual(data, module.validate(data, [CASE]))

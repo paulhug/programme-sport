@@ -1,0 +1,11 @@
+# T — deux frontières MapLibre restantes
+
+Q prouve la compilation et le service ; deux cartes échouent réellement. Work garde les invariants de transport, les limites réseau et la localisation éphémère.
+
+Le SDK13.6.1 sépare HttpRequest.cancelRequest (puis annulation de son pointeur natif) d'une réponse au demandeur encore vivant (NativeHttpRequest.handleFailure). La révocation produit appelait seulement cancelRequest sur le transport : le demandeur SDK pouvait rester en attente lors du rechargement identique. T distingue revokeConsent (annule IO et termine une seule fois le demandeur par refus générique) et cancelRequest SDK (aucune réponse à l'objet détruit). Callback de révocation hors du verrou transport ; le verrou/pointeur du SDK reste propriétaire de sa durée de vie. Réponses tardives et remplacements filtrés par identité. Deux contre-épreuves Kotlin transport ajoutées, pas encore exécutées à publication.
+
+Sources primaires exactes : [NativeHttpRequest](https://github.com/maplibre/maplibre-native/blob/android-v13.6.1/platform/android/MapLibreAndroid/src/main/java/org/maplibre/android/http/NativeHttpRequest.java), [MapLibreMap](https://github.com/maplibre/maplibre-native/blob/android-v13.6.1/platform/android/MapLibreAndroid/src/main/java/org/maplibre/android/maps/MapLibreMap.java), [StyleImpl](https://github.com/maplibre/maplibre-native/blob/android-v13.6.1/src/mln/style/style_impl.cpp). Une hypothèse de non-rechargement du JSON identique est écartée : parse() réinitialise les sources. La qualification ART du correctif est encore nécessaire.
+
+Le premier test position combinait plusieurs attentes sous at(point). T distingue frame, fix livré, position visible et reprise par phases typées sans coordonnées. Les trois fournisseurs Android de test partagent la même observation synthétique, et un fix frais est publié via LocationManager après démarrage du renderer. Aucun callback direct, fausse horloge ou assouplissement de fraîcheur du contrôleur. Ce changement de fixture ne prouve pas la cause du premier échec Q et ne corrige pas magiquement le GPS Galaxy.
+
+Profil pending-Q : les deux seuls cas MapLibre rouges, budgets180s chacun ; ne rejoue pas les4cas/lecteur Q ni K.19Python hôte verts. Compilation/tests Kotlin et ART T à qualifier après les campagnes R et S déjà préparées, sans annuler un run actif.

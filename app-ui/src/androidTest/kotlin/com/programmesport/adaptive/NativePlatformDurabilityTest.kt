@@ -110,6 +110,7 @@ class NativePlatformDurabilityTest {
                     null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize())
             }}}
             await {scenario.onActivity {a->find(a.window.decorView)?.getMapAsync {map.set(it)}};map.get()!=null && requested.get()>0}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_FIRST_REQUEST)
             val moved=GeoPoint(45.01,6.01)
             scenario.onActivity {center=moved}
             await {
@@ -117,13 +118,17 @@ class NativePlatformDurabilityTest {
                 scenario.onActivity {map.get().cameraPosition.target?.let {matched=RouteMath.distance(moved,GeoPoint(it.latitude,it.longitude))<1}}
                 matched
             }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_CAMERA_MOVED)
             assertFalse(held.isCompleted) // camera advanced while actual SDK resource requests were held
             scenario.onActivity {online=false}
             await {GuardedMapResources.activeRequests==0 && !GuardedMapResources.online.get()}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REVOKED)
             held.complete(Unit)
             val before=requested.get()
             scenario.onActivity {online=true}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REENABLED)
             await {requested.get()>before}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_REQUEST_RESUMED)
             val snapshot=java.util.concurrent.atomic.AtomicReference<android.graphics.Bitmap>()
             var pixelsVisible=false
             await {
@@ -138,6 +143,7 @@ class NativePlatformDurabilityTest {
                 if(!pixelsVisible)scenario.onActivity {map.get().snapshot {snapshot.set(it)}}
                 pixelsVisible
             }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_PIXELS_VISIBLE)
         } finally {
             scenario.close();GuardedMapResources.setOnline(false)
             org.maplibre.android.MapLibre.setModuleProvider(standard)
@@ -158,15 +164,24 @@ class NativePlatformDurabilityTest {
         val manager=app.getSystemService(android.location.LocationManager::class.java)
         val wasEnabled=manager.isLocationEnabled
         if(!wasEnabled)shell("cmd location set-location-enabled true")
+        // The production controller uses fused/current plus continuous GPS/network.
+        // All available test providers share the same synthetic observation: an unrelated
+        // fused sample must not compete with the GPS observation this fixture inspects.
+        val testProviders=listOf(android.location.LocationManager.FUSED_PROVIDER,
+            android.location.LocationManager.GPS_PROVIDER,android.location.LocationManager.NETWORK_PROVIDER)
         @Suppress("DEPRECATION")
-        manager.addTestProvider(android.location.LocationManager.GPS_PROVIDER,false,false,false,false,false,false,false,
-            android.location.Criteria.POWER_LOW,android.location.Criteria.ACCURACY_FINE)
-        manager.setTestProviderEnabled(android.location.LocationManager.GPS_PROVIDER,true)
+        for(provider in testProviders) {
+            manager.addTestProvider(provider,false,false,false,false,false,false,false,
+                android.location.Criteria.POWER_LOW,android.location.Criteria.ACCURACY_FINE)
+            manager.setTestProviderEnabled(provider,true)
+        }
         val controller=OutdoorLocationController(app)
         fun inject(p:GeoPoint) {
-            manager.setTestProviderLocation(android.location.LocationManager.GPS_PROVIDER,android.location.Location(android.location.LocationManager.GPS_PROVIDER).apply {
-                latitude=p.lat;longitude=p.lon;accuracy=4f;time=System.currentTimeMillis();elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
-            })
+            testProviders.forEach { provider ->
+                manager.setTestProviderLocation(provider,android.location.Location(provider).apply {
+                    latitude=p.lat;longitude=p.lon;accuracy=4f;time=System.currentTimeMillis();elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
+                })
+            }
         }
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         val point=GeoPoint(45.0,6.0)
@@ -221,7 +236,14 @@ class NativePlatformDurabilityTest {
                 }}
                 map.get()!=null && renderedFrames.get()>0
             }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_FRAME)
+            // Publish a fresh sample after renderer startup, through LocationManager.
+            delay(2_500)
+            scenario.onActivity {inject(point)}
+            await {controller.state.value.fix?.point==point}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_FIX)
             await {at(point)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_POSITION)
             scenario.onActivity {map.get().easeCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLng(
                 org.maplibre.android.geometry.LatLng(45.02,6.02)),3_000)}
             repeat(5) {i->scenario.onActivity {inject(point.copy(lat=45.0+(i+1)*.001))};delay(50)}
@@ -232,7 +254,9 @@ class NativePlatformDurabilityTest {
             delay(2_500)
             scenario.onActivity {inject(latest)}
             await {controller.state.value.fix?.point==latest}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_UPDATED_FIX)
             await {at(latest)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_UPDATED_POSITION)
             scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
             scenario.onActivity {controller.setSession(true,false);assertNull(controller.state.value.fix)}
             val resumed=point.copy(lat=45.006)
@@ -240,9 +264,13 @@ class NativePlatformDurabilityTest {
             scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
             scenario.onActivity {controller.setSession(true,true)}
             await {renderedFrames.get()>beforeResume}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_RESUME_FRAME)
+            delay(2_500)
             scenario.onActivity {inject(resumed)}
             await {controller.state.value.fix?.point==resumed}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_RESUMED_FIX)
             await {at(resumed)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_RESUMED_POSITION)
             scenario.onActivity {assertNotNull(map.get().style!!.getImage("local-label-0"))}
             val rendered=java.util.concurrent.atomic.AtomicReference<android.graphics.Bitmap>()
             scenario.onActivity {map.get().snapshot {rendered.set(it)}}
@@ -257,11 +285,11 @@ class NativePlatformDurabilityTest {
         } finally {
             scenario.onActivity {controller.close();assertNull(controller.state.value.fix)}
             scenario.close()
-            manager.removeTestProvider(android.location.LocationManager.GPS_PROVIDER)
+            testProviders.forEach { provider -> runCatching { manager.removeTestProvider(provider) } }
             shell("appops set ${app.packageName} android:mock_location deny")
             if(!wasEnabled)shell("cmd location set-location-enabled false")
         }
-        // Injected Android GPS-provider observations → real controller → native renderer.
+        // Consistent injected Android test-provider observations → real controller → native renderer.
         // This does not measure a satellite fix, source accuracy, Galaxy or OEM behaviour.
     }
 
@@ -590,3 +618,4 @@ class NativePlatformDurabilityTest {
         } finally {scenario.close()}
     }
 }
+

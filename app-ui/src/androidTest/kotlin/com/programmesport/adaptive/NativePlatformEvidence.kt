@@ -20,6 +20,10 @@ class NativePlatformEvidence : RunListener() {
         SERVICE_PAUSE_REQUESTED, SERVICE_PAUSED,
         SERVICE_STALE_NOTIFICATION_SENT, SERVICE_STALE_NOTIFICATION_REJECTED,
         SERVICE_ABORT_REQUESTED, SERVICE_STOPPED,
+        RASTER_FIRST_REQUEST, RASTER_CAMERA_MOVED, RASTER_NETWORK_REVOKED,
+        RASTER_NETWORK_REENABLED, RASTER_REQUEST_RESUMED, RASTER_PIXELS_VISIBLE,
+        MAP_FIRST_FRAME, MAP_FIRST_FIX, MAP_FIRST_POSITION,
+        MAP_UPDATED_FIX, MAP_UPDATED_POSITION, MAP_RESUME_FRAME, MAP_RESUMED_FIX, MAP_RESUMED_POSITION,
     }
     companion object {
         @Volatile private var active: NativePlatformEvidence? = null
@@ -72,3 +76,4 @@ class NativePlatformEvidence : RunListener() {
         catch(t:Throwable) {file.failWrite(stream);throw t}
     }
 }
+

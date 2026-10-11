@@ -1,0 +1,21 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 3706,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": false,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+      "status": "passed",
+      "last_phase": "SERVICE_STOPPED",
+      "duration_ms": 50486.758009
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 5498,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+      "status": "failed",
+      "failure_category": "IllegalStateException",
+      "duration_ms": 136610.207206
+    }
+  ],
+  "application_apk_sha256": "4b40744610d349fa0903c1666ef35bebf2d6270a956404ce073859e12fe1d0d9",
+  "test_apk_sha256": "7e243375c4984d9a9c7c588c88ca2c964a4ad1a5edd5054ed3280dd29b6a0e17"
+}

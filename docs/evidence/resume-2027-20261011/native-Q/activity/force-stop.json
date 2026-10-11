@@ -1,0 +1,29 @@
+{
+  "level": "process r\u00e9ellement tu\u00e9",
+  "mechanism": "adb am force-stop",
+  "writer_pid": 7263,
+  "writer_alive_before_kill": true,
+  "writer_absent_after_kill": true,
+  "new_reader_pid": true,
+  "checkpoint_rows": 3,
+  "reader": {
+    "level": "Android instrumentation",
+    "api": 34,
+    "abi": "x86_64",
+    "process_pid": 7366,
+    "device_model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "tests": [
+      {
+        "class": "com.programmesport.adaptive.NativePlatformProcessCheckpointTest",
+        "test": "realApplicationAfterHostForceStop",
+        "status": "passed",
+        "duration_ms": 14930.738579
+      }
+    ]
+  }
+}

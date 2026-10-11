@@ -58,7 +58,7 @@ internal object GuardedMapResources {
     fun register(request:GuardedTileRequest) {requests.add(request)}
     fun unregister(request:GuardedTileRequest) {requests.remove(request)}
     internal val activeRequests get()=requests.size
-    fun setOnline(enabled:Boolean) {online.set(enabled);if(!enabled)requests.toList().forEach {it.cancelRequest()} }
+    fun setOnline(enabled:Boolean) {online.set(enabled);if(!enabled)requests.toList().forEach {it.revokeConsent()} }
     private var installed = false
     @Synchronized fun initialize(context: Context): Boolean {
         if (Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) return false
@@ -85,10 +85,12 @@ internal class GuardedTileRequest(
 ) : HttpRequest {
     private val gate = Any()
     private var job: Job? = null
+    private var completion: HttpResponder? = null
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
         dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
         synchronized(gate) {
             job?.cancel()
+            completion = responder
             GuardedMapResources.register(this)
             job = CoroutineScope(Dispatchers.IO).launch {
                 try {
@@ -108,28 +110,50 @@ internal class GuardedTileRequest(
                     if(response.status>=400)GuardedMapResources.failures.update {it+1}
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
-                        if (isActive && GuardedMapResources.online.get())
+                        if (isActive && GuardedMapResources.online.get() && completion === responder) {
+                            completion = null
                             responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControl,
                                 response.expires,response.retryAfter,response.rateLimitReset,response.body)
+                        }
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
                     if(GuardedMapResources.online.get()) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
                     synchronized(gate) {
-                        if (isActive) responder.handleFailure(1, "Fond cartographique indisponible")
+                        if (isActive && completion === responder) {
+                            completion = null
+                            responder.handleFailure(1, "Fond cartographique indisponible")
+                        }
                     }
                 } finally {
                     val completed=currentCoroutineContext()[Job]
                     synchronized(gate) {
                         // An old cancelled coroutine must not unregister its replacement.
-                        if(job===completed) {job=null;GuardedMapResources.unregister(this@GuardedTileRequest)}
+                        if(job===completed) {job=null;completion=null;GuardedMapResources.unregister(this@GuardedTileRequest)}
                     }
                 }
             }
         }
     }
-    override fun cancelRequest() = synchronized(gate) { job?.cancel(); job = null;GuardedMapResources.unregister(this) }
+    // SDK cancellation owns native request destruction: never answer that callback.
+    override fun cancelRequest() = synchronized(gate) {
+        job?.cancel(); job = null; completion = null; GuardedMapResources.unregister(this)
+    }
+    // Product revocation is different: the SDK still owns a pending resource. Finish it
+    // with a generic denial before returning; cancelling only IO can leave that resource
+    // pending across an identical style reload, preventing its authorized retry.
+    internal fun revokeConsent() {
+        val pending = synchronized(gate) {
+            val owned = completion
+            completion = null
+            job?.cancel(); job = null; GuardedMapResources.unregister(this)
+            owned
+        }
+        // The SDK's responder lock/native-pointer check owns the callback lifetime.
+        // Do not hold our transport gate while entering that independent lock/JNI.
+        pending?.handleFailure(1, "Fond distant désactivé")
+    }
 }
 
 /** Restrict the specialized engine to the exact published layers and visible raster tile URLs. */
@@ -509,3 +533,4 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     return JsonObject(mapOf("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
         "sources" to JsonObject(sources),"layers" to JsonArray(rendered))).toString()
 }
+

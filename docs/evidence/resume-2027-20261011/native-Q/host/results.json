@@ -1,0 +1,62 @@
+{
+  "phase": "P-compile",
+  "runtime": "GitHub runner; Android and instrumented-fixture compilation plus selected Robolectric SDK34/36 service regression; ART separately; no physical device or Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "88731d64d815c3670241ba63b63600526a0ea5ee6852fcfc6f99e198cd00074a",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "pausedSessionUsesOrdinaryNotificationAndNoLiveService[34]",
+          "seconds": 7.274,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources[34]",
+          "seconds": 0.263,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService[34]",
+          "seconds": 0.456,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pausedSessionUsesOrdinaryNotificationAndNoLiveService",
+          "seconds": 6.491,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources",
+          "seconds": 0.209,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService",
+          "seconds": 0.87,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

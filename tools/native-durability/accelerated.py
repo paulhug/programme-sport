@@ -42,11 +42,12 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
-    if campaign == "pending-K":
+    if campaign in {"pending-K", "pending-Q"}:
+        pending = PENDING_K if campaign == "pending-K" else tuple(row for row in PENDING_K if row[0] in {"raster", "map-lifecycle"})
         return [(name, [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
                     "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#" + method]
                     + (["--force-stop"] if name == "activity" else []), timeout, False)
-                for name, method, timeout in PENDING_K]
+                for name, method, timeout in pending]
     return [
         ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"], 600, False),
         ("platform", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--force-stop",
@@ -166,7 +167,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q"), default="full")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)

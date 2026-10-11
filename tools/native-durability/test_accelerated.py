@@ -34,6 +34,12 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             self.assertEqual(1, receipt["files"])
             self.assertEqual({"allocatedBytes", "logicalBytes", "files"}, set(receipt))
 
+    def test_pending_q_keeps_only_the_two_failed_native_map_cases(self):
+        plan = module.suite_plan("pending-Q")
+        self.assertEqual(["raster", "map-lifecycle"], [row[0] for row in plan])
+        self.assertTrue(all(row[2] == 180 for row in plan))
+        self.assertNotIn("--force-stop", repr(plan))
+
     def test_pending_campaign_never_repeats_acquired_k_cases(self):
         suites = module.suite_plan("pending-K")
         self.assertEqual(6, len(suites))
