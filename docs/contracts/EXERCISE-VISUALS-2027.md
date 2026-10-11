@@ -219,3 +219,70 @@ répétitions ») ; notation illisible → repères du guide, jamais de valeur d
 l'état sauvegardé change avec la frise. Depuis l'éditeur d'adaptation, la fiche garde les repères
 du guide (la dose y est en cours de modification).
 
+
+## 11. Vignettes : le dessin de la fiche (recette Galaxy 0.46, WC-G46-PED-01)
+
+État : **conçu et codé par Claude** ; compilation Android, Robolectric et Galaxy : Work (CW-PEDAGOGY-003).
+
+Constat Galaxy : la vignette du développé couché (catalogue, sélecteurs, recherche, éditeur de séance)
+était encore l'ancien croquis, alors que sa fiche montre la figure 2027. **Standard** : la vignette d'un
+exercice est le dessin de **sa** fiche.
+
+- **Exercice guidé** (`GuideThumbnails`, `GuideThumbnail2027`) : la figure de l'explorateur — même
+  gréement, mêmes mains et pieds, même matériel — à **une phase retenue**, rendu léger (sans fibres ni
+  contours découpés), **sans texte**, sans trajectoire, sans amplitude ni articulations, rôle principal
+  seul en couleur, cadre carré autour du corps. Le test vérifie que ses opérations de dessin sont celles
+  de la figure de la fiche à la même phase (rien n'est redessiné ni simplifié à part).
+
+  | Guide | Phase retenue | Pourquoi |
+  | --- | --- | --- |
+  | Développé couché | Descente | banc, prise et trajet se lisent ensemble ; bras tendus, la figure ne dirait qu'un maintien de barre |
+  | Squat | Bas | silhouette du geste, barre sur les trapèzes |
+  | Soulevé de terre | Départ au sol | ce qui le distingue d'une station debout barre en main |
+  | Traction | Menton au-dessus | la suspension seule ne dit pas la traction |
+  | Pompe | Haut | la planche se lit en petit ; plus bas, la figure se colle au sol et le muscle principal sort du champ |
+
+  ![Choix des vignettes, clair](previews/guide-thumbnails-light.png)
+  ([sombre](previews/guide-thumbnails-dark.png) ; phase retenue entourée, 160 px et 48 px.)
+
+- **Exercice sans guide** : la posture de départ de **sa** planche de poses, celle que sa fiche montre —
+  inchangé, donc cohérent exercice par exercice. Aucune vignette générique, aucune pose d'un autre
+  exercice.
+- **Repli** : si la préparation échoue, la planche de l'exercice ; pendant la préparation (une fois par
+  thème et par processus, hors fil principal), le fond seul.
+- Lisibilité à 40–48 px : le développé couché, le squat et le soulevé de terre se reconnaissent ; la
+  traction reste une silhouette fine (la barre fixe, vue de bout en profil, est un point) — limite connue,
+  pas de barre inventée en travers.
+
+## 12. Vers une vraie 3D manipulable — choix et programme de production
+
+État : **choix de conception fait ; aucune 3D codée ni livrée.** La figure reste de profil.
+
+**Choix** : un gréement 3D maison, en Kotlin pur dans ce module, **prolongement du gréement de profil**
+(mêmes os, mêmes contraintes de cinématique inverse — pied au sol, mains sur la barre, barre au-dessus du
+milieu du pied) auquel s'ajoutent les degrés de liberté hors du plan que les guides disent déjà en mots et
+en gros plans : écartement des coudes au développé couché (45–70° du tronc), largeur de prise, largeur des
+pieds et ouverture des genoux au squat, rotation des épaules à la traction. Rendu : caméra orbitale
+projetée en logiciel, volumes ombrés triés en profondeur, sortie dans le **même format neutre `DrawOp`**
+— donc le même pipeline natif (`NativeDrawOps`), les mêmes couleurs de rôle, des zones de toucher
+projetées. Ni moteur 3D tiers, ni modèle humain sous licence, ni WebView.
+
+**Écartés** : Filament/SceneView avec un modèle glTF articulé (licence et provenance des actifs humains,
+poids de l'APK, GPU et chaleur, et surtout un mouvement qui serait celui d'un fichier et non celui de nos
+contraintes pédagogiques) ; three.js en WebView (hors ligne, sécurité, accessibilité) ; vidéos ou images
+à 360° pré-rendues (rien à toucher, aucune cohérence avec la fiche).
+
+**Ce que la 3D garde** : aucune image qui fait glisser un pied ; aucune articulation hors de ses
+amplitudes ; **le profil reste la vue de référence** (une amplitude chiffrée ne se lit que dans le plan de
+l'articulation) ; vues nommées (profil, face, trois-quarts, dessus) pour TalkBack et le mouvement réduit ;
+jamais d'auto-rotation ; la vignette reste la figure de profil tant que la 3D n'est pas relue.
+
+**Programme** (Claude conçoit, Work mesure) :
+
+| Étape | Contenu | Preuve attendue |
+| --- | --- | --- |
+| P0 | `Rig3D` pur : poses 3D des cinq guides (profil levé + degrés frontaux nommés), invariants (longueurs d'os, contacts, symétrie, amplitudes) | tests JVM ; rendus 5 guides × 4 vues |
+| P1 | Projection orbitale et volumes ombrés en `DrawOp` ; couche « 3D » de l'explorateur, désactivée par défaut, sans toucher | Work : temps de préparation d'image et mémoire sur Galaxy |
+| P2 | Toucher projeté (articulations, muscles) ; orbite à un doigt sans voler le défilement de la fiche | Work : gestes, Robolectric, TalkBack |
+| P3 | Guides suivants dès leur conception (ancrages de matériel, tenue, portage) | même méthode |
+| — | Relecture professionnelle des angles hors plan avant toute publication | décision du propriétaire |

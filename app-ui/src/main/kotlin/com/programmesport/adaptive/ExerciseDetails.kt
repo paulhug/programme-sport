@@ -508,11 +508,17 @@ fun SketchCard(sketch: ExerciseSketch) {
         }
 }
 
-/** Preview is the authored starting posture for this exact exercise, never a substitute pose. */
+/**
+ * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01) : figure 2027 à la phase retenue
+ * pour un exercice guidé, sinon la posture de départ de sa planche de poses — jamais une pose de substitution.
+ */
 @Composable
 internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modifier) {
     val sketch = ExerciseSketches[exerciseId]
-    if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    if (ExplorerGuides.has(exerciseId)) GuideThumbnail2027(exerciseId, modifier) {
+        if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    }
+    else if (sketch != null) SketchDrawing(sketch, 0, modifier)
     else Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Box(contentAlignment = Alignment.Center) {
             Text("Geste", style = MaterialTheme.typography.labelSmall,
