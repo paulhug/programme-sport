@@ -342,3 +342,7 @@ Work corrige l'acquittement du second START d'un service déjà foreground, ajou
 ## Reprise Q/R —12 octobre2026
 
 P38171253209 rouge avant compilation au secondDISK_CHECK ; aucun Robolectric/ART P. Q donne un chemin AVD explicite et mesures du nettoyage, deux preflights passés dans38181370533, service/build encore à qualifier. R rapporte Claude023b590 (graphes/états/profondeur), validation ciblée attendue ; identité explorateur et détail objectif inactif conservés. Aucune fermeture Galaxy/Gemma/TalkBack/GPU.
+
+## Résultats Q/R/S —12 octobre2026
+
+Q : service sousART fermé àce niveau ; JNI sanspoids, recréation/app-ui lecteur aprèsforce-stop etSanté dense verts. Deuxcartes rouges, correctifT en qualification. FroidSanté38,567s, cachevalidé0,872s, corrigé41,082s : exactitudequalifiée maisdetteperformance conservée. R :25Robolectric verts (21méthodes), CW-STATES-001/A11Y compléments raccordés. S :38anciensSPORT verts et23JUnit verts,2nouveauxdigests rouges (Mistral) ;GEO24JUnit/4invariants/2temporaires verts, créationextérieure par.lock rouge(Grok). Candidats toujoursbloqués. [PreuvesQ](docs/evidence/resume-2027-20261011/Q-NATIVE-RESULTS.md), [R](docs/evidence/resume-2027-20261011/R-CI-RESULTS.md), [S](docs/evidence/resume-2027-20261011/S-CI-RESULTS.md). Aucune fermetureGalaxy/TalkBack/Gemma/GPU.
