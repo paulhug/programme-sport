@@ -441,12 +441,7 @@ private fun SanteBigValue(valueFr: String, captionFr: String?, modifier: Modifie
 }
 
 @Composable
-private fun SanteLoading(text: String) {
-    Column(Modifier.fillMaxWidth().testTag("health-loading"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        SanteNote(text)
-    }
-}
+private fun SanteLoading(text: String) = Reading2027(text, tag = "health-loading", announce = false)
 
 @Composable
 private fun SanteFailure(env: SanteEnv) {

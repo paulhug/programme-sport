@@ -76,6 +76,16 @@ occupaient tout l'écran et la série n'avait plus de place. Règles retenues, p
 Les rendus `tools/v2/compose-check/desk/*` acceptent `DESK_WIDTH_DP=360 DESK_FONT_SCALE=2` ; les longues pages
 s'allongent avec la police (`DeskWindow.canvas`), les écrans de téléphone gardent 932 dp (`DeskWindow.size`).
 
+## États d'attente (une grammaire pour tous les univers)
+
+`States2027.kt` (règle tirée de Santé) : **une lecture en cours** = une barre indéterminée et la phrase de ce qui se lit
+(« Lecture du journal et des tests… », « Préparation de la figure… »), annoncée une fois par TalkBack ; jamais un cercle
+muet au milieu d'une page. **Un calcul qui n'aboutit pas** = ce qui reste vrai (« Vos données sont conservées ») et
+« Réessayer » qui relance réellement le calcul ; pas la couleur d'erreur, rien n'est perdu ; jamais un message
+d'exception. Une figure en préparation garde sa place (même cadre, même arrondi) pour que rien ne saute à son
+arrivée. Appliqué : Programmes, Progrès (accueil et détail), Santé, explorateur d'exercice, bibliothèque de phrases ;
+Aujourd'hui (héros en calcul / en échec) et l'historique Santé suivaient déjà cette règle.
+
 ## Ce que la recette 0.46 change maintenant
 
 Pinch et scroll sont des problèmes d’interaction prioritaires, pas de décoration. Les étapes ont besoin d’un cycle complet edit/delete/reorder. L’Assistant doit se réouvrir après plusieurs jours et traiter des sujets ordinaires sans biais sportif. La lenteur Santé exige profilage d’archive et pipeline rendu/IO, sans amputation des données. La portée `FLAG_SECURE` se décide selon confidentialité réelle, verrou et transitions ; ne pas promettre des captures libres avant cet audit.

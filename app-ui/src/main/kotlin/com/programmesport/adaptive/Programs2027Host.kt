@@ -1,11 +1,7 @@
 package com.programmesport.adaptive
 
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxWidth
 import com.programmesport.*
 import com.programmesport.experience.programs.ProgramsHub
 import com.programmesport.experience.programs.ProgramsInputs
@@ -30,7 +26,9 @@ internal fun ProgramsHost(
     /** Dernier paramètre : le gestionnaire de navigation de `SportApp` s'écrit en lambda final. */
     navigate: (ProgramEntry) -> Unit,
 ) {
-    val calculation = computed(state.entries) {
+    // « Réessayer » relance le calcul : une clé de plus, rien d'autre ne change.
+    var attempt by remember { mutableIntStateOf(0) }
+    val calculation = computed(state.entries, attempt) {
         val input = state.input(vm.pack)
         val now = System.currentTimeMillis()
         val live = state.goals.filter(Coach::active)
@@ -47,7 +45,8 @@ internal fun ProgramsHost(
     val scene = calculation.value
     if (scene == null) {
         Page("Programmes") {
-            if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (calculation.error != null) Unavailable2027(UNAVAILABLE_FR, { attempt++ }, tag = "programs-unavailable")
+            else Reading2027("Lecture de vos objectifs et de leurs tests…", tag = "programs-reading")
         }
         return
     }
@@ -86,9 +85,10 @@ internal fun Progress2027Host(
 ) {
     var period by rememberSaveable { mutableStateOf(com.programmesport.experience.progress.ProgressPeriod.MONTHS3) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
     androidx.activity.compose.BackHandler(open != null) { open = null }
     // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
-    val calculation = computed(state.entries, period) {
+    val calculation = computed(state.entries, period, attempt) {
         val input = state.input(pack)
         val now = System.currentTimeMillis()
         val analyses = state.goals.filter(Coach::active).mapNotNull { g ->
@@ -101,7 +101,8 @@ internal fun Progress2027Host(
     val ready = calculation.value
     if (ready == null) {
         Page("Progrès", "Lire le chemin parcouru. Choisir la suite.") {
-            if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (calculation.error != null) Unavailable2027(UNAVAILABLE_FR, { attempt++ }, tag = "progress-unavailable")
+            else Reading2027("Lecture du journal et des tests…", tag = "progress-reading")
         }
         return
     }
@@ -119,7 +120,7 @@ internal fun Progress2027Host(
         val value = detail.value
         if (value != null) { ProgressDetail2027(value) { open = null }; return }
         if (detail.error == null) {
-            Page("") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            Page("") { Reading2027("Calcul du détail…", tag = "progress-reading") }
             return
         }
         // Ligne disparue (donnée corrigée ou supprimée entre-temps) : retour à l'accueil, sans écriture pendant la composition.

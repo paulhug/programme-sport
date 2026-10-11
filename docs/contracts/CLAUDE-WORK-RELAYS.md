@@ -107,6 +107,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
 | CW-ENGINES-001 | Contrat candidat SPORT (décisions de séance, puis trajectoire, attentes et reprises alignées sur la sortie réelle du moteur) et besoins GEO/multisport pour l'Experience : à transmettre par la coordination aux moteurs Mistral et Grok ; Work : rien maintenant, placement et branchement quand un moteur l'expose | C → coordination / W | P2 | non | À TRANSMETTRE (complété : sortie réelle `Coach`, lab Mistral `fee05ba`, lab Grok `ae7c2c3`) |
 | CW-A11Y-001 | Grand texte et petit écran : compiler `LargeText2027` et les dispositions qui l'utilisent ; vérifier sur Galaxy à la plus grande police (et taille d'affichage maximale) Aujourd'hui (bas), séance en cours, barre de reprise, 3D, Progrès, Santé, Outdoor ; TalkBack sur les rangées empilées | C → W | P2 | oui (Galaxy : police maximale, rotation, TalkBack) | **RACCORDÉ PAR WORK** jusqu'à `a6a2326` (M `d87c11b`, compilation et 33 Robolectric dont trois à 360 dp / 200 %, run 38166999008) ; complément graphes Santé **À REPORTER** ; Galaxy, taille d'affichage, TalkBack ouverts |
+| CW-STATES-001 | États d'attente partagés (`States2027.kt` : `Reading2027`, `Unavailable2027`) : compiler ; Programmes et Progrès relancent réellement un calcul échoué (« Réessayer ») ; Robolectric des parcours existants | C → W | P3 | non | À REPORTER |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
@@ -521,6 +522,19 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   (marge haute de 8 dp). **Robolectric** : les parcours Santé existants ; **Galaxy** : police maximale sur Cardio,
   Sommeil et une nuit.
 
+### CW-STATES-001 — États d'attente partagés
+
+- **Date / HEAD** : 2026-10-11 · Claude · Work `e680d0c`.
+- **Constat** : chaque univers attendait à sa manière (cercle muet au centre de l'explorateur et de la bibliothèque,
+  barre seule ailleurs) ; un calcul de Programmes ou de Progrès qui échouait affichait une phrase invitant à
+  « revenir dans cette vue », sans moyen de relancer.
+- **Livré par Claude** : `States2027.kt` ; `Programs2027Host.kt` (une clé `attempt` relance le calcul, aucune autre
+  donnée touchée), `Health2027.kt` (`SanteLoading` y passe, sans annonce à chaque pas d'avancement),
+  `ExerciseExplorer2027.kt` (place de la figure réservée), `EditorialLibrary2027.kt`. Règle :
+  [VISUAL-DIRECTION-2027](../VISUAL-DIRECTION-2027.md#états-dattente-une-grammaire-pour-tous-les-univers).
+- **Pour Work** : compiler (l'explorateur et la bibliothèque ne compilent pas au banc de bureau) ; Robolectric des
+  parcours Programmes, Progrès, Santé, explorateur ; TalkBack : la phrase d'attente est lue une fois.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
@@ -725,6 +739,7 @@ compilation Samsung réelle, aucune preuve Galaxy. Décisions Claude :
 | --- | --- | --- | --- |
 | 2026-10-11 | Experience — grand texte et petit écran ; contrat SPORT aligné sur la sortie réelle ; pourquoi cette dose | `c582a0e` | Work `9ae6565` puis `c582a0e` lus (G muscles reportés, J revue des candidats lab, K disque) ; lab Mistral `fee05ba` et Grok `ae7c2c3` lus (sans intégration). Passe 360 dp / police 200 % de tous les univers au banc (pas Galaxy) : `LargeText2027` (`LabelAndTrailing`, `ActionPair`, `FitText`), `SectionHeader` et `Page` partagés, séance (en-tête et rail qui défilent), barre de reprise, 3D (en-tête, vues 2 × 2, phases, muscles, courbe), Progrès (grille, axes), Santé, Outdoor, Aujourd'hui (bas seulement). Trajectoire SPORT (CW-ENGINES-001 complété). Report Work : à compiler avec CW-PEDAGOGY-004 au prochain lot de frontière ; Galaxy grand texte et TalkBack ouverts. |
 | 2026-10-11 | Experience — grand texte : graphes Santé | `658f284` | Work `9a11dd6`, `d87c11b`, `658f284` lus : CW-A11Y-001 raccordé (M) et qualifié Robolectric (33 cas, reçu Work) ; CW-ENGINES-001 reçu, adaptateur SPORT non adopté. Complément CW-A11Y-001 : graphes Santé (marges mesurées, dates sans chevauchement, hypnogramme, régularité), mouvement d'une métrique et profil Outdoor, au banc 360 dp / 200 % (pas Galaxy). |
+| 2026-10-11 | Experience — états d'attente partagés ; profil Outdoor à 200 % | `e680d0c` | Work `ce9270b` (O : SPORT requalifié, candidat bloqué) et `e680d0c` (P : START répété du service) lus, aucun relais nouveau pour Claude. Nouveau CW-STATES-001 ; complément CW-A11Y-001 (profil Outdoor). |
 | 2026-10-11 | Experience — anticipation des moteurs SPORT et GEO | `9ae6565` | Work `9ae6565` revérifié. Contrat candidat des décisions de séance (causes, nombres, faits, confiance, déclencheurs, retour attendu), explicateur français et adaptateur depuis le moteur actuel, fixtures ; besoins GEO pour Outdoor (fraîcheur, validité temporelle, hypothèses de temps, précision du relief, points utiles, alternatives) (CW-ENGINES-001). |
 | 2026-10-11 | Experience — Pédagogie : les muscles au travail sur les volumes 3D | `9ae6565` | Work `9ae6565` (lot F : `b804c87` repris à l'identique, 119 cas, 160 scènes Skia CPU ; diagnostic GPS volontaire) lu, aucun relais nouveau. 26 muscles des guides en zones sur la face anatomique de leur segment, visibles du bon côté seulement ; liste accessible, vue où chacun se voit, mots du guide ; un catalogue illisible retire la couche, jamais la 3D (blocage du banc diagnostiqué et corrigé). |
 | 2026-10-11 | Experience — Pédagogie : les fautes du guide expliquées en 3D | `937a4c9` | Work `d79904f` (lot C : préparation de l'Assistant, identité d'inférence, synthèses Santé denses ; Android seulement) puis `937a4c9` (lot E : `db8c485` repris à l'identique, 69 cas ; robustesse Robolectric du parcours 3D reprise ici) lus, aucun relais nouveau. 20 fautes des guides montrables en 3D avec les mots du guide, le moment, la vue, la mesure et les bornes franchies ; fantôme du guide en couleur froide (contraste sombre signalé par Work) ; deux défauts du gréement corrigés (talon des « hanches qui montent seules », coudes de la « barre trop haute »). CW-PEDAGOGY-004 complété. |
