@@ -1,11 +1,7 @@
 package com.programmesport.adaptive
 
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxWidth
 import com.programmesport.*
 import com.programmesport.experience.programs.ProgramsHub
 import com.programmesport.experience.programs.ProgramsInputs
@@ -30,7 +26,8 @@ internal fun ProgramsHost(
     /** Dernier paramètre : le gestionnaire de navigation de `SportApp` s'écrit en lambda final. */
     navigate: (ProgramEntry) -> Unit,
 ) {
-    val calculation = computed(state.entries) {
+    var attempt by remember { mutableIntStateOf(0) }
+    val calculation = computed(state.entries, attempt) {
         val input = state.input(vm.pack)
         val now = System.currentTimeMillis()
         val live = state.goals.filter(Coach::active)
@@ -47,7 +44,8 @@ internal fun ProgramsHost(
     val scene = calculation.value
     if (scene == null) {
         Page("Programmes") {
-            if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (calculation.error != null) Unavailable2027(UNAVAILABLE_FR, { attempt++ }, tag = "programs-unavailable")
+            else Reading2027("Lecture de vos objectifs et de leurs tests…", tag = "programs-reading")
         }
         return
     }
@@ -87,13 +85,14 @@ internal fun Progress2027Host(
 ) {
     var period by rememberSaveable { mutableStateOf(com.programmesport.experience.progress.ProgressPeriod.MONTHS3) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     androidx.activity.compose.BackHandler(open != null) { open = null }
     // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
-    val calculation = computed(state.entries, period, open) {
+    val calculation = computed(state.entries, period, attempt) {
         val input = state.input(pack)
         val now = System.currentTimeMillis()
-        val detailGoal = open?.takeIf { it.startsWith("goal:") }?.removePrefix("goal:")
-        val readableGoals = state.goals.filter { Coach.active(it) || it.id == detailGoal }
+        val readableGoals = state.goals.filter(Coach::active)
         val analyses = readableGoals.mapNotNull { g ->
             GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
@@ -104,33 +103,49 @@ internal fun Progress2027Host(
     val ready = calculation.value
     if (ready == null) {
         Page("Progrès", "Lire le chemin parcouru. Choisir la suite.") {
-            if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (calculation.error != null) Unavailable2027(UNAVAILABLE_FR, { attempt++ }, tag = "progress-unavailable")
+            else Reading2027("Lecture du journal et des tests…", tag = "progress-reading")
         }
         return
     }
     val (input, scene) = ready
-    val key = open
-    if (key != null) {
-        val detail = computed(state.entries, period, key) {
-            when {
-                key == "run" -> com.programmesport.experience.progress.ProgressUniverse.runDetail(input)
-                key.startsWith("exercise:") -> com.programmesport.experience.progress.ProgressUniverse.exerciseDetail(input, key.removePrefix("exercise:"))
-                key.startsWith("test:") -> com.programmesport.experience.progress.ProgressUniverse.testDetail(input, key.removePrefix("test:"))
-                else -> com.programmesport.experience.progress.ProgressUniverse.goalDetail(input, key.removePrefix("goal:"))
-            }
+    val motion = rememberForegroundMotion()
+    androidx.compose.animation.AnimatedContent(open, label = "progress-place",
+        transitionSpec = { depthTransition(motion, if (targetState != null) 1 else -1) }) { key ->
+        holder.SaveableStateProvider(key ?: "progress-home") {
+            if (key == null) Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
+            else ProgressPlace(key, input, state, pack, period, manageGoal) { open = null }
         }
-        val value = detail.value
-        if (value != null) {
-            ProgressDetail2027(value, manageGoal = if (key.startsWith("goal:") && manageGoal != null)
-                ({ manageGoal(key.removePrefix("goal:")) }) else null) { open = null }
-            return
-        }
-        if (detail.error == null) {
-            Page("") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            return
-        }
-        // Ligne disparue (donnée corrigée ou supprimée entre-temps) : retour à l'accueil, sans écriture pendant la composition.
-        LaunchedEffect(key) { open = null }
     }
-    Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
+}
+
+@Composable
+private fun ProgressPlace(key: String, input: com.programmesport.experience.progress.ProgressInputs,
+                          state: Snapshot, pack: Pack, period: com.programmesport.experience.progress.ProgressPeriod,
+                          manageGoal: ((String) -> Unit)?, back: () -> Unit) {
+    val detail = computed(state.entries, period, key, input) {
+        // Work's durable lifecycle contract: a paused/archived goal remains manageable
+        // from its open detail, without reintroducing it into the active home scene.
+        val goalId = key.takeIf { it.startsWith("goal:") }?.removePrefix("goal:")
+        val goal = state.goals.firstOrNull { it.id == goalId }
+        val detailInput = if (goal != null && input.goals.none { it.id == goal.id }) {
+            val review = GoalProgress.series(pack, goal, state.input(pack), state.tests, state.observations,
+                input.now.toEpochMilli()).firstOrNull()?.review
+            input.copy(goals = input.goals + goal,
+                analyses = input.analyses + listOfNotNull(review?.let { goal.id to it }).toMap())
+        } else input
+        when {
+            key == "run" -> com.programmesport.experience.progress.ProgressUniverse.runDetail(detailInput)
+            key.startsWith("exercise:") -> com.programmesport.experience.progress.ProgressUniverse.exerciseDetail(detailInput, key.removePrefix("exercise:"))
+            key.startsWith("test:") -> com.programmesport.experience.progress.ProgressUniverse.testDetail(detailInput, key.removePrefix("test:"))
+            else -> com.programmesport.experience.progress.ProgressUniverse.goalDetail(detailInput, key.removePrefix("goal:"))
+        }
+    }
+    val value = detail.value
+    when {
+        value != null -> ProgressDetail2027(value, manageGoal = if (key.startsWith("goal:") && manageGoal != null)
+            ({ manageGoal(key.removePrefix("goal:")) }) else null, back = back)
+        detail.error == null -> Page("") { Reading2027("Calcul du détail…", tag = "progress-reading") }
+        else -> LaunchedEffect(key) { back() }
+    }
 }

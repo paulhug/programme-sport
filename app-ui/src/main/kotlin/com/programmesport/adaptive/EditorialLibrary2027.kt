@@ -84,7 +84,7 @@ internal fun EditorialLibraryDialog(editorial: TodayEditorial, favorites: Set<St
                     }
                 }
                 when (val list = rows) {
-                    null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    null -> Reading2027("Lecture de la bibliothèque…", Modifier.padding(vertical = 24.dp), tag = "editorial-library-reading")
                     else -> if (list.isEmpty()) Text(emptyText(scope, query), Modifier.padding(vertical = 24.dp).testTag("editorial-library-empty"),
                         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else LazyColumn(Modifier.fillMaxWidth().weight(1f).testTag("editorial-library-list"), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -158,3 +158,4 @@ private fun LibraryRowView(row: LibraryRow, favorites: Set<String>, open: (Strin
         }
     }
 }
+

@@ -117,8 +117,10 @@ internal fun ExerciseExplorer2027(exerciseId: String, tempo: String? = null, fal
         }
     }
     when (val result = loaded) {
-        null -> Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).testTag("exercise-explorer-loading"), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+        null -> Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f)).padding(24.dp).testTag("exercise-explorer-loading"),
+            contentAlignment = Alignment.Center) {
+            Reading2027("Préparation de la figure…", tag = "exercise-explorer-reading")
         }
         else -> result.getOrNull()?.let { kit -> key(kit.codec.key) { ExplorerHost(kit) } } ?: fallback()
     }
@@ -412,3 +414,4 @@ private class NativeLabels private constructor(private val items: List<Triple<St
         }
     }
 }
+

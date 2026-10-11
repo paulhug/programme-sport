@@ -5,7 +5,7 @@ on:
       campaign:
         description: 'Experience JVM/Robolectric ou fixtures natives internes'
         required: true
-        default: native
+        default: experience
         type: choice
         options:
           - experience
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      WORK_CAMPAIGN: ${{ inputs.campaign || 'native' }}
+      WORK_CAMPAIGN: ${{ inputs.campaign || 'experience' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -96,12 +96,11 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew :app-ui:testDebugUnitTest \
-            --tests 'com.programmesport.adaptive.LargeText2027IntegrationTest' \
-            --tests 'com.programmesport.adaptive.Training2027JourneyTest' \
-            --tests 'com.programmesport.adaptive.Movement3D2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.StatesAndHealthCharts2027Test' \
+            --tests 'com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest' \
+            --tests 'com.programmesport.adaptive.Programs2027PlatformJourneyTest' \
+            --tests 'com.programmesport.adaptive.ExerciseExplorer2027Test' \
             --tests 'com.programmesport.adaptive.HealthHistory2027JourneyTest' \
-            --tests 'com.programmesport.adaptive.ProgressRhythm2027JourneyTest' \
-            --tests 'com.programmesport.adaptive.GlobalSearch2027JourneyTest' \
             --tests 'com.programmesport.adaptive.OutdoorRoute2027JourneyTest' \
             --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
             2>&1 | tee build/reports/work-native/host-build-volatile.log
@@ -119,7 +118,7 @@ jobs:
           set -euo pipefail
           if test -f build/reports/work-native/host-build-volatile.log; then
             if test "$WORK_CAMPAIGN" = experience; then
-              phase=M-integration
+              phase=R-integration
               runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34 CPU Skia; no ART, physical device or Galaxy'
             else
               phase=P-compile

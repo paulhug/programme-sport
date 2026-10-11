@@ -62,4 +62,35 @@ class ProgressGoalLifecycleJourneyTest {
         assertEquals("PROGRESS_SYNTHETIC",vm.state.value.goals.single().id)
         assertEquals(1,vm.state.value.observations.size)
     }
+    @Test fun returnFromALowGoalDetailRestoresTheHomeScrollPosition() {
+        val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.awaitOrDump("journal rechargé") { vm.state.value.loaded }
+        val now=System.currentTimeMillis()-86400000
+        compose.repositoryFixture {
+            repeat(20) { i ->
+                val id="SCROLL_SYNTHETIC_"+i.toString().padStart(2,'0')
+                val goal=Goal(id,"Objectif synthétique $i",null,"weight",72.0,"kg",1.0,null,GoalStatus.ACTIVE,now,now)
+                vm.repo.put("goal",id,Codec.json.encodeToString(goal))
+            }
+            vm.repo.put("observation","SCROLL_MEASURE",Codec.json.encodeToString(Observation("SCROLL_MEASURE","weight",80.0,"kg",now,"UTC",Source(Origin.MANUAL,"synthetic",at=now))),now)
+        }
+        compose.openProductDestination("progress")
+        val tag="progress-line-goal:SCROLL_SYNTHETIC_19"
+        compose.awaitOrDump("ligne basse présente") { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        val before=compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top
+        compose.onNodeWithTag(tag).performClick()
+        compose.awaitOrDump("détail ouvert") { compose.onAllNodesWithTag("progress-detail-back").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("progress-detail-back").performScrollTo().performClick()
+        compose.awaitOrDump("accueil revenu") { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("progress-detail-back").fetchSemanticsNodes().isEmpty() }
+        compose.waitForIdle()
+        // No performScrollTo on return: losing the scroll must fail this assertion.
+        compose.onNodeWithTag(tag).assertIsDisplayed()
+        assertEquals(before,compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top,2f)
+        assertEquals(20,vm.state.value.goals.size)
+        assertEquals(1,vm.state.value.observations.size)
+    }
+
 }
+

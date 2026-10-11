@@ -120,7 +120,7 @@ internal fun OutdoorRoute2027(
                             FilterChip(window == range, {
                                 if (window == range) window = null
                                 else { window = range; OutdoorScenes.nearest(p, c.toM)?.let(onCursor) }
-                            }, label = { Text("Montée ${c.index + 1} · +${c.gainM.roundToInt()} m") },
+                            }, label = { Text("Montée\u00A0${c.index + 1} · +${c.gainM.roundToInt()}\u00A0m") },
                                 modifier = Modifier.semantics { contentDescription = "Montée ${c.index + 1}, ${c.labelFr}" }.testTag("outdoor-climb-${c.index}"))
                         }
                     }
@@ -220,7 +220,12 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
     }
     val here = MaterialTheme.colorScheme.tertiary
     fun km(m: Double) = String.format(java.util.Locale.FRANCE, "%.1f", m / 1000).removeSuffix(",0") + " km"
-    Canvas(Modifier.fillMaxWidth().height(height + if (ribbon != null) 14.dp else 0.dp).testTag("outdoor-profile")
+    // Pied du graphe (ruban, puis distances) : il grandit avec le texte des distances, la zone tracée garde sa hauteur.
+    val foot = remember(label, density, ribbon != null) {
+        val axis = with(density) { measurer.measure("0 km", label).size.height.toDp() }
+        if (ribbon != null) maxOf(34.dp, 18.dp + axis + 2.dp) else maxOf(20.dp, 4.dp + axis + 2.dp)
+    }
+    Canvas(Modifier.fillMaxWidth().height(height - 20.dp + foot).testTag("outdoor-profile")
         .semantics {
             contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "") +
                 (ribbon?.let { " Praticabilité : ${it.shares.joinToString(", ") { s -> "${s.labelFr.lowercase()} ${OutdoorScenes.km(s.lengthM)}" }}." } ?: "") +
@@ -291,7 +296,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
         listOf(zMin, zMax).forEach { z ->
             drawLine(grid, Offset(l, Y(z)), Offset(size.width, Y(z)), 1f)
             val t = measurer.measure("${z.roundToInt()} m", label)
-            drawText(t, topLeft = Offset(0f, Y(z) - t.size.height / 2))
+            drawText(t, topLeft = Offset(0f, (Y(z) - t.size.height / 2).coerceIn(0f, (h - t.size.height).coerceAtLeast(0f))))
         }
         clipRect(l, 0f, size.width, size.height) {
             climbs.filterNot { it.descending }.forEach { c ->
@@ -424,3 +429,4 @@ internal fun OutdoorOuting2027(
         }
     }
 }
+

@@ -1,4 +1,4 @@
-# Work — intégration exclusive, checkpoint Q, 12 octobre 2026
+# Work — intégration exclusive, checkpoint R, 12 octobre 2026
 
 [HEAD réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043). Base P : O `ce9270b94819c14306418820991fa6246c69a123`. [Handoff O intact](docs/evidence/resume-2027-20261011/handoff-O-before.md).
 
@@ -19,6 +19,8 @@ Suite : lire P réel et corriger tout défaut Android transversal ; préparer l'
 Galaxy/GPS/MapLibre/GPU, Santé privée dense, vraie inférence Gemma, TalkBack et SEC-O2 ouverts. Aucun nouveau stockage d'heures GPS/consentement. APK utilisateur0.46.0/code56, Run65 38052466440, source eaa99df1581ff53c330272ed6ce73743764cc882.
 **Aucune APK utilisateur, Release, nouvelle Preview/version/signature/clé/poids/permission.** Fixtures CI internes, rapports seuls, rétention1jour.
 
-## Q — reprise P
+## Q/R — reprise en cours
 
-[Résultat P exact](docs/evidence/resume-2027-20261011/Q-P-RESULTS.md) : run38171253209 rouge au second DISK_CHECK, premier boot63,945s ; aucun build/Robolectric/ART exécuté. Originaux P4JSON archivés, ZIP SHA256 vérifié. Q impose --path AVD possédé et mesure footprint/nettoyage ;17Python et3gardes CI verts, nouvelle campagne interne ciblée. Cause de consommation disque encore non attribuée. Claude023b590 lu, CW-STATES-001 et grand texte à converger ; aucun report Q.
+[P exact et originaux](docs/evidence/resume-2027-20261011/Q-P-RESULTS.md) : zéro compilation/ART P, second contrôle disque rouge. Q dda0a69/Q1 0d7369e : chemin AVD explicitement possédé, mesures du nettoyage ;17Python/3gardes verts. Native38181370533 surQ1 : deux preflights passés, compilation/service en cours, aucun ART acquis à cet instant.
+
+[R Claude](docs/evidence/resume-2027-20261011/R-CLAUDE-INTEGRATION.md) : source023b590, compléments graphes Santé/Outdoor et CW-STATES-001 codés, identity codec et gestion d'objectifs inactifs Work conservées. Trois nouveaux cas, lifecycle existant à requalifier, six classes Robolectric ciblées ; aucune réussite annoncée avant reçu. Lab PR3 ebc86ba/PR4 881530f toujours brouillons, non adoptés. Suite : résultatsQ puisR, corriger défauts transversaux, requalifier nouveaux correctifs lab.

@@ -239,14 +239,7 @@ internal fun Health2027(
     val motion = rememberForegroundMotion()
     AnimatedContent(index to place, Modifier.fillMaxSize().testTag("health-2027"), label = "health-place",
         contentKey = { (i, p) -> santePageKey(i, p) },
-        transitionSpec = {
-            if (!motion) EnterTransition.None togetherWith ExitTransition.None
-            else {
-                val deeper = if (targetState.first >= initialState.first) 1 else -1
-                (slideInHorizontally(tween(240)) { deeper * it / 10 } + fadeIn(tween(200))) togetherWith
-                    (slideOutHorizontally(tween(200)) { -deeper * it / 10 } + fadeOut(tween(140)))
-            }
-        }) { (i, p) ->
+        transitionSpec = { depthTransition(motion, if (targetState.first >= initialState.first) 1 else -1) }) { (i, p) ->
         holder.SaveableStateProvider(santePageKey(i, p)) {
             when (p) {
                 HealthNav.Place.Home -> SanteHome(env)
@@ -465,12 +458,7 @@ private fun SanteBigValue(valueFr: String, captionFr: String?, modifier: Modifie
 }
 
 @Composable
-private fun SanteLoading(text: String) {
-    Column(Modifier.fillMaxWidth().testTag("health-loading"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        SanteNote(text)
-    }
-}
+private fun SanteLoading(text: String) = Reading2027(text, tag = "health-loading", announce = false)
 
 @Composable
 private fun SanteFailure(env: SanteEnv) {
@@ -502,10 +490,20 @@ private fun SantePeriods(options: List<HealthPeriod>, current: HealthPeriod, sel
 
 @Composable
 private fun SanteMove(labelFr: String, canPrevious: Boolean, canNext: Boolean, previous: () -> Unit, next: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val before: @Composable () -> Unit = {
         TextButton(previous, enabled = canPrevious, modifier = Modifier.testTag("health-previous").semantics { contentDescription = "Période précédente" }) { Text("‹ Avant") }
-        Text(labelFr, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+    val after: @Composable () -> Unit = {
         TextButton(next, enabled = canNext, modifier = Modifier.testTag("health-next").semantics { contentDescription = "Période suivante" }) { Text("Après ›") }
+    }
+    // Texte agrandi : la période sur sa propre ligne, les deux flèches dessous (elle ne se coupe plus en syllabes).
+    if (largeText()) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(labelFr, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        ActionPair(Modifier.fillMaxWidth(), start = before, end = after)
+    } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        before()
+        Text(labelFr, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        after()
     }
 }
 
@@ -1535,3 +1533,4 @@ private fun SanteSource(env: SanteEnv, revision: String) {
         Text(if (failed) "Enregistrement introuvable ou illisible ; aucune donnée n'a été modifiée." else "Ouverture de l'enregistrement original…")
     }
 }
+
