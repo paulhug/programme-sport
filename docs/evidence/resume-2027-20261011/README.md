@@ -97,3 +97,39 @@ séparément après exécution ; cette préparation/compilation ne suffit pas à
 Avant le checkpoint D, Claude a avancé à `db8c4859` : registre et delta relus ; complément
 CW-PEDAGOGY-004 réservé au lot suivant, aucun code Experience nouveau présumé déjà intégré.
 
+
+## Lot E — complément Claude et contre-épreuves Android
+
+Claude `db8c4859307fbfe487b89141c30ce580cf6cfeef` revérifié au début et avant publication.
+Courbe de lecture/coude/préparation native repris sélectivement ; registre canonique combine
+les compléments Claude avec la réponse Work existante. Aucune adoption lab ou choix artistique.
+
+| Reçu | Résultat | Portée exacte |
+| --- | --- | --- |
+| claude-3d-first | 63/65 verts | 46 cas visuel verts ; 2 échecs de fixture Android, Canvas hors viewport/non encore peint. |
+| 3d-platform-first | 9/10 verts | Contre-épreuve bloquée non encore dessinée sous Robolectric ; police 200 % et six parcours verts. |
+| 3d-final | 69/69 verts | 46 visuel + 23 app : 6 parcours 3D, 2 contre-épreuves plateforme, pipeline CPU, vignette, 8 explorateur, 5 fiche. |
+
+Capture réelle requise au banc pour les frames. Le cache RenderNode peut conserver les pixels
+sans rappeler `paint` : preuve finale par comparaison des pixels, pas compteur de callbacks.
+Une preparation bloquée conserve la figure exacte du même guide/thème ; un nouveau guide/thème
+retire les anciens pixels ; fermeture puis réouverture prépare le bon guide. Courbe lisible à
+360 dp/fontScale 2 et phase modifiable. Sémantique ≠ TalkBack physique.
+Fingerprint des sources au dernier reçu `72e38f15a1a584d8eb09d7f22cf4cf8913ac3ef319a2e72c432685a2049d2276`.
+Compilation Android et instrumentation source Samsung du complément également réussie.
+[Pipeline CPU](3d-final/pipeline.json) : 128 scènes, P95 total 5,096734 ms ; variation descriptive
+entre passages, ni FPS/GPU/budget Galaxy. Préparation confluente de Claude conservée.
+
+### Premier runner natif D — preuve négative conservée
+
+[Run 38145295838](https://github.com/paulhug/programme-sport/actions/runs/38145295838), job
+114487255427, source `f25c2bffa9e4d54aca530a84f069b1f70fa6c458` : historique complet/supply-chain
+verts ; build strict internal fixtures sans Samsung réussi en 14 min 42 s. KVM présent et SDK
+installé. Arrêt de l'émulateur en 3 s, avant boot : zéro cas ART, statut NOT_COMPLETED.
+Les trois JSON du rapport sont dans `native-D`, aucun log brut/APK/clé. Ancien wrapper envoyait
+stdout/stderr à DEVNULL ; **cause inconnue**, non attribuée rétrospectivement au GPU.
+E utilise `software`, mode officiel non obsolète, et capture en journal temporaire non exporté
+les seules catégories d'erreur/code retour. Précontrôle boot avant compilation, 19 tests Python
+et trois contrôles CI verts ; ne qualifie pas une instrumentation. Documentation primaire :
+https://developer.android.com/studio/run/emulator-acceleration (modes graphiques).
+La reprise ciblée doit être qualifiée après exécution ; aucun fallback TCG ni APK utilisateur.

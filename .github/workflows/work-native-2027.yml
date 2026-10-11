@@ -47,6 +47,9 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Vérifier le démarrage KVM avant la compilation
+        run: |
+          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
       - name: Compiler uniquement les fixtures internes sans SDK Samsung
         run: |
           set -euo pipefail

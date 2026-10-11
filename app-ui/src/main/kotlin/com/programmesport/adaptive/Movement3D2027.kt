@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,13 +49,18 @@ import com.programmesport.visual.rig3d.Motion3D
 import com.programmesport.visual.rig3d.Motions3D
 import com.programmesport.visual.rig3d.NamedView
 import com.programmesport.visual.rig3d.Orbit3D
+import com.programmesport.visual.rig3d.ReadingCourse
 import com.programmesport.visual.rig3d.Readings3D
 import com.programmesport.visual.rig3d.Scene3D
 import com.programmesport.visual.explorer.RepTimeline
 import com.programmesport.visual.guide.Guides
 import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Peint une scène 3D (opérations neutres) dans un Canvas Compose : le pipeline natif
@@ -60,6 +68,37 @@ import kotlinx.coroutines.launch
  * moteur de figure (`Figure3D`) : aucun rendu concurrent.
  */
 internal fun interface Scene3DPainter { fun paint(scope: DrawScope, scene: Scene3D) }
+
+/**
+ * Un peintre qui prépare la scène hors du fil principal (le pipeline natif : idée adoptée de Work
+ * `94bc84e`). `null` tant qu'aucune figure de cet exercice et de ce thème n'est prête.
+ */
+internal interface PreparedScene3DPainter : Scene3DPainter {
+    @Composable fun rememberFor(scene: Scene3D): Scene3DPainter?
+}
+
+/** Une scène et ce qui a été préparé pour elle. */
+internal class Prepared3D<T>(val scene: Scene3D, val value: T)
+
+/**
+ * Prépare toujours **la dernière** scène demandée, sans jamais annuler celle en cours : pendant une orbite
+ * ou un glissé de phase, une nouvelle scène arrive à chaque image ; annuler à chaque fois affamerait le
+ * dessin (figure figée ou vide jusqu'au lâcher). La dernière figure prête du **même exercice et du même
+ * thème** reste peinte en attendant la suivante (une image de retard, jamais un écran qui clignote) ;
+ * celle d'un autre exercice ou d'un autre thème ne l'est jamais.
+ */
+@Composable
+internal fun <T> rememberPreparedScene(scene: Scene3D, prepare: (Scene3D) -> T): Prepared3D<T>? {
+    val latest = rememberUpdatedState(scene)
+    val work = rememberUpdatedState(prepare)
+    var ready by remember { mutableStateOf<Prepared3D<T>?>(null) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { latest.value }.conflate().collect { s ->
+            ready = Prepared3D(s, withContext(Dispatchers.Default) { work.value(s) })
+        }
+    }
+    return ready?.takeIf { it.scene.exerciseId == scene.exerciseId && it.scene.background == scene.background }
+}
 
 /** Transformation scène → écran : centrée, proportions gardées (la même que `NativeDrawOps.draw`). */
 internal data class Fit3D(val scale: Float, val tx: Float, val ty: Float) {
@@ -139,11 +178,17 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
 
     val readings = remember(motion, phase, fault) { Readings3D.of(motion, phase, fault) }
     val reading = readings.firstOrNull { it.key == readingKey }
+    // La lecture choisie, suivie sur toute la répétition (33 postures, deux avec la faute) : calculée hors du fil principal.
+    val course by produceState<ReadingCourse?>(null, motion, readingKey, fault) {
+        val key = readingKey ?: run { value = null; return@produceState }
+        value = withContext(Dispatchers.Default) { Readings3D.course(motion, key, fault) }
+    }
     val orbit = Orbit3D(yaw, pitch)
     val scene = remember(motion, phase, yaw, pitch, fault, reading?.joint, figure) {
         figure.render(motion, phase, orbit.view, Figure3D.Options(fault = fault, ghost = phases.first().at.takeIf { phase != it }, selected = reading?.joint))
     }
-    val prepared = if (painter === NativeScene3DPainter) rememberNative3DPainter(scene) else painter
+    // Le peintre est fixe pour la vie du composant : l'appel conditionnel garde un ordre stable.
+    val active: Scene3DPainter? = if (painter is PreparedScene3DPainter) painter.rememberFor(scene) else painter
     val named = NamedView.near(orbit.view, 1f)
     val phaseFr = phases.minBy { abs(it.at - phase) }.labelFr
     val text = rememberTextMeasurer()
@@ -178,7 +223,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
                         readingKey = readings.firstOrNull { it.joint == j }?.key ?: readingKey.takeIf { j == null }
                     }
                 }) {
-                prepared?.paint(this, scene)
+                active?.paint(this, scene)
                 val fit = Fit3D.of(scene, size.width, size.height)
                 scene.labels.forEach { l ->
                     val layout = text.measure(l.text, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink))
@@ -245,6 +290,9 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
                 }
             }
         }
+        course?.takeIf { it.key == readingKey }?.let { c ->
+            ReadingCourse2027(c, phase, ghost = fault != null) { playing = false; phase = it }
+        }
         if (motion.faults.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             motion.faults.forEach { f ->
                 FilterChip(fault == f, { faultName = if (fault == f) null else f.name }, label = { Text("Voir la faute : ${f.titleFr.replaceFirstChar { it.lowercase() }}") },
@@ -258,5 +306,74 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
             Text("Positions et angles du gréement de démonstration, pas une mesure de vous. Les angles hors du plan attendent une relecture professionnelle.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("m3d-boundary"))
         }
+    }
+}
+
+/**
+ * Une lecture au fil de la répétition (EXERCISE-VISUALS-2027 §12.7) : la courbe du gréement juste, celle
+ * de la faute en pointillés quand on la montre, la phase en cours en curseur. Toucher ou glisser à
+ * l'horizontale amène la figure à ce moment du mouvement ; le curseur de phase reste la voie TalkBack.
+ */
+@Composable
+internal fun ReadingCourse2027(course: ReadingCourse, phase: Float, ghost: Boolean, onPhase: (Float) -> Unit) {
+    val line = MaterialTheme.colorScheme.primary
+    val faultColor = MaterialTheme.colorScheme.error
+    val ink = MaterialTheme.colorScheme.onSurface
+    val grid = MaterialTheme.colorScheme.outlineVariant
+    val text = rememberTextMeasurer()
+    val label = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val all = course.values.filterNotNull() + course.faultValues.orEmpty().filterNotNull()
+    val lo = all.minOrNull() ?: 0f
+    val hi = (all.maxOrNull() ?: 1f).let { if (it - lo < 1f) lo + 1f else it }
+    val phases = remember(course) { course.phases }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f))
+        .padding(12.dp).testTag("m3d-course"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("${course.labelFr} au fil du mouvement", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Canvas(Modifier.fillMaxWidth().height(112.dp)
+            .semantics { contentDescription = course.descriptionFr }
+            .pointerInput(course) { detectTapGestures { onPhase(course.phaseAt(it.x / size.width)) } }
+            .pointerInput(course) {
+                detectHorizontalDragGestures { change, _ -> change.consume(); onPhase(course.phaseAt(change.position.x / size.width)) }
+            }
+            .testTag("m3d-course-canvas")) {
+            val top = 6.dp.toPx(); val bottom = 20.dp.toPx(); val h = size.height - top - bottom; val w = size.width
+            fun x(i: Int) = w * i / (phases.size - 1f)
+            fun y(v: Float) = top + h * (1f - (v - lo) / (hi - lo))
+            drawLine(grid, Offset(0f, top + h), Offset(w, top + h), 1.dp.toPx())
+            fun curve(values: List<Float?>, color: Color, dashed: Boolean) {
+                val path = Path(); var open = false
+                values.forEachIndexed { i, v ->
+                    if (v == null) { open = false; return@forEachIndexed }
+                    if (open) path.lineTo(x(i), y(v)) else path.moveTo(x(i), y(v)); open = true
+                }
+                drawPath(path, color, style = Stroke(if (dashed) 2.dp.toPx() else 2.5.dp.toPx(),
+                    pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())) else null))
+            }
+            if (ghost) course.faultValues?.let { curve(it, faultColor, dashed = true) }
+            curve(course.values, line, dashed = false)
+            // Valeurs extrêmes, à gauche, au bord de la zone tracée.
+            listOf(hi to top, lo to top + h).forEach { (v, at) ->
+                // Arrondi comme la lecture et la phrase : jamais « 66° » sur l'axe pour « 67° » dans le texte.
+                val l = text.measure(if (course.key == "line") "${v.roundToInt()} mm" else "${v.roundToInt()}°", label)
+                drawText(l, topLeft = Offset(2.dp.toPx(), (at - l.size.height / 2f).coerceIn(0f, top + h - l.size.height)))
+            }
+            // Phases nommées du guide, à leur place le long du mouvement.
+            course.marks.forEach { (along, name) ->
+                val l = text.measure(name, label)
+                val px = along * w
+                drawLine(grid, Offset(px, top + h), Offset(px, top + h + 3.dp.toPx()), 1.dp.toPx())
+                drawText(l, topLeft = Offset((px - l.size.width / 2f).coerceIn(0f, w - l.size.width), size.height - l.size.height))
+            }
+            // Le moment montré par la figure.
+            val cx = course.along(phase) * w
+            drawLine(ink, Offset(cx, top), Offset(cx, top + h), 1.5.dp.toPx())
+            val i = (course.along(phase) * (phases.size - 1)).let { kotlin.math.round(it).toInt() }
+            course.values.getOrNull(i)?.let { drawCircle(line, 4.dp.toPx(), Offset(cx, y(it))) }
+            if (ghost) course.faultValues?.getOrNull(i)?.let { drawCircle(faultColor, 4.dp.toPx(), Offset(cx, y(it))) }
+        }
+        Text(course.rangeFr + ".", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("m3d-course-range"))
+        course.gapFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("m3d-course-gap")) }
+        if (ghost) course.faultRangeFr?.let { Text("$it (pointillés).", style = MaterialTheme.typography.bodySmall, color = faultColor) }
     }
 }

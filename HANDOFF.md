@@ -3,12 +3,13 @@
 [HEAD Work réel vérifiable](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043).
 Checkpoints publiés : A `94bc84eaefad0cdf9c434fa39b7bdb75205745a8`, B `869792f535775b00339f521e1720ad30c6294e9a`.
 C publié : `d79904fce9bbf9d00adc47729e2b35859fd6dbd4`, vrai parent B.
+D publié : `f25c2bffa9e4d54aca530a84f069b1f70fa6c458`, vrai parent C.
 Reprise du mandat renforcé : lot C basé sur B, préservation du checkout existant et comparaison
 de tous ses blobs utiles avec GitHub. Une copie de restauration au chemin tronqué était seule
 hors arbre distant ; conservée à part, jamais publiée comme code produit.
 Claude final revérifié : `db8c4859307fbfe487b89141c30ce580cf6cfeef`.
-Complément CW-PEDAGOGY-004 reçu en fin de D : courbe, coude et préparation native à reporter
-sélectivement au lot suivant ; aucune fusion aveugle.
+Complément CW-PEDAGOGY-004 raccordé sélectivement au lot E : courbe, coude et préparation
+native de Claude conservés ; aucune fusion aveugle.
 Mandat : [issue #2, commentaire 6108581566](https://github.com/paulhug/programme-sport/issues/2#issuecomment-6108581566).
 [Lot, sources et limites](docs/WORK-CYCLE-2027-20261011.md), [preuves](docs/evidence/work-2027-20261011/README.md).
 
@@ -37,8 +38,21 @@ Main/ViewModel et navigation Compose v2 éprouvés. Sources natives Samsung reco
 Lab réel revérifié : Mistral `f1dd5f9676c96c4c280d62cf557e24e05bf75b48`, Grok
 `9332f8a2f128aee77e0467efcd9f2e15c00fbd6a`. [Compatibilité et quatre contre-exemples exécutés](docs/evidence/resume-2027-20261011/LAB-INTEGRATION.md).
 Sources Mistral compatibles à la compilation, aucun Coach/moteur lab adopté. Banc natif ciblé
-préparé sur runner KVM éphémère, archive fine SQLCipher million de points ; résultat ART encore
-à lire/qualifier après le checkpoint, aucune réussite native présumée. Rapports seuls conservés.
+préparé sur runner KVM éphémère, archive fine SQLCipher million de points. Premier run réel
+[38145295838](https://github.com/paulhug/programme-sport/actions/runs/38145295838) : checkout complet,
+supply chain et compilation strict sans Samsung réussis (14 min 42 s), arrêt de l'émulateur avant
+boot (3 s), **zéro cas ART exécuté**. Cause non enregistrée par l'ancien stdout/stderr DEVNULL.
+E remplace le mode indirect obsolète par `software`, conserve uniquement des catégories de
+lancement et exige un boot de précontrôle avant compilation. Une reprise ciblée doit être lue
+et qualifiée, jamais assimilée à une réussite. Rapports seuls conservés.
+
+**Lot E — convergence 3D :** courbe de lecture sur une répétition, coude du développé couché
+et compilation native de Claude adoptés. Préparation non annulée à chaque frame ; dernière
+figure du même exercice/thème conservée. 69 cas ciblés verts (46 visuel + 23 Android hôte),
+contre-épreuves pixels/préparation bloquée/fermeture et police 200 % ; deux échecs initiaux de
+fixtures conservés puis corrigés par capture réelle. Scènes CPU/Skia : 128, P95 5,10 ms descriptif,
+pas FPS ni GPU Galaxy. Contrats et registre mis à jour sans retirer les réponses Work A/B.
+19 tests Python du harness et trois contrôles CI verts ; poids réels, Galaxy et SEC-O2 inchangés.
 
 Huit relais Claude intégrés sélectivement : historique/brief/sync Santé, preuves runtime Assistant,
 Outdoor préparation/relief/confiance, vignettes des guides, partition/durée d’affichage, régularité

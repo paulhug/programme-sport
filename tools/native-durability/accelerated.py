@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,50 +33,91 @@ def command(args, *, env=None, timeout=60, input=None):
     return result.stdout
 
 
+def launch_diagnostics(log, returncode):
+    """Categories only: never export paths, gRPC tokens, URLs or raw host logs."""
+    return dict(exitCode=returncode, signals=[name for name, pattern in (
+        ("AVD_NOT_FOUND", r"unknown avd|cannot find avd|avd.*not found"),
+        ("IMAGE_NOT_FOUND", r"cannot find.*system|broken avd system path|system image.*missing"),
+        ("GPU_MODE_UNSUPPORTED", r"invalid.*gpu|unknown.*gpu|unsupported.*gpu|invalid gpu mode"),
+        ("GRAPHICS_INITIALIZATION_FAILED", r"failed to initialize.*(gl|vulkan)|cannot initialize.*(gl|vulkan)"),
+        ("QT_PLUGIN_FAILED", r"could not.*qt platform plugin|no qt platform plugin|qt.*xcb"),
+        ("KVM_FAILED", r"could not.*kvm|permission denied.*kvm|kvm.*not supported"),
+        ("HOST_MEMORY_LOW", r"not enough.*(ram|memory)|insufficient.*(ram|memory)"),
+        ("HOST_LIBRARY_MISSING", r"error while loading shared libraries|cannot open shared object file"),
+        ("PANIC_OR_FATAL", r"\bpanic\b|\bfatal\b|segmentation fault"),
+    ) if re.search(pattern, log, re.IGNORECASE)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--preflight-only", action="store_true",
+                        help="Prove emulator boot before building; runs no instrumentation")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
     report = dict(source_sha=command(["git", "rev-parse", "HEAD"]).strip(),
                   acceleration="KVM required, no software CPU fallback", api=34,
                   samsungOfficialSdk=False, realGemmaWeights=False, Galaxy_physique="NON TESTÉ",
-                  gpu="software emulator, no Galaxy GPU claim", status="NOT_COMPLETED")
+                  gpu="software emulator, no Galaxy GPU claim", gpuMode="software",
+                  preflightOnly=args.preflight_only, status="NOT_COMPLETED")
     sdk = Path(os.environ["ANDROID_HOME"])
     emulator = sdk / "emulator/emulator"
     adb = sdk / "platform-tools/adb"
     manager = sdk / "cmdline-tools/latest/bin/avdmanager"
     process = None
     try:
+        report["phase"] = "KVM_CHECK"
         if not os.access("/dev/kvm", os.R_OK | os.W_OK):
             raise RuntimeError("KVM unavailable; refusing TCG")
         command([str(emulator), "-accel-check"])
+        version = (sdk / "emulator/source.properties").read_text()
+        match = re.search(r"^Pkg.Revision\s*=\s*([0-9.]+)\s*$", version, re.MULTILINE)
+        report["emulatorVersion"] = match.group(1) if match else "UNKNOWN"
         with tempfile.TemporaryDirectory(prefix="work-native-avd-") as temporary:
             environment = dict(os.environ, ANDROID_AVD_HOME=temporary)
+            report["phase"] = "AVD_CREATE"
             command([str(manager), "create", "avd", "--name", "work-native-fixture",
                      "--package", "system-images;android-34;google_apis;x86_64",
                      "--device", "pixel_2"], env=environment, timeout=90, input="no\n")
-            # Host GPU is intentionally absent; CPU emulation still requires KVM.
-            process = subprocess.Popen([str(emulator), "-avd", "work-native-fixture", "-port", "5554",
-                "-accel", "on", "-gpu", "swiftshader_indirect", "-no-window", "-no-audio",
-                "-no-snapshot", "-no-boot-anim", "-camera-back", "none", "-camera-front", "none",
-                "-cores", "2", "-memory", "3072"], env=environment,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            serial = "emulator-5554"
-            command([str(adb), "start-server"])
-            deadline = time.monotonic() + 240
-            while time.monotonic() < deadline:
-                if process.poll() is not None:
-                    raise RuntimeError("Accelerated emulator exited before boot")
-                probe = subprocess.run([str(adb), "-s", serial, "shell", "getprop", "sys.boot_completed"],
-                                       capture_output=True, text=True, timeout=15)
-                if probe.returncode == 0 and probe.stdout.strip() == "1":
-                    break
-                time.sleep(2)
-            else:
-                raise RuntimeError("Accelerated boot timed out; no TCG retry")
+            # 'software' selects a supported renderer (indirect modes were deprecated
+            # in emulator 36.4.9). Software graphics still require KVM for the CPU.
+            report["phase"] = "EMULATOR_BOOT"
+            boot_started = time.monotonic()
+            # This volatile log is never uploaded; only whitelisted categories survive.
+            with tempfile.TemporaryFile(mode="w+b") as launch_log:
+                try:
+                    process = subprocess.Popen([str(emulator), "-avd", "work-native-fixture", "-port", "5554",
+                        "-accel", "on", "-gpu", "software", "-no-window", "-no-audio",
+                        "-no-snapshot", "-no-boot-anim", "-camera-back", "none", "-camera-front", "none",
+                        "-cores", "2", "-memory", "3072"], env=environment,
+                        stdout=launch_log, stderr=subprocess.STDOUT)
+                    serial = "emulator-5554"
+                    command([str(adb), "start-server"])
+                    deadline = time.monotonic() + 240
+                    while time.monotonic() < deadline:
+                        if process.poll() is not None:
+                            raise RuntimeError("Accelerated emulator exited before boot")
+                        probe = subprocess.run([str(adb), "-s", serial, "shell", "getprop", "sys.boot_completed"],
+                                               capture_output=True, text=True, timeout=15)
+                        if probe.returncode == 0 and probe.stdout.strip() == "1":
+                            break
+                        time.sleep(2)
+                    else:
+                        raise RuntimeError("Accelerated boot timed out; no TCG retry")
+                    report["bootSeconds"] = round(time.monotonic() - boot_started, 3)
+                finally:
+                    launch_log.seek(0, os.SEEK_END)
+                    launch_log.seek(max(0, launch_log.tell() - 1_048_576))
+                    report["launchDiagnostics"] = launch_diagnostics(
+                        launch_log.read().decode("utf-8", errors="replace"),
+                        process.poll() if process else None)
             command([str(adb), "-s", serial, "shell", "input", "keyevent", "82"])
+            if args.preflight_only:
+                report["status"] = "ENVIRONMENT_READY, NO INSTRUMENTATION"
+                report["phase"] = "BOOT_COMPLETED"
+                return
+            report["phase"] = "INSTRUMENTATION"
             # Preserve normal animation scales: these scenes must settle naturally.
             suites = [
                 ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"]),

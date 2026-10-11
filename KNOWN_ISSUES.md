@@ -15,7 +15,14 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
-## Mandat renforcé — lot C (11 octobre)
+## Mandat renforcé — lots C à E (11 octobre)
+
+Lot E : complément 3D Claude `db8c4859` raccordé, 69 cas ciblés verts ; conservation des pixels
+pendant préparation, retrait au changement de guide/thème et police 200 % éprouvés sur hôte.
+GPU/gestes/FPS/TalkBack Galaxy et relecture professionnelle ouverts. Premier run natif D :
+compilation strict verte, émulateur mort avant boot, zéro cas ART ; cause inconnue (log supprimé
+par l'ancien wrapper). Mode graphique modernisé, catégories de lancement et précontrôle ajoutés,
+reprise ciblée à qualifier. Aucun faux vert ni essai TCG.
 
 Lot D : publication tardive d'un GPX après invalidate reproduite et corrigée à la frontière
 RouteController/AppModel ; cancel/nouveau fichier/callback réentrant éprouvés. 18 cas contrôleur

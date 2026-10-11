@@ -1,0 +1,496 @@
+{
+  "phase": "claude-3d-first",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "fb2df4819657278cf669e083cc05a91b2743516c2c9badbed52aada105f84348",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anglesArePlausibleAndKneesBendForward",
+          "seconds": 0.118,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "realConstraintsHoldAtEveryInstant",
+          "seconds": 0.065,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+          "seconds": 0.276,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+          "seconds": 0.025,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "optionsReducedMotionAndDeterminism",
+          "seconds": 0.418,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+          "seconds": 0.036,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "boneLengthsNeverChangeOnlyForeshortenWithinBounds",
+          "seconds": 0.035,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.GuideThumbnailsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anExerciseWithoutGuideKeepsItsSheetDrawing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyGuideHasAThumbnailCutFromItsOwnFigure",
+          "seconds": 0.375,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "selectingAnErrorShowsItsFaultAtTheRightStep",
+          "seconds": 0.043,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "corruptNativeEventsAreIgnored",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "explicitSelectionMatchesTouchAndRefusesHiddenTargets",
+          "seconds": 0.407,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "viewportFollowsZoomAndPanAndStaysOnTheFigure",
+          "seconds": 0.041,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "hapticsFollowGesturesNotPlayback",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+          "seconds": 0.046,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+          "seconds": 0.01,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theSessionTempoNotationIsReadWithoutGuessing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theFrameIsStableThroughTheRepAndHoldsEveryMarker",
+          "seconds": 0.443,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "setupViewShowsTheBarInTheHooksWithSetupMarkers",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+          "seconds": 0.022,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "timelineFollowsTheGuideTempoAndBreathing",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "everyGuideCoversEveryTopicOrSaysWhyNot",
+          "seconds": 0.038,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theDrawingObeysItsOwnCues",
+          "seconds": 0.022,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "identifiersAreUniqueAndReferencesResolve",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.ReadingCourseTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "theFaultIsDrawnBesideTheGuideAndAReadingThatStartsLateSaysSo",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aCourseFollowsTheGuideOrderAndSaysItsRange",
+          "seconds": 0.01,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "profileViewIsExactlyThePlaneOfTheFigure",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "readingsAreMeasuredInTheJointPlane",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "touchPicksTheJointNearestTheEyeWhenTwoOverlap",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "whatThe3DMovedFromTheProfileIsMeasuredAndBounded",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rendererIsStableDeterministicAndDescribed",
+          "seconds": 3.034,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "standingMeansStraightKnees",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pushUpElbowsAt45AndNeverTowardTheFloor",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "squatKneesFollowTheToesAndTheFaultDoesNot",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "identitiesMatchTheProfileGuides",
+          "seconds": 0.001,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "benchGripFollowsTheGuideAndTheElbowsLandInItsRange",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges",
+          "seconds": 0.038,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "otherExercisesKeepTheirPoses[34]",
+          "seconds": 5.195,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theTimelineIsScrubbable[34]",
+          "seconds": 0.756,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]",
+          "seconds": 0.27,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]",
+          "seconds": 0.521,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "otherExercisesKeepTheirPoses",
+          "seconds": 4.378,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theTimelineIsScrubbable",
+          "seconds": 0.561,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+          "seconds": 0.278,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+          "seconds": 0.386,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anEssentialSheetTeachesAndSaysWhereItComesFrom",
+          "seconds": 0.095,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aTechnicalLiftSaysToLearnItWithSomeoneFirst",
+          "seconds": 0.075,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "coachingAndSectionsRemainReadableAtFontScaleTwo",
+          "seconds": 0.096,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aCatalogueSheetKeepsTheStructureWithoutInventingCorrections",
+          "seconds": 0.062,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn",
+          "seconds": 0.81,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 6,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure",
+          "seconds": 9.838,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "talkBackReachesEveryViewWithoutGestures",
+          "seconds": 0.232,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "closedByDefaultThenViewsReadingsAndFault",
+          "seconds": 0.205,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt",
+          "seconds": 0.428,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+          "seconds": 0.139,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+          "seconds": 0.777,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 65,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  }
+}

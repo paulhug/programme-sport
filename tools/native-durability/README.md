@@ -132,3 +132,15 @@ Un cas vert n'efface pas un autre cas rouge ; un export manquant reste manquant.
 absent et sa préparation positive ne sont pas comptés deux fois. Les anciens APK/logs/AVD sous
 `/tmp` ne sont pas une sauvegarde. Copier rapidement les seules métadonnées terminées dans le
 dossier de preuves du dépôt, puis les inclure au checkpoint. Ne publier ni APK, ni log brut sensible.
+
+## Runner Work accéléré
+
+`accelerated.py --preflight-only --output ...` exige KVM et prouve uniquement le boot d'un AVD
+API34 jetable. Le workflow Work vérifie ce boot avant le build strict pour éviter une compilation
+coûteuse quand l'environnement est inutilisable. `--preflight-only` n'exécute aucun cas natif et
+ne qualifie jamais ART. Mode graphique `software` officiel (les variantes indirectes sont obsolètes
+à partir de 36.4.9) : https://developer.android.com/studio/run/emulator-acceleration.
+Le journal de lancement est temporaire et non exporté ; seuls code retour, version numérique et
+catégories whitelisted sont conservés. Sans signal connu, la cause reste inconnue. Pas de retry
+TCG, pas de logs gRPC/URLs/path privés dans le rapport. Puis les suites normales et reprises après
+force-stop vérifient des résultats réellement complets ; leur absence reste NOT_COMPLETED.

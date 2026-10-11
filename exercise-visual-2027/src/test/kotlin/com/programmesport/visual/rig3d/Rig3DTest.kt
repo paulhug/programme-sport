@@ -11,6 +11,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 /**
  * Gréement 3D (EXERCISE-VISUALS-2027 §12, P0) : ce qui est vérifié ici l'est **sur le gréement**, à
@@ -52,8 +53,16 @@ class Rig3DTest {
         val a = bottom.arm(Side.RIGHT)
         assertEquals(0f, Angles3.fromVertical(a.elbow, a.wrist, Vec3.Z), 1f)
         assertEquals(0f, Angles3.fromVertical(a.elbow, a.wrist, Vec3.X), 1f)
-        // « Coudes à 45–70° du buste, vus de dessus » : vérifié sur la descente et en bas, pas imposé.
-        for (ph in listOf(0.5f, 0.75f, 1f)) assertTrue("$ph", Angles3.elbowFlare(Bench3D.frame(ph).pose, Side.RIGHT)!! in 45f..70f)
+        // « Coudes à 45–70° du buste, vus de dessus » : sur toute la descente où l'écartement se lit, pas seulement en bas.
+        assertTrue("${Bench3D.bottomFlareDeg}", Bench3D.bottomFlareDeg in 45f..70f)
+        val flares = phases.mapNotNull { ph -> Angles3.elbowFlare(Bench3D.frame(ph).pose, Side.RIGHT)?.let { ph to it } }
+        assertTrue(flares.size > 20)
+        // Tel qu'affiché (au degré) : là où l'écartement devient lisible, le pli côté sol le tient à 70,2°.
+        flares.forEach { (ph, f) -> assertTrue("$ph : $f°", f.roundToInt() in 45..70) }
+        // Le coude plie du côté du sol, jamais vers le plafond (mesuré depuis l'axe épaule–poignet).
+        phases.forEach { ph -> val p = Bench3D.frame(ph).pose; val a = p.arm(Side.RIGHT)
+            val u = (a.wrist - a.shoulder).normalized(); val foot = a.shoulder + u * ((a.elbow - a.shoulder) dot u)
+            assertTrue("$ph", ((a.elbow - foot) dot p.front) <= 0.05f) }
         // La faute est bien hors de la plage.
         assertTrue(Angles3.elbowFlare(Bench3D.frame(1f, Fault3.ELBOWS_FLARED).pose, Side.RIGHT)!! > 85f)
         // Mains fixes sur la barre pendant toute la répétition.

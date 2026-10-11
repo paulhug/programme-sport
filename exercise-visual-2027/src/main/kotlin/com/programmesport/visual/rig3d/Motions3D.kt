@@ -179,7 +179,9 @@ internal object Solve3 {
 /**
  * Développé couché. Largeur de prise **déduite** de la consigne du guide : « en bas du mouvement,
  * avant-bras verticaux, de face comme de profil ». Mains fixes sur la barre pendant toute la
- * répétition ; coude choisi pour garder l'avant-bras vertical vu de face tant que l'allonge le permet.
+ * répétition. En bas, le coude est sous le poignet (avant-bras vertical vu des pieds) ; pendant la
+ * descente il garde **l'écartement du bas** (« coudes à 45–70° du buste ») : sous le poignet dès le
+ * début de la descente, il s'ouvrait à 86°, ce que la courbe de lecture a montré.
  * En haut, bras tendus à cette largeur, la barre ne monte pas aussi haut que sur le profil d'origine.
  */
 object Bench3D : Motion3D {
@@ -214,15 +216,40 @@ object Bench3D : Motion3D {
         reach.circle.onPlane(Vec3.Z, w.z).maxByOrNull { it.y } ?: reach.circle.toward(Vec3.Z * s.sign.toFloat() + Vec3.DOWN * 0.3f)
     }
 
+    /** L'écartement du bas, avant-bras verticaux de face comme de profil (≈ 67° sur ce gréement). */
+    val bottomFlareDeg: Float by lazy { Angles3.elbowFlare(solve(BenchPress.sagittal(1f), forearmVertical).first, Side.RIGHT)!! }
+
+    /**
+     * Le coude garde l'écartement du bas ; un faible rappel vers l'avant-bras vertical vu des pieds (la
+     * consigne du bas, nulle en bas) départage les coudes possibles quand le bras est presque tendu.
+     */
+    private val keepsBottomFlare = Solve3.ElbowRule { s, reach, sh, w, t ->
+        val axis = reach.circle.center
+        reach.circle.argmin { e ->
+            val d = Solve3.flare(t, s, sh, e) - bottomFlareDeg
+            val f = w - e
+            val front = Math.toDegrees(kotlin.math.atan2(kotlin.math.abs(f.z).toDouble(), kotlin.math.abs(f.y).toDouble())).toFloat()
+            // Le coude plie du côté du sol, jamais vers le plafond (rappel continu : symétrie gauche–droite exacte).
+            // Mesuré depuis le centre du cercle des coudes : seule la direction du pli compte, pas la pente du bras.
+            val up = ((e - axis) dot t.front).coerceAtLeast(0f)
+            d * d + FOREARM_WEIGHT * front * front + 1e3f * up * up
+        }
+    }
+    private const val FOREARM_WEIGHT = 0.02f
+
     /** Faute : coudes en T, bras perpendiculaires au tronc (écartement ≈ 90° vu de dessus). */
     private val elbowsT = Solve3.ElbowRule { s, reach, sh, _, t ->
         reach.circle.onPlane(t.axis, sh dot t.axis).maxByOrNull { it.y } ?: reach.circle.toward(Vec3.Z * s.sign.toFloat())
     }
 
+    private fun solve(p: Pose, rule: Solve3.ElbowRule): Pair<Pose3D, Map<Side, Vec3>> {
+        val w = wrists(p)
+        return Solve3.pose(p, Vec(0f, 0f), feet, w, rule) to w
+    }
+
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val p = base
-        val w = wrists(p)
-        val pose = Solve3.pose(p, Vec(0f, 0f), feet, w, if (fault == Fault3.ELBOWS_FLARED) elbowsT else forearmVertical)
+        val (pose, w) = solve(p, if (fault == Fault3.ELBOWS_FLARED) elbowsT else keepsBottomFlare)
         val barY = w.getValue(Side.RIGHT).y - WRIST_BELOW_BAR
         val bar = Bar3(Vec3(w.getValue(Side.RIGHT).x, barY, 0f), Vec3.Z, Equipment2027.BAR_R, BAR_HALF, plates = true)
         return Frame3(pose, bar, Solve3.wristsOn(pose, w, "sur la barre") + Solve3.feetOnFloor(pose, BenchPress.floorY),

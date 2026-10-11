@@ -1,0 +1,11 @@
+{
+  "source_sha": "f25c2bffa9e4d54aca530a84f069b1f70fa6c458",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "status": "NOT_COMPLETED",
+  "failureCategory": "RuntimeError"
+}

@@ -79,8 +79,8 @@ class Movement3D2027JourneyTest {
         compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(Offset(centerX, centerY), Offset(centerX, centerY + 300f), 300) }
         compose.waitForIdle()
         compose.onNodeWithTag("m3d-view-label").assertTextEquals("Trois-quarts")
-        // Both endpoints must be inside the 360/411 dp Android viewport.
-        compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f,.5f), percentOffset(.15f,.5f), 400) }
+        // Les deux extrémités dans la fenêtre Android de 360/411 dp (correction de Work, 94bc84e).
+        compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f, .5f), percentOffset(.15f, .5f), 400) }
         compose.waitForIdle()
         val label = compose.onNodeWithTag("m3d-view-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
         assertTrue(label, label.startsWith("Vue libre") || label == "Face" || label == "Profil")
@@ -99,6 +99,67 @@ class Movement3D2027JourneyTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         compose.onNodeWithTag("m3d-phase-label").assertTextContains("Phase :", substring = true)
+    }
+
+    @Test fun aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt() {
+        show("bench", reduced = true)
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.onNodeWithTag("m3d-reading-elbow").performScrollTo().performClick()
+        // Calculée hors du fil principal : on attend la courbe, sans horloge truquée.
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-course").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-course-range").assertTextContains("de « Départ » à « Contact »", substring = true)
+        val curve = compose.onNodeWithTag("m3d-course-canvas")
+        curve.assertContentDescriptionContains("Flexion du coude au fil du mouvement : entre ", substring = true)
+        // Toucher le début de la courbe ramène la figure au départ ; glisser jusqu'au bout l'amène au contact.
+        curve.performScrollTo().performTouchInput { click(Offset(2f, centerY)) }
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Départ")
+        curve.performTouchInput { swipe(Offset(left + 4f, centerY), Offset(right - 1f, centerY), 300) }
+        compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Contact")
+        // La faute, en pointillés à côté du juste, dite en mots.
+        compose.onNodeWithTag("m3d-fault-elbows_flared").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Avec la faute : 90° tout du long", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("(coudes ouverts en T).", substring = true)
+        compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("ne se lit qu'à partir de", substring = true)
+        // Dit à l'écran aussi, pas seulement à TalkBack.
+        compose.onNodeWithTag("m3d-course-gap").assertTextEquals("Ne se lit qu'à partir de « Descente ».")
+        // Désélectionner la lecture retire sa courbe.
+        compose.onNodeWithTag("m3d-reading-flare").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-course").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test fun aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure() {
+        // Peintre préparé lent (40 ms, plus qu'une image) : la préparation suit la dernière scène sans être annulée.
+        val drawn = java.util.concurrent.CopyOnWriteArrayList<Scene3D>()
+        val slow = object : PreparedScene3DPainter {
+            override fun paint(scope: androidx.compose.ui.graphics.drawscope.DrawScope, scene: Scene3D) {}
+            @androidx.compose.runtime.Composable
+            override fun rememberFor(scene: Scene3D): Scene3DPainter? {
+                val ready = rememberPreparedScene(scene) { Thread.sleep(40); it } ?: return null
+                return androidx.compose.runtime.remember(ready) { Scene3DPainter { _, _ -> drawn += ready.value } }
+            }
+        }
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column(Modifier.verticalScroll(rememberScrollState())) { Movement3DEntry2027("back_squat", false, slow) }
+            }
+        }
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.onNodeWithTag("m3d-canvas").performScrollTo()
+        fun paintedViews(expected:Int) = compose.waitUntil(5_000) {
+            // Robolectric does not necessarily draw a frame just because its semantics are idle.
+            compose.onNodeWithTag("m3d-canvas").captureToImage()
+            drawn.map { it.view }.distinct().size >= expected
+        }
+        paintedViews(1)
+        // Three real prepared/drawn states. Virtual input duration is not wall-clock GPU/FPS.
+        repeat(2) { i ->
+            compose.onNodeWithTag("m3d-canvas").performTouchInput { swipe(percentOffset(.85f,.5f),percentOffset(.55f,.5f),400) }
+            paintedViews(i+2)
+        }
+        val label = compose.onNodeWithTag("m3d-view-label").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        assertTrue(label, label != "Trois-quarts")
+        assertTrue("jamais une autre figure", drawn.all { it.exerciseId == "back_squat" })
     }
 
     @Test fun reducedMotionOffersNoPlaybackButEveryPhase() {
