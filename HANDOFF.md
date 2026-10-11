@@ -2,10 +2,13 @@
 
 [HEAD Work réel vérifiable](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043).
 Checkpoints publiés : A `94bc84eaefad0cdf9c434fa39b7bdb75205745a8`, B `869792f535775b00339f521e1720ad30c6294e9a`.
+C publié : `d79904fce9bbf9d00adc47729e2b35859fd6dbd4`, vrai parent B.
 Reprise du mandat renforcé : lot C basé sur B, préservation du checkout existant et comparaison
 de tous ses blobs utiles avec GitHub. Une copie de restauration au chemin tronqué était seule
 hors arbre distant ; conservée à part, jamais publiée comme code produit.
-Claude réel revérifié : `01445b8436942fa39eb5684232ddcb5ee1735beb`.
+Claude final revérifié : `db8c4859307fbfe487b89141c30ce580cf6cfeef`.
+Complément CW-PEDAGOGY-004 reçu en fin de D : courbe, coude et préparation native à reporter
+sélectivement au lot suivant ; aucune fusion aveugle.
 Mandat : [issue #2, commentaire 6108581566](https://github.com/paulhug/programme-sport/issues/2#issuecomment-6108581566).
 [Lot, sources et limites](docs/WORK-CYCLE-2027-20261011.md), [preuves](docs/evidence/work-2027-20261011/README.md).
 
@@ -26,6 +29,16 @@ pas au pic. SDK Samsung compilé, aucune lecture fournisseur réelle attestée.
 Candidats lab relus sans adoption : Mistral PR4 `29f5a829`, Grok PR3 `d088dd2a`.
 Suite en cours : ownership des imports GPX/interruption, contre-exemples des interfaces lab,
 puis banc Android accéléré ciblé si runner légitime avec KVM disponible. Aucun essai TCG répété.
+
+**Lot D — raccord Outdoor :** GPX désormais détenu par RouteController, ancienne lecture et
+callback retirés à cancel/invalidate/nouvelle demande ; reprise sauvegardée partage cette primitive.
+18 cas contrôleur et 22 cas app Android hôte verts ; défaut initial conservé, nettoyage des fixtures
+Main/ViewModel et navigation Compose v2 éprouvés. Sources natives Samsung recompilées.
+Lab réel revérifié : Mistral `f1dd5f9676c96c4c280d62cf557e24e05bf75b48`, Grok
+`9332f8a2f128aee77e0467efcd9f2e15c00fbd6a`. [Compatibilité et quatre contre-exemples exécutés](docs/evidence/resume-2027-20261011/LAB-INTEGRATION.md).
+Sources Mistral compatibles à la compilation, aucun Coach/moteur lab adopté. Banc natif ciblé
+préparé sur runner KVM éphémère, archive fine SQLCipher million de points ; résultat ART encore
+à lire/qualifier après le checkpoint, aucune réussite native présumée. Rapports seuls conservés.
 
 Huit relais Claude intégrés sélectivement : historique/brief/sync Santé, preuves runtime Assistant,
 Outdoor préparation/relief/confiance, vignettes des guides, partition/durée d’affichage, régularité

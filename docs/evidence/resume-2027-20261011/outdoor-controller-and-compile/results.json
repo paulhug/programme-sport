@@ -1,0 +1,144 @@
+{
+  "phase": "outdoor-controller-and-compile",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": true,
+  "sourceFingerprint": "4c38a60232004b36331477e904d26d4399b035c4919675bf49a0d642f3555cd5",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteControllerTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+          "seconds": 0.122,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+          "seconds": 1.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+          "seconds": 0.197,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+          "seconds": 0.122,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLateCancelledResponseCannotReplaceASavedRoute",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+          "seconds": 0.007,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+          "seconds": 0.008,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "retryUsesTheExactOriginalRequestAfterANetworkError",
+          "seconds": 0.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteImportOwnershipTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "cancellationDiscardsFileAndDoesNotPublishCompletion",
+          "seconds": 0.056,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "callbackInvalidationCannotBeOverwrittenByItsOwnResult",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "newerFileWinsEvenWhenTheOldReaderIgnoresCancellation",
+          "seconds": 0.064,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

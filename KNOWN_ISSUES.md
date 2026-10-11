@@ -17,6 +17,12 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 
 ## Mandat renforcé — lot C (11 octobre)
 
+Lot D : publication tardive d'un GPX après invalidate reproduite et corrigée à la frontière
+RouteController/AppModel ; cancel/nouveau fichier/callback réentrant éprouvés. 18 cas contrôleur
+et 22 cas Android hôte verts. Instrumentation SQLCipher million de points et runner KVM ciblé
+préparés, à qualifier distinctement. Quatre écarts des candidats Grok reproduits (provenance des
+heures, locale des deux clés, arrivée nocturne), pas intégrés ; voir la revue lab dans les preuves.
+
 Défauts démontrés et corrigés : préparation Assistant réactivée après release ; fragments/réponses
 non liés au fichier demandé ; provenance du tour pouvant suivre une sélection ultérieure ; scan
 des jours Santé poursuivi après annulation ; relecture brute redondante lors du seul changement

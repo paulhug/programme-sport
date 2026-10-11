@@ -1,7 +1,6 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.sqlite.db.*
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -41,7 +40,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 class NavigationRoutesTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    // Queue recomposition on the owner thread; v1's Unconfined dispatcher can resume
+    // a flow collection on an IO producer and touch ViewRootImpl from that thread.
+    @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]

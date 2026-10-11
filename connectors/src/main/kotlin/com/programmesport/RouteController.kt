@@ -75,7 +75,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         mutate { s -> s.segments.firstOrNull { it.index==index }?.route?.let { s.copy(selected=it) } ?: s }
     }
 
-    fun showImported(routes: List<RunningRoute>) {
+    fun showImported(routes: List<RunningRoute>): Unit = synchronized(publicationBoundary) {
         invalidate()
         mutate { PlannerState(routes = routes, selected = routes.firstOrNull()) }
     }
@@ -85,12 +85,18 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     /** Saved-head loading shares the existing cancellation/publication owner. Callback runs
      * on the supplied scope (Android ViewModel Main), only for the accepted generation. */
     fun loadSaved(read: suspend () -> RunningRoute, loaded: (RunningRoute) -> Unit = {}) {
+        loadImported(read = { listOf(read()) }, loaded = { loaded(it.single()) })
+    }
+
+    /** File reads share the planner's cancellation owner. An invalidation or a newer read
+     * retires both their geometry and their completion callback, including slow providers. */
+    fun loadImported(read: suspend () -> List<RunningRoute>, loaded: (List<RunningRoute>) -> Unit = {}): Unit = synchronized(publicationBoundary) {
         invalidate()
         execute { token ->
-            val route = withContext(Dispatchers.IO) { read() }
+            val routes = withContext(Dispatchers.IO) { read() }
             update(token) {
-                loaded(route)
-                PlannerState(loading = true, routes = listOf(route), selected = route)
+                loaded(routes)
+                PlannerState(loading = true, routes = routes, selected = routes.firstOrNull())
             }
         }
     }
@@ -100,7 +106,11 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     }
 
     private fun update(token: Long, change: (PlannerState) -> PlannerState): Unit = synchronized(publicationBoundary) {
-        if (token == generation) mutate(change)
+        if (token == generation) {
+            val next = change(mutableState.value)
+            // A callback may itself retire the request; do not overwrite that decision.
+            if (token == generation) mutableState.value = next
+        }
     }
 
     private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest, published: MutableSet<String>) =
@@ -287,7 +297,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         if (!state.value.loading && state.value.canRetry) retryAction?.invoke()
     }
 
-    fun cancel() {
+    fun cancel(): Unit = synchronized(publicationBoundary) {
         if (!state.value.loading) return
         stop()
         mutate {

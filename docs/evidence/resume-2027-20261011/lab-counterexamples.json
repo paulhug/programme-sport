@@ -1,0 +1,26 @@
+{
+  "candidate_sha": "9332f8a2f128aee77e0467efcd9f2e15c00fbd6a",
+  "mistral_sha": "f1dd5f9676c96c4c280d62cf557e24e05bf75b48",
+  "work_remote_sha": "d79904fce9bbf9d00adc47729e2b35859fd6dbd4",
+  "local_snapshot_sha": "3ee3cdd82197df21cfea0713c77a268678c4df65",
+  "runtime": "Isolated JVM, candidate files plus current compiled Work engine/domain; not Android or adoption",
+  "sources_sha256": {
+    "engine-core/src/main/kotlin/com/programmesport/RouteFreshness.kt": "965669d2d7b8b6f1adec34721e7c0ba31e7fd7e659103879898d97c382a87d8d",
+    "engine-core/src/main/kotlin/com/programmesport/OfflineCoverage.kt": "5e8a0df480fc8d5de61ddc3d7c13435b52dc2953ac37e75b387c6159505e8285",
+    "engine-core/src/main/kotlin/com/programmesport/SunlightWindows.kt": "51e6c6a2f57bc4a022259a41e9239d8c5c95ce8588f577735c527d1e6570fedc",
+    "osm-topology-lab/src/main/kotlin/com/programmesport/track/GpxReceivedTimes.kt": "70c34bf16287a24c080e8a4bc9adc9275878e61e380a5a3ff4a1ad5a1650287e",
+    "mistral/GripPrograms.kt": "9f68c283a0fe8d10f23cbe6448613eb85069907fd4f82d95344315b10a59c07a",
+    "mistral/HyroxPrograms.kt": "259b2600068b7d1fb723e974e1cf94d55ec97cdc720f167b3f0d9f5606763b66"
+  },
+  "mistralProgramSourcesCompile": true,
+  "counterexamples": {
+    "candidateOnly": true,
+    "notIntegrated": true,
+    "matchingTimestampNanosecondsPreserved": true,
+    "wrongGeometryReceivesTimes": true,
+    "requestFingerprintChangesWithLocale": true,
+    "geometryKeyChangesWithLocale": true,
+    "nightThirtyMinuteFinishCalledDay": true,
+    "defectsReproduced": 4
+  }
+}

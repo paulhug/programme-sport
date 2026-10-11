@@ -22,7 +22,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     suites = []
     for module, task in [("experience-2027", "test"), ("exercise-visual-2027", "test"),
-                         ("route-safety-v2", "test"), ("engine-core", "test"), ("app-ui", "testDebugUnitTest")]:
+                         ("route-safety-v2", "test"), ("engine-core", "test"), ("app-ui", "testDebugUnitTest"),
+                         ("connectors", "testDebugUnitTest"), ("data-local", "testDebugUnitTest")]:
         if module not in args.modules:
             continue
         for path in sorted((ROOT / module / "build/test-results" / task).glob("TEST-*.xml")):

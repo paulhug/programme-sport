@@ -1,0 +1,15 @@
+{
+  "phase": "native-without-samsung-compile",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "4c38a60232004b36331477e904d26d4399b035c4919675bf49a0d642f3555cd5",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [],
+  "totals": {
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

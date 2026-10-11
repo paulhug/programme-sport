@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from phase_costs import collect, validate
+from phase_costs import collect, validate, collect_fine_history
 
 
 def sample():
@@ -38,6 +38,22 @@ class PhaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             collect(unavailable, Path(directory))
             self.assertFalse(json.loads((Path(directory)/'health-phases-unavailable.json').read_text())['complete'])
+
+    def test_fine_costs_require_complete_exact_metadata_and_reject_private_payload(self):
+        data=dict(synthetic=True,complete=True,records=3652,finePoints=1095600,sources=2,
+                  originalExact=True,openKeyAuthSchemaMs=10,ingestAndConfirmMs=20,pssKbNotPeak=None)
+        for prefix in ('coldYear','warmMonth','reopenDay'):
+            data.update({prefix+'Ms':30,prefix+'FirstUsefulMs':30,prefix+'FirstIndexProgressMs':None})
+        with tempfile.TemporaryDirectory() as directory:
+            collect_fine_history(lambda *a, **k: json.dumps(data),Path(directory))
+            self.assertEqual(data,json.loads((Path(directory)/'fine-history.json').read_text()))
+        for mutate in (lambda d:d.update(complete=False),lambda d:d.update(coordinates='PRIVATE'),
+                       lambda d:d.update(finePoints=18000),lambda d:d.update(coldYearMs=True)):
+            bad=copy.deepcopy(data);mutate(bad)
+            with tempfile.TemporaryDirectory() as directory:
+                collect_fine_history(lambda *a, **k:json.dumps(bad),Path(directory))
+                self.assertFalse((Path(directory)/'fine-history.json').exists())
+                self.assertNotIn('PRIVATE',(Path(directory)/'fine-history-unavailable.json').read_text())
 
 
 if __name__ == '__main__': unittest.main()

@@ -64,3 +64,36 @@ de refus ; aucun téléchargement forcé. La mort réelle du processus reste à 
 Ownership et annulation des imports GPX, préparation de contre-exemples reproductibles des PR
 lab non adoptées, banc Android ciblé accéléré sans fallback TCG, puis recette Galaxy regroupée.
 G46-MAP-01/02/05 physiques, Samsung/HC réels, Gemma réel, GPU, TalkBack et SEC-O2 ouverts.
+
+## Lot D — imports Outdoor et préparation native
+
+`gpx-before-fix` : deux cas, un échec produit (fichier retardé publié après invalidate), un cas
+normal vert (TravelMode.WALK et aucun écrit canonique). Après raccord à `RouteController`,
+trois contre-épreuves du contrôleur sont vertes : ancien lecteur non coopératif, cancel et
+invalidation réentrante du callback. Quinze régressions de ce contrôleur sont également vertes.
+`outdoor-app-final` : 22 cas Android hôte verts, dont deux GPX, parcours itinéraire et 19
+destinations réelles. Le banc intermédiaire a exposé l'héritage du scheduler Main entre fixtures
+Compose ; les fixtures de navigation utilisent v2 (recomposition mise en file) et les providers
+leur looper Android explicite avec nettoyage ViewModel réel. Aucun changement d'écran pour cela.
+Reçus intermédiaires/fingerprints à collecte distincts d'une exécution simultanée sur tous les modules.
+
+[Revue lab et contre-exemples](LAB-INTEGRATION.md) : sources réelles compilées isolément,
+quatre défauts Grok reproduits, générateurs Mistral compatibles à la compilation. Aucun moteur
+adopté ni chiffre global de tests lab repris comme preuve Work.
+
+Instrumentation préparée : archive fine d'un million de points dans le vrai store SQLCipher/Keystore,
+coûts ouverture/ingestion/lecture/revisite/réouverture et premier index distinct du premier utile.
+Métadonnées collectées sous whitelist, jamais valeurs privées ni tableaux de points.
+Workflow Work-only ciblé, actions SHA déjà approuvées, historique complet, strict dependencies,
+runner Ubuntu/KVM obligatoire, aucune relance TCG, rapports un jour seulement. Il assemble des
+fixtures debug jetables internes sans SDK Samsung ; **aucune APK distribuée, signature Preview,
+Release, clé historique ou changement de version**. Le résultat du runner doit être qualifié
+séparément après exécution ; cette préparation/compilation ne suffit pas à déclarer ART validé.
+`outdoor-controller-and-compile` : compilation officielle Samsung du dernier source natif réussie,
+18 résultats contrôleur réutilisés par Gradle (sources inchangées), distincts des 22 app exécutés.
+`native-without-samsung-compile` : variante app/data-local et instrumentation source sans Samsung
+également compilées, zéro test instrumenté exécuté ici. La fixture scalaire a été découplée de
+`SamsungImportChoice`, spécifique au source set optionnel ; aucun faux SDK créé.
+Avant le checkpoint D, Claude a avancé à `db8c4859` : registre et delta relus ; complément
+CW-PEDAGOGY-004 réservé au lot suivant, aucun code Experience nouveau présumé déjà intégré.
+

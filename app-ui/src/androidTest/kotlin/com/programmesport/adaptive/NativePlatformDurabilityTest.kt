@@ -51,7 +51,8 @@ class NativePlatformDurabilityTest {
         val client=RemoteInferenceClient(app,bindTimeoutMs=60_000) { if(it==AssistantFallbackReason.ENGINE_PROCESS_LOST)lost.set(true) }
         suspend fun absent() {
             val failure=runCatching {withTimeout(90_000) {
-                client.prepare(ChatConversation("SYNTHETIC_NATIVE_IPC","",emptyList(),0),InferenceBudgets.PRUDENT,"cpu",32)
+                client.prepare(ChatConversation("SYNTHETIC_NATIVE_IPC","",emptyList(),0),InferenceBudgets.PRUDENT,"cpu",32,
+                    InferenceModelIdentity(assistantSelectedCard(app).id,"SYNTHETIC_ABSENT_FILE"))
             }}.exceptionOrNull()
             assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED,(failure as? LocalInferenceUnavailable)?.reason)
         }
@@ -279,7 +280,8 @@ class NativePlatformDurabilityTest {
         val data=phases.span(FixturePhase.OPEN_KEY_AUTH_SCHEMA) {com.programmesport.healtharchive.HealthDataFiles.open(app)}
         check(data.bounds()==null) {"NONEMPTY_HEALTH_FIXTURE_REFUSED"}
         try {
-        val spec=SamsungImportChoice("2026-10-01","2026-10-02","UTC",listOf("RECORD:HEART_RATE")).tasks().single().spec
+        // This tests the encrypted archive, independently of the optional Samsung SDK variant.
+        val spec=kotlinx.serialization.json.buildJsonObject {put("legacyArchive",kotlinx.serialization.json.JsonPrimitive("SYNTHETIC indexed summary"))}
         val task=com.programmesport.healtharchive.HealthImportTask("synthetic-summary",spec)
         var run=phases.span(FixturePhase.BEGIN_IMPORT) {data.begin(kotlinx.serialization.json.JsonObject(emptyMap()),listOf(task))}
         val start=java.time.Instant.parse("2014-01-01T00:00:00Z")
@@ -349,6 +351,10 @@ class NativePlatformDurabilityTest {
         assertTrue(full.intersect(essential.IDS.toSet()).isEmpty())
         essential.IDS.forEach { assertEquals(it, essential.of(it)!!.exerciseId) }
         full.forEach { assertNotNull(com.programmesport.visual.guide.Guides.of(it)) }
+    }
+
+    @Test fun nativeCipherMillionFinePointsRevisitAndReopenExactly() {
+        NativeFineHistoryFixture.run(app)
     }
 
     @Test fun nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss() = runBlocking {

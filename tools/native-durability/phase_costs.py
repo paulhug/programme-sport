@@ -52,6 +52,32 @@ def collect(call, output):
         (output / 'health-phases-unavailable.json').write_text('{"complete":false,"phase_metadata_available":false}\n')
 
 
+def collect_fine_history(call, output):
+    """Strict whitelist; never retain unvalidated source data from an app file."""
+    try:
+        raw = call('shell', 'run-as', 'com.programmesport.adaptive.debug', 'cat', 'files/native-health-fine-metrics.json', check=False, timeout=15)
+        if not raw.strip():
+            return
+        data = json.loads(raw)
+        timing = {prefix+suffix for prefix in ('coldYear', 'warmMonth', 'reopenDay')
+                  for suffix in ('Ms', 'FirstUsefulMs', 'FirstIndexProgressMs')}
+        expected = timing | {'synthetic', 'complete', 'openKeyAuthSchemaMs', 'ingestAndConfirmMs',
+                             'records', 'finePoints', 'sources', 'originalExact', 'pssKbNotPeak'}
+        if set(data) != expected or data['synthetic'] is not True or data['complete'] is not True or data['originalExact'] is not True:
+            raise ValueError('Incomplete or unexpected fine fixture metadata')
+        if (data['records'],data['finePoints'],data['sources']) != (3652,1095600,2):
+            raise ValueError('Unexpected archive size')
+        nullable = {x for x in timing if x.endswith('FirstIndexProgressMs')} | {'pssKbNotPeak'}
+        for key in timing | {'openKeyAuthSchemaMs','ingestAndConfirmMs','pssKbNotPeak'}:
+            if key in nullable and data[key] is None:
+                continue
+            if type(data[key]) is not int or data[key] < 0:
+                raise ValueError('Invalid cost')
+        (output/'fine-history.json').write_text(json.dumps(data,indent=2)+'\n')
+    except Exception:
+        (output/'fine-history-unavailable.json').write_text('{"complete":false,"validated_metrics_available":false}\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path)

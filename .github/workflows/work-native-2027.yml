@@ -1,0 +1,64 @@
+name: Work 2027 — instrumentation interne accélérée
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'chatgpt/samsung-health-android-043'
+    paths:
+      - '.github/workflows/work-native-2027.yml'
+permissions:
+  contents: read
+concurrency:
+  group: work-native-2027
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.ref == 'refs/heads/chatgpt/samsung-health-android-043'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Vérifier le checkout et les contrôles CI
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/work-native/checkout.json
+          python3 tools/check_repository.py --history --output build/reports/work-native/repository-history.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Exiger KVM et préparer le SDK officiel
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Compiler uniquement les fixtures internes sans SDK Samsung
+        run: |
+          set -euo pipefail
+          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+      - name: Éprouver SQLCipher, Binder, carte et reprise sous ART
+        run: |
+          python3 tools/native-durability/accelerated.py --output build/reports/work-native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: work-native-2027-evidence
+          retention-days: 1
+          if-no-files-found: error
+          # Rapports seulement. Les APK jetables et clés debug ne sont jamais téléversées.
+          path: build/reports/work-native/

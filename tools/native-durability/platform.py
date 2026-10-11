@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real SportApplication/Activity/service proof on an explicitly disposable debug install."""
 import argparse, hashlib, importlib.util, json, pathlib, re, subprocess
-from phase_costs import collect as collect_phase_costs
+from phase_costs import collect as collect_phase_costs, collect_fine_history
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('durability',pathlib.Path(__file__).with_name('run.py'))
@@ -48,12 +48,13 @@ def main():
     call('shell','pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
-    call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
     finally:
         collect_phase_costs(call,a.output)
+        collect_fine_history(call,a.output)
     (a.output/'instrumentation.txt').write_text(log)
     result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})

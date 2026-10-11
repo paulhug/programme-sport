@@ -1087,9 +1087,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Parcours GPX exporté ; aucune activité réalisée n’a été créée"
     }
 
-    fun importGpx(uri: Uri, travel: TravelMode = TravelMode.RUN) = run {
-        val routes =
-            withContext(Dispatchers.IO) {
+    fun importGpx(uri: Uri, travel: TravelMode = TravelMode.RUN) = routeController.loadImported(
+        read = {
                 val bytes =
                     requireNotNull(
                             getApplication<Application>().contentResolver.openInputStream(uri)
@@ -1099,11 +1098,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             InputLimits.read(input, GpxImport.MAX_BYTES) { context.ensureActive() }
                         }
                 GpxImport.parse(bytes, System.currentTimeMillis()).map { it.copy(travel = travel) }
-            }
-        routeController.showImported(routes)
+        },
+        loaded = { routes ->
         message.value =
             "${routes.size} trace(s) GPX ouverte(s). Enregistrez les parcours à conserver."
-    }
+        },
+    )
 
     fun inspect(uri: Uri) = run {
         prepared.value = null
