@@ -107,7 +107,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PROGRESS-002 | Régularité dessinée sur l'accueil Progrès (`ProgressRhythm2027`) : compiler, Robolectric (`ProgressRhythm2027JourneyTest`, `Progress2027JourneyTest` modifié), Galaxy (lisibilité 1 an à 360 dp, police 200 %, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
 | CW-ENGINES-001 | Contrat candidat SPORT (décisions de séance, puis trajectoire, attentes et reprises alignées sur la sortie réelle du moteur) et besoins GEO/multisport pour l'Experience : à transmettre par la coordination aux moteurs Mistral et Grok ; Work : rien maintenant, placement et branchement quand un moteur l'expose | C → coordination / W | P2 | non | À TRANSMETTRE (complété : sortie réelle `Coach`, lab Mistral `fee05ba`, lab Grok `ae7c2c3`) |
 | CW-A11Y-001 | Grand texte et petit écran : compiler `LargeText2027` et les dispositions qui l'utilisent ; vérifier sur Galaxy à la plus grande police (et taille d'affichage maximale) Aujourd'hui (bas), séance en cours, barre de reprise, 3D, Progrès, Santé, Outdoor ; TalkBack sur les rangées empilées | C → W | P2 | oui (Galaxy : police maximale, rotation, TalkBack) | **RACCORDÉ PAR WORK** jusqu'à `a6a2326` (M `d87c11b`, compilation et 33 Robolectric dont trois à 360 dp / 200 %, run 38166999008) ; complément graphes Santé **À REPORTER** ; Galaxy, taille d'affichage, TalkBack ouverts |
-| CW-STATES-001 | États d'attente partagés (`States2027.kt` : `Reading2027`, `Unavailable2027`) : compiler ; Programmes et Progrès relancent réellement un calcul échoué (« Réessayer ») ; Robolectric des parcours existants | C → W | P3 | non | À REPORTER |
+| CW-STATES-001 | États d'attente et passages partagés (`States2027.kt` : `Reading2027`, `Unavailable2027`, `depthTransition`) : compiler ; Programmes et Progrès relancent réellement un calcul échoué (« Réessayer ») ; Progrès garde la position de l'accueil au retour d'un détail ; Robolectric | C → W | P3 | non | À REPORTER |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
@@ -532,8 +532,11 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   donnée touchée), `Health2027.kt` (`SanteLoading` y passe, sans annonce à chaque pas d'avancement),
   `ExerciseExplorer2027.kt` (place de la figure réservée), `EditorialLibrary2027.kt`. Règle :
   [VISUAL-DIRECTION-2027](../VISUAL-DIRECTION-2027.md#états-dattente-une-grammaire-pour-tous-les-univers).
+- **Passages** : `depthTransition` (même définition pour Santé et Progrès) ; Progrès passe de l'accueil au détail par
+  la profondeur et l'accueil retrouve sa position de défilement au retour (`rememberSaveableStateHolder`, comme Santé).
 - **Pour Work** : compiler (l'explorateur et la bibliothèque ne compilent pas au banc de bureau) ; Robolectric des
-  parcours Programmes, Progrès, Santé, explorateur ; TalkBack : la phrase d'attente est lue une fois.
+  parcours Programmes, Progrès, Santé, explorateur ; TalkBack : la phrase d'attente est lue une fois ;
+  Progrès : ouvrir un détail depuis le bas de l'accueil puis revenir garde la position (contre-épreuve Robolectric).
 
 ## 4. Arbitrages des préparations Work
 

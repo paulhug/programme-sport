@@ -1,5 +1,14 @@
 package com.programmesport.adaptive
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,3 +56,13 @@ internal fun Unavailable2027(textFr: String, retry: (() -> Unit)?, modifier: Mod
         retry?.let { OutlinedButton(it, Modifier.testTag("$tag-retry")) { Text("Réessayer") } }
     }
 }
+
+/**
+ * Passage d'un lieu à l'autre dans un univers : le mouvement dit la profondeur. Un lieu plus précis ([deeper] > 0)
+ * entre par la droite, le retour par la gauche ; un court glissement (un dixième de largeur) et un fondu. Mouvement
+ * réduit ou hors premier plan : rien ne bouge.
+ */
+internal fun depthTransition(motion: Boolean, deeper: Int): ContentTransform =
+    if (!motion) EnterTransition.None togetherWith ExitTransition.None
+    else (slideInHorizontally(tween(240)) { deeper * it / 10 } + fadeIn(tween(200))) togetherWith
+        (slideOutHorizontally(tween(200)) { -deeper * it / 10 } + fadeOut(tween(140)))

@@ -86,6 +86,10 @@ d'exception. Une figure en préparation garde sa place (même cadre, même arron
 arrivée. Appliqué : Programmes, Progrès (accueil et détail), Santé, explorateur d'exercice, bibliothèque de phrases ;
 Aujourd'hui (héros en calcul / en échec) et l'historique Santé suivaient déjà cette règle.
 
+**Passages dans un univers** (`depthTransition`) : un lieu plus précis entre par la droite, le retour par la gauche, un
+dixième de largeur et un fondu ; mouvement réduit : rien. Santé et Progrès partagent la même définition ; au retour,
+l'accueil retrouve sa position de défilement (état sauvegardé par lieu).
+
 ## Ce que la recette 0.46 change maintenant
 
 Pinch et scroll sont des problèmes d’interaction prioritaires, pas de décoration. Les étapes ont besoin d’un cycle complet edit/delete/reorder. L’Assistant doit se réouvrir après plusieurs jours et traiter des sujets ordinaires sans biais sportif. La lenteur Santé exige profilage d’archive et pipeline rendu/IO, sans amputation des données. La portée `FLAG_SECURE` se décide selon confidentialité réelle, verrou et transitions ; ne pas promettre des captures libres avant cet audit.

@@ -215,14 +215,7 @@ internal fun Health2027(
     val motion = rememberForegroundMotion()
     AnimatedContent(index to place, Modifier.fillMaxSize().testTag("health-2027"), label = "health-place",
         contentKey = { (i, p) -> santePageKey(i, p) },
-        transitionSpec = {
-            if (!motion) EnterTransition.None togetherWith ExitTransition.None
-            else {
-                val deeper = if (targetState.first >= initialState.first) 1 else -1
-                (slideInHorizontally(tween(240)) { deeper * it / 10 } + fadeIn(tween(200))) togetherWith
-                    (slideOutHorizontally(tween(200)) { -deeper * it / 10 } + fadeOut(tween(140)))
-            }
-        }) { (i, p) ->
+        transitionSpec = { depthTransition(motion, if (targetState.first >= initialState.first) 1 else -1) }) { (i, p) ->
         holder.SaveableStateProvider(santePageKey(i, p)) {
             when (p) {
                 HealthNav.Place.Home -> SanteHome(env)

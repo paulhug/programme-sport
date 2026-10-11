@@ -107,24 +107,35 @@ internal fun Progress2027Host(
         return
     }
     val (input, scene) = ready
-    val key = open
-    if (key != null) {
-        val detail = computed(state.entries, period, key) {
-            when {
-                key == "run" -> com.programmesport.experience.progress.ProgressUniverse.runDetail(input)
-                key.startsWith("exercise:") -> com.programmesport.experience.progress.ProgressUniverse.exerciseDetail(input, key.removePrefix("exercise:"))
-                key.startsWith("test:") -> com.programmesport.experience.progress.ProgressUniverse.testDetail(input, key.removePrefix("test:"))
-                else -> com.programmesport.experience.progress.ProgressUniverse.goalDetail(input, key.removePrefix("goal:"))
-            }
+    // Accueil ↔ détail : le détail entre par la droite, le retour par la gauche (comme Santé) ; l'accueil retrouve sa
+    // position de défilement au retour au lieu de repartir du haut.
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    val motion = rememberForegroundMotion()
+    androidx.compose.animation.AnimatedContent(open, label = "progress-place",
+        transitionSpec = { depthTransition(motion, if (targetState != null) 1 else -1) }) { key ->
+        holder.SaveableStateProvider(key ?: "progress-home") {
+            if (key == null) Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
+            else ProgressPlace(key, input, state.entries, period) { open = null }
         }
-        val value = detail.value
-        if (value != null) { ProgressDetail2027(value) { open = null }; return }
-        if (detail.error == null) {
-            Page("") { Reading2027("Calcul du détail…", tag = "progress-reading") }
-            return
-        }
-        // Ligne disparue (donnée corrigée ou supprimée entre-temps) : retour à l'accueil, sans écriture pendant la composition.
-        LaunchedEffect(key) { open = null }
     }
-    Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
+}
+
+@Composable
+private fun ProgressPlace(key: String, input: com.programmesport.experience.progress.ProgressInputs, entries: Any?,
+                          period: com.programmesport.experience.progress.ProgressPeriod, back: () -> Unit) {
+    val detail = computed(entries, period, key) {
+        when {
+            key == "run" -> com.programmesport.experience.progress.ProgressUniverse.runDetail(input)
+            key.startsWith("exercise:") -> com.programmesport.experience.progress.ProgressUniverse.exerciseDetail(input, key.removePrefix("exercise:"))
+            key.startsWith("test:") -> com.programmesport.experience.progress.ProgressUniverse.testDetail(input, key.removePrefix("test:"))
+            else -> com.programmesport.experience.progress.ProgressUniverse.goalDetail(input, key.removePrefix("goal:"))
+        }
+    }
+    val value = detail.value
+    when {
+        value != null -> ProgressDetail2027(value, back = back)
+        detail.error == null -> Page("") { Reading2027("Calcul du détail…", tag = "progress-reading") }
+        // Ligne disparue (donnée corrigée ou supprimée entre-temps) : retour à l'accueil, sans écriture pendant la composition.
+        else -> LaunchedEffect(key) { back() }
+    }
 }
