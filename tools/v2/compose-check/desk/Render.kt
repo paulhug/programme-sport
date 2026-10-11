@@ -54,7 +54,7 @@ fun main(args: Array<String>) {
             }
         }
         settle("health-home-headline"); shot("01-home")
-        onNodeWithTag("health-family-SLEEP").performScrollTo().performClick(); settle("health-family-title")
+        onNodeWithTag("health-family-SLEEP").also { it.performScrollTo(); frames(4) }.performClick(); settle("health-family-title")
         // Choix d'une nuit par l'action d'accessibilité : sous l'horloge manuelle de ce banc, le toucher injecté atteint la liste des
         // nuits ; le parcours (horloge automatique) vérifie, lui, qu'un toucher sur le graphe choisit la nuit sans rien ouvrir.
         repeat(3) {
@@ -62,19 +62,19 @@ fun main(args: Array<String>) {
             runOnIdle { action.action() }; frames(4)
         }
         frames(10); shot("02-sleep")
-        onAllNodesWithTag("health-night-row")[0].performScrollTo().performClick(); settle("health-night-title"); shot("03-night")
+        onAllNodesWithTag("health-night-row")[0].also { it.performScrollTo(); frames(4) }.performClick(); settle("health-night-title"); shot("03-night")
         onNodeWithTag("health-back").performClick(); settle("health-family-title")
         onNodeWithTag("health-back").performClick(); settle("health-home-headline")
-        onNodeWithTag("health-family-CARDIO").performScrollTo().performClick(); settle("health-family-title"); shot("04-cardio")
-        onNodeWithTag("health-family-chart-resting_heart_rate").performScrollTo().performTouchInput { click(center) }; settle("health-metric-title"); shot("05-metric-resting")
-        onNodeWithTag("health-period-YEAR").performScrollTo().performClick(); settle("health-metric-chart"); shot("06-metric-year")
+        onNodeWithTag("health-family-CARDIO").also { it.performScrollTo(); frames(4) }.performClick(); settle("health-family-title"); shot("04-cardio")
+        onNodeWithTag("health-family-chart-resting_heart_rate").also { it.performScrollTo(); frames(4) }.performTouchInput { click(center) }; settle("health-metric-title"); shot("05-metric-resting")
+        onNodeWithTag("health-period-YEAR").also { it.performScrollTo(); frames(4) }.performClick(); settle("health-metric-chart"); shot("06-metric-year")
         onNodeWithTag("health-back").performClick(); settle("health-family-title")
         onNodeWithTag("health-back").performClick(); settle("health-home-headline")
-        onNodeWithTag("health-home-fine-heart").performScrollTo().performClick(); settle("health-metric-chart")
-        onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { click(percentOffset(.31f, .5f)) }; frames(10); shot("07-heart-day")
-        onNodeWithTag("health-zoom-60").performScrollTo().performClick(); settle("health-metric-chart"); shot("08-heart-zoom")
+        onNodeWithTag("health-home-fine-heart").also { it.performScrollTo(); frames(4) }.performClick(); settle("health-metric-chart")
+        onNodeWithTag("health-metric-chart").also { it.performScrollTo(); frames(4) }.performTouchInput { click(percentOffset(.31f, .5f)) }; frames(10); shot("07-heart-day")
+        onNodeWithTag("health-zoom-60").also { it.performScrollTo(); frames(4) }.performClick(); settle("health-metric-chart"); shot("08-heart-zoom")
         onNodeWithTag("health-back").performClick(); settle("health-home-headline")
-        onNodeWithTag("health-family-ACTIVITY").performScrollTo().performClick(); settle("health-family-title"); shot("09-activity")
+        onNodeWithTag("health-family-ACTIVITY").also { it.performScrollTo(); frames(4) }.performClick(); settle("health-family-title"); shot("09-activity")
         onNodeWithTag("health-back").performClick(); settle("health-home-headline")
         onNodeWithTag("health-global-search").performTextInput("course")
         mainClock.advanceTimeBy(500); until { onAllNodesWithTag("health-search-episode").fetchSemanticsNodes().isNotEmpty() }; shot("10-search")
