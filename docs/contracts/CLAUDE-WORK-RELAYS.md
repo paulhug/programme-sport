@@ -111,7 +111,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
 | CW-OUTDOOR-004 | Outdoor 0.46 : page réordonnée (carte au centre), relief, praticabilité par segment, « Avant de partir » — reporter sur le `RoutePlanner` Work, compiler, Robolectric, Galaxy ; topologie OSM en source supplémentaire si adaptée | C → W | P1 | oui (Galaxy : lecture dehors, toucher passage → carte, pincer le profil) | **RACCORDÉ PAR WORK** (`94bc84e`) — GPU/terrain ouverts |
 | CW-PEDAGOGY-003 | Vignettes des exercices guidés = figure de leur fiche (`GuideThumbnail2027`) : compiler, Robolectric, Galaxy (listes, recherche, éditeur) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`) — Galaxy ouvert |
-| CW-PEDAGOGY-004 | 3D des cinq guides (`Rig3D`, `Figure3D`, `Movement3D2027`, entrée fermée dans `ExerciseDetails`) et profil corrigé (genoux) : compiler, Robolectric, Galaxy (coût d'image, gestes, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`, courbe/coude/préparation native au lot E `937a4c9`) ; complément « fautes expliquées » **À REPORTER** — GPU, relecture professionnelle ouvertes |
+| CW-PEDAGOGY-004 | 3D des cinq guides (`Rig3D`, `Figure3D`, `Movement3D2027`, entrée fermée dans `ExerciseDetails`) et profil corrigé (genoux) : compiler, Robolectric, Galaxy (coût d'image, gestes, TalkBack) | C → W | P2 | non | **RACCORDÉ PAR WORK** (`94bc84e`, courbe/coude/préparation native au lot E `937a4c9`, fautes expliquées au lot F `9ae6565`) ; complément « muscles sur les volumes » **À REPORTER** — GPU, relecture professionnelle ouvertes |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -604,6 +604,13 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
   figure fautive en sombre et en clair ; lisibilité de la carte à police 200 % ; TalkBack lit la carte
   d'un bloc (fusion des descendants) puis la mesure en région vivante ; temps de `FaultStudies.of`
   (calculé hors fil principal ; JVM : quelques ms).
+- **Complément « muscles sur les volumes » (à reporter)** — [§12.9](EXERCISE-VISUALS-2027.md) :
+  `MuscleZones3D`, `Muscles3D`, `Figure3D.Options.muscles`/`selectedMuscle`, `Scene3D.muscles`
+  (zones visibles, pour le toucher), `MuscleList2027`. **Dépendance nouvelle** : `exercise-visual-2027`
+  lit `AnatomyCatalogV2`/`ExerciseAnatomyCatalogV2` (déjà dans anatomy-v2, aucune ressource). **Galaxy** :
+  lisibilité des zones (contraste clair/sombre, taille sur un téléphone de 360 dp), coût d'une image avec
+  zones (≈ 30 à 60 opérations de plus), toucher d'une zone vs d'une articulation, TalkBack sur la liste.
+  **Robolectric** : `Movement3D2027JourneyTest`, `MuscleZonesTest` (JVM).
 
 ### CW-PEDAGOGY-001 et 002
 
@@ -653,6 +660,7 @@ compilation Samsung réelle, aucune preuve Galaxy. Décisions Claude :
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-11 | Experience — Pédagogie : les muscles au travail sur les volumes 3D | `9ae6565` | Work `9ae6565` (lot F : `b804c87` repris à l'identique, 119 cas, 160 scènes Skia CPU ; diagnostic GPS volontaire) lu, aucun relais nouveau. 26 muscles des guides en zones sur la face anatomique de leur segment, visibles du bon côté seulement ; liste accessible, vue où chacun se voit, mots du guide ; un catalogue illisible retire la couche, jamais la 3D (blocage du banc diagnostiqué et corrigé). |
 | 2026-10-11 | Experience — Pédagogie : les fautes du guide expliquées en 3D | `937a4c9` | Work `d79904f` (lot C : préparation de l'Assistant, identité d'inférence, synthèses Santé denses ; Android seulement) puis `937a4c9` (lot E : `db8c485` repris à l'identique, 69 cas ; robustesse Robolectric du parcours 3D reprise ici) lus, aucun relais nouveau. 20 fautes des guides montrables en 3D avec les mots du guide, le moment, la vue, la mesure et les bornes franchies ; fantôme du guide en couleur froide (contraste sombre signalé par Work) ; deux défauts du gréement corrigés (talon des « hanches qui montent seules », coudes de la « barre trop haute »). CW-PEDAGOGY-004 complété. |
 | 2026-10-11 | Experience — Pédagogie : le mouvement inspectable ; lecture de Work A/B | `869792f` | Work `103205b` → `94bc84e` → `869792f` lus sélectivement : huit relais raccordés, statuts reportés ; garanties Santé de Work adoptées (identité, totaux vérifiés), fichiers Santé d'experience-2027 gelés côté Claude jusqu'à la convergence ; trois améliorations app-ui reprises, préparation native reprise en la corrigeant. Courbe de lecture sur toute la répétition ; elle a révélé un coude du développé couché hors consigne en début de descente (86°), corrigé (CW-PEDAGOGY-004, complément). |
 | 2026-10-11 | Experience — Progrès : régularité dessinée | `103205b` | Work `103205b` revérifié avant ce point, inchangé ; aucun relais nouveau. Grille semaines × jours sous les faits de l'accueil, jour lu au toucher, aux boutons et par TalkBack ; un jour vide reste « rien d'enregistré » (CW-PROGRESS-002). Un survol synthétique du banc desktop a été diagnostiqué et documenté, sans affaiblir la preuve du graphe-instrument. |
