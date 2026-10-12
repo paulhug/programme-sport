@@ -36,11 +36,20 @@ class RunningProgramsJourneyTest {
             vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))
             vm.repo.put("goal","goal-5k",Codec.json.encodeToString(Goal("goal-5k","5 km en progression","run","run_5k_seconds",1080.0,"s",1.5,null,GoalStatus.ACTIVE,now,now)))
         }
-        compose.waitUntil(15000){compose.onAllNodesWithTag("shortcut-programs").fetchSemanticsNodes().isNotEmpty() && vm.state.value.goals.size==1}
-        compose.onNodeWithTag("shortcut-programs").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Programme de course adaptatif").fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodesWithText("Le travail spécifique attend un résultat standardisé de cette épreuve.").fetchSemanticsNodes().isNotEmpty()
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithTag("shortcut-programs").fetchSemanticsNodes().isNotEmpty() &&
+                vm.state.value.goals.size == 1 &&
+                vm.state.value.settings.easyPace == 390
+        }
+        // The shortcut card already shows this title. A recomposition can drop the first click.
+        // The subtitle exists only on the opened screen. Work replaced this shortcut on its branch.
+        val opened = "Des prochaines séances optionnelles, recalculées depuis vos faits"
+        val notice = "Le travail spécifique attend un résultat standardisé de cette épreuve."
+        compose.waitUntil(15000) {
+            if (compose.onAllNodesWithText(opened).fetchSemanticsNodes().isEmpty())
+                runCatching { compose.onNodeWithTag("shortcut-programs").performScrollTo().performClick() }
+            compose.onAllNodesWithText(opened).fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText(notice).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Programme de course adaptatif").assertExists()
         compose.onNodeWithText("Endurance facile · Course · 5 km").assertExists()
