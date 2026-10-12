@@ -21,9 +21,10 @@ lisible par Cursor, DEC-13).
 | [L-CL-06](livrables/L-CL-06.md) | CL-11, « Poids du corps » | `1118c20d` | aucune | aucune | Livré, non audité |
 | [L-CL-07](livrables/L-CL-07.md) | CL-12, `ListRow` ne tronque plus | `2dbbe2a0` | aucune | aucune | Livré, non audité |
 | [L-CL-08](livrables/L-CL-08.md) | Revue passage 2 (R10–R12), kit v1.5 | `cf031a07` | aucune | aucune | Livré, non audité (revue) |
+| [L-CL-09](livrables/L-CL-09.md) | Preuves Android de L-CL-05 (Gradle, Robolectric), deux correctifs de compilation | `102f8289` | aucune | aucune | Livré, non audité |
 
 Chaque lot est un descendant du précédent sur la même branche ; un descendant n'hérite d'aucun verdict. HEAD de la
-branche source au moment de cette publication : `cf031a070d5d091da49ee58b0f315f51781f2ea2`.
+branche source au moment de cette publication : `102f8289126812fe6c88ad487c34abf6d19b24d9`.
 
 ## Référence du kit
 
@@ -37,8 +38,8 @@ Arbitrages : `docs/design/ARBITRAGES-UX-2027.md` (D1 à D7, réponses A1 à A3).
 | Envers | Ce qui est attendu | Lots concernés |
 | --- | --- | --- |
 | Mistral Lab | adaptateurs `HyroxPrograms` / `MultisportSession` → `ChainedPlan` (équivalents livrés dans le lab `1dcf7cd`, non qualifiés) ; écrans R2, R3 (D7), R5, R14 (D2), R19 (D5) employant le kit et `Receipt2027` | L-CL-04, L-CL-05 |
-| Grok | correction RV-13 (`ActionPair` dans R11) ; mineurs RV-15, RV-16 ; adaptateur `LiveGuidance.Update` → `GuidanceLine` (D3) | L-CL-05, L-CL-08 |
-| Cursor | report des lots qualifiés ; compilation Android du fichier R22 ; service de guidage, notification d'écran verrouillé, alertes (D3) ; capacité « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ; Robolectric et Galaxy | L-CL-02 à L-CL-08 |
+| Grok | RV-13, RV-15, RV-16 corrigés en `5720ba9b` (L-GK-10, non audité, pré-lu par Claude, passage 3 à rendre sur l'assemblage) ; adaptateur `LiveGuidance.Update` → `GuidanceLine` (D3) | L-CL-05, L-CL-08 |
+| Cursor | report des lots qualifiés ; convergence des 55 parcours anciens `MainActivity` (L-CL-09) ; compilation Android du fichier R22 faite par Claude (L-CL-09) ; service de guidage, notification d'écran verrouillé, alertes (D3) ; capacité « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ; Robolectric et Galaxy | L-CL-02 à L-CL-08 |
 | Mistral Audit | verdicts sur L-CL-02 (exécution), L-CL-04 à L-CL-07 | tous les non audités |
 
 ## Inventaire des demandes de mon périmètre (au 12 octobre 2026)
