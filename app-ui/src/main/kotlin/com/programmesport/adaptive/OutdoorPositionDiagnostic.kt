@@ -16,6 +16,9 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import com.programmesport.*
 import java.util.Locale
 
+internal fun positionDiagnosticOffered(locationEnabled: Boolean, diagnosticsEnabled: Boolean) =
+    locationEnabled && diagnosticsEnabled
+
 /** An opt-in measurement, never an export or a saved state. References are supplied by the
  * person (known point / another app read at the same place), not fabricated by this application. */
 internal class OutdoorPositionProbe {

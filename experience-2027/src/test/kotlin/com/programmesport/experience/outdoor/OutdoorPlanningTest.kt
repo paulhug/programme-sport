@@ -67,4 +67,44 @@ class OutdoorPlanningTest {
         assertEquals(1, scene.lines.size)
         assertFalse(scene.lines.single().subtitleFr.contains("Mo"))
     }
+
+    @Test fun onePlaceIsNamedAndNotChosenForThePerson() {
+        val scene = OutdoorPlanning.places("Lyon", PlanningPhase.READY, listOf(PlaceHit("lyon", "Lyon", "Rhône", "commune")), null)
+        assertEquals("Lyon", scene.headlineFr)
+        assertFalse(scene.lines.single().chosen)
+        assertFalse(scene.retryable)
+    }
+
+    @Test fun aReadingSearchDoesNotInventARetry() {
+        val scene = OutdoorPlanning.places("Gap", PlanningPhase.READING, emptyList(), null)
+        assertEquals("Recherche en cours", scene.headlineFr)
+        assertFalse(scene.retryable)
+        assertTrue(scene.lines.isEmpty())
+    }
+
+    @Test fun anEmptyRouteDoesNotInventADistance() {
+        val scene = OutdoorPlanning.route(emptyList())
+        assertNull(scene.totalFr)
+        assertTrue(scene.lines.isEmpty())
+        assertTrue(scene.detailFr.contains("Aucune distance"))
+    }
+
+    @Test fun aSinglePartUsesTheSingularAndCannotMove() {
+        val scene = OutdoorPlanning.route(listOf(RouteStageInput("1", "Liaison", StageKind.LINK, 1, 1_500.0)))
+        assertEquals("Itinéraire en 1 partie", scene.headlineFr)
+        assertFalse(scene.lines.single().canMoveUp)
+        assertFalse(scene.lines.single().canMoveDown)
+        assertEquals("1,5 km", scene.totalFr)
+    }
+
+    @Test fun aBadDistanceBlocksTheTotal() {
+        val scene = OutdoorPlanning.route(listOf(
+            RouteStageInput("1", "Montée", StageKind.LINK, 1, Double.NaN),
+            RouteStageInput("2", "Descente", StageKind.LINK, 1, -20.0),
+        ))
+        assertNull(scene.totalFr)
+        assertTrue(scene.lines.all { it.subtitleFr.contains("distance inconnue") })
+        assertTrue(scene.lines[0].canMoveDown)
+        assertFalse(scene.lines[1].canMoveDown)
+    }
 }

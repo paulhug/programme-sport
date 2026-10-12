@@ -18,6 +18,12 @@ class OutdoorPositionDiagnosticTest {
         assertFalse(measure.toString().contains("44."));assertFalse(projection.toString().contains("6.77"))
         assertEquals(4.0,measure.raw.accuracyM!!,0.0) // radius never overrides measured discrepancy
     }
+    @Test fun theDiagnosticIsOfferedOnlyWhenLocationAndDeveloperModeAreBothOn() {
+        assertFalse(positionDiagnosticOffered(false, false))
+        assertFalse(positionDiagnosticOffered(true, false))
+        assertFalse(positionDiagnosticOffered(false, true))
+        assertTrue(positionDiagnosticOffered(true, true))
+    }
     @Test fun expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement() {
         val now=100_000_000_000L;val fix=OutdoorLocationFix(GeoPoint(44.0,6.0),4.0,1,"network")
         val stale=OutdoorLocationState(OutdoorLocationStatus.ACTIVE,OutdoorLocationPermission.PRECISE,fix)

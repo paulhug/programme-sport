@@ -29,12 +29,12 @@ L'hôte apporte les faits. L'écran ne géocode pas, ne trace pas et ne téléch
 - R13 guidage : décision Claude D3, non commencé.
 - R26 corpus : le registre le reporte tant que l'écran ne cite pas le catalogue filtré. Non commencé.
 - Santé Work, Samsung Health, Health Connect : déjà dans la base Cursor. Non repris.
-- RV-06, bouton de diagnostic sur la carte : fiche pour Cursor, fichier `NativeMap` non modifié.
+- RV-06 est corrigé dans `NativeMap` : le diagnostic passe par `positionDiagnosticOffered`.
 - `GEO-S-01` est cité par le registre sur `0a588e9`, mais le texte n'a pas été retrouvé dans les dépôts. Aucun correctif inventé.
 
 ## Preuves
 
-Exécuté : `OutdoorPlanningTest`, 7 tests JVM, 0 échec.
+Exécuté : `OutdoorPlanningTest`, 12 tests JVM, 0 échec. `OutdoorPositionDiagnosticTest`, 3 tests JVM, 0 échec, dont la table de vérité du diagnostic.
 Exécuté : `tools/v2/compose-check/compose-check.sh types` — TYPES OK, Compose desktop 1.7.3. Ce n'est pas une compilation Android.
 Exécuté aussi : `OutdoorPlanning2027JourneyTest`, 4 tests Robolectric, SDK de compilation 37, écran 360 dp, police 200 %, 0 échec. Ce n'est pas un test instrumenté : aucun appareil n'était branché.
 Non exécuté : `connectedAndroidTest`, émulateur, téléphone.
