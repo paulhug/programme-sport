@@ -32,6 +32,7 @@ Verdicts dans `handoff/audit/validations/`, 13 octobre 2026 au calendrier des fi
 | G46-MAP-05 | ouvert | Blancs et cache GPU des tuiles | même | Grok / recette | `KNOWN_ISSUES.md` |
 | HEALTH-01 | ouvert | Synthèses Santé encore plafonnées | même | Mistral Lab / Cursor selon le fichier | `KNOWN_ISSUES.md` |
 | AI-01 | ouvert | Inférence Gemma réelle non prouvée. Protocole Galaxy écrit, non exécuté | `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md` sur la branche d'assemblage | propriétaire, sur le modèle déjà installé | `KNOWN_ISSUES.md` |
+| JOURNAL-01 | relecture | Quatre tests journal : pas de filtre `editorial_shown` sur l'assemblage, assertions intactes, classes vertes. `DiagnosticsJourneyTest` échoue avant la comparaison | assemblage, cycle 8 | Mistral Audit pour la relecture du constat | `docs/cursor/MATRICE-CONVERGENCE-20261012.md` |
 | P46-02 à P46-10 | retours bêta | Défilement, étapes, assistant, durées, `FLAG_SECURE`, lenteur Santé, fidélité, interactivité | `KNOWN_ISSUES.md` sur la branche Cursor | selon la ligne | ne pas les déclarer fermés |
 | P46-01 | acquis partiel | Pincement Outdoor confirmé par le propriétaire sur Galaxy 0.46.0 | même | Cursor préserve l'acquis | couverture de tous les fonds non prouvée |
 | RV-13 | levé esthétiquement | « Monter » et « Descendre » : Claude, fiche L-CL-10, sur les 40 captures de `49fba882`. Ni Validé Android ni Validé Galaxy | app `49fba882` | — | `handoff/claude/livrables/L-CL-10.md` |

@@ -40,11 +40,11 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES pour ce SHA. Le passage 3 est ensuite validé esthétiquement par L-CL-10, pas par celui-ci | aucune |
 | L-GK-10 | `5720ba9b` | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). JVM et Robolectric. Pas Validé Android | `49fba882` : cinq fichiers |
 | L-GK-11 | `715d2cc` | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER, sous conditions. JVM 5/5. Instrumentation compilée, non lancée. Pas de position réelle | aucune. La sonde reste hors produit |
-| L-GK-12 | `05a4076` | aucune | non audité. N'hérite ni de L-GK-11 ni du cycle 5 | aucune |
+| L-GK-12 | `05a4076`, code `070a9a0` | `05a4076` | PRÊT À INTÉGRER (cycle 8) | géométrie sur l'assemblage. Manifeste inchangé. Pas Galaxy |
 | L-ML-05 | `de188529` | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` de plus que `2e6cba8` | aucune copie. La référence lab est ce SHA. `3d87993` n'est pas ce verdict |
-| L-ML-06 | `1a3c230` | aucune | non audité. Révision L-ML-06-rev1. `3d87993` ne suffit pas. `SportLoop` reste un banc, non appelé | aucune |
+| L-ML-06 | `1a3c230` | `1a3c230` | PRÊT À INTÉGRER comme banc (cycle 8). Usage production interdit | aucune. `SportLoop` n'est pas appelé |
 | L-ML-07 | `f6b78da` | aucune | non audité. N'hérite ni de `2e6cba8` ni de `1a3c230`. Moteurs non copiés | aucune |
-| L-CL-09 | `102f8289`, code `9ac41cd5` | aucune | non audité. Compilation réussie sur la branche Claude. N'hérite pas du cycle 5 | aucune |
+| L-CL-09 | `102f8289`, code `9ac41cd5` | `102f8289` | PRÊT À INTÉGRER pour l'Experience de cette branche (cycle 8). Le `MainActivity` du produit n'est pas celui-là | aucune. Report fichier par fichier non fait |
 | L-CL-10 | `9bcd1c7e`, code CL-13 `89524b4d` | aucune pour le code | non audité. Claude : R10–R12 validés esthétiquement sur l'assemblage `49fba882`. CL-13 non copié. Ni Validé Android ni Validé Galaxy | aucune pour CL-13. Les écrans restent `49fba882` |
 | L-GK-13 | `2e4f60e`, code `e1ab2ac` | `50c70cfc` pour un ancêtre seulement | non audité. N'hérite pas du cycle 5 | aucune |
 | L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`). Cycle 7 lu à `2b5051f`, dépôt éditorial | — |
@@ -146,6 +146,14 @@ Chaque PR ne dépose qu'un fichier dans le dossier de son auteur. Aucune ne se q
 | [#29](https://github.com/paulhug/programme-sport/pull/29) | `8828fe6b` | L-ML-07 | lab `f6b78da` | aucune. Les moteurs de course et de grip ne sont pas remplacés |
 
 Les 59 échecs cités par L-CL-09 sont ceux de la branche Claude. Sur `cursor/android-convergence-2027` à `da882e27`, le même soir : JDK 21, 147 tests Robolectric terminés, 13 échecs, 6 méthodes. `SecurityIntegrationTest` 5/5 et `EncryptedBackupIntegrationTest` 6/6 passent. Leurs assertions ne sont pas modifiées. Le détail est `docs/cursor/PREUVE-PARCOURS-SPORT-20261012.md` sur la branche d'assemblage.
+
+## Cycle 8 — 12 octobre 2026, soir
+
+Audit canonique : dépôt éditorial `mistral-audit/registre-2027` à `9e59a79`. PR #30 fusionnée ici. Trois fichiers dans `handoff/audit/validations/`. Aucune phrase PRÊT À INTÉGRER n'est ajoutée au-delà de ces SHA.
+
+L-ML-06 `1a3c230` : banc. Non appelé dans l'application. L-GK-12 `070a9a0` : géométrie portée sur `cursor/android-convergence-2027`. Le téléchargement reste une emprise. L-CL-09 `102f8289` : non reporté. Les quatre tests journal nommés par l'audit passent sur l'assemblage sans filtre. `DiagnosticsJourneyTest` échoue avant la comparaison de journal. Aucune assertion de sécurité n'est retirée. Ce constat attend la relecture de l'audit.
+
+L-ML-08 `68316e9` et le tip Claude `ae7b4e7e` ne sont pas dans ce verdict.
 
 ## Gemma — 12 octobre 2026, soir
 

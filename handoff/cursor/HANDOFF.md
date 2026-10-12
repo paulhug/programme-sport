@@ -18,4 +18,6 @@ Au 12 octobre 2026, après les PR #12 à #17, cette liste était vide. Le cycle 
 
 Le même soir, G46-AI-01 reste ouvert. Le protocole Galaxy est sur la branche d'assemblage, `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`. Aucune génération Gemma n'est exécutée ici. Aucune APK.
 
+Le cycle 8 admet L-ML-06 comme banc, L-GK-12, et L-CL-09 pour la branche Claude. La matrice est `docs/cursor/MATRICE-CONVERGENCE-20261012.md` sur l'assemblage. `SportLoop` n'est pas appelé. Les quatre tests journal ne sont pas filtrés : ils passent sans retirer d'assertion.
+
 Manifestes des lots déjà assemblés par Cursor, sans redéveloppement : `livrables/`. Les dossiers `mistral-lab/`, `grok/`, `claude/` et `audit/` attendent les fiches de leurs propriétaires. La photographie du matin n'est pas remplacée à leur place.
