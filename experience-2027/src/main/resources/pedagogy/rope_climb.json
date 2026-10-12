@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "rope_climb",
+ "purposeFr": "Monter à une corde en s’aidant d’un verrouillage des pieds, puis redescendre main après main.",
+ "setup": [
+  "Apprenez au sol, accompagné, le verrouillage de la corde entre les pieds.",
+  "Vérifiez l’accroche de la corde et placez un tapis de réception dessous.",
+  "Montez d’abord à faible hauteur."
+ ],
+ "execution": [
+  "Saisissez la corde, montez les genoux et verrouillez la corde entre les pieds.",
+  "Poussez avec les jambes, puis remontez les mains.",
+  "Redescendez en alternant les mains et en dosant le freinage des pieds.",
+  "Ne glissez jamais le long de la corde à mains nues."
+ ],
+ "breathingFr": "Respirez à chaque appui des pieds ; ne bloquez pas l’air pendant la montée.",
+ "keyPoints": [
+  "Les jambes font monter, les bras tiennent.",
+  "Le verrouillage des pieds tient avant chaque déplacement des mains.",
+  "La descente se fait main après main."
+ ],
+ "errors": [
+  {
+   "errorFr": "Monter à la force des bras seuls.",
+   "fixFr": "Verrouillez les pieds à chaque prise et poussez avec les jambes."
+  },
+  {
+   "errorFr": "Se laisser glisser pour descendre.",
+   "fixFr": "Descendez main après main ; glisser échauffe les mains et fait perdre le contrôle."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, les bras, la prise et les jambes.",
+ "stopFr": "Arrêtez la montée dès que la prise fatigue ; redescendez tant que vous en avez la force.",
+ "easierFr": "Faites le tirage assis à la corde, pieds au sol.",
+ "harderFr": "Montez un peu plus haut avec le même contrôle.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

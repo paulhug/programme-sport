@@ -1,0 +1,82 @@
+{
+  "phase": "T-compile",
+  "runtime": "GitHub runner; Android and instrumented-fixture compilation plus JVM transport/consent regression (not Robolectric); ART separately; no physical device or Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "12b50ea93f7b7052bd10b0ad81e8ca72fa9ca34e0ae3d9d14fbb51c094ddac05",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "revalidationKeepsServerPolicyAndDoesNotRequireAnImageBody",
+          "seconds": 0.154,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "nativeSdkReceives429AndRetryAfterWithoutClientRetryStorm",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "sdkCancellationNeverAnswersAResourceBeingDestroyed",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "productRevocationCompletesTheSdkResourceOnceAndAllowsAReplacementRequest",
+          "seconds": 0.007,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreTransportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "consentDoesNotAllowARemoteStyleOrAnotherHost",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls",
+          "seconds": 0.002,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

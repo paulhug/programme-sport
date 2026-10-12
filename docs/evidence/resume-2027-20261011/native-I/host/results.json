@@ -1,0 +1,32 @@
+{
+  "phase": "I-host",
+  "runtime": "GitHub runner; Gradle compile and Robolectric SDK34 CPU Skia; ART recorded separately; not physical/Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "b0f902d51feff0a9ac3cf8a4c95558c2f190afb3e9918235dd6af47b4a5fbc16",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide",
+          "seconds": 8.956,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

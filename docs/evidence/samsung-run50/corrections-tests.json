@@ -1,0 +1,75 @@
+{
+  "scope": "health/event domain tests and correction/inspection native synthetic journeys; not Galaxy or final gate",
+  "suites": [
+    {
+      "name": "com.programmesport.healtharchive.EventIdentityTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.healtharchive.EventReconstructionTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthReasoningTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthCorrectionJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthCorrectionStoreTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthEpisodeInspectionTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}

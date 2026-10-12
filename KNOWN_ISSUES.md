@@ -1,38 +1,360 @@
-# Limites et essais ouverts
+# Défauts et validations ouvertes — 11 octobre 2026
 
-## Retour physique 0.32 — blocants prioritaires
+## Checkpoint N — qualification Experience acquise, lab en cours
 
-- **Assistant local Gemma instable sur appareil réel** : après téléchargement du modèle, un simple « bonjour » met l’application en difficulté ; une requête multi-intentions du type sommeil médiocre + douleur épaule gauche + besoin d’une séance tractions a chargé plus de 30 s puis provoqué la fermeture brutale de l’application. Ce point invalide toute conclusion de stabilité issue uniquement des tests JVM/CI. Diagnostiquer OOM/native crash/pression mémoire/runtime LiteRT, profiler RAM/CPU/température, ajouter timeout/cancellation/fallback et empêcher tout crash applicatif.
-- **Téléchargement du modèle : problème d’ergonomie/layout** : pendant le téléchargement de Gemma, l’écran se compresse/squeeze. Revoir l’écran, la progression, les états d’erreur/reprise et garantir un layout stable sur téléphone.
-- **Cloud IA non réellement activable** : l’écran permet seulement de saisir un plafond mensuel ; aucun bouton d’activation, fournisseur, transport, consentement ou état actif/inactif utilisable. La fonction cloud est donc non livrée côté utilisateur.
-- **Synchronisation : aucun bouton de synchronisation visible** malgré l’exigence produit. Ajouter un accès clair « Synchroniser maintenant » avec état, dernière synchro, sources et erreurs.
-- **UX/UI à reprendre largement** : l’ergonomie reste trop complexe et la refonte esthétique est jugée insuffisante (passage d’un vert dominant à un bleu sombre plutôt qu’une vraie identité visuelle). Une refonte de l’architecture de navigation et du design est désormais prioritaire afin de rendre l’application claire, désirable et motivante à ouvrir.
-- Tant que ces points ne sont pas corrigés et éprouvés sur appareil réel, la 0.32 doit être considérée comme **bêta techniquement construite mais non stable en usage réel**. `release_go=false` reste inchangé.
+M source d87c11bf, run 38166999008 : compilation stricte et 33 Robolectric exécutés/verts, dont trois 360 dp / 200 %. La mention « Android à qualifier » du checkpoint M ci-dessous est désormais historique. Aucun ART, TalkBack physique ou Galaxy ajouté. [Reçu M](docs/evidence/resume-2027-20261011/M-CI-RESULTS.md).
 
-Dernière bêta publiée : **0.31.0/code41**. Le cycle **`cycle/mega-beta-90`** est en développement, sans nouvelle Release ni nouvel APK. Les résultats d’un ancien gate ne valident pas les commits suivants. `release_go=false` : aucune déclaration de conformité V1 complète.
+N prépare la requalification des nouveaux candidats J/L avec les contre-épreuves Work intactes et des contrôles d'invalidation/comparaison et écritures temporaires ; aucune fermeture avant résultat. Les inspections internes renvoyées aux propriétaires sont précisément identifiées dans le registre. Les six cas natifs K échoués/non terminés et la publication des originaux K/M restent nécessaires. Terminal encore indisponible, API GitHub opérationnelle.
 
-## Assistant et données
 
-- Compréhension libre : runtime local LiteRT-LM et candidat Gemma 4 E4B, téléchargement/import vérifié de 3,66 Go. Comparaisons CPU réelles archivées ; latence, RAM, chauffe et batterie sur Galaxy restent à mesurer. Le parseur structuré de secours conserve ses limites et est annoncé comme tel.
-- Les sorties du modèle ne sont jamais des reçus d’écriture. Certaines sorties réelles omettent une recherche composée ou ajoutent une navigation ; les gardes canoniques et le rejeu des corpus limitent ces erreurs, sans prouver une compréhension exhaustive.
-- Programmes conversationnels : objectifs libres sans cible inventée et rattachements nommés. Pour des cibles détaillées ou déplacer un objectif déjà rattaché, le compositeur structuré reste nécessaire.
-- Mémoire : conversations et résultats historiques paginés, recherche FTS et filtres structurés. La recherche n’est pas un index sémantique universel ; un vocabulaire non reconnu peut ne rien retrouver. Le moteur sportif traite encore les activités canoniques en mémoire ; aucune garantie chiffrée multi-années sur téléphone.
-- Les refus/ambiguïtés empêchent les écritures concernées. Les affirmations médicales générées ne sont pas utilisées comme diagnostic ni prescription.
+## Checkpoint M — état actif du 11 octobre 2026
 
-## Capacités externes non activées
+K a exécuté neuf tests ART de bibliothèque et un lecteur après arrêt forcé, tous verts. La plateforme reste incomplète : service en échec après 120 s, trois cas individuellement verts, Santé interrompue et quatre cas non commencés à la limite commune 600 s. Work doit isoler ces cas et capturer la phase du service. Le million de points fins est fidèle sous SQLCipher natif, mais l'année froide prend 195,462 s sur émulateur ; aucune mesure Galaxy déduite. [Reçu exact dérivé](docs/evidence/resume-2027-20261011/K-NATIVE-RESULTS.md).
 
-- **Cloud IA : désactivé**, sans transport ni fournisseur payant configuré. Registre chiffré et passerelle testés ; les modes d’activation et l’envoi payant ne sont pas un service livré. Aucun compte ni abonnement créé.
-- **Samsung direct : SDK non obtenu** ; le téléchargement officiel exige une connexion externe. Aucun accès direct simulé. Health Connect reste le chemin réel disponible ; permissions et fournisseur à éprouver sur appareil.
-- **Strava OAuth : non configuré** ; aucun secret embarqué. Import TCX réel avec aperçu, provenance et rapprochement, sans prétendre à une synchronisation de compte.
-- **Knowledge Packs :** 35 fiches documentaires embarquées, bibliothèque 1.1.0. Vérification de signature/installation/rollback testée, mais aucun éditeur ni canal distant de production configuré. Aucune mise à jour documentaire ne modifie le moteur.
-- Synchronisation multi-appareils, calendrier Google/Samsung, accès médical et médicaments : non activés par ce cycle.
+Claude M reporté sélectivement : 16 JUnit purs verts, compilation Android et trois contre-épreuves 200 % avec six parcours existants à qualifier. Grok 6a23db1 et Mistral 4fdfc507 corrigent les violations J/L annoncées ; elles restent en attente de requalification Work, les sections historiques ci-dessous décrivent les anciens candidats. Aucun adaptateur SPORT complet adopté.
 
-## Limites sportives et physiques
+Terminal déconnecté après sauvegarde locale M : publication via blobs API vérifiés ; comparaison du snapshot et publication des 21 originaux K à terminer quand l'accès revient. [Passation](HANDOFF.md). Aucune nouvelle preuve physique/Galaxy, aucun poids Gemma réel.
 
-- Périodisation, arbitrages, charge anatomique et reprise s’appuient sur les faits et règles documentées. Ils ne constituent pas une modélisation physiologique exhaustive ou une validation clinique.
-- Une dose commune « par côté » ne permet pas d’inventer une asymétrie. Calibrations spécialisées, catalogue exhaustif des annexes et tous les protocoles restent des exigences V1 ouvertes.
-- Aucune nouvelle recette physique Galaxy, Doze/arrêt forcé, SQLCipher/Keystore natif, biométrie matérielle ou Play Protect. Les tests Robolectric ne remplacent pas ces essais.
-- La continuité de signature devra être vérifiée sur le nouvel APK puis lors de son installation ; conserver impérativement le certificat historique.
-- OSV, Lint, audit de l’historique Git, contrôle d’APK et gate doivent être rejoués sur le candidat exact avant livraison. Les preuves archivées portent leur source/date, jamais une garantie permanente de sécurité.
 
-Références : `HANDOFF.md`, `docs/DIRECTIVE-MEGA-BETA-90.md`, `docs/COUVERTURE.md`, `docs/RECETTE.md` et `docs/evidence/assistant-benchmark/`.
+Source : **retour physique 0.46 fourni par le propriétaire dans la demande de réorganisation**. Ce registre ne prétend ni connaître les causes ni disposer de traces privées détaillées. Les corrections ultérieures exigent des contre-épreuves sur le chemin réel ; CI verte ≠ défaut physique réfuté.
+
+| ID / constat ouvert | Garantie de résolution / prochaine preuve |
+| --- | --- |
+| P46-01 · Pinch Outdoor validé dans la recette Galaxy 0.46.0 | Le propriétaire confirme zoom/dézoom réels à deux doigts. Préserver cet acquis. Couverture de tous fonds/modes et non-régression après activation rotation/boussole restent à vérifier ; ne pas transformer la preuve hôte en couverture physique exhaustive. |
+| P46-02 · Scroll excessivement sensible | Arbitrage scroll/pan/drag/pinch, seuils et inertie utilisables à une main ; pas de sélection accidentelle. Mesurer les surfaces touchées avant attribution à un composant. |
+| P46-03 · Étapes Outdoor à modifier/supprimer/réordonner | Actions visibles et alternatives accessibles au drag ; ordre/IDs conservés, recalcul annoncé, géométrie périmée non présentée comme valide, annulation sûre. Des tests existent ; cela ne prouve pas la praticabilité du parcours physique. |
+| P46-04 · Reprise Assistant après plusieurs jours | Même fil, historique et contexte pertinent, nouveau jour traité comme nouveau contexte temporel ; cold start/process death/runtime relancé sans perte ni réponses anciennes présentées comme actuelles. |
+| P46-05 · Assistant encore trop sports-first | Questions ordinaires, reprise de sujet non sportif, contexte volontaire ; aucun détour automatique vers santé/entraînement ni action non demandée. Mesurer avec le modèle réel. |
+| P46-06 · Durées non humaines/globalement incohérentes | Formatter commun contextualisé : `1 h 05 min`, `45 s`, allure `5:30/km`, absence explicite ; aucune altération de précision stockée ou des calculs. Correctif commun et contre-tests de la pré-candidate verts ; lisibilité physique à observer. |
+| P46-07 · Portée `FLAG_SECURE` à auditer | Matrice locale sensible/ordinaire/dialogue/retour/recreation vérifiée ; vérifier capture et récents réellement sur Galaxy. Maintenir confidentialité et révocation des propriétaires de fenêtre ; ne pas bloquer tout par défaut. |
+| P46-08 · Santé trop lente | Temps ouverture/filtrage/drill-down/retour, mémoire et coût recalcul sur archive réelle volumineuse ; charges synthétiques pluriannuelles et fenêtres/drill-down vertes dans le gate local ; pas de réduction d’historique ni faux total pour masquer la lenteur. |
+| P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
+| P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
+
+## Reprise G — qualification native encore ouverte (11 octobre)
+
+Run G `38156734140` : boot KVM 53,993 s, puis accès `/dev/kvm` absent avant le second
+précontrôle ; aucun build, cas 3D ou ART exécuté. H réapplique l'ACL bornée de l'utilisateur
+du runner entre les deux boots. [Reçus exacts](docs/evidence/resume-2027-20261011/H-KVM.md).
+Le défaut de nettoyage AVD est éprouvé sur hôte ; son effet sur le fatal F reste non attribué.
+
+[État exact G](docs/evidence/resume-2027-20261011/G-REPRISE.md). Run F récupéré : boot KVM
+52,223 s, build strict vert, second lancement fatal non classifié, **zéro cas ART**.
+Défaut de durée de vie AVD corrigé : arrêt de son groupe avant suppression des fichiers,
+configurations privées par fixture, deux boots avant build. 25 tests Python hôte et trois contrôles
+CI verts ; aucune preuve Android déduite de ces tests. Complément musculaire de Claude reporté,
+NativeDrawOps/Canvas renforcé ; compilation/parcours Android à qualifier dans la campagne G.
+Mistral expose SportDecisions, mais types/provenance/empreinte à éprouver ; candidat non adopté.
+Les validations Galaxy, poids Gemma et SEC-O2 restent ouverts.
+
+## Mandat renforcé — lots C à F (11 octobre)
+
+Lot F : 20 fautes de Claude raccordées, 119 cas ciblés JVM/Robolectric verts. Diagnostic volontaire
+GPS distingue attente observée/callbacks/fix de la projection/caméra/rendu. Physique toujours ouvert.
+Run E : boot réel en 55,07 s puis build strict vert, mais accès KVM absent après build ; zéro cas ART.
+ACL revérifiée juste avant lancement dans F. Conflit du nom Python platform.py démontré et corrigé
+par ui_platform.py. Reprise ciblée à qualifier, cause de la révocation KVM non déterminée.
+Banc Mistral : AndroidTest absent au candidat f12349de, passation à rectifier ; aucun faux vert natif.
+
+Lot E : complément 3D Claude `db8c4859` raccordé, 69 cas ciblés verts ; conservation des pixels
+pendant préparation, retrait au changement de guide/thème et police 200 % éprouvés sur hôte.
+GPU/gestes/FPS/TalkBack Galaxy et relecture professionnelle ouverts. Premier run natif D :
+compilation strict verte, émulateur mort avant boot, zéro cas ART ; cause inconnue (log supprimé
+par l'ancien wrapper). Mode graphique modernisé, catégories de lancement et précontrôle ajoutés,
+reprise ciblée à qualifier. Aucun faux vert ni essai TCG.
+
+Lot D : publication tardive d'un GPX après invalidate reproduite et corrigée à la frontière
+RouteController/AppModel ; cancel/nouveau fichier/callback réentrant éprouvés. 18 cas contrôleur
+et 22 cas Android hôte verts. Instrumentation SQLCipher million de points et runner KVM ciblé
+préparés, à qualifier distinctement. Quatre écarts des candidats Grok reproduits (provenance des
+heures, locale des deux clés, arrivée nocturne), pas intégrés ; voir la revue lab dans les preuves.
+
+Défauts démontrés et corrigés : préparation Assistant réactivée après release ; fragments/réponses
+non liés au fichier demandé ; provenance du tour pouvant suivre une sélection ultérieure ; scan
+des jours Santé poursuivi après annulation ; relecture brute redondante lors du seul changement
+YEAR/MONTH. Reçus rouges et verts conservés dans
+[la reprise](docs/evidence/resume-2027-20261011/README.md). 41 cas ciblés puis 74 régressions verts,
+compilation Android/Samsung et sources instrumentation réussie, aucun gate complet.
+Un million de points fins exacts au banc hôte ; première lecture complète encore 16,23 s.
+Le cache accélère la revisite, pas la première lecture. SQLCipher/ART/Galaxy et poids Gemma réels
+restent non éprouvés dans ce lot. GPS/tuiles/GPU, Samsung/HC réels, TalkBack et SEC-O2 restent ouverts.
+
+## Grand cycle — clôture interne du lot B (11 octobre)
+
+Les deux contre-épreuves tactiles du checkpoint A sont vertes. Défaut réel de transmission de
+source Santé corrigé et vérifié jusqu’à l’original/retour à la période. Effacement immédiat du
+diagnostic de position/rendu à la fermeture vérifié dans la fenêtre hôte protégée. Recyclage des
+vignettes/thème/guide absent vert. Union de 459 cas ciblés : aucun échec/skipped restant ; dernier
+passage Android Samsung 44/44 vert, compilation unit/instrumentation source réussie.
+[Portée et reçus](docs/WORK-CYCLE-2027-20261011.md). **Aucune clôture physique** de GPS/tuiles/GPU,
+Gemma réel, grande archive SQLCipher, TalkBack/mort OS ou SEC-O2. Aucun APK/Release nouveau.
+
+## Grand cycle mandat 6108581566 — checkpoint A (11 octobre)
+
+Huit relais adoptés raccordés dans Android ; compilation avec le vrai SDK Samsung et sources
+instrumentation réussie, 207 tests modules verts. 103 tests hôte consolidés : 101 verts, deux
+contre-épreuves tactiles à terminer (historique long et playback 3D), reçus rouges conservés.
+[État et preuves](docs/WORK-CYCLE-2027-20261011.md). Aucun défaut physique fermé.
+
+G46-MAP-02/05 : diagnostic local volontaire étendu aux témoins style/frame/transport, y compris
+sans position ; âge monotone, référence, projection et caméra restent séparés. Absence de frame
+ou HTTP 304 n’atteste pas un fond correct. Carte GPU/Galaxy toujours ouverte.
+G46-HEALTH-02 : lecture multirésolution source réelle, compteur fin et total quotidien couvert
+sans overlap ; refus si révision/annulation. Banc synthétique cinq ans 18 000 points ; SQLCipher
+et coût d’archive réelle restent ouverts. Gemma réel, process death, accessibilité physique et
+SEC-O2 inchangés. Aucune APK/Release/version/secret/permission nouvelle.
+
+## État courant — convergence fonctionnelle (11 octobre)
+
+- **Raccordé / séance réductible** : Today ne remplace plus son accueil par la séance active ;
+  réduction/retour/navigation sans mutation, barre et notification sur le runtime autoritaire,
+  reprise de l’édition réelle et durée non mesurée en langage humain. CW-TRAINING-005 intégré
+  sélectivement. Brouillons par ID conservés lors de la navigation, supprimés à la fermeture ;
+  une nouvelle séance n’hérite pas du retour carte précédent. Lisibilité et comportements
+  Galaxy restent ouverts, pas de clôture physique.
+- **Raccordé / recherche globale** : écran et classement SEARCH-2027 adoptés, objets réels et
+  canonical IDs, périmètre personnel fermé par défaut, exclusions Santé/conversations/notes.
+  Actualisation par têtes immuables du journal, y compris routes et tombstones ; sélection relue
+  et travaux hors Main. « traction » retrouve une fiche dans les bancs ; clavier/TalkBack/police
+  200 % et journal privé Galaxy non validés. CW-SEARCH-001 ne reste plus un adaptateur isolé.
+- **Raccordé / bas Today** : modules Claude Ma semaine/Geste/Cap ; véritables activités, fiches
+  et trajectoires, retour à Today. Parent programme suspendu/archivé écarté et échéance héritée
+  conservée ; mutation de statut sur tête courante. CW-TODAY-002 intégré, haut préservé.
+- **Raccordé / parcours enregistrés** : chargement IO annulable dans le contrôleur existant,
+  réouverture explicite du même ID relisant la révision, sans variante ni remplacement de brouillon
+  automatique. Cela ne valide ni position GPS, ni tuiles, ni sécurité d’un itinéraire.
+
+[Preuves et limites du cycle](docs/evidence/functional-convergence-2027/README.md).
+**Banc ART API34 non qualifié** : trois essais bornés ont atteint des erreurs de fermeture
+ActivityScenario/délais sans succès du corps. Cause de lancement/idle non attribuée au produit ;
+reprise utile sur runner accéléré, sans répéter les timeouts TCG. Instrumentation compilée
+distincte d’une validation native, rotation et mort OS toujours ouvertes.
+**Toujours ouverts** : G46-MAP-01/02/05 physiques, Gemma réel, coût Santé SQLCipher dense,
+présentations Santé globales/résolutions multi-familles, vignettes/3D/pédagogie Claude,
+accessibilité physique et SEC-O2 propriétaire. Les entrées « Finder fonctions seul » et « recherche
+non raccordée » ci-dessous sont désormais **historiques** ; aucune autre limite n’est effacée.
+
+## Nouvelle recette Galaxy 0.46.0 — causes et travaux Work
+
+[Rapport technique](docs/GALAXY-0460-TECHNICAL-RECIPE.md), [matrice de fidélité](docs/GALAXY-0460-PRODUCT-FIDELITY.md),
+[relais Claude](docs/GALAXY-0460-CLAUDE-HANDOFF.md). Corrections **locales, aucune nouvelle candidate** :
+agrégations de métriques longues et révisions concurrentes, temps indicatif Marche après relief,
+attente de préparation Assistant/états de preuve, rotation/nord/orientation, wrapping Today,
+tolérance de recherche catalogue et filtres explicites. 149 cas ciblés hôte verts ; pas 149 preuves Galaxy.
+
+**Toujours ouverts avant grosse bêta** : sélection de parcours réellement adaptés aux chemins de
+montagne (G46-MAP-01), écart de position apparent non instrumenté (02), qualité native des tuiles (05),
+synthèses Santé toutes métriques encore plafonnées (HEALTH-01), Gemma généraliste réellement éprouvé
+sur Galaxy (AI-01), Finder transversal et arbitrages Experience. Le refus immédiat pendant préparation
+est reproduit/corrigé hôte ; cela n’attribue pas automatiquement le repli du téléphone à cette cause.
+Rotation/nord ne bénéficient pas de la validation physique du seul pinch. La suspension Santé conserve
+les imports ; l’automatique actuel lit un aperçu HC à confirmer, sans promesse de flux instantané Samsung.
+
+## Issue #2 — complément du deuxième checkpoint
+
+[Lot 2 et preuves](docs/GALAXY-0460-LOT2.md) : 74 cas hôte et 3 contre-tests Python verts,
+instrumentation native compilée, non exécutée. Ces comptes n’ajoutent pas les 149 historiques.
+
+- G46-MAP-01 : natures vides corrigées en inconnues ; banc exact public IGN/OSM disponible.
+  La préférence rurale ne modifie pas les géométries observées ; l’interdiction expérimentale des
+  chaussées produit des absences/détours non évalués, **hors produit**. P0 praticabilité reste ouvert.
+- G46-MAP-02 : diagnostic local accepté/GeoJSON/projection/caméra/référence disponible ; l’écart
+  apparent proche de 200 m demeure non mesuré sur Galaxy. Rayon Android ≠ certitude de position.
+- G46-MAP-05 : cache/validators/429/503 transmis au SDK, fraîcheur arbitraire native retirée,
+  bitmap de validation libéré, callbacks de style périmés rejetés. Blancs et cache GPU restent ouverts.
+- G46-HEALTH-01 : recherche ciblée complète dans une archive dense corrigée ; pagination streaming
+  et synthèse multirésolution multi-familles préparées. **Non raccordées à la présentation globale**
+  avant adoption Claude ; les anciens refus restent là où l’exhaustivité ne peut être établie.
+- G46-AI-01 : race de publication des preuves et identité fichier native corrigées ; fichier/reçu
+  rejetés pour empreinte conservés. Test 12 octets synthétiques, aucune preuve d’inférence Gemma réel.
+
+Les causes hôte identifiées ne constituent pas l’attribution définitive des défauts physiques.
+[Calendrier propriétaire](docs/RELEASE-CONSTRAINT-ISSUE-2.md) : recette et améliorations connues,
+aboutissement Claude, puis capacités inédites, convergence complète et bêta tardive. Le lot technique
+n’annonce pas de prochaine bêta ; aucun nouveau Run de livraison à la seule fin de ce ticket.
+
+## Historique après lot 5 — premiers raccords (état avant convergence)
+
+- **RACCORDÉ / recherche Santé dense** : l’écran existant utilise la synthèse streaming filtrée,
+  compte exact et premières/dernières observations par producteur, zéro fourni distinct d’absence
+  et exclusions, accès à l’original et pagination au-delà de 40 métriques. Corrections concurrentes
+  et budgets provoquent un refus sans résultat partiel. **Toujours ouvert** : synthèses globales
+  et résolutions visuelles des familles sur plusieurs années, adoption Claude et coût SQLCipher natif.
+- **RACCORDÉ / actions d’objectif depuis Progrès** : modifier, suspendre/reprendre,
+  archiver/réactiver par la feuille et le formulaire existants. Détail après suspension/recréation
+  conservé ; mutation sur la tête courante, renommage récent préservé, tombstone non ressuscité.
+  Activités réalisées et objectifs restent distincts. Preuve de recréation Activity hôte, pas mort OS.
+- **PRÊT TECHNIQUEMENT / recherche transversale** : moteur unique `ObjectSearch` + adaptateur
+  `AppObjectSearch` aux objets réels et résolution canonique courante, scopes fermés par défaut,
+  autorisation Santé distincte. **Finder global encore fonctions seul** : classement, groupes,
+  collecte des consentements et montage de la sélection attendent Claude. Le zéro « traction »
+  du Finder physique n’est donc pas déclaré corrigé dans son écran actuel.
+
+[Preuves](docs/evidence/functional-completion-2027/README.md) : 42 cas ciblés distincts hôte verts,
+aucun nouveau cas natif ni Galaxy. Recherche de 20 161 observations synthétiques en 4 795 ms hôte,
+pas un coût mobile ni une mesure de mémoire. Les états historiques « préparé/non raccordé »
+ci-dessous restent valables pour les synthèses globales et l’écran de recherche transversale,
+pas pour les deux parcours maintenant accessibles. GPS/Gemma/SEC-O2 inchangés.
+
+## Troisième checkpoint — causes de concurrence, aucune clôture Galaxy
+
+[Lot 3](docs/GALAXY-0460-LOT3.md) : conservation d’un fix frais malgré indisponibilité secondaire,
+fournisseur fusionné actuel volontaire/cancellable, caméra protégée du retour idle périmé ;
+préparation offline hors UI, cache Canvas concurrent borné. Les pannes de position/freeze/tuiles
+physiques répétées après 20–30 s restent **P0 ouvertes**, distinctes et non instrumentées.
+
+Santé : réutilisation de petits résultats complets après reçus têtes/corrections ; source/révision,
+reopen et résolution protégées. Synthèse globale multirésolution encore **non raccordée** sans
+adoption Claude. Assistant : un propriétaire natif et quarantaine, fermeture confinée, callbacks
+Binder liés à leur tentative, cancellation par requête et préparation attendue. JNI bloqué ne
+produit ni second chargement ni fausse disponibilité ; aucune inférence Gemma réelle prouvée.
+
+Terrain : lecteur OSM explicitement référencé et banc topologique développés/testés ; géométrie,
+accès, difficulté/visibilité et inconnus séparés. Aucun rapprochement IGN–OSM certifié ; aucun
+verdict de sécurité, transfert de tags ou choix route/sentier automatique. Finder fonctions adopte
+le matcher technique existant, mais recherche transversale, vignettes/3D, briefs et hiérarchie
+Experience restent à arbitrer. [Preuves exactes et limites](docs/evidence/galaxy-recipe-lot3/README.md).
+Pas de nouvelle APK, migration/purge, clé, Editorial, chantier Work 2 ni branche Claude modifiés.
+
+## Garanties anciennes encore à confirmer physiquement
+
+Run50 a validé physiquement inspection de points et pause/reprise ; elles sont des non-régressions, pas une validation physique globale de la 0.46. Archives privées/dates source, IPC Samsung/HC, restauration additive/Keystore/WAL, mort réelle du processus, GPS/batterie/GPU, lisibilité offline et praticabilité sur terrain restent ouverts lorsqu’aucune nouvelle observation ne les confirme. Ne pas transférer une validation de fixture à une archive privée.
+
+Références Figma/Samsung dans `docs/design-v2` : corruption/troncature déjà constatée avant ce lot, pas réparée ici. Les chemins joints à la conversation sont absents du runtime ; aucune image nouvelle inspectée ou reconstituée. [Direction textuelle durable](docs/VISUAL-DIRECTION-2027.md), sans blocage Figma. Le défaut demeure une limite de preuves, pas une excuse pour figer la refonte.
+
+Trois vagues Work intègrent désormais Today, Editorial, Explorer/Anatomy, Santé, Entraînement,
+Programmes, Progrès, Assistant, Pédagogie et Outdoor, bornées à Claude `21cc301`. Les anciennes surfaces remplacées
+ne sont plus des destinations courantes. [Première vague](docs/EXPERIENCE-CONVERGENCE-2027-1.md),
+[deuxième vague et relais](docs/EXPERIENCE-CONVERGENCE-2027-2.md),
+[troisième vague](docs/EXPERIENCE-CONVERGENCE-2027-3.md). Les 201 exercices sont accessibles :
+196 fiches essentielles et cinq guides complets ; illustrations non relues professionnellement. WC-EXERCISE-C01 (annotations
+très petites en vue entière) reste ouvert. Les mesures JVM/Skia ne ferment aucun coût GPU/Galaxy,
+aucun P46 ni la confiance terrain. Les matrices lot 3 et host candidat ci-dessous sont historiques.
+
+## Résolu ou historique
+
+Lot host candidat, base Work `57467b9`, Claude `125f1e0` : scène/validation hors main,
+Canvas Compose réel, labels complets/repli, gestes/sémantique et SavedState/lifecycle localement
+éprouvés ; [mesures et limites](docs/PLATFORM-2027-EXPLORER-HOST.md). Le coût Saver.restore est
+isolé du round-trip worker. Cette preuve réduit les inconnues Compose du paragraphe précédent,
+sans fermeture d’un P46 ni verdict TalkBack parlé/GPU/Galaxy/mort OS de processus.
+Host VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE ; SelectTarget reste candidat,
+aucune adoption ou intégration forcée par les tests verts ou le coût investi.
+
+Workflow Claude `37846584822`, SHA `125f1e0`, terminé rouge : 73 attentes initiales de tests
+cherchent l'ancien titre Today, plus audit historique bloqué sur le ZIP de références illisible.
+Helper de compatibilité préparé et neuf cas ciblés verts contre Today exact, sans fusion ;
+suite complète, verdict final Lint/assemblage toujours non établis. Aucun contournement d'audit.
+[Diagnostic et frontières](docs/PLATFORM-2027-CLAUDE-PAUSE.md).
+
+**SUPERSEDED** comme blocages actuels : transfert APK Run57, licence SDK déjà autorisée, ancien quota Free, incidents Run53/55/56 corrigés pour Run57. Les preuves restent dans [l’archive intégrale](docs/archive/pre-experience-2027/KNOWN_ISSUES.md) et `docs/evidence/`. Le checkpoint plateforme contient des correctifs et tests applicatifs locaux ciblés, [avec leurs limites](docs/PLATFORM-2027-VALIDATION.md) ; il ne ferme aucun défaut physique P46. Aucune nouvelle APK ni gate CI, aucune modification de version/signature.
+
+
+## Audit sécurité Work — 9 octobre 2026
+
+[Rapport classé et preuves](docs/SECURITY-2027-AUDIT.md). Corrections limitées aux fondations :
+collisions d’ID immuable/restauration d’entités tombstonées, purge de plus de 2 000 tours et
+versions/FTS, injection TCX par extensions/doublons de métriques, troncatures de noms TCX/GPX, overflow de lecture et scan ZIP.
+Les nouvelles contre-épreuves échouent sur le code Work antérieur. Les deux credential-literal
+supplémentaires étaient des fixtures synthétiques : FAUX POSITIF, exceptions exactes relues.
+
+- **RÉSOLU LOCAL — SEC-O1 / WC-ASSISTANT-C03** : politique Claude `AssistantDraftPolicy` intégrée ;
+  brouillon dans le ViewModel, jamais le Bundle, contre-test SavedState. Survie chiffrée à la mort
+  du processus optionnelle (CW-ASSISTANT-004), non construite.
+- **RÉSOLUS LOCAL — WC-ASSISTANT-C04 / CW-ASSISTANT-006** : une frontière de tickets Experience/repository
+  commune interdit la réponse tardive après purge ; consentement refusé prive préface, préchauffage,
+  notes, récupération et rejeu automatique des valeurs Santé. Texte volontaire et données hors Santé
+  conservés par provenance typée ; historique modèle ancien sans provenance traité prudemment.
+  [Contrats, contre-tests et limites](docs/EXPERIENCE-CONVERGENCE-2027-2.md).
+- **HAUTE — propriété/arbitrage ouverts, SEC-O2** : restauration complète confirmée peut
+  réintroduire un fil purgé sans trace ou un reset depuis un ancien export. Clarifier les garanties
+  contradictoires avant de concevoir une rétention ; aucun produit/architecture imposés.
+- **OBSERVATION — À VALIDER GALAXY / SQLCIPHER/KEYSTORE NATIF** : captures/verrou, véritable
+  mort OS, logs/caches/JNI/GPU, consentement OEM, WAL, migration, clés et effacement physique.
+  Réouverture Framework SQLite locale ne ferme aucune de ces validations ni aucun P46.
+- **FAIBLE — OBSERVATION supply-chain** : tags Actions mutables. Graphes runtime et build/Lint
+  interrogés via OSV ; hashes runtime disponibles vérifiés, pas tous les binaires/SDK Samsung.
+- **Historique ZIP** : blob/path/SHA-256 exacts documentés, copie au HEAD retirée et exception
+  strictement historique éprouvée. Historique local incomplet (`8fd0a2d…` manquant) : audit complet
+  encore bloquant ; futur gate sur checkout complet obligatoire. Aucun historique réécrit.
+
+## CI / supply-chain Work — 9 octobre 2026
+
+[Checkpoint détaillé](docs/CI-SUPPLY-CHAIN-2027.md). Point « tags Actions mutables » ci-dessus
+**SUPERSEDED / CORRIGÉ** : 23 références pinnées sur cinq commits officiels. Injection shell
+source_ref et six voies de faux historique complet reproduites/corrigées ; deux futurs gates
+complets avant Gradle/secrets et provenance d’artefact durcie. 83 tests locaux ciblés verts.
+Aucun gate/CI/APK, aucune sécurité physique validée. **Full-history distant réel encore à prouver** :
+checkout local sélectif incomplet ; prochaine CI doit inspecter toutes les refs/blobs récupérés.
+Bancs llama.cpp/PyPI/JAR et images/JDK/SDK variables restent des risques/observations explicites,
+hors chaîne APK signée ; migrations de major non imposées. Aucune surface Claude modifiée.
+
+
+## Recette Galaxy — lot 4 Work — 10 octobre 2026
+
+[Correctifs et niveaux de preuve](docs/GALAXY-0460-LOT4.md). **P0 physiques non clos** : position
+Galaxy éloignée, gel/tuiles/qualité de fond restent à mesurer. Quatre nouveaux cas natifs réussis
+sur émulateur logiciel API34 établissent reprise du service après mort, appel JNI sans poids,
+raster/caméra et position injectée avec lifecycle ; ce ne sont pas des tests Galaxy.
+
+- **CORRIGÉ / IPC, preuves hôte et native** : génération de demandes en file après libération,
+  balayage d'erreur pouvant toucher la reprise ; diagnostic de refus de liaison et texte JNI occupé.
+- **CORRIGÉ / copies CPU MapLibre** : préparation initiale en double sur main retirée, bitmaps
+  temporaires libérées après copie/échec/cancellation ; aucun FPS matériel annoncé.
+- **OUVERT / archive dense SQLCipher** : campagne 20 161 observations au-delà de 600 s, aucune
+  mesure finale ou validation de synthèse/source/correction native. Instrumenter les phases avant
+  attribution de coût, viser un runner accéléré. Base synthétique zéro octet après crash initial :
+  refus conservé ; isoler la création interrompue sans effacer/recréer une archive utilisateur.
+- **OUVERT / Gemma réel** : aucun poids disponible ; JNI callable/reprise IPC ne prouvent pas
+  chargement/inférence/généraliste/multitours. Aucune demande de retéléchargement.
+- **EN ATTENTE CLAUDE** : résolutions/synthèses globales Santé, axes terrain, recherche
+  transversale, vignettes/3D, bas Today et accueil avec séance. Aucun relais adopté dans ce lot.
+
+Bancs hôte/Android et refus/timeout conservés ; wrapper arrête uniquement ses fixtures après
+expiration et rejette les cas de sélection différente. Aucun schéma, sauvegarde, Preview ou
+SEC-O2 modifié, aucune APK utilisateur. Les preuves historiques natives restent historiques.
+
+## Reprise I après interruption
+
+H `38157176267` : deux boots KVM réussis, 73 cas JVM/Robolectric dont un échec d’identité VectorPath, zéro ART. Fixture corrigée par comparaison exacte des pixels ; preuve attendue, aucun rendu produit changé. [Reçus H](docs/evidence/resume-2027-20261011/I-RECOVERY-AND-H.md). PR lab #3/#4 restent candidates ; [registre des défauts et responsables](docs/WORK-INTEGRATION-REGISTER-20261011.md). Le checkout moderne et le banc non publié en mémoire n’ont pas été récupérés.
+
+J : 23 violations du banc SPORT reproduites contre `76ff971` (digest, dates/latéralité, protection, phase répétée, stagnation). 19 JUnit candidats passent mais ne couvrent pas ces défauts. Grok `898250b` : CE1–4 corrigés et 6 JUnit solaires verts ; index/manifeste Android en examen, non adopté. [Détails](docs/evidence/resume-2027-20261011/J-LAB-REVIEW.md).
+
+K : WORK-H-01 fermé au niveau Robolectric (I, 40 scènes exactes). WORK-NATIVE-01 reste ouvert : I échoue avant ART faute de disque. Nettoyage limité aux caches/intermédiaires CI et précontrôle 6 Gio, 30 Python verts ; natif encore à qualifier. [Preuves](docs/evidence/resume-2027-20261011/K-DISK-AND-I.md).
+
+L : Grok 241a983, 15 JUnit stockage distincts qualifiés mais trois violations synthétiques :
+schéma de manifeste invalide, entrée défectueuse masque les packs sains, chemin de rollback hors racine
+à partir d’un manifeste altéré. Magasin non adopté ; correction interne à Grok, confinement et santé
+dégradée à garantir. [Preuves L](docs/evidence/resume-2027-20261011/L-PLACE-REVIEW.md).
+Mistral c38bbfb : blobs des 23 violations J inchangés ; sérialisation ajoutée ne les corrige pas.
+Claude 3154a335 : CW-A11Y-001 disponible, compilation/convergence à effectuer.
+
+## N/O — candidats et récupération
+
+Grok6a23db1 :24 JUnit+4 anciens invariants verts,2 écritures temporaires hors répertoire rouges, responsable Grok. SPORT N : zéro test exécuté, prérequis BrickPrograms absent pour MultisportContractTest ; banc Work recentré dans O, candidats intacts. Les28 originaux K/M/N sont archivés Git avec empreintes ZIP vérifiées. Terminal revenu sur environnement réinitialisé, aucun code moderne non publié retrouvé. [Preuves N](docs/evidence/resume-2027-20261011/N-CI-RESULTS.md).
+
+## P — frontière Android, candidats encore bloqués
+
+O réellement exécuté : SPORT19 JUnit dont1 échec,27+11 invariants dont10 violations ; responsable moteur Mistral, aucun adaptateur accepté. HEAD82e4312 apporte ensuite un correctif douleur, non testé dans O. Grok64aaee4 conserve les2 écritures temporaires hors répertoire ; 24 JUnit/4 anciens invariants acquis. Retour Grok6113121401. Claudeff7987e ajoute les graphes Santé grand texte, report suivant.
+
+Work corrige l'acquittement du second START d'un service déjà foreground, ajoute des phases typées et une campagne six cas K restants.15 tests hôte et3 gardes CI verts ; la compilation/ART attendent les reçus P. Données/notifications/permissions inchangées. OriginalO archivé avec SHA256 ; K/M/N également. Voir O-CI-RESULTS et P-NATIVE-PLAN.
+
+## Reprise Q/R —12 octobre2026
+
+P38171253209 rouge avant compilation au secondDISK_CHECK ; aucun Robolectric/ART P. Q donne un chemin AVD explicite et mesures du nettoyage, deux preflights passés dans38181370533, service/build encore à qualifier. R rapporte Claude023b590 (graphes/états/profondeur), validation ciblée attendue ; identité explorateur et détail objectif inactif conservés. Aucune fermeture Galaxy/Gemma/TalkBack/GPU.
+
+## Résultats Q/R/S —12 octobre2026
+
+Q : service sousART fermé àce niveau ; JNI sanspoids, recréation/app-ui lecteur aprèsforce-stop etSanté dense verts. Deuxcartes rouges, correctifT en qualification. FroidSanté38,567s, cachevalidé0,872s, corrigé41,082s : exactitudequalifiée maisdetteperformance conservée. R :25Robolectric verts (21méthodes), CW-STATES-001/A11Y compléments raccordés. S :38anciensSPORT verts et23JUnit verts,2nouveauxdigests rouges (Mistral) ;GEO24JUnit/4invariants/2temporaires verts, créationextérieure par.lock rouge(Grok). Candidats toujoursbloqués. [PreuvesQ](docs/evidence/resume-2027-20261011/Q-NATIVE-RESULTS.md), [R](docs/evidence/resume-2027-20261011/R-CI-RESULTS.md), [S](docs/evidence/resume-2027-20261011/S-CI-RESULTS.md). Aucune fermetureGalaxy/TalkBack/Gemma/GPU.
+
+## U — fermeture ciblée sous ART
+
+Les deux cartes rouges Q sont qualifiées U sur source cb3cb912 : raster46,217s, position/reprise39,106s.
+Transport de révocation corrigé et pixels réels synthétiques observés ; fixes des trois fournisseurs Android
+de test cohérents, pas GPS satellite. Les six frontières Q/U sont maintenant acquises au niveau émulateur ;
+ne pas annoncer un gate unique ni fermer le GPS/GPU Galaxy, les tuiles IGN réelles ou le routage métier.
+[Reçus U](docs/evidence/resume-2027-20261011/U-CI-RESULTS.md).
+
+Disque : userdata d'origine800Mio mesurée,2Gio configurés, boots réussis ; variation résiduelle d'espace après
+nettoyage ART non attribuée. Les tests complets réussis restent acquis ; pas de répétition sans nouveau défaut.
+SPORT-S-01/02 etGEO-S-01 restent ouverts, retours6115140265/6115140375 publiés.

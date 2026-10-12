@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "sled_pull",
+ "purposeFr": "Renforcer le dos, les bras et la prise en ramenant un traîneau vers soi à la corde.",
+ "setup": [
+  "Dans un couloir autorisé, vérifiez que personne ne se trouve sur la trajectoire du traîneau.",
+  "Déroulez la corde sans nœud ni boucle autour du corps, des pieds ou des mains.",
+  "Debout ou assis comme le prévoit la séance, pieds stables, genoux souples."
+ ],
+ "execution": [
+  "Saisissez la corde à deux mains et tirez une main après l’autre vers vous.",
+  "Gardez le dos dans sa forme naturelle et le tronc gainé.",
+  "Laissez la corde tirée au sol devant ou à côté de vous, jamais autour de vous.",
+  "Arrêtez quand le traîneau arrive à vos pieds."
+ ],
+ "breathingFr": "Respirez au rythme des tractions sur la corde, sans bloquer l’air.",
+ "keyPoints": [
+  "La corde ne s’enroule jamais autour d’une partie du corps.",
+  "Le dos reste stable à chaque traction.",
+  "Les mains tirent près du corps."
+ ],
+ "errors": [
+  {
+   "errorFr": "Enrouler la corde autour de la main pour mieux tenir.",
+   "fixFr": "Tenez-la seulement main fermée, pour pouvoir la lâcher à tout moment."
+  },
+  {
+   "errorFr": "Se pencher en arrière en tirant de tout son poids.",
+   "fixFr": "Restez gainé et tirez avec les bras et le dos."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, les bras et les avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur au dos ou aux mains, si la corde s’emmêle ou si quelqu’un entre dans le couloir.",
+ "easierFr": "Retirez des disques et tirez sur une distance courte.",
+ "harderFr": "Gardez la même charge et allongez peu à peu la distance.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

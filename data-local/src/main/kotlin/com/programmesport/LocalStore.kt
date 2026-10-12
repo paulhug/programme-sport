@@ -113,11 +113,14 @@ data class JournalMetadata(@PrimaryKey val event:String,val conversation:String?
 
 data class ConversationSummary(val id:String,val updatedAt:Long,val turnCount:Int,val excerpt:String)
 
+/** Small current metadata only; decode JSON in Kotlin on every supported Android version. */
+data class ConversationSearchRow(@Embedded val summary:ConversationSummary,val metadataPayload:String?)
+
 data class RouteSummary(val id:String,val name:String,val distanceM:Double,val computedAt:Long)
 
 @Dao
 interface EventDao {
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','assistant_turn') ORDER BY j.at DESC,j.kind,j.entity")
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','assistant_turn','editorial_shown','editorial_favorite') ORDER BY j.at DESC,j.kind,j.entity")
     fun observeDashboard(): Flow<List<EventRow>>
 
     @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='raw_activity'")
@@ -129,8 +132,18 @@ interface EventDao {
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun conversationPage(conversation: String, limit: Int, offset: Int): List<EventRow>
 
+    // Include superseded/deleted heads: erasure must remove every stored version.
+    @Query("SELECT DISTINCT j.entity FROM journal j JOIN journal_metadata m ON m.event=j.id WHERE j.kind='assistant_turn' AND m.conversation=:conversation ORDER BY j.entity LIMIT :limit")
+    suspend fun conversationErasurePage(conversation: String, limit: Int): List<String>
+
+    @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation")
+    suspend fun conversationTurnCount(conversation: String): Int
+
     @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
     suspend fun conversationSummaries(limit:Int,offset:Int): List<ConversationSummary>
+
+    @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt, MAX(meta.payload) AS metadataPayload FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id LEFT JOIN heads mh ON mh.key='conversation_meta:' || m.conversation LEFT JOIN journal meta ON meta.id=mh.event AND meta.deleted=0 WHERE j.deleted=0 AND j.kind='assistant_turn' AND (:filtered=0 OR m.conversation IN (SELECT COALESCE(sm.conversation,sj.entity) FROM journal_search s JOIN journal sj ON sj.rowid=s.rowid JOIN heads sh ON sh.event=sj.id LEFT JOIN journal_metadata sm ON sm.event=sj.id WHERE journal_search MATCH :query AND sj.deleted=0 AND sj.kind IN ('assistant_turn','conversation_meta'))) GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
+    suspend fun findConversations(query:String,filtered:Boolean,limit:Int,offset:Int):List<ConversationSearchRow>
 
     @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id LEFT JOIN journal_metadata m ON m.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until AND (:distanceM IS NULL OR (j.kind='activity' AND m.distanceM>=:distanceM*0.95 AND m.distanceM<=:distanceM*1.05)) ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int, distanceM:Double?): List<EventRow>
@@ -148,6 +161,17 @@ interface EventDao {
     )
     fun observe(): Flow<List<EventRow>>
 
+    @Query("SELECT h.event FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity")
+    fun observeSessionRevisions(): Flow<List<String>>
+
+    // IDs of current immutable journal heads only. Includes tombstones so deletion invalidates
+    // search without decoding route geometry or copying private content into an index.
+    @Query("SELECT j.id FROM journal j JOIN heads h ON h.event=j.id WHERE j.kind IN (:kinds) ORDER BY j.kind,j.entity")
+    fun observeObjectSearchRevisions(kinds:List<String>): Flow<List<String>>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity LIMIT 100 OFFSET :offset")
+    suspend fun sessionPage(offset: Int): List<EventRow>
+
     @Query(
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE j.deleted=0 ORDER BY j.at DESC, j.kind, j.entity"
     )
@@ -155,6 +179,9 @@ interface EventDao {
 
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) ORDER BY j.at DESC,j.kind,j.entity")
     suspend fun currentKinds(kinds:List<String>): List<EventRow>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' AND j.at<:until ORDER BY j.at DESC,j.entity DESC LIMIT :limit OFFSET :offset")
+    suspend fun healthSessionPage(until:Long,limit:Int,offset:Int): List<EventRow>
 
     @Query(
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event ORDER BY j.at DESC, j.kind, j.entity"
@@ -184,6 +211,11 @@ interface EventDao {
 
     @Query("SELECT * FROM journal WHERE id=:id") suspend fun byId(id: String): EventRow?
 
+    @Query("SELECT * FROM journal WHERE id IN (:ids)") suspend fun byIds(ids: List<String>): List<EventRow>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=1")
+    suspend fun deletedHeads(): List<EventRow>
+
     @Query("SELECT * FROM journal WHERE dedupe=:key LIMIT 1")
     suspend fun bySource(key: String): EventRow?
 
@@ -203,6 +235,14 @@ interface EventDao {
     @Query("DELETE FROM heads") suspend fun clearHeads()
 
     @Query("DELETE FROM journal") suspend fun clearEvents()
+
+    /** Toutes les versions d'une clé, tombe comprise : la purge d'une donnée que la personne a supprimée. */
+    @Query("DELETE FROM journal_metadata WHERE event IN (SELECT id FROM journal WHERE kind=:kind AND entity=:entity)")
+    suspend fun purgeMetadata(kind: String, entity: String)
+
+    @Query("DELETE FROM heads WHERE `key`=:key") suspend fun purgeHead(key: String)
+
+    @Query("DELETE FROM journal WHERE kind=:kind AND entity=:entity") suspend fun purgeEvents(kind: String, entity: String)
 }
 
 @Database(
@@ -212,6 +252,9 @@ interface EventDao {
 )
 abstract class LocalDatabase : RoomDatabase() {
     abstract fun events(): EventDao
+    // Production identity is known before opening JNI/Keystore. In-memory test databases stay distinct.
+    internal var assistantStorageIdentity: String? = null
+        private set
 
     companion object {
         val MIGRATION_17_18 = object:Migration(17,18) {
@@ -353,16 +396,45 @@ abstract class LocalDatabase : RoomDatabase() {
                     MIGRATION_16_17,
                     MIGRATION_17_18,
                 )
-                .build()
+                .build().also { it.assistantStorageIdentity = context.applicationContext.getDatabasePath(EncryptedDatabase.NAME).canonicalPath }
     }
 }
 
-class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) {
+class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
+    private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
+    fun objectSearchRevisions(kinds:Set<String>): Flow<List<String>> = dao.observeObjectSearchRevisions(kinds.toList()).distinctUntilChanged()
+    override fun observeActiveSession(): Flow<Session?> = dao.observeSessionRevisions().distinctUntilChanged()
+        .map { activeSession() }.distinctUntilChanged()
+
+    suspend fun activeSession(): Session? = mutex.withLock {
+        db.withTransaction {
+            var active: Session? = null
+            var offset = 0
+            do {
+                val rows = dao.sessionPage(offset)
+                rows.forEach { row ->
+                    val session = Codec.json.decodeFromString<Session>(row.payload)
+                    if (session.finished == null) {
+                        check(active == null) { "ACTIVE_SESSION_CONFLICT" }
+                        active = session
+                    }
+                }
+                offset = Math.addExact(offset, rows.size)
+            } while (rows.size == 100)
+            active
+        }
+    }
+
+    override suspend fun commitSession(command: SessionCommand) =
+        act(command.action, command.journalRevisions, command.expectedRevision)
+
+    suspend fun commitSession(command: SessionCommand, safety: (Session, Action, List<Pain>) -> Unit) =
+        act(command.action, command.journalRevisions, command.expectedRevision, safety)
     fun routeSummaries(offset:Int,limit:Int=11):Flow<List<RouteSummary>> {
         require(offset>=0 && limit in 1..100)
         return dao.observeRouteSummaries(limit,offset)
@@ -435,6 +507,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** Status commands change the current program head without restoring a stale screen copy. */
+    suspend fun setGoalProgramStatus(id: String, status: GoalProgramStatus) = mutex.withLock {
+        db.withTransaction {
+            val head = dao.head("goal_program:$id")?.takeUnless { it.deleted }
+                ?: error("Ce programme n’est plus disponible.")
+            val current = Codec.json.decodeFromString<GoalProgram>(head.payload)
+            check(current.id == id)
+            val now = clock.millis()
+            append("goal_program", id, Codec.json.encodeToString(current.copy(status = status, modified = now)), now)
+        }
+    }
+
     /** Program and child edits are one journal transaction; partial bulk edits are impossible. */
     suspend fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, expectedGoals: Map<String, Goal?>? = null) = mutex.withLock {
         require(GoalPrograms.valid(program))
@@ -462,6 +546,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(proposal.intents.isNotEmpty())
         val now=clock.millis()
         var written=0
+        val savedLinks=mutableListOf<AssistantAction>()
         db.withTransaction {
             val turn=turnId?.let { id ->
                 val row=requireNotNull(dao.head("assistant_turn:$id")) {"Conversation introuvable."}
@@ -479,12 +564,19 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             AssistantIntake.materialize(proposal,now,zone,pack,goals,programs).forEach { value ->
                 when(value) {
-                    is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Observation -> {
+                        append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_OBSERVATION,"Voir la mesure",value.id)
+                    }
                     is Pain -> {
                         append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_PAIN,"Voir la déclaration",value.id)
                         if(value.status != "resolved") pauseForPain()
                     }
-                    is Activity -> append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Activity -> {
+                        append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir la séance",value.id)
+                    }
                     is RawActivityObservation -> {
                         append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
                         val matches = dao.currentKinds(listOf("activity")).asSequence().map {Codec.json.decodeFromString<Activity>(it.payload)}
@@ -502,16 +594,31 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                                 id=compatible.first.id,
                                 rawObservationIds=(compatible.first.rawObservationIds+value.id).filterNot {it.startsWith("canonical:")}.toSet())
                         append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir l’activité",canonical.id)
                     }
-                    is GoalProgram -> append("goal_program",value.id,Codec.json.encodeToString(value),value.modified,source="assistant",sourceId=value.id)
+                    is GoalProgram -> {
+                        append("goal_program",value.id,Codec.json.encodeToString(value),value.modified,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_PROGRAM,"Voir le programme",value.id)
+                    }
                     is Goal -> {
                         append("goal",value.id,Codec.json.encodeToString(value),value.created,source="assistant",sourceId=value.id)
+                        if(value.programId==null)savedLinks+=AssistantActions.openGoal(value)
                     }
                 }
                 written++
             }
             turn?.let {
-                val updated=it.copy(confirmed=true,answer="Déclarations confirmées et enregistrées dans le journal local.")
+                // La réponse lue reste celle du fil : la remplacer par un reçu effaçait, à la
+                // réouverture, ce que l'Assistant avait dit. Le reçu a son propre champ, et le
+                // bouton « Enregistrer » disparaît pour ne pas pouvoir rejouer l'écriture.
+                val receipt=when {
+                    savedLinks.any { a->a.kind==AssistantActions.OPEN_PROGRAM }->"Programme enregistré. Retrouvez-le aussi dans Programmes."
+                    savedLinks.any { a->a.kind==AssistantActions.OPEN_ACTIVITY }->"Séance enregistrée. Retrouvez-la dans le journal ; les séances prévues sont aussi dans Programmes."
+                    savedLinks.any { a->a.kind==AssistantActions.OPEN_GOAL }->"Objectif enregistré. Retrouvez-le dans Entraînement."
+                    else->"Informations enregistrées dans vos données locales. Ouvrez la fiche ci-dessous pour les retrouver."
+                }
+                val updated=it.copy(confirmed=true,answer=AssistantReplyComposer.confirmed(it.answer),receipt=receipt,
+                    actions=(savedLinks+it.actions.filterNot {a -> a.kind==AssistantActions.REVIEW}).distinctBy { a->a.kind to a.target })
                 append("assistant_turn",updated.id,Codec.json.encodeToString(updated),updated.at,source="assistant",sourceId=updated.id)
             }
         }
@@ -679,10 +786,134 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /**
+     * Supprime un objectif **et** les références qui le désignent, dans la même transaction.
+     *
+     * [delete] seul posait une pierre tombale sur l'entrée visée et laissait l'identifiant dans
+     * le `goalOrder` de son programme et dans les objectifs suivis du coach : l'objectif était
+     * invisible mais toujours cité. Le calcul de ce qu'il faut réécrire est une fonction pure
+     * ([GoalLifecycle.deletingGoal]), testée à part ; ici on ne fait que l'appliquer.
+     */
+    suspend fun deleteGoal(id: String) = mutex.withLock {
+        require(id.isNotBlank() && id.length <= 200)
+        db.withTransaction {
+            val now = clock.millis()
+            val programs = dao.currentKinds(listOf("goal_program"))
+                .mapNotNull { runCatching { Codec.json.decodeFromString<GoalProgram>(it.payload) }.getOrNull() }
+            val settings = dao.head("settings:preferences")?.takeUnless { it.deleted }
+                ?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+            val cleanup = GoalLifecycle.deletingGoal(id, programs, settings.coachGoalIds, now)
+            cleanup.programs.forEach { append("goal_program", it.id, Codec.json.encodeToString(it), now) }
+            cleanup.focusedGoalIds?.let {
+                append("settings", "preferences", Codec.json.encodeToString(settings.copy(coachGoalIds = it)), now)
+            }
+            append("goal", id, "null", now, deleted = true)
+        }
+    }
+
+    /**
+     * Supprime un programme et détache ses objectifs, dans la même transaction.
+     *
+     * Sans le détachement, les objectifs gardaient un `programId` orphelin et
+     * [GoalPrograms.trainingGoals] les masquait : ils existaient encore, sans être atteignables
+     * nulle part. Supprimer un classeur ne supprime pas ce qu'il contient.
+     */
+    suspend fun deleteGoalProgram(id: String) = mutex.withLock {
+        require(id.isNotBlank() && id.length <= 200)
+        db.withTransaction {
+            val now = clock.millis()
+            val goals = dao.currentKinds(listOf("goal"))
+                .mapNotNull { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
+            GoalLifecycle.deletingProgram(id, goals, now).goals.forEach {
+                append("goal", it.id, Codec.json.encodeToString(it), now)
+            }
+            append("goal_program", id, "null", now, deleted = true)
+        }
+    }
+
+    /**
+     * Efface une catégorie entière du journal, en posant une pierre tombale sur chaque entrée.
+     *
+     * Répond à « effacer les données de test sans désinstaller l'application » : créer des
+     * objectifs et des programmes fictifs pour tester, puis devoir choisir entre les garder
+     * pour toujours et tout perdre, n'était pas un choix raisonnable à proposer.
+     *
+     * Les `kind`s viennent de [DataInventory], jamais de l'appelant : un écran ne peut donc pas
+     * effacer une catégorie qui n'existe pas, ni les réglages, que ce chemin ne touche jamais.
+     * L'appelant reste tenu de passer par la couche d'authentification indépendante du modèle.
+     *
+     * @return le nombre d'entrées effacées.
+     */
+    suspend fun deleteCategory(categoryId: String): Int = mutex.withLock {
+        val category = requireNotNull(DataInventory.categories.firstOrNull { it.id == categoryId }) {
+            "Catégorie de données inconnue."
+        }
+        suspend fun erase() = db.withTransaction {
+            val now = clock.millis()
+            val targets = dao.currentKinds(category.kinds.toList())
+            targets.forEach { append(it.kind, it.entity, "null", now, deleted = true) }
+            targets.size
+        }
+        if ("assistant_turn" in category.kinds) assistantCommitGate.invalidating { erase() } else erase()
+    }
+
+    /** Archive un objectif : il quitte les propositions et la sélection du coach, sans partir. */
+    /** Lifecycle actions change the current head, not a possibly stale screen copy. */
+    suspend fun setGoalStatus(id: String, status: GoalStatus) = mutex.withLock {
+        db.withTransaction {
+            val head=dao.head("goal:$id")?.takeUnless {it.deleted}
+                ?: error("Cet objectif n’est plus disponible.")
+            val current=Codec.json.decodeFromString<Goal>(head.payload)
+            check(current.id==id)
+            append("goal",id,Codec.json.encodeToString(current.copy(status=status,modified=clock.millis())),clock.millis())
+        }
+    }
+
+    suspend fun archiveGoal(goal: Goal, archived: Boolean = true) = mutex.withLock {
+        db.withTransaction {
+            val now = clock.millis()
+            val settings = dao.head("settings:preferences")?.takeUnless { it.deleted }
+                ?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+            val head=dao.head("goal:${goal.id}")?.takeUnless {it.deleted}
+                ?: error("Cet objectif n’est plus disponible.")
+            val current=Codec.json.decodeFromString<Goal>(head.payload)
+            check(current.id==goal.id)
+            val (updated, cleanup) = if (archived) GoalLifecycle.archivingGoal(current, settings.coachGoalIds, now)
+                else GoalLifecycle.reactivating(current, now) to GoalLifecycle.Cleanup()
+            cleanup.focusedGoalIds?.let {
+                append("settings", "preferences", Codec.json.encodeToString(settings.copy(coachGoalIds = it)), now)
+            }
+            append("goal", updated.id, Codec.json.encodeToString(updated), now)
+        }
+    }
+
     /** One committed snapshot, independent of when the UI receives Room's invalidation. */
-    suspend fun conversations(offset:Int=0,limit:Int=11): List<ConversationSummary> = mutex.withLock {
-        require(offset>=0 && limit in 1..100)
-        dao.conversationSummaries(limit,offset)
+    suspend fun conversations(offset:Int=0,limit:Int=11,query:String="",archived:Boolean?=null): List<ConversationSummary> = mutex.withLock {
+        require(offset>=0 && limit in 1..100 && query.length<=200)
+        val match=MemoryQuery.match(query)
+        // FTS runs before paging. Archive metadata is decoded in bounded batches rather than
+        // requiring SQLite JSON1 (not available on all supported Android SQLite runtimes).
+        // Apply the requested offset after archive filtering, in one consistent snapshot.
+        db.withTransaction {
+            val result=mutableListOf<ConversationSummary>()
+            var scanned=if(archived==null) offset else 0
+            var accepted=0
+            while(result.size<limit) {
+                val page=dao.findConversations(match.ifBlank { "\"all\"" },match.isNotBlank(),100,scanned)
+                for(row in page) {
+                    val isArchived=row.metadataPayload?.let {
+                        runCatching { Codec.json.decodeFromString<ConversationMeta>(it).archived }.getOrDefault(false)
+                    } ?: false
+                    if(archived!=null && isArchived!=archived) continue
+                    if(archived!=null && accepted++<offset) continue
+                    result+=row.summary
+                    if(result.size==limit) break
+                }
+                if(page.size<100) break
+                scanned+=page.size
+            }
+            result
+        }
     }
 
     suspend fun conversation(conversation: String, limit: Int = 30, offset: Int = 0): List<AssistantTurn> = mutex.withLock {
@@ -690,7 +921,185 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         dao.conversationPage(conversation,limit,offset).map { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.reversed()
     }
 
+    /**
+     * Le nombre total de tours d'un fil. La conversation du modèle local se reprend tant qu'elle
+     * en a vu exactement autant : compter seulement la page chargée (12 tours) faisait croire,
+     * au-delà de douze, qu'elle était toujours en retard — et la reconstruisait à chaque message.
+     */
+    suspend fun conversationTurnCount(conversation: String): Int = mutex.withLock {
+        require(conversation.length in 1..200)
+        dao.conversationTurnCount(conversation)
+    }
+
+    /** User-chosen title/archived flag for a conversation, stored as an ordinary journal
+     *  entry (kind "conversation_meta") so no Room migration is needed. */
+    suspend fun conversationMeta(conversation: String): ConversationMeta? = mutex.withLock {
+        require(conversation.length in 1..200)
+        dao.head("conversation_meta:$conversation")?.takeUnless { it.deleted }
+            ?.let { runCatching { Codec.json.decodeFromString<ConversationMeta>(it.payload) }.getOrNull() }
+    }
+
+    suspend fun setConversationMeta(conversation: String, meta: ConversationMeta, at: Long = clock.millis()) {
+        require(conversation.length in 1..200 && (meta.title?.length ?: 0) <= 120)
+        put("conversation_meta", conversation, Codec.json.encodeToString(meta), at)
+    }
+
+    /**
+     * Supprime RÉELLEMENT une conversation : chaque version de chaque tour, sa tête, ses
+     * métadonnées et l'index plein texte, puis le titre du fil. Pages de 100 identités
+     * dans une seule transaction ; aucune limite silencieuse sur le total.
+     *
+     * Jusqu'à la 0.42, la suppression posait une tombe dans le journal en ajout seul : le fil
+     * disparaissait de l'écran, mais le texte des messages — douleurs, ressentis, santé — restait
+     * dans la base, chiffré mais présent. La loi XI (conséquence 12) exige une suppression
+     * effective. Une conversation n'a ni source externe ni doublon à protéger : rien ne justifie
+     * d'en garder une trace. Les séances importées, elles, gardent leur tombe (voir
+     * `docs/MODELE-DE-MENACE.md`) : c'est elle qui empêche une réimportation.
+     */
+    /** Every purge invalidates the current in-flight Assistant epoch, across Repository instances.
+     * Future explicit sends acquire a fresh lease; no durable erasure metadata is introduced. */
+    fun beginAssistantCommit(conversation: String): AssistantCommitLease = assistantCommitGate.open(conversation)
+    fun closeAssistantCommit(lease: AssistantCommitLease) = assistantCommitGate.close(lease)
+    fun assistantCommitCurrent(lease: AssistantCommitLease) = assistantCommitGate.accepts(lease)
+    suspend fun commitAssistantTurn(lease: AssistantCommitLease, turn: AssistantTurn) = mutex.withLock {
+        assistantCommitGate.mutex.withLock {
+            if (!assistantCommitGate.accepts(lease)) throw kotlinx.coroutines.CancellationException("ASSISTANT_COMMIT_INVALIDATED")
+            require(lease.ticket.conversation == turn.conversation) { "Assistant conversation changed" }
+            db.withTransaction { append("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at) }
+            assistantCommitGate.close(lease) // One successful callback consumes this send.
+        }
+    }
+
+    suspend fun deleteConversation(conversation: String) = mutex.withLock { assistantCommitGate.invalidating(conversation) {
+        require(conversation.length in 1..200)
+        db.withTransaction {
+            suspend fun purge(kind: String, entity: String) {
+                dao.purgeMetadata(kind, entity)
+                dao.purgeHead("$kind:$entity")
+                dao.purgeEvents(kind, entity)
+            }
+            while (true) {
+                val page = dao.conversationErasurePage(conversation, 100)
+                if (page.isEmpty()) break
+                page.forEach { purge("assistant_turn", it) }
+            }
+            purge("conversation_meta", conversation)
+        }
+    } }
+
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
+    /** Read only explicitly requested current kinds, never revisions or tombstones. */
+    suspend fun currentKinds(kinds: Set<String>): List<Entry> = mutex.withLock {
+        if(kinds.isEmpty()) emptyList() else dao.currentKinds(kinds.toList()).map {it.entry()}
+    }
+
+    /** First committed selection wins, even across fresh Repository instances. No corpus dependency. */
+    suspend fun recordEditorialShown(shown: EditorialShown): EditorialShown = mutex.withLock {
+        require(EditorialUserData.valid(shown))
+        db.withTransaction {
+            val existing = dao.head("editorial_shown:${shown.key}")
+            if (existing != null) {
+                check(!existing.deleted) { "Cet affichage a été supprimé ; aucune recréation implicite." }
+                Codec.json.decodeFromString<EditorialShown>(existing.payload)
+            } else {
+                val at = java.time.LocalDate.parse(shown.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                append("editorial_shown", shown.key, Codec.json.encodeToString(shown), at)
+                shown
+            }
+        }
+    }
+
+    /** All-or-nothing interim migration. Conflicts and tombstones require explicit resolution;
+     * they must never silently replace a displayed reference, discard provenance, or resurrect an erasure. */
+    suspend fun importEditorialInterim(state: EditorialUserState) = mutex.withLock {
+        require(state.history.all(EditorialUserData::valid) && state.favorites.all(EditorialUserData::valid))
+        val shown = state.history.distinct()
+        val favorites = state.favorites.distinct()
+        require(shown.map { it.key }.distinct().size == shown.size) { "EDITORIAL_INTERIM_DUPLICATE_SELECTION" }
+        require(favorites.map { it.entryId }.distinct().size == favorites.size) { "EDITORIAL_INTERIM_DUPLICATE_FAVORITE" }
+        db.withTransaction {
+            val newShown = shown.filter { item ->
+                val old = dao.head("editorial_shown:${item.key}") ?: return@filter true
+                check(!old.deleted && Codec.json.decodeFromString<EditorialShown>(old.payload) == item) { "EDITORIAL_INTERIM_SELECTION_CONFLICT" }
+                false
+            }
+            val newFavorites = favorites.filter { item ->
+                val old = dao.head("editorial_favorite:${item.entryId}") ?: return@filter true
+                check(!old.deleted && Codec.json.decodeFromString<EditorialFavorite>(old.payload) == item) { "EDITORIAL_INTERIM_FAVORITE_CONFLICT" }
+                false
+            }
+            newShown.forEach { item ->
+                val at = java.time.LocalDate.parse(item.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                append("editorial_shown", item.key, Codec.json.encodeToString(item), at)
+            }
+            newFavorites.forEach { item ->
+                append("editorial_favorite", item.entryId, Codec.json.encodeToString(item), EditorialUserData.instant(item.addedAt).toEpochMilli())
+            }
+        }
+    }
+
+    suspend fun editorialHistory(limit: Int = 100, offset: Int = 0): List<EditorialShown> {
+        require(limit in 1..500 && offset >= 0)
+        return dao.memoryPage(listOf("editorial_shown"), -62135596800000L, 253402300799999L, limit, offset, null)
+            .map { Codec.json.decodeFromString<EditorialShown>(it.payload) }
+    }
+
+    suspend fun editorialFavorites(limit: Int = 100, offset: Int = 0): List<EditorialFavorite> {
+        require(limit in 1..500 && offset >= 0)
+        return dao.memoryPage(listOf("editorial_favorite"), -62135596800000L, 253402300799999L, limit, offset, null)
+            .map { Codec.json.decodeFromString<EditorialFavorite>(it.payload) }
+    }
+
+    /** Consistent paged snapshot for Claude's List API; no arbitrary history retention cutoff. */
+    suspend fun editorialState(): EditorialUserState = mutex.withLock {
+        db.withTransaction {
+            suspend fun rows(kind: String): List<EventRow> {
+                val result = mutableListOf<EventRow>(); var offset = 0
+                do {
+                    val page = dao.memoryPage(listOf(kind), -62135596800000L, 253402300799999L, 500, offset, null)
+                    result += page; offset += page.size
+                } while (page.size == 500)
+                return result
+            }
+            EditorialUserState(rows("editorial_shown").map { Codec.json.decodeFromString<EditorialShown>(it.payload) },
+                rows("editorial_favorite").map { Codec.json.decodeFromString<EditorialFavorite>(it.payload) })
+        }
+    }
+
+    suspend fun setEditorialFavorite(entryId: String, on: Boolean, at: String) = mutex.withLock {
+        val favorite = EditorialFavorite(entryId, at)
+        require(EditorialUserData.valid(favorite))
+        db.withTransaction {
+            val old = dao.head("editorial_favorite:$entryId")
+            if (on) {
+                if (old == null || old.deleted)
+                    append("editorial_favorite", entryId, Codec.json.encodeToString(favorite), EditorialUserData.instant(at).toEpochMilli())
+            } else if (old != null && !old.deleted)
+                append("editorial_favorite", entryId, "null", EditorialUserData.instant(at).toEpochMilli(), deleted = true)
+        }
+    }
+    suspend fun healthSessionEntries(from:Long,until:Long,limit:Int=200): List<Entry> = mutex.withLock {
+        require(from<until && limit in 1..500)
+        // Do not depend on optional SQLite JSON1. Decode bounded batches of current session
+        // heads only, off the UI thread. No raw health history or unbounded journal read.
+        val selected=mutableListOf<Entry>();var offset=0;var bytes=0L
+        while(true) {
+            val rows=dao.healthSessionPage(until,100,offset)
+            if(rows.isEmpty())break
+            check(offset+rows.size<=20_000) { "HEALTH_SESSION_CONTEXT_LIMIT" }
+            rows.forEach { row->
+                bytes+=row.payload.toByteArray().size
+                check(bytes<=16L*1024*1024) { "HEALTH_SESSION_CONTEXT_LIMIT" }
+                val session=Codec.json.decodeFromString<Session>(row.payload)
+                if(session.started<until && (session.finished?.let { it>from } ?: true)) {
+                    selected.add(row.entry());check(selected.size<=limit) { "HEALTH_SESSION_CONTEXT_LIMIT" }
+                }
+            }
+            if(rows.size<100)break
+            offset+=rows.size;kotlinx.coroutines.yield()
+        }
+        selected
+    }
 
     suspend fun healthSnapshot(): HealthJournalSnapshot = mutex.withLock {
         db.withTransaction { healthJournal() }
@@ -1007,10 +1416,28 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun act(action: Action, expectedRevisions: Set<String>? = null) = mutex.withLock {
+    suspend fun act(action: Action, expectedRevisions: Set<String>? = null, expectedSessionRevision: String? = null,
+        safety: (Session, Action, List<Pain>) -> Unit = { _, _, _ -> }): SessionCommit = mutex.withLock {
         db.withTransaction {
             val old = requireNotNull(dao.head("session:${action.session}"))
+            require(!old.deleted) { "SESSION_DELETED" }
             val session = Codec.json.decodeFromString<Session>(old.payload)
+            if (action.id in session.actions) return@withTransaction SessionCommit.REPLAY
+            if ((action.kind == ActionKind.PAUSE && session.stage == Stage.PAUSED) ||
+                (action.kind == ActionKind.RESUME && session.finished == null && session.stage != Stage.PAUSED) ||
+                (action.kind == ActionKind.FINISH && session.stage == Stage.COMPLETE) ||
+                (action.kind == ActionKind.ABORT && session.stage == Stage.ABORTED))
+                return@withTransaction SessionCommit.NO_CHANGE
+            if (action.kind == ActionKind.VALIDATE && action.result != null && session.actual.any { it == action.result })
+                return@withTransaction SessionCommit.NO_CHANGE
+            if (expectedSessionRevision != null && expectedSessionRevision != SessionRevision.of(session))
+                return@withTransaction SessionCommit.STALE
+            if (session.finished != null && action.kind !in setOf(ActionKind.RESET_STEP, ActionKind.RESET_SESSION, ActionKind.EDIT_RESULT))
+                return@withTransaction SessionCommit.CLOSED
+            val pains = if (action.kind in setOf(ActionKind.RESUME, ActionKind.READY, ActionKind.VALIDATE))
+                dao.currentKinds(listOf("pain")).map { Codec.json.decodeFromString<Pain>(it.payload) } else emptyList()
+            require(pains.none { it.status != "resolved" && it.redFlag && (it.until == null || it.until!! > action.at) })
+            safety(session, action, pains)
             if (action.id !in session.actions) {
                 if (action.kind in setOf(ActionKind.EDIT_PLAN, ActionKind.UNDO_PLAN_EDIT)) {
                     require(
@@ -1070,6 +1497,21 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 ) {
                     append("activity", next.id, "null", clock.millis(), deleted = true)
                 }
+            }
+            SessionCommit.APPLIED
+        }
+    }
+
+    suspend fun annotateInterruption(sessionId: String,annotation: SessionInterruption) = mutex.withLock {
+        db.withTransaction {
+            val head=requireNotNull(dao.head("session:$sessionId"))
+            check(!head.deleted)
+            val session=Codec.json.decodeFromString<Session>(head.payload)
+            require(session.finished==null && annotation.at>=session.started)
+            require(session.interruptions.size<1000)
+            if(session.interruptions.none { it.id==annotation.id }) {
+                val next=session.copy(interruptions=session.interruptions+annotation)
+                append("session",next.id,Codec.json.encodeToString(next),next.started)
             }
         }
     }
@@ -1164,12 +1606,26 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun restore(b: Backup) = mutex.withLock {
+    suspend fun restore(b: Backup) = mutex.withLock { assistantCommitGate.invalidating {
         val ordered = withContext(Dispatchers.Default) {
             require(b.schema in 1..Versions.DB && Journal.validate(b.entries).isEmpty() && BenchmarkReducer.journalIssues(b.entries).isEmpty())
             b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
         }
         db.withTransaction {
+            // A replacement snapshot cannot silently resurrect a locally deleted entity or
+            // reinterpret an immutable event ID. Reject the whole restore before any writes.
+            val incomingById = ordered.associateBy { it.id }
+            val incomingHeads = ordered.groupBy { it.kind to it.entity }.mapValues { it.value.last() }
+            ordered.chunked(500).forEach { part ->
+                dao.byIds(part.map { it.id }).forEach { local ->
+                    require(incomingById[local.id] == local.entry()) { "RESTORE_EVENT_ID_CONFLICT" }
+                }
+            }
+            dao.deletedHeads().forEach { local ->
+                val incoming = incomingHeads[local.kind to local.entity]
+                require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
+                require(incomingById[local.id] == local.entry()) { "RESTORE_DELETION_HISTORY_REQUIRED" }
+            }
             dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()
@@ -1180,16 +1636,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 dao.head(Head("${e.kind}:${e.entity}", e.id))
             }
         }
-    }
+    } }
 
-    suspend fun reset() = mutex.withLock {
+    suspend fun reset() = mutex.withLock { assistantCommitGate.invalidating {
         db.withTransaction {
             dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()
         }
-    }
+    } }
 
     suspend fun historyPage(offset: Int, limit: Int = 50) =
         dao.page(limit.coerceIn(1, 100), offset.coerceAtLeast(0)).map {

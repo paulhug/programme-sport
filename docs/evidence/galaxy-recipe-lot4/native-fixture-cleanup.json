@@ -1,0 +1,9 @@
+{
+  "scope": "disposable debug fixture only",
+  "location_permissions": {
+    "ACCESS_COARSE_LOCATION": "revoked",
+    "ACCESS_FINE_LOCATION": "revoked"
+  },
+  "mock_location": "deny",
+  "no_personal_archive_touched": true
+}

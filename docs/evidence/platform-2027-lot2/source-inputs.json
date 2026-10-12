@@ -1,0 +1,95 @@
+{
+  "baseWork": "fa68e0aa4b5b1c56f1c691d25f273cd54c754921",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "gitBlob": "250e951152a4e7ab09779fb3bfccfdf0b74948ac",
+      "sha256": "267a625c58731191e3c41649fdc5d401cc4fb6aeb8c78fbfe4b898dee0e6a8b6"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantViewportStore.kt",
+      "gitBlob": "6ed7c7128f0d8191a346bcc07990641d0dc1487d",
+      "sha256": "6c74f940f21520c13fbc9cc2b5f0670647123553783240ac1f82688bdf2a7775"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "gitBlob": "767fc3fdc7c99d30fe5bd1d2e2dc5131df75df23",
+      "sha256": "e8bfcd7854bab269c93333b35b6634c5de4fc2078fb5b4c709f5853eb96b9e4e"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLifecyclePlatformTest.kt",
+      "gitBlob": "62e917c461814fcb6d4eb2ec3cea2583045cc7bf",
+      "sha256": "645342c050000d68ccb6404da1bee9d2f593e4a5f65ef70220fc603eec4a11c3"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantViewportStoreTest.kt",
+      "gitBlob": "451707967a7dff18f47c5904da7d2dd4e65a57fd",
+      "sha256": "2d02359a4c823072cbd6ffbac503c4ef4ba593af93fdc1e7066c0630a4303f47"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthLegacyMetricOracle.kt",
+      "gitBlob": "9265f99a80840bd6e70c2ac74d2028dc8e4195e7",
+      "sha256": "25c1b801474fac4cc77605b8fbf13c8739078d33c271f4810cf46cee27ad0288"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMixedArchiveFixture.kt",
+      "gitBlob": "33b136f9ed72ceffb6ddb07972c33dab73415436",
+      "sha256": "2b1db7463c4757a62516708b6dbf4b245b742b384d75fe6f3b2817beded1c2d9"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMixedArchiveStressTest.kt",
+      "gitBlob": "3fbd9fe907c18e2eb63a62d9e7b336fad0995a8b",
+      "sha256": "c2f9f3a5e568f0dd8cf5fa9995a63ce2ffaf34e809268717aa6142bf1448f7c8"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PrivacySurfaceLifecycleTest.kt",
+      "gitBlob": "5ec2ebf0383141269e91d9a18c97d35673f9b596",
+      "sha256": "d9029f10eff7682dc46249dcffa0d4314bf416fab4cf32aca4ca0adbf03d74de"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteItineraryJourneyTest.kt",
+      "gitBlob": "03430c3d1e938ed05e5bb38305c8de22a442febd",
+      "sha256": "7aeb43c4259d0ec1632bb25fccba98d1f999b448a36701d607ba5c41d2a4b931"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteProfileInspectionTest.kt",
+      "gitBlob": "9ad91b8e6bc27a77ac69c74874c229e7d044bf7c",
+      "sha256": "d0f0b094fea3e444c02aaf8ef36795fb5fa0dc30db21f408381b4f09ebb56197"
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/RouteOrderedServiceTest.kt",
+      "gitBlob": "991a343d392e790ec89031ba99acd6ed216ccb35",
+      "sha256": "a7aaebb35c6e59491aa124cc2d838a7d8837131b3c9e880eeabfd95095490cfd"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantViewportPolicy.kt",
+      "gitBlob": "b3bcb41f8712093f3f43313f85a8b7423aec4ff5",
+      "sha256": "d616716e04cb2444b755cda19be4307a31e00405aadd6af5336271e9294cca9a"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/AssistantViewportPolicyTest.kt",
+      "gitBlob": "395496b2fefd589cf3047a995cd0f4097345ce5e",
+      "sha256": "a9828ffe7fdd9604ca16d14c7c6580f27af2389bbc3f021b51667cd623b254d6"
+    },
+    {
+      "path": "tools/platform-2027/README.md",
+      "gitBlob": "69b3a79983c82b246d31cb8f2bd1bccf8ff65d7f",
+      "sha256": "c581bd200364e02e89877b5746872afd9f7785d2538777f9e2f165ff6eed6224"
+    },
+    {
+      "path": "tools/platform-2027/claude-98708d2-manifest.json",
+      "gitBlob": "a0591398d96b6c12e792a97a4417ec996713cfa1",
+      "sha256": "759a0d6ad602d61ca521ecb58a502a9ad6358364d583a4d0dec2e93b2a1c9b1a"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/ClaudeAnatomyAndroidProbeTest.kt",
+      "gitBlob": "46d5268a85d87b31e3e8577891f2e978c871b942",
+      "sha256": "285a9785e7271d138a02f28c2cdb11c42899cfa577f7f7adb513b86df7eabda7"
+    },
+    {
+      "path": "tools/platform-2027/claude-probe.init.gradle",
+      "gitBlob": "0468e2c6c465725885a936cec0a10129b48853ed",
+      "sha256": "20f26f57668ffdd567faac2e80473b51e0c8cfb5cdedc5360942fce27b53cbba"
+    }
+  ]
+}

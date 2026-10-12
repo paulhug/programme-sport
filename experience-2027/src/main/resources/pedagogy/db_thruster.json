@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "db_thruster",
+ "purposeFr": "Enchaîner un squat et une poussée au-dessus de la tête avec deux haltères.",
+ "setup": [
+  "Deux haltères aux épaules, pieds à un écartement confortable.",
+  "Coudes légèrement devant."
+ ],
+ "execution": [
+  "Descendez en squat, buste haut.",
+  "Remontez en poussant le sol et enchaînez la poussée des haltères au-dessus de la tête.",
+  "Ramenez les haltères aux épaules avant la répétition suivante."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez pendant la poussée.",
+ "tempoFr": "Descente contrôlée, remontée et poussée en un seul élan.",
+ "keyPoints": [
+  "Le buste reste haut en bas.",
+  "Les haltères finissent au-dessus des épaules, pas devant.",
+  "Le bas du dos ne se creuse pas en haut."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser avec les bras seuls.",
+   "fixFr": "Laissez l’élan des jambes lancer la poussée."
+  },
+  {
+   "errorFr": "Se cambrer en haut.",
+   "fixFr": "Allégez et gardez les côtes basses."
+  }
+ ],
+ "feelFr": "Un effort global : cuisses, fessiers, épaules ; le souffle monte vite.",
+ "stopFr": "Arrêtez si l’épaule pince en haut ou si la technique se dégrade avec la fatigue.",
+ "easierFr": "Séparez le squat avant aux haltères et le développé.",
+ "harderFr": "Ralentissez la descente du squat.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

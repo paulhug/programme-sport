@@ -1,0 +1,79 @@
+package com.programmesport.adaptive
+
+import android.os.Build
+import android.os.SystemClock
+import android.util.AtomicFile
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.runner.Description
+import org.junit.runner.Result
+import org.junit.runner.notification.Failure
+import org.junit.runner.notification.RunListener
+
+/** Metadata only; deliberately omits exception messages and all repository content. */
+class NativePlatformEvidence : RunListener() {
+    enum class Phase {
+        SERVICE_START_REQUESTED, SERVICE_START_RUNNING,
+        SERVICE_REPEAT_START_REQUESTED, SERVICE_REPEAT_START_RUNNING,
+        SERVICE_PAUSE_REQUESTED, SERVICE_PAUSED,
+        SERVICE_STALE_NOTIFICATION_SENT, SERVICE_STALE_NOTIFICATION_REJECTED,
+        SERVICE_ABORT_REQUESTED, SERVICE_STOPPED,
+        RASTER_FIRST_REQUEST, RASTER_CAMERA_MOVED, RASTER_NETWORK_REVOKED,
+        RASTER_NETWORK_REENABLED, RASTER_REQUEST_RESUMED, RASTER_PIXELS_VISIBLE,
+        MAP_FIRST_FRAME, MAP_FIRST_FIX, MAP_FIRST_POSITION,
+        MAP_UPDATED_FIX, MAP_UPDATED_POSITION, MAP_RESUME_FRAME, MAP_RESUMED_FIX, MAP_RESUMED_POSITION,
+    }
+    companion object {
+        @Volatile private var active: NativePlatformEvidence? = null
+        internal fun phase(value: Phase) { active?.markPhase(value) }
+    }
+    private val cases=JSONArray()
+    private var start=0L
+    private var status="passed"
+    private var category: String?=null
+    private var current: Description?=null
+    private var lastPhase: Phase?=null
+    @Synchronized override fun testStarted(description: Description) {
+        start=SystemClock.elapsedRealtimeNanos();status="passed";category=null
+        current=description;lastPhase=null;active=this;writeProgress()
+    }
+    @Synchronized override fun testFailure(failure: Failure) {status="failed";category=failure.exception.javaClass.simpleName;writeProgress()}
+    @Synchronized override fun testAssumptionFailure(failure: Failure) {status="skipped";category="assumption";writeProgress()}
+    @Synchronized private fun markPhase(value: Phase) {
+        if(current==null)return
+        lastPhase=value;writeProgress()
+    }
+    private fun writeProgress() = writeEvidence(false,cases.length(),(0 until cases.length()).count {cases.getJSONObject(it).getString("status")=="failed"})
+    @Synchronized override fun testFinished(description: Description) {
+        cases.put(JSONObject().put("class",description.className).put("test",description.methodName)
+            .put("status",status).put("failure_category",category)
+            .put("last_phase",lastPhase?.name)
+            .put("duration_ms",(SystemClock.elapsedRealtimeNanos()-start)/1_000_000.0))
+        current=null;writeProgress()
+    }
+    @Synchronized override fun testRunFinished(result: Result) {
+        current=null;if(active===this)active=null
+        writeEvidence(true,result.runCount,result.failureCount,result.ignoreCount)
+    }
+    private fun writeEvidence(complete: Boolean,count: Int,failures: Int,ignored: Int=0) {
+        val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        check(app is SportApplication && app.packageName=="com.programmesport.adaptive.debug")
+        val proof=JSONObject().put("level","Android instrumentation").put("api",Build.VERSION.SDK_INT)
+            .put("abi",Build.SUPPORTED_ABIS.first()).put("process_pid",android.os.Process.myPid())
+            .put("device_model",Build.MODEL).put("hardware",Build.HARDWARE)
+            .put("complete",complete).put("run_count",count).put("failure_count",failures).put("ignored_count",ignored).put("tests",cases)
+        current?.let { description ->
+            proof.put("active_case",JSONObject().put("class",description.className).put("test",description.methodName)
+                .put("status",if(status=="passed")"running" else status).put("failure_category",category)
+                .put("last_phase",lastPhase?.name)
+                .put("duration_ms",(SystemClock.elapsedRealtimeNanos()-start)/1_000_000.0))
+        }
+        val file=AtomicFile(File(app.filesDir,if(complete)"native-platform-results.json" else "native-platform-progress.json"))
+        val stream=file.startWrite()
+        try {stream.write(proof.toString(2).toByteArray());file.finishWrite(stream)}
+        catch(t:Throwable) {file.failWrite(stream);throw t}
+    }
+}
+

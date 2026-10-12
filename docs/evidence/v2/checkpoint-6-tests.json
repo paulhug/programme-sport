@@ -1,0 +1,81 @@
+{
+  "baseCommit": "4fb67ff7130ea2efd2c48b262d923385ff3dd87b",
+  "sourceDirty": true,
+  "candidateVersion": {
+    "name": "0.46.0",
+    "code": 56
+  },
+  "evidence": "Final local targeted verification after grouped corrections; synthetic JVM/Robolectric, not a clean full CI gate or Galaxy.",
+  "tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.AnatomyMediaV2Test",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-07T18:42:12.669Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-07T18:46:09.321Z"
+    }
+  ],
+  "runs": [
+    {
+      "log": "v2-chest-bar-corrections.log",
+      "tests": 2,
+      "result": "success",
+      "scope": "Anatomy after chest_bar correction + lintPreview"
+    },
+    {
+      "log": "v2-equipment-final.log",
+      "tests": 3,
+      "result": "success",
+      "scope": "EquipmentRange on SDK34/35/36 with final diagnostics/synchronization"
+    }
+  ],
+  "lintPreview": {
+    "Warning": 29
+  },
+  "staticChecks": {
+    "checks": 12,
+    "failures": 0,
+    "log": "v2-cp6-static.log"
+  },
+  "sourceSha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt": "a4061a09e0a3e0fbeb1d567fc952fa6a41721d39fecacfd783bc15a18d8301f4",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "b16e5cc9f3d736c8283ec14f3aa40e23679fe9327b47886c344904793a156af8",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt": "4cea9131400bad1179900f70e726621405793b4fda36c7430297bca3c436acf9",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt": "5eba7be061df6daec70d9ae543f6472ca4d7ae4520b9bd62469f57f5ab0e1f1c",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AnatomyMediaV2Test.kt": "3ce9bb7296914e1b25f3379e2da08352b7ad5e0b11df1f30ef591c85ac2bef10"
+  },
+  "renderReview": {
+    "synthetic": true,
+    "largeText": "130%",
+    "widthDp": 360,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "reviewed": [
+      "pullup top phase",
+      "chinup top phase",
+      "neutral_pullup top phase",
+      "chest_bar suspension and top phase"
+    ],
+    "chestBar": "Head entirely visible, hands/bar fixed, bar at upper sternum in top pose."
+  },
+  "apkBuilt": false,
+  "signed": false,
+  "galaxyVerified": false,
+  "ciStatus": "Run53 on prior source failed; new full gate required on this checkpoint.",
+  "browserAutomation": "Four MCP calls timed out including reset and state retrieval; no sign-in wall observed. Dispatch/SDK-secret administration absent from GitHub connector."
+}

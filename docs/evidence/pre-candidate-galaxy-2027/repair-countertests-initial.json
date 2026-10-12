@@ -1,0 +1,262 @@
+{
+  "complete": true,
+  "passedGate": false,
+  "level": "Robolectric; only six targeted suites",
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "2fee34e1173bcdcf09ce36e6c609ef3ba2a44156aa94a7ef44a785719376c4bc",
+      "cases": [
+        {
+          "name": "otherExercisesKeepTheirPoses[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "theTimelineIsScrubbable[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "otherExercisesKeepTheirPoses",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "theTimelineIsScrubbable",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+          "status": "passed",
+          "errorClass": null
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "5d27c439c7409856da77c516bce5e41c6aef8b403522f236a11fced9e7791aa2",
+      "cases": [
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore",
+          "status": "passed",
+          "errorClass": null
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "f07f05adc71176def9400f26d160e2a04333a7923b830b352e788894f21a3af3",
+      "cases": [
+        {
+          "name": "resetClearsPreparedBackupAndBothLocationCaches",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+          "status": "passed",
+          "errorClass": null
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "tests": 9,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "b60aaa8d8b5d90e2b0fee9940886e1ea0b2ab614351b2aa602ce3fd2c9bf2c6f",
+      "cases": [
+        {
+          "name": "PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[34]",
+          "status": "failed",
+          "errorClass": "java.lang.AssertionError"
+        },
+        {
+          "name": "TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[35]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[35]",
+          "status": "failed",
+          "errorClass": "java.lang.AssertionError"
+        },
+        {
+          "name": "TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[35]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore",
+          "status": "failed",
+          "errorClass": "java.lang.AssertionError"
+        },
+        {
+          "name": "TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit",
+          "status": "passed",
+          "errorClass": null
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "9f8776bfe295b1628a24ebbc2e0eb7042f52144621c5d926da59389c139de3e2",
+      "cases": [
+        {
+          "name": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation[34]",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity",
+          "status": "passed",
+          "errorClass": null
+        },
+        {
+          "name": "RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation",
+          "status": "passed",
+          "errorClass": null
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.CoachCycleJourneyTest",
+      "tests": 12,
+      "failures": 12,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "a8462f3c5dbbda6492bb286a6238de946f3ac461c8e7d0849dd39c1369d74e94",
+      "cases": [
+        {
+          "name": "DraftsRequireExplicitConfirmationSurviveRecreationAndExposeRevisionHistory[34]",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "CoachHeadingsAndGoalSelectionsExposeAccessibleSemantics[34]",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "InvalidDraftsCannotPartiallyActivateAndCanBeCorrected[34]",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap[34]",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "SeveralExerciseAndQualityGoalsCanBeSelectedTogetherAndPersist[34]",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "TimeBudgetAndQualityPreferencePersistAndMultisportContributionsRemainVisible[34]",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "DraftsRequireExplicitConfirmationSurviveRecreationAndExposeRevisionHistory",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "CoachHeadingsAndGoalSelectionsExposeAccessibleSemantics",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "InvalidDraftsCannotPartiallyActivateAndCanBeCorrected",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "SeveralExerciseAndQualityGoalsCanBeSelectedTogetherAndPersist",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        },
+        {
+          "name": "TimeBudgetAndQualityPreferencePersistAndMultisportContributionsRemainVisible",
+          "status": "failed",
+          "errorClass": "java.lang.IllegalStateException"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "exerciseId": "bench",
+  "nameFr": "Développé couché à la barre",
+  "summaryFr": "Pousser une barre allongé sur un banc : pectoraux, triceps et avant des épaules. Seul, trois choses comptent plus que la charge : des sécurités réglées, des omoplates qui ne bougent pas et une trajectoire identique à chaque répétition.",
+  "levelFr": "Intermédiaire : apprendre le geste à charge légère avant de charger",
+  "equipmentFr": ["Barre olympique (20 kg) et disques", "Banc plat stable", "Rack ou banc à crochets avec sécurités réglables", "Colliers de serrage"],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (charge, répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-safeties", "topic": "SAFETY", "stages": ["SETUP"], "anchor": "SAFETY", "inset": "BENCH_SAFETIES",
+      "shortFr": "Sécurités juste sous la poitrine",
+      "detailFr": "Réglez les bras de sécurité un ou deux crans sous la hauteur de votre poitrine quand vous êtes installé, cambrure comprise. Testez avec la barre à vide : elle doit toucher la poitrine sans heurter les sécurités.",
+      "whyFr": "Seul, ce sont les sécurités qui rendent un échec sans danger : la barre s'y pose au lieu de rester sur le thorax.",
+      "check": { "kind": "HEIGHT_ABOVE", "at": 1.0, "a": "BAR", "b": "SAFETY", "min": 8, "max": 60 }
+    },
+    {
+      "id": "setup-hooks", "topic": "PLACEMENT", "stages": ["SETUP"], "anchor": "HOOKS",
+      "shortFr": "Crochets : bras presque tendus",
+      "detailFr": "Réglez les crochets pour décrocher la barre bras presque tendus. Trop hauts, vous la décrochez sur la pointe des épaules ; trop bas, vous faites une demi-répétition pour la sortir.",
+      "whyFr": "Le décrochage est le moment où les omoplates se desserrent le plus facilement."
+    },
+    {
+      "id": "setup-eyes", "topic": "PLACEMENT", "stages": ["SETUP"], "anchor": "EYES",
+      "shortFr": "Yeux sous la barre",
+      "detailFr": "Allongez-vous de façon que vos yeux soient à l'aplomb de la barre posée dans les crochets.",
+      "whyFr": "Assez loin des crochets pour ne pas les toucher en poussant, assez près pour décrocher sans tendre les bras vers l'arrière.",
+      "check": { "kind": "HORIZONTAL_OFFSET", "at": -1.0, "a": "EYES", "b": "BAR", "min": -40, "max": 40 }
+    },
+    {
+      "id": "setup-points", "topic": "PLACEMENT", "stages": ["SETUP"], "anchor": "BENCH",
+      "shortFr": "Cinq appuis fixes",
+      "detailFr": "La tête, le haut du dos et les fesses touchent le banc ; les deux pieds touchent le sol. Ces cinq appuis ne bougent plus jusqu'à la fin de la série.",
+      "whyFr": "Un appui qui bouge, c'est une trajectoire qui change."
+    },
+    {
+      "id": "setup-scapulae", "topic": "SCAPULAE", "stages": ["SETUP", "ALL"], "anchor": "SCAPULA", "inset": "BENCH_SCAPULAE",
+      "shortFr": "Omoplates serrées et basses",
+      "detailFr": "Avant de décrocher, serrez les omoplates l'une vers l'autre puis tirez-les vers le bas, comme vers les poches arrière d'un pantalon. Elles restent ainsi toute la série.",
+      "whyFr": "L'épaule garde une base stable, la poitrine monte et la course de la barre raccourcit un peu."
+    },
+    {
+      "id": "setup-arch", "topic": "BACK", "stages": ["SETUP", "ALL"], "anchor": "LOWER_BACK",
+      "shortFr": "Cambrure naturelle, sans excès",
+      "detailFr": "Gardez la courbure naturelle du bas du dos, éventuellement un peu accentuée : une main passe sous les lombaires. Le haut du dos et les fesses restent posés.",
+      "whyFr": "Une cambrure modérée stabilise ; une cambrure extrême, fesses décollées, charge le bas du dos et raccourcit artificiellement le mouvement."
+    },
+    {
+      "id": "setup-feet", "topic": "FEET", "stages": ["SETUP", "ALL"], "anchor": "FOOT",
+      "shortFr": "Pieds à plat, ancrés",
+      "detailFr": "Pieds à plat, un peu plus écartés que les hanches, à peu près sous les genoux. Appuyez-les dans le sol avant de décrocher, sans soulever les fesses.",
+      "whyFr": "Les jambes stabilisent le corps et l'empêchent de glisser sur le banc.",
+      "check": { "kind": "HORIZONTAL_OFFSET", "at": 1.0, "a": "FOOT", "b": "KNEE", "min": -90, "max": 50 }
+    },
+    {
+      "id": "setup-grip", "topic": "GRIP", "stages": ["SETUP", "BOTTOM"], "anchor": "FOREARM", "inset": "BENCH_GRIP_WIDTH",
+      "shortFr": "Avant-bras verticaux en bas",
+      "detailFr": "Écartez les mains pour qu'en bas du mouvement les avant-bras soient verticaux, de face comme de profil : en général un peu plus large que les épaules. Les mains sont à la même distance des bagues de la barre.",
+      "whyFr": "Des avant-bras verticaux transmettent la poussée en ligne droite. Trop large, l'épaule encaisse ; trop serré, les triceps finissent seuls.",
+      "check": { "kind": "SEGMENT_FROM_VERTICAL", "at": 1.0, "a": "ELBOW", "b": "WRIST", "min": 0, "max": 12 }
+    },
+    {
+      "id": "setup-thumb", "topic": "HANDS", "stages": ["SETUP", "ALL"], "anchor": "HAND",
+      "shortFr": "Pouce autour de la barre",
+      "detailFr": "Refermez le pouce autour de la barre et serrez-la fort. Sans pouce (prise « suicide »), la barre peut rouler hors des mains.",
+      "whyFr": "Une barre qui glisse tombe sur le thorax ou le cou."
+    },
+    {
+      "id": "setup-wrist", "topic": "WRISTS", "stages": ["SETUP", "ALL"], "anchor": "WRIST", "inset": "BENCH_WRIST",
+      "shortFr": "Barre dans le talon de la main",
+      "detailFr": "Placez la barre en bas de la paume, au-dessus des os de l'avant-bras : poignet droit, ou à peine fléchi vers l'arrière.",
+      "whyFr": "La charge s'empile sur l'avant-bras au lieu de plier le poignet en levier."
+    },
+    {
+      "id": "setup-brace", "topic": "BRACING", "stages": ["SETUP", "ALL"], "anchor": "ABDOMEN",
+      "shortFr": "Inspirer, gainer, puis décrocher",
+      "detailFr": "Grande inspiration, ventre et tronc gainés comme pour encaisser un coup, puis décrochez. Ce gainage tient toute la répétition.",
+      "whyFr": "Un tronc rigide garde appuis et cambrure en place pendant que les bras poussent."
+    },
+    {
+      "id": "setup-unrack", "topic": "PLACEMENT", "stages": ["SETUP", "START"], "anchor": "BAR",
+      "shortFr": "Barre au-dessus des épaules",
+      "detailFr": "Décrochez en tendant les bras, puis amenez la barre horizontalement jusqu'à l'aplomb des épaules. C'est la position de départ et d'arrivée de chaque répétition.",
+      "whyFr": "Bras tendus au-dessus des épaules, la barre est en équilibre : c'est la position la plus sûre pour respirer entre deux répétitions.",
+      "check": { "kind": "HORIZONTAL_OFFSET", "at": 0.0, "a": "BAR", "b": "SHOULDER", "min": -30, "max": 45 }
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze", "topic": "GAZE", "stages": ["ALL"], "anchor": "EYES",
+      "shortFr": "Regard au plafond, tête posée",
+      "detailFr": "Fixez un point du plafond au-dessus de la barre ; la tête reste posée. On suit la barre du coin de l'œil, sans relever la tête.",
+      "whyFr": "Relever la tête tend la nuque et fait perdre l'appui du haut du dos."
+    },
+    {
+      "id": "cue-shoulders", "topic": "SHOULDERS", "stages": ["ALL"], "anchor": "SHOULDER", "inset": "BENCH_SCAPULAE",
+      "shortFr": "Épaules basses, loin des oreilles",
+      "detailFr": "Les épaules restent basses et en arrière, même bras tendus : ne cherchez pas à « allonger » les épaules vers la barre en fin de poussée.",
+      "whyFr": "C'est quand l'épaule avance et monte qu'elle est le moins protégée."
+    },
+    {
+      "id": "cue-elbows", "topic": "ELBOWS", "stages": ["ECCENTRIC", "BOTTOM", "CONCENTRIC"], "anchor": "ELBOW", "inset": "BENCH_ELBOWS_TOP",
+      "shortFr": "Coudes à 45–70° du buste",
+      "detailFr": "En descendant, les coudes s'écartent du buste d'environ 45 à 70°, vus de dessus : ni collés au corps, ni à 90° en forme de T.",
+      "whyFr": "À 90°, l'épaule porte la charge dans sa position la plus vulnérable ; coudes collés, la barre part vers le ventre."
+    },
+    {
+      "id": "cue-path", "topic": "TRAJECTORY", "stages": ["ECCENTRIC", "CONCENTRIC"], "anchor": "BAR",
+      "shortFr": "Trajet en légère diagonale",
+      "detailFr": "La barre descend en légère diagonale, des épaules vers le bas des pectoraux, puis remonte en revenant au-dessus des épaules. De profil, ce n'est pas une ligne verticale.",
+      "whyFr": "Ce trajet garde les avant-bras verticaux en bas et la barre en équilibre en haut.",
+      "check": { "kind": "HORIZONTAL_OFFSET", "at": 1.0, "a": "BAR", "b": "SHOULDER", "min": 60, "max": 190 }
+    },
+    {
+      "id": "cue-descent", "topic": "ECCENTRIC", "stages": ["ECCENTRIC"], "anchor": "BAR",
+      "shortFr": "Descendre en 2 à 3 s",
+      "detailFr": "Laissez descendre la barre sous contrôle, sans la laisser tomber ni ralentir à l'arrêt complet avant la poitrine.",
+      "whyFr": "Une descente contrôlée garde la trajectoire et prépare une poussée efficace."
+    },
+    {
+      "id": "cue-contact", "topic": "AMPLITUDE", "stages": ["BOTTOM"], "anchor": "CHEST_CONTACT",
+      "shortFr": "Toucher le bas des pectoraux",
+      "detailFr": "La barre touche légèrement la poitrine au niveau du bas des pectoraux, vers la ligne des mamelons, sans s'y poser lourdement. Si l'épaule n'est pas confortable en bas, arrêtez-vous un peu avant, à la même hauteur à chaque répétition.",
+      "whyFr": "Une amplitude constante rend les répétitions et les séances comparables."
+    },
+    {
+      "id": "cue-pause", "topic": "PAUSE", "stages": ["BOTTOM"], "anchor": "CHEST_CONTACT",
+      "shortFr": "Pause d'une seconde, en option",
+      "detailFr": "Pour apprendre, ou pour supprimer tout rebond, marquez une seconde d'arrêt barre au contact, gainage tenu. Sinon, repartez dès le contact, sans rebond.",
+      "whyFr": "La pause rend le départ honnête et apprend à garder la position en bas."
+    },
+    {
+      "id": "cue-legdrive", "topic": "FEET", "stages": ["CONCENTRIC"], "anchor": "FOOT",
+      "shortFr": "Pousser le sol en remontant",
+      "detailFr": "Au départ de la poussée, appuyez les pieds dans le sol, vers l'avant, en gardant les fesses posées.",
+      "whyFr": "La poussée des jambes stabilise le haut du corps et aide à passer le point difficile."
+    },
+    {
+      "id": "cue-press", "topic": "CONCENTRIC", "stages": ["CONCENTRIC"], "anchor": "BAR",
+      "shortFr": "Pousser fort, vers les épaules",
+      "detailFr": "Poussez la barre vers le haut et légèrement vers la tête pour revenir au-dessus des épaules, aussi vite que possible sans perdre la trajectoire.",
+      "whyFr": "Une poussée franche et la même trajectoire à chaque fois font progresser sans compensation."
+    },
+    {
+      "id": "cue-pelvis", "topic": "PELVIS", "stages": ["ALL"], "anchor": "GLUTES",
+      "shortFr": "Fesses sur le banc",
+      "detailFr": "Les fesses restent en contact avec le banc du début à la fin, y compris au moment le plus dur de la poussée.",
+      "whyFr": "Décoller le bassin cambre fortement le bas du dos et raccourcit le mouvement : la répétition ne compte pas."
+    },
+    {
+      "id": "cue-lockout", "topic": "LOCKOUT", "stages": ["LOCKOUT"], "anchor": "ELBOW",
+      "shortFr": "Bras tendus, sans claquer les coudes",
+      "detailFr": "Finissez bras tendus, barre au-dessus des épaules, sans verrouiller brutalement les coudes ni décoller les épaules du banc.",
+      "whyFr": "Un verrouillage contrôlé garde la barre stable pour respirer avant la répétition suivante."
+    },
+    {
+      "id": "cue-breath", "topic": "BREATHING", "stages": ["ALL"], "anchor": "ABDOMEN",
+      "shortFr": "Air gardé à la descente",
+      "detailFr": "Inspirez en haut, gardez l'air, ventre gainé, pendant la descente et le début de la poussée ; soufflez une fois le point difficile passé ou bras tendus. En cas d'hypertension, de problème cardiaque, ou si bloquer l'air donne des vertiges : soufflez progressivement pendant la poussée, sans apnée.",
+      "whyFr": "L'air gardé rigidifie le tronc ; une apnée longue fait fortement monter la pression artérielle."
+    }
+  ],
+  "phases": [
+    { "id": "ph-setup", "stage": "SETUP", "rigAt": -1.0, "labelFr": "Installation", "cueFr": "Sécurités réglées, yeux sous la barre, omoplates serrées, pieds ancrés, prise fermée." },
+    { "id": "ph-start", "stage": "START", "rigAt": 0.0, "labelFr": "Départ", "cueFr": "Barre décrochée au-dessus des épaules, bras tendus. Inspirer et gainer.", "breathing": "INHALE" },
+    { "id": "ph-descent", "stage": "ECCENTRIC", "rigAt": 0.55, "labelFr": "Descente", "cueFr": "Vers le bas des pectoraux, coudes à 45–70° du buste, air gardé.", "breathing": "HOLD", "durationHintFr": "2 à 3 s" },
+    { "id": "ph-bottom", "stage": "BOTTOM", "rigAt": 1.0, "labelFr": "Contact", "cueFr": "Contact léger, avant-bras verticaux, pas de rebond.", "breathing": "HOLD", "durationHintFr": "0 à 1 s" },
+    { "id": "ph-press", "stage": "CONCENTRIC", "rigAt": 0.45, "labelFr": "Poussée", "cueFr": "Pieds dans le sol, barre vers le haut et vers les épaules. Souffler après le point dur.", "breathing": "EXHALE", "durationHintFr": "≈ 1 s" },
+    { "id": "ph-lockout", "stage": "LOCKOUT", "rigAt": 0.0, "labelFr": "Verrouillage", "cueFr": "Bras tendus au-dessus des épaules, épaules basses. Reprendre de l'air avant la suivante.", "breathing": "INHALE" },
+    { "id": "ph-rack", "stage": "RACK", "rigAt": -1.0, "labelFr": "Fin de série", "cueFr": "Bras tendus, ramener la barre contre les montants, puis la descendre dans les crochets." }
+  ],
+  "tempo": {
+    "eccentricS": [2.0, 3.0],
+    "bottomPauseS": [0.0, 1.0],
+    "concentricFr": "Aussi vite que possible, trajectoire contrôlée",
+    "topPauseS": [0.0, 2.0],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-bounce", "titleFr": "Rebond sur la poitrine", "region": "CHEST_CONTACT", "stages": ["BOTTOM"], "severity": "REDUCE_LOAD",
+      "seeFr": "La barre tombe sur le thorax et repart grâce au rebond.",
+      "riskFr": "Choc sur le sternum et les côtes, trajectoire perdue ; la répétition ne mesure pas la force réelle.",
+      "fixFr": "Freiner les derniers centimètres, toucher légèrement, puis pousser ; marquer une seconde de pause si le rebond revient."
+    },
+    {
+      "id": "err-hips", "titleFr": "Fesses qui décollent", "region": "GLUTES", "stages": ["CONCENTRIC"], "severity": "REDUCE_LOAD", "fault": "HIPS_OFF_BENCH",
+      "seeFr": "Le bassin se soulève du banc pendant la poussée.",
+      "riskFr": "Cambrure extrême, bas du dos comprimé, mouvement raccourci.",
+      "fixFr": "Pousser le sol vers la tête plutôt que vers le haut, fesses lourdes sur le banc. Si ça revient, la charge est trop lourde."
+    },
+    {
+      "id": "err-elbows", "titleFr": "Coudes ouverts à 90°", "region": "ELBOW", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "inset": "BENCH_ELBOWS_TOP",
+      "seeFr": "Vus de dessus, les bras forment un T avec le buste ; la barre descend vers le haut de la poitrine.",
+      "riskFr": "L'épaule encaisse la charge dans sa position la plus vulnérable.",
+      "fixFr": "Rapprocher un peu les coudes du buste, entre 45 et 70°, et viser le bas des pectoraux."
+    },
+    {
+      "id": "err-bar-high", "titleFr": "Barre trop haute, vers le cou", "region": "BAR", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "fault": "BAR_TOO_HIGH",
+      "seeFr": "La barre touche le haut de la poitrine ou se dirige vers le cou.",
+      "riskFr": "Coudes à 90°, épaules poussées en avant ; une barre qui glisse vers le cou est dangereuse.",
+      "fixFr": "Viser le bas des pectoraux ; vérifier que les yeux sont sous la barre à l'installation."
+    },
+    {
+      "id": "err-bar-low", "titleFr": "Barre trop basse, vers le ventre", "region": "BAR", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "fault": "BAR_TOO_LOW",
+      "seeFr": "La barre descend sur le ventre ; les poignets partent en arrière.",
+      "riskFr": "Les avant-bras ne sont plus verticaux : poignets et épaules travaillent en levier.",
+      "fixFr": "Descendre un peu plus haut, sur le bas des pectoraux, avant-bras verticaux."
+    },
+    {
+      "id": "err-wrists", "titleFr": "Poignets cassés en arrière", "region": "WRIST", "stages": ["ALL"], "severity": "CORRECT", "inset": "BENCH_WRIST",
+      "seeFr": "La barre est dans les doigts ; le dos de la main se replie vers l'avant-bras.",
+      "riskFr": "Douleur au poignet, perte de force, barre qui peut glisser.",
+      "fixFr": "Barre dans le talon de la main, au-dessus de l'avant-bras ; serrer la barre."
+    },
+    {
+      "id": "err-shoulders", "titleFr": "Épaules qui avancent", "region": "SHOULDER", "stages": ["CONCENTRIC", "LOCKOUT"], "severity": "CORRECT", "inset": "BENCH_SCAPULAE",
+      "seeFr": "En haut, les épaules décollent du banc et montent vers la barre ; les omoplates s'écartent.",
+      "riskFr": "L'épaule perd sa base stable : c'est l'erreur la plus souvent associée aux douleurs d'épaule à cet exercice.",
+      "fixFr": "Resserrer les omoplates avant chaque répétition ; finir bras tendus sans pousser les épaules vers le plafond."
+    },
+    {
+      "id": "err-feet", "titleFr": "Pieds qui bougent", "region": "FOOT", "stages": ["ALL"], "severity": "CORRECT", "fault": "FEET_UNSTABLE",
+      "seeFr": "Les pieds glissent, passent sur la pointe ou se replacent pendant la série.",
+      "riskFr": "Les appuis changent, donc la trajectoire ; le corps peut glisser sur le banc.",
+      "fixFr": "Pieds à plat, appuyés dans le sol avant de décrocher ; ne plus les bouger jusqu'au retour aux crochets."
+    },
+    {
+      "id": "err-head", "titleFr": "Tête qui se relève", "region": "HEAD", "stages": ["ALL"], "severity": "CORRECT", "fault": "HEAD_LIFTED",
+      "seeFr": "La tête se soulève pour regarder la barre ou la poitrine.",
+      "riskFr": "Nuque en tension, haut du dos qui perd son appui.",
+      "fixFr": "Tête posée, regard fixé au plafond ; suivre la barre du coin de l'œil."
+    },
+    {
+      "id": "err-uneven", "titleFr": "Barre de travers", "region": "BAR", "stages": ["CONCENTRIC"], "severity": "REDUCE_LOAD", "inset": "BENCH_GRIP_WIDTH",
+      "seeFr": "Un côté monte avant l'autre ; la barre penche.",
+      "riskFr": "Une épaule et un poignet encaissent davantage.",
+      "fixFr": "Mains à égale distance des bagues ; si le déséquilibre persiste, alléger ou passer aux haltères."
+    },
+    {
+      "id": "err-heavy", "titleFr": "Charge trop lourde", "region": "BAR", "stages": ["CONCENTRIC"], "severity": "STOP",
+      "seeFr": "La barre ralentit fortement ou s'arrête, la trajectoire zigzague, un bras reste en arrière, les fesses décollent pour finir.",
+      "riskFr": "Échec sous la barre, sans aide.",
+      "fixFr": "Arrêter la série à la répétition qui ralentit nettement. Seul, garder au moins 2 répétitions en réserve."
+    },
+    {
+      "id": "err-pain", "titleFr": "Douleur vive", "region": "SHOULDER", "stages": ["ALL"], "severity": "STOP",
+      "seeFr": "Douleur nette à l'épaule, au coude, au poignet, au sternum ou dans le dos, ou douleur qui augmente d'une répétition à l'autre.",
+      "riskFr": "Signal possible de blessure ; continuer peut l'aggraver.",
+      "fixFr": "Arrêter tout de suite, poser la barre sur les sécurités si besoin, ne pas reprendre la série. Consulter si la douleur persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Effort dans les pectoraux, surtout quand ils sont étirés en bas du mouvement.",
+      "Triceps qui prennent le relais en fin de poussée.",
+      "Avant des épaules sollicité, sans douleur.",
+      "Haut du dos et jambes en tension constante : ils stabilisent, ils ne poussent pas."
+    ],
+    "mustNotHurtFr": [
+      "L'avant ou l'intérieur de l'épaule (pincement, douleur vive).",
+      "Le poignet ou le coude.",
+      "Le sternum ou les côtes.",
+      "Le bas du dos.",
+      "La tête : un mal de tête brutal ou un vertige pendant l'effort impose l'arrêt."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:pectoralis_major_sternal": "Moteur principal : rapproche les bras du buste et pousse la barre, surtout dans la moitié basse.",
+    "muscle:pectoralis_major_clavicular": "Partie haute du pectoral : aide à pousser vers le haut et vers les épaules.",
+    "muscle:triceps_brachii": "Tend les coudes : décisif dans la moitié haute de la poussée et au verrouillage.",
+    "muscle:deltoid_anterior": "Avant de l'épaule : avance le bras, travaille avec le pectoral sur toute la poussée.",
+    "muscle:serratus_anterior": "Tient l'omoplate plaquée contre les côtes.",
+    "muscle:rotator_cuff": "Centre la tête de l'humérus dans l'épaule pendant tout le mouvement.",
+    "muscle:biceps_brachii": "Freine et stabilise le coude, surtout à la descente."
+  },
+  "joints": [
+    { "code": "shoulder", "labelFr": "Épaule", "attentionFr": "Omoplates serrées et basses ; descendre seulement dans une amplitude confortable ; coudes jamais à 90°.", "anchor": "SHOULDER" },
+    { "code": "scapulothoracic", "labelFr": "Omoplates", "attentionFr": "Elles ne bougent pas pendant la série : c'est la base de la poussée.", "anchor": "SCAPULA" },
+    { "code": "elbow", "labelFr": "Coude", "attentionFr": "Sous le poignet en bas ; pas de verrouillage brutal en haut.", "anchor": "ELBOW" },
+    { "code": "wrist", "labelFr": "Poignet", "attentionFr": "Empilé au-dessus de l'avant-bras, barre dans le talon de la main.", "anchor": "WRIST" }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sécurités réglées un ou deux crans sous la poitrine en position, testées avec la barre à vide.",
+      "Colliers de serrage posés quand les sécurités sont réglées.",
+      "Banc stable, centré entre les montants.",
+      "Charge totale notée barre comprise (20 kg pour une barre olympique standard)."
+    ],
+    "aloneFr": [
+      "Le danger principal seul : une barre bloquée sur le thorax ou le cou après un échec.",
+      "Sans sécurités ni pareur, ne travaillez pas près de l'échec : gardez au moins 2 à 3 répétitions en réserve.",
+      "Pour les séries lourdes sans rack à sécurités, préférez le développé avec haltères ou la machine.",
+      "Si quelqu'un peut vous parer, convenez avant la série du signal et du moment où il aide."
+    ],
+    "failureFr": [
+      "Avec sécurités : redescendez la barre sous contrôle jusqu'à la poitrine, relâchez la cambrure pour qu'elle se pose sur les sécurités, puis glissez vers la tête pour sortir.",
+      "Sans sécurités et avec une charge légère seulement : faites rouler la barre lentement du thorax vers les hanches, asseyez-vous, puis posez-la. C'est risqué avec une charge lourde.",
+      "Ne comptez pas sur le fait d'incliner la barre pour faire glisser les disques sans colliers : c'est brutal, imprévisible et dangereux pour les personnes autour.",
+      "Ne forcez jamais un retour aux crochets en vous tordant avec une barre trop lourde."
+    ]
+  },
+  "variants": [
+    { "kind": "EASIER", "nameFr": "Pompes inclinées sur banc", "whyFr": "Apprendre la trajectoire et la stabilité des omoplates sans barre au-dessus de soi.", "catalogId": "incline_pushup" },
+    { "kind": "MACHINE", "nameFr": "Développé à la machine", "whyFr": "Trajectoire guidée, échec sans danger : la meilleure option pour aller près de l'échec seul.", "catalogId": "chest_press" },
+    { "kind": "DUMBBELLS", "nameFr": "Développé couché avec haltères", "whyFr": "Chaque bras travaille seul ; en cas d'échec, les haltères se posent sur les côtés.", "catalogId": "db_bench" },
+    { "kind": "DUMBBELLS", "nameFr": "Développé avec haltères au sol", "whyFr": "Le sol limite l'amplitude : utile quand l'épaule tolère mal le bas du mouvement.", "catalogId": "floor_press" },
+    { "kind": "BODYWEIGHT", "nameFr": "Pompes au sol", "whyFr": "Même famille de mouvement, omoplates libres, sans matériel.", "catalogId": "pushup" },
+    { "kind": "BAND", "nameFr": "Pompes avec élastique dans le dos", "whyFr": "La résistance augmente vers le haut. Hors catalogue de l'application.", "catalogId": null },
+    { "kind": "ALTERNATIVE", "nameFr": "Développé couché prise serrée", "whyFr": "Prise à largeur d'épaules : davantage de triceps.", "catalogId": "close_bench" },
+    { "kind": "ALTERNATIVE", "nameFr": "Développé incliné à la barre", "whyFr": "Banc incliné : davantage de haut des pectoraux et d'avant d'épaule.", "catalogId": "incline_bar_bench" }
+  ]
+}

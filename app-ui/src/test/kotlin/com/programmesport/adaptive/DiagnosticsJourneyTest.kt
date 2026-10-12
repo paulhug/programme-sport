@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -28,11 +27,15 @@ import org.robolectric.annotation.GraphicsMode
 class DiagnosticsJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
+    private fun openSurface(id: String) { compose.openProductDestination(id) }
+
+
     @Test
     fun reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         clipboard.clearPrimaryClip()
         try {
             val now = System.currentTimeMillis()
@@ -46,7 +49,7 @@ class DiagnosticsJourneyTest {
                     zone = "UTC",
                     source = Source(Origin.MANUAL, "private-source-name", at = now),
                 )
-            runBlocking {
+            compose.repositoryFixture {
                 model.repo.put(
                     "observation",
                     privateFact.id,
@@ -54,12 +57,21 @@ class DiagnosticsJourneyTest {
                 )
             }
             compose.waitUntil(15000) {
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
+                compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded
             }
-            val before = runBlocking { model.repo.backup().entries }
-            compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+            // Editorial lives outside the ordinary dashboard snapshot. Finish its two
+            // automatic selections before measuring an otherwise read-only report.
+            val context = compose.activity.applicationContext
+            compose.repositoryFixture {
+                TodayEditorial.load(context, model.repo, java.time.LocalDate.now())
+            }
+            val before = compose.repositoryFixture { model.repo.backup().entries }
+            openSurface("profile")
             compose.onNodeWithText("Informations de diagnostic").performScrollTo().performClick()
+            compose.onAllNodesWithText("Analyse impossible à terminer :",substring=true).assertCountEquals(0)
+            compose.waitUntil(15000) {compose.onAllNodesWithTag("diagnostics-expand").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("diagnostics-expand").performScrollTo().performClick()
             compose.waitUntil(15000) {
                 compose.onAllNodesWithTag("diagnostics-report").fetchSemanticsNodes().isNotEmpty()
             }
@@ -70,6 +82,9 @@ class DiagnosticsJourneyTest {
                     .config[SemanticsProperties.Text]
                     .joinToString("") { it.text }
             assertTrue(text.contains("Play Protect : résultat non accessible"))
+            assertTrue(text.contains("Révision source : ${BuildConfig.SOURCE_REVISION}"))
+            assertTrue(text.contains("Construction de recette : ${BuildConfig.RECIPE_RUN}"))
+            assertTrue(text.contains("MapView (processus local) : créations="))
             assertFalse(text.contains("75.66"))
             assertFalse(text.contains("private-health-note"))
             assertFalse(text.contains("private-source-name"))
@@ -89,10 +104,10 @@ class DiagnosticsJourneyTest {
             assertEquals(text, clipboard.primaryClip!!.getItemAt(0).text.toString())
             compose.onNodeWithText("Fermer").performClick()
             compose.onNodeWithText("Votre profil").assertExists()
-            assertEquals(before, runBlocking { model.repo.backup().entries })
+            assertEquals(before, compose.repositoryFixture { model.repo.backup().entries })
         } finally {
             clipboard.clearPrimaryClip()
-            runBlocking { model.repo.reset() }
+            compose.repositoryFixture { model.repo.reset() }
         }
     }
 }

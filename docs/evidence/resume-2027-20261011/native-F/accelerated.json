@@ -1,0 +1,21 @@
+{
+  "source_sha": "9ae656561142f0559e461b07f600347153679ef2",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "EMULATOR_BOOT",
+  "emulatorVersion": "37.2.12",
+  "launchDiagnostics": {
+    "exitCode": 1,
+    "signals": [
+      "PANIC_OR_FATAL"
+    ]
+  },
+  "failureCategory": "RuntimeError"
+}

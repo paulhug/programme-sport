@@ -1,0 +1,22 @@
+{
+  "runId": 38046499860,
+  "jobId": 114196998146,
+  "sourceSha": "506244e37d0edf5d79da9850ae91854279ace5dd",
+  "conclusion": "failure",
+  "firstCausalStep": "Gate complet V2, Run52 et non-r\u00e9gressions",
+  "task": ":app-ui:testDebugUnitTest",
+  "reason": "Configured 40 minute Gradle test-task timeout exceeded",
+  "specificTestKnown": false,
+  "completedTestCountQualified": false,
+  "testReportsUploaded": false,
+  "globalGate": "unqualified; interrupted by task timeout",
+  "lintSignedAssembly": "skipped",
+  "apkProduced": false,
+  "cleanup": "success",
+  "fullHistory": {
+    "commits": 564,
+    "refs": 39,
+    "pathBlobPairs": 5870
+  },
+  "logSha256": "99e47b2a228fb4c250cef3b03dc4666485b50b786d4d68c47719badf1814ed86"
+}

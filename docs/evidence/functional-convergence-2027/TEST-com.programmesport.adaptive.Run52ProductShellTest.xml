@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Run52ProductShellTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-11T01:09:36.917Z" hostname="ef0a05925c46" time="10.766">
+  <properties/>
+  <testcase name="populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText" classname="com.programmesport.adaptive.Run52ProductShellTest" time="8.869"/>
+  <testcase name="explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite" classname="com.programmesport.adaptive.Run52ProductShellTest" time="1.273"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,82 @@
+{
+  "sourceSha": "658f2841df6a27c029fd7afb2be2b07f70968abc",
+  "runId": 38169115639,
+  "jobId": 114557783517,
+  "conclusion": "failure",
+  "runtime": "GitHub JDK21 host, Kotlin/JVM target17 and JUnit4; no ART, physical device or Galaxy",
+  "place": {
+    "candidateSha": "6a23db1b245e9edca48c0ae6d4fc53e3122eb106",
+    "results": {
+      "invariants": {
+        "candidateOnly": true,
+        "notIntegrated": true,
+        "runtime": "Synthetic local JDK17 storage; no Android/physical/Galaxy",
+        "checked": 4,
+        "violations": 0,
+        "cases": [
+          {
+            "id": "control.install_and_reopen",
+            "passed": true,
+            "observed": "Valid GNX installed and opened mapped"
+          },
+          {
+            "id": "manifest.invalid_schema_does_not_crash",
+            "passed": true,
+            "observed": "returned without exception"
+          },
+          {
+            "id": "manifest.bad_entry_keeps_healthy_pack",
+            "passed": true,
+            "observed": "{broken=INVALID_ENTRY, fixture=OK}"
+          },
+          {
+            "id": "manifest.path_escape_must_not_delete_outside",
+            "passed": true,
+            "observed": "rollback=false, sentinelPresent=true, exception=null"
+          }
+        ]
+      },
+      "temporaryWrites": {
+        "candidateOnly": true,
+        "notIntegrated": true,
+        "runtime": "Synthetic JDK filesystem fixture; no Android, personal file or network",
+        "checked": 2,
+        "violations": 2,
+        "cases": [
+          {
+            "id": "temporary.index_part_must_not_write_outside",
+            "passed": false,
+            "outcome": "Installed",
+            "sentinelPresent": true,
+            "sentinelUnchanged": false
+          },
+          {
+            "id": "temporary.manifest_tmp_must_not_write_outside",
+            "passed": false,
+            "outcome": "Installed",
+            "sentinelPresent": true,
+            "sentinelUnchanged": false
+          }
+        ]
+      },
+      "candidateJUnit": {
+        "runtime": "Local JDK17/JUnit4; unchanged candidate tests against Work classes; not Android",
+        "tests": 24,
+        "failures": 0,
+        "ignored": 0,
+        "successful": true,
+        "details": []
+      }
+    },
+    "status": "COMPLETED; CANDIDATE NOT ADOPTED"
+  },
+  "sport": {
+    "candidateSha": "4fdfc507456f1790282ae7d38deef9e4769dfd5b",
+    "compiled": false,
+    "executed": false,
+    "reason": "N added MultisportContractTest without its candidate BrickPrograms phase.step prerequisite on Work.",
+    "compilerExcerpt": "RuntimeError: sport compile failed: 282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt:472:18: error: function invocation 'step(...)' expected.\n2026-10-11T19:46:21.4585407Z             swim.step.instruction.contains(swimExercise.technique.execution.take(40)) || swim.step.instruction.contains(\"bassin\") || swim.step.instruction.length >= swimExercise.technique.execution.length,\n2026-10-11T19:46:21.4587303Z                  ^^^^\n2026-10-11T19:46:21.4589123Z tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt:472:23: error: unresolved reference 'instruction'.\n2026-10-11T19:46:21.4592312Z             swim.step.instruction.contains(swimExercise.technique.execution.take(40)) || swim.step.instruction.contains(\"bassin\") || swim.step.instruction.length >= swimExercise.technique.execution.length,\n2026-10-11T19:46:21.4594075Z                       ^^^^^^^^^^^\n2026-10-11T19:46:21.4596016Z tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt:472:95: error: function invocation 'step(...)' expected.\n2026-10-11T19:46:21.4599348Z             swim.step.instruction.contains(swimExercise.technique.execution.take(40)) || swim.step.instruction.contains(\"bassin\") || swim.step.instruction.length >= swimExercise.technique.execution.length,\n2026-10-11T19:46:21.4601793Z                                                                                               ^^^^\n2026-10-11T19:46:21.4603776Z tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt:472:100: error: unresolved reference 'instruction'.\n2026-10-11T19:46:21.4607238Z             swim.step.instruction.contains(swimExercise.technique.execution.take(40)) || swim.step.instruction.contains(\"bassin\") || swim.step.instruction.length >= swimExercise.technique.execution.length,\n2026-10-11T19:46:21.4609733Z                                                                                                    ^^^^^^^^^^^\n2026-10-11T19:46:21.4611849Z tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt:472:139: error: function invocation 'step(...)' expected.\n2026-10-11T19:46:21.4614927Z             swim.step.instruction.contains(swimExercise.technique.execution.take(40)) || swim.step.instruction.contains(\"bassin\") || swim.step.instruction.length >= swimExercise.technique.execution.length,\n2026-10-11T19:46:21.4616987Z                                                                                                                                           ^^^^\n2026-10-11T19:46:21.4619488Z tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/test/kotlin/com/programmesport/MultisportContractTest.kt:472:144: error: unresolved reference 'instruction'.\n2026-10-11T19:46:21.4622513Z             swim.step.instruction.contains(swimExercise.technique.execution.take(40)) || swim.step.instruction.contains(\"bassin\") || swim.step.instruction.length >= swimExercise.technique.execution.length,\n2026-10-11T19:46:21.4624903Z                                                                                                                                                ^^^^^^^^^^^\n2026-10-11T19:46:21.4625747Z \n2026-10-11T19:46:47.4499720Z \n2026-10-11T19:46:47.4540087Z "
+  },
+  "hostClasspathTests": 3,
+  "candidateAdoption": false
+}

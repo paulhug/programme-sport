@@ -29,7 +29,10 @@ object AnatomicalLoad {
                 val exercise = pack.exercises.find { it.id == id } ?: return@forEach
                 val planned = activity.planned[id]?.takeIf { it > 0 }
                 val completion = if (planned == null) (rows.size / 4.0).coerceIn(.25,1.0) else (rows.size.toDouble()/planned).coerceIn(.0,1.3)
-                val effort = rows.mapNotNull { it.rpe ?: it.rir?.let { rir -> (10-rir).toDouble() } }.average().takeIf { it.isFinite() }?.div(10.0) ?: .5
+                // Meme relation qu'avant, desormais nommee : EffortScale la porte pour toute
+                // l'application, au lieu d'etre ecrite ici seulement — ce qui laissait
+                // WorkReference et PrescriptionPlanning ignorer les series renseignees en RIR.
+                val effort = rows.mapNotNull { EffortScale.effort(it.rpe, it.rir) }.average().takeIf { it.isFinite() }?.div(10.0) ?: .5
                 val dose = completion * effort
                 exercise.zones.forEach { zone -> exposures.getOrPut(zone,::mutableListOf) += Exposure(activity.at,activity.id,dose) }
             }

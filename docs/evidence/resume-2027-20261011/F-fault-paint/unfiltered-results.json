@@ -1,0 +1,532 @@
+{
+  "phase": "F-fault-paint",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": true,
+  "sourceFingerprint": "abc5d25db03003998a37a27d9de1806a0d83682f14335c60b25b95d5d3a45920",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "otherExercisesKeepTheirPoses[34]",
+          "seconds": 6.061,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theTimelineIsScrubbable[34]",
+          "seconds": 0.899,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]",
+          "seconds": 0.297,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]",
+          "seconds": 0.528,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "otherExercisesKeepTheirPoses",
+          "seconds": 4.37,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theTimelineIsScrubbable",
+          "seconds": 0.735,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+          "seconds": 0.278,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+          "seconds": 0.515,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "anEssentialSheetTeachesAndSaysWhereItComesFrom",
+          "seconds": 0.096,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aTechnicalLiftSaysToLearnItWithSomeoneFirst",
+          "seconds": 0.095,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "coachingAndSectionsRemainReadableAtFontScaleTwo",
+          "seconds": 0.12,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aCatalogueSheetKeepsTheStructureWithoutInventingCorrections",
+          "seconds": 0.08,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn",
+          "seconds": 1.03,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "recycledExerciseAndThemeNeverRetainTheOtherGuidesIdentity",
+          "seconds": 0.231,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure",
+          "seconds": 5.84,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aProfileFaultIsExplainedAtItsMomentAndABoundCrossedIsSaid",
+          "seconds": 0.416,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "talkBackReachesEveryViewWithoutGestures",
+          "seconds": 0.164,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "closedByDefaultThenViewsReadingsAndFault",
+          "seconds": 0.526,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt",
+          "seconds": 0.311,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+          "seconds": 0.147,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+          "seconds": 0.944,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames",
+          "seconds": 4.849,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MovementPreparationPlatformTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "inFlightPreparationMakesProgressAndRetiredExerciseOrThemeCannotBePainted",
+          "seconds": 0.15,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "readingCourseAtTwoHundredPercentHasAnAccessibleDescriptionAndSelectablePhase",
+          "seconds": 0.116,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession[34]",
+          "seconds": 1.699,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider[34]",
+          "seconds": 0.039,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition[34]",
+          "seconds": 0.044,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration[34]",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt[34]",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission[34]",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider[34]",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint[34]",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart[34]",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint[34]",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge[34]",
+          "seconds": 0.035,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix[34]",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops[34]",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy[34]",
+          "seconds": 0.022,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn[34]",
+          "seconds": 0.02,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint[34]",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult[34]",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider[34]",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders[34]",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence[34]",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation[34]",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty[34]",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+          "seconds": 2.706,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+          "seconds": 0.02,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+          "seconds": 0.02,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+          "seconds": 0.02,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge",
+          "seconds": 0.024,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+          "seconds": 0.018,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+          "seconds": 0.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult",
+          "seconds": 0.023,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider",
+          "seconds": 0.021,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation",
+          "seconds": 0.017,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+          "seconds": 0.019,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement",
+          "seconds": 0.0,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "noFixStillAllowsRendererMeasurementAndClosingErasesTheSession",
+          "seconds": 2.727,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 71,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

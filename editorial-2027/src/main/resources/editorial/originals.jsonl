@@ -1,0 +1,107 @@
+// Textes écrits par Programme Sport : phrases originales, titres de semaine, dialogues fictifs « à la manière de ».
+// Règle : un texte inventé n'a jamais d'auteur ni de personnage réels. Un dialogue fictif déclare toujours son inspiration, et la fiche l'affiche.
+{"id":"ps-barre-jour","t":"La barre ne sait pas quel jour on est.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["OFFBEAT","ABSURD"],"tag":["régularité"],"use":"OWN"}
+{"id":"ps-quatrieme-serie","t":"Personne n'applaudit la quatrième série. Fais-la quand même.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","MOTIVATION"],"tone":["MOTIVATING"],"tag":["séries"],"use":"OWN"}
+{"id":"ps-jambes-opinion","t":"Le jour des jambes est un jour, pas une opinion.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"tag":["jambes"],"use":"OWN"}
+{"id":"ps-gravite-revanche","t":"Aujourd'hui, la gravité a gagné. Demain, c'est la revanche.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY","WARRIOR"],"tag":["échec","gravité"],"use":"OWN"}
+{"id":"ps-repos-programme","t":"Le repos fait partie du programme, pas de la négociation.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["récupération"],"use":"OWN"}
+{"id":"ps-records","t":"Il y a des jours pour battre des records, et des jours pour ne pas en perdre.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","TENDER"],"tag":["records","récupération"],"use":"OWN"}
+{"id":"ps-chrono","t":"Respire. Le chronomètre ne t'en veut pas.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER"],"tag":["respiration","repos"],"use":"OWN"}
+{"id":"ps-chaussures","t":"Tu n'as pas besoin de motivation. Tu as besoin de tes chaussures.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["IRONIC","MOTIVATING"],"tag":["commencer"],"use":"OWN"}
+{"id":"ps-discipline-memoire","t":"La discipline, c'est la mémoire de ce qu'on voulait.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["discipline"],"use":"OWN"}
+{"id":"ps-canape","t":"Le canapé a beaucoup de qualités. Aucune ne concerne tes quadriceps.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"tag":["quadriceps"],"use":"OWN"}
+{"id":"ps-nuages","t":"Les nuages ne s'excusent pas d'être lents.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"tag":["lenteur"],"use":"OWN"}
+{"id":"ps-mardis","t":"Un jour, quelqu'un te demandera comment tu as fait. Tu répondras : des mardis.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","MOTIVATION"],"tone":["MOTIVATING","OFFBEAT"],"tag":["régularité"],"use":"OWN"}
+{"id":"ps-cafe","t":"Le café n'est pas un échauffement.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"tag":["échauffement"],"use":"OWN"}
+{"id":"ps-pluie-etanche","t":"Il pleut ? Les muscles sont étanches.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY","WARRIOR"],"tag":["pluie","extérieur"],"use":"OWN"}
+{"id":"ps-lourd-pose","t":"Tout ce qui est lourd finit par être posé.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING","MELANCHOLY"],"tone":["DOUBLE_MEANING","MELANCHOLIC"],"tag":["poids"],"use":"OWN"}
+{"id":"ps-ce-qui-pese","t":"Ce qui pèse le plus n'est jamais sur la barre.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING","MELANCHOLY"],"tone":["DOUBLE_MEANING","MELANCHOLIC"],"tag":["poids"],"use":"OWN"}
+{"id":"ps-six-heures","t":"Il est six heures. Le monde dort. Toi, tu prends de l'avance.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["MOTIVATING","CONTEMPLATIVE"],"tag":["matin"],"use":"OWN"}
+{"id":"ps-plus-vieux","t":"Plus vieux qu'hier, plus fort que l'an dernier. Les deux sont vrais.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER"],"tag":["âge","progression"],"use":"OWN"}
+{"id":"ps-premier-km","t":"Le premier kilomètre ment toujours.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["IRONIC"],"tag":["course"],"use":"OWN"}
+{"id":"ps-echauffement","t":"Personne ne se souvient de l'échauffement. Tout le monde s'en sert.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["échauffement"],"use":"OWN"}
+{"id":"ps-silence-series","t":"Le silence entre deux séries fait aussi partie de la musique.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"tag":["repos"],"use":"OWN"}
+{"id":"ps-raccourci","t":"Il n'y a pas de raccourci, mais il y a des chemins mieux éclairés.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","TENDER"],"tag":["méthode"],"use":"OWN"}
+{"id":"ps-corps-comptes","t":"Ton corps tient les comptes. Il ne lit pas les excuses.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["DARK","PHILOSOPHICAL"],"tag":["régularité"],"use":"OWN"}
+{"id":"ps-lent-controle","t":"Lent n'est pas faible. Lent, c'est contrôlé.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["tempo","technique"],"use":"OWN"}
+{"id":"ps-fatigue","t":"La fatigue d'aujourd'hui prépare la force des semaines qui viennent.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["MOTIVATING"],"tag":["adaptation"],"use":"OWN"}
+{"id":"ps-mauvaise-seance","t":"Une séance moyenne vaut mieux qu'une excellente intention.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["IRONIC","MOTIVATING"],"tag":["régularité"],"use":"OWN"}
+{"id":"ps-escaliers","t":"Les escaliers sont une salle de sport qui ne ferme jamais.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"tag":["quotidien"],"use":"OWN"}
+{"id":"ps-mer","t":"La mer ne se demande pas si elle est assez profonde.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE","STRANGE"],"tag":["confiance"],"use":"OWN"}
+{"id":"ps-mardi-ordinaire","t":"Quelque part, un mardi ordinaire attend de devenir le jour où tout a commencé.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER","CONTEMPLATIVE"],"tag":["commencer"],"use":"OWN"}
+{"id":"ps-remplir-temps","t":"On ne bat pas le temps. On le remplit.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["temps"],"use":"OWN"}
+{"id":"ps-montagne-honnete","t":"La montagne ne sait pas que tu la gravis. C'est pour ça qu'elle est honnête.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"tag":["montagne"],"use":"OWN"}
+{"id":"ps-ombre","t":"Ton ombre fait chaque répétition avec toi. Elle ne se plaint jamais.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","ABSURD"],"tone":["STRANGE","FUNNY"],"tag":["répétitions"],"use":"OWN"}
+{"id":"ps-nuit-complete","t":"Le meilleur complément alimentaire est gratuit. Il s'appelle une nuit complète.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY","TENDER"],"tag":["sommeil","récupération"],"use":"OWN"}
+{"id":"ps-verre-eau","t":"Le verre d'eau ne fera jamais de publicité. Bois-le quand même.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"tag":["hydratation"],"use":"OWN"}
+{"id":"ps-etoiles-repos","t":"Même les étoiles ont des jours de repos. On appelle ça le jour.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["STRANGE","TENDER"],"tag":["repos"],"use":"OWN"}
+{"id":"ps-chaises","t":"Assieds-toi un peu moins. Les chaises n'en sauront rien.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR","ABSURD"],"tone":["FUNNY","ABSURD"],"tag":["sédentarité"],"use":"OWN"}
+{"id":"ps-chene","t":"Personne n'a jamais crié sur un chêne pour qu'il pousse plus vite.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","FUNNY"],"tag":["patience"],"use":"OWN"}
+{"id":"ps-sans-temoin","t":"Les plus belles séances n'ont aucun témoin.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","MELANCHOLY"],"tone":["MELANCHOLIC","CONTEMPLATIVE"],"tag":["solitude"],"use":"OWN"}
+{"id":"ps-toi-demain","t":"Le toi de demain te regarde faire. Sois sympa avec lui.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["TENDER","FUNNY"],"tag":["futur"],"use":"OWN"}
+{"id":"ps-boussole","t":"Une boussole ne marche pas à ta place. Elle indique. Le reste te regarde.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING","PHILOSOPHICAL"],"tag":["direction"],"use":"OWN"}
+{"id":"ps-glace","t":"La glace n'est glissante que pour ceux qui marchent.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","ABSURD"],"tone":["ABSURD","PHILOSOPHICAL"],"tag":["risque"],"use":"OWN"}
+{"id":"ps-repetition-patience","t":"La répétition n'est pas la monotonie. C'est la forme que prend la patience.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","CONTEMPLATIVE"],"tag":["répétitions"],"use":"OWN"}
+{"id":"ps-douleur-signal","t":"La brûlure du muscle est une conversation. La douleur dans l'articulation est un ordre d'arrêt.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["sécurité","douleur"],"use":"OWN"}
+{"id":"ps-pas-de-temoin-pluie","t":"Courir sous la pluie, c'est garder un secret avec la ville.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER","STRANGE"],"tag":["pluie","course"],"use":"OWN"}
+{"id":"ps-escalier-genou","t":"Un genou heureux ne fait pas de bruit. Écoute le silence.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER","PHILOSOPHICAL"],"tag":["genou","sécurité"],"use":"OWN"}
+{"id":"wk-fondations","t":"Semaine des fondations","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-froid-feu","t":"Le froid avant le feu","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["WARRIOR"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-mardis-montagnes","t":"Des mardis et des montagnes","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["OFFBEAT"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-lentement","t":"Lentement, mais pas doucement","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-tempo","t":"La semaine du tempo","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-rien-a-prouver","t":"Rien à prouver, tout à construire","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["MOTIVATING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-jambes-dabord","t":"Les jambes d'abord","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-poids-lourds","t":"Poids lourds, pensées légères","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING","TENDER"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-calme-barre","t":"Le calme sous la barre","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-rien-presse","t":"Rien ne presse, tout compte","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-sans-bruit","t":"Bâtir sans bruit","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE","WARRIOR"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-mille-victoires","t":"Mille petites victoires","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER","MOTIVATING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-personne-autre","t":"Une semaine pour personne d'autre","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["MELANCHOLIC","TENDER"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-patience-pierres","t":"La patience des pierres","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-sous-pluie","t":"Sous la pluie, quand même","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["WARRIOR","FUNNY"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-secondes-chances","t":"La semaine des secondes chances","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-mode-avion","t":"Mode avion","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING","OFFBEAT"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-premier-km","t":"Au-delà du premier kilomètre","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["MOTIVATING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-faire-simple","t":"Faire simple, faire lourd","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["WARRIOR"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-elan-retenue","t":"L'élan et la retenue","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-nord","t":"Nord magnétique","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["STRANGE","CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-maree","t":"Marée montante","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE","MOTIVATING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-racines","t":"Le temps des racines","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-atelier","t":"Atelier du mouvement","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CULTURAL"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-silence-pousse","t":"Silence, on pousse","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING","HUMOR"],"tone":["DOUBLE_MEANING","FUNNY"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-annees-lumiere","t":"Des années-lumière en petites foulées","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER","OFFBEAT"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-dos-droit","t":"La semaine du dos droit","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-pierre-apres-pierre","t":"Pierre après pierre","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-ete-invincible","t":"Un été invincible","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","LITERATURE"],"tone":["TENDER","WARRIOR"],"insp":"Albert Camus, Retour à Tipasa","use":"OWN","wk":true,"d":false}
+{"id":"wk-negocier-gravite","t":"Négocier avec la gravité","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","HUMOR"],"tone":["FUNNY"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-matins-clairs","t":"Les matins clairs","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE","TENDER"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-epaules-hiver","t":"Des épaules pour l'hiver","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["WARRIOR","OFFBEAT"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-grand-calme","t":"Le grand calme avant la charge","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING","WARRIOR"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-retour-bases","t":"Retour aux bases","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-sans-titre","t":"Semaine sans titre","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","ABSURD"],"tone":["ABSURD","IRONIC"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-une-direction","t":"Sept jours, une seule direction","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["WARRIOR","MOTIVATING"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-respirer","t":"Respirer d'abord","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["TENDER","CONTEMPLATIVE"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-petites-heures","t":"Les petites heures","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","MELANCHOLY"],"tone":["MELANCHOLIC"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-tenir-ligne","t":"Tenir la ligne","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","DOUBLE_MEANING"],"tone":["DOUBLE_MEANING","WARRIOR"],"use":"OWN","wk":true,"d":false}
+{"id":"wk-ne-rien-casser","t":"Ne rien casser, tout construire","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"use":"OWN","wk":true,"d":false}
+{"id":"fd-sicario-mains","t":"Vous voulez garder les mains propres dans un endroit sale.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","NOIR"],"tone":["DARK"],"tag":["lucidité"],"insp":"Sicario","use":"OWN"}
+{"id":"fd-thriller-monstres","t":"Nous ne sommes pas des hommes déguisés en chiens. Nous sommes des monstres déguisés en hommes.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","NOIR"],"tone":["DARK"],"insp":"thriller","use":"OWN"}
+{"id":"fd-invincible-thragg","t":"Repose-toi. Les empires tombent quand leurs soldats oublient de dormir.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","ANIMATION"],"tone":["WARRIOR","CONTEMPLATIVE"],"tag":["sommeil","récupération"],"insp":"Invincible (Thragg)","use":"OWN"}
+{"id":"fd-got-hiver","t":"L'hiver n'attend pas que tu sois prêt. C'est pour ça qu'on s'entraîne en été.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","SERIES"],"tone":["WARRIOR","DOUBLE_MEANING"],"tag":["préparation"],"insp":"Game of Thrones","use":"OWN"}
+{"id":"fd-peaky-perdre","t":"Ici, personne n'a peur de toi. Ils ont peur de ce que tu es prêt à perdre.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","NOIR"],"tone":["DARK","WARRIOR"],"insp":"Peaky Blinders","use":"OWN"}
+{"id":"fd-wire-registre","t":"La rue n'oublie rien. Le registre non plus.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","NOIR"],"tone":["DARK","IRONIC"],"tag":["historique"],"insp":"The Wire","use":"OWN"}
+{"id":"fd-bear-mise-en-place","t":"Personne ne te dira merci pour la mise en place. Fais-la parfaite quand même.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","SERIES"],"tone":["MOTIVATING","TENDER"],"tag":["échauffement","préparation"],"insp":"The Bear","use":"OWN"}
+{"id":"fd-whiplash-juste","t":"Encore. Pas plus vite. Juste.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","CINEMA"],"tone":["DARK","PHILOSOPHICAL"],"tag":["tempo","technique"],"insp":"Whiplash","use":"OWN","wk":true}
+{"id":"fd-dune-presses","t":"Le désert ne punit pas les faibles. Il punit les pressés.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","CINEMA"],"tone":["PHILOSOPHICAL","DARK"],"tag":["patience"],"insp":"Dune","use":"OWN"}
+{"id":"fd-star-wars-courses","t":"La Force ne portera jamais tes courses à ta place.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","HUMOR"],"tone":["FUNNY","ABSURD"],"tag":["porter"],"insp":"Star Wars","use":"OWN"}
+{"id":"fd-bond-ego","t":"Le smoking ne se froisse pas, monsieur Bond. Votre ego, si.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","HUMOR"],"tone":["IRONIC","FUNNY"],"insp":"James Bond","use":"OWN"}
+{"id":"fd-batman-revient","t":"Gotham n'a pas besoin d'un héros épuisé. Elle a besoin d'un héros qui revient.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","CINEMA"],"tone":["TENDER","WARRIOR"],"tag":["récupération"],"insp":"The Dark Knight","use":"OWN"}
+{"id":"fd-oss-cardio","t":"Le cardio, c'est comme la diplomatie, mon cher : ça marche beaucoup mieux quand on ne s'en mêle pas.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","HUMOR","ABSURD"],"tone":["ABSURD","IRONIC"],"tag":["cardio"],"insp":"OSS 117","use":"OWN"}
+{"id":"fd-kaamelott-gainage","t":"Le gainage, c'est comme la Table ronde : faut que ça tienne, et faut pas trop poser de questions.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","HUMOR","ABSURD"],"tone":["ABSURD","FUNNY"],"tag":["gainage"],"insp":"Kaamelott","use":"OWN"}
+{"id":"fd-western-mourir","t":"On ne vient pas ici pour mourir, l'étranger. On vient s'entraîner à ne pas le faire.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","CINEMA"],"tone":["DARK","FUNNY"],"insp":"western spaghetti","use":"OWN"}
+{"id":"fd-braquage-plan","t":"Le plan, c'est trois séries. Le reste, c'est de l'improvisation.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","HUMOR"],"tone":["IRONIC","FUNNY"],"tag":["plan"],"insp":"films de braquage","use":"OWN"}
+{"id":"fd-noir-regrets","t":"La ville dormait. Moi, je comptais mes répétitions comme d'autres comptent leurs regrets.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","NOIR"],"tone":["DARK","MELANCHOLIC"],"tag":["nuit"],"insp":"film noir","use":"OWN"}
+{"id":"fd-robot-journee","t":"Tu crois que tu contrôles ta journée. Ta journée a juste appris à te laisser y croire.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","SERIES"],"tone":["STRANGE","DARK"],"insp":"Mr. Robot","use":"OWN"}
+{"id":"fd-andor-plus-tot","t":"Une rébellion commence par se lever plus tôt que l'Empire.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","SERIES"],"tone":["WARRIOR","MOTIVATING"],"tag":["matin"],"insp":"Andor","use":"OWN"}
+{"id":"fd-true-detective-encore","t":"Cette série, tu l'as déjà finie, et tu la finiras encore.","k":"FICTIONAL_DIALOGUE","r":"ORIGINAL","cat":["FICTIONAL_DIALOGUE","NOIR"],"tone":["STRANGE","DARK"],"tag":["répétition"],"insp":"True Detective","use":"OWN"}

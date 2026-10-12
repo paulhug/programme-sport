@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -26,10 +25,10 @@ class ExtendedRunningJourneyTest {
 
     private fun vm(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         waitFor(vm) {
-            vm.state.value.entries.isEmpty() &&
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+            vm.state.value.emptyExceptTodayEditorial &&
+                compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
         return vm
     }
@@ -118,7 +117,7 @@ class ExtendedRunningJourneyTest {
     @Test
     fun FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity() {
         val vm = vm()
-        runBlocking { seed(vm, "run_42k", 15330) }
+        compose.repositoryFixture { seed(vm, "run_42k", 15330) }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         field("Temps réellement réalisé · secondes", "4:15:30")
         field("Distance réellement parcourue · mètres", "42000")
@@ -130,7 +129,7 @@ class ExtendedRunningJourneyTest {
         assertEquals("standardized", t.context)
         assertEquals(15330.0, t.seconds!!, 0.0)
         assertEquals(42000.0, t.distanceM!!, 0.0)
-        runBlocking {
+        compose.repositoryFixture {
             val backup = Journal.inspect(Codec.json.encodeToString(vm.repo.backup()))
             vm.repo.reset()
             vm.repo.restore(backup)
@@ -144,7 +143,7 @@ class ExtendedRunningJourneyTest {
     @Test
     fun ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore() {
         val vm = vm()
-        val review = runBlocking { seed(vm, "leger_20m", 180) }
+        val review = compose.repositoryFixture { seed(vm, "leger_20m", 180) }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         assertEquals(
             "",
@@ -179,7 +178,7 @@ class ExtendedRunningJourneyTest {
                 review.effortClock!!.copy(mono = review.effortClock!!.mono + 100000),
                 note = "Appel pendant l’effort",
             )
-        runBlocking {
+        compose.repositoryFixture {
             // A concurrent, unrelated preference write must not discard this device fact.
             vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(easyPace = 400)))
             vm.repo.recordBenchmarkAudio(fault)
@@ -211,15 +210,14 @@ class ExtendedRunningJourneyTest {
                 rpe = 4.0,
                 sources = emptyList(),
             )
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), now)
             vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(easyPace = 420)))
         }
         waitFor(vm) { vm.state.value.activities.size == 1 }
         // The recommendation finishes asynchronously and can move the shortcut between frames.
         // Exercise its accessibility click, then require the destination before continuing.
-        compose.onNodeWithText("Tests physiques guidés").performScrollTo().assertIsEnabled()
-            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        compose.openProductDestination("tests")
         click("Préparer : Luc Léger · navettes de 20 m")
         field("Parcours et conditions à reproduire", "Deux lignes à 20 m, piste sèche")
         compose.onNodeWithTag("benchmark-measured").performScrollTo().performClick()

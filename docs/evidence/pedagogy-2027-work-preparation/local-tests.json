@@ -1,0 +1,988 @@
+{
+  "date_utc": "2026-10-09",
+  "status": "PRÉPARATION WORK — NON NORMATIVE",
+  "work_branch": "chatgpt/samsung-health-android-043",
+  "work_base_local": "3da0a370b9718f38797786c1dc7182946e5110de",
+  "work_base_remote": "3da0a370b9718f38797786c1dc7182946e5110de",
+  "workspace_initial": "clean; no local edits to preserve",
+  "claude_initial_observed": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+  "claude_last_aligned": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+  "claude_final_observation": {
+    "observed_at_utc": "2026-10-09T18:42:24.524Z",
+    "ref": "refs/heads/claude/v2-specialized-systems",
+    "sha": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db"
+  },
+  "work_prepublish_observation": {
+    "observed_at_utc": "2026-10-09T18:42:24.524Z",
+    "ref": "refs/heads/chatgpt/samsung-health-android-043",
+    "sha": "3da0a370b9718f38797786c1dc7182946e5110de"
+  },
+  "new_claude_commits": [],
+  "new_claude_p1_relays": [],
+  "claude_pedagogy_started": false,
+  "canonical_relay_register": {
+    "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+    "sha256": "985c99fd3cec94a382a66a9d69b274194112391b302cd19ff17fd7551b45b382",
+    "edited": false
+  },
+  "work_preparations_for_claude": [
+    "WC-PEDAGOGY-C01",
+    "WC-PEDAGOGY-C02",
+    "WC-PEDAGOGY-C03"
+  ],
+  "android": {
+    "variant": "actual :app-ui Samsung debug unit test; Robolectric SDK 36",
+    "command": "python /tmp/sport-toolchain/run-gradle.py -I /tmp/sport-toolchain/transport.init.gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+    "tests": 1,
+    "failures": 0,
+    "classes": [
+      {
+        "class": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+        "xml_path": "app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.PedagogyInventoryPlatformTest.xml",
+        "xml_sha256": "503ab1dfaa74e30f11d84f7c2b841bbca28cf773aa91c34a112033e63cfe862e",
+        "timestamp": "2026-10-09T18:33:33.127Z",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts",
+            "seconds": 3.578
+          }
+        ]
+      }
+    ],
+    "log": {
+      "local_path": "/tmp/pedagogy-platform-final.log",
+      "sha256": "95d190b7ed5d5dd29e0cf03af8f6aac2d18441864d2223fd4d1a5bd9c97eed5d",
+      "success_marker": "BUILD SUCCESSFUL",
+      "completed_at_utc": "2026-10-09T18:33:37.775949+00:00"
+    },
+    "initial_run_not_counted_twice": true,
+    "fresh_android_source_sha256": {
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt": "a4061a09e0a3e0fbeb1d567fc952fa6a41721d39fecacfd783bc15a18d8301f4",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "3defb4dd3d2d2b912be9923a37ee6a9b570654e3adfd887ca13b2a92c9604eec",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt": "69d4b26d522a3391e4df50dab5e0a2911379532a22a528deacb0d45a0eb7a4aa",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt": "4cea9131400bad1179900f70e726621405793b4fda36c7430297bca3c436acf9",
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyInventoryPlatformTest.kt": "f7f759d7d821ab524d67f9d749164734e7b2005a6efdc69c592a78aa237604dc",
+      "content/src/main/kotlin/com/programmesport/ContentPack.kt": "f3d0d0dd098d155f09b32fdd37d6fc8e292bf707966e341cd1d9d686482afa45",
+      "content/src/main/resources/base-fr.json": "f7129a52de50ed3a2f608d9c5c3b09a97978d922a9872c118d7b6ccfa52d40a8",
+      "content/src/main/resources/base-fr.sha256": "77185c27c1955625e594c0cc6d490f544b92e2a018f2baaf9d22c58c4744bb8b"
+    }
+  },
+  "jvm_gradle": {
+    "tasks": [
+      ":anatomy-v2:test",
+      ":exercise-media-v2:test",
+      ":exercise-visual-2027:test",
+      ":engine-core:test"
+    ],
+    "filters_by_task": {
+      ":anatomy-v2:test": [
+        "com.programmesport.anatomy.AnatomyAtlas2027Test",
+        "com.programmesport.anatomy.AnatomyTaxonomyTest",
+        "com.programmesport.anatomy.ExerciseAnatomyTest"
+      ],
+      ":exercise-media-v2:test": [
+        "com.programmesport.media.InstructionAndFigureTest",
+        "com.programmesport.media.MediaEngineTest"
+      ],
+      ":exercise-visual-2027:test": [
+        "com.programmesport.visual.ExerciseVisualsTest",
+        "com.programmesport.visual.guide.ExerciseGuideTest"
+      ],
+      ":engine-core:test": [
+        "com.programmesport.CalibrationPlanningTest",
+        "com.programmesport.RunningProgramsTest",
+        "com.programmesport.SpecificWarmupTest"
+      ]
+    },
+    "local_runner": "python /tmp/sport-toolchain/run-gradle.py -I /tmp/sport-toolchain/transport.init.gradle",
+    "tests": 67,
+    "failures": 0,
+    "classes": [
+      {
+        "class": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+        "xml_path": "anatomy-v2/build/test-results/test/TEST-com.programmesport.anatomy.AnatomyAtlas2027Test.xml",
+        "xml_sha256": "af7d218aa9798a2a8f351fdf753e8429badd3be098fd4a47ace1cf4df6bb696a",
+        "timestamp": "2026-10-09T18:29:24.461Z",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "handsShowSeparateFingersInBothViews",
+            "seconds": 0.268
+          },
+          {
+            "name": "everySiteOfFigureV2StaysDisplayable",
+            "seconds": 0.007
+          },
+          {
+            "name": "surfaceShapesRespectTheirViewsAndDepth",
+            "seconds": 0.002
+          },
+          {
+            "name": "deepStructuresNeverCatchATouch",
+            "seconds": 0.022
+          },
+          {
+            "name": "modesThemesAndRolesRenderAsExpected",
+            "seconds": 0.013
+          },
+          {
+            "name": "svgIsSelfContainedAndScalable",
+            "seconds": 0.259
+          },
+          {
+            "name": "theBodyIsFullyTiledAndTouchFindsTheDrawnStructure",
+            "seconds": 0.536
+          },
+          {
+            "name": "pairedShapesAreMirroredAndProportionsAreHuman",
+            "seconds": 0.005
+          },
+          {
+            "name": "everyStructureOfTheTaxonomyCanBeShown",
+            "seconds": 0.002
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.anatomy.AnatomyTaxonomyTest",
+        "xml_path": "anatomy-v2/build/test-results/test/TEST-com.programmesport.anatomy.AnatomyTaxonomyTest.xml",
+        "xml_sha256": "579c169c7304cca1732e10b4877dcf4398b4c52b8cf7ff7af9e11f319e4dbf27",
+        "timestamp": "2026-10-09T18:29:25.963Z",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "les groupes couvrent les zones legacy de leurs parties",
+            "seconds": 0.182
+          },
+          {
+            "name": "la taxonomie publiee est saine",
+            "seconds": 0.001
+          },
+          {
+            "name": "les zones legacy sont exactement celles de BodyLocation chez Work",
+            "seconds": 0.002
+          },
+          {
+            "name": "structures d une region presentes sans hierarchie de cause",
+            "seconds": 0.001
+          },
+          {
+            "name": "aucun synonyme ne nomme une affection",
+            "seconds": 0.004
+          },
+          {
+            "name": "les identifiants publies ne disparaissent jamais",
+            "seconds": 0.005
+          },
+          {
+            "name": "chaque structure est joignable par la liste accessible",
+            "seconds": 0.002
+          },
+          {
+            "name": "une structure mediane n est jamais rangee dans une region paire",
+            "seconds": 0.002
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.anatomy.ExerciseAnatomyTest",
+        "xml_path": "anatomy-v2/build/test-results/test/TEST-com.programmesport.anatomy.ExerciseAnatomyTest.xml",
+        "xml_sha256": "0521b134491415849626d273d85eb48df64de6038cbd2f2c22816a0a095b3a4b",
+        "timestamp": "2026-10-09T18:29:26.506Z",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "charge legacy de Work traduite en zones V2",
+            "seconds": 0.274
+          },
+          {
+            "name": "historique par endroit - recurrence au seuil du triage et tendance",
+            "seconds": 0.024
+          },
+          {
+            "name": "surbrillance d un exercice - parties de groupe, structure profonde par sa zone, priorite de la selection",
+            "seconds": 0.018
+          },
+          {
+            "name": "requetes exercice-structure dans les deux sens, groupes et parties compris",
+            "seconds": 0.025
+          },
+          {
+            "name": "chaque exercice du catalogue de Work a son anatomie, et rien d autre",
+            "seconds": 0.013
+          },
+          {
+            "name": "export SVG accessible et complet",
+            "seconds": 0.141
+          },
+          {
+            "name": "les ecarts avec les zones du catalogue sont ceux documentes",
+            "seconds": 0.011
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.media.InstructionAndFigureTest",
+        "xml_path": "exercise-media-v2/build/test-results/test/TEST-com.programmesport.media.InstructionAndFigureTest.xml",
+        "xml_sha256": "fd14d48fd550d70aa846d7c66b7ac1b1bab0d8f2339554893bb6359bb9cbf229",
+        "timestamp": "2026-10-09T18:29:29.402Z",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "provenance, erreurs scindees, legendes de poses et exercices proches",
+            "seconds": 0.341
+          },
+          {
+            "name": "une fiche pour chacun des 201 exercices, sans champ invente",
+            "seconds": 0.09
+          },
+          {
+            "name": "mode de charge - poids du corps explicite, charge prescrite au libelle de Work",
+            "seconds": 0.061
+          },
+          {
+            "name": "figure posee - orientation des faces et surbrillance des vraies poses de Work",
+            "seconds": 0.28
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.media.MediaEngineTest",
+        "xml_path": "exercise-media-v2/build/test-results/test/TEST-com.programmesport.media.MediaEngineTest.xml",
+        "xml_sha256": "0d094086e30e8f6bad0a79f66039f2673dc7e12450bae0c424a227ee7b8a7ee0",
+        "timestamp": "2026-10-09T18:29:30.741Z",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "le manifeste embarque est valide et ne contient aucun media tiers",
+            "seconds": 0.459
+          },
+          {
+            "name": "resolution - exact, variante declaree, poses, carte musculaire, texte",
+            "seconds": 0.043
+          },
+          {
+            "name": "validation - chaque defaut connu est nomme",
+            "seconds": 0.032
+          },
+          {
+            "name": "sondes de format - PNG, WebP, JPEG, MP4 avec piste son",
+            "seconds": 0.015
+          },
+          {
+            "name": "politique de licence",
+            "seconds": 0.017
+          },
+          {
+            "name": "resolution - licence en attente, animations reduites, hors ligne, theme et taille",
+            "seconds": 0.019
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.visual.ExerciseVisualsTest",
+        "xml_path": "exercise-visual-2027/build/test-results/test/TEST-com.programmesport.visual.ExerciseVisualsTest.xml",
+        "xml_sha256": "11f491085a5e548309641317baf194a916a1ecd8657f34d2d45e59e037cc9f03",
+        "timestamp": "2026-10-09T18:29:31.801Z",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "anglesArePlausibleAndKneesBendForward",
+            "seconds": 0.045
+          },
+          {
+            "name": "realConstraintsHoldAtEveryInstant",
+            "seconds": 0.028
+          },
+          {
+            "name": "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+            "seconds": 0.254
+          },
+          {
+            "name": "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+            "seconds": 0.016
+          },
+          {
+            "name": "optionsReducedMotionAndDeterminism",
+            "seconds": 0.446
+          },
+          {
+            "name": "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+            "seconds": 0.014
+          },
+          {
+            "name": "boneLengthsNeverChangeOnlyForeshortenWithinBounds",
+            "seconds": 0.003
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.visual.guide.ExerciseGuideTest",
+        "xml_path": "exercise-visual-2027/build/test-results/test/TEST-com.programmesport.visual.guide.ExerciseGuideTest.xml",
+        "xml_sha256": "6e72a73b81bed99c9566fa17bd9bce4513127857620617147c94813b3a7bbcbc",
+        "timestamp": "2026-10-09T18:29:32.984Z",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "everyGuideCoversEveryTopicOrSaysWhyNot",
+            "seconds": 0.152
+          },
+          {
+            "name": "theDrawingObeysItsOwnCues",
+            "seconds": 0.046
+          },
+          {
+            "name": "identifiersAreUniqueAndReferencesResolve",
+            "seconds": 0.117
+          },
+          {
+            "name": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+            "seconds": 0.017
+          },
+          {
+            "name": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+            "seconds": 0.008
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.CalibrationPlanningTest",
+        "xml_path": "engine-core/build/test-results/test/TEST-com.programmesport.CalibrationPlanningTest.xml",
+        "xml_sha256": "a4e0a266ed9bc640280afda22c02097a3ce2f74f7ec3063f0c1862dcdf536a4b",
+        "timestamp": "2026-10-09T18:29:44.721Z",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "unconfirmedDifficultyDoseAndUnavailableLoadsAreRejected",
+            "seconds": 0.13
+          },
+          {
+            "name": "explicitFreshReferenceDoesNotRecoverAnOldRecordOrCountAnUnperformedSession",
+            "seconds": 0.046
+          },
+          {
+            "name": "fullReferenceSeedsAnOrdinarySessionAtTheSameDoseOnly",
+            "seconds": 0.02
+          },
+          {
+            "name": "twoLaterUsualSuccessesAreStillNeededForTheNextCharge",
+            "seconds": 0.02
+          },
+          {
+            "name": "everyDedicatedMovementHasACompleteSessionWithoutUsingHistoricalLoads",
+            "seconds": 0.016
+          },
+          {
+            "name": "correctedMissingMarginRevokesTheReferenceWithoutRewritingTheOriginalPlan",
+            "seconds": 0.018
+          },
+          {
+            "name": "incompleteUnknownOrAdverseActualsNeverValidateAReference",
+            "seconds": 0.048
+          },
+          {
+            "name": "warmupOnlyAndDuplicatedSeriesNeverValidateTheWork",
+            "seconds": 0.008
+          },
+          {
+            "name": "anOldReferenceStillNeedsAProgressiveReturnBeforeNormalDose",
+            "seconds": 0.022
+          },
+          {
+            "name": "historicalAndFutureRecordsDoNotBecomeCurrentReferences",
+            "seconds": 0.008
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.RunningProgramsTest",
+        "xml_path": "engine-core/build/test-results/test/TEST-com.programmesport.RunningProgramsTest.xml",
+        "xml_sha256": "ee73e4337dcf08cfde265a1386967a441807602ebebff499192036f7c4f687f9",
+        "timestamp": "2026-10-09T18:29:45.413Z",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "HighestPriorityGoalIsDefaultButAnExplicitChoiceIsStable",
+            "seconds": 0.138
+          },
+          {
+            "name": "RestLiveAvailabilityPainAndFatiguePreventNewWorkWithoutCreatingDebt",
+            "seconds": 0.022
+          },
+          {
+            "name": "MissingFactsExplainWhyNoSessionIsOfferedWithoutInventingDefaults",
+            "seconds": 0.014
+          },
+          {
+            "name": "EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult",
+            "seconds": 0.032
+          },
+          {
+            "name": "DistancesHaveDistinctDosesAndLucLegerUsesMeasuredFortyMetreRepeatsWithoutAFalseScore",
+            "seconds": 0.015
+          },
+          {
+            "name": "EasySessionKeepsTheLastEasyDurationAndIncludesWarmupCoreMobilityAndCooldown",
+            "seconds": 0.019
+          }
+        ]
+      },
+      {
+        "class": "com.programmesport.SpecificWarmupTest",
+        "xml_path": "engine-core/build/test-results/test/TEST-com.programmesport.SpecificWarmupTest.xml",
+        "xml_sha256": "58b2b5675277e2e7355d8fb0a5d585de0ad7384d49902842ad017c9709700706",
+        "timestamp": "2026-10-09T18:29:46.033Z",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "CompletedPreparationKeepsItsResultButDoesNotBreakTheNextPlan",
+            "seconds": 0.145
+          },
+          {
+            "name": "ReplacingAgainRetiresOnlyUnperformedPreparationAndPreservesActual",
+            "seconds": 0.017
+          },
+          {
+            "name": "ExactMachineWarmupNeedsItsOwnChosenLoadWithinRangeAndBelowWork",
+            "seconds": 0.017
+          },
+          {
+            "name": "PreparationComesFirstAndRestSurvivesWithNoWorkCredit",
+            "seconds": 0.024
+          },
+          {
+            "name": "InvalidLinksOrMovingWorkAheadOfItsPreparationAreRejected",
+            "seconds": 0.011
+          }
+        ]
+      }
+    ],
+    "log": {
+      "local_path": "/tmp/pedagogy-jvm-tests.log",
+      "sha256": "25e27db02976964c7876083d325bd6b9e2eac4ee27b2547a9d2bbdfa1e00b3e0",
+      "success_marker": "BUILD SUCCESSFUL",
+      "completed_at_utc": "2026-10-09T18:29:46.434475+00:00"
+    },
+    "curation_requirements_of_existing_five_guides_are_not_universal_work_validators": true
+  },
+  "python": {
+    "command": "python -m unittest discover -s tools/pedagogy -p test_inventory.py -v",
+    "tests": 36,
+    "failures": 0,
+    "cases": [
+      "test_accessible_text_fallback_has_no_arbitrary_length_or_view_requirement",
+      "test_bad_phase_index_is_detected",
+      "test_current_static_constructor_references_resolve",
+      "test_declared_english_alias_is_certain_and_shared_sport_alias_is_ambiguous",
+      "test_duplicate_id_is_rejected",
+      "test_equipment_and_laterality_differences_never_merge_ids",
+      "test_every_canonical_id_is_preserved_in_inventory_graph_and_csv",
+      "test_existing_five_guides_and_real_mappings_are_compatible",
+      "test_installation_sentinel_remains_compatible_but_arbitrary_negative_phase_is_rejected",
+      "test_invalid_tempo_is_detected",
+      "test_known_anatomy_zone_discrepancies_are_exported_without_rewriting_restrictions",
+      "test_lexer_skips_nested_comments_chars_and_interpolated_literals",
+      "test_media_path_escape_is_rejected",
+      "test_missing_check_anchor_is_detected_before_actual_rig_dereferences_it",
+      "test_missing_media_file_is_detected",
+      "test_missing_media_provenance_is_detected",
+      "test_missing_still_fallback_and_unknown_media_overlay_are_detected",
+      "test_non_finite_annotation_is_detected",
+      "test_normalization_is_conservative",
+      "test_nullable_test_guidance_remains_supported",
+      "test_off_catalogue_variant_is_supported",
+      "test_phase_orphan_is_detected",
+      "test_prescription_fields_survive_real_codec",
+      "test_private_history_and_active_session_are_unknown",
+      "test_self_variant_is_detected",
+      "test_source_references_never_count_as_programme_frequency",
+      "test_stale_android_registry_is_rejected",
+      "test_two_full_assemblies_are_byte_identical",
+      "test_undrawable_anatomy_is_detected_without_confusing_regional_fallback",
+      "test_unknown_anatomy_is_rejected",
+      "test_unknown_equipment_is_rejected",
+      "test_unknown_exercise_in_anatomy_is_rejected",
+      "test_unknown_exercise_in_prescription_is_rejected",
+      "test_unknown_literal_constructor_is_detected_but_comment_is_ignored",
+      "test_unknown_variant_is_detected",
+      "test_variant_cycle_is_reported_for_review_not_silently_merged"
+    ],
+    "log": {
+      "local_path": "/tmp/pedagogy-python-final.log",
+      "sha256": "a28731caaafc1d9bde0e257e8ea59a32d68e03ab72ebb25aca121b9f06387117",
+      "success_marker": "Ran 36 tests",
+      "completed_at_utc": "2026-10-09T18:41:51.227639+00:00"
+    },
+    "older_run_not_counted_twice": true
+  },
+  "generator": {
+    "build_command": "JAVA_HOME=/tmp/sport-toolchain/jdk-17.0.20+8 python tools/pedagogy/build_pedagogy_inventory.py build --platform-facts app-ui/build/pedagogy/android-sketches.json",
+    "check_command": "JAVA_HOME=/tmp/sport-toolchain/jdk-17.0.20+8 python tools/pedagogy/build_pedagogy_inventory.py check --platform-facts app-ui/build/pedagogy/android-sketches.json",
+    "full_checks": 2,
+    "byte_identical": true,
+    "log_sha256": {
+      "/tmp/pedagogy-generated-final.log": "345e07ab867d826b9b4c797538103b9681e0c39d596ae52a98dd47fee385d3c6",
+      "/tmp/pedagogy-check-1.log": "345e07ab867d826b9b4c797538103b9681e0c39d596ae52a98dd47fee385d3c6",
+      "/tmp/pedagogy-check-2.log": "345e07ab867d826b9b4c797538103b9681e0c39d596ae52a98dd47fee385d3c6"
+    },
+    "artifacts_sha256": {
+      "SUMMARY.md": "ecabefb9cf7d68f0a9f7861f9d21f16c4ca2b96a82bf6fc7da4e7295057bbc83",
+      "android-sketches.json": "b3ab52482d24fb212118e9af6269b2881cd477763b2ed355fd2982760d453361",
+      "coverage.csv": "3fda161775e781bdd6be6aeaf3faa02dea364a7dbc3256c1ffc364981a9ea7ed",
+      "equipment.json": "d6a704399ea3ae454d7c57e0586b390e723f5208c259f47bca3dc7e041dbc02a",
+      "identities.json": "53020ff2b19a109ea1524b8c5bfa7f0740646af0a33f0eaed9269ed594510a92",
+      "inventory.json": "57be5db56abe9233265e155ab29a319de6b7cc3381b3dd2e26f8c1a612fa8534",
+      "runtime-facts.json": "50679626e04fc03fa57358c4b44c084821567d4aa71abb22fd71a847abbc56aa",
+      "runtime-selectors.json": "ec2e12aa8b97f4b418081ebf63e82519b39b33d8bac524abf525a19ffafb6535",
+      "source-manifest.json": "f2b8980a4aeb2d09a48556e8793146e32e9992ab8f7fed0c51b115997f0661c4",
+      "usage-graph.jsonl": "43533e7d4ba8e323615b061edc3ac0877f9dd9b5e544c597e565fe1ba70a3676"
+    },
+    "source_manifest_sha256": "f2b8980a4aeb2d09a48556e8793146e32e9992ab8f7fed0c51b115997f0661c4",
+    "source_count": 455,
+    "issues": [],
+    "totals": {
+      "anatomy_mapped": 201,
+      "catalogue_only_p4": 146,
+      "equipment": 46,
+      "exercises": 201,
+      "graph_edges": 2273,
+      "guided_protocols": 14,
+      "guides_2027": 5,
+      "legacy_visuals": 201,
+      "media_assets": 0,
+      "priorities": {
+        "P1": 11,
+        "P2": 27,
+        "P3": 17,
+        "P4": 146
+      },
+      "protocols": 15,
+      "renderer_2027": 5,
+      "template_steps": 48,
+      "templates": 6,
+      "used_in_reference_templates": 17,
+      "used_in_templates_or_generated_or_tests": 38
+    },
+    "real_runtime": {
+      "modules": [
+        "domain-model",
+        "content",
+        "engine-core",
+        "anatomy-v2",
+        "exercise-media-v2",
+        "exercise-visual-2027"
+      ],
+      "android_stubs": false,
+      "fixture_clock_ms": 1800000000000,
+      "scenario_scope": "fixed synthetic clock; cold all/without equipment, 22 calibrations/specific warmups, 8 running protocols without/with standardized synthetic result, 14 guided benchmark warmups; no private journal or exhaustive constraint matrix"
+    }
+  },
+  "query_smoke": [
+    {
+      "command": [
+        "python",
+        "tools/pedagogy/build_pedagogy_inventory.py",
+        "query",
+        "--priority",
+        "P1",
+        "--without-guide",
+        "--limit",
+        "20"
+      ],
+      "count": 9,
+      "ids": [
+        "ankle",
+        "walk",
+        "breathing",
+        "dead_bug",
+        "wall_slide",
+        "run",
+        "dead_hang",
+        "dips",
+        "front_plank"
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "tools/pedagogy/build_pedagogy_inventory.py",
+        "query",
+        "--equipment",
+        "bar20",
+        "--without-visual"
+      ],
+      "count": 28,
+      "ids": [
+        "bar_rdl",
+        "box_squat",
+        "close_bench",
+        "front_squat",
+        "incline_bar_bench",
+        "sumo_deadlift",
+        "bar_curl",
+        "bar_row",
+        "burpee_bar",
+        "clean_jerk",
+        "front_rack_lunge",
+        "good_morning",
+        "hang_power_clean",
+        "hang_snatch",
+        "hip_thrust",
+        "overhead_squat",
+        "power_clean",
+        "power_snatch",
+        "push_jerk",
+        "push_press",
+        "snatch_balance",
+        "split_jerk",
+        "squat_clean",
+        "squat_snatch",
+        "strict_press",
+        "sumo_high_pull",
+        "thruster",
+        "zercher_squat"
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "tools/pedagogy/build_pedagogy_inventory.py",
+        "query",
+        "--family",
+        "running"
+      ],
+      "count": 7,
+      "ids": [
+        "ankle",
+        "walk",
+        "breathing",
+        "dead_bug",
+        "run",
+        "calf",
+        "hip90"
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "tools/pedagogy/build_pedagogy_inventory.py",
+        "query",
+        "--machines-without-guide"
+      ],
+      "count": 15,
+      "ids": [
+        "abduction_machine",
+        "adduction_machine",
+        "cable",
+        "calf_machine",
+        "chest_press_machine",
+        "dual_cable",
+        "hack_machine",
+        "lat_machine",
+        "leg_curl_machine",
+        "leg_extension_machine",
+        "leg_press_machine",
+        "lying_curl_machine",
+        "pecdeck_machine",
+        "shoulder_machine",
+        "smith"
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "tools/pedagogy/build_pedagogy_inventory.py",
+        "query",
+        "--anatomy-complete",
+        "--without-guide"
+      ],
+      "count": 196,
+      "ids": [
+        "ankle",
+        "walk",
+        "breathing",
+        "dead_bug",
+        "wall_slide",
+        "run",
+        "dead_hang",
+        "dips",
+        "front_plank",
+        "bridge",
+        "squat",
+        "thoracic",
+        "calf",
+        "hip90",
+        "hip_stretch",
+        "scap_pull",
+        "side_plank",
+        "wall_pushup",
+        "biceps_curl",
+        "chest_press",
+        "db_bench",
+        "db_rdl",
+        "double_calf",
+        "goblet_squat",
+        "hip_hinge",
+        "incline_pushup",
+        "knee_pushup",
+        "lat_pulldown",
+        "lateral_raise",
+        "leg_curl",
+        "leg_extension",
+        "leg_press",
+        "low_row",
+        "sit_stand",
+        "triceps_pushdown",
+        "bar_rdl",
+        "box_squat",
+        "chest_bar",
+        "close_bench",
+        "db_front_squat",
+        "diamond_pushup",
+        "floor_press",
+        "front_squat",
+        "incline_bar_bench",
+        "inverted_row",
+        "kb_deadlift",
+        "neutral_pullup",
+        "ring_pushup",
+        "ring_row",
+        "smith_squat",
+        "sumo_deadlift",
+        "trap_deadlift",
+        "airbike",
+        "arch_hold",
+        "arm_circle",
+        "arnold_press",
+        "back_extension",
+        "bar_curl",
+        "bar_muscleup",
+        "bar_row",
+        "battle_rope",
+        "bear_crawl",
+        "bike_easy",
+        "bird_dog",
+        "box_jump",
+        "broad_jump",
+        "bulgarian_split",
+        "burpee",
+        "burpee_bar",
+        "burpee_box",
+        "burpee_step",
+        "butterfly_pullup",
+        "cable_crunch",
+        "cable_curl",
+        "cable_fly",
+        "cable_kickback",
+        "cable_lateral",
+        "calf_seated",
+        "cat_cow",
+        "chest_row",
+        "chinup",
+        "clean_jerk",
+        "cossack",
+        "crunch",
+        "db_clean",
+        "db_fly",
+        "db_hang_clean",
+        "db_lunge",
+        "db_press",
+        "db_push_jerk",
+        "db_push_press",
+        "db_row",
+        "db_snatch",
+        "db_step_up",
+        "db_thruster",
+        "double_under",
+        "ez_curl",
+        "face_pull",
+        "farmer",
+        "front_rack_lunge",
+        "front_raise",
+        "ghd_hip_extension",
+        "ghd_situp",
+        "good_morning",
+        "hack_squat",
+        "hammer_curl",
+        "handstand",
+        "handstand_walk",
+        "hang_power_clean",
+        "hang_snatch",
+        "hanging_knee",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_thrust",
+        "hollow_hold",
+        "hollow_rock",
+        "hollow_tuck",
+        "hspu",
+        "incline_curl",
+        "incline_db_bench",
+        "kb_american",
+        "kb_clean",
+        "kb_snatch",
+        "kb_swing",
+        "kip_swing",
+        "kipping_pullup",
+        "kipping_toes_bar",
+        "knee_march",
+        "knees_elbows",
+        "l_sit",
+        "landmine_press",
+        "lateral_lunge",
+        "leg_swing",
+        "lying_leg_curl",
+        "medball_clean",
+        "mountain_climber",
+        "overhead_lunge",
+        "overhead_squat",
+        "overhead_triceps",
+        "pallof",
+        "pec_deck",
+        "pike_pushup",
+        "pistol",
+        "power_clean",
+        "power_snatch",
+        "preacher_curl",
+        "pullover",
+        "push_jerk",
+        "push_press",
+        "reverse_crunch",
+        "reverse_curl",
+        "reverse_fly",
+        "reverse_lunge",
+        "reverse_pec_deck",
+        "ring_dip",
+        "ring_muscleup",
+        "rope_climb",
+        "rower",
+        "scap_pushup",
+        "shoulder_machine",
+        "shoulder_tap",
+        "shrug",
+        "single_bridge",
+        "single_rdl",
+        "single_under",
+        "situp",
+        "skierg",
+        "skullcrusher",
+        "slam_ball",
+        "sled_pull",
+        "sled_push",
+        "snatch_balance",
+        "split_jerk",
+        "split_squat",
+        "squat_clean",
+        "squat_snatch",
+        "step_up",
+        "straight_pulldown",
+        "strict_press",
+        "suitcase",
+        "sumo_high_pull",
+        "sumo_squat",
+        "tbar_row",
+        "thruster",
+        "toes_bar",
+        "triceps_kickback",
+        "turkish_getup",
+        "vup",
+        "walking_lunge",
+        "wall_ball",
+        "wall_walk",
+        "woodchop",
+        "wrist_curl",
+        "wrist_extension",
+        "wrist_rocks",
+        "zercher_squat"
+      ]
+    }
+  ],
+  "history_identity_scope": {
+    "api": "https://api.github.com/repos/paulhug/programme-sport/commits?sha=3da0a370b9718f38797786c1dc7182946e5110de&path=content/src/main/resources/base-fr.json&per_page=100",
+    "versions": [
+      {
+        "commit": "94bcd1e3a4e356d4d6476f4c7cfb5554a1a3b1cf",
+        "blob": "2274d23262ad9d9821b5bb9e641d5c9cae3d34fd",
+        "date": "2026-10-02T15:43:38Z",
+        "identities_identical": true,
+        "exercise_count": 201
+      },
+      {
+        "commit": "a9956cd0cf4b8ec2511b751af1d9527a555a8638",
+        "blob": "615cfd8c91270883a011784a3d20ad929634a74c",
+        "date": "2026-09-18T12:07:00Z",
+        "identities_identical": true,
+        "exercise_count": 201
+      }
+    ],
+    "fields_compared": [
+      "id",
+      "fr",
+      "en",
+      "aliases"
+    ],
+    "all_201_equal_in_both_versions": true,
+    "current_pack_git_blob": "2274d23262ad9d9821b5bb9e641d5c9cae3d34fd",
+    "full_history_validated": false
+  },
+  "local_toolchain": {
+    "gradle": "9.6.0",
+    "android_java": "21.0.12+8",
+    "jvm_probe_java": "17.0.20+8",
+    "robolectric_sdk": 36,
+    "compile_sdk": 37,
+    "build_tools": "36.0.0",
+    "kotlin": "2.4.20",
+    "serialization": "1.9.0",
+    "samsung_sdk_aar": "1.1.0",
+    "samsung_sdk_sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "strict_dependency_verification_preserved": true,
+    "transport": "existing local runner/proxy outside repository; no Gradle build/dependency/lock changes"
+  },
+  "limits": [
+    "Presence of a field is not pedagogical quality or professional review",
+    "Fixed template counts are not personal frequency; generated fixtures and lexical literals counted separately",
+    "No private active session/programme/history exists in this checkout; null is unknown",
+    "71 existing anatomy/restriction-zone discrepancies exported without changing safety restrictions",
+    "Legacy drawings are not 2027 renderers or embedded verified video",
+    "No new guide prose, variant, prescription, visual style, renderer or product primitive",
+    "No general benchmark or Galaxy/native memory/performance claim",
+    "No APK, Release, version change, full CI or full gate",
+    "SEC-O2 remains DÉCISION PROPRIÉTAIRE; backup semantics unchanged",
+    "Partial historic Git objects remain; full-history gate NOT VALIDATED"
+  ]
+}

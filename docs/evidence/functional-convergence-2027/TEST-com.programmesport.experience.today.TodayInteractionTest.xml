@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.today.TodayInteractionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-11T00:26:14.252Z" hostname="ef0a05925c46" time="0.013">
+  <properties/>
+  <testcase name="signalsProgressAndGoalsNavigate" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.004"/>
+  <testcase name="heroOpensTheSessionAndLongPressOffersEveryQuickAction" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.002"/>
+  <testcase name="reducedMotionShowsTheFinalStateImmediately" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.002"/>
+  <testcase name="theEpigraphFollowsTheDayItWasShownOn" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.001"/>
+  <testcase name="scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.003"/>
+  <testcase name="swipingBetweenDaysSettlesWithOneHapticAndAnnouncesTheDay" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

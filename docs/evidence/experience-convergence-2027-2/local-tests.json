@@ -1,0 +1,2136 @@
+{
+  "date_utc": "2026-10-09",
+  "work_base": "c5759b1f16f71864b5dd09ed32b6db8c64621e5f",
+  "claude_bound": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+  "claude_final_observed": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+  "scope": [
+    "Training 2027 + actual Work runtime",
+    "Programs 2027",
+    "Progress 2027",
+    "Assistant 2027 + unified purge boundary + health consent"
+  ],
+  "android": {
+    "module": ":app-ui",
+    "variant": "debug Samsung",
+    "unique_executions": 266,
+    "classes": 33,
+    "failures": 0,
+    "cases": [
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown",
+        "status": "passed",
+        "seconds": 0.033,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown[34]",
+        "status": "passed",
+        "seconds": 0.036,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "destroyedServiceCannotRewriteNotificationFromLateDeadline",
+        "status": "passed",
+        "seconds": 0.09,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "destroyedServiceCannotRewriteNotificationFromLateDeadline[34]",
+        "status": "passed",
+        "seconds": 0.088,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "malformedNotificationCommandCannotCreateAnAction",
+        "status": "passed",
+        "seconds": 0.098,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "malformedNotificationCommandCannotCreateAnAction[34]",
+        "status": "passed",
+        "seconds": 0.091,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent",
+        "status": "passed",
+        "seconds": 0.034,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent[34]",
+        "status": "passed",
+        "seconds": 0.029,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext",
+        "status": "passed",
+        "seconds": 0.043,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext[34]",
+        "status": "passed",
+        "seconds": 0.038,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "pausedSessionUsesOrdinaryNotificationAndNoLiveService",
+        "status": "passed",
+        "seconds": 4.429,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "pausedSessionUsesOrdinaryNotificationAndNoLiveService[34]",
+        "status": "passed",
+        "seconds": 3.205,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService",
+        "status": "passed",
+        "seconds": 0.126,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService[34]",
+        "status": "passed",
+        "seconds": 0.17,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker",
+        "status": "passed",
+        "seconds": 0.076,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker[34]",
+        "status": "passed",
+        "seconds": 0.07,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "serviceWithNoSessionStopsInsteadOfInventingOrRestarting",
+        "status": "passed",
+        "seconds": 0.052,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "case": "serviceWithNoSessionStopsInsteadOfInventingOrRestarting[34]",
+        "status": "passed",
+        "seconds": 0.051,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "actualDatabaseReopenRestoresActionsAndDoesNotDuplicateValidation",
+        "status": "passed",
+        "seconds": 0.069,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "actualDatabaseReopenRestoresActionsAndDoesNotDuplicateValidation[34]",
+        "status": "passed",
+        "seconds": 0.08,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "attachDetachAndNewOwnerKeepDurableSessionAndClock",
+        "status": "passed",
+        "seconds": 0.038,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "attachDetachAndNewOwnerKeepDurableSessionAndClock[34]",
+        "status": "passed",
+        "seconds": 0.044,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "cancellingActivityAwaitDoesNotCancelAcceptedAtomicWrite",
+        "status": "passed",
+        "seconds": 0.038,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "cancellingActivityAwaitDoesNotCancelAcceptedAtomicWrite[34]",
+        "status": "passed",
+        "seconds": 0.055,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "cueIsNotReplayedAfterRuntimeRestorationAndTwoOwnersClaimOnce",
+        "status": "passed",
+        "seconds": 0.137,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "cueIsNotReplayedAfterRuntimeRestorationAndTwoOwnersClaimOnce[34]",
+        "status": "passed",
+        "seconds": 0.218,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "destroyedOwnerCannotWriteOrClaimACueForNewActivity",
+        "status": "passed",
+        "seconds": 0.04,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "destroyedOwnerCannotWriteOrClaimACueForNewActivity[34]",
+        "status": "passed",
+        "seconds": 0.041,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "differentTapIdsAgainstSameRevisionCannotConsumeTwoSets",
+        "status": "passed",
+        "seconds": 3.377,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "differentTapIdsAgainstSameRevisionCannotConsumeTwoSets[34]",
+        "status": "passed",
+        "seconds": 3.597,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "duplicateCorrectionHasOneCorrectionStampAndPreservesRawResultVersion",
+        "status": "passed",
+        "seconds": 0.054,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "duplicateCorrectionHasOneCorrectionStampAndPreservesRawResultVersion[34]",
+        "status": "passed",
+        "seconds": 0.052,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "expiredCueCannotBeReclaimedEvenAfterBoundedBookkeepingEvictsIt",
+        "status": "passed",
+        "seconds": 1.419,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "expiredCueCannotBeReclaimedEvenAfterBoundedBookkeepingEvictsIt[34]",
+        "status": "passed",
+        "seconds": 1.48,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "fiftyReplaysThroughTwoRuntimesCreateOneResultAndOneEvent",
+        "status": "passed",
+        "seconds": 0.141,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "fiftyReplaysThroughTwoRuntimesCreateOneResultAndOneEvent[34]",
+        "status": "passed",
+        "seconds": 0.113,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "finishAndAbortRepeatedHaveOneActivityAndNoZombieObserver",
+        "status": "passed",
+        "seconds": 0.066,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "finishAndAbortRepeatedHaveOneActivityAndNoZombieObserver[34]",
+        "status": "passed",
+        "seconds": 0.085,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites",
+        "status": "passed",
+        "seconds": 0.037,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites[34]",
+        "status": "passed",
+        "seconds": 0.053,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "invalidCommandClockAndMalformedRevisionCannotWrite",
+        "status": "passed",
+        "seconds": 0.029,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "invalidCommandClockAndMalformedRevisionCannotWrite[34]",
+        "status": "passed",
+        "seconds": 0.029,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "invalidRestoredStateAndUnknownSchemaFailClosedWithoutReset",
+        "status": "passed",
+        "seconds": 0.022,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "invalidRestoredStateAndUnknownSchemaFailClosedWithoutReset[34]",
+        "status": "passed",
+        "seconds": 0.023,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "legacySessionRestoresWithExplicitUnknownTotal",
+        "status": "passed",
+        "seconds": 0.024,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "legacySessionRestoresWithExplicitUnknownTotal[34]",
+        "status": "passed",
+        "seconds": 0.056,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "liveAddReplaceRemoveReorderAndUndoAreObservedFromSameJournal",
+        "status": "passed",
+        "seconds": 0.127,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "liveAddReplaceRemoveReorderAndUndoAreObservedFromSameJournal[34]",
+        "status": "passed",
+        "seconds": 0.179,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "ordinaryStoreFailureIsExplicitAndDoesNotExposePayload",
+        "status": "passed",
+        "seconds": 0.026,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "ordinaryStoreFailureIsExplicitAndDoesNotExposePayload[34]",
+        "status": "passed",
+        "seconds": 0.027,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "pauseAndStepAtSameClockUseRevisionInsteadOfTimeHeuristic",
+        "status": "passed",
+        "seconds": 0.054,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "pauseAndStepAtSameClockUseRevisionInsteadOfTimeHeuristic[34]",
+        "status": "passed",
+        "seconds": 0.038,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "redFlagAddedBeforeCommitBlocksResumeThroughNotificationPath",
+        "status": "passed",
+        "seconds": 0.047,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "redFlagAddedBeforeCommitBlocksResumeThroughNotificationPath[34]",
+        "status": "passed",
+        "seconds": 0.069,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "replacingCurrentDurationStepClearsOnlyItsWorkTimerAndKeepsPriorResults",
+        "status": "passed",
+        "seconds": 0.043,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "replacingCurrentDurationStepClearsOnlyItsWorkTimerAndKeepsPriorResults[34]",
+        "status": "passed",
+        "seconds": 0.037,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult",
+        "status": "passed",
+        "seconds": 0.07,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult[34]",
+        "status": "passed",
+        "seconds": 0.035,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "screenAndNotificationPauseThenRepeatedResumeAreIdempotent",
+        "status": "passed",
+        "seconds": 0.054,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "screenAndNotificationPauseThenRepeatedResumeAreIdempotent[34]",
+        "status": "passed",
+        "seconds": 0.049,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "staleFinishMustBeRecheckedAfterLastResultWrite",
+        "status": "passed",
+        "seconds": 0.052,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "staleFinishMustBeRecheckedAfterLastResultWrite[34]",
+        "status": "passed",
+        "seconds": 0.08,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "staleResumeFromAnEarlierPauseCannotResumeANewPause",
+        "status": "passed",
+        "seconds": 0.042,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "case": "staleResumeFromAnEarlierPauseCannotResumeANewPause[34]",
+        "status": "passed",
+        "seconds": 0.049,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AppLockJourneyTest",
+        "case": "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft",
+        "status": "passed",
+        "seconds": 6.639,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AppLockJourneyTest",
+        "case": "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]",
+        "status": "passed",
+        "seconds": 6.074,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AppLockJourneyTest",
+        "case": "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]",
+        "status": "passed",
+        "seconds": 5.593,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "aSuccessfulCallbackIsConsumedAndErasingAnotherThreadDoesNotCancelThisSend",
+        "status": "passed",
+        "seconds": 0.038,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "aSuccessfulCallbackIsConsumedAndErasingAnotherThreadDoesNotCancelThisSend[34]",
+        "status": "passed",
+        "seconds": 0.036,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "disabledHealthExcludesImportedActivitiesFieldProvenanceReplayAndPrewarmButKeepsVoluntaryText",
+        "status": "passed",
+        "seconds": 0.292,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "disabledHealthExcludesImportedActivitiesFieldProvenanceReplayAndPrewarmButKeepsVoluntaryText[34]",
+        "status": "passed",
+        "seconds": 0.374,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes",
+        "status": "passed",
+        "seconds": 2.873,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes[34]",
+        "status": "passed",
+        "seconds": 3.287,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "voluntaryAnswerAndDiagnosticCopiesCarryTheSystemSensitiveMarker",
+        "status": "passed",
+        "seconds": 0.032,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+        "case": "voluntaryAnswerAndDiagnosticCopiesCarryTheSystemSensitiveMarker[34]",
+        "status": "passed",
+        "seconds": 0.032,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+        "case": "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork",
+        "status": "passed",
+        "seconds": 0.315,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+        "case": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+        "status": "passed",
+        "seconds": 9.07,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+        "case": "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+        "status": "passed",
+        "seconds": 2.284,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "case": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+        "status": "passed",
+        "seconds": 0.182,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "case": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+        "status": "passed",
+        "seconds": 4.085,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "case": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+        "status": "passed",
+        "seconds": 0.296,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "case": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+        "status": "passed",
+        "seconds": 0.438,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "case": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+        "status": "passed",
+        "seconds": 0.197,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer",
+        "status": "passed",
+        "seconds": 0.14,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer[34]",
+        "status": "passed",
+        "seconds": 0.216,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository",
+        "status": "passed",
+        "seconds": 2.901,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository[34]",
+        "status": "passed",
+        "seconds": 3.504,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "anInvalidPurgeDoesNotInvalidateAValidSend",
+        "status": "passed",
+        "seconds": 0.036,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "anInvalidPurgeDoesNotInvalidateAValidSend[34]",
+        "status": "passed",
+        "seconds": 0.03,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners",
+        "status": "passed",
+        "seconds": 0.039,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners[34]",
+        "status": "passed",
+        "seconds": 0.039,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "committingBeforePurgeLeavesNoPayloadOrMetadata",
+        "status": "passed",
+        "seconds": 0.041,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "committingBeforePurgeLeavesNoPayloadOrMetadata[34]",
+        "status": "passed",
+        "seconds": 0.042,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "simultaneousCommitAndPurgeNeverResurrectTheConversation",
+        "status": "passed",
+        "seconds": 0.186,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "simultaneousCommitAndPurgeNeverResurrectTheConversation[34]",
+        "status": "passed",
+        "seconds": 0.135,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+        "status": "passed",
+        "seconds": 0.093,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]",
+        "status": "passed",
+        "seconds": 0.104,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSavedObjectsJourneyTest",
+        "case": "savedProgramReceiptSurvivesRecreationAndOpensSameProgramAsHub",
+        "status": "passed",
+        "seconds": 6.865,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "a long thread keeps counting every turn, so the model conversation is reused past twelve",
+        "status": "passed",
+        "seconds": 0.136,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "a timeout falls back on the engine sentence without losing the turn",
+        "status": "passed",
+        "seconds": 0.092,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "alors refers to the goal named in the previous turn",
+        "status": "passed",
+        "seconds": 0.181,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "confirmation is atomic, keeps the answer, and cannot replay the same turn",
+        "status": "passed",
+        "seconds": 0.075,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "conversation retrieval remains isolated beyond the latest global turns",
+        "status": "passed",
+        "seconds": 0.176,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn",
+        "status": "passed",
+        "seconds": 0.08,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "the engine computes, the model explains, and the reply is streamed then stored",
+        "status": "passed",
+        "seconds": 0.065,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "the model claiming a write creates nothing and its sentence is not shown",
+        "status": "passed",
+        "seconds": 3.861,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "case": "without a model the engine answers, and says why in the diagnostics",
+        "status": "passed",
+        "seconds": 0.065,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+        "case": "shortResumeRestoresAnchorRatherThanLatest",
+        "status": "passed",
+        "seconds": 3.807,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+        "case": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+        "status": "passed",
+        "seconds": 0.439,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+        "case": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+        "status": "passed",
+        "seconds": 0.162,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.CalibrationJourneyTest",
+        "case": "detailsAndPreviewKeepTheChosenDoseAndStartOnlyOnExplicitValidation",
+        "status": "passed",
+        "seconds": 8.355,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.CalibrationJourneyTest",
+        "case": "journalExplainsMissingMarginAndCorrectionUnlocksOrdinaryNextSession",
+        "status": "passed",
+        "seconds": 0.907,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.CalibrationJourneyTest",
+        "case": "loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention",
+        "status": "passed",
+        "seconds": 1.163,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated",
+        "status": "passed",
+        "seconds": 8.927,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+        "status": "passed",
+        "seconds": 9.025,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+        "status": "passed",
+        "seconds": 6.181,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+        "status": "passed",
+        "seconds": 6.685,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+        "status": "passed",
+        "seconds": 3.872,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+        "status": "passed",
+        "seconds": 3.709,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+        "status": "passed",
+        "seconds": 1.015,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.CoachJourneyTest",
+        "case": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+        "status": "passed",
+        "seconds": 1.01,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+        "case": "assistantRecoversCommittedHistoryAndViewportButNeverPromotesAnUncommittedStream",
+        "status": "passed",
+        "seconds": 0.304,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+        "case": "confirmedOutdoorWaypointsSurviveColdReopenAndTemporaryUndoCannotAuthorizeOldGeometry",
+        "status": "passed",
+        "seconds": 3.157,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+        "case": "voluntaryStreamingStopCommitsItsActualResultAndRebuildsTheRuntimeFromThatResult",
+        "status": "passed",
+        "seconds": 0.115,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+        "case": "dateOnlyRemainsUnknownAcrossSummaryEnduranceCalendarAndCapacityFacts",
+        "status": "passed",
+        "seconds": 0.345,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+        "case": "overviewAndSportDistributionCountAllActivitiesButSeparateReviewedDurationFromMissingDuration",
+        "status": "passed",
+        "seconds": 5.804,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+        "case": "unresolvedLatestIsVisibleWithoutInventedBenchmarksAndStillOpensItsOriginalSources",
+        "status": "passed",
+        "seconds": 0.523,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+        "case": "EditMachineBoundsThenChooseExactWorkAndWarmupLoads",
+        "status": "passed",
+        "seconds": 10.039,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+        "case": "EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]",
+        "status": "passed",
+        "seconds": 11.12,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+        "case": "EditMachineBoundsThenChooseExactWorkAndWarmupLoads[35]",
+        "status": "passed",
+        "seconds": 9.645,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "exercise draft and open discard survive restoration without creating an objective",
+        "status": "passed",
+        "seconds": 0.734,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "exercise draft and open discard survive restoration without creating an objective[34]",
+        "status": "passed",
+        "seconds": 0.717,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "free distance can return change distance restore and save the retained target once",
+        "status": "passed",
+        "seconds": 5.258,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "free distance can return change distance restore and save the retained target once[34]",
+        "status": "passed",
+        "seconds": 6.465,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "free distance guard also protects a retained target after distance is cleared",
+        "status": "passed",
+        "seconds": 0.761,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "free distance guard also protects a retained target after distance is cleared[34]",
+        "status": "passed",
+        "seconds": 0.56,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "running edit preserves canonical metadata and inheritance until explicit save",
+        "status": "passed",
+        "seconds": 0.216,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+        "case": "running edit preserves canonical metadata and inheritance until explicit save[34]",
+        "status": "passed",
+        "seconds": 0.178,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+        "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore",
+        "status": "passed",
+        "seconds": 34.934,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+        "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]",
+        "status": "passed",
+        "seconds": 36.557,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise",
+        "status": "passed",
+        "seconds": 0.819,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[34]",
+        "status": "passed",
+        "seconds": 0.746,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[35]",
+        "status": "passed",
+        "seconds": 0.732,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults",
+        "status": "passed",
+        "seconds": 5.8,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[34]",
+        "status": "passed",
+        "seconds": 7.394,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[35]",
+        "status": "passed",
+        "seconds": 5.965,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "proposedDoseCanBeEditedAndKeepsItsOriginalRationale",
+        "status": "passed",
+        "seconds": 0.835,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "proposedDoseCanBeEditedAndKeepsItsOriginalRationale[34]",
+        "status": "passed",
+        "seconds": 0.765,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "proposedDoseCanBeEditedAndKeepsItsOriginalRationale[35]",
+        "status": "passed",
+        "seconds": 0.736,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft",
+        "status": "passed",
+        "seconds": 1.019,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[34]",
+        "status": "passed",
+        "seconds": 1.303,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[35]",
+        "status": "passed",
+        "seconds": 1.13,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults",
+        "status": "passed",
+        "seconds": 2.214,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[34]",
+        "status": "passed",
+        "seconds": 2.541,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.LiveEditJourneyTest",
+        "case": "replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[35]",
+        "status": "passed",
+        "seconds": 2.171,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the bottom bar opens Today",
+        "status": "passed",
+        "seconds": 0.438,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the bottom bar opens progress",
+        "status": "passed",
+        "seconds": 0.132,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the bottom bar opens the assistant",
+        "status": "passed",
+        "seconds": 0.234,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the bottom bar opens the goals trajectory",
+        "status": "passed",
+        "seconds": 0.357,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the feature finder opens the body map",
+        "status": "passed",
+        "seconds": 0.247,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens guided tests",
+        "status": "passed",
+        "seconds": 0.206,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens routes",
+        "status": "passed",
+        "seconds": 0.403,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens settings",
+        "status": "passed",
+        "seconds": 0.157,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens synchronisation",
+        "status": "passed",
+        "seconds": 0.303,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens the body map and not the route planner",
+        "status": "passed",
+        "seconds": 0.314,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens the exercise library",
+        "status": "passed",
+        "seconds": 0.295,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens the local health destination and keeps imports in the source hub",
+        "status": "passed",
+        "seconds": 0.399,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens the profile",
+        "status": "passed",
+        "seconds": 6.706,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the product hub opens the programmes hub",
+        "status": "passed",
+        "seconds": 0.367,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the quick access shortcut for tests opens the tests screen",
+        "status": "passed",
+        "seconds": 0.247,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the sync hub actually opens Health Connect",
+        "status": "passed",
+        "seconds": 0.328,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the sync hub actually opens Samsung Health",
+        "status": "passed",
+        "seconds": 0.355,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the sync hub actually opens the file import",
+        "status": "passed",
+        "seconds": 0.283,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.NavigationRoutesTest",
+        "case": "the sync hub does not claim a synchronisation that never happened",
+        "status": "passed",
+        "seconds": 0.229,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "datedRawHistoricalAndRecentValuesRemainDistinctOnScreen",
+        "status": "passed",
+        "seconds": 0.365,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "datedRawHistoricalAndRecentValuesRemainDistinctOnScreen[34]",
+        "status": "passed",
+        "seconds": 0.375,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad",
+        "status": "passed",
+        "seconds": 0.154,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad[34]",
+        "status": "passed",
+        "seconds": 0.151,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "qualityTabCanOpenTheCorrespondingExerciseAnalysis",
+        "status": "passed",
+        "seconds": 5.624,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "qualityTabCanOpenTheCorrespondingExerciseAnalysis[34]",
+        "status": "passed",
+        "seconds": 6.587,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues",
+        "status": "passed",
+        "seconds": 0.505,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+        "case": "runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues[34]",
+        "status": "passed",
+        "seconds": 0.531,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.PlanningJourneyTest",
+        "case": "changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview",
+        "status": "passed",
+        "seconds": 0.93,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.PlanningJourneyTest",
+        "case": "committedInventoryChangeIsCheckedBeforeTheUiReceivesIt",
+        "status": "passed",
+        "seconds": 0.433,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.PlanningJourneyTest",
+        "case": "nextSessionShowsTheLoadChangeAndStartsExactlyThePreviewedPrescription",
+        "status": "passed",
+        "seconds": 0.669,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.PlanningJourneyTest",
+        "case": "recoveryPreviewDoesNotAdvanceAStageAndKeepsTheRecordedSessionIntact",
+        "status": "passed",
+        "seconds": 7.626,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+        "case": "healthAndAssistantContextOwnPrivacyIndependentlyThroughRestoreAndGlobalLock",
+        "status": "passed",
+        "seconds": 6.891,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Programs2027PlatformJourneyTest",
+        "case": "catalogSeedsTheRealGoalAndRequestsTheExactBenchmarkWithAContextualReturn",
+        "status": "passed",
+        "seconds": 3.773,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Programs2027PlatformJourneyTest",
+        "case": "startingFromAProgramOpensTheRealLiveRuntimeInsteadOfItsParentHub",
+        "status": "passed",
+        "seconds": 6.859,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Progress2027JourneyTest",
+        "case": "aSessionInADifferentContextStaysVisibleButIsNotCompared",
+        "status": "passed",
+        "seconds": 0.217,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Progress2027JourneyTest",
+        "case": "anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo",
+        "status": "passed",
+        "seconds": 0.093,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Progress2027JourneyTest",
+        "case": "theChartIsAnInstrumentAndSaysWhatIsNotComparable",
+        "status": "passed",
+        "seconds": 0.252,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Progress2027JourneyTest",
+        "case": "thePeriodChangesTheFactsAndNothingIsInvented",
+        "status": "passed",
+        "seconds": 5.428,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Progress2027JourneyTest",
+        "case": "withoutDataTheStoryStartsHereWithoutZeros",
+        "status": "passed",
+        "seconds": 0.102,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "developer diagnostics are off by default and gate the engine badge toggle",
+        "status": "passed",
+        "seconds": 0.354,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "secondaryTrainingDestinationsRemainReachable",
+        "status": "passed",
+        "seconds": 0.224,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "settings is reachable from Plus and its toggles persist",
+        "status": "passed",
+        "seconds": 0.266,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the Programmes hub names the three usages and keeps every plan reachable",
+        "status": "passed",
+        "seconds": 0.424,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the appearance choice is stored and overrides the system theme",
+        "status": "passed",
+        "seconds": 0.238,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the assistant bar keeps its secondary actions in an overflow menu",
+        "status": "passed",
+        "seconds": 0.332,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the bottom bar holds five destinations at phone width",
+        "status": "passed",
+        "seconds": 0.222,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the composer accepts a multi-line message and keeps its send control",
+        "status": "passed",
+        "seconds": 0.598,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the engine diagnostic badge is hidden by default",
+        "status": "passed",
+        "seconds": 0.253,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the inference memory profile is an explicit persisted choice",
+        "status": "passed",
+        "seconds": 0.34,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the normal interface never names the inference runtime",
+        "status": "passed",
+        "seconds": 0.281,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "the raw model smoke test is reachable from settings with its three canned prompts",
+        "status": "passed",
+        "seconds": 7.448,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "theFinderStillListsEverySecondaryDestination",
+        "status": "passed",
+        "seconds": 0.588,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+        "case": "without a model the thread shows a compact banner that leads to the settings",
+        "status": "passed",
+        "seconds": 0.295,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Run52ProductShellTest",
+        "case": "explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite",
+        "status": "passed",
+        "seconds": 1.156,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Run52ProductShellTest",
+        "case": "populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText",
+        "status": "passed",
+        "seconds": 8.038,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+        "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance",
+        "status": "passed",
+        "seconds": 12.86,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+        "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]",
+        "status": "passed",
+        "seconds": 14.105,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.RunningProgramsJourneyTest",
+        "case": "AdaptiveProgramIsReachableShowsCompleteOptionalSessionsAndStartsWithoutInventingAResult",
+        "status": "passed",
+        "seconds": 6.18,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.RunningProgramsJourneyTest",
+        "case": "AdaptiveProgramIsReachableShowsCompleteOptionalSessionsAndStartsWithoutInventingAResult[34]",
+        "status": "passed",
+        "seconds": 7.305,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Training2027JourneyTest",
+        "case": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown",
+        "status": "passed",
+        "seconds": 0.77,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Training2027JourneyTest",
+        "case": "busyEquipmentWaitsAndComesBackFromTheRail",
+        "status": "passed",
+        "seconds": 0.422,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Training2027JourneyTest",
+        "case": "pauseLeavesOnlyResume",
+        "status": "passed",
+        "seconds": 0.379,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Training2027JourneyTest",
+        "case": "restNeverAdvancesByItselfAndUndoRemovesTheSet",
+        "status": "passed",
+        "seconds": 0.25,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Training2027JourneyTest",
+        "case": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone",
+        "status": "passed",
+        "seconds": 0.403,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Training2027JourneyTest",
+        "case": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap",
+        "status": "passed",
+        "seconds": 4.7,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "accidentalValidationCanBeUndoneFromTheLiveSession",
+        "status": "passed",
+        "seconds": 5.64,
+        "last_run": "retry3"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "accidentalValidationCanBeUndoneFromTheLiveSession[34]",
+        "status": "passed",
+        "seconds": 6.781,
+        "last_run": "retry3"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "accidentalValidationCanBeUndoneFromTheLiveSession[35]",
+        "status": "passed",
+        "seconds": 5.458,
+        "last_run": "retry3"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "assistantConversationDoesNotBlockScreenshots",
+        "status": "passed",
+        "seconds": 0.191,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "assistantConversationDoesNotBlockScreenshots[34]",
+        "status": "passed",
+        "seconds": 0.216,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "assistantConversationDoesNotBlockScreenshots[35]",
+        "status": "passed",
+        "seconds": 0.216,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity",
+        "status": "passed",
+        "seconds": 6.889,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity[34]",
+        "status": "passed",
+        "seconds": 7.629,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity[35]",
+        "status": "passed",
+        "seconds": 6.186,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "editingAValidatedSeriesKeepsTheSessionPositionAndTimers",
+        "status": "passed",
+        "seconds": 1.024,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "editingAValidatedSeriesKeepsTheSessionPositionAndTimers[34]",
+        "status": "passed",
+        "seconds": 1.037,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "editingAValidatedSeriesKeepsTheSessionPositionAndTimers[35]",
+        "status": "passed",
+        "seconds": 1.228,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "emptyJournalDoesNotInventPerformanceAndNavigationWorks",
+        "status": "passed",
+        "seconds": 0.628,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "emptyJournalDoesNotInventPerformanceAndNavigationWorks[34]",
+        "status": "passed",
+        "seconds": 0.693,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "emptyJournalDoesNotInventPerformanceAndNavigationWorks[35]",
+        "status": "passed",
+        "seconds": 0.681,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved",
+        "status": "passed",
+        "seconds": 0.877,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved[34]",
+        "status": "passed",
+        "seconds": 0.764,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved[35]",
+        "status": "passed",
+        "seconds": 0.876,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt",
+        "status": "passed",
+        "seconds": 0.449,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt[34]",
+        "status": "passed",
+        "seconds": 0.48,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt[35]",
+        "status": "passed",
+        "seconds": 0.515,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail",
+        "status": "passed",
+        "seconds": 1.112,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail[34]",
+        "status": "passed",
+        "seconds": 1.523,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail[35]",
+        "status": "passed",
+        "seconds": 1.261,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded",
+        "status": "passed",
+        "seconds": 5.187,
+        "last_run": "today-entry-final"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded[34]",
+        "status": "passed",
+        "seconds": 6.592,
+        "last_run": "today-entry-final"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded[35]",
+        "status": "passed",
+        "seconds": 5.196,
+        "last_run": "today-entry-final"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise",
+        "status": "passed",
+        "seconds": 0.603,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise[34]",
+        "status": "passed",
+        "seconds": 0.725,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise[35]",
+        "status": "passed",
+        "seconds": 0.678,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "mapMakesAllThreeTravelModesDiscoverable",
+        "status": "passed",
+        "seconds": 0.643,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "mapMakesAllThreeTravelModesDiscoverable[34]",
+        "status": "passed",
+        "seconds": 0.724,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "mapMakesAllThreeTravelModesDiscoverable[35]",
+        "status": "passed",
+        "seconds": 0.721,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "preferencesSaveDecimalMinutesAndReopenTheSamePace",
+        "status": "passed",
+        "seconds": 0.418,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "preferencesSaveDecimalMinutesAndReopenTheSamePace[34]",
+        "status": "passed",
+        "seconds": 0.39,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "case": "preferencesSaveDecimalMinutesAndReopenTheSamePace[35]",
+        "status": "passed",
+        "seconds": 0.571,
+        "last_run": "retry"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2AccessibilityTest",
+        "case": "anUnknownTimerNeverFallsBackToItsTargetAndBackgroundExpiryHasNoSignal",
+        "status": "passed",
+        "seconds": 5.398,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2AccessibilityTest",
+        "case": "largeTextControlsAndRailHaveNamedActionsAndRealTouchTargetsInBothThemes",
+        "status": "passed",
+        "seconds": 0.507,
+        "last_run": "complete"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "case": "calculationsRunOffMain",
+        "status": "passed",
+        "seconds": 0.069,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "case": "goalRoadmapWithLongJournal",
+        "status": "passed",
+        "seconds": 4.184,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "case": "programsWithLongHistory",
+        "status": "passed",
+        "seconds": 0.246,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "case": "progressWithLongJournal",
+        "status": "passed",
+        "seconds": 0.279,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "case": "runtimeAttachDetachAndAssistantLongThreadReconstruction",
+        "status": "passed",
+        "seconds": 8.576,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "case": "trainingOpening",
+        "status": "passed",
+        "seconds": 0.425,
+        "last_run": "retry2"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2SavedStateJourneyTest",
+        "case": "assistantDraftStaysInViewModelAndNeverEntersSavedState",
+        "status": "passed",
+        "seconds": 2.655,
+        "last_run": "after-cleanup"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2SavedStateJourneyTest",
+        "case": "liveDraftAndMonotonicSessionSurviveSavedStateWithoutAValidationOrDuplicateOwner",
+        "status": "passed",
+        "seconds": 8.684,
+        "last_run": "after-cleanup"
+      }
+    ],
+    "runs": [
+      {
+        "run": "complete",
+        "executions": 264,
+        "failures": 20
+      },
+      {
+        "run": "retry",
+        "executions": 74,
+        "failures": 14
+      },
+      {
+        "run": "retry2",
+        "executions": 51,
+        "failures": 8
+      },
+      {
+        "run": "retry3",
+        "executions": 8,
+        "failures": 1
+      },
+      {
+        "run": "program-final",
+        "executions": 1,
+        "failures": 0
+      },
+      {
+        "run": "after-cleanup",
+        "executions": 17,
+        "failures": 1
+      },
+      {
+        "run": "today-entry-clipped-bounds",
+        "executions": 3,
+        "failures": 3
+      },
+      {
+        "run": "today-entry-final",
+        "executions": 3,
+        "failures": 0
+      }
+    ],
+    "method": "Latest result per class/case; retries deduplicated. Old locators/layout assumptions ported without weakening domain assertions. Post-cleanup subset checks actual entry points and preserved correction/SavedState capabilities."
+  },
+  "tcx_import": {
+    "module": ":connectors:testDebugUnitTest",
+    "runner": "JUnit pure parser tests within Android module",
+    "executions": 7,
+    "failures": 0,
+    "cases": [
+      "declaredSportIsNeverSilentlyTruncated",
+      "extensionElementsCannotInjectActivityOrLapTotals",
+      "invalidReceptionTimestampCannotOverflowFutureDateGuard",
+      "lap totals are used once and trackpoint distances are not added",
+      "external entities and future timestamps are rejected",
+      "duplicateLapMetricsCannotMakeAnIncompleteTotalAppearComplete",
+      "missing lap metrics remain unknown rather than reporting a partial total"
+    ]
+  },
+  "jvm": {
+    "runner": "JUnitCore 4.13.2, Kotlin compiler 2.4.20, JDK 17",
+    "executions": 279,
+    "failures": 0,
+    "classes": [
+      "com.programmesport.AssistantConversationPromptTest",
+      "com.programmesport.AssistantEngineDiagnosisTest",
+      "com.programmesport.AssistantGatewayTest",
+      "com.programmesport.AssistantGreetingAndSafetyTest",
+      "com.programmesport.AssistantHealthMetricContextTest",
+      "com.programmesport.AssistantHealthTest",
+      "com.programmesport.AssistantIntakeTest",
+      "com.programmesport.AssistantIntelligenceTest",
+      "com.programmesport.AssistantModelPrivacyTest",
+      "com.programmesport.AssistantOrchestratorTest",
+      "com.programmesport.AssistantPlanEnvelopeTest",
+      "com.programmesport.AssistantPrivacyPolicyTest",
+      "com.programmesport.AssistantPromptBudgetTest",
+      "com.programmesport.AssistantPromptRoutingTest",
+      "com.programmesport.AssistantReplyComposerTest",
+      "com.programmesport.AssistantReplyGuardTest",
+      "com.programmesport.AssistantSelectedContextTest",
+      "com.programmesport.AssistantSignalsTest",
+      "com.programmesport.AssistantTurnPlannerTest",
+      "com.programmesport.AssistantTurnRunnerTest",
+      "com.programmesport.AssistantViewportPolicyTest",
+      "com.programmesport.AssistantWithoutModelTest",
+      "com.programmesport.LiveSessionEditingTest",
+      "com.programmesport.SessionTest",
+      "com.programmesport.SessionTimeTest",
+      "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "com.programmesport.experience.assistant.AssistantResumeTest",
+      "com.programmesport.experience.programs.ProgramsHubTest",
+      "com.programmesport.experience.progress.ProgressUniverseTest",
+      "com.programmesport.experience.training.TrainingEngineTest"
+    ],
+    "classpath": "Module-declared dependencies only for test compilation; compiler tooling dependencies kept separate. Actual Android Gradle also compiled production modules."
+  },
+  "delivery_control": {
+    "executions": 14,
+    "failures": 0,
+    "new_surface": "Progress2027Kt required; historical ProgressHomeScreenKt alone refused",
+    "actual_apk": "NOT BUILT OR CHECKED; synthetic ZIP regression only"
+  },
+  "toolchain": {
+    "Gradle": "9.6.0",
+    "Java Android": "21.0.12+8",
+    "compileSdk": "37 (platform 37.0 revision 2)",
+    "Robolectric SDKs": [
+      34,
+      35,
+      36
+    ],
+    "Samsung AAR": "official 1.1.0",
+    "Samsung AAR SHA256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "dependency_verification": "strict, unchanged metadata",
+    "transport": "temporary init script and local Maven transport; no repo Gradle/API/version simplification",
+    "provenance": "Compiled converged worktree before checkpoint. Generated BuildConfig SOURCE_REVISION names base HEAD, not an APK of the future checkpoint."
+  },
+  "timings": {
+    "kind": "Synthetic Robolectric semantics readiness including Compose/JVM initialization; no phone/GPU/battery inference",
+    "dataset": {
+      "activities": 1000,
+      "goals": 12,
+      "assistant_turns": 1000
+    },
+    "first_sample_ms": {
+      "training": 1044,
+      "programs": 278,
+      "progress": 151,
+      "runtime_1000_attach_detach": 4,
+      "assistant_reconstruction": 2001,
+      "assistant_resume": 482
+    },
+    "roadmap_and_later_class_sample_ms": {
+      "goal_roadmap": 990,
+      "training": 294,
+      "programs": 161,
+      "progress": 187,
+      "runtime_1000_attach_detach": 4,
+      "assistant_reconstruction": 2003,
+      "assistant_resume": 433
+    },
+    "off_main": "computed worker asserted off Android Main; programs, progress, coach/program roadmaps and adaptive running use it",
+    "runtime": "Owner count unchanged after 1000 cycles"
+  },
+  "visual_qa": {
+    "font_scale": 2.0,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "reduced_motion": true,
+    "touch_controls": "named actions, bounds >=48dp verified on actual new Training surface",
+    "render_SHA256": {
+      "wave2-training-200-light.png": "6fabff9c2b86c1351ae38101ae9b5ad47a3c0d022abaff17e3a48b5d8535be0e",
+      "wave2-training-200-dark.png": "b74737ed8ac947382806a94911e5d7a9a8a3e263535761a9a65a06de88187549"
+    },
+    "inspection": "Both renders inspected; fixed action remains readable, scroll preserves full content"
+  },
+  "test_source_SHA256": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantThreadPlatformTest.kt": "fd07eff321e7b3d4727b3844cb3a53f2373cf71d1d2686642e68c4626369bd4f",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt": "9f903224734140588cb48695d415f5a05a89d8396f1a429b1153f9d7b5e58a4c",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt": "6e446cc29d952aa935649327c00633619743280c8ca166713890b9f90bcb17a7",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalsJourneyTest.kt": "e0ae9cb8c4257bd04401ca665f045e53e44e573fcfb4b5310b96dc4e87619e30",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt": "ac1572fc63ecad2660d7da8dac15e32a61d84d4431bd2d9561252abb5b987a9b",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningProgramsJourneyTest.kt": "96d93649c29f8d2173d5089bd1050580a6dbaed6cdec92ac29dd572d7d3744e1",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionAndroidTest.kt": "e88b58ca37cf336df8448d1438fb7d49cd28b398b8e240a7dcb8391a2e142b4d",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationJourneyTest.kt": "2e33656a33bbbbfe15329b97a776cd80b90dcb0a1dbd0ea5f525aa581e65e085",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ColdRepositoryRecoveryTest.kt": "be70b2044807357aac1ebe480228994a23341895d7c1209e2c7f79e1b6333584",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NavigationRoutesTest.kt": "cd730011b13ea4c7fd1533be67855e0995828ad8ce0f917669a0afbbf780637f",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PerformanceReviewJourneyTest.kt": "a32cca8db7f9b38e5633042de16e9c794ec3e2b0bc740b3c173f9f3e286f2b2e",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Progress2027JourneyTest.kt": "f6c7ed9f27dea45b968b850616686f2f0939130d671f7712f9d4bd171141fb59",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditJourneyTest.kt": "083c6874d40031c5e6d99813fa969254a8a0ad17b6a36aa00d135cf092d65672",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalDraftFormsJourneyTest.kt": "8d748bb8c55cb23d98cd020e3d5e235f1a293fd0bd7689eaab4a10c355b13eb2",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt": "c130965a0b4e0c3a0a18c9ef7dcd48e4d7eb0f10e525f3368e763518a7974e4d",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLifecyclePlatformTest.kt": "994c25445bb1cb87eae02b2780419538e04984b2b53ed9395ae282aca5d93030",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt": "2e472e7091c46295ca2f94b34e49cccb19aa41d3c794058031963d78d2f299d7",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RecetteGalaxyRegressionTest.kt": "d2f153c6720b427a52c9e383747119e5bf6ab38408393e8b26bc639ad78be783",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt": "5076c5de246e6cd69242e196451dfd805f022ace1575a35b876d86dfa15b7cf8",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2SavedStateJourneyTest.kt": "c5f71a0b39eb243db281aa60a59034fe1107888c4d274cd0226d4e06f5682d8e",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2AccessibilityTest.kt": "b8c4218b1bdc1a97bcce6038ffaf5acaf9e98ebec9a354a0e98f1205b82c929c",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantBoundaryConvergenceTest.kt": "c28eb3f86721f2e2b740263a588a48be366124b96a890b81ce9fef0f6ea4c371",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPurgeRaceTest.kt": "cde539dee638b96ab2d89dc37fe0709beb10c8c91174e7305e0468af09c41ddb",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSavedObjectsJourneyTest.kt": "e5b2225b7d757c8160d515131593b7f9ecf868382259f8c06bf2f3430eb0241b",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AppLockJourneyTest.kt": "70fae895d4020613717ff9fd87ce1fb3c1f30ea06d6e3e0340fa9609ceeb3056",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PrivacySurfaceLifecycleTest.kt": "7c3a9f46352f2996fed2c2dbb8d85f2923db2f7e8dd0bb034efb94d05a2a41b6",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantContextV2JourneyTest.kt": "4fb6300e1b0eda01d11eb583f0a9a0623a9cdbbbd6d08df2b24f87b3a5341336",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Programs2027PlatformJourneyTest.kt": "e0808a21c2d1a36840ad24dff93fda03288783bbb24afe6c9e15dc7a1352b82f",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt": "cc3f03d6d8998a8f5785cda3c458a554efc6e6db3c85e31a63cbe599c3918c33",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EnduranceReviewV2JourneyTest.kt": "0723558d944b2d45bb862526e8b519dc22fdaab3c650e47605e24ae9c67fdef1",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt": "d01c05e22e8e5862330b8203668691f5df5afc4e280922ac3c0827c41b9e5063",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionTest.kt": "bc1b706d931777db2dcf99ca134d63a1be44151d147dce41cd07c88fe5c2b45b",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt": "d232cd44ad0710104f0aa8a252545eb27f5cccc734aefe3da18339506c396036"
+  },
+  "source_SHA256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "60e27cf51f0ff7c4893807bf15641504171ce98f6145b9301ebda16f92ef7cbc",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "13ec938f7dd409426966468ce06df3141e2328ca73e52e977b236fe62e0b2257",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "f5a932887da0d9aadbd479bba33caf2aa768fc6c66a5854a2f80f1d8da12968a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt": "4c76055733b655256634877c73e1eac2985a3261221842434c99a1aa785c5e9c",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt": "cf25442b8a1e04bc1d24a2eb0adae7efb48db0002422239e94820b5aa40fafad",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "82fe07f13751a1d9d06c41b56e1d32e729eea188af6dc9a4281cc975270330af",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt": "6843d3fc215c9c81423960e502ae12be3563b0b2fc2cfd7d5a458414db87c433",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "e039fb67b76ac45bfb0e97c467a5156bcb28a29bcf0c1571b7878f644ac3dbc6",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt": "2702b4dc53089e72adf8f0fb2208f98a6211b0ea167fe8cac3d7442fb9f8c64e",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt": "0bb4d4fa420866923a8b2378cc764abba70d570bca9171cdbf4c89b1a71e4e30",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt": "d16e3dad9b4b176e44577ce241afff5b15986dda701fcf5c1bffab5167e2eb05",
+    "domain-model/src/main/kotlin/com/programmesport/Model.kt": "79daf0187364eee071b5d1eff4de7b5d927ae2897829e825f21a49f659bf5e3b",
+    "domain-model/src/main/kotlin/com/programmesport/experience/assistant/AssistantCommitGate.kt": "baf7a820539ae84791c9396c933cd3a8be64bc6939f84258d26f9da49682277a",
+    "data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt": "b538ac07189bebdc14adfd5cc028c6e2fd62b79d4b6c4edb16f64043f89a7acf",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "34f7fa1c06eafc2929dd5badd2350a64bd07aa00d4391c7b50b612d003057f1c",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantModelPrivacy.kt": "2c4f992ca78f68ae5658ccd6c677aed8a2df1c018dca88958189d35af5e14dd9",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": "c20e9a903ce399dfa735997c0f6126cbd66f753595dfac1e790e9c8cc3070618",
+    "connectors/src/main/kotlin/com/programmesport/TcxActivityImport.kt": "e6927f20cebf8720c5b356e3f6b02bc91d0ae2dd6389d8e296dbd41f1a2efd32",
+    "tools/check_samsung_recipe_apk.py": "3e1d2c56073c4e4af532ed779559b614d83893263075c9f59fc071d700741e95"
+  },
+  "log_SHA256": {
+    "wave2-android-today-entry-clipped-bounds.log": "822e738a02f665cfed0db6144c9b90aaa9ae91c520b5d7b2f230ad558a204890",
+    "wave2-android-today-entry-final.log": "0185df510fc38e62b196e943792f24d13bc2921384bbae2afc02da031e080b58",
+    "wave2-apk-control-tests.log": "416bf32537d4ffc17e47fc9001e09449b734d88682763b59741e1f5b52a25f02",
+    "wave2-android-program-final.log": "77726fc90a7271e87f1163a4d8e3bbda80c4e3f2a91b5c0eaf9d42dd035b9a85",
+    "wave2-android-retry.log": "cfb4f9a680298c646cf1f336a1e0a24b3102a9aab9faddc84d16ac23529b39b5",
+    "wave2-android-retry2.log": "f37915d3b64810c7ea43a894ff7f9a15a58d38afe9deb9dd32ddf8652f4257b6",
+    "wave2-pure-strict.log": "33ecf90a45ed8948cc422303fcb92783bf9ddc374082fda839bd64aa84734be3",
+    "wave2-android-complete.log": "3ec96540e6ad26353e8c58092fcdf6c451b23a35b1ca536ea18b7e9b5851af0c",
+    "wave2-android-after-cleanup.log": "61b3288994bf3d2748acc435c72a71057a85fdb6146991fbebe8e16c1e2ca204",
+    "wave2-android-retry3.log": "01dc7ccd8cdeb374c331c662c99dd9d18a8d27ad3d321e60ffc922ea6f4d8488"
+  },
+  "limits": [
+    "Galaxy spoken TalkBack/focus/physical haptics/OEM/thumb reach/large text/notification/performance/OS process death not validated",
+    "SQLCipher/Keystore native not equivalent to SQLite fixtures",
+    "P46-05 real model not available; capturing backend is not inference proof",
+    "SEC-O2 owner decision, unchanged backup, no durable purge retention",
+    "Full-history gate NON VALIDATED: incomplete ancestor objects",
+    "No APK, Release, version change or full CI"
+  ],
+  "final_ref_observation_utc": "2026-10-09T17:19:39.401703+00:00",
+  "actual_compiled_surface_gate": {
+    "jar_SHA256": "cfcd81733d7a0504a32bd4c6bc0582e89c153b3541182a8fd61f257cd26ce90d",
+    "required_classes": [
+      "Training2027Kt",
+      "TrainingPages2027Kt",
+      "Training2027HostKt",
+      "Programs2027Kt",
+      "Programs2027HostKt",
+      "Progress2027Kt",
+      "AssistantScreenKt"
+    ],
+    "forbidden_classes": [
+      "ProgressHomeScreenKt",
+      "ProgramsHubScreenKt"
+    ],
+    "MainActivityKt": "LiveScreen and PlanDialog absent; historical correction ActualForm retained",
+    "status": "passed; compilation jar only, no APK"
+  }
+}

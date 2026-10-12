@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "db_push_press",
+ "purposeFr": "Pousser deux haltères au-dessus de la tête avec l’aide d’une impulsion des jambes.",
+ "setup": [
+  "Haltères aux épaules, avant-bras sous les charges.",
+  "Pieds écartés comme les hanches, poids sur tout le pied."
+ ],
+ "execution": [
+  "Fléchissez brièvement les genoux en gardant le buste vertical.",
+  "Tendez vivement les jambes puis poursuivez avec les bras.",
+  "Stabilisez au-dessus de la tête, puis ramenez aux épaules en amortissant."
+ ],
+ "breathingFr": "Inspirez avant la flexion, expirez pendant la poussée.",
+ "tempoFr": "Flexion courte et rapide, poussée immédiate.",
+ "keyPoints": [
+  "Le buste reste vertical pendant la flexion.",
+  "Les talons restent au sol jusqu’à l’extension.",
+  "Les bras finissent tendus au-dessus des épaules."
+ ],
+ "errors": [
+  {
+   "errorFr": "Fléchir trop bas comme un squat.",
+   "fixFr": "Une flexion courte des genoux suffit."
+  },
+  {
+   "errorFr": "Pencher le buste en avant.",
+   "fixFr": "Gardez le poids sur tout le pied, buste vertical."
+  }
+ ],
+ "feelFr": "Un travail des épaules et des jambes, coordonné.",
+ "stopFr": "Arrêtez si l’épaule pince ou si le bas du dos se creuse en haut.",
+ "easierFr": "Faites le développé avec haltères sans impulsion.",
+ "harderFr": "Marquez un arrêt stable en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

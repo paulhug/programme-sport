@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -25,16 +24,27 @@ class FeatureDiscoveryJourneyTest {
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("shortcut-tests").fetchSemanticsNodes().isNotEmpty() &&
-                vm.state.value.loaded && vm.state.value.entries.isEmpty()
+            compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() &&
+                vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial
         }
         return vm
     }
 
-    private fun click(text: String) = compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
-    private fun field(text: String, value: String) = compose.onNodeWithText(text).performScrollTo().performTextReplacement(value)
+    private fun click(text: String) {
+        compose.awaitOrDump("action $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
+        val node = compose.onAllNodesWithText(text).onLast()
+        if (text == "Enregistrer") node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
+    }
+    private fun field(text: String, value: String) {
+        compose.awaitOrDump("champ $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText(text).let {node ->
+        if(!node.isDisplayed())node.performScrollTo()
+        node.assertIsDisplayed().performTextReplacement(value)
+        }
+    }
 
     private fun capture(name: String) {
         val file = File("build/screenshots/023-$name-api${android.os.Build.VERSION.SDK_INT}.png")
@@ -51,11 +61,16 @@ class FeatureDiscoveryJourneyTest {
     fun AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch() {
         val vm = ready()
         capture("accueil-clair")
-        runBlocking { vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(theme = "dark"))) }
+        compose.repositoryFixture { vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(theme = "dark"))) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.settings.theme == "dark" }
         compose.waitForIdle()
         capture("accueil-sombre")
-        compose.onNodeWithTag("shortcut-tests").performClick()
+        compose.openProductDestination("tests")
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithText("Rechercher un test").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("Rechercher un test never appeared after shortcut-tests click.\n" + compose.onRoot().printToString(), e)
+        }
         val tests = vm.pack.tests.filter { it.guided?.mode?.isRun == true }
         assertEquals(8, tests.size)
         for (test in tests) {
@@ -72,7 +87,12 @@ class FeatureDiscoveryJourneyTest {
     @Test
     fun BodyShortcutSelectsTheBackWithoutInventingAPainRecord() {
         val vm = ready()
-        compose.onNodeWithTag("shortcut-body").performClick()
+        compose.openProductDestination("body")
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("body-view-back").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("body-view-back never appeared after shortcut-body click.\n" + compose.onRoot().printToString(), e)
+        }
         compose.onNodeWithTag("body-view-back").performScrollTo().performClick()
         compose.onNodeWithTag("body-back-dos-central").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextContains("Sélection : Dos · Central")
@@ -90,7 +110,8 @@ class FeatureDiscoveryJourneyTest {
         val vm = ready()
         compose.onNodeWithTag("find-feature").performClick()
         field("Que cherchez-vous ?", "composer")
-        click("Composer une séance")
+        compose.awaitOrDump("fonction composer canonique") {compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         field("Chercher un exercice", "course")
         compose.onNodeWithText("Squat au poids du corps").assertDoesNotExist()
         compose.onNodeWithText("Choisir dans les résultats").assertExists()
@@ -108,11 +129,12 @@ class FeatureDiscoveryJourneyTest {
         val vm = ready()
         val pair = vm.pack.equipment.first { it.kind == LoadKind.PAIR }
             .copy(confirmed = true, values = listOf(2.0, 50.0))
-        runBlocking { vm.repo.put("equipment", pair.id, Codec.json.encodeToString(pair)) }
+        compose.repositoryFixture { vm.repo.put("equipment", pair.id, Codec.json.encodeToString(pair)) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id } }
         compose.onNodeWithTag("find-feature").performClick()
         field("Que cherchez-vous ?", "poids")
-        click("Matériel et charges")
+        compose.awaitOrDump("fonction matériel canonique") {compose.onAllNodesWithTag("global-search-hit-feature-equipment").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-feature-equipment").performScrollTo().performClick()
         click(pair.name + " · confirmé")
         compose.onNodeWithText("Masses disponibles par main, séparées par ;").assertTextContains("2 ; 50")
         compose.onNodeWithTag("choice-Saisie des charges").performScrollTo().performClick()
@@ -126,7 +148,7 @@ class FeatureDiscoveryJourneyTest {
         assertTrue(saved.values.isEmpty())
         assertTrue(saved.allows(Load(LoadKind.PAIR, 22.5, pair.id)))
         assertFalse(saved.allows(Load(LoadKind.PAIR, 51.0, pair.id)))
-        runBlocking {
+        compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))

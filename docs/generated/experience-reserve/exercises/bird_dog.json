@@ -1,0 +1,213 @@
+{
+  "anatomy": {
+    "data": {
+      "exercise_id": "bird_dog",
+      "joints": [
+        {
+          "id": "joint:hip",
+          "labelFr": "Articulation de la hanche",
+          "laterality": "PAIRED"
+        },
+        {
+          "id": "joint:lumbar_spine",
+          "labelFr": "Rachis lombaire",
+          "laterality": "MIDLINE"
+        },
+        {
+          "id": "joint:shoulder",
+          "labelFr": "Articulation de l'épaule",
+          "laterality": "PAIRED"
+        }
+      ],
+      "mapped": true,
+      "muscles": [
+        {
+          "id": "muscle:deltoid_posterior",
+          "labelFr": "Deltoïde postérieur",
+          "role": "SECONDARY"
+        },
+        {
+          "id": "muscle:erector_spinae",
+          "labelFr": "Érecteurs du rachis",
+          "role": "PRIMARY"
+        },
+        {
+          "id": "muscle:external_oblique",
+          "labelFr": "Oblique externe",
+          "role": "STABILIZER"
+        },
+        {
+          "id": "muscle:gluteus_maximus",
+          "labelFr": "Grand fessier",
+          "role": "PRIMARY"
+        },
+        {
+          "id": "muscle:gluteus_medius",
+          "labelFr": "Moyen fessier",
+          "role": "STABILIZER"
+        },
+        {
+          "id": "muscle:multifidus",
+          "labelFr": "Multifides",
+          "role": "SECONDARY"
+        },
+        {
+          "id": "muscle:rectus_abdominis",
+          "labelFr": "Grand droit de l'abdomen",
+          "role": "STABILIZER"
+        },
+        {
+          "id": "muscle:transversus_abdominis",
+          "labelFr": "Transverse de l'abdomen",
+          "role": "STABILIZER"
+        },
+        {
+          "id": "muscle:trapezius_lower",
+          "labelFr": "Trapèze inférieur",
+          "role": "SECONDARY"
+        }
+      ],
+      "pattern": "CORE_ANTI_ROTATION"
+    },
+    "source": "docs/generated/experience-reserve/anatomy-links.json"
+  },
+  "catalogue": {
+    "data": {
+      "aliases": [
+        "Bird dog"
+      ],
+      "direct": [],
+      "en": "Bird dog",
+      "equipment": [],
+      "families": [
+        "Poids du corps",
+        "Gainage",
+        "Échauffement / mobilité"
+      ],
+      "fatigue": {
+        "core": 4
+      },
+      "fr": "Extension bras-jambe à quatre pattes",
+      "id": "bird_dog",
+      "illustration": "legacy",
+      "impact": false,
+      "overhead": false,
+      "technique": {
+        "breathing": "Respirer régulièrement ; garder un rythme compatible avec le contrôle du geste et l’effort demandé.",
+        "checks": [
+          "Bassin stable comme si un verre était posé dessus.",
+          "Cherchez de la longueur, pas de la hauteur."
+        ],
+        "counting": "Compter séparément chaque côté : 6 par côté signifie 6 à gauche et 6 à droite.",
+        "easier": "Déplacer seulement une jambe en la faisant glisser au sol.",
+        "errors": "Bassin stable comme si un verre était posé dessus. Cherchez de la longueur, pas de la hauteur.",
+        "execution": "Allongez une jambe vers l’arrière, à hauteur du bassin au maximum. Allongez le bras opposé devant sans tourner le tronc. Reposez la main et le genou lentement, puis alternez.",
+        "progression": "Consolider le geste avec de la marge ; modifier une seule variable à la fois. Pour un geste technique nouveau avec charge, faire vérifier l’installation et l’exécution.",
+        "safety": "Rester dans une amplitude confortable. Interrompre en cas de douleur nouvelle ou de perte de contrôle.",
+        "setup": "À quatre pattes, mains sous les épaules et genoux sous les hanches.",
+        "sources": [],
+        "steps": [
+          "À quatre pattes, mains sous les épaules et genoux sous les hanches.",
+          "Allongez une jambe vers l’arrière, à hauteur du bassin au maximum.",
+          "Allongez le bras opposé devant sans tourner le tronc.",
+          "Reposez la main et le genou lentement, puis alternez."
+        ]
+      },
+      "transfers": {
+        "core": 4
+      },
+      "type": "core",
+      "unilateral": true,
+      "version": "1.3.0",
+      "zones": [
+        "dos",
+        "hanche",
+        "epaule"
+      ]
+    },
+    "pointer": "/exercises/30",
+    "source": "content/src/main/resources/base-fr.json"
+  },
+  "equipment": [],
+  "exerciseId": "bird_dog",
+  "gaps": {
+    "canonicalVariantsNotProvidedByEssentialSheet": true,
+    "equipmentGeometryEstablishedByThisTool": false,
+    "professionalReviewEstablishedByThisTool": false,
+    "rigPhasesNotProvidedByEssentialSheet": true,
+    "technicalReferencesAbsent": true
+  },
+  "pedagogy": {
+    "data": {
+      "breathingFr": "Soufflez en allongeant, inspirez en revenant.",
+      "easierFr": "Faites glisser seulement une jambe au sol.",
+      "errors": [
+        {
+          "errorFr": "Lever la jambe trop haut.",
+          "fixFr": "Arrêtez à hauteur du bassin."
+        },
+        {
+          "errorFr": "Tourner le bassin vers le côté de la jambe levée.",
+          "fixFr": "Imaginez un verre d’eau posé sur le bas du dos."
+        }
+      ],
+      "execution": [
+        "Allongez une jambe vers l’arrière, au plus à hauteur du bassin.",
+        "Allongez le bras opposé devant, sans tourner le tronc.",
+        "Reposez main et genou lentement, puis alternez."
+      ],
+      "exerciseId": "bird_dog",
+      "feelFr": "Un travail discret du ventre, du dos et des fessiers.",
+      "harderFr": "Allongez le maintien.",
+      "keyPoints": [
+        "Le bassin ne tourne pas.",
+        "Le dos ne se creuse pas.",
+        "Le regard reste vers le sol."
+      ],
+      "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+      "purposeFr": "Apprendre à garder le dos stable pendant que le bras et la jambe opposés s’allongent.",
+      "schema": 1,
+      "setup": [
+        "À quatre pattes, mains sous les épaules, genoux sous les hanches.",
+        "Dos dans sa forme naturelle, nuque longue."
+      ],
+      "stopFr": "Arrêtez en cas de douleur dans le dos ou aux poignets.",
+      "tempoFr": "Lent : deux secondes pour allonger, un bref maintien, deux secondes pour revenir."
+    },
+    "source": "experience-2027/src/main/resources/pedagogy/bird_dog.json",
+    "tier": "ESSENTIAL"
+  },
+  "schema": 1,
+  "sourceSha256": {
+    "anatomy-v2/build.gradle.kts": "cce35424447e21432c1c5bc34414a00df0a329fc56bb0ca7d5b7fd6ad193b3c8",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyAtlas2027.kt": "e97f7bcf6a060288acffbb35e2de0fda20de7d69e7a35dcf721545379d7a7ea3",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyCatalogV2.kt": "5b7b9633bed0ddf8f27f852f3ee136ddd98863f1f90f3b3a3b8bce87683bac88",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyGeometry.kt": "c8217297ec227171998d4b34c2952ee729959e4ee3e6c7b36f0fbe31500b53bf",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyHighlighter.kt": "fdc0a9fc6e0de7cc4e0182489ea27cf95ca3b09fda852bcac4c1ed57c3db2f26",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyHistory.kt": "77e4cd411c38da8bb6ed759b44b86ab303e7dd39dca2750e41c967867eccee59",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyLexicon.kt": "2dd5814e44af833b7960f36ee708ffb49412f7a41f6b70cb6d2f38938ccc3f36",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyModel.kt": "a95e7a984591c4e9df4874f2a880112c0caddb42fee3dc6805378d5e0574637f",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyRenderer2027.kt": "8e54fceae3d521fea275e794b4d5a1aa892d8a9edf8d316e8e3f648950c30dc6",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySelection.kt": "c4978d3d83d959e366c1173ffd5226c335b664fb08e2bee340011dac0179dee6",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySvg.kt": "efcd57f6beb9a17fd214e0e204e7a79f84d9526f0420af811e9fd2ea7b2fc6ca",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySvg2027.kt": "e4c55f703d89674f56dc3577b90dee923bb025ebdbb7fa0d02636f0f18c17346",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyTaxonomy.kt": "45b0544d1729995ab78d56a2fd4c4e91ef71d360f8789d4582fbe5de737e213d",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyV2.kt": "7e712f40bcf86492d79748c8dbf765cb2e184adc4ee8d91e5ff41f8ca64d2f74",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/CatalogueDiscrepancies.kt": "b89c1bbdee9af51c3229f5cd4101df1478c66b448a31c453be270f19521e03f1",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt": "8a732676e5b430c72949bf16c5f489b8a040bbdf6b13201844113f9ad5cd1db9",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/LegacyBodyBridge.kt": "f7acd8653745f012e7f962d536bb960e18f6f479f406dbc0a59bcf11c94e9b89",
+    "anatomy-v2/src/main/resources/anatomy/atlas-2027.json": "00dab3f52212932aa0108e214bed3448b26ab87d1967694a4956b9eec2c638c1",
+    "anatomy-v2/src/main/resources/anatomy/figure-v2.json": "7abfd00841a325a29cca5a7f021720fc1cbaf398f412ae0dee7a20561e0aeb45",
+    "content/src/main/resources/base-fr.json": "f7129a52de50ed3a2f608d9c5c3b09a97978d922a9872c118d7b6ccfa52d40a8",
+    "docs/generated/experience-reserve/anatomy-links.json": "2d2a7028048de72b20072da4b4c99c3f4aa416eb003c0c049f4abd710639f95b",
+    "docs/generated/experience-reserve/export-receipt.json": "caf97db326add590b6b5b7c48da58422eb71f6288b4950b6763eb287c38d3651",
+    "docs/generated/experience-reserve/source-manifest.json": "daa74607a101024ca4676310f84b423239472bd2042e98e913bdf83f469c1a67",
+    "domain-model/src/main/kotlin/com/programmesport/Model.kt": "430da94d762678e57a22b3cfa42d5d11cba3cd5d3c867ef0454abd9d447e2d88",
+    "experience-2027/src/main/resources/pedagogy/bird_dog.json": "6f59a3c12de6c7a5da127948e06b1b4b7d17544acbe6bb69719f59b93bdb6bb9",
+    "tools/experience-reserve/exercise_packets.py": "be9f7bf3782b8a640948983a9a803e153cfd6b9c149e940d756b2615849e9768",
+    "tools/experience-reserve/kotlin/ProductionReserveExport.kt": "376f2a654e2576463e6e5317f8a783dfcf52f7cd09b1e625a6a8aad812b21a57"
+  },
+  "status": "PREPARATION_WORK_NON_NORMATIVE",
+  "structuredVariants": null,
+  "technicalReferences": []
+}

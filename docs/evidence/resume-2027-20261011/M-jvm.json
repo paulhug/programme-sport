@@ -1,0 +1,41 @@
+{
+  "runtime": "Local K2 2.4.20/JDK17; no Gradle, Robolectric, ART or Galaxy",
+  "baseWorkSha": "9a11dd6fa1c8f0ce5237d7afd76efc38b6584ba7",
+  "claudeSha": "c77522bf974d77082d023e3a4a40779c5135365d",
+  "workBaseClassesSha": "7b274d989ef42dc4eea2d39513cd5840d9c363da",
+  "modules": {
+    "anatomy-v2": {
+      "kotlinSources": 16,
+      "compiled": true
+    },
+    "editorial-2027": {
+      "kotlinSources": 4,
+      "compiled": true
+    },
+    "map-v2": {
+      "kotlinSources": 7,
+      "compiled": true
+    },
+    "route-safety-v2": {
+      "kotlinSources": 4,
+      "compiled": true
+    },
+    "experience-2027": {
+      "kotlinSources": 46,
+      "compiled": true
+    }
+  },
+  "junit": {
+    "runtime": "Local JDK17/JUnit4; selected Claude projections against real Work classes; not Android",
+    "tests": 16,
+    "failures": 0,
+    "ignored": 0,
+    "successful": true,
+    "details": []
+  },
+  "benchCorrection": "TrainingDemo helper added from exact Work blob; only test compilation retried, successful modules not replayed",
+  "trainingDemo": {
+    "gitBlob": "0ca2daeb6565abdaebd34906abf5f31980d70635",
+    "sha256": "3d1eb682bc898ef37ee7ee420aee54ffcfe8c8e71cb7960e64103eafde66e144"
+  }
+}

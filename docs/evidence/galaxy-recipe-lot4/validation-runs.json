@@ -1,0 +1,107 @@
+[
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:testDebugUnitTest --tests '*MapLabelImagesTest' --tests '*MapLibreStyleTest' --tests '*MapNativeLifetimeTest' :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest",
+    "result": "passed",
+    "log_sha256": "2e840d010fd57ec04d8566b494c89ac86bbafa66a229d72f479fb63cf08ee555",
+    "gradle_summary": [
+      "BUILD SUCCESSFUL in 3m 3s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:assembleDebugAndroidTest",
+    "result": "passed",
+    "log_sha256": "285508f2e2de180ccb398e57be6412dde92012e42e520aae64a24a1a36d7d15d",
+    "gradle_summary": [
+      "BUILD SUCCESSFUL in 32s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:testDebugUnitTest --tests '*RemoteInferenceBindingTest'",
+    "result": "failed new queued-request countertest on former client",
+    "log_sha256": "c3a0d7824311f964650e3e4e7a3940f6797f8ee4621c3a8a8fb561996270c886",
+    "gradle_summary": [
+      "BUILD FAILED in 1m 16s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:testDebugUnitTest --tests '*RemoteInferenceBindingTest' :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest",
+    "result": "fixture compilation failed: nullable error category assertion",
+    "log_sha256": "38760ca1f128fd174befd72a96a9dbfe5747294aa593ab3351a01e326a574a5c",
+    "gradle_summary": [
+      "BUILD FAILED in 1m 44s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:testDebugUnitTest --tests '*RemoteInferenceBindingTest' :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest",
+    "result": "passed",
+    "log_sha256": "4890caec901f8c8c12571a82a5dbe50fc427961c2079bf68089fc5710fe2e161",
+    "gradle_summary": [
+      "BUILD SUCCESSFUL in 1m 5s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:testDebugUnitTest --tests '*RemoteInferenceBindingTest' :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest",
+    "result": "passed after native IPC counterfailure fix",
+    "log_sha256": "e3fca076fd5eced31bc4f508833de6c6278e24afc8d3b502b75461a144a28224",
+    "gradle_summary": [
+      "BUILD SUCCESSFUL in 1m 54s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:assembleDebugAndroidTest",
+    "result": "passed; frame/main fixture corrected",
+    "log_sha256": "124c6d94aec14ef02b344fbce9e34dcb6a84d3ea0760cba0eaa9dca541039efd",
+    "gradle_summary": [
+      "BUILD SUCCESSFUL in 28s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:testDebugUnitTest --tests '*RemoteInferenceBindingTest'",
+    "result": "passed six final host cases",
+    "log_sha256": "2a0685b662fa02f57fc7433b67f55a5576f46ed2e584bac2aa142b1edca50774",
+    "gradle_summary": [
+      "BUILD SUCCESSFUL in 1m 11s"
+    ]
+  },
+  {
+    "command": "python ../run-gradle.py --dependency-verification=strict :app-ui:assembleDebugAndroidTest",
+    "result": "exit 0; log partial; new emulator guard found in installed test DEX, source/APK hashes and two native final cases verified",
+    "log_sha256": "8b4071f6730c4d047de96e2c2fd7c6660108f090f17da6770ba4a3fa01cb92c7",
+    "gradle_summary": []
+  },
+  {
+    "command": "python -m unittest discover -s tools/native-durability -p 'test_*.py' -v",
+    "result": "passed",
+    "distinct_cases": 11,
+    "log_sha256": "37da98d047db646496ea85a39587c5c6b556ccd1761cd5640a33944cbbc68c73",
+    "cases": [
+      "test_adb_success_or_compile_is_not_a_native_proof",
+      "test_another_passing_selection_cannot_qualify",
+      "test_case_count_mismatch_cannot_qualify",
+      "test_exact_methods_and_whole_class_are_accepted",
+      "test_failed_fixture_stop_does_not_hide_original_timeout",
+      "test_ignored_tests_cannot_hide_behind_passing_cases",
+      "test_interrupted_run_cannot_qualify_even_if_completed_cases_passed",
+      "test_missing_duplicate_or_unidentified_selected_cases_are_rejected",
+      "test_real_instrumentation_pass_is_accepted",
+      "test_skipped_failed_empty_and_missing_cases_are_rejected",
+      "test_timeout_preserves_partial_output_stops_only_fixture_and_cannot_pass"
+    ]
+  },
+  {
+    "command": "python tools/check_compose_imports.py",
+    "result": "passed"
+  },
+  {
+    "command": "python tools/check_destinations.py",
+    "result": "passed"
+  },
+  {
+    "command": "python tools/check_field_keyboards.py",
+    "result": "passed"
+  },
+  {
+    "command": "git diff --check",
+    "result": "passed"
+  }
+]

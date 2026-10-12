@@ -1,0 +1,29 @@
+{
+  "source": "GitHub ref API; register read at observed pinned head",
+  "checked_at": "2026-10-10T13:24:45.268Z",
+  "work_ref_before_documentary_checkpoint": {
+    "ref": "refs/heads/chatgpt/samsung-health-android-043",
+    "node_id": "REF_kwDOUgF7rtoALXJlZnMvaGVhZHMvY2hhdGdwdC9zYW1zdW5nLWhlYWx0aC1hbmRyb2lkLTA0Mw",
+    "url": "https://api.github.com/repos/paulhug/programme-sport/git/refs/heads/chatgpt/samsung-health-android-043",
+    "object": {
+      "sha": "eaa99df1581ff53c330272ed6ce73743764cc882",
+      "type": "commit",
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/commits/eaa99df1581ff53c330272ed6ce73743764cc882"
+    }
+  },
+  "claude_ref": {
+    "ref": "refs/heads/claude/v2-specialized-systems",
+    "node_id": "REF_kwDOUgF7rtoAKHJlZnMvaGVhZHMvY2xhdWRlL3YyLXNwZWNpYWxpemVkLXN5c3RlbXM",
+    "url": "https://api.github.com/repos/paulhug/programme-sport/git/refs/heads/claude/v2-specialized-systems",
+    "object": {
+      "sha": "941027a0bb71ba75a488943cd47f6e3b7efc2e72",
+      "type": "commit",
+      "url": "https://api.github.com/repos/paulhug/programme-sport/git/commits/941027a0bb71ba75a488943cd47f6e3b7efc2e72"
+    }
+  },
+  "product_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "later_editorial_commits_excluded": 16,
+  "new_critical_platform_relay_found": false,
+  "register_latest_coordination_row": "Work df93b97 read; no new relay or P1 for Claude",
+  "no_claude_merge": true
+}

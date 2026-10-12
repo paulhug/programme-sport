@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "front_raise",
+ "purposeFr": "Renforcer l’avant des épaules en levant les bras devant soi avec de petites charges.",
+ "setup": [
+  "Debout, pieds écartés comme les hanches, un haltère léger dans chaque main devant les cuisses.",
+  "Coudes légèrement fléchis, épaules basses."
+ ],
+ "execution": [
+  "Levez les bras devant vous jusqu’à hauteur des épaules environ.",
+  "Marquez un bref arrêt.",
+  "Redescendez lentement devant les cuisses."
+ ],
+ "breathingFr": "Soufflez en levant les bras, inspirez en les redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste reste immobile, sans balancier.",
+  "Les épaules ne montent pas vers les oreilles.",
+  "Les bras ne dépassent pas la hauteur des épaules."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher en arrière pour lancer les haltères.",
+   "fixFr": "Allégez et gardez fessiers et ventre serrés."
+  },
+  {
+   "errorFr": "Hausser les épaules.",
+   "fixFr": "Gardez les épaules basses ; arrêtez la montée plus bas si besoin."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des épaules.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule.",
+ "easierFr": "Levez un bras après l’autre, ou réduisez la charge.",
+ "harderFr": "Marquez un arrêt plus long en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

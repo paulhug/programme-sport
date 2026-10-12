@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "double_calf",
+ "purposeFr": "Renforcer les mollets sur deux pieds, version la plus accessible de l’élévation des talons.",
+ "setup": [
+  "Debout, pieds parallèles écartés comme les hanches.",
+  "Une main sur un appui stable, seulement pour l’équilibre."
+ ],
+ "execution": [
+  "Montez sur les avant-pieds en levant les deux talons.",
+  "Stabilisez brièvement en haut.",
+  "Reposez les talons lentement, sans rebond."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en descendant.",
+ "tempoFr": "Une seconde pour monter, courte tenue, deux à trois secondes pour descendre.",
+ "keyPoints": [
+  "La pression reste répartie sur les avant-pieds.",
+  "Les pieds ne roulent pas vers l’extérieur.",
+  "Les genoux restent souples."
+ ],
+ "errors": [
+  {
+   "errorFr": "Rebondir en bas.",
+   "fixFr": "Reposez entièrement les talons avant de remonter."
+  },
+  {
+   "errorFr": "Se hisser avec la main.",
+   "fixFr": "La main sert seulement à l’équilibre."
+  }
+ ],
+ "feelFr": "Un travail dans les deux mollets.",
+ "stopFr": "Arrêtez en cas de douleur au tendon d’Achille ou sous le pied.",
+ "easierFr": "Réduisez la hauteur de montée.",
+ "harderFr": "Passez à l’élévation sur une jambe.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

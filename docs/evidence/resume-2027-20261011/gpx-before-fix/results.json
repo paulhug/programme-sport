@@ -1,0 +1,38 @@
+{
+  "phase": "gpx-before-fix",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "0113f299e436e839fa870983834b38ac9038dd4326a6d5ea1cf34a946b7d6bf7",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GpxImportOwnershipTest",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "invalidatedPlannerNeverReceivesTheLateFileOrSuccessMessage",
+          "seconds": 2.124,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "acceptedImportKeepsTheRequestedTravelAndWritesNoCanonicalActivity",
+          "seconds": 0.821,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  }
+}

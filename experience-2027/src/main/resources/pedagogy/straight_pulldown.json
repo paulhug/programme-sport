@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "straight_pulldown",
+ "purposeFr": "Renforcer les côtés du dos en abaissant une barre de poulie, bras presque tendus.",
+ "setup": [
+  "Face à une poulie haute équipée d’une barre ou d’une corde ; réglez une charge légère.",
+  "Reculez d’un pas, genoux souples, buste légèrement incliné, bras presque tendus vers la poulie."
+ ],
+ "execution": [
+  "Abaissez la barre en arc jusqu’aux cuisses, coudes fixes.",
+  "Marquez un bref arrêt, épaules basses.",
+  "Laissez la barre remonter lentement jusqu’à ce que les bras arrivent à hauteur de la tête environ."
+ ],
+ "breathingFr": "Soufflez en abaissant la barre, inspirez en la laissant remonter.",
+ "tempoFr": "Descente de la barre en une seconde, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Les coudes gardent la même légère flexion.",
+  "Le buste reste immobile.",
+  "Les épaules restent loin des oreilles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les coudes pour pousser la barre.",
+   "fixFr": "Gardez les bras d’une seule pièce ; allégez si besoin."
+  },
+  {
+   "errorFr": "Balancer le buste pour descendre la barre.",
+   "fixFr": "Gainez et fixez le buste ; seuls les bras bougent."
+  }
+ ],
+ "feelFr": "Un travail sur les côtés du dos et à l’arrière des épaules.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule en haut du mouvement.",
+ "easierFr": "Réduisez la charge et l’amplitude ; faites vérifier le réglage par le personnel.",
+ "harderFr": "Marquez un arrêt plus long barre aux cuisses.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

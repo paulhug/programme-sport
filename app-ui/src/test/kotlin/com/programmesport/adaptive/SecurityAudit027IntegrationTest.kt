@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.ByteArrayOutputStream
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -26,6 +25,9 @@ import org.robolectric.annotation.GraphicsMode
 class SecurityAudit027IntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /** Voir UiJourneyTest.openFromMore : « Carte » n'est plus un onglet depuis la 0.34. */
+    private fun openSurface(id: String) { compose.openProductDestination(id) }
+
     @Test fun aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         val points = List(20000) { GeoPoint(50.123456789 + it * 0.000001, 3.123456789) }
@@ -34,7 +36,7 @@ class SecurityAudit027IntegrationTest {
             segments = listOf(points), imported = true, closed = false)
         assertTrue(RouteMath.valid(route))
         compose.runOnIdle { vm.routeController.showImported(listOf(route)) }
-        compose.onNodeWithText("Carte", useUnmergedTree=true).performClick()
+        openSurface("routes")
         compose.onNodeWithText("Exporter le tracé GPX").performScrollTo().performClick()
         val state = Bundle()
         compose.runOnIdle { Instrumentation().callActivityOnSaveInstanceState(compose.activity, state) }
@@ -77,19 +79,29 @@ class SecurityAudit027IntegrationTest {
         assertEquals("2028-02-29 12:00", inputDate(parseDate("2028-02-29 12:00")))
     }
 
-    @Test fun malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores() = runBlocking {
+    @Test fun malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
-        vm.repo.put("activity", a.id, Codec.json.encodeToString(a))
-        val before = vm.repo.backup()
-        val invalid = Entry("bad", "settings", "settings", a.at, Long.MAX_VALUE, "UTC",
-            Codec.json.encodeToString(Settings(easyPace=Int.MAX_VALUE)))
-        try {
-            vm.repo.restore(Backup(Versions.DB, a.at, listOf(invalid)))
-            fail("La restauration malformée doit être refusée")
-        } catch (_: IllegalArgumentException) { }
-        assertEquals(before.entries, vm.repo.backup().entries)
-        vm.repo.restore(before)
-        assertEquals(before.entries, vm.repo.backup().entries)
+        // A malformed restore must leave the entire journal byte-for-byte unchanged.
+        // Finish the real automatic Today references and leave their producer before
+        // taking that snapshot; do not filter editorial entries out of the oracle.
+        compose.awaitOrDump("les références Today engagées avant la fixture de restauration") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        openSurface("settings")
+        compose.repositoryFixture {
+            val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
+            vm.repo.put("activity", a.id, Codec.json.encodeToString(a))
+            val before = vm.repo.backup()
+            val invalid = Entry("bad", "settings", "settings", a.at, Long.MAX_VALUE, "UTC",
+                Codec.json.encodeToString(Settings(easyPace=Int.MAX_VALUE)))
+            try {
+                vm.repo.restore(Backup(Versions.DB, a.at, listOf(invalid)))
+                fail("La restauration malformée doit être refusée")
+            } catch (_: IllegalArgumentException) { }
+            assertEquals(before.entries, vm.repo.backup().entries)
+            vm.repo.restore(before)
+            assertEquals(before.entries, vm.repo.backup().entries)
+        }
     }
 }

@@ -1,0 +1,23 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 3634,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+      "status": "failed",
+      "failure_category": "IllegalStateException",
+      "duration_ms": 4463.914184
+    }
+  ],
+  "application_apk_sha256": "3cfd7b77f1794d7fe93fb7d7b553bbfec6d4332f823e3886acd2a2ec9b14795f",
+  "test_apk_sha256": "556d247c2d4722e2e8f27092f6e15f167c06ea9203407816a7fddc69533e1118"
+}

@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "58dc4f9cf4b4d046bbf8c4fcb8dba6ab1ce1c119",
+  "sourceUnmodified": true,
+  "suite": "com.programmesport.adaptive.SamsungEpisodesJourneyTest",
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "normalImportConsumesAllPagesThenOffersSingleConfirmation",
+    "galaxySleepActivityAuditAndBackgroundReturn",
+    "compactLargeFontJourney"
+  ],
+  "purpose": "Targeted check of the CI-failed suite; not a rerun of the passed local gate"
+}

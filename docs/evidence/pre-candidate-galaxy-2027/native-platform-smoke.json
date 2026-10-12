@@ -1,0 +1,34 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 2387,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 3,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+      "status": "passed",
+      "duration_ms": 106264.661146
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary",
+      "status": "passed",
+      "duration_ms": 19710.019042
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+      "status": "passed",
+      "duration_ms": 6020.219524
+    }
+  ],
+  "application_apk_sha256": "68d33ecaf5dd7b29972458fd59dd69990c6e127672654c4ea70acb7079c99819",
+  "test_apk_sha256": "db8cd3214bcf72911d909572530abc8db286fd96c05680068e90dda22f7b15a8"
+}

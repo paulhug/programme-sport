@@ -1,7 +1,6 @@
 package com.programmesport.adaptive
 
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -18,22 +17,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
 import java.time.*
+import com.programmesport.experience.training.LivePresence
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 
 val sports =
     linkedMapOf(
@@ -65,6 +69,19 @@ fun parseDate(s: String) =
 fun decimal(s: String) = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
 
 class MainActivity : ComponentActivity() {
+    private var sessionNotificationPermissionAsked = false
+    private var openLiveRequest by mutableLongStateOf(0L)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+    }
+    private val sessionNotificationPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        (application as SportApplication).activeSession.runtime.diagnostics.count(
+            if (granted) "notifications_allowed" else "notifications_denied")
+    }
     private val appLock: AppLockModel by viewModels()
     private val authenticator by lazy { SystemAppAuthentication(this, appLock.controller) }
 
@@ -87,6 +104,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
         if (appLock.controller.state.value.enabled)
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
@@ -94,57 +112,37 @@ class MainActivity : ComponentActivity() {
             val lockControls =
                 LockControls(lockState, authenticator::request, authenticator::cancel)
             SideEffect {
-                if (lockState.enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                HealthWindowPrivacy.lock(window,lockState.enabled)
             }
             val vm: AppModel = viewModel()
             val dataEpoch by vm.dataEpoch.collectAsState()
             val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(state.live?.id) {
+                state.live?.let { session ->
+                    (application as SportApplication).activeSession.startFromVisibleUi(session.id)
+                    if (!sessionNotificationPermissionAsked && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        sessionNotificationPermissionAsked = true
+                        sessionNotificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
             val theme = state.settings.theme
             val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())
-            val colors =
-                if (dark)
-                    darkColorScheme(
-                        primary = Color(0xFFADC6FF),
-                        tertiary = Color(0xFFFFBF78), onTertiary = Color(0xFF432B00),
-                        onPrimary = Color(0xFF102E60),
-                        primaryContainer = Color(0xFF254579),
-                        onPrimaryContainer = Color(0xFFD9E2FF),
-                        secondary = Color(0xFF86D6C3),
-                        onSecondary = Color(0xFF00382E),
-                        secondaryContainer = Color(0xFF005145),
-                        onSecondaryContainer = Color(0xFFA3F2DF),
-                        surface = Color(0xFF121820),
-                        surfaceContainerLow = Color(0xFF1B222C),
-                        surfaceContainer = Color(0xFF202833),
-                        surfaceContainerHigh = Color(0xFF2A323E),
-                        surfaceContainerHighest = Color(0xFF343D49),
-                        onSurface = Color(0xFFE2E8F1),
-                        onSurfaceVariant = Color(0xFFBCC8D8),
-                        outline = Color(0xFF8D99AA),
-                        outlineVariant = Color(0xFF414D5D),
-                        background = Color(0xFF121820),
-                    )
-                else
-                    lightColorScheme(
-                        primary = Color(0xFF285DA8),
-                        tertiary = Color(0xFF835000), onTertiary = Color.White,
-                        onPrimary = Color.White,
-                        primaryContainer = Color(0xFFD9E5FF),
-                        onPrimaryContainer = Color(0xFF102C52),
-                        secondary = Color(0xFF146B5A),
-                        secondaryContainer = Color(0xFFC6F1E4),
-                        onSecondaryContainer = Color(0xFF00382C),
-                        surface = Color(0xFFF8F9FD),
-                        surfaceContainerLow = Color(0xFFF0F3F9),
-                        surfaceContainer = Color(0xFFE9EEF6),
-                        surfaceContainerHigh = Color(0xFFE1E8F2),
-                        surfaceContainerHighest = Color(0xFFD9E2EE),
-                        onSurface = Color(0xFF18212D),
-                        onSurfaceVariant = Color(0xFF465469),
-                        outlineVariant = Color(0xFFBCC9DB),
-                        background = Color(0xFFF8F9FD),
-                    )
+            val colors = sportColors(dark)
+            // The platform theme is resolved from resource qualifiers, so it follows the *system*
+            // mode only. When the user overrides it (Clair/Sombre), the window background and the
+            // system bar icons would stay in the other mode and the choice would look ignored —
+            // point 9 of the Galaxy recette. Both are therefore driven by the effective mode.
+            SideEffect {
+                window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colors.background.toArgb()))
+                window.insetsController?.setSystemBarsAppearance(
+                    if (dark) 0 else
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                )
+            }
             DisposableEffect(
                 state.live?.id,
                 state.liveBenchmark?.id,
@@ -160,15 +158,19 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
             }
-            MaterialTheme(colorScheme = colors) {
-                CompositionLocalProvider(LocalAppLock provides lockControls) {
+            // Until cycle 0.37 this read `MaterialTheme(colorScheme = colors)` — a palette and
+            // nothing else, so type, shape and density stayed Material defaults and the
+            // application looked like a default Android application whatever colours it wore.
+            // That is why three recettes in a row asked for a redesign and got adjustments.
+            MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
+                CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics) {
                     // A reset/restore invalidates all old forms; a simple app lock preserves them.
                     key(dataEpoch) {
                         val contentHolder = rememberSaveableStateHolder()
                         if (lockState.locked) LockedAppScreen(lockControls)
                         else
                             contentHolder.SaveableStateProvider("sport-content") {
-                                SportApp(vm, state)
+                                SportApp(vm, state, openLiveRequest) { openLiveRequest = 0L }
                             }
                     }
                 }
@@ -177,43 +179,96 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Un groupe de contenu dans une page.
+ *
+ * ## Ce qui change au cycle 0.38, et pourquoi
+ *
+ * `Panel` était une `Card` grise, appelée près de cent cinquante fois. Un écran était donc,
+ * littéralement, un empilement de rectangles gris de la même valeur — le reproche formulé à
+ * trois recettes d'affilée, et resté vrai après la 0.37 : « largement une liste de grosses
+ * cartes », « je dois encore chercher pour voir les différences ».
+ *
+ * Une carte est une promesse : *ceci mérite sa propre surface*. Quand tout en est une, plus
+ * rien ne l'est. Un groupe se pose maintenant **sur le fond de la page**, annoncé par son
+ * titre et séparé par un filet. La hiérarchie vient du texte et de l'espace, comme dans une
+ * page imprimée — ce que font Apple Fitness, Garmin Connect et WHOOP, chacun à sa manière.
+ *
+ * La surface reste disponible, pour ce qui la mérite vraiment : [elevated] la rend, et une
+ * page n'en compte qu'une ou deux — la séance du jour, l'objectif actif. C'est ce contraste
+ * qui les fait exister.
+ *
+ * Aucun appelant n'a eu à changer : la signature est la même, les titres et les testTags
+ * aussi. Un seul endroit décide, comme le veut le système de design.
+ */
 @Composable
-fun Panel(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors =
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            title?.let {
-                Text(
-                    it,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            content()
+fun Panel(
+    title: String? = null,
+    elevated: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val body: @Composable ColumnScope.() -> Unit = {
+        title?.let {
+            Text(
+                it,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
+        content()
+    }
+    if (elevated) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(Spacing.panelCorner),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Column(
+                Modifier.padding(Spacing.panelPadding),
+                verticalArrangement = Arrangement.spacedBy(Spacing.panelGap),
+                content = body,
+            )
+        }
+    } else {
+        // Ni carte, ni filet : l'espace sépare. Un filet sous chaque groupe laisserait un
+        // trait orphelin en bas de chaque page, et rétablirait en creux l'empilement qu'on
+        // vient d'enlever. C'est [Spacing.pageGap] qui porte la séparation, et le titre du
+        // groupe qui porte l'annonce.
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.panelGap),
+            content = body,
+        )
     }
 }
 
+/**
+ * Every screen's frame. The title block is deliberately set as a unit — heading tight against
+ * its subtitle, then a larger gap before the content — so a page announces itself once instead
+ * of repeating its own name inside the first card.
+ */
 @Composable
 fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
+    val motion=rememberSportMotion()
+    val opacity=remember(title) { androidx.compose.animation.core.Animatable(if(motion)0f else 1f) }
+    LaunchedEffect(title,motion) { if(motion)opacity.animateTo(1f,androidx.compose.animation.core.tween(240)) else opacity.snapTo(1f) }
     Column(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth().graphicsLayer { alpha=opacity.value }
             .verticalScroll(scrollState)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
     ) {
-        Text(
-            title,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        subtitle?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (title.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
+            // Aucun mot coupé, même à 200 % sur un écran étroit.
+            FitText(title, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() })
+            subtitle?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         content()
         Spacer(Modifier.height(24.dp))
     }
@@ -238,18 +293,28 @@ fun Empty(text: String) {
     )
 }
 
+// These destinations are pages, not dialogs. They replace the current Scaffold content.
+private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, HEALTH_LIBRARY, FILE_IMPORT, HEALTH_BACKUP }
+
 @Composable
-fun SportApp(vm: AppModel, state: Snapshot) {
+fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeOpenLive: () -> Unit = {}) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchReturn by rememberSaveable { mutableStateOf(false) }
+    val restoreSearch = { if (searchReturn) { searchReturn = false; modal = "navigate" } }
     var chosenPlanJson by rememberSaveable { mutableStateOf<String?>(null) }
+    // Bilan d'une séance d'Entraînement 2027 (juste après la fin, ou ouvert depuis l'historique).
+    var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
     val chosenPlan = chosenPlanJson?.let { Codec.json.decodeFromString<Plan>(it) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpen by rememberSaveable { mutableStateOf(false) }
+    var routeOutingVisible by remember { mutableStateOf(false) }
     var routePlanJson by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOriginTab by rememberSaveable { mutableIntStateOf(0) }
+    var routeOpenSavedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var routeOpenSavedRequest by rememberSaveable { mutableLongStateOf(0L) }
     val showRoutes: (Plan?) -> Unit = { plan ->
         if (routePlanJson != plan?.let { Codec.json.encodeToString(it) })
             vm.routeController.invalidate()
@@ -260,10 +325,45 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     }
     val returnFromRoutes = {
         routeOpen = false
+        routeOpenSavedId = null
         tab = routeOriginTab
+        restoreSearch()
     }
     BackHandler(enabled = routeOpen) { returnFromRoutes() }
+    // Séance active (recette 0.46, WC-G46-TRAINING-01) : une surface qu'on ouvre et qu'on réduit, jamais
+    // un remplacement d'Aujourd'hui. Une séance nouvelle et récente s'ouvre d'elle-même ; une séance restée
+    // ouverte attend dans la barre de reprise ; un « réduire » est respecté jusqu'à la séance suivante.
     val screenStates = rememberSaveableStateHolder()
+    var liveOpen by rememberSaveable { mutableStateOf(false) }
+    var liveSeenId by rememberSaveable { mutableStateOf<String?>(null) }
+    var liveReturnRoute by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.loaded, state.live?.id) {
+        val live = state.live
+        if (state.loaded && live?.id != liveSeenId) {
+            liveReturnRoute = false
+            liveSeenId?.let {screenStates.removeState("live-session:$it")}
+            liveSeenId = live?.id
+            liveOpen = LivePresence.openOnLaunch(live, System.currentTimeMillis())
+        }
+    }
+    LaunchedEffect(state.loaded, state.live?.id, openLiveRequest) {
+        if (state.loaded && openLiveRequest != 0L) {
+            liveOpen = state.live != null
+            liveReturnRoute = routeOpen
+            modal = null
+            searchReturn = false
+            trainingRecapId = null
+            detailId = null
+            routeOpen = false
+            chosenPlanJson = null
+            consumeOpenLive()
+        }
+    }
+    val liveVisible = liveOpen && state.live != null && state.liveBenchmark == null && !routeOpen && detailId == null
+    val minimizeLive = {
+        liveOpen = false
+        if (liveReturnRoute) { routeOpen = true; liveReturnRoute = false }
+    }
     val showPlan: (Plan) -> Unit = { chosenPlanJson = Codec.json.encodeToString(it) }
     val showExercise: (Exercise) -> Unit = {
         originTab = tab
@@ -273,52 +373,168 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     val returnFromDetail = {
         detailId = null
         tab = originTab
+        if (chosenPlanJson == null) restoreSearch()
     }
     BackHandler(enabled = detailId != null) { returnFromDetail() }
     var activity by rememberJsonDraft<Activity?>(null)
     var goal by rememberJsonDraft<Goal?>(null)
+    var managingProgressGoal by rememberSaveable { mutableStateOf<String?>(null) }
     var pain by rememberJsonDraft<Pain?>(null)
+    // La mesure en cours de correction, ou null pour une saisie neuve. Un brouillon comme les
+    // autres : la boîte de dialogue survit à une rotation sans perdre la valeur saisie.
+    var observation by rememberJsonDraft<Observation?>(null)
     var painSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var librarySection by rememberSaveable { mutableStateOf("exercises") }
     var equipment by rememberJsonDraft<Equipment?>(null)
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
     var testsOpen by rememberSaveable { mutableStateOf(false) }
+    var testRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var programsOpen by rememberSaveable { mutableStateOf(false) }
+    // Cycle 0.37: the single PROGRAMMES entry point. `programsOpen` keeps its meaning —
+    // the adaptive running programme — and is now reached through the hub rather than
+    // being one of two similarly-named destinations in "Plus".
+    var programsHubOpen by rememberSaveable { mutableStateOf(false) }
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
+    var assistantInitialContextJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantContextRequestId by rememberSaveable { mutableLongStateOf(0L) }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
+    var syncHubOpen by rememberSaveable { mutableStateOf(false) }
+    var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
+    var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false }
-    BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
-    BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false }
+    var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    val closeCoach = {
+        coachOpen = false; coachRoadmapId = null
+        coachReturnTab?.let {tab=it}; coachReturnTab=null
+        restoreSearch()
+    }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { closeCoach() }
+    BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false; restoreSearch() }
+    BackHandler(enabled = assistantOpen && detailId == null) {
+        assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+    }
+    BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false }
+    BackHandler(enabled = syncPage != null) { syncPage = null }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
+    BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen && !testsOpen && !coachOpen && !goalProgramsOpen) { programsHubOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
+    BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
+    BackHandler(enabled = liveVisible && detailId == null && !routeOpen && chosenPlan == null) { minimizeLive() }
     var history by rememberSaveable { mutableStateOf(false) }
+    var healthMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var healthMetricRequest by rememberSaveable { mutableLongStateOf(0L) }
+    // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
+    // switching tab clears every overlay and detail state. Kept as one function so the bar and
+    // the "Plus" sheet cannot drift apart.
+    val goToTab: (Int) -> Unit = { target ->
+        searchReturn = false
+        liveReturnRoute = false
+        healthMetricKey = null
+        if (target == 3 && tab != 3) {
+            routeOriginTab = tab.takeIf { it != 3 } ?: 0
+            if (routePlanJson != null) vm.routeController.invalidate()
+            routePlanJson = null
+        }
+        tab = if (target == 7) 0 else target
+        liveOpen = false
+        detailId = null
+        routeOpen = target == 3
+        chosenPlanJson = null
+        history = false
+        testsOpen = false
+        programsOpen = false
+        programsHubOpen = false
+        goalProgramsOpen = false
+        assistantOpen = target == 7
+        syncHubOpen = false
+        syncPage = null
+        coachOpen = false
+        coachReturnTab = null
+        settingsOpen = false
+        if (target == 2) librarySection = "exercises"
+    }
     val selectFeature: (String) -> Unit = { feature ->
+        searchReturn = false
+        liveReturnRoute = false
+        healthMetricKey = null
+        liveOpen = false
         modal = null
         chosenPlanJson = null
         detailId = null
         testsOpen = false
         programsOpen = false
+        programsHubOpen = false
         goalProgramsOpen = false
         assistantProgramId = null
         assistantOpen = false
+        syncHubOpen = false
+        syncPage = null
         history = false
         routeOpen = false
         coachOpen = false
+        coachReturnTab = null
+        coachRoadmapId = null
+        settingsOpen = false
+        assistantSettingsOpen = false
         when (feature) {
-            "coach" -> coachOpen = true
+            "coach" -> { tab = 5; coachOpen = true }
             "assistant" -> assistantOpen = true
+            "roadmap" -> {
+                coachRoadmapId = state.goals.firstOrNull { Coach.active(it) }?.id ?: "sample"
+                coachOpen = true
+            }
+            "sync" -> syncHubOpen = true
+            "health" -> goToTab(6)
+            "training" -> goToTab(5)
+            "exercises" -> goToTab(2)
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
-            "programs" -> programsOpen = true
+            "programs" -> programsHubOpen = true
+            "running-program" -> programsOpen = true
             "body" -> modal = "body"
             "equipment" -> { librarySection = "equipment"; tab = 2 }
             "builder" -> modal = "builder"
             "routes" -> showRoutes(null)
             "progress" -> tab = 1
             "profile" -> tab = 4
+            "settings" -> settingsOpen = true
+            "assistant-settings" -> { settingsOpen = true; assistantSettingsOpen = true }
+            // Sans cette branche, un identifiant inconnu — une destination renommée d'un côté
+            // et pas de l'autre — fermait toutes les surfaces ouvertes et n'en ouvrait aucune,
+            // sans un mot. C'est la forme silencieuse du défaut « Carte corporelle ouvre
+            // Parcours » signalé à la recette. `tools/check_destinations.py` empêche la
+            // divergence ; ceci la rend visible si elle survient quand même.
+            else -> vm.message.value = "Destination inconnue : « $feature »."
         }
+    }
+    val openAssistantWithPrompt: (String) -> Unit = { prompt ->
+        assistantInitialPrompt = prompt
+        assistantInitialContextJson = null
+        selectFeature("assistant")
+    }
+    val openAssistantWithContext: (String, AssistantContextSelection?) -> Unit = { prompt, selection ->
+        assistantInitialPrompt = prompt
+        assistantInitialContextJson = selection?.let { Codec.json.encodeToString(it) }
+        assistantContextRequestId++
+        selectFeature("assistant")
+    }
+    val openHealthMetric: (String) -> Unit = { key ->
+        selectFeature("health")
+        healthMetricKey = key
+        healthMetricRequest++
+    }
+    val resumeLive = {
+        liveReturnRoute = routeOpen
+        routeOpen = false
+        detailId = null
+        chosenPlanJson = null
+        trainingRecapId = null
+        modal = null
+        liveOpen = state.live != null
     }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -347,47 +563,63 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             it?.let(vm::inspect)
         }
     Scaffold(
-        topBar = {
-            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Programme Sport", Modifier.padding(vertical=14.dp), style = MaterialTheme.typography.titleSmall)
-                TextButton({ selectFeature("assistant") }) { Text("Assistant") }
-                TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            NavigationBar {
-                listOf("Aujourd’hui", "Progrès", "Exercices", "Carte", "Profil").forEachIndexed {
-                    i,
-                    title ->
-                    NavigationBarItem(
-                        selected = tab == i,
-                        onClick = {
-                            if (i == 3 && tab != 3) {
-                                routeOriginTab = tab.takeIf { it != 3 } ?: 0
-                                if (routePlanJson != null) vm.routeController.invalidate()
-                                routePlanJson = null
-                            }
-                            tab = i
-                            detailId = null
-                            routeOpen = i == 3
-                            chosenPlanJson = null
-                            history = false
-                            testsOpen = false
-                            programsOpen = false
-                            goalProgramsOpen = false
-                            assistantOpen = false
-                            coachOpen = false
-                            if (i == 2) librarySection = "exercises"
-                        },
-                        icon = { Text(listOf("◷", "↗", "☷", "⌖", "○")[i], fontSize = 23.sp) },
-                        label = { Text(title, maxLines = 1) },
-                    )
+        topBar = { if (!(routeOpen && routeOutingVisible)) {
+            // Cycle 0.38 : le nom de l'application occupait le haut de CHAQUE écran, au-dessus
+            // du titre de l'écran lui-même. Une personne qui ouvre l'application sait quelle
+            // application elle a ouverte ; ce qu'elle cherche à savoir, c'est où elle est —
+            // et chaque page le dit déjà, en grand, juste en dessous. Cette bande était donc
+            // du décor répété quinze fois, et elle repoussait le vrai titre vers le bas.
+            //
+            // Il reste une rangée fine portant les deux seules actions globales, en icônes :
+            // rien n'est retiré, la place revient au contenu.
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                if (!syncHubOpen) IconButton({ selectFeature("sync") }, Modifier.testTag("top-sync")) {
+                    Icon(SportIcons.Sync, "Synchronisation", Modifier.size(22.dp))
+                }
+                IconButton({ selectFeature("settings") }, Modifier.testTag("top-settings")) {
+                    Icon(SportIcons.Settings, "Paramètres", Modifier.size(22.dp))
+                }
+                IconButton({ modal = "navigate" }, Modifier.testTag("find-feature")) {
+                    Icon(SportIcons.Search, "Rechercher", Modifier.size(22.dp))
                 }
             }
-        },
+        } },
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = { Column { if (!(routeOpen && routeOutingVisible)) {
+            state.live?.takeIf { state.loaded && !liveVisible && state.liveBenchmark == null }?.let { live ->
+                var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
+                LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(30_000); minute = System.currentTimeMillis() / 60_000 } }
+                val names = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+                val badge = remember(live, minute) { LivePresence.badge(live, names, System.currentTimeMillis(), ZoneId.systemDefault()) }
+                val runtime = vm.activeSession.runtime
+                LiveSessionBar(badge, { badge.restTimer?.let { SessionTime.remaining(it, runtime.clock.now()).seconds?.toLong() } }, open = {
+                    resumeLive()
+                })
+            }
+            val primary = when {
+                liveVisible -> 5
+                assistantOpen -> 7
+                syncHubOpen || syncPage != null -> 6
+                coachOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || routeOpen || tab == 2 || tab == 5 -> 5
+                tab == 1 -> 1
+                tab == 6 -> 6
+                else -> 0
+            }
+            val destinations = listOf(
+                    Triple(0, "Aujourd’hui", SportIcons.Today),
+                    Triple(5, "Entraînement", SportIcons.Library),
+                    Triple(7, "Assistant", SportIcons.Assistant),
+                    Triple(6, "Santé", SportIcons.Body),
+                    Triple(1, "Progrès", SportIcons.Progress),
+                )
+            SignatureNavigation(destinations, primary, goToTab)
+        } } },
     ) { padding ->
-        Box(Modifier.padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
             if (!state.loaded) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -401,12 +633,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         routePlan,
                         if (chosenPlan != null) "Retour à l’aperçu"
                         else if (modal == "calibration") "Retour aux repères"
-                        else if (routeOriginTab == 0 && state.live != null) "Retour à la séance"
+                        else if (liveOpen) "Retour à la séance"
                         else if (routeOriginTab == 2) "Retour aux exercices"
                         else if (routeOriginTab == 4) "Retour au profil"
                         else if (routeOriginTab == 1) "Retour aux progrès"
                         else "Retour à Aujourd’hui",
                         returnFromRoutes,
+                        onOutingVisibilityChanged = { routeOutingVisible = it },
+                        openSavedRouteId = routeOpenSavedId, openSavedRouteRequest = routeOpenSavedRequest,
                     )
                 }
             } else if (detailId != null) {
@@ -419,42 +653,180 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 if (chosenPlan != null) "Retour à l’aperçu"
                                 else if (state.liveBenchmark != null && originTab == 0)
                                     "Retour au test"
-                                else if (originTab == 0 && state.live != null) "Retour à la séance"
+                                else if (liveOpen) "Retour à la séance"
                                 else if (originTab == 0) "Retour à Aujourd’hui"
                                 else if (originTab == 1) "Retour aux progrès"
                                 else "Retour aux exercices",
-                                returnFromDetail,
+                                // Depuis la séance en cours : l'explorateur suit le tempo prescrit de cet exercice.
+                                tempo = state.live?.takeIf { liveOpen && chosenPlan == null }?.plan?.steps?.firstOrNull { it.exercise == exercise.id }?.tempo,
+                                onBack = returnFromDetail,
                             )
                         }
                     }
+            } else if (liveVisible) {
+                // Entraînement 2027 : la séance comme objet vivant (TRAINING-2027), réductible.
+                screenStates.SaveableStateProvider("live-session:${state.live!!.id}") {
+                TrainingLiveHost(
+                    vm,
+                    state,
+                    state.live!!,
+                    busy,
+                    showExercise,
+                    { showRoutes(state.live?.plan) },
+                    {
+                        modal = "pain"
+                        pain = null
+                    },
+                    finished = { trainingRecapId = it; liveOpen = false },
+                    minimize = minimizeLive,
+                )
+                }
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
-                    CoachScreen(vm,state,{coachOpen=false},showPlan,
+                    CoachScreen(vm,state,closeCoach,showPlan,
                         {modal="activity";activity=null},{modal="pain";pain=null},
-                        {selectFeature("equipment")},{modal="calibration"})
+                        {selectFeature("equipment")},{modal="calibration"},
+                        coachRoadmapId)
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreen(vm,state,{assistantOpen=false}) { destination ->
+                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
+                        // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
+                        initialContext = decodeAssistantContext(assistantInitialContextJson),
+                        contextRequestId = assistantContextRequestId) { destination ->
                         when(destination.kind) {
-                            "program" -> { selectFeature("goal-projects"); assistantProgramId=destination.id }
-                            "goal" -> { selectFeature("coach"); goal=state.goals.find {it.id==destination.id}; if(goal!=null) modal="goal" }
+                            "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
+                                selectFeature("goal-projects");assistantProgramId=destination.id
+                            } else vm.message.value="Ce programme a été supprimé ou n’est plus disponible."
+                            "goal" -> if(state.goals.any { it.id==destination.id }) {
+                                selectFeature("coach");coachRoadmapId=destination.id
+                            } else vm.message.value="Cet objectif a été supprimé ou n’est plus disponible."
+                            "activity" -> state.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity" }
+                                ?: run { vm.message.value="Cette séance a été supprimée ou n’est plus disponible." }
+                            "observation" -> state.observations.firstOrNull { it.id==destination.id }?.let { observation=it;modal="observation" }
+                                ?: run { vm.message.value="Cette mesure a été supprimée ou n’est plus disponible." }
+                            "pain" -> state.pain.firstOrNull { it.id==destination.id }?.let { pain=it;modal="pain" }
+                                ?: run { vm.message.value="Cette déclaration a été supprimée ou n’est plus disponible." }
                             else -> selectFeature(destination.kind)
                         }
                     }
                 }
+            } else if (syncPage != null) {
+                // Opaque, exclusive page inside Scaffold's safe area. Consume its insets
+                // above, so the IME only adds the remaining keyboard obstruction.
+                Surface(
+                    modifier = Modifier.fillMaxSize().imePadding().testTag("sync-page"),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    when (syncPage) {
+                        SyncPage.SAMSUNG -> SamsungHealthEntry { syncPage = null }
+                        SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null}
+                        SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"}) { syncPage=null }
+                        SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
+                        SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null }
+                        null -> Unit
+                    }
+                }
+            } else if (syncHubOpen) {
+                screenStates.SaveableStateProvider("sync-hub") {
+                    SyncHubScreen(
+                        vm = vm,
+                        state = state,
+                        dismiss = { syncHubOpen = false },
+                        onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
+                        onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
+                        onOpenHealthArchive = { syncPage = SyncPage.HEALTH_CONNECT },
+                        onOpenFileImport = { syncPage = SyncPage.FILE_IMPORT },
+                        onOpenRoutes = { selectFeature("routes") },
+                    )
+                }
             } else if (goalProgramsOpen) {
                 screenStates.SaveableStateProvider("goal-programs") {
-                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false},assistantProgramId)
+                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false;restoreSearch()},assistantProgramId)
+                }
+            } else if (settingsOpen) {
+                screenStates.SaveableStateProvider("settings") {
+                    var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
+                    var rawSmokeTestOpen by rememberSaveable { mutableStateOf(false) }
+                    var dataManagementOpen by rememberSaveable { mutableStateOf(false) }
+                    if (diagnosticsOpen) {
+                        DiagnosticsScreen { diagnosticsOpen = false }
+                    } else if (rawSmokeTestOpen) {
+                        RawModelSmokeTestScreen(vm) { rawSmokeTestOpen = false }
+                    } else if (assistantSettingsOpen) {
+                        AssistantSettingsScreen(
+                            vm, state,
+                            back = { assistantSettingsOpen = false },
+                            openRawModelSmokeTest = { rawSmokeTestOpen = true },
+                        )
+                    } else if (dataManagementOpen) {
+                        DataManagementScreen(
+                            vm, state, protectedAction,
+                            back = { dataManagementOpen = false },
+                            openBackup = { modal = "backup-password" },
+                            openCsvExport = { modal = "csv-export" },
+                            openRestore = {
+                                import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                            },
+                            openReset = { modal = "reset" },
+                            openHealthBackup = { syncPage = SyncPage.HEALTH_BACKUP },
+                        )
+                    } else {
+                        SettingsScreen(
+                            vm = vm,
+                            state = state,
+                            dismiss = { settingsOpen = false },
+                            openAssistantSettings = { assistantSettingsOpen = true },
+                            openRawModelSmokeTest = { rawSmokeTestOpen = true },
+                            openGoals = { selectFeature("coach") },
+                            openPrograms = { selectFeature("goal-projects") },
+                            openSync = { selectFeature("sync") },
+                            openDiagnostics = { diagnosticsOpen = true },
+                            openAdvancedPreferences = { modal = "settings" },
+                            openBackup = { modal = "backup-password" },
+                            openCsvExport = { modal = "csv-export" },
+                            openRestore = {
+                                import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                            },
+                            openReset = { modal = "reset" },
+                            openDataManagement = { dataManagementOpen = true },
+                        )
+                    }
                 }
             } else if (programsOpen) {
                 screenStates.SaveableStateProvider("running-programs") {
                     RunningProgramsScreen(vm, state, { programsOpen = false }, { programsOpen = false; testsOpen = true }, showPlan)
                 }
+            } else if (programsHubOpen && !testsOpen) {
+                screenStates.SaveableStateProvider("programs-hub") {
+                    // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
+                    ProgramsHost(vm, state, { programsHubOpen = false },
+                        openTests = { id -> testRequest = id; testsOpen = true },
+                        createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
+                        when (entry.destination) {
+                            "coach" -> { coachRoadmapId = null; coachOpen = true }
+                            // A plan d'objectif opens on its own roadmap rather than on the
+                            // generic one: the entry already knows which goal it stands for.
+                            "roadmap" -> {
+                                coachRoadmapId = entry.destinationId
+                                coachOpen = true
+                            }
+                            "goal-projects" -> {
+                                assistantProgramId = entry.destinationId
+                                goalProgramsOpen = true
+                            }
+                            "running-program" -> programsOpen = true
+                            "activity" -> state.activities.firstOrNull { it.id==entry.destinationId }?.let { activity=it;modal="activity" }
+                                ?: run { vm.message.value="Cette séance n’est plus disponible." }
+                            else -> selectFeature(entry.destination)
+                        }
+                    }
+                }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
-                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }) {
+                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }) {
                         testsOpen = false
+                        programsHubOpen = false
                         tab = 0
                     }
                 }
@@ -467,18 +839,6 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     modal = "pain"
                                     pain = null
                                 }
-                            else if (state.live != null)
-                                LiveScreen(
-                                    vm,
-                                    state.live!!,
-                                    busy,
-                                    showExercise,
-                                    { showRoutes(state.live?.plan) },
-                                    {
-                                        modal = "pain"
-                                        pain = null
-                                    },
-                                )
                             else
                                 Today(
                                     vm,
@@ -501,6 +861,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     { testsOpen = true },
                                     { programsOpen = true },
                                     selectFeature,
+                                    openAssistantWithPrompt,
+                                    openHealthMetric,
+                                    openExercise = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) },
+                                    openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin },
+                                    resumeLive = resumeLive,
                                 )
                         1 ->
                             if (history)
@@ -508,9 +873,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     state,
                                     vm,
                                     { history = false },
-                                    {
-                                        activity = it
-                                        modal = "activity"
+                                    { opened ->
+                                        // Une séance guidée s'ouvre sur son bilan prévu/réalisé ; une activité libre sur sa fiche.
+                                        if (state.sessions.any { it.id == opened.id && it.finished != null }) trainingRecapId = opened.id
+                                        else {
+                                            activity = opened
+                                            modal = "activity"
+                                        }
                                     },
                                     showPlan,
                                 )
@@ -527,10 +896,39 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                         goal = it
                                         modal = "goal"
                                     },
-                                    { modal = "observation" },
+                                    {
+                                        observation = null
+                                        modal = "observation"
+                                    },
                                     showExercise,
                                     { testsOpen = true },
+                                    {
+                                        observation = it
+                                        modal = "observation"
+                                    },
+                                    { vm.deleteObservation(it) },
+                                    openHealth = { selectFeature("health") },
+                                    manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
                                 )
+                        // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
+                        5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
+                            history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
+                            resumeLive = resumeLive, openRecap = { trainingRecapId = it })
+                        6 -> Health2027(
+                            sources = { selectFeature("sync") },
+                            archive = { syncPage = SyncPage.HEALTH_LIBRARY },
+                            assistant = openAssistantWithContext,
+                            initialMetricKey = healthMetricKey,
+                            metricRequest = healthMetricRequest,
+                            // Brief Santé (WC-G46-HEALTH-01) : séances guidées terminées du journal ; la mobilité ouvre sa vraie séance type.
+                            training = remember(state.sessions) {
+                                state.sessions.filter { it.finished != null }.sortedByDescending { it.finished }.take(3).map { s ->
+                                    com.programmesport.experience.health.TrainingFact(com.programmesport.experience.training.Readable.planFr(s.plan.name),
+                                        java.time.Instant.ofEpochMilli(s.finished!!), HumanDuration.seconds((s.finished!! - s.started) / 1000))
+                                }
+                            },
+                            openMobility = vm.pack.templates.firstOrNull { it.id == "mobility" }?.let { t -> { showPlan(t) } },
+                        )
                         2 ->
                             LibraryScreen(
                                 vm,
@@ -583,28 +981,36 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         chosenPlan?.let { p ->
             screenStates.SaveableStateProvider("preview-${p.id}") {
                 var startError by rememberSaveable { mutableStateOf<String?>(null) }
-                PlanDialog(
+                TrainingPreviewHost(
+                    vm,
                     p,
-                    vm.pack,
                     busy,
-                    onDismiss = { chosenPlanJson = null },
+                    error = startError,
+                    onDismiss = { chosenPlanJson = null; restoreSearch() },
                     onStart = {
                         startError = null
                         vm.start(p, onError = { startError = it }) {
                             chosenPlanJson = null
                             modal = null
                             programsOpen = false
+                            programsHubOpen = false
                             testsOpen = false
                             coachOpen = false
-                            tab = 0
+                            coachReturnTab = null
+                            liveOpen = true
                         }
                     },
                     exercise = showExercise,
                     route = { showRoutes(p) },
-                    error = startError,
                 )
             }
         }
+    trainingRecapId?.let { id ->
+        state.sessions.firstOrNull { it.id == id && it.finished != null }?.let { session ->
+            TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null; restoreSearch() }, showExercise,
+                editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } })
+        }
+    }
     if (backupNeedsPassword)
         BackupPasswordDialog(false, busy, vm::cancelBackupImport, vm::unlockBackup)
     when (modal) {
@@ -632,11 +1038,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 csvExport.launch("programme-sport-${LocalDate.now()}.csv")
             }
         "activity" ->
-            ActivityForm(activity, state.activities, { modal = null }) { a ->
-                vm.saveActivity(a) { modal = null }
+            ActivityForm(activity, state.activities, { modal = null; restoreSearch() }) { a ->
+                vm.saveActivity(a) { modal = null; restoreSearch() }
             }
         "observation" ->
-            ObservationForm({ modal = null }) { o ->
+            ObservationForm(observation, state.observations, { modal = null }) { o ->
                 vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
             }
         "goal" ->
@@ -648,7 +1054,31 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }) { p ->
                 vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null }
             }
-        "navigate" -> FeatureFinder({ modal = null }, selectFeature)
+        "progress-goal-actions" -> {
+            val current = state.goals.firstOrNull { it.id == managingProgressGoal }
+            if (current != null) GoalActionsSheet(vm, current, state.goalPrograms,
+                { managingProgressGoal = null; modal = null }) { goal = current; modal = "goal" }
+            else LaunchedEffect(managingProgressGoal) { managingProgressGoal = null; modal = null }
+        }
+        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, selectFeature) { target ->
+            modal = null
+            liveOpen = false
+            when (target) {
+                is ObjectSearchTarget.ExerciseItem -> showExercise(target.value)
+                is ObjectSearchTarget.EquipmentItem -> { equipment = target.value; modal = "equipment" }
+                is ObjectSearchTarget.Template -> showPlan(target.value)
+                is ObjectSearchTarget.Program -> { selectFeature("goal-projects"); assistantProgramId = target.value.id }
+                is ObjectSearchTarget.GoalItem -> { selectFeature("coach"); coachRoadmapId = target.value.id }
+                is ObjectSearchTarget.SessionItem -> trainingRecapId = target.value.id
+                is ObjectSearchTarget.ActivityItem -> { activity = target.value; modal = "activity" }
+                is ObjectSearchTarget.Route -> { showRoutes(null); routeOpenSavedRequest++; routeOpenSavedId = target.value.id }
+                is ObjectSearchTarget.Definition, is ObjectSearchTarget.Feature -> Unit
+            }
+            searchReturn = true
+        }
+        // Health Connect owns a FormDialog. Samsung and TCX own Pages and are routed
+        // exclusively inside Scaffold above, never superimposed on the current tab.
+        "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null }
         "body" -> BodyOverview(state, { modal = null }, { spot ->
             pain = null
             painSpotId = spot?.id
@@ -659,6 +1089,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 val returnFromEquipment = {
                     modal = if (equipmentFromCalibration) "calibration" else null
                     equipmentFromCalibration = false
+                    restoreSearch()
                 }
                 EquipmentForm(e, returnFromEquipment) { v ->
                     vm.save("equipment", v.id, Codec.json.encodeToString(v)) {
@@ -720,138 +1151,16 @@ fun Today(
     tests: () -> Unit = {},
     programs: () -> Unit = {},
     navigate: (String) -> Unit = {},
+    openAssistantPrompt: (String) -> Unit = {},
+    openHealthMetric: (String) -> Unit = { navigate("health") },
+    openExercise: (String) -> Unit = {},
+    openGoal: (String?) -> Unit = { navigate("coach") },
+    resumeLive: () -> Unit = {},
 ) {
-    var declined by rememberSaveable { mutableStateOf(false) }
-    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60000)
-            refreshTick = System.currentTimeMillis()
-        }
-    }
-    val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
-    val calculation = computed(state.entries,declined,tick/60000) {
-        val input=state.input(vm.pack).copy(declined=declined)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to Coach.build(vm.pack,input,state.tests,tick)
-    }
-    val rec=calculation.value?.first
-    val trajectory=calculation.value?.second
-    Page(
-        "À votre rythme",
-        LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH))
-            .replaceFirstChar { it.uppercase() },
-    ) {
-        Panel {
-            Text(rec?.message ?: calculation.error ?: "Calcul des propositions…", style = MaterialTheme.typography.titleLarge)
-            if (state.activities.isEmpty())
-                Empty(
-                    "Votre historique est vide. La prise de repères construit des références actuelles ; les charges des anciens programmes ne sont pas utilisées comme performances."
-                )
-            trajectory?.sessions?.firstOrNull()?.plan?.let { p ->
-                Text(p.name, style = MaterialTheme.typography.headlineSmall)
-                p.reasons.forEach { Text("• $it") }
-                WideButton("Voir la séance complète", !busy) { preview(p) }
-            }
-            Secondary(
-                if (declined) "Revoir les propositions" else "Aujourd’hui, je préfère me reposer"
-            ) {
-                declined = !declined
-            }
-        }
-        QuickAccess(navigate)
-        if (trajectory!=null && trajectory.candidates.size > 1)
-            Panel("Autres possibilités") {
-                trajectory.candidates.filter {it.id!=trajectory.sessions.firstOrNull()?.plan?.id}.take(3).forEach { p -> Secondary(p.name) { preview(p) } }
-            }
-        Panel("Construire une référence") {
-            Empty("Un exercice précis, une charge choisie et une séance sous-maximale guidée.")
-            Secondary("Prendre des repères sur un exercice", calibration)
-            Secondary("Tests physiques guidés", tests)
-        }
-        Panel("Course à pied") {
-            WideButton("Programme de course adaptatif", onClick = programs)
-            Secondary("Préparer un parcours sur la carte", routes)
-        }
-        Panel("Ce que vous avez fait") {
-            Empty("Une activité libre, même partielle, a sa place dans le journal.")
-            WideButton("Ajouter une activité", !busy, add)
-            Secondary("Signaler une douleur ou restriction", pain)
-        }
-        Panel("Pourquoi ces choix ?") {
-            rec?.qualities?.values.orEmpty()
-                .sortedByDescending { it.urgency }
-                .take(4)
-                .forEach { q ->
-                    Text(
-                        "${vm.pack.qualities.first{it.id==q.id}.name} · " +
-                            (q.last?.let { "dernière exposition ${date(it)}" }
-                                ?: "référence non établie")
-                    )
-                }
-            if (rec!=null && rec.excluded.isNotEmpty()) {
-                var expanded by remember { mutableStateOf(false) }
-                TextButton({ expanded = !expanded }) {
-                    Text(
-                        if (expanded) "Masquer les séances écartées"
-                        else "Voir les séances écartées"
-                    )
-                }
-                if (expanded)
-                    rec.excluded.forEach { (id, why) ->
-                        Text(
-                            "${vm.pack.templates.find{it.id==id}?.name?:id} : ${why.joinToString(" ; ")}",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-            }
-        }
-    }
-}
-
-@Composable
-fun PlanDialog(
-    plan: Plan,
-    pack: Pack,
-    busy: Boolean,
-    onDismiss: () -> Unit,
-    onStart: () -> Unit,
-    exercise: (Exercise) -> Unit,
-    route: () -> Unit,
-    error: String? = null,
-) {
-    FormDialog(plan.name, onDismiss) {
-        Empty(
-            if (plan.calibration)
-                "Prise de repères sous-maximale. Les quantités sont des cibles ajustables, pas une mesure de votre capacité."
-            else "Les cibles sont distinctes du réalisé. Arrêtez ou adaptez si nécessaire."
-        )
-        plan.steps.forEach { s ->
-            Panel("${blockLabel(s.block)} · ${pack.exercises.first{it.id==s.exercise}.fr}") {
-                ExerciseDetailsTag { exercise(pack.exercises.first { it.id == s.exercise }) }
-                Text(s.label())
-                s.adjustment?.let { change ->
-                    Text("Adaptation de cette séance", fontWeight = FontWeight.SemiBold)
-                    Text(change.reason)
-                    if (change.kind == "return")
-                        Empty(
-                            "La phase suivante exige des séries complètes, une technique maîtrisée et une marge ou un effort réel renseigné. Un échauffement seul ne fait pas avancer la reprise."
-                        )
-                }
-                Text(s.instruction)
-                Empty(s.purpose)
-            }
-        }
-        if (plan.sport == "run") Secondary("Préparer le parcours de cette course", route)
-        error?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag("plan-start-error"),
-            )
-        }
-        WideButton("Commencer cette séance", !busy, onStart)
-    }
+    // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
+    // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
+    // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
+    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive)
 }
 
 fun blockLabel(b: Block) =
@@ -862,208 +1171,6 @@ fun blockLabel(b: Block) =
         Block.MOBILITY -> "Mobilité"
         Block.COOLDOWN -> "Retour au calme"
     }
-
-@Composable
-fun LiveScreen(
-    vm: AppModel,
-    s: Session,
-    busy: Boolean,
-    exercise: (Exercise) -> Unit,
-    routes: () -> Unit,
-    pain: () -> Unit,
-) {
-    var editor by rememberSaveable { mutableStateOf(false) }
-    var full by rememberSaveable { mutableStateOf(false) }
-    var finish by remember { mutableStateOf(false) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var mono by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(s.id) {
-        while (true) {
-            delay(500)
-            now = System.currentTimeMillis()
-            mono = SystemClock.elapsedRealtime()
-        }
-    }
-    val current = s.plan.steps.find { it.id == s.current }
-    val e = vm.pack.exercises.find { it.id == current?.exercise }
-    Page("Séance en cours", s.plan.name) {
-        if (s.plan.sport == "run") Secondary("Voir ou préparer le parcours", routes)
-        Panel {
-            Text(
-                "${s.actual.size} séries ou étapes enregistrées · ${s.done.size}/${s.plan.steps.size} exercices terminés"
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ full = !full }, Modifier.weight(1f)) {
-                    Text(if (full) "Revenir au guidage" else "Toute la séance")
-                }
-                OutlinedButton(pain, Modifier.weight(1f)) { Text("Douleur") }
-            }
-        }
-        Secondary("Adapter la séance") { editor = true }
-        if (LiveSessionEditing.canUndo(s))
-            Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
-        SessionCorrections(vm, s)
-        if (full)
-            s.plan.steps.forEach { step ->
-                Panel(vm.pack.exercises.first { it.id == step.exercise }.fr) {
-                    Text(step.label())
-                    Text(
-                        when (step.id) {
-                            in s.done -> "Terminé"
-                            in s.retired ->
-                                "Suite remplacée ou retirée · ${s.actual.count { it.step == step.id }} résultat(s) conservé(s)"
-                            in s.skipped -> "Non effectué"
-                            in s.pending -> "À reprendre"
-                            s.current -> "En cours"
-                            else -> "À venir"
-                        }
-                    )
-                    ExerciseDetailsTag {
-                        exercise(vm.pack.exercises.first { it.id == step.exercise })
-                    }
-                    ResetStepButton(vm, s, step)
-                }
-            }
-        else {
-            Panel(
-                if (current != null) blockLabel(current.block) else "Fin des étapes disponibles"
-            ) {
-                if (current != null && e != null) {
-                    ExerciseHeading(e.fr) { exercise(e) }
-                    Text(current.label())
-                    Text(current.instruction)
-                }
-                when (s.stage) {
-                    Stage.REST -> {
-                        val r =
-                            s.timer?.let { SessionReducer.remaining(it, now, mono, vm.boot()) } ?: 0
-                        CountdownDisplay("Repos", r, s.timer?.seconds ?: 0)
-                        Empty(
-                            if (r == 0)
-                                "Repos prévu terminé. Passez à la suite quand vous êtes prêt."
-                            else "Vous pouvez prolonger ou reprendre quand vous êtes prêt."
-                        )
-                        WideButton("Je suis prêt", !busy) { vm.action(ActionKind.READY) }
-                        Secondary("Ajouter 30 secondes") { vm.action(ActionKind.EXTEND) }
-                    }
-                    Stage.TRANSITION -> {
-                        Empty(
-                            "Transition : installez-vous avant de reprendre. Aucune série n’est validée automatiquement."
-                        )
-                        if (
-                            current != null ||
-                                s.plan.steps.any { it.id !in s.done + s.pending + s.skipped }
-                        )
-                            WideButton("Prêt pour l’étape", !busy) { vm.action(ActionKind.READY) }
-                    }
-                    Stage.PAUSED -> {
-                        Text("Séance en pause", style = MaterialTheme.typography.titleLarge)
-                        WideButton("Reprendre", !busy) { vm.action(ActionKind.RESUME) }
-                    }
-                    Stage.WARMUP,
-                    Stage.WORK,
-                    Stage.COOLDOWN ->
-                        if (current != null)
-                            key(
-                                s.id,
-                                current.id,
-                                s.actual.count { it.step == current.id },
-                                s.corrections.count {
-                                    !it.kind.startsWith("EDIT_PLAN") && it.kind != "UNDO_PLAN_EDIT"
-                                },
-                            ) {
-                                current.seconds?.let { target ->
-                                    val remaining =
-                                        s.workTimer?.let {
-                                            SessionReducer.remaining(it, now, mono, vm.boot())
-                                        } ?: target
-                                    CountdownDisplay(
-                                        if (current.perSide) "Durée · un côté"
-                                        else "Durée de l’exercice",
-                                        remaining,
-                                        s.workTimer?.seconds ?: target,
-                                    )
-                                    if (s.workTimer == null || s.workTimer?.frozen != null)
-                                        Secondary(
-                                            if (s.workTimer == null) "Démarrer le minuteur"
-                                            else "Reprendre le minuteur"
-                                        ) {
-                                            vm.action(ActionKind.START_TIMER)
-                                        }
-                                    else if (remaining > 0)
-                                        Secondary("Suspendre le minuteur") {
-                                            vm.action(ActionKind.PAUSE_TIMER)
-                                        }
-                                    if (s.workTimer != null)
-                                        TextButton({ vm.action(ActionKind.RESET_TIMER) }) {
-                                            Text("Remettre le minuteur au départ")
-                                        }
-                                    Empty(
-                                        if (remaining == 0)
-                                            "Temps prévu écoulé. Renseignez et validez le réalisé lorsque vous avez terminé."
-                                        else "Le minuteur ne remplit ni ne valide le réalisé."
-                                    )
-                                }
-                                ActualForm(
-                                    current,
-                                    s.actual.count { it.step == current.id } + 1,
-                                    busy,
-                                ) { r ->
-                                    vm.action(ActionKind.VALIDATE, r)
-                                }
-                            }
-                    else -> Unit
-                }
-            }
-            if (current != null && current.id !in s.done && s.stage != Stage.PAUSED)
-                Panel {
-                    Secondary("Matériel occupé · remettre à plus tard") {
-                        vm.action(ActionKind.OCCUPIED)
-                    }
-                    Secondary("Ne pas effectuer cette étape") { vm.action(ActionKind.SKIP) }
-                }
-            if (s.pending.isNotEmpty())
-                Panel("À reprendre") {
-                    s.pending.forEach { id ->
-                        val step = s.plan.steps.first { it.id == id }
-                        Secondary(vm.pack.exercises.first { it.id == step.exercise }.fr) {
-                            vm.action(ActionKind.RETURN, target = id)
-                        }
-                    }
-                }
-            val upcoming =
-                s.plan.steps
-                    .filter { it.id !in s.done + s.skipped + s.pending && it.id != s.current }
-                    .take(2)
-            if (upcoming.isNotEmpty())
-                Panel("Ensuite") {
-                    upcoming.forEach { step ->
-                        Text(
-                            vm.pack.exercises.first { it.id == step.exercise }.fr,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        Empty(step.label())
-                        ExerciseDetailsTag {
-                            exercise(vm.pack.exercises.first { it.id == step.exercise })
-                        }
-                    }
-                }
-        }
-        if (s.stage != Stage.PAUSED) Secondary("Mettre en pause") { vm.action(ActionKind.PAUSE) }
-        Secondary("Terminer ou arrêter ici") { finish = true }
-    }
-    if (editor) LiveSessionEditor(vm, s) { editor = false }
-    if (finish)
-        Confirm(
-            "Terminer la séance ?",
-            "Seules les ${s.actual.size} séries ou étapes effectivement validées seront comptées. Les étapes restantes ne seront pas déclarées réalisées.",
-            "Enregistrer et terminer",
-            { finish = false },
-        ) {
-            vm.action(if (s.done.size == s.plan.steps.size) ActionKind.FINISH else ActionKind.ABORT)
-            finish = false
-        }
-}
 
 @Composable
 fun ActualForm(
@@ -1098,6 +1205,7 @@ fun ActualForm(
             reps,
             { reps = it },
             "Cible : ${step.reps}",
+            KeyboardType.Number,
         )
     if (step.seconds != null)
         Field(
@@ -1105,10 +1213,14 @@ fun ActualForm(
             seconds,
             { seconds = it },
             "Cible : ${step.seconds}",
+            KeyboardType.Number,
         )
-    if (step.distanceM != null) Field("Distance effectuée en mètres", distance, { distance = it })
+    if (step.distanceM != null)
+        Field("Distance effectuée en mètres", distance, { distance = it },
+            keyboardType = KeyboardType.Number)
     if (step.load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND))
-        Field("Charge réellement utilisée · ${step.load.label()}", kg, { kg = it })
+        Field("Charge réellement utilisée · ${step.load.label()}", kg, { kg = it },
+            keyboardType = KeyboardType.Decimal)
     else Text(step.load.label())
     if (existing == null)
         TextButton({
@@ -1120,16 +1232,16 @@ fun ActualForm(
             Text("J’ai effectué exactement la cible")
         }
     if (step.block !in setOf(Block.WARMUP, Block.COOLDOWN)) {
-        Field("RIR réel, facultatif (0–10)", rir, { rir = it }, "Inconnu si vide")
-        Empty(
-            "Après cette série, combien de répétitions propres auriez-vous encore pu faire ? Saisir 3 signifie environ 3 de plus ; 0 signifie aucune. Laissez vide si vous ne savez pas. La cible n’est pas recopiée ici."
-        )
-        Field("RPE réel, facultatif (0–10)", effort, { effort = it }, "Inconnu si vide")
+        // Deux champs pour la même fin de série, l'un après l'autre : le RIR réel puis le
+        // RPE réel. Un seul est demandé maintenant, et le second est déduit quand il peut
+        // l'être — sans être enregistré comme déclaré. Voir SetEffortFields et EffortScale.
+        SetEffortFields(rir, { rir = it }, effort, { effort = it }, repsExpected = step.reps != null)
         Field(
             "Repos avant cette série en secondes · facultatif",
             realRest,
             { realRest = it },
             "Inconnu si non mesuré",
+            KeyboardType.Number,
         )
         Choose(
             "Technique",

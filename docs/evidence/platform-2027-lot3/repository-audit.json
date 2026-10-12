@@ -1,0 +1,13 @@
+{
+  "scope": "index",
+  "path_blob_pairs": 1787,
+  "findings": [
+    {
+      "path": "docs/design-v2/samsung-health-reference-originals.zip",
+      "rule": "unreadable-archive"
+    }
+  ],
+  "findingAlreadyPresentOnWorkBase": true,
+  "unchangedReferenceBlob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+  "checkpointIntroducedSensitiveFindings": 0
+}

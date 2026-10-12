@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-10",
+  "work_local_and_remote": "02929015513b71143e07cf9f455e4cb797ae4098",
+  "absent_tracked_preserved": 405,
+  "preserved_modified_and_untracked_files": 63,
+  "temporary_directory": "/tmp/native-durability no longer exists",
+  "toolchain_avd_and_raw_logs": "previous /tmp paths absent; no Android scenario rerun",
+  "completed": [
+    "Production native harness and three bug corrections preserved",
+    "33 latest passed native cases from retained runner metadata",
+    "Actual Application force-stop, PID 8510 absent, reader PID 8724",
+    "24 targeted Robolectric reports present and matching their recorded SHA-256",
+    "Six host Python checks recorded in local-validation.json",
+    "Internal Samsung debug/test compilation artifacts present"
+  ],
+  "unqualified_final_exports": [
+    {
+      "case": "com.programmesport.NativeHealthDurabilityTest#rawHistoryCorrectionsIdentitySleepAndIndexesSurviveNativeReopen",
+      "missing": "health-recovery-final-results.json",
+      "retained_last_status": "failed ComparisonFailure in final-recovery-native-results.json",
+      "source": "Exact decimal comparison corrected and present in compiled test APK; no retained final runtime result"
+    },
+    {
+      "case": "com.programmesport.NativeProcessCheckpointTest#checkpointAcrossForceStop",
+      "missing": "health-recovery-final-force-stop.json",
+      "retained_last_status": "No whole-library force-stop result retained",
+      "source": "Host write/kill/read protocol preserved; not counted as validated"
+    }
+  ],
+  "prior_conversation_count": "35 is not promoted into evidence: only 33 successful native cases recoverable from files",
+  "not_started_here": [
+    "Galaxy hardware Keystore/TEE/StrongBox",
+    "Real reboot/power loss/LMK/OEM restart",
+    "Physical ENOSPC/fsync/GPU/battery/SAF provider",
+    "Final Claude convergence"
+  ],
+  "remaining_this_lot": "Documentation, HANDOFF, diff and unique pushed checkpoint only",
+  "artifacts": [
+    {
+      "path": "data-local/build/outputs/apk/androidTest/debug/data-local-debug-androidTest.apk",
+      "sha256": "6e95f2dc251b6e936e7908153dc88110481d890b35e1677ee82b5795bd9ae7a5",
+      "bytes": 20423663,
+      "level": "compiled internal debug/test artifact, not runtime proof",
+      "published": false
+    },
+    {
+      "path": "app-ui/build/outputs/apk/debug/app-ui-debug.apk",
+      "sha256": "b902c2da6e62614d6a6a9075459b9444d10caa717d3109ae948aa73e87cde522",
+      "bytes": 170463738,
+      "level": "compiled internal debug/test artifact, not runtime proof",
+      "published": false
+    },
+    {
+      "path": "app-ui/build/outputs/apk/androidTest/debug/app-ui-debug-androidTest.apk",
+      "sha256": "f96e160b2e14a6646369e33a7f0d99c7c2b8f290cb859c467e1622c929ad9ef6",
+      "bytes": 2660028,
+      "level": "compiled internal debug/test artifact, not runtime proof",
+      "published": false
+    }
+  ],
+  "robolectric_reports": [
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "6874b49661c8c4f1cc7be3ae1bde182ff80ee7e14df39099665701f98541cf81",
+      "report_present": true,
+      "hash_verified": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "13e26290346866e62560566a28935bdb6c3fe6a39066bfa9200ef3e9eea967cf",
+      "report_present": true,
+      "hash_verified": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "2930615408c1d3025802f75fc911ca5cbd5861988e1834b5181af01ab83e12e8",
+      "report_present": true,
+      "hash_verified": true
+    }
+  ],
+  "new_test_execution": false
+}

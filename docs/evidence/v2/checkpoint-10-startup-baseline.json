@@ -1,0 +1,43 @@
+{
+  "baseCommit": "122a2bfd42eaad238c255e48a952f0afb24a0919",
+  "scope": "Original ProductNavigation helper with real Room queries held at startup; synthetic fixture; no product change",
+  "tests": 4,
+  "failures": 4,
+  "errors": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "test": "settingsWaitsForTheJournalBeforeDataManagement[34]",
+      "message": "java.lang.AssertionError: destination=settings; journalLoaded=false\n— fenêtre 1 sur 1 —\nText = '[Aujourd’hui]'\nText = '[Entraînement]'\nText = '[Assistant]'\nText = '[Santé]'\nText = '[Progrès]'",
+      "causeLines": [
+        "Caused by: java.lang.AssertionError: Action performScrollTo() failed.",
+        "Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Ouvrir la gestion des données' (ignoreCase: false))"
+      ]
+    },
+    {
+      "test": "synchronizationWaitsForTheJournalBeforeSourceActions[34]",
+      "message": "java.lang.AssertionError: destination=sync; journalLoaded=false\n— fenêtre 1 sur 1 —\nText = '[Aujourd’hui]'\nText = '[Entraînement]'\nText = '[Assistant]'\nText = '[Santé]'\nText = '[Progrès]'",
+      "causeLines": [
+        "Caused by: java.lang.AssertionError: Action performScrollTo() failed.",
+        "Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Samsung Health direct' (ignoreCase: false))"
+      ]
+    },
+    {
+      "test": "settingsWaitsForTheJournalBeforeDataManagement",
+      "message": "java.lang.AssertionError: destination=settings; journalLoaded=false\n— fenêtre 1 sur 1 —\nText = '[Aujourd’hui]'\nText = '[Entraînement]'\nText = '[Assistant]'\nText = '[Santé]'\nText = '[Progrès]'",
+      "causeLines": [
+        "Caused by: java.lang.AssertionError: Action performScrollTo() failed.",
+        "Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Ouvrir la gestion des données' (ignoreCase: false))"
+      ]
+    },
+    {
+      "test": "synchronizationWaitsForTheJournalBeforeSourceActions",
+      "message": "java.lang.AssertionError: destination=sync; journalLoaded=false\n— fenêtre 1 sur 1 —\nText = '[Aujourd’hui]'\nText = '[Entraînement]'\nText = '[Assistant]'\nText = '[Santé]'\nText = '[Progrès]'",
+      "causeLines": [
+        "Caused by: java.lang.AssertionError: Action performScrollTo() failed.",
+        "Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Samsung Health direct' (ignoreCase: false))"
+      ]
+    }
+  ],
+  "xmlSha256": "2075781a6d8c309d3acf5788cc6780d381024c435359444f32f449a505b4719d"
+}

@@ -1,0 +1,62 @@
+{
+  "level": "JVM / Robolectric according to module; not Galaxy",
+  "appUi": "Completed 1062 cases; one whole pass plus final 36-case UiJourney countertest; qualified zero failures/errors/skips, see local-test-summary.json",
+  "modules": {
+    "domain-model": {
+      "reports": 9,
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "reports": 110,
+      "tests": 1021,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content": {
+      "reports": 2,
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "experience-2027": {
+      "reports": 14,
+      "tests": 107,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exercise-visual-2027": {
+      "reports": 3,
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "editorial-2027": {
+      "reports": 1,
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "reports": 18,
+      "tests": 127,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "data-local": {
+      "reports": 3,
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

@@ -1209,6 +1209,73 @@
       "exercises": []
     },
     {
+      "id": "seuil",
+      "term": "Seuil",
+      "category": "Course et récupération",
+      "definition": "Intensité au-delà de laquelle le lactate s’accumule plus vite qu’il n’est éliminé ; seuil lactique et seuil ventilatoire sont deux façons de l’estimer. Chez un coureur entraîné, il correspond à peu près à l’allure tenable environ une heure.",
+      "example": "Le travail au seuil se fait en blocs soutenus mais contrôlés, sous la VMA, avec une respiration rapide mais pas haletante.",
+      "aliases": [
+        "seuil lactique",
+        "seuil anaerobie",
+        "seuil ventilatoire"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "cadence",
+      "term": "Cadence",
+      "category": "Course et récupération",
+      "definition": "Nombre de pas par minute en course. Elle augmente avec la vitesse ; une cadence basse va souvent avec une foulée trop longue qui pose le pied loin devant le corps.",
+      "example": "Une hausse modérée de la cadence, de l’ordre de 5 à 10 %, raccourcit la foulée et réduit la charge sur le genou et la hanche.",
+      "aliases": [
+        "pas par minute",
+        "frequence de pas"
+      ],
+      "exercises": [
+        "run"
+      ]
+    },
+    {
+      "id": "foulee",
+      "term": "Foulée",
+      "category": "Course et récupération",
+      "definition": "Cycle de course entre deux appuis du même pied ; on la décrit par sa longueur, la cadence, la pose du pied sous le corps et le temps de contact au sol.",
+      "example": "Une foulée économique pose le pied près de l’aplomb du bassin plutôt que loin devant.",
+      "aliases": [
+        "foulee de course",
+        "technique de course"
+      ],
+      "exercises": [
+        "run"
+      ]
+    },
+    {
+      "id": "economie-de-course",
+      "term": "Économie de course",
+      "category": "Course et récupération",
+      "definition": "Énergie, ou oxygène, consommée pour courir à une vitesse donnée ; une meilleure économie permet de courir plus vite au même coût.",
+      "example": "La force, la raideur des tendons et la technique peuvent l’améliorer ; elle se mesure en laboratoire, pas avec une montre.",
+      "aliases": [
+        "economie",
+        "efficacite de course"
+      ],
+      "exercises": [
+        "run"
+      ]
+    },
+    {
+      "id": "vfc",
+      "term": "VFC",
+      "category": "Course et récupération",
+      "definition": "Variabilité de la fréquence cardiaque : variation des intervalles entre deux battements. Sa tendance sur plusieurs jours renseigne sur la récupération ; une valeur isolée beaucoup moins.",
+      "example": "Une VFC nettement sous ses valeurs habituelles plusieurs matins de suite invite à alléger, sans rien diagnostiquer.",
+      "aliases": [
+        "hrv",
+        "variabilite cardiaque"
+      ],
+      "exercises": []
+    },
+    {
       "id": "luc-leger",
       "term": "Luc Léger",
       "category": "Course et récupération",

@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -32,10 +31,10 @@ class RunningBenchmarkJourneyTest {
             AndroidSettings.Global.BOOT_COUNT,
             123,
         )
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         waitFor(vm) {
-            vm.state.value.entries.isEmpty() &&
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+            vm.state.value.emptyExceptTodayEditorial &&
+                compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
         return vm
     }
@@ -79,15 +78,14 @@ class RunningBenchmarkJourneyTest {
                 rpe = 4.0,
                 sources = emptyList(),
             )
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), at)
             vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(easyPace = 420)))
         }
         waitFor(vm) {
             vm.state.value.settings.easyPace == 420 && vm.state.value.activities.size == 1
         }
-        compose.onNodeWithText("Tests physiques guidés").performScrollTo().assertIsEnabled()
-            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        compose.openProductDestination("tests")
         waitFor(vm) {
             compose.onAllNodesWithText("Préparer : Course · 5 km").fetchSemanticsNodes().isNotEmpty()
         }
@@ -145,7 +143,7 @@ class RunningBenchmarkJourneyTest {
                 "run-ref",
                 warmupClock = clock(0),
             )
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.startBenchmark(run, vm.repo.current().map { it.id }.toSet())
             suspend fun apply(a: BenchmarkAction) =
                 vm.repo.actBenchmark(a, vm.repo.current().map { it.id }.toSet())
@@ -191,8 +189,7 @@ class RunningBenchmarkJourneyTest {
         assertEquals("free", vm.state.value.tests.single().context)
         assertEquals(4800.0, vm.state.value.activities.single().distanceM!!, 0.0)
         compose.mainClock.advanceTimeBy(5000)
-        compose.onNodeWithText("Progrès").performClick()
-        compose.onNodeWithTag("benchmark-progress").performClick()
+        compose.openProgressAnalysis("Tests et records")
         click("Résultats : Course · 5 km")
         compose
             .onNode(hasText("Corriger ce score", substring = true))
@@ -210,7 +207,7 @@ class RunningBenchmarkJourneyTest {
             .performScrollTo()
             .assertTextEquals("1800 secondes")
         capture("59-course-resultat")
-        runBlocking {
+        compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))

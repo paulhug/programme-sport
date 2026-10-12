@@ -1,0 +1,10 @@
+{
+  "level": "JVM",
+  "fullExperienceCases": 107,
+  "recipeDurationCases": 1,
+  "failures": 0,
+  "errors": 0,
+  "ignored": 0,
+  "assertion": "exact Today announcement repos2min; original Step.rest remains120; haptic count unchanged",
+  "productionChangesAfterSourceFreeze": false
+}

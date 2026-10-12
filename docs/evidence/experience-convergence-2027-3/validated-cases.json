@@ -1,0 +1,1725 @@
+{
+  "qualification": "Unique completed cases, newest retained evidence per case; no unfinished campaign, skipped SDK, or native simulation promoted",
+  "counts": {
+    "JVM": 147,
+    "Robolectric API 34": 96
+  },
+  "host_total": 243,
+  "python_focused_passed": 4,
+  "cases": [
+    {
+      "suite": "com.programmesport.LiveSuggestionsTest",
+      "case": "tempoAcceptsExistingConventionsAndRejectsIncompleteOrInvalidNumericPhases",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "03cf6a5711a47b7d8cee54c5131f20a6de0aa08a05a6d92193ad1b844f957735"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "aStopJustBehindTheCurrentComponentDoesNotCreateANegativeSegmentRange",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "accuracyMissingOrAboveCeilingWithholdsProgressEvenWithFinePermission",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "adjacentEdgesAtAnOrdinaryCornerAreOneLocalPosition",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "approximateGrantKeepsUncertainDistanceButNeverPreciseProgress",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "deniedPermissionCannotExposeAPreviousLivePoint",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "disconnectedTrekNeverProjectsOnAnInventedJoiningEdge",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "evenASmallMissingJoinWithholdsContinuationAndNextStop",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "explicitReturnToOriginIsMatchedToTheFinalOccurrence",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "geocodedWaypointAwayFromNetworkCannotBecomeStraightDistanceToNextStep",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "lateInvalidOrEqualCallbacksDoNotRewindFreshPosition",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "loopStartAndCrossingWithDistinctRoutePositionsAreAmbiguous",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "malformedSegmentsDoNotFallbackToFlattenedFakeRoute",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "offRouteDistanceIsAvailableWithoutFalseAlongRouteDirection",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "outAndBackOverlappingLegsCannotInventOutboundOrReturnProgress",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "positionMetadataRejectsInvalidAccuracyAndRedactsCoordinates",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "projectionAcrossDatelineUsesTheShortActualArc",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "projectionUsesActualGeometryAndReportedAccuracyInsteadOfServiceDistance",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "repeatedOrderedStopUsesALaterOccurrenceInsteadOfSkippingARequiredReturn",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "singletonComponentsNeverCreateAnEdgeToAnotherComponent",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "staleOrFutureMonotonicFixIsNotDisplayedAsLive",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "uniquePositionMidwayOnGeneratedLoopKeepsTheActualTerminalArrival",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "case": "waypointPassedInTheSameComponentAdvancesInRequestedOrder",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "aLateCancelledResponseCannotReplaceASavedRoute",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "retryUsesTheExactOriginalRequestAfterANetworkError",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "case": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74"
+    },
+    {
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "case": "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "2ad3fe1c3420047e93c3b99e8d4cee296184e06cc1619b3aec8554aaebeed9b3"
+    },
+    {
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "case": "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "2ad3fe1c3420047e93c3b99e8d4cee296184e06cc1619b3aec8554aaebeed9b3"
+    },
+    {
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "case": "editedLastStopReusesTheUnchangedFirstLeg",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "2ad3fe1c3420047e93c3b99e8d4cee296184e06cc1619b3aec8554aaebeed9b3"
+    },
+    {
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "case": "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "2ad3fe1c3420047e93c3b99e8d4cee296184e06cc1619b3aec8554aaebeed9b3"
+    },
+    {
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "case": "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "2ad3fe1c3420047e93c3b99e8d4cee296184e06cc1619b3aec8554aaebeed9b3"
+    },
+    {
+      "suite": "com.programmesport.RouteTerrainTest",
+      "case": "explicitNodeProhibitionCannotBeOverriddenByAllowedWayGeometry",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "c13d1e858f1a3f0071f8d9c9cf700733b066f796f497384a4472cb4d7d320795"
+    },
+    {
+      "suite": "com.programmesport.RouteTerrainTest",
+      "case": "gradeUsesHorizontalDistancesAndNeverBridgesMissingElevations",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "c13d1e858f1a3f0071f8d9c9cf700733b066f796f497384a4472cb4d7d320795"
+    },
+    {
+      "suite": "com.programmesport.RouteTerrainTest",
+      "case": "missingIgnAttributesKeepLengthWithoutShiftingFollowingTerrain",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "c13d1e858f1a3f0071f8d9c9cf700733b066f796f497384a4472cb4d7d320795"
+    },
+    {
+      "suite": "com.programmesport.RouteTerrainTest",
+      "case": "publicBrouterPreservesSurfaceAndNodePassagesWithDistances",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "c13d1e858f1a3f0071f8d9c9cf700733b066f796f497384a4472cb4d7d320795"
+    },
+    {
+      "suite": "com.programmesport.RouteWaypointEditsTest",
+      "case": "invalidEditsNeverPartiallyModifyTheOriginal",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "91c248d655290d96f59ad7a6e40158a25dcc53a64990eaa5a1fe9bf38aebdf52"
+    },
+    {
+      "suite": "com.programmesport.RouteWaypointEditsTest",
+      "case": "operationsPreserveIdentityAndInputUntilAtomicCommit",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "91c248d655290d96f59ad7a6e40158a25dcc53a64990eaa5a1fe9bf38aebdf52"
+    },
+    {
+      "suite": "com.programmesport.RouteWaypointEditsTest",
+      "case": "serializedMementoRestoresAndStaleUndoIsRejected",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "91c248d655290d96f59ad7a6e40158a25dcc53a64990eaa5a1fe9bf38aebdf52"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "case": "attachDetachAndNewOwnerKeepDurableSessionAndClock",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "ac98b089071751504f3b0725a68843db40dae353175d076c1798d687186666c9"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "case": "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "ac98b089071751504f3b0725a68843db40dae353175d076c1798d687186666c9"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "anInvalidPurgeDoesNotInvalidateAValidSend",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "committingBeforePurgeLeavesNoPayloadOrMetadata",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "simultaneousCommitAndPurgeNeverResurrectTheConversation",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae"
+    },
+    {
+      "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "f6140b76ff1764696acad4fa3792893cb8bcae1cb3d216232ba4492eb2411f5c"
+    },
+    {
+      "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "f6140b76ff1764696acad4fa3792893cb8bcae1cb3d216232ba4492eb2411f5c"
+    },
+    {
+      "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "f6140b76ff1764696acad4fa3792893cb8bcae1cb3d216232ba4492eb2411f5c"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "case": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "089aafdeb3e0822973623b6fae5a52bbf9053a48cba384c1eb630b36e948de96"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "case": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "089aafdeb3e0822973623b6fae5a52bbf9053a48cba384c1eb630b36e948de96"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "case": "otherExercisesKeepTheirPoses",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "089aafdeb3e0822973623b6fae5a52bbf9053a48cba384c1eb630b36e948de96"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "case": "theTimelineIsScrubbable",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "089aafdeb3e0822973623b6fae5a52bbf9053a48cba384c1eb630b36e948de96"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "case": "aCatalogueSheetKeepsTheStructureWithoutInventingCorrections",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0fd852f29725e6c2313c07dff7eb66db9d65cb2f4a41ef4ceecc5b190a8f87e1"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "case": "aTechnicalLiftSaysToLearnItWithSomeoneFirst",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0fd852f29725e6c2313c07dff7eb66db9d65cb2f4a41ef4ceecc5b190a8f87e1"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "case": "anEssentialSheetTeachesAndSaysWhereItComesFrom",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0fd852f29725e6c2313c07dff7eb66db9d65cb2f4a41ef4ceecc5b190a8f87e1"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "case": "coachingAndSectionsRemainReadableAtFontScaleTwo",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0fd852f29725e6c2313c07dff7eb66db9d65cb2f4a41ef4ceecc5b190a8f87e1"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "case": "theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0fd852f29725e6c2313c07dff7eb66db9d65cb2f4a41ef4ceecc5b190a8f87e1"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "case": "horizontalDaySwipeAndVerticalScrollUseTheActualNestedTodayHierarchy",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "a1ff8893489b4d5b0d3377302a4e27b024b4241206a68e415172502a1035370d"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "case": "theOutdoorOutingOccupiesTheShellAndBackReturnsToTheTrackedRoute",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "a1ff8893489b4d5b0d3377302a4e27b024b4241206a68e415172502a1035370d"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "case": "todayHealthAssistantAndReturnNeverPassAnImplicitHealthContext",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "a1ff8893489b4d5b0d3377302a4e27b024b4241206a68e415172502a1035370d"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "case": "todayPhraseFavoritesHistorySearchAndReturnShareTheDurableEditorialBinding",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "a1ff8893489b4d5b0d3377302a4e27b024b4241206a68e415172502a1035370d"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergencePerformanceTest",
+      "case": "boundedPedagogyCacheAndLongRoutePreparationAreMeasuredWithoutTimingThresholds",
+      "level": "JVM",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "d41b2c331aa59752c607181a91e7617173a0610e7ad5e503745b7642e65dc0e3"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "case": "actualHostRestoresTheScrubbedStatePausedWithoutReplayingSelection",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0d3230220d36f14c05d43951400f9989fba3523e5294fa167a7dc21268671b50"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "case": "adoptedRuntimePausesOnDetachAndResumesWithNoCatchupOrEffectReplay",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0d3230220d36f14c05d43951400f9989fba3523e5294fa167a7dc21268671b50"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "case": "fiveGuidesKeepActionSemanticsAndTouchTargetsAtThreeFontScalesInBothThemes",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0d3230220d36f14c05d43951400f9989fba3523e5294fa167a7dc21268671b50"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "case": "selectionZoomScrubAndParentScrollUseTheActualAndroidHierarchy",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "0d3230220d36f14c05d43951400f9989fba3523e5294fa167a7dc21268671b50"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+      "case": "actualNativeLabelMetricsAreFiniteAndTheirPhoneScaleIsReportedToClaude",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "4f5016d6f93ed5efe21bc38fe1090360ae076f85a03dc9fb3ff73f4e30693046"
+    },
+    {
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "case": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+      "level": "JVM",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "f27b30367b41e02609b07bfa9e32fdeef3869d79b2195813f124bdfd965d3959"
+    },
+    {
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "case": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+      "level": "JVM",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "f27b30367b41e02609b07bfa9e32fdeef3869d79b2195813f124bdfd965d3959"
+    },
+    {
+      "suite": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "case": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "c06addf1adc543d12b4a1b7e59c431c04af1e2cf5a3a5ce3aaf7698c9705aeee"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OfflineMapJourneyTest",
+      "case": "downloadCloseDisableNetworkReopenAndZoomThePersistedZoneFromItsHub",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "02593b1b2c05c03821097dd03608af3fb693eacf4f06dfd5db1d7556d5a01d53"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "case": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "case": "unavailablePositionHasNoInventedZeroDistanceOrProgress",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "case": "accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "d00a093d717dd4063646abbfae1c1c077e424349e6ce6b6dee626e8795dfadef"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "case": "dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "d00a093d717dd4063646abbfae1c1c077e424349e6ce6b6dee626e8795dfadef"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "case": "onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "d00a093d717dd4063646abbfae1c1c077e424349e6ce6b6dee626e8795dfadef"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "case": "plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "d00a093d717dd4063646abbfae1c1c077e424349e6ce6b6dee626e8795dfadef"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "case": "aPublishedPackageSurvivesFailedOrPendingReplacementButAPartialNeverBecomesReady",
+      "level": "JVM",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "c5f8f8a0ce5d376b1b425a9ef5ffa9a67fa91685cdc54215ef3358c6700e7160"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+      "case": "routeOutingAndStopKeepOneCameraAndStopLocationExplicitly",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "2703e57539379ccb0f405e9e6df3f04c13bcd49282669f154c65d41ba4fe9770"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "case": "pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "84c3e8731655ff7ee08e6840a883403f8188141b670a73905a39a5501fe8257f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "case": "repeatedMapAttachDetachDestroysEachOwnerOnceAndIgnoresLateLifecycleCalls",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "84c3e8731655ff7ee08e6840a883403f8188141b670a73905a39a5501fe8257f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "anUncertainOutingSaysWhyAndShowsNoProgress",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "theRouteSaysWhatItIsAndWhatIsMissing",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "touchingOrDraggingTheProfileReadsTheExactPoint",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "case": "trackingGivesProgressOnlyWhenReliable",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f"
+    },
+    {
+      "suite": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "case": "everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts",
+      "level": "Robolectric API 34",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "00423f7babe09ea4f1d604a5eba3c0639aa31eb284f8303a277d18b5601daf0a"
+    },
+    {
+      "suite": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "case": "absentCoachedIsBackwardCompatibleAndFalseNeverAddsASafetyClaim",
+      "level": "JVM",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "93d19a9af6afd164edf6aa815ba09028b8257d3020f2f7734f5f31c7b7674c97"
+    },
+    {
+      "suite": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "case": "theCatalogueIsCoveredExactlyOnceAndAllResourcesParseAsUtf8",
+      "level": "JVM",
+      "evidence": "android-targeted-1.json",
+      "xml_sha256": "93d19a9af6afd164edf6aa815ba09028b8257d3020f2f7734f5f31c7b7674c97"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "case": "aSessionInADifferentContextStaysVisibleButIsNotCompared",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "30aba1b347af11825ae84f0483abe23a0153eb5b5efba6e23b5587c2071ab4ad"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "case": "anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "30aba1b347af11825ae84f0483abe23a0153eb5b5efba6e23b5587c2071ab4ad"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "case": "theChartIsAnInstrumentAndSaysWhatIsNotComparable",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "30aba1b347af11825ae84f0483abe23a0153eb5b5efba6e23b5587c2071ab4ad"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "case": "thePeriodChangesTheFactsAndNothingIsInvented",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "30aba1b347af11825ae84f0483abe23a0153eb5b5efba6e23b5587c2071ab4ad"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "case": "withoutDataTheStoryStartsHereWithoutZeros",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "30aba1b347af11825ae84f0483abe23a0153eb5b5efba6e23b5587c2071ab4ad"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "case": "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "421aedc59c832c4825da89e0eaac6c23f74fd97c9125149c7c1763acd4ce4158"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "case": "offlineExplanationsSeparateTraceMapPositionAndRouting",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "1bf4b74253d525405e7eed13d7e3ec18315dfd722873aaba917ad8acd7902c53"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "case": "profileSelectsARealPointAndAccessibleControlsReachTheEndpoints",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "1bf4b74253d525405e7eed13d7e3ec18315dfd722873aaba917ad8acd7902c53"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "case": "verticalDragOnElevationLeavesSelectionAloneAndScrollsOnlyByTheFingerDistance",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "1bf4b74253d525405e7eed13d7e3ec18315dfd722873aaba917ad8acd7902c53"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "case": "longPressReordersUnequalHeightRowsUsingTheirActualPositions",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "990cc25649bc9635311140f01862ee3f2954e927798881ed13d222bd6f6ed6ec"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "case": "pointToPointModeMakesTheArrivalActionVisibleWithoutOpeningTheMap",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "990cc25649bc9635311140f01862ee3f2954e927798881ed13d222bd6f6ed6ec"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "case": "repeatedEditingDoesNotRetainPositionsOfThousandsOfRemovedIds",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "990cc25649bc9635311140f01862ee3f2954e927798881ed13d222bd6f6ed6ec"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Run52ProductShellTest",
+      "case": "explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "cae77c35c84b1abcc6e95f45205c7be12d70270764fc7085dde618b03c5e251c"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Run52ProductShellTest",
+      "case": "populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "cae77c35c84b1abcc6e95f45205c7be12d70270764fc7085dde618b03c5e251c"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "4ab69743972ac462ee298770bb4c02b4e096bae0f3bf121ba46ec51d2e7a9c15"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "exportPreparationClearsTheCallerPasswordArray",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "4ab69743972ac462ee298770bb4c02b4e096bae0f3bf121ba46ec51d2e7a9c15"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "4ab69743972ac462ee298770bb4c02b4e096bae0f3bf121ba46ec51d2e7a9c15"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+      "level": "Robolectric API 34",
+      "evidence": "android-final-corrections.json",
+      "xml_sha256": "1427e5a1457e47d9105affe60b7bb3b86c14adb81b88c7695b177ac5c28312bd"
+    },
+    {
+      "suite": "com.programmesport.adaptive.TempoConvergence2027Test",
+      "case": "editorJournalExplorerAndTheActiveRuntimeUseTheSamePhasesWithoutRewritingStorage",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "5bc4c047151764bc5e956d77e56074b92467c0b31bc5bb70b71aa2da2a0ded12"
+    },
+    {
+      "suite": "com.programmesport.adaptive.TempoConvergence2027Test",
+      "case": "invalidNumericNotationsStayInvalid",
+      "level": "Robolectric API 34",
+      "evidence": "android-regression-retained.json",
+      "xml_sha256": "5bc4c047151764bc5e956d77e56074b92467c0b31bc5bb70b71aa2da2a0ded12"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "deepStructuresNeverCatchATouch",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "everySiteOfFigureV2StaysDisplayable",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "everyStructureOfTheTaxonomyCanBeShown",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "handsShowSeparateFingersInBothViews",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "modesThemesAndRolesRenderAsExpected",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "pairedShapesAreMirroredAndProportionsAreHuman",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "surfaceShapesRespectTheirViewsAndDepth",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "svgIsSelfContainedAndScalable",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "case": "theBodyIsFullyTiledAndTouchFindsTheDrawnStructure",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "chaque exercice du catalogue de Work a son anatomie, et rien d autre",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "charge legacy de Work traduite en zones V2",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "export SVG accessible et complet",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "historique par endroit - recurrence au seuil du triage et tendance",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "les ecarts avec les zones du catalogue sont ceux documentes",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "requetes exercice-structure dans les deux sens, groupes et parties compris",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "case": "surbrillance d un exercice - parties de groupe, structure profonde par sa zone, priorite de la selection",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "aYearOfDailyPicksStaysVariedWithoutVisibleRepetition",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "attributionsReadNaturally",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "contextNudgesButNeverGoverns",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "corpusIsCleanAndCoversEveryCategory",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "crudeEntriesCanBeExcluded",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "dailyPickIsStableWithinADayAndRecordedOnce",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "historyAndFavoritesAreSearchableAndSortable",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "inventedTextIsNeverPresentedAsAQuote",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "quoteSheetCarriesEverythingAndShareKeepsAttribution",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "retiredReferencesStayListedAsRetiredNeverReplaced",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "scalesToTenThousandEntries",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "searchFindsByTextPeopleWorksAndFilters",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "smallOrFilteredCorpusRelaxesRulesInsteadOfFailing",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "validationCatchesProvenanceMistakes",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "case": "weekTitleHoldsAllWeekAndNeverRepeatsInAYear",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "case": "aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a0354c749c6726045a8bb1b9bb0101747f374d6f918b1eca39587f0b32927092"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "case": "anUncertainPositionGivesTheReasonAndNoProgress",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a0354c749c6726045a8bb1b9bb0101747f374d6f918b1eca39587f0b32927092"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "case": "theReliefAheadIsReadOnlyOnReceivedRelief",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a0354c749c6726045a8bb1b9bb0101747f374d6f918b1eca39587f0b32927092"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "case": "withoutRouteOrProfileTheScreenSaysSo",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a0354c749c6726045a8bb1b9bb0101747f374d6f918b1eca39587f0b32927092"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "case": "progressIsShownOnlyWhenReliableOtherwiseTheReason",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a29aaa949f32d85b1f2f5414f54805767714d67fe2a0910a11e72154053749fe"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "case": "reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a29aaa949f32d85b1f2f5414f54805767714d67fe2a0910a11e72154053749fe"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "case": "statusesSayStalePartialAndOutdatedOffline",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a29aaa949f32d85b1f2f5414f54805767714d67fe2a0910a11e72154053749fe"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "case": "theCursorIsSharedBetweenProfileAndMap",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a29aaa949f32d85b1f2f5414f54805767714d67fe2a0910a11e72154053749fe"
+    },
+    {
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "case": "withoutReliefTheAscentIsSaidUnknownOrSourceEstimated",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "a29aaa949f32d85b1f2f5414f54805767714d67fe2a0910a11e72154053749fe"
+    },
+    {
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "case": "aGuideNeverPrescribesNorPromisesNorAttributes",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "6c59877b5f1349a7e5fbdbc8d1ce888c6df48dc898a2d54aa922d69e160ed4b7"
+    },
+    {
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "case": "aSheetNeverDropsTheCatalogueCoachingCaution",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "6c59877b5f1349a7e5fbdbc8d1ce888c6df48dc898a2d54aa922d69e160ed4b7"
+    },
+    {
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "case": "everyEssentialGuideIsCompleteAndNamesARealExercise",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "6c59877b5f1349a7e5fbdbc8d1ce888c6df48dc898a2d54aa922d69e160ed4b7"
+    },
+    {
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "case": "everyPrescribedExerciseHasMoreThanTheCatalogueSheet",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "6c59877b5f1349a7e5fbdbc8d1ce888c6df48dc898a2d54aa922d69e160ed4b7"
+    },
+    {
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "case": "theSheetUsesTheBestContentAndNeverInventsACorrection",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "6c59877b5f1349a7e5fbdbc8d1ce888c6df48dc898a2d54aa922d69e160ed4b7"
+    },
+    {
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "case": "aGapFollowsTheSeriesCadenceNotAFixedDuration",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f4bc7a5e1d05d1c00a85f8eee87e1718b7e8bcbd4338742854feb394e5bf0249"
+    },
+    {
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "case": "aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f4bc7a5e1d05d1c00a85f8eee87e1718b7e8bcbd4338742854feb394e5bf0249"
+    },
+    {
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "case": "chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f4bc7a5e1d05d1c00a85f8eee87e1718b7e8bcbd4338742854feb394e5bf0249"
+    },
+    {
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "case": "theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable",
+      "level": "JVM",
+      "evidence": "pure-guard-fixes.json",
+      "xml_sha256": "f4bc7a5e1d05d1c00a85f8eee87e1718b7e8bcbd4338742854feb394e5bf0249"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "aLiveReplacementIsReportedAndItsResultsAreKept",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "cuesNeverReplayAndRespectWhatHappened",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "loadStepsFollowTheRealInventoryThenTheUsualGrid",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797"
+    },
+    {
+      "suite": "com.programmesport.media.InstructionAndFigureTest",
+      "case": "figure posee - orientation des faces et surbrillance des vraies poses de Work",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "3c450fc6803b3e6f30ea9d39052fbc2598709e489cb30d9e21c618952b9fb5a4"
+    },
+    {
+      "suite": "com.programmesport.media.InstructionAndFigureTest",
+      "case": "mode de charge - poids du corps explicite, charge prescrite au libelle de Work",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "3c450fc6803b3e6f30ea9d39052fbc2598709e489cb30d9e21c618952b9fb5a4"
+    },
+    {
+      "suite": "com.programmesport.media.InstructionAndFigureTest",
+      "case": "provenance, erreurs scindees, legendes de poses et exercices proches",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "3c450fc6803b3e6f30ea9d39052fbc2598709e489cb30d9e21c618952b9fb5a4"
+    },
+    {
+      "suite": "com.programmesport.media.InstructionAndFigureTest",
+      "case": "une fiche pour chacun des 201 exercices, sans champ invente",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "3c450fc6803b3e6f30ea9d39052fbc2598709e489cb30d9e21c618952b9fb5a4"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "anglesArePlausibleAndKneesBendForward",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "boneLengthsNeverChangeOnlyForeshortenWithinBounds",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "optionsReducedMotionAndDeterminism",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "realConstraintsHoldAtEveryInstant",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "case": "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "corruptNativeEventsAreIgnored",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "explicitSelectionMatchesTouchAndRefusesHiddenTargets",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "hapticsFollowGesturesNotPlayback",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "selectingAnErrorShowsItsFaultAtTheRightStep",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "setupViewShowsTheBarInTheHooksWithSetupMarkers",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "theFrameIsStableThroughTheRepAndHoldsEveryMarker",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "theSessionTempoNotationIsReadWithoutGuessing",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "timelineFollowsTheGuideTempoAndBreathing",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "viewportFollowsZoomAndPanAndStaysOnTheFigure",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "case": "zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe"
+    },
+    {
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "case": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "b0bb5fada9e874916e3e8438f8663a73b47286af4202adada5e7a49688b5fde2"
+    },
+    {
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "case": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "b0bb5fada9e874916e3e8438f8663a73b47286af4202adada5e7a49688b5fde2"
+    },
+    {
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "case": "everyGuideCoversEveryTopicOrSaysWhyNot",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "b0bb5fada9e874916e3e8438f8663a73b47286af4202adada5e7a49688b5fde2"
+    },
+    {
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "case": "identifiersAreUniqueAndReferencesResolve",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "b0bb5fada9e874916e3e8438f8663a73b47286af4202adada5e7a49688b5fde2"
+    },
+    {
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "case": "theDrawingObeysItsOwnCues",
+      "level": "JVM",
+      "evidence": "pure-tests.json",
+      "xml_sha256": "b0bb5fada9e874916e3e8438f8663a73b47286af4202adada5e7a49688b5fde2"
+    }
+  ],
+  "native_library": {
+    "level": "Android emulator API34, SQLCipher JNI and actual software Android Keystore",
+    "fresh_passed": 3,
+    "result": "native-library/results.json",
+    "Galaxy_physique": "NON TESTÉ"
+  },
+  "native_platform": {
+    "level": "Android emulator API34 instrumentation; actual Application/Activity/service/resources and MapLibre JNI",
+    "fresh_passed": 6,
+    "result": "native-platform/results.json",
+    "Galaxy_physique": "NON TESTÉ"
+  },
+  "fresh_native_total": 9
+}

@@ -1,0 +1,12 @@
+// Opt-in replay of separately downloaded public IGN route responses.
+allprojects { p -> p.afterEvaluate {
+    if (p.path == ':app-ui') {
+        p.tasks.register('run52TrekPublicProbe', JavaExec) {
+            dependsOn p.tasks.named('compileDebugUnitTestKotlin')
+            classpath = p.tasks.named('testDebugUnitTest').get().classpath
+            mainClass = 'com.programmesport.Run52TrekPublicProbe'
+            maxHeapSize = '256m'
+            args System.getProperty('trekProbeInputs', '/tmp/run52-trek-public')
+        }
+    }
+} }

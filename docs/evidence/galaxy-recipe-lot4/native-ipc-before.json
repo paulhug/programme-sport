@@ -1,0 +1,29 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 2787,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 2,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+      "status": "failed",
+      "failure_category": "AssertionError",
+      "duration_ms": 50783.480431
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
+      "status": "passed",
+      "duration_ms": 1109.347578
+    }
+  ],
+  "application_apk_sha256": "09e4f9c38963b087eb293c606ba050aba3071c774b91f9bcf95dba9299c965ea",
+  "test_apk_sha256": "a423b0594fcec97dc5ce1312af736223d2ba60300f90bd1184eb4e18e6e65767"
+}

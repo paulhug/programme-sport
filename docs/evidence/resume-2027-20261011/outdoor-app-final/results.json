@@ -1,0 +1,178 @@
+{
+  "phase": "outdoor-app-final",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": true,
+  "sourceFingerprint": "4c38a60232004b36331477e904d26d4399b035c4919675bf49a0d642f3555cd5",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GpxImportOwnershipTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "invalidatedPlannerNeverReceivesTheLateFileOrSuccessMessage",
+          "seconds": 2.051,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "acceptedImportKeepsTheRequestedTravelAndWritesNoCanonicalActivity",
+          "seconds": 0.874,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NavigationRoutesTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "the product hub opens the profile",
+          "seconds": 7.612,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens synchronisation",
+          "seconds": 0.454,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens Today",
+          "seconds": 0.664,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub actually opens the file import",
+          "seconds": 0.523,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens the goals trajectory",
+          "seconds": 0.456,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the body map and not the route planner",
+          "seconds": 0.448,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the programmes hub",
+          "seconds": 0.402,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the local health destination and keeps imports in the source hub",
+          "seconds": 0.517,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the exercise library",
+          "seconds": 0.47,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the quick access shortcut for tests opens the tests screen",
+          "seconds": 0.318,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub does not claim a synchronisation that never happened",
+          "seconds": 0.335,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens the assistant",
+          "seconds": 0.238,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub actually opens Health Connect",
+          "seconds": 0.36,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens routes",
+          "seconds": 0.448,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the feature finder opens the body map",
+          "seconds": 0.58,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens settings",
+          "seconds": 0.178,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens guided tests",
+          "seconds": 0.241,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens progress",
+          "seconds": 0.197,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub actually opens Samsung Health",
+          "seconds": 0.318,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination",
+          "seconds": 7.47,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

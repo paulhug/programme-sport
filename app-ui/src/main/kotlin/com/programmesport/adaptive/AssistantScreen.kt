@@ -1,330 +1,1002 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.programmesport.adaptive
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.launch
-import java.util.UUID
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
+import com.programmesport.experience.assistant.AssistantResume
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+
+/**
+ * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu
+ * incompatible après une mise à jour (kind, métrique ou unité inconnus). Il est alors abandonné :
+ * jamais un plantage à la reprise, jamais un contexte reconstruit ou élargi.
+ */
+internal fun decodeAssistantContext(json: String?): AssistantContextSelection? =
+    json?.let { try { Codec.json.decodeFromString<AssistantContextSelection>(it) } catch (_: IllegalArgumentException) { null } }
+
+/**
+ * L'Assistant, comme une messagerie.
+ *
+ * ## Ce que la 0.42 a retiré du fil
+ *
+ * Jusqu'à la 0.41, chaque réponse portait un badge de moteur, un bouton « Détail », un bouton
+ * « Copier », des panneaux d'analyse, de mémoire et de connaissances, et la gestion du modèle
+ * s'ouvrait au-dessus de la conversation. Rien de tout cela n'est perdu, mais rien n'est plus
+ * dans le fil :
+ *
+ *  · le fil montre le message, la réponse, et au plus quelques actions compactes sous la
+ *    dernière réponse (« Enregistrer », « Voir la séance », « Préparer le plan »…) ;
+ *  · un appui long sur une réponse ouvre « Copier », « Voir pourquoi » (les faits du moteur) et,
+ *    avec les Diagnostics bêta, le diagnostic exact du tour ;
+ *  · le modèle se règle dans Paramètres → Assistant / IA ; ici n'en reste qu'un bandeau compact
+ *    quand l'Assistant local ne peut pas répondre.
+ *
+ * ## Ce que la personne voit pendant une réponse
+ *
+ * La réponse s'écrit à mesure qu'elle est générée, et le bouton d'envoi devient « Arrêter ».
+ * La conversation du modèle est préparée dès l'ouverture, pendant que la personne écrit.
+ */
+@Composable
+fun AssistantScreen(
+    vm: AppModel,
+    state: Snapshot,
+    dismiss: () -> Unit,
+    initialPrompt: String = "",
+    initialContext:AssistantContextSelection?=null,
+    contextRequestId:Long=0,
+    navigate: (AssistantNavigation) -> Unit = {},
+) {
+    // Ordinary conversations remain shareable. A deliberately attached metric or a health
+    // question acquires the same window privacy owner as the source detail, including retries.
+    val scope = rememberCoroutineScope()
+    val runtime = vm.localAssistant
+    val settings = state.settings
+    val conversation by vm.assistantConversation.collectAsState()
+    var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
+    val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
+    // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
+    // nouvelle journée ou plus de 6 h → le bas du fil, avec un repère de jour. La mécanique reste celle de Work.
+    val resumePlan = remember(conversation) {
+        savedViewport?.takeIf(AssistantViewportPolicy::valid)?.let {
+            AssistantResume.plan(java.time.Instant.ofEpochMilli(it.lastSeen), java.time.ZonedDateTime.now(), it.atBottom, it.anchor != null)
+        }
+    }
+    var activeResumePlan by remember(conversation) { mutableStateOf(resumePlan) }
+    LaunchedEffect(conversation, resumePlan) { vm.assistantResumeNote = resumePlan?.contextNoteFr }
+    val resumeViewport = remember(conversation) {
+        AssistantViewportPolicy.restore(savedViewport, System.currentTimeMillis())
+            ?.takeIf { resumePlan == null || resumePlan.kind != AssistantResume.Kind.BOTTOM_NEW_DAY }
+    }
+    // « Revenir à ma lecture » : à la reprise un autre jour, le fil s'ouvre en bas ; la lecture d'hier reste à un geste.
+    val returnToReading = remember(conversation) {
+        resumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && it.offerReturnToReading }?.let { savedViewport?.anchor }
+    }
+    var loadedCount by rememberSaveable(conversation) {
+        mutableIntStateOf(maxOf(20, (resumeViewport ?: savedViewport?.takeIf { returnToReading != null })?.loadedCount ?: 20))
+    }
+    var visibleTurns by remember(conversation) { mutableStateOf<Set<String>?>(null) }
+    var moreOlderAvailable by remember(conversation) { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
+    val turnsVersion by vm.assistantTurns.collectAsState()
+    LaunchedEffect(conversation, loadedCount, reload, turnsVersion) {
+        val rows = ArrayList<AssistantTurn>()
+        var offset = 0
+        while (offset < loadedCount) {
+            val count = minOf(100, loadedCount - offset)
+            val page = vm.repo.conversation(conversation, count, offset)
+            rows.addAll(0, page); offset += page.size
+            if (page.size < count) break
+        }
+        history = rows
+        moreOlderAvailable = rows.size >= loadedCount
+    }
+
+    // L'état du modèle est une donnée vivante : une installation qui se termine pendant qu'on
+    // discute rend l'Assistant conversant au message suivant.
+    val modelStage by runtime.downloadStage.collectAsState()
+    var installed by remember { mutableStateOf(runtime.installed()) }
+    LaunchedEffect(modelStage) { installed = runtime.installed() }
+    val usable = installed && settings.localAssistantEnabled
+
+    // SEC-O1 (AssistantDraftPolicy) : le brouillon vit dans le modèle de vue, jamais dans l'état sauvegardé.
+    var text by vm::assistantDraft
+    var contextJson by rememberSaveable(conversation) { mutableStateOf<String?>(null) }
+    // Relais Work C01 : un contexte temporaire illisible ou devenu incompatible (mise à jour, kind ou métrique
+    // inconnus) est abandonné explicitement à la reprise, jamais une cause de plantage ni un contexte élargi.
+    val selectedContext=remember(contextJson) { decodeAssistantContext(contextJson) }
+    LaunchedEffect(contextJson,selectedContext) { if(contextJson!=null && selectedContext==null) contextJson=null }
+    var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
+    LaunchedEffect(contextRequestId,initialContext) {
+        if(initialContext!=null && handledContextRequest!=contextRequestId) {
+            contextJson=Codec.json.encodeToString(initialContext)
+            handledContextRequest=contextRequestId
+            text=initialPrompt
+        }
+    }
+    var choosingContext by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initialPrompt) { if (initialPrompt.isNotBlank() && text.isBlank()) text = initialPrompt }
+    // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
+    val pendingUserText by vm.assistantPending.collectAsState()
+    val pendingContext by vm.assistantPendingContext.collectAsState()
+    val streamed by vm.assistantStreamed.collectAsState()
+    val failedText by vm.assistantFailed.collectAsState()
+    val failedContext by vm.assistantFailedContext.collectAsState()
+    val generating = pendingUserText != null
+    var privateMessageSent by rememberSaveable(conversation) { mutableStateOf(false) }
+    fun privateQuestion(question: String) = AssistantPrivacyPolicy.privateQuestion(question)
+    LaunchedEffect(generating, history) { if (!generating && history.isNotEmpty()) privateMessageSent = false }
+    val privateContent = selectedContext?.kind == "health_metric" ||
+        initialContext?.kind == "health_metric" && handledContextRequest != contextRequestId ||
+        privateMessageSent || AssistantPrivacyPolicy.visibleHealth(history, visibleTurns) ||
+        text.takeIf { it.isNotBlank() }?.let(::privateQuestion) == true ||
+        failedContext?.kind == "health_metric" || failedText?.let(::privateQuestion) == true ||
+        pendingContext?.kind == "health_metric" || pendingUserText?.let(::privateQuestion) == true
+    val window=LocalContext.current.healthActivity()?.window
+    DisposableEffect(window,privateContent) {
+        val release=if(privateContent)HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
+
+    var showConversations by rememberSaveable { mutableStateOf(false) }
+    var showAlerts by rememberSaveable { mutableStateOf(false) }
+    var whyTurn by remember { mutableStateOf<AssistantTurn?>(null) }
+    var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
+    var review by remember { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
+    var completing by remember { mutableStateOf<Activity?>(null) }
+    val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
+    DisposableEffect(window, privateDialog) {
+        val release = if (privateDialog) HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
+
+
+    fun applyRuntimeSettings() {
+        // Lus à chaque tour (voir AppModel.sendToAssistant) et à chaque préparation : changer
+        // le profil mémoire ou le processeur dans les Paramètres vaut dès le message suivant.
+        runtime.budget = InferenceBudgets.byId(settings.inferenceBudgetId)
+        runtime.backendPreference = settings.assistantBackend
+    }
+
+    // Préparer la conversation du modèle pendant que la personne écrit : la préface et les
+    // derniers échanges sont préremplis avant le premier message.
+    LaunchedEffect(conversation, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
+        if (!usable) return@LaunchedEffect
+        applyRuntimeSettings()
+        runCatching { assistantConversation(vm.repo, state, vm.pack, conversation, System.currentTimeMillis()) }
+            .getOrNull()?.let(runtime::prepare)
+    }
+
+    // Confirmer l'objectif d'un plan mène à sa feuille de route : demande → confirmation →
+    // objectif → plan, d'un seul geste.
+    var awaitingRoadmapFor by remember { mutableStateOf<RunningGoalRequest?>(null) }
+    LaunchedEffect(awaitingRoadmapFor, state.goals) {
+        val pending = awaitingRoadmapFor ?: return@LaunchedEffect
+        val created = state.goals.lastOrNull { goal -> goal.unit == "s" && goal.target == pending.targetSeconds && Coach.active(goal) }
+        if (created != null) {
+            awaitingRoadmapFor = null
+            navigate(AssistantNavigation("goal", created.id))
+        }
+    }
+
+    fun openReview(turn: AssistantTurn) {
+        scope.launch {
+            val proposal = runCatching { assistantProposalFor(vm.repo, state, vm.pack, turn) }.getOrNull()
+            if (proposal == null || proposal.intents.isEmpty()) vm.message.value = "Rien à enregistrer pour ce message."
+            else review = turn to proposal
+        }
+    }
+
+    fun send(prompt: String) {
+        if (prompt.isBlank() || generating) return
+        if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
+        vm.sendToAssistant(prompt, state, conversation, selectedContext)
+        contextJson=null
+    }
+
+    fun perform(action: AssistantAction, turn: AssistantTurn) {
+        when (action.kind) {
+            AssistantActions.REVIEW -> openReview(turn)
+            AssistantActions.ASK -> send(action.target ?: action.label)
+            AssistantActions.OPEN_COACH -> navigate(AssistantNavigation("coach"))
+            AssistantActions.OPEN_GOAL -> navigate(AssistantNavigation("goal", action.target))
+            AssistantActions.OPEN_PROGRAM -> navigate(AssistantNavigation("program",action.target))
+            AssistantActions.OPEN_ACTIVITY -> navigate(AssistantNavigation("activity",action.target))
+            AssistantActions.OPEN_OBSERVATION -> navigate(AssistantNavigation("observation",action.target))
+            AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
+            AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
+        }
+    }
+
+    // « Oui » à la proposition précédente : l'action acceptée s'exécute, sur le tour qui la portait.
+    val accepted by vm.assistantAccepted.collectAsState()
+    LaunchedEffect(accepted) {
+        val (action, owner) = accepted ?: return@LaunchedEffect
+        vm.assistantAccepted.value = null
+        perform(action, owner)
+    }
+
+    // Disponibilité du modèle (WC-G46-AI-01) : phases distinctes, preuves de cette session seulement.
+    val readiness = assistantReadiness(vm, settings, generating)
+    var readinessOpen by remember { mutableStateOf(false) }
+
+    val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
+        state.activities.count { it.state == ActivityState.PLANNED }
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        AssistantTopBar(
+            subtitle = readiness.chipFr,
+            onSubtitle = { readinessOpen = true },
+            dismiss = dismiss,
+            onNewConversation = {
+                if (!generating) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
+            },
+            onOpenConversations = { if (!generating) showConversations = true },
+            onOpenSettings = { navigate(AssistantNavigation("assistant-settings")) },
+            alertCount = conflicts,
+            onOpenAlerts = { showAlerts = true },
+        )
+        if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
+        activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
+            Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("assistant-resume-day"),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        key(conversation) { ChatThread(
+            history = history,
+            pendingUserText = pendingUserText,
+            generating = generating,
+            streamed = streamed,
+            failedText = failedText,
+            moreOlderAvailable = moreOlderAvailable,
+            diagnostics = settings.developerDiagnosticsEnabled,
+            onLoadOlder = { loadedCount += 20 },
+            onRetry = { failedText?.let {
+                if(failedContext?.kind=="health_metric" || privateQuestion(it))privateMessageSent=true
+                vm.sendToAssistant(it,state,conversation,failedContext)
+            } },
+            onAction = ::perform,
+            onWhy = { whyTurn = it },
+            onDiagnostic = { diagnosticTurn = it },
+            onSuggestion = { send(it) },
+            modifier = Modifier.weight(1f),
+            welcome = com.programmesport.experience.assistant.AssistantWelcome.scene(
+                hasJournal = state.activities.isNotEmpty() || state.goals.isNotEmpty(), healthAccess = settings.assistantHealthAccess),
+            returnToReading = returnToReading,
+            resumeViewport = resumeViewport,
+            resumeAfterLongAbsence = savedViewport != null && resumeViewport == null,
+            onResumePlan = { plan -> activeResumePlan = plan; vm.assistantResumeNote = plan.contextNoteFr },
+            onViewport = { vm.assistantViewports.save(conversation, it) },
+            onVisibleTurns = { visibleTurns = it },
+        ) }
+        Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+            TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
+            selectedContext?.let { selection->
+                val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
+                Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
+                TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
+            }
+        }
+        Composer(
+            text = text,
+            onTextChange = { text = it.take(4000) },
+            generating = generating,
+            onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
+            onStop = vm::stopAssistant,
+        )
+    }
+
+    if(choosingContext) AssistantContextPicker(state,{choosingContext=false}) { contextJson=Codec.json.encodeToString(it);choosingContext=false }
+    if (showConversations) ConversationListSheet(
+        vm = vm,
+        current = conversation,
+        dismiss = { showConversations = false },
+        onOpen = { id -> vm.openAssistantConversation(id); text = ""; vm.assistantFailed.value = null; showConversations = false },
+    )
+    if (showAlerts) AlertsSheet(vm, state, { showAlerts = false }) { completing = it; showAlerts = false }
+    if (readinessOpen) ReadinessSheet(readiness, { readinessOpen = false; navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = false }
+    whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }
+    diagnosticTurn?.let { turn -> TurnDiagnosticSheet(turn) { diagnosticTurn = null } }
+    completing?.let { activity ->
+        ActivityForm(activity, state.activities, { completing = null }) { confirmed ->
+            vm.saveActivity(confirmed) { completing = null }
+        }
+    }
+    review?.let { (turn, proposal) ->
+        AssistantReviewDialog(proposal, state.goals, { review = null }) { reviewed ->
+            awaitingRoadmapFor = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
+                .firstOrNull { it.planRequested && it.request.targetSeconds != null }?.request
+            vm.confirmAssistant(reviewed, turn.id) {
+                review = null
+                reload++
+            }
+        }
+    }
+}
+
+/**
+ * Faits de disponibilité connus sur cette branche : activation, installation, téléchargement, préparation,
+ * écriture ; une réponse du modèle **dans ce processus** prouve l'inférence ; le dernier échec du modèle
+ * vient de la dernière réponse de repli. À la convergence, `AssistantRuntimeEvidence` (Work) remplit
+ * vérification, moteur, modèle chargé et inférence sans changer l'écran (relais CW-ASSISTANT-007).
+ */
+@Composable
+private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boolean):
+    com.programmesport.experience.assistant.ReadinessScene {
+    val runtime = vm.localAssistant
+    val preparing by runtime.preparing.collectAsState()
+    val model by runtime.selected.collectAsState()
+    val stage by runtime.downloadStage.collectAsState()
+    val received by runtime.downloadBytes.collectAsState()
+    val target = remember(stage) { runtime.requiredBytes() }
+    val downloading = stage == "downloading" || stage == "verifying" || stage == "resolving"
+    val observed by runtime.runtimeEvidence.collectAsState()
+    val evidence = observed.takeIf { it.modelId == model.id } ?: AssistantRuntimeEvidence(model.id)
+    return com.programmesport.experience.assistant.AssistantReadiness.scene(com.programmesport.experience.assistant.ReadinessFacts(
+        enabled = settings.localAssistantEnabled,
+        modelTitle = model.title,
+        downloadPercent = if (downloading) (if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0) else null,
+        awaitingConfirmation = stage == "awaiting-confirmation",
+        filePresent = evidence.filePresent,
+        installationVerified = evidence.installationVerified,
+        engineAvailable = evidence.engineAvailable,
+        modelLoaded = evidence.modelLoaded,
+        preparing = preparing,
+        inferenceOperational = evidence.inferenceOperational,
+        generating = generating,
+        failure = evidence.failure?.name,
+    ))
+}
 
 @Composable
-fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(AssistantNavigation)->Unit = {}) {
-    val scope = rememberCoroutineScope()
-    val conversation by vm.assistantConversation.collectAsState()
-    var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
-    var historyOffset by remember(conversation) {mutableIntStateOf(0)}
-    var showConversations by rememberSaveable {mutableStateOf(false)}
-    var threadsOffset by rememberSaveable {mutableIntStateOf(0)}
-    var threads by remember {mutableStateOf<List<ConversationSummary>>(emptyList())}
-    LaunchedEffect(conversation,historyOffset) { history=vm.repo.conversation(conversation,13,historyOffset) }
-    LaunchedEffect(showConversations,threadsOffset,conversation) {
-        if(showConversations) threads=vm.repo.conversations(threadsOffset)
+private fun AssistantTopBar(
+    subtitle: String,
+    onSubtitle: () -> Unit = {},
+    dismiss: () -> Unit,
+    onNewConversation: () -> Unit,
+    onOpenConversations: () -> Unit,
+    onOpenSettings: () -> Unit,
+    alertCount: Int,
+    onOpenAlerts: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Text("←") }
+        Column(Modifier.weight(1f)) {
+            Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, modifier = Modifier.clickable(onClickLabel = "Où en est le modèle", onClick = onSubtitle).testTag("assistant-status"))
+        }
+        TextButton(onNewConversation, modifier = Modifier.testTag("assistant-new")) { Text("Nouveau") }
+        Box {
+            TextButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Text("⋮") }
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Fils de discussion") },
+                    onClick = { menu = false; onOpenConversations() },
+                    modifier = Modifier.testTag("assistant-threads"),
+                )
+                if (alertCount > 0) DropdownMenuItem(
+                    text = { Text("Activités à confirmer ($alertCount)") },
+                    onClick = { menu = false; onOpenAlerts() },
+                    modifier = Modifier.testTag("assistant-alerts"),
+                )
+                DropdownMenuItem(
+                    text = { Text("Réglages de l'Assistant") },
+                    onClick = { menu = false; onOpenSettings() },
+                    modifier = Modifier.testTag("assistant-settings"),
+                )
+            }
+        }
     }
-    var reply by remember { mutableStateOf<AssistantReply?>(null) }
-    var cloudOptions by rememberSaveable {mutableStateOf(false)}
-    var analysing by remember { mutableStateOf(false) }
-    var processingLabel by remember {mutableStateOf("Compréhension locale…")}
-    val rawCount by vm.rawActivityCount.collectAsState()
-    val downloaded by vm.localAssistant.downloadBytes.collectAsState()
-    var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
-    val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if(uri != null) scope.launch {
-            analysing = true;processingLabel="Vérification du fichier de modèle…"
-            try { vm.localAssistant.importModel(uri); installed = vm.localAssistant.installed() }
-            catch(e: kotlinx.coroutines.CancellationException) { throw e }
-            catch(_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
-            finally { analysing = false;installed=vm.localAssistant.installed() }
-        }
-    }
-    var text by rememberSaveable {mutableStateOf("")}
-    var completing by remember {mutableStateOf<Activity?>(null)}
-    var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
-    Page("Assistant","Décrivez votre besoin, retrouvez vos informations et préparez vos prochaines séances.") {
-        Secondary("Retour",dismiss)
-        Secondary("Nouvelle conversation") {if(!analysing) {vm.newAssistantConversation();reply=null;proposal=null;text=""}}
-        Secondary("Conversations précédentes") {if(!analysing) {threadsOffset=0;showConversations=!showConversations}}
-        if(showConversations) Panel("Conversations conservées sur cet appareil") {
-            if(threads.isEmpty()) Empty("Aucune conversation sur cette page.")
-            threads.take(10).forEach {thread ->
-                Text("${date(thread.updatedAt)} · ${thread.turnCount} échange(s)")
-                Empty(thread.excerpt)
-                Secondary(if(thread.id==conversation) "Conversation actuelle" else "Reprendre cette conversation") {
-                    if(!analysing) {vm.openAssistantConversation(thread.id);reply=null;proposal=null;text="";showConversations=false}
-                }
-            }
-            if(threadsOffset>0) Secondary("Conversations plus récentes") {threadsOffset=(threadsOffset-10).coerceAtLeast(0)}
-            if(threads.size>10) Secondary("Conversations plus anciennes") {threadsOffset+=10}
-        }
-        Panel("Compréhension locale") {
-            Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
-            if(!installed && !analysing) WideButton("Télécharger le modèle local · 3,66 Go") {
-                if(!analysing) scope.launch {
-                    analysing=true;processingLabel="Téléchargement et vérification du modèle…"
-                    try {vm.localAssistant.downloadModel();installed=vm.localAssistant.installed()}
-                    catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                    catch(_:Exception) {vm.message.value="Téléchargement interrompu. Vous pouvez reprendre ou installer le fichier localement."}
-                    finally {analysing=false}
-                }
-            }
-            if(!installed && downloaded>0) Empty("${number(downloaded/1_000_000.0)} Mo reçus · téléchargement reprenable")
-            if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
-            if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
-        }
-        Panel("Votre demande") {
-            Field("Que souhaitez-vous faire ?",text,{text=it.take(4000)},"Poser une question, ouvrir un programme, déclarer plusieurs faits…")
-            WideButton("Comprendre ma demande",text.isNotBlank() && !analysing) {
-                if(!analysing) scope.launch {
-                    analysing = true;processingLabel="Compréhension locale…"
-                    try {
-                        reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
-                        historyOffset=0;history=vm.repo.conversation(conversation,13)
-                        proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() || it.issues.isNotEmpty() }
-                        reply!!.interpretation.directNavigation()?.let(navigate)
-                    } catch(e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch(_: Exception) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
-                    finally { analysing = false;installed=vm.localAssistant.installed() }
-                }
-            }
-        }
-        if(analysing) { LinearProgressIndicator(Modifier.fillMaxWidth()); Empty(processingLabel) }
-        reply?.let { result ->
-            Panel("Réponse") {
-                Empty(result.receipt)
-                result.interpretation.questions.forEach { Empty(it) }
-                result.interpretation.navigation.forEach { destination ->
-                    val title = when(destination.kind) {
-                        "program" -> state.goalPrograms.find {it.id==destination.id}?.title ?: "Programme"
-                        "goal" -> state.goals.find {it.id==destination.id}?.name ?: "Objectif"
-                        else -> destination.kind
-                    }
-                    Secondary("Ouvrir · $title") { navigate(destination) }
-                }
-                result.analysis?.let { report ->
-                    report.notices.forEach { Empty(it) }
-                    report.relationships.take(8).forEach { Empty(it) }
-                    report.sessions.take(3).forEach { session -> Empty("${session.plan.name} · ${session.estimatedMinutes} min · ${session.reasons.joinToString(" ; ")}") }
-                    Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
-                }
-            }
-            result.insights.forEach { insight -> key(insight.specialist) {
-                AssistantInsightPanel(insight,state.settings.interfaceLevel)
-            } }
-            result.knowledge.forEach { hit -> Panel(hit.document.title) {
-                Text(hit.document.text)
-                hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
-            } }
-            result.interpretation.retrieval.forEachIndexed {index,query -> key(result.turn.id,index) {
-                AssistantMemoryPanel(vm.repo,query)
-            } }
+}
 
-        }
-        if(history.isNotEmpty()) Panel("Conversation conservée") {
-            history.takeLast(12).forEach { turn ->
-                Text(turn.userText,style=MaterialTheme.typography.bodyMedium)
-                Empty("${date(turn.at)} · ${turn.answer}")
+/**
+ * Ce que le fil vide propose. Depuis la 0.43 (loi XI), pas seulement des actions : on peut aussi
+ * demander une explication ou ce que l'Assistant voit dans ses données, sans rien créer.
+ */
+@Composable
+private fun SuggestionGroup(title: String, suggestions: List<String>, onSuggestion: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        suggestions.forEach { suggestion ->
+            Card(onClick = { onSuggestion(suggestion) }, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(suggestion, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text("↗", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
             }
-            if(historyOffset>0) Secondary("Échanges plus récents") {historyOffset=(historyOffset-12).coerceAtLeast(0)}
-            if(history.size>12) Secondary("Échanges plus anciens") {historyOffset+=12}
         }
-        Secondary(if(cloudOptions) "Masquer les options cloud" else "Cloud désactivé · options et plafond") {cloudOptions=!cloudOptions}
-        if(cloudOptions) CloudBudgetPanel(vm)
-        Panel("Repères") {
-            Empty("Vos déclarations rejoignent le même journal que les formulaires et les imports, après votre confirmation.")
-            Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
-            if(state.settings.interfaceLevel=="expert") Empty("Activités enregistrées : ${state.activities.size} · observations sources conservées : ${rawCount}")
+    }
+}
+
+@Composable
+internal fun ChatThread(
+    history: List<AssistantTurn>,
+    pendingUserText: String?,
+    generating: Boolean,
+    streamed: String,
+    failedText: String?,
+    moreOlderAvailable: Boolean,
+    diagnostics: Boolean,
+    onLoadOlder: () -> Unit,
+    onRetry: () -> Unit,
+    onAction: (AssistantAction, AssistantTurn) -> Unit,
+    onWhy: (AssistantTurn) -> Unit,
+    onDiagnostic: (AssistantTurn) -> Unit,
+    onSuggestion: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    resumeViewport: AssistantViewport? = null,
+    now: () -> Long = System::currentTimeMillis,
+    resumeAfterLongAbsence: Boolean = false,
+    onViewport: (AssistantViewport) -> Unit = {},
+    onVisibleTurns: (Set<String>) -> Unit = {},
+    welcome: com.programmesport.experience.assistant.AssistantWelcomeScene =
+        com.programmesport.experience.assistant.AssistantWelcome.scene(hasJournal = false, healthAccess = false),
+    /** Le tour où l'on lisait avant une reprise un autre jour : un bouton y ramène. */
+    returnToReading: String? = null,
+    onResumePlan: (AssistantResume.Plan) -> Unit = {},
+) {
+    if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
+        Column(
+            modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+        ) {
+            // Assistant 2027 : généraliste d'abord ; les données ensuite, comme un choix (AssistantWelcome).
+            SignatureSurface(SignatureTone.AURORA) {
+                Icon(SportIcons.Assistant, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(welcome.titleFr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text(welcome.introFr, style = MaterialTheme.typography.bodyLarge)
+                Text(welcome.privacyFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-welcome-privacy"))
+            }
+            SuggestionGroup("POUR COMMENCER", welcome.everyday, onSuggestion)
+            welcome.withDataTitleFr?.let { SuggestionGroup(it.uppercase(), welcome.withData, onSuggestion) }
         }
-        val conflicts=state.activities.filter {it.reviewState==ReviewState.TO_REVIEW}
-        if(conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
-            Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
-            conflicts.forEach {activity ->
-                Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
-                for((field,values) in activity.conflicts) {
-                    Empty(if(field=="distanceM") "Distances incompatibles" else "Durées incompatibles")
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        values.forEach {value ->
-                            OutlinedButton({vm.saveActivity(ActivityFusion.resolveConflict(activity,field,value,System.currentTimeMillis()))},Modifier.weight(1f)) {
-                                Text(if(field=="distanceM") "${number(value/1000)} km" else "${number(value/60)} min")
-                            }
+        return
+    }
+    val listState = rememberLazyListState()
+    val trailing = (if (pendingUserText != null) 1 else 0) + (if (generating) 1 else 0) + (if (failedText != null) 1 else 0)
+    val total = history.size + trailing + (if (moreOlderAvailable) 1 else 0)
+    var followLatest by rememberSaveable { mutableStateOf(resumeViewport?.atBottom != false) }
+    var positionInitialized by rememberSaveable { mutableStateOf(false) }
+    val dragged by listState.interactionSource.collectIsDraggedAsState()
+    val currentDragged by rememberUpdatedState(dragged)
+    val currentTotal by rememberUpdatedState(total)
+    val currentHistory by rememberUpdatedState(history)
+    val saveViewport by rememberUpdatedState(onViewport)
+    val reportVisible by rememberUpdatedState(onVisibleTurns)
+    val clock by rememberUpdatedState(now)
+    val scope = rememberCoroutineScope()
+    val owner = LocalLifecycleOwner.current
+    fun checkpoint() {
+        val first = listState.layoutInfo.visibleItemsInfo.firstOrNull { item -> currentHistory.any { it.id == item.key } } ?: return
+        val offset = if (first.index == listState.firstVisibleItemIndex) listState.firstVisibleItemScrollOffset else 0
+        saveViewport(AssistantViewport(first.key as String,
+            offset, currentHistory.size, !listState.canScrollForward,
+            clock()))
+    }
+    suspend fun latest() {
+        if (currentTotal == 0) return
+        val destination = currentTotal - 1
+        listState.scrollToItem(destination)
+        withFrameNanos { }
+        // A drag beginning while layout settles cancels the follow-up adjustment.
+        if (currentDragged || !followLatest) return
+        val info = listState.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull() ?: return
+        // A semantic scroll to earlier reading can occur during the settling frame too.
+        if (last.index != destination) return
+        val overflow = last.offset.toLong() + last.size - info.viewportEndOffset
+        if (overflow > 0) listState.scrollBy(overflow.coerceAtMost(Int.MAX_VALUE.toLong()).toFloat())
+    }
+    LaunchedEffect(Unit) {
+        // LazyListState already restores its own position across SavedState recreation.
+        if (positionInitialized) {
+            if (resumeAfterLongAbsence) { followLatest = true; latest() }
+            return@LaunchedEffect
+        }
+        val marker = resumeViewport?.takeIf(AssistantViewportPolicy::valid)
+        val at = marker?.anchor?.let { id -> history.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
+        if (at != null) {
+            val index = at + if (moreOlderAvailable) 1 else 0
+            listState.scrollToItem(index)
+            withFrameNanos { }
+            // Offsets refer to one item, never an arbitrary distance through the transcript.
+            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == marker.anchor }
+            listState.scrollToItem(index, marker.offset.coerceAtMost((item?.size ?: 1).coerceAtLeast(1) - 1))
+        } else { followLatest = true; latest() }
+        positionInitialized = true
+    }
+    var offerReturn by remember(returnToReading) { mutableStateOf(returnToReading) }
+    DisposableEffect(owner) {
+        var pausedAt: Long? = null
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> { checkpoint(); pausedAt = clock() }
+                Lifecycle.Event.ON_RESUME -> pausedAt?.let { paused ->
+                    val plan = AssistantResume.plan(java.time.Instant.ofEpochMilli(paused),
+                        java.time.Instant.ofEpochMilli(clock()).atZone(java.time.ZoneId.systemDefault()), followLatest, listState.layoutInfo.visibleItemsInfo.isNotEmpty())
+                    if (plan.kind == AssistantResume.Kind.BOTTOM_NEW_DAY) {
+                        onResumePlan(plan)
+                        offerReturn = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key is String }?.key as? String
+                        followLatest = true; scope.launch { latest() }
+                    }
+                    pausedAt = null
+                }
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { checkpoint(); owner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(listState) {
+        var userScroll = false; var lastCheckpoint = 0L
+        snapshotFlow { Triple(listState.layoutInfo, listState.isScrollInProgress, currentDragged) }.collect { (info, scrolling, dragging) ->
+            if (dragging) { followLatest = false; userScroll = true }
+            if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
+            if (info.visibleItemsInfo.isNotEmpty()) {
+                reportVisible(info.visibleItemsInfo.mapNotNull { it.key as? String }.toSet())
+                val at = clock()
+                if (positionInitialized && !scrolling && at - lastCheckpoint >= 1000) { checkpoint(); lastCheckpoint = at }
+            }
+        }
+    }
+    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(total, streamed.length / 40, imeBottom) {
+        if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
+    }
+    val lastId = history.lastOrNull()?.id
+    LaunchedEffect(pendingUserText) { if (pendingUserText != null) offerReturn = null }
+    val motion = rememberForegroundMotion()
+    Column(modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    offerReturn?.let { anchor ->
+        val index = history.indexOfFirst { it.id == anchor }
+        if (index >= 0) FilledTonalButton(
+            onClick = {
+                offerReturn = null; followLatest = false
+                scope.launch {
+                    val target = index + if (moreOlderAvailable) 1 else 0
+                    if (motion) listState.animateScrollToItem(target) else listState.scrollToItem(target)
+                }
+            },
+            modifier = Modifier.padding(top = 8.dp).testTag("assistant-return-to-reading"),
+        ) { Text("Revenir à ma lecture") }
+    }
+    }
+    LazyColumn(
+        Modifier.fillMaxSize().testTag("assistant-thread"),
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        if (moreOlderAvailable) item(key = "load-older") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton({ followLatest = false; onLoadOlder() }) { Text("Messages plus anciens") }
+            }
+        }
+        items(history, key = { it.id }) { turn ->
+            val rowWindow = LocalContext.current.healthActivity()?.window
+            DisposableEffect(rowWindow, turn.id, turn) {
+                val release = if (AssistantPrivacyPolicy.privateTurn(turn)) HealthWindowPrivacy.acquire(rowWindow) else ({})
+                onDispose { release() }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
+                UserBubble(turn.userText)
+                AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
+                if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
+                else if(turn.confirmed) {
+                    val destinations=turn.actions.filter { it.kind in AssistantActions.savedDestinations }
+                    if(destinations.isNotEmpty())ActionRow(turn.copy(actions=destinations),onAction)
+                }
+            }
+        }
+        if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
+        if (generating) item(key = "generating") { StreamingBubble(streamed) }
+        if (failedText != null) item(key = "failed") { ErrorBubble(onRetry) }
+    }
+
+    }
+}
+
+private val BubbleMax = 560.dp
+
+@Composable
+private fun UserBubble(text: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = RoundedCornerShape(24.dp, 24.dp, 8.dp, 24.dp),
+            modifier = Modifier.widthIn(max = BubbleMax),
+        ) {
+            Text(text, Modifier.padding(horizontal = 18.dp, vertical = 14.dp), color = MaterialTheme.colorScheme.onSecondaryContainer,
+                style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun AssistantBubble(
+    turn: AssistantTurn,
+    diagnostics: Boolean,
+    onWhy: (AssistantTurn) -> Unit,
+    onDiagnostic: (AssistantTurn) -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val hapticsEnabled = LocalSportHaptics.current
+    var menu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Box {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.widthIn(max = BubbleMax)
+                    .combinedClickable(onClick = { menu = true }, onClickLabel = "Options de la réponse", onLongClick = {
+                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menu = true
+                    })
+                    .testTag("assistant-reply"),
+            ) {
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
+                    // D'où vient la réponse quand ce n'est pas le modèle (WC-G46-AI-01) : jamais un repli déguisé en conversation.
+                    com.programmesport.experience.assistant.AssistantReadiness.turnOriginFr(turn.engineReport.engine.name, turn.engineReport.reason.name)?.let { TurnOrigin(it) }
+                    // Ce que le tour a lu : l'archive Santé n'est jamais lue en silence (AssistantSources).
+                    com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts)?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("assistant-sources"))
+                    }
+                    if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
+                    if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            DropdownMenu(menu, { menu = false }) {
+                // C02 : copie marquée sensible (aperçu masqué par le système), geste volontaire.
+                DropdownMenuItem(text = { Text("Copier") }, onClick = {
+                    menu = false; SensitiveClipboard.copy(context, com.programmesport.experience.assistant.AssistantCopyPolicy.ANSWER_LABEL, turn.answer)
+                })
+                DropdownMenuItem(text={Text("Partager cet échange")},onClick={
+                    menu=false
+                    val share=android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type="text/plain";putExtra(android.content.Intent.EXTRA_TEXT,turn.userText+"\n\n"+turn.answer)
+                    }
+                    context.startActivity(android.content.Intent.createChooser(share,"Partager cet échange"))
+                })
+                if (turn.engineFacts.isNotEmpty()) DropdownMenuItem(
+                    text = { Text("Voir pourquoi") }, onClick = { menu = false; onWhy(turn) },
+                    modifier = Modifier.testTag("assistant-why"),
+                )
+                if (diagnostics) DropdownMenuItem(
+                    text = { Text("Diagnostic du tour") }, onClick = { menu = false; onDiagnostic(turn) },
+                    modifier = Modifier.testTag("assistant-diagnostic"),
+                )
+            }
+        }
+    }
+}
+
+/** Les actions de la dernière réponse : quelques boutons compacts, pas des cartes. */
+@Composable
+private fun ActionRow(turn: AssistantTurn, onAction: (AssistantAction, AssistantTurn) -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(start = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        turn.actions.forEachIndexed { index, action ->
+            if (index == 0) FilledTonalButton({ onAction(action, turn) }, Modifier.testTag("assistant-action-${action.kind}"),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) { Text(action.label) }
+            else OutlinedButton({ onAction(action, turn) }, Modifier.testTag("assistant-action-${action.kind}"),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) { Text(action.label) }
+        }
+    }
+}
+
+@Composable
+private fun StreamingBubble(text: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
+            modifier = Modifier.widthIn(max = BubbleMax).testTag("assistant-streaming"),
+        ) {
+            if (text.isBlank()) Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+            } else Text(text.trimStart(), Modifier.padding(horizontal = 14.dp, vertical = 9.dp), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun ErrorBubble(onRetry: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
+            modifier = Modifier.widthIn(max = BubbleMax)) {
+            Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Message non traité. Il est conservé.", Modifier.weight(1f, fill = false),
+                    color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+                TextButton(onRetry, modifier = Modifier.testTag("assistant-retry")) { Text("Réessayer") }
+            }
+        }
+    }
+}
+
+/**
+ * targetSdk 37 impose l'affichage bord à bord : la fenêtre ne se redimensionne plus pour le
+ * clavier, et c'est à la barre de saisie de consommer `WindowInsets.ime` elle-même.
+ */
+@Composable
+private fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Row(
+            Modifier.fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = onTextChange,
+                modifier = Modifier.weight(1f).testTag("assistant-input"),
+                placeholder = { Text("Poser une question…") },
+                shape = RoundedCornerShape(28.dp),
+                minLines = 1,
+                maxLines = 5,
+            )
+            if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) { Text("■") }
+            else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp).testTag("assistant-send")) {
+                Icon(SportIcons.Resume, contentDescription = "Envoyer le message")
+            }
+        }
+    }
+}
+
+/** « Voir pourquoi » : ce que le moteur a calculé pour cette réponse, mot pour mot. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WhySheet(turn: AssistantTurn, dismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Pourquoi cette réponse", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("Ce que l'application a trouvé ou calculé dans ton journal, avant que l'Assistant ne rédige.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val groups = remember(turn.id) { AssistantExplanation.group(turn.engineFacts) }
+            if (groups.isEmpty()) Text("Réponse générale : elle ne s'appuie sur aucune donnée de ton journal.",
+                style = MaterialTheme.typography.bodyMedium)
+            groups.forEach { group ->
+                Text(group.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 4.dp))
+                group.lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+    }
+}
+
+/**
+ * Diagnostics bêta : le tour en entier — moteur, processeur, temps, jetons, et chaque contrôle
+ * avec son étape, sa règle, sa cause et la sortie brute. C'est ce qui remplace « Réponse du
+ * modèle refusée ».
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TurnDiagnosticSheet(turn: AssistantTurn, dismiss: () -> Unit) {
+    val r = turn.engineReport
+    val context = LocalContext.current
+    val report = remember(turn.id) { turnDiagnostic(turn) }
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Diagnostic du tour", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(AssistantEngineDiagnosis.badge(r), style = MaterialTheme.typography.labelMedium)
+            // Pas de sélection libre : la seule copie passe par le presse-papiers marqué sensible (C02).
+            Text(report, style = MaterialTheme.typography.bodySmall)
+            TextButton({ SensitiveClipboard.copy(context, com.programmesport.experience.assistant.AssistantCopyPolicy.DIAGNOSTIC_LABEL, report) }) {
+                Text("Copier le diagnostic")
+            }
+        }
+    }
+}
+
+/** Le diagnostic d'un tour en texte, tel qu'il se colle dans un rapport de recette. */
+internal fun turnDiagnostic(turn: AssistantTurn): String {
+    val r = turn.engineReport
+    fun s(ms: Long) = "%.1f s".format(java.util.Locale.ROOT, ms / 1000.0)
+    return buildString {
+        appendLine("Compris : ${r.intent.ifBlank { "—" }}")
+        appendLine("Réponse : ${r.engine}${if (r.reason != AssistantFallbackReason.NONE) " · ${r.reason}" else ""} · modèle ${r.modelId.ifBlank { "—" }}")
+        if (r.detail.isNotBlank()) appendLine("Détail : ${r.detail}")
+        if (r.backend.isNotBlank()) appendLine("Processeur : ${r.backend}")
+        if (r.latencyMs > 0) appendLine("Temps : premier mot ${s(r.firstTokenMs)} · réponse ${s(r.latencyMs)}" +
+            (if (r.engineStartMs > 0) " · ouverture du moteur ${s(r.engineStartMs)}" else ""))
+        if (r.prefillTokens > 0 || r.decodeTokens > 0) appendLine(
+            "Jetons : lus ${r.prefillTokens} (%.0f/s) · écrits ${r.decodeTokens} (%.1f/s) · contexte ${r.contextTokens}"
+                .format(java.util.Locale.ROOT, r.prefillTokensPerSecond, r.decodeTokensPerSecond))
+        if (r.engine == AssistantEngine.LOCAL_MODEL) appendLine("Conversation du modèle : ${if (r.conversationReused) "reprise" else "construite"}")
+        if (r.checks.isEmpty()) appendLine("Contrôles : aucun")
+        r.checks.forEach { c ->
+            appendLine("Contrôle [${c.stage}] ${c.rule} — ${AssistantTurnRunner.causeLabel(c.cause)}${if (c.blocking) " · bloquant" else ""}")
+            appendLine("  ${c.detail}")
+            if (c.expected.isNotBlank()) appendLine("  attendu : ${c.expected}")
+        }
+        if (r.rawOutput.isNotBlank()) {
+            appendLine("Sortie brute du modèle :")
+            appendLine(r.rawOutput)
+        }
+        if (turn.engineFacts.isNotEmpty()) {
+            appendLine("Faits du moteur :")
+            turn.engineFacts.forEach { appendLine("- $it") }
+        }
+    }.trimEnd()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onComplete: (Activity) -> Unit) {
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AssistantAlerts(vm, state, onComplete)
+        }
+    }
+}
+
+@Composable
+private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit) {
+    val conflicts = state.activities.filter { it.reviewState == ReviewState.TO_REVIEW }
+    if (conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
+        Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
+        conflicts.forEach { activity ->
+            Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
+            for ((field, values) in activity.conflicts) {
+                Empty(if (field == "distanceM") "Distances incompatibles" else "Durées incompatibles")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    values.forEach { value ->
+                        OutlinedButton({ vm.saveActivity(ActivityFusion.resolveConflict(activity, field, value, System.currentTimeMillis())) }, Modifier.weight(1f)) {
+                            Text(if (field == "distanceM") "${number(value / 1000)} km" else "${number(value / 60)} min")
                         }
                     }
                 }
             }
         }
-        val planned=state.activities.filter {it.state==ActivityState.PLANNED}.sortedBy {it.at}
-        if(planned.isNotEmpty()) Panel("Activités prévues") {
-            planned.forEach {activity ->
-                Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
-                Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({vm.saveActivity(activity.copy(state=ActivityState.CANCELLED))},Modifier.weight(1f)){Text("Annuler")}
-                    Button({completing=activity.copy(state=ActivityState.COMPLETED,at=System.currentTimeMillis())},Modifier.weight(1f)){Text("Réalisée")}
+    }
+    val planned = state.activities.filter { it.state == ActivityState.PLANNED }.sortedBy { it.at }
+    if (planned.isNotEmpty()) Panel("Activités prévues") {
+        planned.forEach { activity ->
+            Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
+            Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ vm.saveActivity(activity.copy(state = ActivityState.CANCELLED)) }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({ onComplete(activity.copy(state = ActivityState.COMPLETED, at = System.currentTimeMillis())) }, Modifier.weight(1f)) { Text("Réalisée") }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> Unit, onOpen: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var threadsOffset by rememberSaveable { mutableIntStateOf(0) }
+    // Texte tapé dans l'Assistant : jamais dans l'état sauvegardé (AssistantDraftPolicy).
+    var search by remember { mutableStateOf("") }
+    var threads by remember { mutableStateOf<List<ConversationSummary>>(emptyList()) }
+    var metas by remember { mutableStateOf<Map<String, ConversationMeta>>(emptyMap()) }
+    var showArchived by rememberSaveable { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var renameText by remember { mutableStateOf("") }
+    var confirmingDelete by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    LaunchedEffect(threadsOffset, reload, search, showArchived) {
+        kotlinx.coroutines.delay(250)
+        val page = vm.repo.conversations(threadsOffset,query=search,archived=showArchived)
+        threads = page
+        metas = page.associate { it.id to (vm.repo.conversationMeta(it.id) ?: ConversationMeta()) }
+    }
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Conversations", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            OutlinedTextField(search,{search=it.take(200);threadsOffset=0},label={Text("Rechercher une conversation")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("conversation-search"))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!showArchived, { showArchived = false;threadsOffset=0 }, label = { Text("Actives") })
+                FilterChip(showArchived, { showArchived = true;threadsOffset=0 }, label = { Text("Archivées") })
+            }
+            val visible = threads
+            if (visible.isEmpty()) Empty("Aucune conversation sur cette page.")
+            visible.forEach { thread ->
+                val meta = metas[thread.id] ?: ConversationMeta()
+                Panel {
+                    Text(meta.title ?: thread.excerpt, style = MaterialTheme.typography.titleSmall)
+                    Empty("${date(thread.updatedAt)} · ${thread.turnCount} échange(s)")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (thread.id != current || showArchived) TextButton({ onOpen(thread.id) }) { Text("Ouvrir") }
+                        TextButton({ renaming = thread.id; renameText = meta.title ?: "" }) { Text("Renommer") }
+                        TextButton({
+                            // Trois écritures de conversation, trois `scope.launch` nus : la
+                            // même forme exacte que celle qui fermait l'application depuis le
+                            // Centre de synchronisation. Voir [ScreenAction].
+                            scope.launchGuarded(vm, "l'archivage de la conversation") {
+                                vm.repo.setConversationMeta(thread.id, meta.copy(archived = !meta.archived)); reload++
+                            }
+                        }) { Text(if (meta.archived) "Désarchiver" else "Archiver") }
+                        TextButton({ confirmingDelete = thread.id }) { Text("Supprimer") }
+                    }
                 }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (threadsOffset > 0) Secondary("Plus récentes") { threadsOffset = (threadsOffset - 11).coerceAtLeast(0) }
+                if (threads.size >= 11) Secondary("Plus anciennes") { threadsOffset += 11 }
+            }
+            Spacer(Modifier.height(12.dp))
         }
     }
-    completing?.let {activity ->
-        ActivityForm(activity,state.activities,{completing=null}) {confirmed ->
-            vm.saveActivity(confirmed) {completing=null}
-        }
-    }
-    proposal?.let {p -> AssistantReviewDialog(p,state.goals,{proposal=null}) {reviewed ->
-        vm.confirmAssistant(reviewed,reply?.turn?.id) {
-            text="";proposal=null
-            val confirmedReply=reply
-            if(confirmedReply!=null) scope.launch {
-                analysing=true;processingLabel="Recalcul local après confirmation…"
-                reply=confirmedReply.copy(receipt="Déclarations confirmées et enregistrées dans le journal local.")
-                try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);historyOffset=0;history=vm.repo.conversation(conversation,13) }
-                catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                catch(_:Exception) {vm.message.value="Déclarations enregistrées. Le résumé n’a pas pu être actualisé."}
-                finally {analysing=false}
-            }
-        }
-    }}
-}
-
-@Composable
-internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,dismiss:()->Unit,confirm:(AssistantProposal)->Unit) {
-    var reviewed by remember(proposal) {mutableStateOf(proposal)}
-    FormDialog("J’ai compris",dismiss) {
-        reviewed.intents.forEachIndexed {index,intent ->
-            Text("• ${intentLabel(intent,goals)}",style=MaterialTheme.typography.bodyMedium)
-            if(intent is AssistantIntent.PainReport) {
-                FilterChip(intent.redFlag,{
-                    reviewed=reviewed.copy(intents=reviewed.intents.mapIndexed {i,value ->
-                        if(i==index) intent.copy(redFlag=!intent.redFlag) else value
-                    })
-                },label={Text("Signal d’alerte pour cette douleur : thorax, malaise, signe neurologique ou douleur brutale sévère")})
-                if(intent.redFlag) Empty("Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.")
-            }
-        }
-        proposal.issues.forEach {Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)}
-        if(proposal.intents.isEmpty()) Empty("Rien ne sera enregistré. Utilisez un formulaire ou reformulez sans perdre le texte actuel.")
-        else {
-            Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger les données depuis leurs écrans habituels.")
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(dismiss,Modifier.weight(1f)) {Text("Modifier")}
-                Button({confirm(reviewed)},Modifier.weight(1f),enabled=proposal.issues.isEmpty()) {Text("Tout enregistrer")}
+    renaming?.let { id ->
+        FormDialog("Renommer la conversation", { renaming = null }) {
+            Field("Titre", renameText, { renameText = it.take(120) })
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ renaming = null }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({
+                    scope.launchGuarded(vm, "le renommage de la conversation") {
+                        val meta = metas[id] ?: ConversationMeta()
+                        vm.repo.setConversationMeta(id, meta.copy(title = renameText.trim().ifBlank { null }))
+                        renaming = null; reload++
+                    }
+                }, Modifier.weight(1f)) { Text("Enregistrer") }
             }
         }
     }
-}
-
-private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(intent) {
-    is AssistantIntent.ProgramCreate -> "Créer le programme « ${intent.title} »"+
-        (intent.description?.let {" · $it"} ?: "")+
-        " · Nouveaux objectifs sans cible chiffrée : ${intent.newGoals.joinToString().ifEmpty {"aucun"}}"+
-        " · Rattacher : ${intent.existingGoals.joinToString {it.name}.ifEmpty {"aucun"}}"
-    is AssistantIntent.ProgramIdUpdate -> "Programme ${intent.expected.title} · mise en pause (historique et objectifs conservés)"
-    is AssistantIntent.GoalIdUpdate -> "Objectif ${goals.find {it.id==intent.id}?.name ?: intent.id} · ${goalLabel(intent.status)}"
-    is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit} · ${intent.at?.let(::date) ?: "maintenant"}"
-    is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · ${intent.intensity?.let {"$it/10"} ?: "intensité inconnue"} · ${intent.at?.let(::date) ?: "maintenant"} · sans diagnostic"
-    is AssistantIntent.PlannedActivity -> "${assistantSportLabel(intent.sport)} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
-    is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée · ${intent.at?.let(::date) ?: "maintenant"}${if(intent.dateOnly) " · heure inconnue" else ""}${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: " · distance inconnue"}${intent.rpe?.let {" · RPE ${number(it)}"} ?: " · RPE inconnu"}"
-    is AssistantIntent.FreeGoal -> "Nouvel objectif libre : ${intent.name}${intent.target?.let { " · ${number(it)} ${intent.unit}" } ?: " · sans cible chiffrée"}"
-    is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
-    is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+
-        (intent.status?.let {" · ${goalLabel(it)}"} ?: "")+
-        (intent.priority?.let {" · priorité ${ProgrammingPriority.from(it).label}"} ?: "")
-}
-
-@Composable
-private fun CloudBudgetPanel(vm:AppModel) {
-    val scope=rememberCoroutineScope()
-    var budget by remember {mutableStateOf<CloudBudgetState?>(null)}
-    var unavailable by remember {mutableStateOf(false)}
-    var custom by rememberSaveable {mutableStateOf("")}
-    LaunchedEffect(vm) {
-        try {budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.snapshot()}}
-        catch(e:kotlinx.coroutines.CancellationException) {throw e}
-        catch(_:Exception) {unavailable=true}
-    }
-    Panel("Cloud IA facultatif") {
-        Empty("Désactivé. La synchronisation santé n’active jamais le cloud IA. Aucun fournisseur payant n’est configuré.")
-        if(unavailable) Empty("Le registre de budget ne peut pas être lu : tout accès payant reste bloqué.")
-        budget?.let { state ->
-            Empty("Plafond mensuel : ${number(state.ceilingMicros/1_000_000.0)} € · consommé : ${number(state.spentMicros/1_000_000.0)} €")
-            if(state.reservations.isNotEmpty()) Empty("${state.reservations.size} requête(s) sans coût final confirmé : leur plafond reste réservé.")
-            fun change(micros:Long) {scope.launch {
-                try {
-                    budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.setCeiling(micros);vm.cloudBudget.snapshot()}
-                } catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                catch(_:Exception) {unavailable=true;budget=null}
-            }}
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                listOf(0L,5L,10L).forEach { euros -> OutlinedButton({change(euros*1_000_000)}) {Text("$euros €")} }
-            }
-            Field("Plafond personnalisé en euros",custom,{custom=it})
-            Secondary("Enregistrer le plafond") {
-                val amount=custom.replace(',','.').toBigDecimalOrNull()
-                val micros=runCatching {amount?.multiply(java.math.BigDecimal(1_000_000))?.longValueExact()}.getOrNull()
-                if(micros!=null && micros in 0..10_000_000_000L) change(micros)
-                else vm.message.value="Indiquez un plafond valide de 0 à 10 000 €."
-            }
-            Empty("Ce réglage n’active aucun envoi. Une future requête payante devra afficher son coût maximal et ses données, puis obtenir une autorisation distincte.")
-        }
-    }
-}
-
-@Composable
-private fun AssistantInsightPanel(insight:AssistantInsight,level:String) {
-    var expanded by rememberSaveable {mutableStateOf(false)}
-    val limit=if(insight.specialist==AssistantSpecialist.HEALTH || level=="expert" || expanded) Int.MAX_VALUE else if(level=="simple") 3 else 6
-    Panel(insight.title) {
-        insight.lines.take(limit).forEach {Empty(it)}
-        if(insight.lines.size>limit) Secondary("Afficher toute l’analyse · ${insight.lines.size} éléments") {expanded=true}
-        if(expanded && level!="expert") Secondary("Réduire l’analyse") {expanded=false}
-        if(level=="expert" && insight.evidence.isNotEmpty()) Empty("Références canoniques : ${insight.evidence.joinToString(", ")}")
-    }
-}
-
-private fun assistantSportLabel(sport:String):String=when(sport) {
-    "run" -> "Course"
-    "bike" -> "Vélo"
-    "swim" -> "Natation"
-    "walk" -> "Marche"
-    "strength" -> "Musculation"
-    "mobility" -> "Mobilité"
-    "other" -> "Autre sport"
-    else -> sport
-}
-
-@Composable
-internal fun AssistantMemoryPanel(repo:Repository,query:MemoryQuery) {
-    var offset by rememberSaveable(query) {mutableIntStateOf(0)}
-    var entries by remember(query) {mutableStateOf<List<Entry>>(emptyList())}
-    var loading by remember(query) {mutableStateOf(true)}
-    var failed by remember(query) {mutableStateOf(false)}
-    var retry by remember {mutableIntStateOf(0)}
-    LaunchedEffect(query,offset,retry) {
-        loading=true;failed=false
-        try {entries=repo.retrieveMemory(query.copy(limit=21,offset=offset))}
-        catch(e:kotlinx.coroutines.CancellationException) {throw e}
-        catch(_:Exception) {failed=true;entries=emptyList()}
-        finally {loading=false}
-    }
-    Panel("Mémoire retrouvée") {
-        Empty(query.text.ifBlank {"Tous les faits correspondant aux filtres"})
-        query.distanceM?.let {Empty("Distance recherchée : environ ${number(it/1000)} km (±5 %).")}
-        if(query.from > -62135596800000L) Empty("Depuis le ${date(query.from)}")
-        if(query.until < 253402300799999L) Empty("Jusqu’au ${date(query.until)}")
-        when {
-            loading -> Empty("Lecture du journal local…")
-            failed -> {Empty("Lecture indisponible ; aucune donnée modifiée.");Secondary("Réessayer la recherche") {retry++}}
-            else -> {
-                if(entries.isEmpty()) Empty("Aucun fait correspondant sur cette page.")
-                entries.take(20).forEach {entry ->
-                    Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
-                    Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")
-                }
-                if(offset>0) Secondary("Faits plus récents") {offset=(offset-20).coerceAtLeast(0)}
-                if(entries.size>20) Secondary("Faits plus anciens") {offset+=20}
-                Empty("Page ${offset/20+1} · les faits plus anciens restent conservés.")
+    confirmingDelete?.let { id ->
+        FormDialog("Supprimer cette conversation ?", { confirmingDelete = null }) {
+            Empty("Cette action supprime définitivement les échanges de cette conversation sur cet appareil.")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ confirmingDelete = null }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({
+                    scope.launchGuarded(vm, "la suppression de la conversation") {
+                        // C04 : une réponse en vol pour ce fil est arrêtée et ne pourra pas le recréer.
+                        vm.eraseAssistant(id) { vm.repo.deleteConversation(id) }
+                        confirmingDelete = null
+                        // Le modèle oublie aussi ce fil : sa conversation ne doit pas survivre
+                        // à la suppression de l'historique qui la décrit.
+                        if (id == current) { vm.localAssistant.forget(); vm.newAssistantConversation() }
+                        reload++
+                    }
+                }, Modifier.weight(1f)) { Text("Supprimer") }
             }
         }
     }

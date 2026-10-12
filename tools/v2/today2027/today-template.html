@@ -1,0 +1,685 @@
+<title>Aujourd'hui 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une « feuille du jour » dans un téléphone — épigraphe en tête, l'objet séance au centre,
+   le rythme comme une marge chiffrée ; à côté, le pupitre du prototype (états, thème, mouvement). */
+:root {
+  --bg: #e9ecef;            /* brume froide autour du téléphone */
+  --sheet: #f6f7f8;         /* la feuille du jour */
+  --ink: #15181d;
+  --muted: #5d6571;
+  --line: #d5dae0;
+  --accent: #2f4fe8;        /* cobalt : action, aujourd'hui */
+  --on-accent: #ffffff;
+  --dawn-a: #ffd8c4; --dawn-b: #e6d9ff; --dawn-c: #d2eeee;   /* matière de l'objet principal */
+  --hero-ink: #1b1622; --hero-muted: #5c4f62;
+  --warmup: #e8913f; --main: #2f4fe8; --core: #179e86; --mobility: #9a6be0; --cooldown: #7f93a8;
+  --review: #b86e00; --fresh: #15936f;
+  --surface: #ffffff; --surface-2: #eef1f4;
+  --shadow: 0 1px 2px rgba(21,24,29,.06), 0 12px 32px -12px rgba(47,79,232,.28), 0 30px 60px -30px rgba(21,24,29,.25);
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-quote: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-data: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #07090c; --sheet: #0f1217; --ink: #eceff4; --muted: #9aa3b0; --line: #262c35; --accent: #8ea0ff; --on-accent: #0b0e1a;
+  --dawn-a: #3b2230; --dawn-b: #261f47; --dawn-c: #0f3539; --hero-ink: #f4eef7; --hero-muted: #c5b6c9;
+  --warmup: #f2a862; --main: #8ea0ff; --core: #45c9ad; --mobility: #b996f2; --cooldown: #9fb1c4;
+  --review: #e0a23d; --fresh: #4fd1a5; --surface: #171b22; --surface-2: #1d222b;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 40px -16px rgba(0,0,0,.7); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #07090c; --sheet: #0f1217; --ink: #eceff4; --muted: #9aa3b0; --line: #262c35; --accent: #8ea0ff; --on-accent: #0b0e1a;
+  --dawn-a: #3b2230; --dawn-b: #261f47; --dawn-c: #0f3539; --hero-ink: #f4eef7; --hero-muted: #c5b6c9;
+  --warmup: #f2a862; --main: #8ea0ff; --core: #45c9ad; --mobility: #b996f2; --cooldown: #9fb1c4;
+  --review: #e0a23d; --fresh: #4fd1a5; --surface: #171b22; --surface-2: #1d222b;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 40px -16px rgba(0,0,0,.7); color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-display); font-size: 15px; line-height: 1.45; padding-inline: 16px; padding-block: 24px 40px }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px }
+.stage { display: flex; gap: 40px; justify-content: center; align-items: flex-start; flex-wrap: wrap }
+
+/* ------------------------------------------------------------- pupitre */
+.desk { width: 300px; max-width: 100%; display: grid; gap: 22px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px) }
+.desk h1 { font-size: 30px; line-height: 1.05; font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; margin: 0; text-wrap: balance }
+.desk p { margin: 0; color: var(--muted); font-size: 14px; max-width: 34ch }
+.desk .group { display: grid; gap: 8px }
+.desk .label { font-family: var(--f-data); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.seg { display: flex; flex-wrap: wrap; gap: 6px }
+.seg button { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; background: var(--sheet) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink) }
+.gestures { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; margin: 0 }
+.gestures dt { font-family: var(--f-data); font-size: 11px; color: var(--accent); padding-top: 2px }
+.gestures dd { margin: 0; color: var(--muted) }
+.demo-note { font-size: 12.5px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px }
+
+/* ------------------------------------------------------------- téléphone */
+.phone { width: 400px; max-width: 100%; background: var(--sheet); border-radius: 40px; box-shadow: 0 0 0 10px var(--surface-2), 0 40px 80px -30px rgba(0,0,0,.35); position: relative; overflow: hidden; isolation: isolate }
+.screen { height: 820px; max-height: calc(100vh - 60px); min-height: 640px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain }
+.screen::-webkit-scrollbar { display: none }
+.pad { padding-inline: 20px }
+.secure { display: flex; align-items: center; gap: 6px; font-family: var(--f-data); font-size: 10px; color: var(--muted); padding: 14px 20px 0; letter-spacing: .04em }
+.secure svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6 }
+
+.top { padding-top: 12px; display: grid; gap: 2px }
+.overline { font-family: var(--f-data); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.weektitle { justify-self: start; font-family: var(--f-quote); font-size: 19px; font-weight: 500; line-height: 1.25; padding: 2px 0 }
+.weektitle small { font-family: var(--f-data); font-size: 10px; color: var(--muted); letter-spacing: .06em; margin-left: 8px; font-weight: 400 }
+
+.tabs { display: flex; gap: 18px; padding: 16px 20px 0; position: relative; border-bottom: 1px solid var(--line) }
+.tabs button { font-size: 13.5px; padding-bottom: 10px; color: var(--muted); font-weight: 500; white-space: nowrap }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 650 }
+.tabs .ink { position: absolute; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; left: 0; width: 0; transition: none }
+
+.pager { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain }
+.pager::-webkit-scrollbar { display: none }
+.page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 22px 20px 6px; display: grid; gap: 20px; align-content: start; min-width: 0 }
+
+/* épigraphe */
+.epigraph { display: grid; gap: 8px; position: relative; -webkit-user-select: none; user-select: none; touch-action: pan-x pan-y }
+.epigraph q { quotes: "« " " »"; font-family: var(--f-quote); font-style: italic; font-weight: 450; letter-spacing: -.005em; text-wrap: balance; display: block }
+.epigraph.LARGE q { font-size: 31px; line-height: 1.12 }
+.epigraph.MEDIUM q { font-size: 23px; line-height: 1.22 }
+.epigraph.SMALL q { font-size: 18.5px; line-height: 1.32 }
+.epigraph .by { font-size: 11.5px; font-family: var(--f-data); color: var(--muted); letter-spacing: .02em; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.epigraph .star { color: var(--accent); font-family: var(--f-display); font-size: 14px; transform-origin: center }
+.epigraph .press-ring { position: absolute; inset: -8px -10px; border-radius: 16px; background: var(--surface-2); z-index: -1; opacity: 0; transform: scale(.98) }
+
+/* objet principal */
+.hero { position: relative; border-radius: 30px; padding: 22px 20px 20px; color: var(--hero-ink); background:
+  radial-gradient(120% 90% at 92% 0%, rgba(255,255,255,.55), transparent 55%),
+  linear-gradient(150deg, var(--dawn-a), var(--dawn-b) 52%, var(--dawn-c)); box-shadow: var(--shadow); display: grid; gap: 14px; touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; transform-origin: 50% 40%; cursor: pointer }
+[data-theme="dark"] .hero, .dark .hero { background: radial-gradient(120% 90% at 92% 0%, rgba(255,255,255,.08), transparent 55%), linear-gradient(150deg, var(--dawn-a), var(--dawn-b) 52%, var(--dawn-c)) }
+.hero .over { font-family: var(--f-data); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--hero-muted) }
+.hero h2 { margin: 0; font-size: 33px; line-height: .98; font-weight: 820; font-stretch: 72%; letter-spacing: -.012em; text-wrap: balance }
+.figures { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap }
+.figure { font-size: 46px; line-height: .9; font-weight: 700; font-stretch: 112%; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.figure small { font-size: 16px; font-weight: 600; letter-spacing: 0; margin-left: 4px }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 4px }
+.chip { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.55); color: var(--hero-ink) }
+.dark .chip, [data-theme="dark"] .chip { background: rgba(255,255,255,.1) }
+.goals { font-size: 13px; color: var(--hero-muted); margin-top: -6px }
+
+/* structure de la séance */
+.structure { display: grid; gap: 7px }
+.bar { position: relative; height: 34px; border-radius: 10px; overflow: hidden; display: flex; background: rgba(255,255,255,.35); touch-action: pan-y; cursor: ew-resize }
+.bar .s { height: 100%; box-shadow: inset -2px 0 0 color-mix(in srgb, var(--sheet) 80%, transparent); transition: filter .12s }
+.bar .s:last-child { box-shadow: none }
+.bar .s[data-on="true"] { filter: brightness(1.18) saturate(1.1); box-shadow: inset 0 0 0 2px rgba(255,255,255,.9) }
+.blocks { position: relative; height: 14px; font-family: var(--f-data); font-size: 9.5px; color: var(--hero-muted); letter-spacing: .04em }
+.blocks span { position: absolute; top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.readout { min-height: 36px; font-size: 13px; line-height: 1.3; color: var(--hero-ink) }
+.readout b { font-weight: 700 }
+.readout .p { font-family: var(--f-data); font-size: 11px; color: var(--hero-muted); display: block; margin-top: 2px }
+
+.focus { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center }
+.focus .map { width: 132px; height: 158px; border-radius: 16px; background: rgba(255,255,255,.35); display: grid; place-items: center; overflow: hidden }
+.dark .focus .map, [data-theme="dark"] .focus .map { background: rgba(0,0,0,.18) }
+.focus .map svg { width: 128px; height: auto }
+.focus h3 { margin: 0 0 4px; font-family: var(--f-data); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--hero-muted); font-weight: 500 }
+.focus .names { font-size: 15px; font-weight: 650; line-height: 1.25 }
+.focus .sec { font-size: 12.5px; color: var(--hero-muted); margin-top: 6px }
+.focus .partial { font-size: 11.5px; color: var(--hero-muted); margin-top: 6px }
+
+.hero-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.primary { background: var(--hero-ink); color: var(--sheet); padding: 12px 18px; border-radius: 999px; font-weight: 650; font-size: 14px }
+.ghost { padding: 10px 4px; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; color: var(--hero-ink) }
+.why { display: grid; gap: 6px; font-size: 13.5px; overflow: hidden }
+.why ul { margin: 0; padding-left: 18px; display: grid; gap: 4px }
+.why .engine { color: var(--hero-muted) }
+.badge-eq { font-family: var(--f-data); font-size: 10.5px; padding: 3px 8px; border-radius: 6px; background: var(--hero-ink); color: var(--sheet); justify-self: start }
+
+.quick { display: flex; gap: 8px; flex-wrap: wrap }
+.quick button { font-size: 13px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface) }
+.quick button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent) }
+
+/* pages passé / ensuite */
+.daytitle { font-size: 26px; font-weight: 800; font-stretch: 80%; margin: 0; letter-spacing: -.01em }
+.summary { color: var(--muted); font-size: 14px; margin-top: -12px }
+.list { display: grid; border-top: 1px solid var(--line) }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: baseline; min-width: 0 }
+.row .t { font-weight: 600; min-width: 0 }
+.row .d { font-family: var(--f-data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap }
+.row .d.review { color: var(--review) }
+.ticket { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 14px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); width: 100% }
+.ticket .rank { font-size: 22px; font-weight: 800; font-stretch: 70%; color: var(--accent); font-variant-numeric: tabular-nums }
+.ticket .n { font-weight: 650; line-height: 1.2 }
+.ticket .m { font-family: var(--f-data); font-size: 11px; color: var(--muted) }
+.note { font-size: 12.5px; color: var(--muted) }
+.empty-hero p { margin: 0; font-size: 14px; color: var(--hero-muted) }
+.skeleton { height: 12px; border-radius: 6px; background: rgba(255,255,255,.45) }
+
+/* sections sous le pager */
+.section { padding: 26px 20px 4px; display: grid; gap: 12px }
+.section > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.section h4 { margin: 0; font-family: var(--f-data); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500 }
+.headline { font-size: 20px; font-weight: 750; font-stretch: 85%; line-height: 1.15 }
+.sub { font-size: 13px; color: var(--muted) }
+
+.rhythm { display: grid; gap: 8px }
+.chart { position: relative; height: 112px; display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; align-items: end; touch-action: pan-y; padding-top: 10px; cursor: ew-resize }
+.chart .col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-radius: 6px }
+.chart .col[data-on="true"] { background: var(--surface-2) }
+.chart .b { width: 100%; max-width: 18px; border-radius: 5px 5px 2px 2px; background: color-mix(in srgb, var(--accent) 55%, var(--sheet)); transform-origin: bottom }
+.chart .col.today .b { background: var(--accent) }
+.chart .b.review { background: repeating-linear-gradient(135deg, var(--review) 0 3px, transparent 3px 6px); opacity: .9; height: 10px !important }
+.chart .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); margin-bottom: 4px }
+.chart .base { width: 100%; height: 2px; background: var(--line); border-radius: 1px; margin-top: 3px }
+.axis { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; font-family: var(--f-data); font-size: 10px; color: var(--muted); text-align: center }
+.axis .today { color: var(--accent); font-weight: 500 }
+.window { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; font-family: var(--f-data); font-size: 9.5px; color: var(--muted) }
+.window span { grid-column: 8 / span 7; border-top: 1px solid var(--line); padding-top: 3px; text-align: center }
+.detail { min-height: 40px; font-size: 13px; line-height: 1.35 }
+.scale { font-family: var(--f-data); font-size: 10px; color: var(--muted) }
+
+.signals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
+.signal { display: grid; gap: 4px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); width: 100% }
+.signal .l { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px }
+.signal .l i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; flex: none }
+.signal .l i.FRESH { background: var(--fresh) }
+.signal .v { font-size: 24px; font-weight: 750; font-stretch: 90%; font-variant-numeric: tabular-nums; line-height: 1.05 }
+.signal .w { font-family: var(--f-data); font-size: 10.5px; color: var(--muted) }
+
+.ctx { display: grid; border-top: 1px solid var(--line) }
+.ctx button { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; width: 100% }
+.ctx .t { font-weight: 650 }
+.ctx .s { font-size: 13px; color: var(--muted) }
+.ctx .chev { color: var(--muted); font-size: 18px }
+.foot { padding: 20px 20px 34px; display: flex; justify-content: center }
+.foot button { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px }
+
+/* couches : fiche, menu, séance ouverte, message */
+.scrim { position: absolute; inset: 0; background: rgba(10,12,16,.38); z-index: 5 }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--sheet); border-radius: 28px 28px 0 0; padding: 10px 22px 26px; max-height: 82%; overflow-y: auto; display: grid; gap: 14px; box-shadow: 0 -20px 50px -20px rgba(0,0,0,.4) }
+.sheet .grip { width: 38px; height: 4px; border-radius: 2px; background: var(--line); justify-self: center }
+.sheet q { quotes: "« " " »"; font-family: var(--f-quote); font-style: italic; font-size: 24px; line-height: 1.22; text-wrap: balance }
+.sheet .orig { font-family: var(--f-quote); font-size: 16px; color: var(--muted); line-height: 1.35 }
+.sheet .attr { font-weight: 650 }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px }
+.facts dt { font-family: var(--f-data); font-size: 10.5px; color: var(--muted); padding-top: 2px; letter-spacing: .03em }
+.facts dd { margin: 0; min-width: 0 }
+.sheet .ctxt { font-size: 13.5px; line-height: 1.45 }
+.sheet .acts { display: flex; gap: 8px; flex-wrap: wrap }
+.sheet .acts button { padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600 }
+.sheet .acts button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+.menu { display: grid }
+.menu button { padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 550; text-align: left }
+.open { position: absolute; z-index: 7; overflow-y: auto; color: var(--hero-ink); background: linear-gradient(170deg, var(--dawn-a), var(--dawn-b) 40%, var(--sheet) 70%) }
+.open .inner { padding: 24px 22px 40px; display: grid; gap: 16px }
+.open h2 { margin: 0; font-size: 34px; line-height: 1; font-weight: 820; font-stretch: 72% }
+.open .blk h5 { margin: 6px 0 4px; font-family: var(--f-data); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; font-weight: 500 }
+.open .blk h5 i { width: 10px; height: 10px; border-radius: 3px; display: inline-block }
+.open .step { padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--hero-ink) 14%, transparent); display: grid; gap: 2px }
+.open .step b { font-weight: 650 }
+.open .step span { font-family: var(--f-data); font-size: 11px; color: var(--hero-muted) }
+.open .close { justify-self: start; font-weight: 650; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 9; background: var(--ink); color: var(--sheet); padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.35 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+@media (max-width: 760px) {
+  body { padding-block: 12px 24px }
+  .stage { gap: 18px }
+  .desk { position: static; width: 100%; order: 2 }
+  .phone { border-radius: 28px; box-shadow: 0 0 0 6px var(--surface-2) }
+  .screen { height: auto; max-height: none; min-height: 0; overflow: visible }
+  .scrim, .sheet, .open, .toast { position: fixed }
+  .toast { bottom: calc(18px + env(safe-area-inset-bottom, 0px)) }
+}
+</style>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="screen" id="screen" aria-label="Aujourd'hui"></div>
+    <div class="sr" aria-live="polite" id="live"></div>
+  </div>
+  <aside class="desk" aria-label="Pupitre du prototype">
+    <div class="group">
+      <h1>Aujourd'hui, comme une page vivante</h1>
+      <p>Prototype de l'écran d'accueil 2027. Chaque scène sort du composeur Kotlin de l'application ; la page ne fait que la dessiner et répondre aux gestes.</p>
+    </div>
+    <div class="group">
+      <span class="label" id="lbl-state">État du jour</span>
+      <div class="seg" role="group" aria-labelledby="lbl-state" id="states">
+        <button type="button" id="st-session" data-state="session" aria-pressed="true">Séance proposée</button>
+        <button type="button" id="st-rest" data-state="rest" aria-pressed="false">Repos choisi</button>
+        <button type="button" id="st-start" data-state="start" aria-pressed="false">Historique vide</button>
+        <button type="button" id="st-computing" data-state="computing" aria-pressed="false">Calcul en cours</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="label" id="lbl-theme">Thème</span>
+      <div class="seg" role="group" aria-labelledby="lbl-theme" id="themes">
+        <button type="button" id="th-auto" data-theme-choice="auto" aria-pressed="true">Système</button>
+        <button type="button" id="th-light" data-theme-choice="light" aria-pressed="false">Clair</button>
+        <button type="button" id="th-dark" data-theme-choice="dark" aria-pressed="false">Sombre</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="label" id="lbl-motion">Mouvement</span>
+      <div class="seg" role="group" aria-labelledby="lbl-motion">
+        <button type="button" id="mo-full" data-motion="full" aria-pressed="true">Complet</button>
+        <button type="button" id="mo-reduced" data-motion="reduced" aria-pressed="false">Réduit</button>
+      </div>
+    </div>
+    <dl class="gestures">
+      <dt>toucher</dt><dd>phrase → sa fiche ; séance → s'ouvre ; jour du rythme → détail</dd>
+      <dt>appui long</dt><dd>phrase → favori ; séance → actions rapides</dd>
+      <dt>balayer</dt><dd>hier, avant-hier, puis « Ensuite »</dd>
+      <dt>glisser</dt><dd>sur la structure de séance ou sur le rythme</dd>
+    </dl>
+    <p class="demo-note">Données de démonstration : séances, activités et mesures sont des exemples. Les phrases viennent de la vraie bibliothèque éditoriale, avec leur source.</p>
+  </aside>
+</div>
+
+<script>
+const SCENES = /*SCENES*/{};
+const MAPS = /*MAPS*/{};
+const SHEETS = /*SHEETS*/{};
+const MOTION = /*MOTION*/{};
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const phone = $("#phone"), screen = $("#screen"), live = $("#live");
+const sysReduced = matchMedia("(prefers-reduced-motion: reduce)");
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+let state = "session", motionChoice = "full", themeChoice = "auto";
+let ui = { page: 0, why: false, rhythm: null, segment: null, equipment: false };
+const favorites = new Set();
+const reduced = () => motionChoice === "reduced" || sysReduced.matches;
+const dark = () => themeChoice === "dark" || (themeChoice === "auto" && sysDark.matches);
+
+function haptic(kind) {
+  const p = { TICK: 4, PAGE: 9, LONG_PRESS: 16, CONFIRM: [10, 40, 12] }[kind];
+  try { navigator.vibrate && navigator.vibrate(p); } catch (e) {}
+}
+function announce(t) { live.textContent = ""; setTimeout(() => live.textContent = t, 30); }
+let toastTimer;
+function toast(t) {
+  phone.querySelector(".toast")?.remove();
+  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t;
+  phone.appendChild(el); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 2600);
+}
+
+const frDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const BLOCK_VAR = { WARMUP: "--warmup", MAIN: "--main", CORE: "--core", MOBILITY: "--mobility", COOLDOWN: "--cooldown" };
+const lock = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.2" width="8" height="5.6" rx="1.4"/><path d="M4 5.2V3.8a2 2 0 0 1 4 0v1.4"/></svg>';
+
+// ------------------------------------------------------------------ rendu
+function scene() { return SCENES[state]; }
+
+function epigraphHtml(e, pageKey) {
+  if (!e) return "";
+  const fav = favorites.has(e.line.id);
+  return `<div class="epigraph ${e.size}" data-el="EPIGRAPH" data-entry="${esc(e.line.id)}" tabindex="0" role="button" aria-label="Phrase du jour : ${esc(e.line.text)}, ${esc(e.line.attribution)}. Toucher pour la fiche, appui long pour le favori.">
+    <span class="press-ring"></span>
+    <q>${esc(e.line.text)}</q>
+    <span class="by">— ${esc(e.line.attribution)}${fav ? '<span class="star" aria-label="favori">★</span>' : ""}</span>
+  </div>`;
+}
+
+function heroHtml(h) {
+  if (h.type === "session") {
+    const segs = h.segments.map((s, i) => `<span class="s" data-i="${i}" data-on="${ui.segment === i}" style="width:${((s.end - s.start) * 100).toFixed(3)}%;background:var(${BLOCK_VAR[s.block]})"></span>`).join("");
+    // Un libellé de bloc trop étroit pour se lire n'est pas tronqué : il est omis (la barre et sa lecture le donnent).
+    const blocks = h.blocks.filter(b => b.end - b.start >= 0.14).map(b => `<span style="left:${(b.start * 100).toFixed(2)}%;width:${((b.end - b.start) * 100).toFixed(2)}%">${esc(b.label)}</span>`).join("");
+    const seg = ui.segment != null ? h.segments[ui.segment] : null;
+    const f = h.focus;
+    return `<div class="hero" data-el="HERO" tabindex="0" role="button" aria-label="${esc(h.overline)} : ${esc(h.name)}, ${esc(h.duration)}. Toucher pour ouvrir, appui long pour les actions rapides.">
+      <span class="over">${esc(h.overline)}</span>
+      <h2>${esc(h.name)}</h2>
+      <div class="figures"><span class="figure">${esc(h.duration).replace(/ (min|h)$/, '<small>$1</small>')}</span>
+        <div class="chips"><span class="chip">Intensité ${esc(h.intensity)}</span><span class="chip">${esc(h.priority)}</span></div></div>
+      <div class="goals">${esc(h.goals)}</div>
+      ${ui.equipment ? '<span class="badge-eq">Sans matériel · recalcul par le moteur</span>' : ""}
+      <div class="structure" data-el="TIMELINE">
+        <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Structure de la séance, ${h.totalSets} séries" aria-valuemin="1" aria-valuemax="${h.segments.length}" aria-valuenow="${(ui.segment ?? 0) + 1}" aria-valuetext="${seg ? esc(seg.name + " : " + seg.prescription) : "Glisser pour parcourir les exercices"}">${segs}</div>
+        <div class="blocks" aria-hidden="true">${blocks}</div>
+        <div class="readout">${seg ? `<b>${esc(seg.name)}</b><span class="p">${esc(seg.prescription)}</span>` : `<span class="p">${h.segments.length} exercices · ${h.totalSets} séries · glisser sur la barre pour les parcourir</span>`}</div>
+      </div>
+      ${f ? `<div class="focus" data-el="FOCUS">
+        <div class="map" role="img" aria-label="${esc(f.description)}">${MAPS[dark() ? "dark" : "light"]}</div>
+        <div><h3>Fait travailler</h3><div class="names">${f.primary.map(esc).join(", ")}</div>
+          ${f.secondary.length ? `<div class="sec">Aussi : ${f.secondary.map(esc).join(", ")}</div>` : ""}
+          ${f.coverage < f.total ? `<div class="partial">Carte partielle : ${f.coverage} exercices sur ${f.total}.</div>` : ""}</div>
+      </div>` : ""}
+      <div class="hero-actions"><button type="button" class="primary" data-act="open">Voir la séance</button>
+        <button type="button" class="ghost" data-act="why" aria-expanded="${ui.why}">${ui.why ? "Masquer le raisonnement" : "Pourquoi cette séance ?"}</button></div>
+      <div class="why" id="why" ${ui.why ? "" : "hidden"}>${h.engine ? `<div class="engine">${esc(h.engine)}</div>` : ""}<ul>${h.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
+    </div>`;
+  }
+  if (h.type === "rest") return `<div class="hero empty-hero" data-el="HERO" tabindex="0" role="button" aria-label="${esc(h.title)}">
+      <span class="over">Aujourd'hui</span><h2>${esc(h.title)}</h2><p>${esc(h.body)}</p>
+      ${h.next ? `<button type="button" class="ticket" data-plan="${esc(h.next.planId)}"><span class="rank">1</span><span><span class="n">${esc(h.next.name)}</span><br><span class="m">${esc(h.next.duration)} · ${esc(h.next.intensity)}</span></span><span aria-hidden="true">→</span></button>` : ""}
+    </div>`;
+  if (h.type === "start") return `<div class="hero empty-hero" data-el="HERO"><span class="over">Pour commencer</span><h2>${esc(h.title)}</h2><p>${esc(h.body)}</p>
+      <div class="hero-actions"><button type="button" class="primary" data-act="tests">${esc(h.action)}</button></div></div>`;
+  if (h.type === "computing") return `<div class="hero empty-hero" data-el="HERO" aria-busy="true"><span class="over">Prochaine séance</span><h2>${esc(h.message)}</h2>
+      <div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:45%"></div><div class="skeleton" style="height:34px;border-radius:10px"></div></div>`;
+  return `<div class="hero empty-hero" data-el="HERO"><h2>${esc(h.message)}</h2>${h.retry ? `<button type="button" class="primary" data-act="retry">${esc(h.retry)}</button>` : ""}</div>`;
+}
+
+function pageHtml(p, i) {
+  const label = `aria-label="${esc(p.title)}"`;
+  if (p.type === "today") {
+    const s = scene();
+    return `<section class="page" role="group" aria-roledescription="jour" ${label} data-page="${i}">
+      ${epigraphHtml(p.epigraph, p.key)}
+      ${heroHtml(p.hero)}
+      <div class="quick" data-el="ACTIONS" role="group" aria-label="Actions du jour">${s.actions.filter(a => ["OTHER_SPORT", "PAIN", "EQUIPMENT", "REST"].includes(a.id)).map(a => {
+        const active = a.id === "EQUIPMENT" ? ui.equipment : a.active;
+        const labelA = a.id === "EQUIPMENT" ? (ui.equipment ? "Rétablir mon matériel" : "Sans matériel") : a.label;
+        return `<button type="button" data-quick="${a.id}" ${a.id === "EQUIPMENT" || a.id === "REST" ? `aria-pressed="${active}"` : ""}>${esc(labelA)}</button>`; }).join("")}</div>
+      ${p.done.length ? `<div class="list" aria-label="Déjà fait aujourd'hui">${p.done.map(rowHtml).join("")}</div>` : ""}
+    </section>`;
+  }
+  if (p.type === "past") return `<section class="page" role="group" aria-roledescription="jour" ${label} data-page="${i}">
+      <div><h2 class="daytitle">${esc(p.title)}</h2></div><div class="summary">${esc(p.summary)}</div>
+      ${p.activities.length ? `<div class="list">${p.activities.map(rowHtml).join("")}</div>` : ""}
+      ${p.epigraph ? `<div><div class="overline" style="margin-bottom:8px">Phrase de ce jour-là</div>${epigraphHtml(p.epigraph, p.key)}</div>` : `<div class="note">Aucune phrase n'a été montrée ce jour-là.</div>`}
+    </section>`;
+  return `<section class="page" role="group" aria-roledescription="jour" ${label} data-page="${i}">
+      <div><h2 class="daytitle">${esc(p.title)}</h2></div><div class="summary">${esc(p.note)}</div>
+      <div style="display:grid;gap:10px">${p.sessions.map(t => `<button type="button" class="ticket" data-plan="${esc(t.planId)}"><span class="rank">${t.rank}</span><span><span class="n">${esc(t.name)}</span><br><span class="m">${esc(t.duration)} · ${esc(t.intensity)}</span></span><span aria-hidden="true">→</span></button>`).join("")}</div>
+    </section>`;
+}
+function rowHtml(a) { return `<button type="button" class="row" data-activity="${esc(a.id)}"><span class="t">${esc(a.sport)}</span><span class="d ${a.review ? "review" : ""}">${esc(a.detail)}</span></button>`; }
+
+function rhythmHtml(r) {
+  if (!r) return "";
+  const cols = r.days.map((d, i) => {
+    const h = Math.max(0, d.height) * 100;
+    const mark = d.review && d.height === 0 && d.count === d.review ? `<span class="b review" style="height:10px"></span>`
+      : h > 0 ? `<span class="b" data-h="${h.toFixed(2)}" style="height:${h.toFixed(2)}%"></span>` : "";
+    return `<div class="col ${d.today ? "today" : ""}" data-i="${i}" data-on="${ui.rhythm === i}">${d.unknown > 0 ? '<span class="dot" title="durée inconnue"></span>' : ""}${mark}<span class="base"></span></div>`;
+  }).join("");
+  const sel = ui.rhythm != null ? r.days[ui.rhythm] : null;
+  return `<section class="section" data-el="RHYTHM" aria-labelledby="h-rhythm">
+    <header><h4 id="h-rhythm">Rythme · 14 jours</h4><span class="scale">barre pleine = ${esc(r.scale)}</span></header>
+    <div class="headline">${esc(r.headline)}</div>
+    <div class="sub">${[r.verified7 ? r.verified7 + " vérifiées sur 7 jours" : null, r.toReview7 ? r.toReview7 + " à relire, exclues du volume" : null].filter(Boolean).map(esc).join(" · ") || "Aucune durée vérifiée sur 7 jours"}</div>
+    <div class="rhythm">
+      <div class="chart" id="chart" role="slider" tabindex="0" aria-label="${esc(r.description)}" aria-valuemin="1" aria-valuemax="14" aria-valuenow="${(ui.rhythm ?? 13) + 1}" aria-valuetext="${esc((sel ?? r.days[13]).detail)}">${cols}</div>
+      <div class="axis" aria-hidden="true">${r.days.map(d => `<span class="${d.today ? "today" : ""}">${esc(d.initial)}</span>`).join("")}</div>
+      <div class="window" aria-hidden="true"><span>7 derniers jours</span></div>
+      <div class="detail">${esc((sel ?? r.days[13]).detail)}</div>
+    </div>
+  </section>`;
+}
+
+function signalsHtml(s) {
+  if (s.state === "hidden") return "";
+  const head = `<header><h4>Signaux reçus</h4></header>`;
+  if (s.state === "loading") return `<section class="section" data-el="SIGNALS">${head}<div class="sub">Lecture des mesures sur l'appareil…</div></section>`;
+  if (s.state === "failed") return `<section class="section" data-el="SIGNALS">${head}<button type="button" class="ghost" data-act="retry-signals">${esc(s.retry)}</button></section>`;
+  return `<section class="section" data-el="SIGNALS">${head}<div class="signals">${s.cards.map(c => `<button type="button" class="signal" data-metric="${esc(c.key)}">
+      <span class="l"><i class="${c.fresh}" aria-hidden="true"></i>${esc(c.label)}</span><span class="v">${esc(c.value)}</span><span class="w">${esc(c.when)} · ${esc(c.source)}</span></button>`).join("")}</div></section>`;
+}
+
+function render(animate) {
+  const s = scene();
+  if (ui.page >= s.pages.length) ui.page = s.todayPage;
+  const secure = s.signals.state === "ready" && s.signals.secure;
+  screen.innerHTML = `
+    ${secure ? `<div class="secure" title="FLAG_SECURE posé par l'application tant que des mesures de santé sont visibles">${lock} Captures d'écran bloquées pendant l'affichage des mesures</div>` : ""}
+    <header class="top pad" data-el="HEADER">
+      <span class="overline">${esc(s.header.date)} · ${esc(s.header.week)}</span>
+      ${s.header.weekTitle ? `<button type="button" class="weektitle" data-act="weektitle" aria-label="Titre de la semaine : ${esc(s.header.weekTitle.text)}">${esc(s.header.weekTitle.text)}<small>titre de la semaine</small></button>` : ""}
+    </header>
+    <nav class="tabs" role="tablist" aria-label="Jours">${s.pages.map((p, i) => `<button type="button" role="tab" data-goto="${i}" aria-selected="${i === ui.page}">${esc(p.title)}</button>`).join("")}<span class="ink" id="ink"></span></nav>
+    <div class="pager" id="pager">${s.pages.map(pageHtml).join("")}</div>
+    ${rhythmHtml(s.rhythm)}
+    ${signalsHtml(s.signals)}
+    <section class="section" data-el="CONTEXT"><header><h4>Cap et univers</h4></header>
+      <div class="ctx">${s.context.map((c, i) => `<button type="button" data-ctx="${i}"><span><span class="t">${esc(c.title)}</span><br><span class="s">${esc(c.subtitle)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
+    </section>
+    <div class="foot"><button type="button" data-quick="PERSONALIZE">Personnaliser Aujourd'hui</button></div>`;
+  const pager = $("#pager");
+  pager.scrollLeft = ui.page * pager.clientWidth;
+  moveInk(ui.page);
+  fitPager(false);
+  wire();
+  if (animate && !reduced()) entrance();
+}
+
+function entrance() {
+  const rows = MOTION.entrance;
+  rows.forEach(r => {
+    document.querySelectorAll(`#screen [data-el="${r.el}"]`).forEach(el => {
+      if (!el.closest(".page") || el.closest(".page").dataset.page == ui.page)
+        el.animate([{ opacity: .25, transform: `translateY(${r.rise}px)` }, { opacity: 1, transform: "none" }],
+          { duration: r.dur, delay: r.delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    });
+  });
+  document.querySelectorAll("#chart .b[data-h]").forEach((b, i) =>
+    b.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 420, delay: 340 + i * 22, easing: "cubic-bezier(.2,.9,.25,1)", fill: "backwards" }));
+}
+
+// ------------------------------------------------------------------ pages : balayage, onglets, encre qui suit le doigt
+function moveInk(pos) {
+  const tabs = [...document.querySelectorAll(".tabs [role=tab]")], ink = $("#ink");
+  if (!tabs.length) return;
+  const i = Math.floor(pos), t = pos - i, a = tabs[Math.max(0, Math.min(tabs.length - 1, i))], b = tabs[Math.min(tabs.length - 1, i + 1)] || a;
+  const left = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t, width = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t;
+  ink.style.left = left + "px"; ink.style.width = width + "px";
+}
+function fitPager(animate) {
+  const pager = $("#pager"), cur = pager && pager.querySelector(`.page[data-page="${ui.page}"]`);
+  if (!cur) return;
+  const h = cur.offsetHeight;
+  if (animate && !reduced() && pager.offsetHeight !== h) pager.animate([{ height: pager.offsetHeight + "px" }, { height: h + "px" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+  pager.style.height = h + "px";
+}
+function settle(page) {
+  const s = scene(); page = Math.max(0, Math.min(s.pages.length - 1, page));
+  if (page === ui.page) return;
+  ui.page = page; ui.segment = null; fitPager(true);
+  document.querySelectorAll(".tabs [role=tab]").forEach((t, i) => t.setAttribute("aria-selected", i === page));
+  haptic("PAGE"); announce(s.pages[page].title);
+}
+function goto(page) {
+  const pager = $("#pager");
+  pager.scrollTo({ left: page * pager.clientWidth, behavior: reduced() ? "auto" : "smooth" });
+  if (reduced()) { settle(page); moveInk(page); }
+}
+
+// ------------------------------------------------------------------ gestes : toucher / appui long
+function pressable(el, { tap, long, scale }) {
+  let timer = null, fired = false, x0 = 0, y0 = 0, anim = null;
+  const cancel = () => { clearTimeout(timer); timer = null; if (anim) { anim.reverse(); anim = null; } };
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || e.target.closest("button:not(.hero):not(.epigraph), .bar")) return;
+    fired = false; x0 = e.clientX; y0 = e.clientY;
+    if (!reduced() && scale) anim = el.animate([{ transform: "scale(1)" }, { transform: `scale(${MOTION.pressScale})` }], { duration: 140, fill: "forwards", easing: "ease-out" });
+    timer = setTimeout(() => { fired = true; timer = null; if (anim) { anim.reverse(); anim = null; } long && long(); }, MOTION.longPressMs);
+  });
+  el.addEventListener("pointermove", e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+  el.addEventListener("pointerup", e => { if (timer) { cancel(); if (!e.target.closest("button:not(.hero), .bar")) tap && tap(); } });
+  el.addEventListener("pointercancel", cancel);
+  el.addEventListener("pointerleave", () => { if (timer) cancel(); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  el.addEventListener("keydown", e => {
+    if (e.target !== el) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap && tap(); }
+    if ((e.key === "F10" && e.shiftKey) || e.key === "ContextMenu") { e.preventDefault(); long && long(); }
+  });
+}
+
+// glisser sur une rangée (structure de séance, rythme) : un « tick » par élément franchi, jamais par pixel
+function scrubber(el, count, onIndex) {
+  const at = x => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(count - 1, Math.floor((x - r.left) / r.width * count))); };
+  let active = false;
+  el.addEventListener("pointerdown", e => { active = true; el.setPointerCapture(e.pointerId); onIndex(at(e.clientX)); });
+  el.addEventListener("pointermove", e => { if (active) onIndex(at(e.clientX)); });
+  el.addEventListener("pointerup", () => active = false);
+  el.addEventListener("pointercancel", () => active = false);
+  el.addEventListener("keydown", e => {
+    const cur = Number(el.getAttribute("aria-valuenow")) - 1;
+    if (e.key === "ArrowRight") { e.preventDefault(); onIndex(Math.min(count - 1, cur + 1)); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); onIndex(Math.max(0, cur - 1)); }
+  });
+}
+
+function wire() {
+  const s = scene(), pager = $("#pager");
+  let scrollTimer;
+  pager.addEventListener("scroll", () => {
+    const pos = pager.scrollLeft / pager.clientWidth; moveInk(pos);
+    clearTimeout(scrollTimer); scrollTimer = setTimeout(() => settle(Math.round(pos)), 90);
+  }, { passive: true });
+  document.querySelectorAll(".tabs [role=tab]").forEach(t => t.addEventListener("click", () => goto(Number(t.dataset.goto))));
+
+  document.querySelectorAll(".epigraph").forEach(el => pressable(el, {
+    tap: () => openQuote(el.dataset.entry),
+    long: () => { const id = el.dataset.entry; favorites.has(id) ? favorites.delete(id) : favorites.add(id); haptic("CONFIRM");
+      const on = favorites.has(id); toast(on ? "Ajoutée aux favoris" : "Retirée des favoris"); announce(on ? "Ajoutée aux favoris" : "Retirée des favoris");
+      const by = el.querySelector(".by"); by.querySelector(".star")?.remove();
+      if (on) { by.insertAdjacentHTML("beforeend", '<span class="star" aria-label="favori">★</span>'); if (!reduced()) by.querySelector(".star").animate([{ transform: "scale(0)" }, { transform: "scale(1.4)" }, { transform: "scale(1)" }], { duration: 360, easing: "ease-out" }); }
+      if (!reduced()) el.querySelector(".press-ring").animate([{ opacity: .9, transform: "scale(.98)" }, { opacity: 0, transform: "scale(1.02)" }], { duration: 420 }); },
+  }));
+  const hero = $(`.page[data-page="${s.todayPage}"] .hero`);
+  if (hero) pressable(hero, {
+    scale: true,
+    tap: () => { const h = s.pages[s.todayPage].hero; if (h.type === "session") openSession(hero, h); else if (h.type === "rest" && h.next) toast("Ouvrirait la séance « " + h.next.name + " »"); },
+    long: () => { if (s.pages[s.todayPage].hero.type !== "computing") { haptic("LONG_PRESS"); announce("Actions rapides"); quickMenu(); } },
+  });
+  const bar = $("#bar");
+  if (bar) { const h = s.pages[s.todayPage].hero; scrubber(bar, h.segments.length, i => {
+    if (i === ui.segment) return; ui.segment = i; haptic("TICK");
+    bar.querySelectorAll(".s").forEach((x, j) => x.dataset.on = j === i);
+    const seg = h.segments[i]; bar.setAttribute("aria-valuenow", i + 1); bar.setAttribute("aria-valuetext", seg.name + " : " + seg.prescription);
+    bar.parentElement.querySelector(".readout").innerHTML = `<b>${esc(seg.name)}</b><span class="p">${esc(seg.prescription)}</span>`; }); }
+  const chart = $("#chart");
+  if (chart) scrubber(chart, 14, i => {
+    if (i === ui.rhythm) return; ui.rhythm = i; haptic("TICK");
+    chart.querySelectorAll(".col").forEach((c, j) => c.dataset.on = j === i);
+    const d = s.rhythm.days[i]; chart.setAttribute("aria-valuenow", i + 1); chart.setAttribute("aria-valuetext", d.detail);
+    chart.closest(".rhythm").querySelector(".detail").textContent = d.detail; });
+
+  screen.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const a = b.dataset.act, h = s.pages[s.todayPage].hero;
+    if (a === "open") openSession(hero, h);
+    if (a === "why") { ui.why = !ui.why; const w = $("#why"); b.setAttribute("aria-expanded", ui.why); b.textContent = ui.why ? "Masquer le raisonnement" : "Pourquoi cette séance ?";
+      if (ui.why) { w.hidden = false; if (!reduced()) w.animate([{ opacity: 0, maxHeight: "0px" }, { opacity: 1, maxHeight: "400px" }], { duration: 260, easing: "ease-out" }); } else w.hidden = true;
+      fitPager(false); }
+    if (a === "weektitle") openQuote(s.header.weekTitle.id);
+    if (a === "tests") toast("Ouvrirait le test guidé de prise de repères");
+    if (a === "retry" || a === "retry-signals") toast("Relance le calcul");
+  }));
+  screen.querySelectorAll("[data-quick]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); quick(b.dataset.quick); }));
+  screen.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toast("Ouvrirait la séance (aperçu complet, puis démarrage volontaire)"); }));
+  screen.querySelectorAll("[data-activity]").forEach(b => b.addEventListener("click", () => toast("Ouvrirait l'activité, avec sa source et ses corrections")));
+  screen.querySelectorAll("[data-metric]").forEach(b => b.addEventListener("click", () => toast("Ouvrirait « " + b.querySelector(".l").textContent.trim() + " » dans Santé, à la même date")));
+  screen.querySelectorAll("[data-ctx]").forEach(b => b.addEventListener("click", () => toast("Ouvrirait : " + s.context[Number(b.dataset.ctx)].title)));
+}
+
+function quick(id) {
+  closeLayers();
+  if (id === "EQUIPMENT") { ui.equipment = !ui.equipment; haptic("CONFIRM"); toast(ui.equipment ? "Séance recalculée sans matériel" : "Matériel rétabli"); render(false); }
+  else if (id === "REST") { haptic("CONFIRM"); setState(state === "rest" ? "session" : "rest", false); toast(state === "rest" ? "Repos noté : la proposition reste disponible" : "Propositions rétablies"); }
+  else if (id === "OTHER_SPORT") toast("Ouvrirait « Enregistrer une activité »");
+  else if (id === "PAIN") toast("Ouvrirait « Douleur / restriction » avec la carte corporelle");
+  else if (id === "ASK_WHY") toast("Ouvrirait l'Assistant : « Pourquoi cette séance aujourd'hui ? »");
+  else if (id === "PERSONALIZE") toast("Ouvrirait le choix des sections : semaine, dernière activité, objectifs");
+}
+
+// ------------------------------------------------------------------ couches
+function closeLayers() { phone.querySelectorAll(".scrim, .sheet, .open").forEach(e => e.remove()); }
+function layer(html, onClose) {
+  closeLayers();
+  const scrim = document.createElement("div"); scrim.className = "scrim";
+  const sheet = document.createElement("div"); sheet.className = "sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true");
+  sheet.innerHTML = `<span class="grip" aria-hidden="true"></span>${html}`;
+  phone.append(scrim, sheet);
+  if (!reduced()) { scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOTION.sheetMs }); sheet.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: MOTION.sheetMs, easing: "cubic-bezier(.2,.8,.2,1)" }); }
+  const close = () => { if (reduced()) { closeLayers(); onClose && onClose(); return; }
+    scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }); sheet.animate([{ transform: "none" }, { transform: "translateY(100%)" }], { duration: 220, easing: "ease-in" }).onfinish = () => { closeLayers(); onClose && onClose(); }; };
+  scrim.addEventListener("click", close);
+  sheet.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  sheet.querySelector("button, [tabindex]")?.focus();
+  return { sheet, close };
+}
+function openQuote(id) {
+  const q = SHEETS[id]; if (!q) return;
+  const fav = favorites.has(id);
+  const facts = [["Nature", q.kind], ["Fiabilité", q.reliability], ["Source", q.source], ["Traduction", q.translation && q.translation.replace(/^Traduction : /, "")], ["Usage", q.usage], ["Montrée le", q.shownOn.map(frDate).join(", ")]].filter(f => f[1]);
+  const { sheet } = layer(`<q>${esc(q.text)}</q>${q.original && q.original !== q.text ? `<div class="orig" lang="und">${esc(q.original)}</div>` : ""}
+    <div class="attr">— ${esc(q.attribution)}</div>
+    ${q.context ? `<div class="ctxt">${esc(q.context)}</div>` : ""}
+    <dl class="facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
+    <div class="acts"><button type="button" id="q-fav" aria-pressed="${fav}">${fav ? "★ Favori" : "☆ Ajouter aux favoris"}</button><button type="button" id="q-copy">Copier avec l'attribution</button></div>`);
+  sheet.querySelector("#q-fav").addEventListener("click", e => { favorites.has(id) ? favorites.delete(id) : favorites.add(id); haptic("CONFIRM");
+    const on = favorites.has(id); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "★ Favori" : "☆ Ajouter aux favoris"; render(false); });
+  sheet.querySelector("#q-copy").addEventListener("click", e => {
+    const btn = e.currentTarget;
+    navigator.clipboard.writeText(q.share).then(() => { btn.textContent = "Copiée"; }).catch(() => { btn.textContent = "Copie refusée par ce navigateur"; });
+  });
+}
+function quickMenu() {
+  const s = scene();
+  const items = s.actions.filter(a => a.id !== "PERSONALIZE").map(a => {
+    const label = a.id === "EQUIPMENT" ? (ui.equipment ? "Rétablir mon matériel" : "Sans matériel") : a.label;
+    return `<button type="button" data-q="${a.id}">${esc(label)}</button>`; }).join("");
+  const { sheet } = layer(`<div class="overline">Actions rapides</div><div class="menu">${items}</div>`);
+  sheet.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => quick(b.dataset.q)));
+}
+function openSession(hero, h) {
+  closeLayers();
+  const panel = document.createElement("div"); panel.className = "open"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", h.name);
+  phone.appendChild(panel);
+  // Sur grand écran, la séance s'ouvre dans le téléphone ; sur un vrai téléphone, dans tout l'écran.
+  const fixed = getComputedStyle(panel).position === "fixed";
+  const pr = phone.getBoundingClientRect();
+  const p = fixed ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : { left: pr.left, top: pr.top, width: pr.width, height: pr.height };
+  const r = hero.getBoundingClientRect();
+  const byBlock = []; h.segments.forEach(s => { const last = byBlock[byBlock.length - 1]; if (last && last.block === s.block) last.items.push(s); else byBlock.push({ block: s.block, label: h.blocks.find(b => b.block === s.block)?.label ?? s.block, items: [s] }); });
+  panel.innerHTML = `<div class="inner"><button type="button" class="close">Fermer</button><span class="over" style="font-family:var(--f-data);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase">${esc(h.overline)} · ${esc(h.duration)}</span><h2>${esc(h.name)}</h2>
+    ${byBlock.map(b => `<div class="blk"><h5><i style="background:var(${BLOCK_VAR[b.block]})"></i>${esc(b.label)}</h5>${b.items.map(s => `<div class="step"><b>${esc(s.name)}</b><span>${esc(s.prescription)}</span></div>`).join("")}</div>`).join("")}
+    <p style="margin:0;font-size:13px;color:var(--hero-muted)">Dans l'application : cet aperçu mène au démarrage volontaire de la séance ; la prescription n'est jamais modifiée par l'affichage.</p></div>`;
+  const from = { left: r.left - p.left, top: r.top - p.top, width: r.width, height: r.height };
+  const set = b => Object.assign(panel.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px", borderRadius: b.radius });
+  const full = { left: 0, top: 0, width: p.width, height: p.height, radius: "0px" };
+  const close = () => {
+    if (reduced()) { panel.remove(); hero.focus(); return; }
+    const a = panel.animate([{ left: "0px", top: "0px", width: p.width + "px", height: p.height + "px", borderRadius: "0px" },
+      { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", borderRadius: "30px", opacity: .4 }], { duration: MOTION.heroOpenMs * .8, easing: "cubic-bezier(.4,0,.2,1)" });
+    a.onfinish = () => { panel.remove(); hero.focus(); };
+  };
+  panel.querySelector(".close").addEventListener("click", close);
+  panel.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  set(full);
+  if (!reduced()) panel.animate([{ left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", borderRadius: "30px" },
+    { left: "0px", top: "0px", width: p.width + "px", height: p.height + "px", borderRadius: "0px" }], { duration: MOTION.heroOpenMs, easing: "cubic-bezier(.2,.8,.2,1)" });
+  panel.querySelector(".close").focus();
+  announce("Séance ouverte : " + h.name);
+}
+
+// ------------------------------------------------------------------ pupitre
+function setState(st, animate = true) {
+  state = st; ui = { page: SCENES[st].todayPage, why: false, rhythm: null, segment: null, equipment: ui.equipment && st === "session" };
+  document.querySelectorAll("#states button").forEach(b => b.setAttribute("aria-pressed", b.dataset.state === st));
+  closeLayers(); render(animate);
+}
+document.querySelectorAll("#states button").forEach(b => b.addEventListener("click", () => setState(b.dataset.state)));
+document.querySelectorAll("#themes button").forEach(b => b.addEventListener("click", () => {
+  themeChoice = b.dataset.themeChoice;
+  if (themeChoice === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", themeChoice);
+  document.querySelectorAll("#themes button").forEach(x => x.setAttribute("aria-pressed", x === b)); syncDark(); render(false);
+}));
+document.querySelectorAll("[data-motion]").forEach(b => b.addEventListener("click", () => {
+  motionChoice = b.dataset.motion; document.querySelectorAll("[data-motion]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  try { localStorage.setItem("today2027-motion", motionChoice); } catch (e) {}
+  render(true);
+}));
+function syncDark() { phone.classList.toggle("dark", dark()); }
+sysDark.addEventListener("change", () => { syncDark(); render(false); });
+window.addEventListener("resize", () => { const pager = $("#pager"); if (pager) { pager.scrollLeft = ui.page * pager.clientWidth; moveInk(ui.page); fitPager(false); } });
+document.fonts && document.fonts.ready.then(() => { fitPager(false); moveInk(ui.page); });
+try { const m = localStorage.getItem("today2027-motion"); if (m === "reduced") $("#mo-reduced").click(); } catch (e) {}
+syncDark();
+setState("session", true);
+</script>

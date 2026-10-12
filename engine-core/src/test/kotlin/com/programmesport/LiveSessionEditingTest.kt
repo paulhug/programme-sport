@@ -108,9 +108,12 @@ class LiveSessionEditingTest {
         assertTrue(LiveSessionEditing.validUndo(changed))
         val restored = undo(changed)
         assertEquals(
-            original.copy(actions = restored.actions, corrections = restored.corrections),
+            original.copy(actions = restored.actions, corrections = restored.corrections, timelineActions = restored.timelineActions, timing = restored.timing),
             restored,
         )
+        assertEquals(listOf(ActionKind.EDIT_PLAN,ActionKind.UNDO_PLAN_EDIT),restored.timelineActions.map { it.kind })
+        assertEquals(listOf(3000L,4000L),restored.timelineActions.map { it.at })
+        assertEquals(original.plan,restored.initialPlan)
         assertEquals(2, restored.corrections.size)
         val advanced =
             SessionReducer.apply(

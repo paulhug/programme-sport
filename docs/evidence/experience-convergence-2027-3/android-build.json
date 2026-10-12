@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    ":app-ui:assembleDebug",
+    ":app-ui:assembleDebugAndroidTest",
+    ":data-local:assembleDebugAndroidTest"
+  ],
+  "result": "BUILD SUCCESSFUL",
+  "level": "Real Android compilation and internal instrumentation binaries",
+  "log_sha256": "18beaca2db43029b708c1e1955650fd4153cb6f57bd732182d2e70a2aa706f15",
+  "Gradle": "9.6.0",
+  "Gradle_Java": "Corretto 21.0.12",
+  "module_and_test_Java": "Corretto 17.0.20",
+  "Samsung_AAR": "official 1.1.0, checksum in toolchain-restoration.json",
+  "version_unchanged": "0.46.0/56",
+  "no_user_apk_published": true
+}

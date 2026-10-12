@@ -1,0 +1,46 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 3773,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 5,
+  "failure_count": 1,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+      "status": "passed",
+      "duration_ms": 409156.144585
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary",
+      "status": "passed",
+      "duration_ms": 41297.363318
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+      "status": "passed",
+      "duration_ms": 15515.79671
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+      "status": "passed",
+      "duration_ms": 117922.231794
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "sensitiveClipboardMetadataIsSetByTheRealAndroidAdapter",
+      "status": "failed",
+      "failure_category": "TimeoutCancellationException",
+      "duration_ms": 156151.914099
+    }
+  ],
+  "application_apk_sha256": "b902c2da6e62614d6a6a9075459b9444d10caa717d3109ae948aa73e87cde522",
+  "test_apk_sha256": "f41bcdbc6aed75c870ac7d40f270dbf19766f366d99a33f4d04360d92f94bc66"
+}

@@ -1,0 +1,52 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 3126,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 6,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+      "status": "passed",
+      "duration_ms": 106657.264265
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+      "status": "passed",
+      "duration_ms": 79024.422092
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "all201ExerciseSheetsLoadFromTheInstalledApplicationResources",
+      "status": "passed",
+      "duration_ms": 16980.742916
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary",
+      "status": "passed",
+      "duration_ms": 9521.221699
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+      "status": "passed",
+      "duration_ms": 2606.184869
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+      "status": "passed",
+      "duration_ms": 46777.713966
+    }
+  ],
+  "application_apk_sha256": "038a0684aa521d9fcfbca73030eb958a8cc3d8ed085febdd32c9c33796a001ee",
+  "test_apk_sha256": "54c9c4232a3f932c101b1fc5ca39fab887d3bc62794b6cc9ba263b770ffa2db2"
+}

@@ -1,0 +1,52 @@
+name: Diagnostic — accès réel aux fichiers de modèles
+
+# L'environnement de developpement ne joint pas `huggingface.co` : la politique d'egress l'exclut.
+# Toute affirmation sur la disponibilite d'un modele y est donc une supposition. Ce workflow est
+# le seul endroit du projet qui puisse MESURER, et c'est pourquoi il existe.
+#
+# Ce qu'il repond, sur le fichier reel et non sur une fiche produit :
+#
+#   - quels modeles l'organisation `litert-community` publie AUJOURD'HUI, et lesquels sont
+#     derriere une porte d'autorisation (`gated`) ;
+#   - pour chaque candidat du catalogue de l'application : la page existe-t-elle, le fichier
+#     declare existe-t-il, et que rend une requete anonyme sur ses poids ;
+#   - la taille reelle, le type de contenu, et les premiers octets — parce qu'un 200 qui rend une
+#     page HTML de connexion n'est pas un telechargement de poids.
+#
+# Le fait qui le motive : la beta 0.40.0 installee sur l'appareil rend un refus HTTP 401 au
+# telechargement. Un 401 sur un depot public signifie une porte d'autorisation, pas une panne —
+# et la difference change le produit, pas le code.
+#
+# Declencheur : `push` borne aux branches `claude/**` et au seul chemin de ce fichier. Ce workflow
+# n'ecrit RIEN dans le depot — il ne peut donc pas se declencher lui-meme, et la loi VIII
+# (points 16 a 20) est respectee. `workflow_dispatch` seul ne suffirait pas : un dispatch ne voit
+# que les workflows presents sur la branche par defaut (constate, 404).
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - '.github/workflows/diagnostic-modeles.yml'
+      - 'tools/probe_model_access.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnostic-modeles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Que rend réellement une requête anonyme ?
+        shell: bash
+        run: python3 tools/probe_model_access.py

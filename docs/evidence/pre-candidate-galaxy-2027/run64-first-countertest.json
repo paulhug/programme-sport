@@ -1,0 +1,194 @@
+{
+  "sourceParent": "df93b97617242baec84f15d9cc337ee864034cef",
+  "dirtyFixtureCorrection": true,
+  "level": "Robolectric API34/36",
+  "result": "failure",
+  "tests": 30,
+  "failures": 1,
+  "cause": "Paused Compose clock needs native Main continuations too; Audit reset rendered-window wait exceeded15s. Security8 cases passed.",
+  "reports": [
+    {
+      "name": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "569f9ed025bfcbd79b62b8be090789b38f45bc9249007b270e8854b55bfd782b",
+      "cases": [
+        {
+          "name": "resetClearsPreparedBackupAndBothLocationCaches",
+          "failure": []
+        },
+        {
+          "name": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+          "failure": [
+            "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "e2ae8b629771f08b8dc5406a1db27f90a71a1a6f6fd9aab927659cee9b4b9998",
+      "cases": [
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+          "failure": []
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+          "failure": []
+        },
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+          "failure": []
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "5dba55d3046f130038621e3b04008237c6440c2d08dab4284816a18f493a22a8",
+      "cases": [
+        {
+          "name": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+          "failure": []
+        },
+        {
+          "name": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+          "failure": []
+        },
+        {
+          "name": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+          "failure": []
+        },
+        {
+          "name": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+          "failure": []
+        },
+        {
+          "name": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+          "failure": []
+        },
+        {
+          "name": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+          "failure": []
+        },
+        {
+          "name": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+          "failure": []
+        },
+        {
+          "name": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "5d25d92a0017c952234d93bbb9c832743b2c4bc1e5842e514a782717a7bec5dc",
+      "cases": [
+        {
+          "name": "cancellationDiscardsPendingSecretAndImport[34]",
+          "failure": []
+        },
+        {
+          "name": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+          "failure": []
+        },
+        {
+          "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+          "failure": []
+        },
+        {
+          "name": "cancellationDiscardsPendingSecretAndImport",
+          "failure": []
+        },
+        {
+          "name": "encryptedExportWrongPasswordAndExplicitRestore",
+          "failure": []
+        },
+        {
+          "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.RepositoryFixturePumpTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "adcfe59cf31872728b3688a49b7bbd5583776be3d1cbd9daada6ba44bb2e6b0c",
+      "cases": [
+        {
+          "name": "completedFixtureDoesNotRequireAnActiveMainProducerToStop[34]",
+          "failure": []
+        },
+        {
+          "name": "completedFixtureDoesNotRequireAnActiveMainProducerToStop",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "8bb2ab6eedc392625694be429ab45abb93957c9e9f0a20648e8424816eac9345",
+      "cases": [
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+          "failure": []
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray[34]",
+          "failure": []
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+          "failure": []
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+          "failure": []
+        },
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+          "failure": []
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray",
+          "failure": []
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+          "failure": []
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState",
+          "failure": []
+        }
+      ]
+    }
+  ],
+  "logSha256": "95b3533b58e1638fc7588a105276e1e6ed0837e962fe34d2557c7763c2d8253a"
+}

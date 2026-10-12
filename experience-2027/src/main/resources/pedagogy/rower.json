@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "rower",
+ "purposeFr": "Développer l’endurance en ramant : jambes, puis buste, puis bras, et retour dans l’ordre inverse.",
+ "setup": [
+  "Réglez les cale-pieds : la sangle passe sur le haut du pied.",
+  "À l’avant, tibias proches de la verticale, bras allongés, dos stable."
+ ],
+ "execution": [
+  "Poussez d’abord avec les jambes.",
+  "Ouvrez légèrement les hanches, puis tirez la poignée vers le bas des côtes, poignets droits.",
+  "Au retour : bras qui s’allongent, buste qui se penche, puis genoux qui se plient."
+ ],
+ "breathingFr": "Soufflez pendant la poussée, inspirez au retour.",
+ "keyPoints": [
+  "L’ordre reste jambes, buste, bras.",
+  "Le dos garde sa forme naturelle.",
+  "Le retour est plus lent que la poussée."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer avec les bras en premier.",
+   "fixFr": "Bras longs jusqu’à la fin de la poussée des jambes."
+  },
+  {
+   "errorFr": "Plier les genoux avant que la poignée passe.",
+   "fixFr": "Laissez d’abord passer la poignée au-dessus des genoux."
+  }
+ ],
+ "feelFr": "Un effort des jambes, du dos et des bras ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos, de vertige ou d’essoufflement inhabituel.",
+ "easierFr": "Ramez lentement pour apprendre l’ordre jambes, buste, bras.",
+ "harderFr": "Gardez la même technique à une cadence un peu plus élevée.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "shoulder_tap",
+ "purposeFr": "Renforcer le tronc et les épaules en touchant une épaule en planche, sans tourner le bassin.",
+ "setup": [
+  "En planche sur les mains, épaules au-dessus des poignets.",
+  "Pieds un peu plus écartés que les hanches."
+ ],
+ "execution": [
+  "Transférez doucement le poids sur une main.",
+  "Touchez l’épaule opposée avec la main libre, sans tourner le bassin.",
+  "Reposez la main et alternez."
+ ],
+ "breathingFr": "Respirez régulièrement, sans bloquer l’air.",
+ "tempoFr": "Lent et régulier.",
+ "keyPoints": [
+  "Le bassin ne bascule pas.",
+  "Le corps reste aligné.",
+  "Les mains se reposent sans bruit."
+ ],
+ "errors": [
+  {
+   "errorFr": "Balancer les hanches.",
+   "fixFr": "Écartez davantage les pieds et ralentissez."
+  },
+  {
+   "errorFr": "Laisser les hanches tomber.",
+   "fixFr": "Serrez fessiers et ventre."
+  }
+ ],
+ "feelFr": "Un travail dans le ventre, les épaules et les bras.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux épaules ou dans le dos.",
+ "easierFr": "Faites-le à quatre pattes ou mains sur un banc.",
+ "harderFr": "Rapprochez les pieds.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

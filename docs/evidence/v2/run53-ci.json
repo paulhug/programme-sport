@@ -1,0 +1,197 @@
+{
+  "id": 37663211886,
+  "runNumber": 53,
+  "runAttempt": 1,
+  "workflow": ".github/workflows/build-preview.yml",
+  "event": "workflow_dispatch",
+  "branch": "chatgpt/samsung-health-android-043",
+  "sourceCommit": "4fb67ff7130ea2efd2c48b262d923385ff3dd87b",
+  "createdAt": "2026-10-07T17:58:24Z",
+  "updatedAt": "2026-10-07T18:17:04Z",
+  "status": "completed",
+  "conclusion": "failure",
+  "htmlUrl": "https://github.com/paulhug/programme-sport/actions/runs/37663211886",
+  "job": {
+    "id": 112935725414,
+    "startedAt": "2026-10-07T17:58:29Z",
+    "completedAt": "2026-10-07T18:17:03Z",
+    "status": "completed",
+    "conclusion": "failure",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-10-07T17:58:30Z",
+        "completed_at": "2026-10-07T17:58:33Z"
+      },
+      {
+        "name": "Refuser toute release et tout autre arbre",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-10-07T17:58:33Z",
+        "completed_at": "2026-10-07T17:58:33Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-10-07T17:58:33Z",
+        "completed_at": "2026-10-07T17:58:37Z"
+      },
+      {
+        "name": "Identifier les sources réellement construites",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-10-07T17:58:37Z",
+        "completed_at": "2026-10-07T17:58:37Z"
+      },
+      {
+        "name": "Préparer le SDK officiel privé avant tout build",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-10-07T17:58:37Z",
+        "completed_at": "2026-10-07T17:58:37Z"
+      },
+      {
+        "name": "Run actions/setup-java@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-10-07T17:58:37Z",
+        "completed_at": "2026-10-07T17:58:37Z"
+      },
+      {
+        "name": "Run gradle/actions/setup-gradle@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-10-07T17:58:37Z",
+        "completed_at": "2026-10-07T17:58:45Z"
+      },
+      {
+        "name": "Préparer la clé éphémère",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-10-07T17:58:45Z",
+        "completed_at": "2026-10-07T17:58:45Z"
+      },
+      {
+        "name": "Contrôles statiques locaux (app-ui)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-10-07T17:58:45Z",
+        "completed_at": "2026-10-07T17:59:06Z"
+      },
+      {
+        "name": "Gate complet V2, Run52 et non-régressions",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 10,
+        "started_at": "2026-10-07T17:59:06Z",
+        "completed_at": "2026-10-07T18:16:57Z"
+      },
+      {
+        "name": "Lint et assemblage signé",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 11,
+        "started_at": "2026-10-07T18:16:57Z",
+        "completed_at": "2026-10-07T18:16:57Z"
+      },
+      {
+        "name": "Contrôler identité, signature et contenu",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 12,
+        "started_at": "2026-10-07T18:16:57Z",
+        "completed_at": "2026-10-07T18:16:57Z"
+      },
+      {
+        "name": "Publier les artefacts vérifiés",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 13,
+        "started_at": "2026-10-07T18:16:57Z",
+        "completed_at": "2026-10-07T18:16:57Z"
+      },
+      {
+        "name": "Effacer la clé et le SDK éphémères",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-10-07T18:16:57Z",
+        "completed_at": "2026-10-07T18:16:58Z"
+      },
+      {
+        "name": "L'APK signé est-il réellement atteignable ?",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 15,
+        "started_at": "2026-10-07T18:16:58Z",
+        "completed_at": "2026-10-07T18:16:58Z"
+      },
+      {
+        "name": "Post Run gradle/actions/setup-gradle@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28,
+        "started_at": "2026-10-07T18:16:58Z",
+        "completed_at": "2026-10-07T18:16:58Z"
+      },
+      {
+        "name": "Post Run actions/setup-java@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29,
+        "started_at": "2026-10-07T18:16:58Z",
+        "completed_at": "2026-10-07T18:16:59Z"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 30,
+        "started_at": "2026-10-07T18:16:59Z",
+        "completed_at": "2026-10-07T18:16:59Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 31,
+        "started_at": "2026-10-07T18:16:59Z",
+        "completed_at": "2026-10-07T18:16:59Z"
+      }
+    ]
+  },
+  "sdk": {
+    "version": "1.1.0",
+    "bytes": 501608,
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "verifiedAt": "2026-10-07T17:58:37.6124069Z",
+    "pointerNeutralized": true,
+    "neutralValue": "DISABLED_AFTER_SDK_VERIFIED_RUN_37663211886",
+    "uiConfirmation": "Secret updated.",
+    "runnerCleanup": "success",
+    "otherSecretsChanged": false
+  },
+  "ui": {
+    "tests": 738,
+    "passed": 737,
+    "failed": 1,
+    "failingTest": "EquipmentRangeJourneyTest.EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]",
+    "failure": "ComposeTimeoutException at EquipmentRangeJourneyTest.kt:93 after 10000ms"
+  },
+  "artifacts": [],
+  "apkBuilt": false,
+  "signed": false,
+  "galaxyVerified": false
+}

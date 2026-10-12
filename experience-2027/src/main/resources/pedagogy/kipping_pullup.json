@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "kipping_pullup",
+ "purposeFr": "Monter le menton au-dessus de la barre en s’aidant d’un balancement gymnique maîtrisé.",
+ "setup": [
+  "Maîtrisez d’abord les tractions strictes et le balancement gymnique.",
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut."
+ ],
+ "execution": [
+  "Depuis l’arc, repassez en forme creuse et laissez les hanches accompagner la montée.",
+  "Tirez les coudes pour amener le menton au niveau de la barre.",
+  "Repoussez légèrement la barre pour revenir dans le balancement, sous contrôle."
+ ],
+ "breathingFr": "Soufflez à la montée, inspirez dans le balancement.",
+ "keyPoints": [
+  "Le balancement reste petit et régulier.",
+  "Les épaules restent actives à chaque passage.",
+  "Vous savez arrêter le cycle à tout moment."
+ ],
+ "errors": [
+  {
+   "errorFr": "Chercher l’élan par un grand coup de jambes.",
+   "fixFr": "Revenez au petit balancement gymnique ; l’élan part des épaules."
+  },
+  {
+   "errorFr": "Enchaîner malgré la fatigue des épaules.",
+   "fixFr": "Arrêtez la série dès que la descente n’est plus freinée."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, les épaules, les bras et le ventre.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux coudes ou aux mains, ou dès que le balancement n’est plus contrôlé ; freinez avant de lâcher.",
+ "easierFr": "Faites des tractions strictes adaptées et travaillez le balancement séparément.",
+ "harderFr": "Gardez le même contrôle en enchaînant plus régulièrement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

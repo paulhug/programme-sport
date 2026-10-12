@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "pullover",
+ "purposeFr": "Travailler le dos et la poitrine en amenant un haltère léger derrière la tête, bras presque tendus.",
+ "setup": [
+  "Allongez-vous entièrement sur un banc stable, pieds au sol, tête en appui.",
+  "Tenez un haltère léger à deux mains sous un disque, au-dessus de la poitrine, coudes légèrement fléchis."
+ ],
+ "execution": [
+  "Abaissez lentement l’haltère en arc derrière la tête, coudes fixes.",
+  "Arrêtez quand vous sentez un étirement confortable, avant que le dos ne se creuse.",
+  "Ramenez l’haltère au-dessus de la poitrine par le même arc."
+ ],
+ "breathingFr": "Inspirez en descendant l’haltère derrière la tête, soufflez en le ramenant.",
+ "tempoFr": "Descente lente en trois secondes, retour régulier.",
+ "keyPoints": [
+  "Les côtes restent basses : le dos ne se cambre pas.",
+  "La flexion des coudes ne change pas.",
+  "L’haltère reste fermement tenu au-dessus du visage."
+ ],
+ "errors": [
+  {
+   "errorFr": "Descendre trop loin en cambrant le dos.",
+   "fixFr": "Réduisez l’amplitude ; arrêtez avant que les côtes ne se soulèvent."
+  },
+  {
+   "errorFr": "Plier et déplier les coudes.",
+   "fixFr": "Gardez la même légère flexion, bras comme d’une seule pièce."
+  }
+ ],
+ "feelFr": "Un étirement puis un travail sur les côtés du dos, dans la poitrine et à l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule, ou si la prise de l’haltère devient incertaine.",
+ "easierFr": "Prenez un haltère plus léger et réduisez l’amplitude.",
+ "harderFr": "Ralentissez encore le retour, sans changer de charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

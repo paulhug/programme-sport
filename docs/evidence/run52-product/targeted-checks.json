@@ -1,0 +1,80 @@
+{
+  "scope": "Run52 intermediate targeted checks; no complete gate, no CI, no APK, no Galaxy validation",
+  "sdk_license": "Explicit user authorization on 2026-10-04; accepted through sdkmanager; Android 37.0 and build-tools 37.0.0 installed",
+  "source_parent": "36dc102b99f1bf0d098c5c0e41b1947f5e7c05d5",
+  "android_sdk": "Samsung genuine AAR 1.1.0, SHA f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+  "checks": [
+    {
+      "name": "NavigationRoutesTest",
+      "tests": 19,
+      "failures": 0,
+      "run": "run52-product-targeted"
+    },
+    {
+      "name": "RecetteGalaxyRegressionTest",
+      "tests": 14,
+      "failures": 0,
+      "run": "run52-product-targeted"
+    },
+    {
+      "name": "RouteWaypointsDragTest",
+      "tests": 2,
+      "failures": 0,
+      "run": "run52-product-targeted"
+    },
+    {
+      "name": "HealthDashboardTest",
+      "tests": 8,
+      "failures": 0
+    },
+    {
+      "name": "AssistantSelectedContextTest",
+      "tests": 4,
+      "failures": 0
+    },
+    {
+      "name": "ChartSamplingTest",
+      "tests": 2,
+      "failures": 0
+    },
+    {
+      "name": "ConversationManagementTest",
+      "tests": 3,
+      "failures": 0,
+      "run": "run52-health-visual"
+    },
+    {
+      "name": "HealthDashboardStoreTest",
+      "tests": 1,
+      "failures": 0,
+      "run": "run52-health-visual"
+    },
+    {
+      "name": "HealthProductJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "run": "run52-health-visual"
+    },
+    {
+      "name": "RouteOrderedServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "run": "run52-product-review"
+    },
+    {
+      "name": "RoutePublicTrekTest",
+      "tests": 1,
+      "failures": 0,
+      "run": "run52-product-review"
+    },
+    {
+      "name": "Run52ProductShellTest",
+      "tests": 2,
+      "failures": 0,
+      "run": "run52-layout-review-final"
+    }
+  ],
+  "earlier_targeted_failures": "Legacy heading assertions migrated; Samsung cycling fixture corrected to BIKING. Navigation uses two rows at large font. Native text checked by actual glyph bounds with 1px raster rounding tolerance, no clipping, no ellipsis.",
+  "screenshots": "SYNTHETIC data, actual Compose screenshots; colors shared with the app; not screenshots of a Galaxy device",
+  "public_trek": "Live public IGN responses archived with SHA and URL, then replayed through actual RouteService; 5 validated legs, 51796 m, 5339 source points; elevation not collected"
+}

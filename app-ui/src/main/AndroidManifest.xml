@@ -2,20 +2,72 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+ <!-- Outdoor live position is explicit, foreground-only and read through Android. -->
+ <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove"/>
+ <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove"/>
+ <uses-feature android:name="android.hardware.location" android:required="false"/>
+ <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+ <uses-feature android:name="android.hardware.location.network" android:required="false"/>
+ <!-- Mapping is optional. Unsupported hardware keeps the explicit local fallback. -->
+ <uses-feature android:name="android.hardware.vulkan.version" android:required="false" tools:replace="android:required"/>
  <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
- <!-- Ordinary, short WorkManager jobs only; no foreground or exact-alarm service. -->
- <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove"/>
+ <!-- Active user-started session timer/controller. No health sensors or background GPS. -->
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
  <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
  <uses-permission android:name="android.permission.health.READ_STEPS"/>
  <uses-permission android:name="android.permission.health.READ_SLEEP"/>
  <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE"/>
  <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY"/>
+ <!-- Detailed health archive: declared READ capabilities; requested only for selected families. -->
+ <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"/>
+ <uses-permission android:name="android.permission.health.READ_BASAL_BODY_TEMPERATURE"/>
+ <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE"/>
+ <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE"/>
+ <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE"/>
+ <uses-permission android:name="android.permission.health.READ_BODY_FAT"/>
+ <uses-permission android:name="android.permission.health.READ_BODY_TEMPERATURE"/>
+ <uses-permission android:name="android.permission.health.READ_BODY_WATER_MASS"/>
+ <uses-permission android:name="android.permission.health.READ_BONE_MASS"/>
+ <uses-permission android:name="android.permission.health.READ_CERVICAL_MUCUS"/>
+ <uses-permission android:name="android.permission.health.READ_DISTANCE"/>
+ <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED"/>
+ <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED"/>
+ <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
+ <uses-permission android:name="android.permission.health.READ_HEIGHT"/>
+ <uses-permission android:name="android.permission.health.READ_HYDRATION"/>
+ <uses-permission android:name="android.permission.health.READ_INTERMENSTRUAL_BLEEDING"/>
+ <uses-permission android:name="android.permission.health.READ_LEAN_BODY_MASS"/>
+ <uses-permission android:name="android.permission.health.READ_MENSTRUATION"/>
+ <uses-permission android:name="android.permission.health.READ_MINDFULNESS"/>
+ <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
+ <uses-permission android:name="android.permission.health.READ_OVULATION_TEST"/>
+ <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION"/>
+ <uses-permission android:name="android.permission.health.READ_POWER"/>
+ <uses-permission android:name="android.permission.health.READ_RESPIRATORY_RATE"/>
+ <uses-permission android:name="android.permission.health.READ_SEXUAL_ACTIVITY"/>
+ <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE"/>
+ <uses-permission android:name="android.permission.health.READ_SPEED"/>
+ <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
+ <uses-permission android:name="android.permission.health.READ_VO2_MAX"/>
+ <uses-permission android:name="android.permission.health.READ_WHEELCHAIR_PUSHES"/>
+ <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
  <application android:name=".SportApplication" android:label="Programme Sport · essai" android:theme="@style/AppTheme" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:supportsRtl="true" android:icon="@drawable/ic_launcher">
   <!-- API 34+ uses the framework Health Connect client. Its pre-34 callback service
        is unnecessary for every supported device; do not expose it through the SDK merge. -->
   <service android:name="androidx.health.platform.client.impl.sdkservice.HealthDataSdkService" tools:node="remove"/>
   <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove"/>
+  <!-- Isolated process for the local LLM native engine: a native crash or OS low-memory
+       kill here never takes down the main application process (see InferenceService). -->
+  <service android:name=".InferenceService" android:process=":inference" android:exported="false"/>
+  <service android:name=".ActiveSessionService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+   <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording."/>
+  </service>
   <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" tools:node="remove"/>
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -24,5 +76,10 @@
   <activity-alias android:name=".ViewHealthPermissionsActivity" android:targetActivity=".HealthPrivacyActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
    <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
   </activity-alias>
+  <!-- GPU du modèle local (LiteRT-LM) : bibliothèques OpenCL du fabricant, facultatives.
+       Absentes, le moteur reste sur le processeur central ; présentes mais défaillantes, le
+       premier essai est vérifié par une vraie génération et le processeur central reprend. -->
+  <uses-native-library android:name="libOpenCL.so" android:required="false"/>
+  <uses-native-library android:name="libvndksupport.so" android:required="false"/>
  </application>
 </manifest>

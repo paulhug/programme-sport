@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -8,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.programmesport.*
 import kotlinx.coroutines.delay
 
@@ -18,11 +21,19 @@ fun BenchmarkHub(
     back: () -> Unit,
     exercise: (Exercise) -> Unit,
     programs: () -> Unit,
+    /** Protocole demandé depuis Programmes 2027 (« Passer le test ») ; consommé une fois ouvert. */
+    request: String? = null,
+    consumed: () -> Unit = {},
     started: () -> Unit,
 ) {
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var view by rememberSaveable { mutableStateOf("prepare") }
+    LaunchedEffect(request) {
+        val id = request ?: return@LaunchedEffect
+        if (vm.pack.tests.any { it.id == id && it.guided != null }) { goalsOpen = false; selected = id; view = "prepare" }
+        consumed()
+    }
     var correcting by rememberSaveable { mutableStateOf<String?>(null) }
     var family by rememberSaveable { mutableStateOf("all") }
     var query by rememberSaveable { mutableStateOf("") }
@@ -44,11 +55,15 @@ fun BenchmarkHub(
             if (selected == null) back() else selected = null
         }
         if (protocol == null) {
-            Text("Course et tests", style = MaterialTheme.typography.headlineSmall)
-            WideButton("Programme de course adaptatif", onClick = programs)
-            Secondary("Mes objectifs de course") { goalsOpen = true }
-            Empty("Préparez un test, suivez son déroulement et enregistrez votre résultat. Les séances adaptatives compatibles sont proposées séparément.")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SignatureSurface(SignatureTone.WARM) {
+                Text("Vos repères, dans le temps", style = MaterialTheme.typography.headlineMedium)
+                Text("${protocols.size} protocoles guidés · ${state.tests.size} relevés dans le journal", style = MaterialTheme.typography.labelLarge)
+                Text("Préparez un test, suivez son déroulement et enregistrez votre résultat. Les séances adaptatives compatibles sont proposées séparément.")
+                WideButton("Programme de course adaptatif", onClick = programs)
+                Secondary("Mes objectifs de course") { goalsOpen = true }
+            }
+            Text("Choisir un protocole", style = MaterialTheme.typography.titleLarge)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(family == "run", { family = "run" }, label = { Text("Course") })
                 FilterChip(family == "all", { family = "all" }, label = { Text("Tous les tests") })
             }
@@ -60,28 +75,22 @@ fun BenchmarkHub(
                 .sortedBy { if (it.guided!!.mode.isRun) 0 else 1 }
             if (visible.isEmpty()) Empty("Aucun test correspondant dans cette catégorie.")
             visible.forEach { p ->
-                Panel(p.name) {
-                    Text(
-                        "${p.guided!!.minimumDays}–${p.guided!!.windowDays} jours entre réexamens de cette famille · selon récupération"
-                    )
-                    val last =
-                        state.tests
-                            .filter { it.protocol == p.id && it.at <= now }
-                            .maxByOrNull { it.at }
-                    Text(
-                        last?.let {
-                            "Dernier relevé : ${number(it.value)} ${p.unit} · ${date(it.at)}"
-                        } ?: "Aucun résultat relevé"
-                    )
-                    Secondary("Préparer : ${p.name}") {
-                        selected = p.id
-                        view = "prepare"
-                    }
-                    if (last != null)
-                        Secondary("Résultats : ${p.name}") {
-                            selected = p.id
-                            view = "results"
+                val last = state.tests.filter { it.protocol == p.id && it.at <= now }.maxByOrNull { it.at }
+                SignatureSurface(if (last == null) SignatureTone.CALM else SignatureTone.AURORA) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        vm.pack.exercises.find { it.id == p.guided!!.exercise }?.let { e ->
+                            ExerciseSketchPreview(e.id, Modifier.size(76.dp))
                         }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(p.name, style = MaterialTheme.typography.titleLarge)
+                            Text(last?.let { "Dernier relevé : ${number(it.value)} ${p.unit} · ${date(it.at)}" } ?: "Aucun résultat relevé",
+                                style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    Text("${p.guided!!.minimumDays}–${p.guided!!.windowDays} jours entre réexamens de cette famille · selon récupération",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    WideButton("Préparer : ${p.name}") { selected = p.id; view = "prepare" }
+                    if (last != null) Secondary("Résultats : ${p.name}") { selected = p.id; view = "results" }
                 }
             }
             Empty(
@@ -103,7 +112,8 @@ fun BenchmarkHub(
                 }
             var ready by rememberSaveable(protocol.id) { mutableStateOf(false) }
             var error by rememberSaveable(protocol.id) { mutableStateOf<String?>(null) }
-            Panel(protocol.name) {
+            SignatureSurface(SignatureTone.CALM) {
+                Text(protocol.name, style = MaterialTheme.typography.headlineSmall)
                 Text(protocol.instruction)
                 vm.pack.exercises
                     .find { it.id == protocol.guided!!.exercise }
@@ -117,14 +127,15 @@ fun BenchmarkHub(
                         "Poids du corps uniquement. Les variantes assistées ou lestées restent des conditions différentes."
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(view == "prepare", { view = "prepare" }, label = { Text("Préparer") })
                 FilterChip(view == "results", { view = "results" }, label = { Text("Résultats") })
             }
             if (view == "prepare" && protocol.guided!!.mode.isRun) {
                 RunningBenchmarkSetup(vm, state, protocol, started)
             } else if (view == "prepare") {
-                Panel("Préparation et conditions") {
+                SignatureSurface(SignatureTone.CALM) {
+                    Text("Préparation et conditions", style = MaterialTheme.typography.titleLarge)
                     Text(protocol.warmup)
                     val reference = planning.reference(protocol, state.input(vm.pack))
                     reference?.let {
@@ -167,7 +178,7 @@ fun BenchmarkHub(
                     else
                         BenchmarkPlanning.warmup(protocol, confirmedDose).forEach { s ->
                             Text(
-                                "${s.label} : ${s.reps?.let { "$it répétitions" } ?: "${s.seconds} s"}"
+                                "${s.label} : ${s.reps?.let { "$it répétitions" } ?: HumanDuration.seconds(s.seconds?.toDouble(), HumanDuration.Precision.SECONDS)}"
                             )
                         }
                     FilterChip(
@@ -219,16 +230,22 @@ fun BenchmarkHub(
             } else {
                 val results =
                     state.tests.filter { it.protocol == protocol.id }.sortedByDescending { it.at }
-                results.take(30).forEach { result ->
+                var visibleCount by rememberSaveable(protocol.id) { mutableIntStateOf(30) }
+                Text("${results.size} relevés · du plus récent au plus ancien", style = MaterialTheme.typography.titleMedium)
+                results.take(visibleCount).forEach { result ->
                     BenchmarkResultPanel(result, state.tests, protocol, now)
                     if (state.benchmarks.any { it.id == result.id && it.result != null })
                         Secondary("Corriger ce score · ${date(result.at)}") {
                             correcting = result.id
                         }
                 }
-                if (results.size > 30)
-                    Empty("30 derniers résultats affichés ; l’export conserve tout le journal.")
-                if (results.isEmpty()) Empty("Aucun résultat enregistré pour ce test.")
+                if (results.size > visibleCount)
+                    Secondary("Afficher 30 résultats plus anciens") { visibleCount += 30 }
+                if (results.isEmpty()) SignatureSurface(SignatureTone.CALM) {
+                    Text("Votre premier repère reste à relever", style = MaterialTheme.typography.titleLarge)
+                    Text("Aucun résultat enregistré pour ce test.")
+                    Secondary("Préparer ce test") { view = "prepare" }
+                }
             }
         }
     }
@@ -256,22 +273,15 @@ fun BenchmarkLiveScreen(
     ShuttleLifecycle(vm, run)
     val soundUnavailable = benchmarkSoundCues(vm, run)
     Page(run.protocol.name, "Test en cours · chaque étape confirmée est sauvegardée") {
-        Panel("Conditions retenues") {
-            Text(run.conditions.description)
-            if (run.conditions.course == null)
-                Text(
-                    run.conditions.bodyWeight?.let {
-                        "Poids : ${number(it.kg)} kg · ${date(it.observedAt)}"
-                    } ?: "Poids corporel inconnu"
-                )
-        }
+        BenchmarkStageRibbon(run)
         when (run.stage) {
             BenchmarkStage.WARMUP -> {
                 val s = run.warmup[run.warmupFacts.size]
                 var value by rememberSaveable(run.id, s.id) { mutableStateOf("") }
                 var easy by rememberSaveable(run.id, s.id) { mutableStateOf(false) }
-                Panel("Préparation · ${run.warmupFacts.size + 1}/${run.warmup.size}") {
-                    Text(s.label, style = MaterialTheme.typography.titleLarge)
+                SignatureSurface(SignatureTone.CALM) {
+                    Text("Préparation · ${run.warmupFacts.size + 1}/${run.warmup.size}", style = MaterialTheme.typography.labelLarge)
+                    Text(s.label, style = MaterialTheme.typography.headlineSmall)
                     Text(benchmarkWarmupLabel(s))
                     val stepTime = BenchmarkReducer.elapsed(run.stageClock ?: run.warmupClock, tick)
                     Text(
@@ -329,7 +339,8 @@ fun BenchmarkLiveScreen(
                 }
             }
             BenchmarkStage.READY ->
-                Panel("Avant l’effort") {
+                SignatureSurface(SignatureTone.WARM) {
+                    Text("Avant l’effort", style = MaterialTheme.typography.headlineSmall)
                     Text(run.protocol.instruction)
                     Empty(
                         "Le chronomètre reste continu. En cas d’arrêt ou de douleur, mettez fin au test ; une reprise ne doit pas créer un faux record standardisé."
@@ -350,7 +361,8 @@ fun BenchmarkLiveScreen(
                         )
                 }
             BenchmarkStage.RUNNING ->
-                Panel("Chronomètre continu") {
+                SignatureSurface(SignatureTone.AURORA) {
+                    Text("Chronomètre continu", style = MaterialTheme.typography.titleLarge)
                     if (soundUnavailable)
                         Empty(
                             "Un repère sonore n’a pas pu être joué. Vérifiez le volume et gardez le chronomètre visible."
@@ -359,7 +371,8 @@ fun BenchmarkLiveScreen(
                     Text(
                         elapsed?.let { clockText(it) }
                             ?: "Chronométrage indisponible après redémarrage",
-                        style = MaterialTheme.typography.displayLarge,
+                        style = if (elapsed == null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayLarge.copy(
+                            fontSize = if (elapsed >= 3600000) 36.sp else 52.sp, fontFeatureSettings = "tnum"),
                         modifier = Modifier.testTag("benchmark-clock"),
                     )
                     if (run.protocol.guided!!.mode == BenchmarkMode.SHUTTLE) {
@@ -431,6 +444,15 @@ fun BenchmarkLiveScreen(
                 }
             else -> Unit
         }
+        Panel("Conditions retenues") {
+            Text(run.conditions.description)
+            if (run.conditions.course == null)
+                Text(
+                    run.conditions.bodyWeight?.let {
+                        "Poids : ${number(it.kg)} kg · ${date(it.observedAt)}"
+                    } ?: "Poids corporel inconnu"
+                )
+        }
         Panel("Interrompre ou signaler") {
             if (
                 run.stage in setOf(BenchmarkStage.WARMUP, BenchmarkStage.READY) &&
@@ -485,9 +507,13 @@ fun BenchmarkScoreForm(
         rememberSaveable(run.id) { mutableStateOf(run.result?.shuttle?.stage?.toString() ?: "") }
     var shuttleNumber by
         rememberSaveable(run.id) { mutableStateOf(run.result?.shuttle?.shuttle?.toString() ?: "") }
-    Panel("Résultat à confirmer") {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Votre relevé", style = MaterialTheme.typography.labelLarge)
+            Text("Résultat à confirmer", style = MaterialTheme.typography.headlineSmall)
+            Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
+        }
         run.interruptionReason?.let { Empty(it) }
-        Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
         Empty(
             "Saisissez uniquement ce que vous avez relevé. Une valeur absente reste inconnue ; 0 signifie un résultat réellement nul."
         )
@@ -582,7 +608,7 @@ fun BenchmarkScoreForm(
                     keyboardType = KeyboardType.Number,
                 )
             Field(
-                "Effort ressenti RPE · 0 à 10 · facultatif",
+                "${EffortScale.RPE_LABEL} · 0 à 10 · facultatif",
                 rpe,
                 {
                     rpe = it
@@ -706,12 +732,12 @@ fun BenchmarkResultPanel(
 ) {
     val review =
         remember(result, results, now / 60000) { BenchmarkReview.compare(results, result.id, now) }
-    Panel(
-        "${date(result.at)} · ${if (result.context == "standardized") "test standardisé interne" else "relevé libre"}"
-    ) {
+    SignatureSurface(SignatureTone.CALM) {
+        Text("${date(result.at)} · ${if (result.context == "standardized") "test standardisé interne" else "relevé libre"}",
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "${number(result.value)} ${protocol.unit}",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.displaySmall,
             modifier = Modifier.testTag("benchmark-result-${result.id}"),
         )
         result.seconds?.let { Text("Durée : ${number(it)} s") }
@@ -776,6 +802,28 @@ fun BenchmarkResultPanel(
             else
                 "Même protocole, version, conditions, dose préparatoire et poids renseigné. Le score reste daté : ce n’est pas une capacité actuelle ni une hausse automatique de charge."
         )
+    }
+}
+
+@Composable
+private fun BenchmarkStageRibbon(run: BenchmarkRun) {
+    val current = when (run.stage) {
+        BenchmarkStage.WARMUP, BenchmarkStage.READY -> 0
+        BenchmarkStage.RUNNING -> 1
+        BenchmarkStage.REVIEW, BenchmarkStage.FINISHED, BenchmarkStage.ABORTED -> 2
+    }
+    val labels = listOf("Préparation", "Effort", "Relevé")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        labels.forEachIndexed { i, label ->
+            Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.large,
+                color = if (i == current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("0${i + 1}", style = MaterialTheme.typography.labelLarge,
+                        color = if (i <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(label, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
     }
 }
 

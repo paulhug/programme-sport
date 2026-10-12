@@ -1,0 +1,71 @@
+{
+  "base": "647efc5c07cd447f1245ad8405cfc7f8009f0c7c",
+  "observed": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+  "status": "ahead",
+  "total": 9,
+  "commits": [
+    {
+      "sha": "a560f9ff6017916773f76288855b4d4eb0d9f3f9",
+      "parents": [
+        "647efc5c07cd447f1245ad8405cfc7f8009f0c7c"
+      ],
+      "subject": "feat(training): moteur Entraînement 2027 — séance vivante, saisie directe, prévu/réalisé"
+    },
+    {
+      "sha": "4e6dfe9bb7da65f197dc4dd52d9c1b42d65add9a",
+      "parents": [
+        "a560f9ff6017916773f76288855b4d4eb0d9f3f9"
+      ],
+      "subject": "feat(training): séance vivante 2027 — écrans, hôte, parcours, contrat"
+    },
+    {
+      "sha": "28810fddd13390702928973ff872389caaf3199e",
+      "parents": [
+        "4e6dfe9bb7da65f197dc4dd52d9c1b42d65add9a"
+      ],
+      "subject": "docs(relais): arbitrage des primitives Santé de Work c504c87 — 001–004 adoptées, 005 adaptée, 006 fermée"
+    },
+    {
+      "sha": "4ff8ec2f1ad3489f121c8fe0304f562d42c6e140",
+      "parents": [
+        "28810fddd13390702928973ff872389caaf3199e"
+      ],
+      "subject": "feat(training): accueil Entraînement 2027, annulation en transition, tests de présentation réécrits"
+    },
+    {
+      "sha": "59b56aaad1590302bbc12432ceb99e0f74f213f5",
+      "parents": [
+        "4ff8ec2f1ad3489f121c8fe0304f562d42c6e140"
+      ],
+      "subject": "feat(training): adaptation en direct ouverte en contexte, proposée seulement si le moteur d'édition l'accepte"
+    },
+    {
+      "sha": "7c7a11f30dd3a769c2581693003d39a423e71f09",
+      "parents": [
+        "59b56aaad1590302bbc12432ceb99e0f74f213f5"
+      ],
+      "subject": "feat(programs): Programmes 2027 — en cours avec jauges réelles, catalogue de référence toujours visible"
+    },
+    {
+      "sha": "0330601e6ff955b8a48883bef0657436fd53d3ad",
+      "parents": [
+        "7c7a11f30dd3a769c2581693003d39a423e71f09"
+      ],
+      "subject": "feat(progress): Progrès 2027 — faits de la période, lignes comparables, graphe-instrument"
+    },
+    {
+      "sha": "77b4edfe67788f3694ab1e39451714616e671b15",
+      "parents": [
+        "0330601e6ff955b8a48883bef0657436fd53d3ad"
+      ],
+      "subject": "fix(programs): appel ProgramsHost compilable, test ouvert sur son protocole, objectif pré-rempli"
+    },
+    {
+      "sha": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+      "parents": [
+        "77b4edfe67788f3694ab1e39451714616e671b15"
+      ],
+      "subject": "feat(assistant): Assistant 2027 — généraliste d'abord, santé jamais lue en silence, rien recréé après effacement"
+    }
+  ]
+}

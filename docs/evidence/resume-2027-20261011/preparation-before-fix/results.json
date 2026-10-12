@@ -1,0 +1,38 @@
+{
+  "phase": "preparation-before-fix",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "41760614fc94ed248e1c7e7d285a59e2688acabd735af8f507758e112ba8b295",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantPreparationLifecycleTest",
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "oldCompletionCannotClearOrBlockNewPreparation",
+          "seconds": 1.826,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "releaseRetiresQueuedPreparationBeforeItCanRebind",
+          "seconds": 0.046,
+          "failed": true,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  }
+}

@@ -129,6 +129,24 @@ class AssistantOrchestratorTest {
         assertThrows(IllegalArgumentException::class.java) {AssistantIntake.materialize(proposal,now,ZoneOffset.UTC,goals=listOf(goal.copy(name="Grip corrigé")))}
     }
 
+    @Test fun `the model cannot introduce a body zone the application does not know`() {
+        // La silhouette, les zones adjacentes et les libelles sont tous indexes sur
+        // BodyLocation : une zone ecrite autrement est enregistree mais ne se retrouve jamais.
+        // Le vocabulaire reste donc possede par ce moteur, pas par le modele.
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"le moral"}}]}""")
+        val result=AssistantOrchestrator.bind("J’ai mal au moral",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        assertTrue(result.proposal.intents.isEmpty())
+        assertTrue(result.proposal.issues.single().contains("non reconnue"))
+    }
+
+    @Test fun `an accented zone from the model is stored under its canonical key`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"épaule","side":"gauche"}}]}""")
+        val result=AssistantOrchestrator.bind("J’ai mal à l’épaule gauche",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        val pain=result.proposal.intents.single() as AssistantIntent.PainReport
+        assertEquals("epaule",pain.zone)
+        assertTrue(BodyLocation.zones.containsKey(pain.zone))
+    }
+
     @Test fun `model cannot request arbitrary network or attach permission fields`() {
         for (json in listOf(
             """{"tools":[{"name":"fetch","arguments":{"url":"https://example.org"}}]}""",
@@ -143,7 +161,13 @@ class AssistantOrchestratorTest {
             {"name":"log_activity","arguments":{"sport":"run","distance_m":15000,"date":"2026-09-18"}},
             {"name":"analyse_training","arguments":{"query":"mobilité compatible"}}]}""")
         val activity = Activity("original","run",now-86400000,"UTC",distanceM=15000.0,sources=emptyList())
-        val result = AssistantOrchestrator.bind("Déclaration multiple",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),listOf(activity),"fixture")
+        // Le texte etait « Declaration multiple », un libelle que personne ne tape. Il ne nommait
+        // ni douleur ni zone, et la regle ajoutee le 2 octobre 2026 refuse desormais un
+        // report_pain que le message ne soutient pas — a raison. Un message realiste exerce le
+        // comportement reel au lieu d'un placeholder.
+        val result = AssistantOrchestrator.bind(
+            "J'ai mal à la hanche, et j'ai couru 15 km hier : quelle mobilité est compatible ?",
+            plan,now,ZoneOffset.UTC,emptyList(),emptyList(),listOf(activity),"fixture")
         assertTrue(result.proposal.issues.isEmpty())
         assertNull((result.proposal.intents[0] as AssistantIntent.PainReport).intensity)
         assertEquals("original",(result.proposal.intents[1] as AssistantIntent.CompletedActivity).canonicalId)
@@ -186,5 +210,62 @@ class AssistantOrchestratorTest {
         assertEquals(Instant.parse("2018-01-01T00:00:00Z").toEpochMilli(), q.from)
         assertEquals(Instant.parse("2019-01-01T00:00:00Z").toEpochMilli()-1, q.until)
         assertTrue(MemoryQuery.fromNaturalText("douleur épaule").from < 0)
+    }
+
+    // ------------------------------------------------------------------------------------
+    // Trouve le 2 octobre 2026 en EXECUTANT reellement un modele sur les instructions de
+    // production : sur « Adapte ma seance », il emettait un report_pain recopiant la douleur deja
+    // presente dans le profil envoye en contexte, a chaque tour. Le contexte est une donnee,
+    // jamais un nouveau signalement. Le prompt le disait deja ; cela n'a pas suffi. Une regle de
+    // donnees appartient au moteur.
+    // ------------------------------------------------------------------------------------
+
+    // Sans date : `observedDate()` refuse une date posterieure a `now`, et la fixture `now` est
+    // anterieure a octobre 2026. Une date en dur dans un test est une bombe a retardement ; le
+    // champ est facultatif, et c'est le signalement qu'on mesure ici, pas le calendrier.
+    private fun painPlan(zone: String) = AssistantOrchestrator.decode(
+        """{"tools":[{"name":"report_pain","arguments":{"zone":"$zone","intensity":3}}],""" +
+            """"answer":"Je note."}""")
+
+    private fun bindPain(message: String, zone: String = "genou") = AssistantOrchestrator.bind(
+        message, painPlan(zone), now, ZoneOffset.UTC, emptyList(), emptyList(), emptyList(), "fixture")
+
+    @Test fun `a pain report the message does not support is dropped`() {
+        // Les deux messages exacts sur lesquels le modele l'a fait.
+        listOf(
+            "Adapte ma séance",
+            "Est-ce que 23 km en 1h45 c'est réaliste pour moi ?",
+            "Qu'est-ce que tu me conseilles aujourd'hui ?",
+        ).forEach { message ->
+            val result = bindPain(message)
+            assertTrue(
+                "« $message » ne signale aucune douleur : rien ne doit être enregistré",
+                result.proposal.intents.none { it is AssistantIntent.PainReport },
+            )
+            assertTrue(
+                "le refus doit être dit, pas silencieux",
+                result.proposal.issues.any { it.contains("Aucune douleur") },
+            )
+        }
+    }
+
+    @Test fun `a real pain report is never lost`() {
+        // Perdre un signalement reel serait pire que d'en garder un de trop : le moteur
+        // adapterait autour d'une zone en programmant l'autre. Chacune de ces formulations doit
+        // passer, par le vocabulaire de douleur ou par le nom de la zone.
+        listOf(
+            "J'ai mal au genou depuis hier",            // vocabulaire « mal »
+            "mon genou me tire un peu",                 // zone nommée, sans vocabulaire de douleur
+            "une gêne au genou droit",                  // « gene »
+            "douleur genou 3/10",                       // « douleur »
+            "mal au tendon d'Achille",                  // vocabulaire, zone canonisée autrement
+        ).forEachIndexed { index, message ->
+            val zone = if (index == 4) "cheville" else "genou"
+            val result = bindPain(message, zone)
+            assertTrue(
+                "« $message » signale une douleur : elle doit être enregistrée",
+                result.proposal.intents.any { it is AssistantIntent.PainReport },
+            )
+        }
     }
 }

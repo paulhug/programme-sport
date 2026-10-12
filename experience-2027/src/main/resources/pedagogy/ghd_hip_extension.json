@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "ghd_hip_extension",
+ "purposeFr": "Renforcer les fessiers et l’arrière des cuisses en redressant le buste sur un banc GHD.",
+ "setup": [
+  "Pieds verrouillés, bassin au bord du support pour laisser les hanches plier.",
+  "Buste aligné avec les jambes au départ."
+ ],
+ "execution": [
+  "Inclinez le buste depuis les hanches, dos stable.",
+  "Contractez les fessiers pour retrouver l’alignement.",
+  "Arrêtez à l’alignement, sans relever le buste au-delà."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Les hanches plient librement au bord du support.",
+  "Le dos garde sa forme.",
+  "La remontée s’arrête à l’alignement."
+ ],
+ "errors": [
+  {
+   "errorFr": "Relever le buste au-delà de l’alignement.",
+   "fixFr": "Arrêtez quand buste et jambes sont dans le prolongement."
+  },
+  {
+   "errorFr": "Arrondir le dos en bas.",
+   "fixFr": "Réduisez l’amplitude."
+  }
+ ],
+ "feelFr": "Un travail dans les fessiers et l’arrière des cuisses.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou de crampe.",
+ "easierFr": "Décomposez sans charge, amplitude réduite, accompagné.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

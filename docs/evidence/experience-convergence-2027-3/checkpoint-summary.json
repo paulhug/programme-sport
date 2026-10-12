@@ -1,0 +1,22 @@
+{
+  "work_base": "81db618f0d30386cdbceaf64ffd5c8d7e53f2c1c",
+  "claude_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "claude_final_observed": "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304",
+  "fresh_native_passed": 9,
+  "host_JVM_passed": 147,
+  "Robolectric_API34_passed": 96,
+  "Python_inventory_passed": 4,
+  "additional_anchor_validation": "passed",
+  "native_levels": {
+    "database": "VALIDÉ SQLCIPHER NATIF",
+    "keys": "VALIDÉ KEYSTORE ANDROID (software emulator)",
+    "Application_Activity_service_resources": "VALIDÉ INSTRUMENTATION",
+    "native_MapView": "VALIDÉ INSTRUMENTATION — MapLibre JNI",
+    "recreation": "VALIDÉ INSTRUMENTATION — Activity recreation; no new process death claim",
+    "physical_gestures_TalkBack_GPS_OEM": "À VALIDER GALAXY"
+  },
+  "no_user_apk_release_or_version_change": true,
+  "SEC_O2": "DÉCISION PROPRIÉTAIRE",
+  "health_anatomy_discrepancies": 71,
+  "new_P1_fixed": "WC-OUTDOOR-C04"
+}

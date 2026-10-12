@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -31,7 +30,9 @@ class CoachJourneyTest {
                 compose.onAllNodesWithText("Proposition écartée pour aujourd’hui ; aucune séance à rattraper.").fetchSemanticsNodes().isEmpty()
         }
         compose.waitUntil(10000) {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
-        compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+        val node = compose.onAllNodesWithText(text).onLast()
+        if (text in setOf("Enregistrer l’objectif", "Commencer cette séance")) node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun view(label:String) {
@@ -48,7 +49,7 @@ class CoachJourneyTest {
     }
     private fun setup() {
         val vm=vm();val now=System.currentTimeMillis()
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.reset()
             vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))
             vm.repo.put("goal","run",Codec.json.encodeToString(Goal("run","Mon 5 km","run","run_5k_seconds",1080.0,"s",1.5,now+90*86400000L,GoalStatus.ACTIVE,now,now)))
@@ -56,9 +57,8 @@ class CoachJourneyTest {
         settled {vm.state.value.goals.size==1}
         // The same preview label exists on Home. Assert Coach navigation itself before its async report.
         // Invoke the accessibility click to avoid a coordinate race as the Home report finishes layout.
-        compose.waitUntil(15000) {compose.onAllNodesWithTag("shortcut-coach").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithTag("shortcut-coach").performScrollTo()
-            .performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitUntil(15000) {compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty()}
+        compose.openProductDestination("coach")
         compose.waitUntil(10000) {compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()}
         compose.waitUntil(10000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
     }
@@ -66,7 +66,7 @@ class CoachJourneyTest {
         setup();val vm=vm();val now=System.currentTimeMillis()
         val goal=vm.state.value.goals.single()
         val program=GoalProgram("p","Commun",defaultPriority=.5,created=now,modified=now)
-        runBlocking {vm.repo.saveGoalProgram(program,listOf(GoalPrograms.attach(program,goal,now)))}
+        compose.repositoryFixture {vm.repo.saveGoalProgram(program,listOf(GoalPrograms.attach(program,goal,now)))}
         settled {vm.state.value.goalPrograms.size==1}
         view("Tous mes objectifs")
         compose.onNodeWithTag("choice-Priorité de Mon 5 km").performScrollTo()
@@ -116,9 +116,9 @@ class CoachJourneyTest {
         capture("priority-menu")
         compose.onNode(hasText("HAUTE") and hasAnyAncestor(isPopup())).performClick()
         settled {vm.state.value.goals.first {it.id==goal.id}.priority==1.5}
-        click("Mettre en pause : Mes tractions strictes")
+        compose.manageGoal(vm, "Mes tractions strictes", "goal-action-pause")
         settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
-        click("Réactiver : Mes tractions strictes")
+        compose.manageGoal(vm, "Mes tractions strictes", "goal-action-resume")
         settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.ACTIVE}
         view("Analyse et progression")
         compose.onNodeWithTag("choice-Objectif analysé").performScrollTo().performClick()
@@ -126,7 +126,7 @@ class CoachJourneyTest {
         compose.onAllNodesWithText("Données insuffisantes pour une projection fiable.").onFirst().performScrollTo().assertExists()
         capture("analyse-sans-faux-resultat")
         val before=vm.state.value.goals.sortedBy {it.id}
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
@@ -137,7 +137,7 @@ class CoachJourneyTest {
     }
     @Test fun RecordedProgressShowsDatesProvenanceAndConditionalScenarios() {
         setup();val vm=vm();val now=System.currentTimeMillis();val day=86400000L
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("goal","weight",Codec.json.encodeToString(Goal("weight","Mon poids suivi","aerobic","weight",72.0,"kg",1.0,now+90*day,GoalStatus.ACTIVE,now-49*day,now,lowerIsBetter=true)))
             for(n in 0..7) {
                 val at=now-(7-n)*7*day

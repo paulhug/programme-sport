@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "chest_bar",
+ "purposeFr": "Renforcer le dos en tirant jusqu’à approcher la poitrine de la barre, sans élan.",
+ "setup": [
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Suspendez-vous en pronation, prise confortable, bras allongés, corps immobile."
+ ],
+ "execution": [
+  "Tirez les coudes vers le bas puis en arrière, poitrine ouverte.",
+  "Approchez la poitrine de la barre sans projeter la tête.",
+  "Redescendez lentement et stabilisez la suspension."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une à deux secondes, descente en trois secondes.",
+ "keyPoints": [
+  "La poitrine monte vers la barre, pas le menton.",
+  "Le corps reste sans balancier.",
+  "Les épaules restent basses."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tendre le cou pour toucher la barre.",
+   "fixFr": "Gardez la nuque alignée ; amenez le haut de la poitrine."
+  },
+  {
+   "errorFr": "Lancer les jambes pour finir.",
+   "fixFr": "Arrêtez plus bas tant que la montée stricte ne suffit pas."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, entre les omoplates et dans les bras.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou au coude, ou dès que la montée demande un élan.",
+ "easierFr": "Faites des tractions strictes dans une amplitude plus courte.",
+ "harderFr": "Marquez un arrêt poitrine près de la barre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

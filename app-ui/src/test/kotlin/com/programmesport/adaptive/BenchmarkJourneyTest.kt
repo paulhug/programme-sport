@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -25,10 +24,10 @@ class BenchmarkJourneyTest {
 
     private fun model(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
-                vm.state.value.entries.isEmpty()
+            compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
+                vm.state.value.emptyExceptTodayEditorial
         }
         return vm
     }
@@ -106,9 +105,9 @@ class BenchmarkJourneyTest {
                         )
                     },
             )
-        runBlocking { vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), ref.at) }
+        compose.repositoryFixture { vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), ref.at) }
         waitFor(vm) { vm.state.value.activities.size == 1 }
-        click("Tests physiques guidés")
+        compose.openProductDestination("tests")
         compose.onNodeWithText("Tests physiques").assertIsDisplayed()
         capture("52-tests-physiques")
         click("Préparer : Pompes · 2 minutes")
@@ -148,6 +147,14 @@ class BenchmarkJourneyTest {
     @Test
     fun ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit() {
         val vm = model()
+        // The revision guard deliberately refuses a changed journal. Finish Today's
+        // real automatic references and leave that entry before capturing revisions;
+        // this fixture must not race those writes or retry a rejected business action.
+        compose.awaitOrDump("les références Today engagées avant la fixture de test physique") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.openProductDestination("tests")
         val p = vm.pack.tests.first { it.id == "pushup_120" }
         val start = System.currentTimeMillis() - 800000
         fun clock(ms: Long) = BenchmarkClock(start + ms, 10000 + ms, "test-boot")
@@ -161,7 +168,7 @@ class BenchmarkJourneyTest {
                 "ref",
                 warmupClock = clock(0),
             )
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.startBenchmark(run, vm.repo.current().map { it.id }.toSet())
             suspend fun apply(a: BenchmarkAction) =
                 vm.repo.actBenchmark(a, vm.repo.current().map { it.id }.toSet())
@@ -186,6 +193,7 @@ class BenchmarkJourneyTest {
             apply(BenchmarkAction("s", run.id, BenchmarkActionKind.STOP, clock(660000)))
         }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
+        compose.onNodeWithTag("nav-today").performClick()
         click("Confirmer le résultat")
         assertTrue(vm.state.value.tests.isEmpty())
         field("Répétitions valides au total", "25")
@@ -202,8 +210,7 @@ class BenchmarkJourneyTest {
         assertEquals(15, vm.state.value.tests.single().reps60)
         assertEquals(1, vm.state.value.activities.size)
         compose.mainClock.advanceTimeBy(5000)
-        compose.onNodeWithText("Progrès").performClick()
-        compose.onNodeWithTag("benchmark-progress").performClick()
+        compose.openProgressAnalysis("Tests et records")
         click("Résultats : Pompes · 2 minutes")
         compose
             .onNodeWithTag("benchmark-result-attempt")

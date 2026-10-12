@@ -1,0 +1,433 @@
+{
+  "work_base": "5f28f6147c252c70b83f1590d43b7a414c443200",
+  "scope": "Targeted Work tests only; no Claude source, APK or full CI",
+  "dependency_verification": "strict; no versions/locks/verification-metadata regenerated",
+  "baseline": {
+    "selected_executions": 12,
+    "failures": 12,
+    "results": [
+      {
+        "suite": "com.programmesport.InputSecurityTest",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "cases": [
+          {
+            "name": "largestReadBoundDoesNotOverflowBeforeReadingOneByte",
+            "failed": true
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.GpxImportTest",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "cases": [
+          {
+            "name": "longNamesFailExplicitlyInsteadOfBecomingATruncatedSuccessfulImport",
+            "failed": true
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+        "tests": 6,
+        "failures": 6,
+        "errors": 0,
+        "cases": [
+          {
+            "name": "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite[34]",
+            "failed": true
+          },
+          {
+            "name": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]",
+            "failed": true
+          },
+          {
+            "name": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]",
+            "failed": true
+          },
+          {
+            "name": "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite",
+            "failed": true
+          },
+          {
+            "name": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen",
+            "failed": true
+          },
+          {
+            "name": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically",
+            "failed": true
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.TcxActivityImportTest",
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "cases": [
+          {
+            "name": "extensionElementsCannotInjectActivityOrLapTotals",
+            "failure": "java.lang.NullPointerException"
+          },
+          {
+            "name": "invalidReceptionTimestampCannotOverflowFutureDateGuard",
+            "failure": "java.lang.AssertionError: expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.TcxActivityImportTest",
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "cases": [
+          {
+            "name": "declaredSportIsNeverSilentlyTruncated",
+            "failure": "java.lang.AssertionError: expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown"
+          },
+          {
+            "name": "duplicateLapMetricsCannotMakeAnIncompleteTotalAppearComplete",
+            "failure": "java.lang.AssertionError: expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown"
+          }
+        ]
+      }
+    ]
+  },
+  "corrected": {
+    "executions": 122,
+    "failures": 0,
+    "results": [
+      {
+        "module": "engine-core",
+        "suite": "com.programmesport.EncryptedBackupTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:17:19.410Z",
+        "cases": [
+          "refusesWeakOrUnboundedPasswordAndOversizedPayload",
+          "roundTripIsRandomAndDoesNotExposePlaintext",
+          "rejectsTruncationTrailingDataAndUnsupportedFormat",
+          "wrongPasswordAndCorruptedCiphertextReleaseNoPlaintext",
+          "hostileLengthsAndWorkFactorsRejectedBeforeDerivation",
+          "interoperatesWithPythonUtf8Pbkdf2AndAesGcm"
+        ]
+      },
+      {
+        "module": "engine-core",
+        "suite": "com.programmesport.InputSecurityTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T01:54:53.368Z",
+        "cases": [
+          "csvCellsCannotBecomeSpreadsheetFormulaeEvenWithLeadingWhitespace",
+          "malformedUtf8IsRejectedInsteadOfSilentlyReplacingTheJournalText",
+          "largestReadBoundDoesNotOverflowBeforeReadingOneByte",
+          "deeplyNestedUnusedNetworkFieldsCannotExhaustTheParserStack",
+          "escapedQuotesAndBracketsInUserNotesDoNotCountAsStructure",
+          "encodedJournalPayloadGetsItsOwnDepthCheckBeforeDeserialization",
+          "byteLimitStopsAtTheFirstExtraByteAndRejectsStalledReaders",
+          "oversizedEventCountIsRejectedBeforeBuildingIndexesOrReplayingHistory"
+        ]
+      },
+      {
+        "module": "engine-core",
+        "suite": "com.programmesport.PortableHealthBackupTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T01:54:56.120Z",
+        "cases": [
+          "emptyArchiveIsAuthenticatedAndEveryWriteIsRandomized",
+          "wrongPasswordAndTamperedManifestNeverReachTheConsumer",
+          "hostileEnvelopeLengthIsRejectedBeforeAnyLargeAllocation",
+          "sourceOrDestinationFailureCleansEncryptedTemporaryFile",
+          "partFromAnotherValidArchiveCannotBeSplicedUnderAnAuthenticatedManifest",
+          "genuineTwoPartArchiveRestoresExactBytesOnDistinctReaderWithoutPlainSpool",
+          "partialConsumerAndOldJournalFormatAreExplicitlyRejected",
+          "corruptedPartTruncatedArchiveAndAppendedBytesCannotSucceed"
+        ]
+      },
+      {
+        "module": "engine-core",
+        "suite": "com.programmesport.GpxImportTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:17:23.321Z",
+        "cases": [
+          "routesAndTracksRemainSeparateIncludingGpx10",
+          "entitiesSizeAndMalformedXmlAreRejected",
+          "openTrackIsNotArtificiallyClosedAndTimesAreNotAnActivity",
+          "gapsAndAltitudeJumpsBetweenSegmentsAreNotCounted",
+          "longNamesFailExplicitlyInsteadOfBecomingATruncatedSuccessfulImport",
+          "invalidCoordinatesOrPartialAltitudeNeverBecomeInventedValues",
+          "truncatedElevationMustNotTurnInvalidSourceIntoAValidScalar",
+          "exportAndImportPreserveAllSegmentsAndEscapedName",
+          "extensionPointsCannotInjectGeometry"
+        ]
+      },
+      {
+        "module": "engine-core",
+        "suite": "com.programmesport.ScreenFailuresTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:17:31.432Z",
+        "cases": [
+          "the sentence says what failed and what was not changed",
+          "developer trace never copies private exception payloads or causes",
+          "an out of memory error is never absorbed",
+          "an error that is not a virtual machine error is presented, not propagated",
+          "the developer trace is bounded and keeps only project frames",
+          "a cause is named without unrolling a second trace",
+          "the sentence carries the type but never the message"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.ConversationManagementTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:18:55.022Z",
+        "cases": [
+          "searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives[34]",
+          "deleting a conversation removes every turn beyond the first page[34]",
+          "renaming and archiving a conversation does not touch its turns[34]",
+          "searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives",
+          "deleting a conversation removes every turn beyond the first page",
+          "renaming and archiving a conversation does not touch its turns"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:20:06.248Z",
+        "cases": [
+          "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite[34]",
+          "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]",
+          "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]",
+          "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite",
+          "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen",
+          "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.NetworkSecurityTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:18:53.679Z",
+        "cases": [
+          "redirectsAndInvalidUtf8AreNotAcceptedOrCached",
+          "unexpectedHostsPortsCredentialsAndSchemesAreRejectedBeforeAnyConnection",
+          "cachedContentCannotBypassTheNetworkSizeLimit"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:19:40.070Z",
+        "cases": [
+          "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls[34]",
+          "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation[34]",
+          "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+          "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+        "tests": 32,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:19:41.424Z",
+        "cases": [
+          "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider[34]",
+          "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition[34]",
+          "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration[34]",
+          "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt[34]",
+          "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission[34]",
+          "approximatePermissionCanUseGpsWithoutAnyNetworkProvider[34]",
+          "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart[34]",
+          "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint[34]",
+          "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix[34]",
+          "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops[34]",
+          "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy[34]",
+          "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn[34]",
+          "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint[34]",
+          "activationWithoutPermissionIsDeniedAndDoesNotReadProviders[34]",
+          "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence[34]",
+          "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty[34]",
+          "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+          "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+          "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+          "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+          "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+          "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+          "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+          "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+          "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+          "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+          "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+          "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+          "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+          "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+          "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+          "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:19:12.927Z",
+        "cases": [
+          "concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData",
+          "historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard",
+          "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.PrivacyOwnerRecoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:19:58.623Z",
+        "cases": [
+          "threeOwnersGlobalLockAndOldWindowReleaseRemainIndependent[34]",
+          "threeOwnersGlobalLockAndOldWindowReleaseRemainIndependent"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.AppLockControllerTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:18:54.783Z",
+        "cases": [
+          "DisableRequiresAnotherAuthenticationAndSaveFailureKeepsTheLock",
+          "CancellingOrFailingNeverUnlocksAndOldCallbacksAreIgnored",
+          "CredentialScreenCanReturnProofButBackgroundNeverShowsContent",
+          "DelayedProofAndExpiredChallengeDoNotUnlock",
+          "DefaultIsOffAndOnlyNativeSuccessCanEnableIt"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:19:21.661Z",
+        "cases": [
+          "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+          "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:20:00.870Z",
+        "cases": [
+          "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen[34]",
+          "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal[34]",
+          "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]",
+          "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions[34]",
+          "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen",
+          "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal",
+          "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen",
+          "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:19:50.592Z",
+        "cases": [
+          "cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen[34]",
+          "committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache[34]",
+          "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]",
+          "cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen",
+          "committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache",
+          "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen"
+        ]
+      },
+      {
+        "module": "app-ui",
+        "suite": "com.programmesport.TcxActivityImportTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "timestamp": "2026-10-09T02:18:54.450Z",
+        "cases": [
+          "declaredSportIsNeverSilentlyTruncated",
+          "extensionElementsCannotInjectActivityOrLapTotals",
+          "invalidReceptionTimestampCannotOverflowFutureDateGuard",
+          "lap totals are used once and trackpoint distances are not added",
+          "external entities and future timestamps are rejected",
+          "duplicateLapMetricsCannotMakeAnIncompleteTotalAppearComplete",
+          "missing lap metrics remain unknown rather than reporting a partial total"
+        ]
+      }
+    ]
+  },
+  "python": {
+    "executions": 34,
+    "failures": 0,
+    "suites": {
+      "test_check_repository": 15,
+      "test_merged_manifest": 4,
+      "test_security_gates": 9,
+      "test_tooling_advisories": 6
+    }
+  },
+  "static_checks": [
+    "check_cloud_activation: OK",
+    "check_workflow_self_trigger: 12 workflows / 9 push bounded",
+    "check_gradle_scripts: 8 scripts OK"
+  ],
+  "parser_probe": {
+    "gradle_init": "tools/platform-2027/parser_security_probe.gradle",
+    "tests_copied_exactly": [
+      "connectors/src/test/kotlin/com/programmesport/TcxActivityImportTest.kt",
+      "connectors/src/test/kotlin/com/programmesport/NetworkSecurityTest.kt"
+    ],
+    "reason": "Direct connectors test task unavailable offline: six older locked runtime artifacts not cached. Actual Work parser implementation tested via app-ui test runtime, no substitution of production code."
+  },
+  "tooling_inventory": "Complete after online strict resolution; 134 distinct coordinates, fresh OSV complete with no known advisory",
+  "limits": [
+    "Framework SQLite and Java AEAD; SQLCipher JNI and real Keystore not tested",
+    "No real OS death, power-loss, Galaxy capture/biometric/OEM/GPS/GPU or flash erasure proof",
+    "Merged preview manifest without proprietary Samsung SDK; no APK built",
+    "Full historical repository scan remains incomplete/blocking due to missing Git ancestor objects"
+  ],
+  "reconciled_work_parent": "add13efe2dbf56e85888f0a04885f4ba272ef10f",
+  "merged_manifest_policy": {
+    "passed": true,
+    "checks": 21,
+    "proof": "security-merged-policy.json"
+  }
+}

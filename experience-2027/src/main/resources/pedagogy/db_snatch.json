@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "db_snatch",
+ "purposeFr": "Amener un haltère du sol au-dessus de la tête, d’un bras, en un geste rapide porté par les jambes et les hanches.",
+ "setup": [
+  "Haltère au sol entre les pieds, pieds écartés comme les hanches.",
+  "Pliez hanches et genoux pour saisir la poignée d’une main, dos stable, l’autre bras libre."
+ ],
+ "execution": [
+  "Poussez le sol, puis étendez vivement les hanches, haltère près du corps.",
+  "Tirez le coude vers le haut, puis passez sous l’haltère pour le recevoir bras tendu au-dessus de l’épaule.",
+  "Stabilisez sans pencher le buste et redressez-vous.",
+  "Ramenez l’haltère à l’épaule, puis entre les pieds sous contrôle ; changez de main comme le prévoit la séance."
+ ],
+ "breathingFr": "Inspirez et gainez avant de décoller l’haltère, soufflez à la réception.",
+ "keyPoints": [
+  "L’haltère monte près du corps.",
+  "Le bras se verrouille au-dessus de l’épaule, sans pencher le buste.",
+  "L’autre bras reste libre, loin de la trajectoire."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer l’haltère en arc loin devant soi.",
+   "fixFr": "Gardez-le près du corps, coude haut, comme pour remonter une fermeture."
+  },
+  {
+   "errorFr": "Recevoir le coude plié puis pousser.",
+   "fixFr": "Passez sous l’haltère et verrouillez d’un coup ; allégez."
+  },
+  {
+   "errorFr": "Laisser retomber l’haltère d’un coup du haut vers le sol.",
+   "fixFr": "Ramenez-le d’abord à l’épaule, puis à la hanche, puis au sol."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des hanches ; l’épaule et le tronc tiennent l’haltère en haut.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule, au poignet ou dans le dos, ou si l’haltère n’est plus contrôlé au-dessus de la tête.",
+ "easierFr": "Décomposez avec un objet très léger sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

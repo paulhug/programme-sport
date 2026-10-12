@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteMathTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-04T12:16:03.204Z" hostname="683851a5e427" time="0.058">
+  <properties/>
+  <testcase name="IgnPoiArrayNamesAndCitiesAreNotSilentlyDiscarded" classname="com.programmesport.RouteMathTest" time="0.001"/>
+  <testcase name="allModesAskForFootRoutingAndRoadConstraintsAreExplicit" classname="com.programmesport.RouteMathTest" time="0.007"/>
+  <testcase name="nonPedestrianAndWrongDistanceResponsesCannotBePresentedAsValidLoops" classname="com.programmesport.RouteMathTest" time="0.01"/>
+  <testcase name="outboundOnlyGeometryCannotBecomeALoopByChangingTheLabel" classname="com.programmesport.RouteMathTest" time="0.002"/>
+  <testcase name="plannedRoutesSurviveBackupWithoutBecomingCompletedActivities" classname="com.programmesport.RouteMathTest" time="0.017"/>
+  <testcase name="unknownAltitudeStaysUnknownAndAscentIgnoresTinyOscillations" classname="com.programmesport.RouteMathTest" time="0.001"/>
+  <testcase name="gpxContainsTheMeasuredGeometryAndEscapesUserText" classname="com.programmesport.RouteMathTest" time="0.013"/>
+  <testcase name="restrictedAccessIsRejectedEvenWhenTheServiceSaysPedestrian" classname="com.programmesport.RouteMathTest" time="0.002"/>
+  <testcase name="minutesNeedAnExplicitPaceAndDoNotInventOne" classname="com.programmesport.RouteMathTest" time="0.002"/>
+  <testcase name="realPublicRouteIsClosedAndUsesTheRunnersPaceInsteadOfPedestrianDuration" classname="com.programmesport.RouteMathTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

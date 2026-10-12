@@ -1,0 +1,59 @@
+{
+  "base_work_sha": "45d73aa3b199a8c20694b370d5b98b96ab6d1f6a",
+  "tests": [
+    {
+      "pattern": "test_ci_*.py",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "pattern": "test_check_repository.py",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "pattern": "test_check_workflow*.py",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "pattern": "test_samsung_ci.py",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "total": 83,
+  "baseline_counterexamples": {
+    "history_tests": 6,
+    "valid_branch_shell_injection": 1
+  },
+  "yaml_workflows": 12,
+  "bash_scripts_parsed": 32,
+  "apk_built": false,
+  "ci_run": false,
+  "native_or_galaxy_validation": false,
+  "dex_proof": "Synthetic tables and mocked ZIP transport only; actual Preview DEX remains to prove in CI",
+  "history": {
+    "complete": false,
+    "scope": "reachable-history",
+    "path_blob_pairs": 1870,
+    "finding_counts": {
+      "history-incomplete": 1,
+      "blob-unavailable": 1819
+    },
+    "reason": "Native Git auth unavailable; exact Work snapshot/index with selected blobs only; immediate parent add13efe absent locally"
+  },
+  "zip_fixture": {
+    "path": "docs/design-v2/samsung-health-reference-originals.zip",
+    "blob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+    "sha256": "1d7f9a940a1b1ad23cb3bad937e55d92dd88b022d33a90b515d0401df1bb87d0"
+  }
+}

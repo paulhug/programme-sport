@@ -36,11 +36,11 @@ object RouteCollection {
                 result +=
                     route.copy(
                         name =
-                            if (request.venue == null) "Boucle ${result.size + 1}" else route.name
+                            if (request.venue == null && request.shape==RouteShape.GENERATED_LOOP) "Boucle ${result.size + 1}" else route.name
                     )
             }
         }
-        val target = if (request.venue == null) RouteMath.target(request) else 0.0
+        val target = RouteItinerary.target(request) ?: 0.0
         return when (request.mode) {
             RunMode.HILLS ->
                 result.sortedWith(

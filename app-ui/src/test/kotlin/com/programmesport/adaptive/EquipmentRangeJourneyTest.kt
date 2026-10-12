@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -26,7 +25,59 @@ import org.robolectric.annotation.GraphicsMode
 class EquipmentRangeJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+    // Record the real target and every window without changing the gesture or its budget.
+    // These files contain only this synthetic fixture; they are not delivery artefacts.
+    private fun calibrationDiagnostics(stage: String) {
+        try {
+            val output = File("build/reports/v2-run53/equipment-range-api${android.os.Build.VERSION.SDK_INT}-$stage.txt")
+            output.parentFile!!.mkdirs()
+            val target = runCatching {
+                compose.onNodeWithText("Prendre des repères sur un exercice")
+                    .fetchSemanticsNode().let {
+                        "id=${it.id}; boundsInRoot=${it.boundsInRoot}; boundsInWindow=${it.boundsInWindow}"
+                    }
+            }.getOrElse { "Target unavailable: ${it.javaClass.simpleName}" }
+            val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+            val rootCount = roots.fetchSemanticsNodes().size
+            val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+            output.writeText(buildString {
+                appendLine("stage=$stage; wallNano=${System.nanoTime()}; composeClockMs=${compose.mainClock.currentTime}")
+                appendLine("target=$target")
+                appendLine("roots=$rootCount; latestDialogShowing=${org.robolectric.shadows.ShadowDialog.getLatestDialog()?.isShowing}")
+                appendLine("loaded=${vm.state.value.loaded}; busy=${vm.busy.value}; entries=${vm.state.value.entries.size}; message=${vm.message.value}")
+                appendLine("calibrationChoiceCount=${compose.onAllNodesWithTag("choice-Exercice à évaluer").fetchSemanticsNodes().size}")
+                repeat(rootCount) { index ->
+                    appendLine("--- window root $index ---")
+                    appendLine(roots[index].printToString())
+                }
+            })
+            if (stage == "timeout") {
+                // CI skips delivery on a red gate. Keep the pre/post tap coordinates
+                // visible in its log, then the failure tree, without dumping every tree.
+                for (previous in listOf("after-scroll-before-tap", "after-tap")) {
+                    val snapshot = File(output.parentFile,
+                        "equipment-range-api${android.os.Build.VERSION.SDK_INT}-$previous.txt")
+                    if (snapshot.isFile) println(snapshot.readLines().take(5).joinToString("\n"))
+                }
+                println(output.readText())
+            }
+        } catch (error: Exception) {
+            // Diagnostics must never replace the original click/timeout failure.
+            println("Calibration diagnostic unavailable ($stage): ${error.javaClass.simpleName}")
+        }
+    }
+
+    private fun click(text: String) {
+        val node = compose.onNodeWithText(text)
+        if (text in setOf("Enregistrer", "Commencer cette séance")) node.assertIsDisplayed().performClick()
+        else if (text == "Prendre des repères sur un exercice") {
+            node.performScrollTo().assertIsDisplayed().assertIsEnabled()
+            calibrationDiagnostics("after-scroll-before-tap")
+            node.performClick()
+            calibrationDiagnostics("after-tap")
+        }
+        else node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+    }
 
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
@@ -42,21 +93,23 @@ class EquipmentRangeJourneyTest {
     @Test
     fun EditMachineBoundsThenChooseExactWorkAndWarmupLoads() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded
         }
         val exercise = vm.pack.exercises.first { it.id == "lat_pulldown" }
         val machine =
             vm.pack.equipment
                 .first { it.id in exercise.equipment && it.kind == LoadKind.MACHINE }
                 .copy(confirmed = true, values = listOf(10.0, 70.0))
-        runBlocking { vm.repo.put("equipment", machine.id, Codec.json.encodeToString(machine)) }
+        compose.repositoryFixture { vm.repo.put("equipment", machine.id, Codec.json.encodeToString(machine)) }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             vm.state.value.equipment.any { it.id == machine.id && it.confirmed }
         }
-        compose.onNodeWithText("Exercices").performClick()
+        // Open the real Training → exercise library → equipment path.
+        compose.openProductDestination("exercises")
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("open-equipment").performClick()
         click(machine.name + " · confirmé")
         compose.onNodeWithText("Charge minimale affichée (kg)").assertTextContains("10")
@@ -73,21 +126,39 @@ class EquipmentRangeJourneyTest {
         }
         picture.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         click("Enregistrer")
-        compose.waitUntil(15000) {
-            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+        compose.awaitOrDump("les bornes enregistrées et le formulaire matériel fermé", 15000) {
             !vm.busy.value &&
-                vm.state.value.equipment.firstOrNull { it.id == machine.id }?.hasRange == true
+                vm.state.value.equipment.firstOrNull { it.id == machine.id }?.hasRange == true &&
+                compose.onAllNodesWithText("Enregistrer").fetchSemanticsNodes().isEmpty()
         }
-        // Let the save snackbar finish before tapping the control it may cover.
-        compose.mainClock.advanceTimeBy(5000)
-        compose.waitForIdle()
-        compose.onNodeWithText("Aujourd’hui").performClick()
+        // A virtual delay can run before collectAsState/LaunchedEffect has shown the save
+        // snackbar. Only its real completion clears vm.message. Synchronize the semantics
+        // on every turn so a late UI emission cannot leave a message over the lower row.
+        compose.awaitOrDump("le message d’enregistrement fermé avant le clic de calibration", 10000) {
+            vm.message.value == null &&
+                compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty()
+        }
+        val savedMachine = vm.state.value.equipment.single { it.id == machine.id }
+        assertEquals(10.0, savedMachine.minKg!!, 0.0)
+        assertEquals(70.0, savedMachine.maxKg!!, 0.0)
+        val savedEntries = vm.state.value.entries.toList()
+        compose.openProductDestination("training")
+        // Coach completes off the Compose dispatcher. Its rendered proposal expands the
+        // content above calibration; scroll only after that real layout transition.
+        compose.awaitOrDump("la proposition d’entraînement rendue avant le clic de calibration", 10000) {
+            compose.onAllNodesWithTag("training-home-next").fetchSemanticsNodes().isNotEmpty()
+        }
         click("Prendre des repères sur un exercice")
-        compose.waitUntil(10000) {
-            compose
-                .onAllNodesWithTag("choice-Exercice à évaluer")
-                .fetchSemanticsNodes()
-                .isNotEmpty()
+        try {
+            compose.awaitOrDump("le choix de l’exercice dans le formulaire de calibration", 10000) {
+                compose
+                    .onAllNodesWithTag("choice-Exercice à évaluer")
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+        } catch (error: AssertionError) {
+            calibrationDiagnostics("timeout")
+            throw error
         }
         field("Rechercher un mouvement", exercise.fr)
         choose("Exercice à évaluer", exercise.fr)
@@ -96,6 +167,9 @@ class EquipmentRangeJourneyTest {
         compose.onNodeWithTag("calibration-confirm").performScrollTo().performClick()
         click("Vérifier la prise de repères")
         compose.onNodeWithText("Repères · ${exercise.fr}").assertExists()
+        assertEquals(savedEntries, vm.state.value.entries)
+        assertNull(vm.state.value.live)
+        assertTrue(vm.state.value.activities.isEmpty())
         click("Commencer cette séance")
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()

@@ -3,51 +3,162 @@ package com.programmesport.adaptive
 import com.programmesport.*
 import java.time.ZoneId
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
-internal data class AssistantReply(val interpretation: AssistantInterpretation, val evidence: List<Entry>,
-    val analysis: CoachTrajectory?, val receipt: String, val knowledge: List<KnowledgeHit>, val turn: AssistantTurn, val insights: List<AssistantInsight> = emptyList())
+/**
+ * Un tour de l'Assistant tel que l'écran le reçoit : le tour enregistré (réponse, faits du moteur,
+ * cartes, diagnostic), et le plan du moteur qui l'a produit.
+ */
+internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantTurnPlan, val stopped: Boolean = false,
+    /** Fil effacé pendant la réponse (C04) : le tour n'a pas été écrit et ne doit rien déclencher. */
+    val discarded: Boolean = false) {
+    val proposal: AssistantProposal get() = plan.proposal
+}
 
-/** All side effects stay in trusted application code. Model prose is never an execution receipt. */
-internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack: Pack,
-    backend: LocalLanguageBackend?, text: String, conversation: String): AssistantReply {
+/** Ce que le moteur sait de la personne, construit depuis l'instantané de l'application. */
+internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId = ZoneId.systemDefault()) = AssistantWorld(
+    pack = pack,
+    input = state.input(pack).copy(activities = assistantActivities(state)),
+    goals = state.goals,
+    programs = state.goalPrograms,
+    activities = assistantActivities(state),
+    observations = state.observations,
+    pain = state.pain,
+    tests = state.tests,
+    settings = state.settings,
+    now = now,
+    zone = zone,
+)
+
+/** Legacy voluntary file records are classified by journal transport metadata, never display names. */
+private fun assistantActivities(state: Snapshot): List<Activity> {
+    val files = state.entries.filter { it.kind == "raw_activity" && it.source == "tcx" }.map { it.entity }.toSet()
+    if (files.isEmpty()) return state.activities
+    fun typed(source: Source) = if (source.dataDomain == null && source.recordId in files)
+        source.copy(dataDomain = SourceDataDomain.USER_FILE) else source
+    return state.activities.map { it.copy(sources = it.sources.map(::typed), fieldSources = it.fieldSources.mapValues { (_, v) -> typed(v) }) }
+}
+
+/**
+ * La description de la conversation que le moteur d'inférence doit tenir pour ce fil — celle que
+ * l'écran fait préparer à l'ouverture, identique à celle que le tour suivant enverra.
+ */
+internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pack: Pack, conversation: String, now: Long): ChatConversation {
+    val world = AssistantModelPrivacy.world(assistantWorld(state, pack, now))
+    val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), world.sources, now, world.zone)
+    val previous = repo.conversation(conversation, PREVIOUS_TURNS)
+    return ChatConversation(
+        key = AssistantConversationPrompt.key(conversation, preface),
+        preface = preface,
+        replay = AssistantConversationPrompt.replay(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess)),
+        turnCount = repo.conversationTurnCount(conversation),
+        correction = AssistantConversationPrompt.correction(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess)),
+        // La même bibliothèque que le tour enverra : la conversation préparée a donc l'outil.
+        library = if (!JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
+    )
+}
+
+/** Ce que le moteur relit d'un fil : assez pour les référents, sans tout relire. */
+private const val PREVIOUS_TURNS = 12
+
+/**
+ * Un tour complet. Tous les effets restent dans le code de confiance de l'application : la prose
+ * du modèle n'est jamais un reçu d'exécution, et rien n'est écrit au journal sans la revue.
+ *
+ * L'enregistrement du tour est fait hors annulation : une réponse déjà affichée, même
+ * interrompue, doit survivre à la fermeture de l'écran — sinon le fil rouvert ne la montre plus.
+ */
+internal suspend fun interpretAssistant(
+    repo: Repository,
+    state: Snapshot,
+    pack: Pack,
+    backend: LocalChatBackend?,
+    text: String,
+    conversation: String,
+    health:AssistantHealthPort?=null,
+    selectedContext:AssistantContextSelection?=null,
+    /** Ticket opened synchronously at Send; the repository is the sole commit/erasure boundary. */
+    lease: AssistantCommitLease? = null,
+    resumeNote: String? = null,
+    onChunk: (String) -> Unit = {},
+): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
+    val commitLease = lease ?: repo.beginAssistantCommit(conversation)
+    try {
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
-    val recent = repo.conversation(conversation,4)
-    val initialEvidence = repo.retrieveMemory(MemoryQuery.fromNaturalText(text.take(1000),zone))
-    val interpretation = if (backend == null) {
-        AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
+    val previous = repo.conversation(conversation, PREVIOUS_TURNS)
+    val selectedMetric=selectedContext?.healthMetric
+    // An explicit selector carries identity only. Consent precedes opening the archive, and the
+    // current archive/corrections are read at Send. Safety questions retain the triage pipeline.
+    val healthAnswer=if(AssistantHealthRequests.safetyQuestion(text))null else if(selectedMetric!=null) {
+        val from=java.time.Instant.ofEpochMilli(selectedMetric.from)
+        val until=java.time.Instant.ofEpochMilli(selectedMetric.until)
+        when {
+            !state.settings.assistantHealthAccess -> AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.")
+            java.time.Duration.between(from,until)>java.time.Duration.ofDays(3661) ->
+                AssistantHealthAnalysis.unavailable("La période choisie est trop longue ; choisissez au plus dix ans dans Santé.")
+            health==null -> AssistantHealthAnalysis.unavailable("La lecture de l’archive choisie n’est pas disponible.")
+            else -> health.read(AssistantHealthScope(AssistantHealthNeed.METRIC,from,until,zone,true,metric=selectedMetric))
+        }
     } else {
-        val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
-        try {
-            val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
-            AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
-        } catch (e: CancellationException) { throw e }
-        catch (_: Exception) {
-            // Do not expose native exception messages, prompt fragments or model output in logs/UI.
-            AssistantInterpretation(AssistantProposal(text,emptyList(),listOf("La réponse locale n’a pas pu être validée. Reformulez ou utilisez un formulaire.")),model=backend.modelId)
+        val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),zone)
+        if(healthScope==null || health==null)null else if(!state.settings.assistantHealthAccess)
+            AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
+    }
+    val outcome = AssistantTurnRunner.run(
+        text = text,
+        world = assistantWorld(state, pack, now, zone),
+        previous = previous,
+        conversationId = conversation,
+        instructions = ContentPack.assistantChatInstructions(),
+        backend = backend,
+        modelEnabled = state.settings.localAssistantEnabled,
+        onChunk = { chunk -> if (repo.assistantCommitCurrent(commitLease)) onChunk(chunk) },
+        turnCount = repo.conversationTurnCount(conversation),
+        healthAnswer = healthAnswer,
+        selectedContext = selectedContext,
+        resumeNote = resumeNote,
+    )
+    val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
+    val turn = AssistantTurn(
+        id = UUID.randomUUID().toString(),
+        conversation = conversation,
+        at = now,
+        userText = text,
+        answer = outcome.answer,
+        model = model,
+        engineReport = outcome.report,
+        engineFacts = outcome.plan.facts,
+        actions = outcome.plan.actions,
+        recalibration = outcome.plan.recalibration,
+        selectedContext = selectedContext,
+        healthContextUsed = state.settings.assistantHealthAccess && (state.observations.isNotEmpty() ||
+            assistantActivities(state).any(AssistantModelPrivacy::containsHealth) || healthAnswer != null),
+    )
+    val written = withContext(NonCancellable) {
+        try { repo.commitAssistantTurn(commitLease, turn); true }
+        catch (c: kotlinx.coroutines.CancellationException) {
+            if (repo.assistantCommitCurrent(commitLease)) throw c
+            false
         }
     }
-    val evidence = interpretation.retrieval.flatMap { repo.retrieveMemory(it) }.distinctBy { it.id }.take(30)
-    // New pain/activities must be confirmed before they can influence a prescription.
-    val analysis = if(interpretation.analyses.isNotEmpty() && interpretation.proposal.intents.isEmpty())
-        withContext(Dispatchers.Default) { Coach.build(pack,state.input(pack),state.tests,now) } else null
-    val knowledge = interpretation.knowledgeQueries.flatMap { KnowledgePacks.search(KnowledgePacks.embedded(),it) }.distinctBy {it.document.id}.take(8)
-    val receipt = buildString {
-        append("${interpretation.proposal.intents.size} modification(s) proposée(s), sans enregistrement automatique. ")
-        if(interpretation.navigation.isNotEmpty()) append("${interpretation.navigation.size} destination(s) trouvée(s). ")
-        if(interpretation.retrieval.isNotEmpty()) append("${evidence.size} premier(s) fait(s) retrouvé(s) ; pages supplémentaires consultables. ")
-        if(interpretation.analyses.isNotEmpty()) append(if(analysis==null) "Confirmez les déclarations avant de recalculer la séance." else "Analyse du moteur local disponible.")
-    }
-    val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})
-    repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
-    return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn,
-        withContext(Dispatchers.Default) {assistantInsights(state,pack,interpretation,analysis,now)})
+    return AssistantReply(turn, outcome.plan, outcome.stopped, discarded = !written)
+    } finally { repo.closeAssistantCommit(commitLease) }
+}
+
+/**
+ * La proposition d'écriture d'un tour passé, reconstruite par le moteur à partir de ce qui a été
+ * dit — ce qui permet à la carte « Enregistrer » de survivre à la fermeture de l'application sans
+ * stocker une intention à côté du journal. Le moteur est déterministe : même phrase, même
+ * contexte, même proposition.
+ */
+internal suspend fun assistantProposalFor(repo: Repository, state: Snapshot, pack: Pack, turn: AssistantTurn): AssistantProposal {
+    val previous = repo.conversation(turn.conversation, 13).filter { it.at < turn.at && it.id != turn.id }
+    return AssistantTurnPlanner.plan(turn.userText, assistantWorld(state, pack, turn.at), previous).proposal
 }
 
 internal fun memoryLabel(entry: Entry): String = runCatching {
@@ -59,19 +170,3 @@ internal fun memoryLabel(entry: Entry): String = runCatching {
         else -> "${entry.kind} · donnée du journal"
     }
 }.getOrDefault("Donnée historique")
-
-/** Called only after the canonical transaction succeeded, never on a model's assertion. */
-internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply: AssistantReply): AssistantReply {
-    val now=System.currentTimeMillis()
-    val current=Snapshot(repo.current(),true)
-    val analysis=if(reply.interpretation.analyses.isNotEmpty()) {
-        withContext(Dispatchers.Default) {Coach.build(pack,current.input(pack),current.tests,now)}
-    } else null
-    val receipt="Déclarations confirmées et enregistrées dans le journal local."+
-        if(analysis!=null) " Analyse recalculée avec ces déclarations." else ""
-    val turn=reply.turn.copy(answer=receipt,confirmed=true)
-    repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
-    return reply.copy(receipt=receipt,analysis=analysis,turn=turn,
-        insights=withContext(Dispatchers.Default) {assistantInsights(current,pack,reply.interpretation,analysis,now)},
-        interpretation=reply.interpretation.copy(proposal=reply.interpretation.proposal.copy(intents=emptyList())))
-}

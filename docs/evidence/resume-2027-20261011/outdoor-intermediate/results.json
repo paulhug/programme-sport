@@ -1,0 +1,306 @@
+{
+  "phase": "outdoor-intermediate",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "240bbcfe37e6177c7b3b5ec05c9c12171a102035c7b2b2e9457c76a3fdeb9c06",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GpxImportOwnershipTest",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "invalidatedPlannerNeverReceivesTheLateFileOrSuccessMessage",
+          "seconds": 2.194,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "acceptedImportKeepsTheRequestedTravelAndWritesNoCanonicalActivity",
+          "seconds": 10.06,
+          "failed": true,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NavigationRoutesTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "the product hub opens the profile",
+          "seconds": 7.004,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens synchronisation",
+          "seconds": 0.432,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens Today",
+          "seconds": 0.489,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub actually opens the file import",
+          "seconds": 0.345,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens the goals trajectory",
+          "seconds": 0.425,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the body map and not the route planner",
+          "seconds": 0.37,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the programmes hub",
+          "seconds": 0.463,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the local health destination and keeps imports in the source hub",
+          "seconds": 0.571,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens the exercise library",
+          "seconds": 0.442,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the quick access shortcut for tests opens the tests screen",
+          "seconds": 0.398,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub does not claim a synchronisation that never happened",
+          "seconds": 0.283,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens the assistant",
+          "seconds": 0.27,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub actually opens Health Connect",
+          "seconds": 0.379,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens routes",
+          "seconds": 0.4,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the feature finder opens the body map",
+          "seconds": 0.358,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens settings",
+          "seconds": 0.159,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the product hub opens guided tests",
+          "seconds": 0.227,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the bottom bar opens progress",
+          "seconds": 0.305,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "the sync hub actually opens Samsung Health",
+          "seconds": 0.298,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination",
+          "seconds": 7.987,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteControllerTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+          "seconds": 0.12,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+          "seconds": 0.01,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+          "seconds": 1.016,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+          "seconds": 0.012,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+          "seconds": 0.028,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+          "seconds": 0.207,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+          "seconds": 0.148,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aLateCancelledResponseCannotReplaceASavedRoute",
+          "seconds": 0.014,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+          "seconds": 0.015,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+          "seconds": 0.006,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+          "seconds": 0.011,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "retryUsesTheExactOriginalRequestAfterANetworkError",
+          "seconds": 0.005,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+          "seconds": 0.003,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteImportOwnershipTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "cancellationDiscardsFileAndDoesNotPublishCompletion",
+          "seconds": 0.057,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "callbackInvalidationCannotBeOverwrittenByItsOwnResult",
+          "seconds": 0.013,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "newerFileWinsEvenWhenTheOldReaderIgnoresCancellation",
+          "seconds": 0.068,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 40,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  }
+}

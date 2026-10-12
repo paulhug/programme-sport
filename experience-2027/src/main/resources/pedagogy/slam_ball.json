@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "exerciseId": "slam_ball",
+ "purposeFr": "Développer la puissance du tronc et des hanches en lançant un ballon lesté contre le sol.",
+ "setup": [
+  "Utilisez un ballon conçu pour être frappé au sol, au rebond faible et connu.",
+  "Espace libre autour de vous ; pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Montez le ballon au-dessus de la tête, bras tendus, sans cambrer.",
+  "Abaissez vivement bras et buste depuis les hanches pour lancer le ballon devant les pieds.",
+  "Laissez-le s’immobiliser, puis ramassez-le en pliant hanches et genoux, dos stable."
+ ],
+ "breathingFr": "Inspirez en montant le ballon, soufflez franchement au lancer.",
+ "keyPoints": [
+  "Le ballon frappe le sol devant les pieds, jamais sur eux.",
+  "Le dos garde sa forme naturelle au ramassage.",
+  "En haut, les côtes restent basses."
+ ],
+ "errors": [
+  {
+   "errorFr": "Cambrer le dos en montant le ballon.",
+   "fixFr": "Gainez, côtes basses ; arrêtez les bras un peu plus bas."
+  },
+  {
+   "errorFr": "Ramasser le ballon dos rond.",
+   "fixFr": "Pliez hanches et genoux comme pour un soulevé de terre."
+  },
+  {
+   "errorFr": "Lancer un ballon qui rebondit haut.",
+   "fixFr": "Utilisez uniquement un ballon prévu pour ce lancer."
+  }
+ ],
+ "feelFr": "Un effort bref du tronc, des épaules et des hanches ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou aux épaules, ou si le ballon rebondit vers vous.",
+ "easierFr": "Soulevez le ballon du sol et montez-le au-dessus de la tête sans lancer.",
+ "harderFr": "Gardez le même ballon et rendez chaque lancer identique.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

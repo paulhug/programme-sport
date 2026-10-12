@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_fly",
+ "purposeFr": "Ouvrir et renforcer la poitrine avec un mouvement en arc, bras presque tendus.",
+ "setup": [
+  "Allongé sur un banc, haltères au-dessus du sternum.",
+  "Coudes légèrement fléchis, pieds au sol."
+ ],
+ "execution": [
+  "Ouvrez les bras en arc de cercle en gardant la même flexion des coudes.",
+  "Arrêtez quand la poitrine s’étire sans douleur, bras à peu près à hauteur du buste.",
+  "Ramenez les haltères au-dessus de la poitrine par le même arc."
+ ],
+ "breathingFr": "Inspirez en ouvrant, expirez en refermant.",
+ "tempoFr": "Ouverture en deux à trois secondes, fermeture régulière.",
+ "keyPoints": [
+  "La flexion des coudes ne change pas.",
+  "Les bras ne descendent pas plus bas que le buste.",
+  "Les haltères ne s’entrechoquent pas en haut."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les coudes et pousser comme un développé.",
+   "fixFr": "Gardez les coudes fixes ; allégez si nécessaire."
+  },
+  {
+   "errorFr": "Descendre trop bas.",
+   "fixFr": "Arrêtez au niveau du buste."
+  }
+ ],
+ "feelFr": "Un étirement puis un travail dans la poitrine.",
+ "stopFr": "Arrêtez si l’avant de l’épaule fait mal en position ouverte.",
+ "easierFr": "Allégez ou réduisez l’ouverture.",
+ "harderFr": "Ralentissez l’ouverture.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

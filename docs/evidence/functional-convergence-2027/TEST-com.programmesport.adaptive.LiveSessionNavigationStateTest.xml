@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveSessionNavigationStateTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-11T01:27:46.753Z" hostname="ef0a05925c46" time="9.02">
+  <properties/>
+  <testcase name="unvalidatedDraftSurvivesReductionAllUniversesAndCommitsOnceAfterResume" classname="com.programmesport.adaptive.LiveSessionNavigationStateTest" time="8.45"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

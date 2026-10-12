@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_push_jerk",
+ "purposeFr": "Lancer deux haltères au-dessus de la tête par une impulsion des jambes et les recevoir bras tendus, genoux fléchis.",
+ "setup": [
+  "Maîtrisez d’abord la poussée avec impulsion aux haltères.",
+  "Haltères posés sur les épaules, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Courte flexion verticale des genoux, puis extension vive des jambes.",
+  "Repassez sous les haltères avec une petite flexion des genoux, bras tendus.",
+  "Stabilisez, redressez les jambes, puis redescendez les haltères aux épaules en amortissant."
+ ],
+ "breathingFr": "Inspirez et gainez avant la flexion, soufflez une fois les bras tendus.",
+ "keyPoints": [
+  "Les deux haltères montent ensemble, à la verticale.",
+  "Les bras sont tendus au moment de la réception.",
+  "Les talons restent au sol pendant la flexion."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser avec les bras sans passer dessous.",
+   "fixFr": "Après l’impulsion, descendez sous les haltères et verrouillez les bras."
+  },
+  {
+   "errorFr": "Laisser un haltère partir sur le côté.",
+   "fixFr": "Allégez et travaillez le geste au ralenti."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes ; les épaules et les bras tiennent les haltères à la réception.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules ou aux poignets, ou dès qu’un haltère n’est plus contrôlé au-dessus de la tête.",
+ "easierFr": "Décomposez sans charge, avec une amplitude réduite et l’aide d’un encadrant.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

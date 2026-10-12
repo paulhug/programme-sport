@@ -133,7 +133,7 @@ class HealthMappingTest {
     }
 
     @Test
-    fun manifestRequestsSixCategoriesAndSeparateOptionalBackgroundPermission() {
+    fun manifestDeclaresArchiveReadFamiliesAndSeparateHistoryBackgroundCapabilities() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val info =
             context.packageManager.getPackageInfo(
@@ -146,20 +146,25 @@ class HealthMappingTest {
                 .filter { it.startsWith("android.permission.health.") }
                 .toSet()
         assertEquals(
-            HealthPermissions.forCategories(HealthCategory.entries.toSet()) +
-                androidx.health.connect.client.permission.HealthPermission
-                    .PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND,
+            com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport.types.keys.map(com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport::permission).toSet() +
+                androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND +
+                androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY,
             health,
         )
-        assertEquals(7, health.size)
-        assertFalse(info.requestedPermissions.orEmpty().any { it.contains("LOCATION") })
+        assertEquals(39, health.size) // 37 distinct metric READ permissions + history + optional background.
+        assertEquals(setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"),
+            info.requestedPermissions.orEmpty().filter { it.contains("LOCATION") }.toSet())
+        assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.ACCESS_WIFI_STATE"))
         assertFalse(
             info.requestedPermissions.orEmpty().any {
-                it.contains("FOREGROUND_SERVICE") ||
-                    it.contains("EXACT_ALARM") ||
+                it.contains("EXACT_ALARM") ||
                     it.contains("WRITE_")
             }
         )
+        // The user-started training runtime now has one explicit specialUse foreground
+        // service. Location/background sensor services remain forbidden.
+        assertEquals(setOf("android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"),
+            info.requestedPermissions.orEmpty().filter { it.contains("FOREGROUND_SERVICE") }.toSet())
         val rationale =
             Intent(Intent.ACTION_VIEW_PERMISSION_USAGE)
                 .addCategory("android.intent.category.HEALTH_PERMISSIONS")

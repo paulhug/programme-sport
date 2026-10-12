@@ -1,0 +1,44 @@
+def snapshotPath=System.getProperty('claudeSnapshot')
+if(!snapshotPath) throw new GradleException('Provide -DclaudeSnapshot=/absolute/immutable/snapshot')
+def manifestFile=new File(System.getProperty('claudeManifest',new File(startParameter.currentDir,'tools/platform-2027/claude-a635-manifest.json').path))
+def manifest=new groovy.json.JsonSlurper().parse(manifestFile)
+if(System.getProperty('claudeProbeSha')!=manifest.commit)
+    throw new GradleException('claudeProbeSha must match the checked snapshot manifest')
+def snapshotRoot=new File(snapshotPath).canonicalFile
+manifest.files.each { entry ->
+    def source=new File(snapshotRoot,entry.path).canonicalFile
+    if(!source.toPath().startsWith(snapshotRoot.toPath()) || !source.isFile())
+        throw new GradleException('Missing snapshot source: '+entry.path)
+    byte[] bytes=source.bytes
+    def digest=java.security.MessageDigest.getInstance('SHA-1')
+    digest.update(('blob '+bytes.length+'\u0000').getBytes('UTF-8'))
+    digest.update(bytes)
+    if(digest.digest().encodeHex().toString()!=entry.gitBlob)
+        throw new GradleException('Snapshot blob differs from reviewed Claude commit: '+entry.path)
+}
+def knownNames=['anatomy-v2','exercise-visual-2027','map-v2','navigation-v2','route-safety-v2','editorial-2027','experience-2027']
+def presentNames=knownNames.findAll { name -> manifest.files.any { it.path.startsWith(name+'/') } }
+def names=System.getProperty('claudeModules',presentNames.join(',')).split(',').toList()
+if(!names || names.any { !knownNames.contains(it) }) throw new GradleException('Unknown Claude probe module')
+if(names.any { !presentNames.contains(it) }) throw new GradleException('Claude module absent from reviewed snapshot')
+settingsEvaluated { settings ->
+    names.each { name -> settings.include(':'+name);settings.project(':'+name).projectDir=new File(snapshotPath,name) }
+}
+gradle.beforeProject { project ->
+    project.tasks.withType(Test).configureEach {
+        systemProperty 'claudeProbeSha',System.getProperty('claudeProbeSha','UNSPECIFIED')
+        if(names.contains(project.name)) workingDir new File(snapshotPath)
+    }
+    // a635 Guide tests require base-fr.json through AnatomyV2.default. Missing upstream test runtime dependency.
+    if(project.name=='exercise-visual-2027' && manifest.commit.startsWith('a635464')) project.afterEvaluate { project.dependencies.add('testRuntimeOnly',project.project(':content')) }
+    if(project.name=='app-ui') project.afterEvaluate {
+        // Keep unrelated probe sources out of compilation when only Editorial changed.
+        if(names.contains('anatomy-v2') && names.contains('exercise-visual-2027'))
+            project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-android-probe'))
+        if(names.contains('editorial-2027'))
+            project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-editorial-probe'))
+        if(names.contains('experience-2027') && System.getProperty('claudeAndroidOverlay'))
+            project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-today-probe'))
+        names.each { project.dependencies.add('testImplementation',project.project(':'+it)) }
+    }
+}

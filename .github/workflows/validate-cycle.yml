@@ -3,9 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Branche ou commit à valider
+        # Aucune valeur par defaut, deliberement. Une valeur par defaut pointant sur une
+        # branche a fait valider, pendant les cycles 0.35 et 0.36, un arbre qui n'etait pas
+        # celui teste : les runs verts portaient sur cycle/mega-beta-90 (0.32.0), pas sur le
+        # commit du cycle. Sans defaut, un dispatch qui omet la reference echoue au lieu de
+        # valider silencieusement autre chose.
+        description: Branche, tag ou commit a valider (obligatoire, aucune valeur par defaut)
         required: true
-        default: lot/coach-multi-objectifs-periodisation
   push:
     branches:
       - 'lot/**'
@@ -28,50 +32,135 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.inputs.source_ref || github.sha }}
           fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       - name: Identifier les sources réellement testées
+        env:
+          SOURCE_REF: ${{ github.event.inputs.source_ref || github.sha }}
         run: |
+          set -euo pipefail
           mkdir -p build/reports/validation
           git rev-parse HEAD > build/reports/validation/source-sha.txt
           git diff --exit-code
-      - uses: actions/setup-java@v4
+          # Rendu lisible dans le log et le résumé du run, pas seulement déposé dans un
+          # artifact : c'est parce que cette information n'était visible nulle part qu'une
+          # série de gates verts a pu porter sur un autre arbre que celui du cycle.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement validées"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Vérifier tout l’historique avant compilation
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --output build/reports/validation/checkout.json
+          python3 tools/check_repository.py --history --output build/reports/validation/repository-history.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
-          gradle-version: '9.6.0'
+          # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
+          cache-disabled: true
       - name: Tests, assemblage et Lint
-        run: >-
-          gradle
-          :content:test
-          :engine-core:test
-          :connectors:test
-          :app-ui:testDebugUnitTest
-          :app-ui:assembleDebug
-          :app-ui:lintDebug
-          toolingInventory
-          --dependency-verification=strict
-          --no-daemon
+        run: |
+          mkdir -p build/reports/validation
+          set -o pipefail
+          ./gradlew \
+            :content:test \
+            :engine-core:test \
+            :connectors:test \
+            :app-ui:testDebugUnitTest \
+            :app-ui:assembleDebug \
+            :app-ui:lintDebug \
+            toolingInventory \
+            --dependency-verification=strict \
+            --no-daemon \
+            --no-build-cache 2>&1 | tee build/reports/validation/gradle.log
       - name: Audit du dépôt et tests d’outillage
         if: ${{ !cancelled() }}
         run: |
-          python3 tools/check_repository.py --history
+          python3 tools/check_compose_imports.py
+          python3 tools/check_sealed_when.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/check_destinations.py
+          python3 tools/check_modal_routes.py
+          python3 tools/check_gradle_scripts.py
+          python3 tools/check_internal_exposure.py
+          python3 tools/check_duplicate_types.py
+          python3 tools/check_journal_kinds.py
+          python3 tools/check_cloud_activation.py
+          python3 tools/check_field_keyboards.py
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories
           python3 tools/audit_dependencies.py --tooling-inventory build/reports/tooling-coordinates.tsv --output build/reports/tooling-advisories
 
-      - uses: actions/upload-artifact@v4
+      - name: Ce qui a échoué, en clair
+        # Derniere etape du job, deliberement : ce recapitulatif tient alors dans les dernieres
+        # lignes du journal et se lit sans le derouler. C'est sa raison d'etre — l'artefact qui
+        # porte les rapports n'est pas telechargeable depuis l'environnement de developpement,
+        # et le journal complet est aux neuf dixiemes des avertissements de depreciation.
+        #
+        # La fin du journal Gradle est reproduite VERBATIM plutot que filtree : une premiere
+        # version filtrait sur des motifs choisis a l'avance et a laisse passer exactement
+        # l'erreur qu'elle devait montrer, parce que le compilateur Kotlin ne la presentait pas
+        # sous la forme attendue. Un filtre ne peut montrer que ce qu'on a su prevoir.
+        if: ${{ failure() }}
+        run: |
+          log=build/reports/validation/gradle.log
+          {
+            echo "===== RECAPITULATIF DE L'ECHEC ====="
+            if [ ! -f "$log" ]; then
+              echo "Aucune sortie Gradle : l'echec precede la compilation."
+            else
+              echo "--- Erreurs du compilateur Kotlin ---"
+              grep -E '^e: |error:' "$log" | head -30 || true
+              echo "--- Tests en echec, avec ce qu'ils ont dit ---"
+              # Lu dans les rapports JUnit XML, pas dans le journal : un echec apparait au fil
+              # de l'execution, souvent des le debut par ordre alphabetique, et la suite le
+              # repousse hors du `tail`. Le run 128 l'a montre — les quatorze noms etaient
+              # lisibles, aucun de leurs messages ne l'etait.
+              python3 tools/report_test_failures.py || true
+              echo "--- Fin du journal Gradle, verbatim ---"
+              tail -n 60 "$log"
+            fi
+            echo "===== FIN DU RECAPITULATIF ====="
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      # Le run 144 a ete rendu ROUGE par cette etape alors que la validation elle-meme etait
+      # verte de bout en bout : « Artifact storage quota has been hit », un plafond de compte
+      # qui n'a rien a voir avec le code. Un faux negatif de cette sorte coute plus cher qu'il
+      # ne rapporte — il transforme chaque run en enquete, et il aurait bloque la construction
+      # de la beta, l'etape de televersement precedant la publication de la Release.
+      #
+      # Le verdict du gate porte donc sur la validation, pas sur le magasin d'artefacts.
+      # L'etape reste visible et reste rouge dans le detail du run : ce qui change est qu'elle
+      # ne decide plus du resultat. La retention est ramenee a quatorze jours, parce que ce
+      # sont ces 1138 fichiers de rapports par run qui remplissent le quota.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: evidence
         if: always()
+        continue-on-error: true
         with:
+          retention-days: 14
           name: validation-evidence
           path: |
             build/reports/validation/source-sha.txt
+            build/reports/validation/checkout.json
+            build/reports/validation/repository-history.json
             data-local/schemas/**/*.json
             app-ui/build/reports/tests/**
             app-ui/build/reports/lint-results-*
@@ -84,3 +173,22 @@ jobs:
             build/reports/tooling-advisories/*.json
             build/reports/tooling-coordinates.tsv
           if-no-files-found: warn
+
+      # Poursuivre sur un echec de televersement ne doit pas vouloir dire le taire. Le run 31
+      # de `build-preview` a montre le cout exact d'un echec masque : deux voies de livraison
+      # mortes en meme temps, un pas rapporte « success », et il fallait compter les artefacts
+      # par l'API pour s'en apercevoir. Ici les preuves sont un confort, pas le livrable — le
+      # gate reste donc vert — mais leur absence se lit dans le journal.
+      - name: Les preuves ont-elles été jointes ?
+        if: always()
+        shell: bash
+        env:
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
+        run: |
+          if [ "$EVIDENCE_OUTCOME" = 'success' ]; then
+            echo 'Preuves de validation jointes au run.'
+          else
+            echo '::warning::Preuves NON jointes (televersement refuse, quota de stockage des'\
+              'artefacts probablement plein). La validation elle-meme n_est pas affectee : son'\
+              'verdict est dans ce journal. Supprimer d_anciens artefacts depuis l_onglet Actions.'
+          fi

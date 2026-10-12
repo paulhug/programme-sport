@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.programmesport.*
 
 @Composable
@@ -20,61 +21,44 @@ fun ProgressScreen(
     measure: () -> Unit,
     exercise: (Exercise) -> Unit,
     tests: () -> Unit = {},
+    /**
+     * Corriger et supprimer une mesure à l'unité. Passés jusqu'à la vue générale plutôt que
+     * laissés à leur valeur par défaut : deux chemins vers le même écran qui n'offrent pas
+     * les mêmes actions est le défaut de structure que le cycle 0.38 a corrigé pour les
+     * objectifs, et le reproduire ici serait le réintroduire ailleurs.
+     */
+    editMeasure: (Observation) -> Unit = {},
+    deleteMeasure: (Observation) -> Unit = {},
+    openHealth: () -> Unit = {},
+    manageGoal: ((String) -> Unit)? = null,
 ) {
-    var section by rememberSaveable { mutableStateOf("overview") }
+    var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
     var requestedExercise by rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(section != "summary") { section = "summary" }
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                section == "overview",
-                { section = "overview" },
-                label = { Text("Vue générale") },
-                modifier = Modifier.weight(1f),
-            )
-            FilterChip(
-                section == "exercise",
-                { section = "exercise" },
-                label = { Text("Par exercice") },
-                modifier = Modifier.weight(1f).testTag("exercise-progress"),
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                section == "quality",
-                { section = "quality" },
-                label = { Text("Par qualité") },
-                modifier = Modifier.weight(1f).testTag("quality-progress"),
-            )
-            FilterChip(
-                section == "endurance",
-                { section = "endurance" },
-                label = { Text("Course / ruck") },
-                modifier = Modifier.weight(1f).testTag("endurance-progress"),
-            )
-        }
-        TextButton(
-            onClick = tests,
-            modifier = Modifier.fillMaxWidth().testTag("benchmark-progress"),
-        ) {
-            Text("Tests physiques et résultats")
-        }
+        if (section != "summary") TextButton({ section = "summary" }, Modifier.testTag("progress-back")) { Text("← Progrès") }
+
         holder.SaveableStateProvider(section) {
             when (section) {
+                // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period -> ProgressRhythm(state, period) }
+                "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
+                    WideButton("Ajouter une mesure", onClick = measure)
+                    ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
+                }
                 "overview" ->
-                    OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure)
+                    OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure) {section="quality"}
                 "quality" ->
                     QualityProgressScreen(state, pack, history) { id ->
                         requestedExercise = id
                         section = "exercise"
                     }
                 "endurance" -> EnduranceProgressScreen(state, history)
+                "capacities" -> CapacitiesScreen(state, pack,
+                    { section = "body" }, openHealth,
+                    { requestedExercise = it; section = "exercise" },
+                    { section = "endurance" }, tests, tests)
                 else ->
                     ExerciseProgressScreen(state, pack, history, exercise, requestedExercise) {
                         requestedExercise = null
@@ -82,6 +66,33 @@ fun ProgressScreen(
             }
         }
     }
+}
+
+/** Le rythme des jours enregistrés, sans série à tenir ni séance à rattraper (repris de l'ancien accueil). */
+@Composable
+private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experience.progress.ProgressPeriod) {
+    val zone = java.time.ZoneId.systemDefault()
+    val now = System.currentTimeMillis()
+    val today = java.time.LocalDate.now(zone)
+    val all = state.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+    val first = all.minOfOrNull { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() } ?: today
+    val start = period.days?.let { today.minusDays(it - 1) } ?: first
+    val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
+    if (completed.isEmpty()) return
+    SectionHeader("Votre rythme")
+    Text("Les jours enregistrés, sans objectif de série ni séance à rattraper.", style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ProductActivityCalendar(completed, start, today)
+    SectionHeader("Vos sports sur la période")
+    ProductSportDistribution(completed)
+    SectionHeader("Activités par semaine")
+    val byWeek = completed.groupBy { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate().with(java.time.DayOfWeek.MONDAY) }
+    // Une semaine sans activité enregistrée compte zéro : elle reste dans le graphe et le tableau.
+    val weeks = generateSequence(byWeek.keys.min()) { it.plusWeeks(1) }.takeWhile { it <= byWeek.keys.max() }.toList()
+    ProductChart(weeks.map { week -> val count = byWeek[week].orEmpty().size
+        ProductChartPoint(week.toString(), week.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.FRENCH)),
+            count.toDouble(), if (count == 1) "1 activité enregistrée" else "$count activités enregistrées", week.atStartOfDay(zone).toInstant().toEpochMilli()) },
+        "activités / semaine", bars = true, tag = "progress-consistency")
 }
 
 fun contextLabel(value: String) =
@@ -122,6 +133,8 @@ fun ExerciseProgressScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var period by rememberSaveable { mutableStateOf("90") }
     var usualOnly by rememberSaveable { mutableStateOf(false) }
+    var selectedActivity by rememberSaveable { mutableStateOf<String?>(null) }
+    var chartActivity by rememberSaveable { mutableStateOf<String?>(null) }
     val exercise = exercises.find { it.id == chosen } ?: exercises.firstOrNull()
     Page("Progrès par exercice", "Travail principal, tronc et mobilité ; échauffements séparés.") {
         Secondary("Consulter et corriger le journal", history)
@@ -143,7 +156,12 @@ fun ExerciseProgressScreen(
             ) {
                 chosen = it
             }
-            ExerciseDetailsTag { openExercise(exercise) }
+            SignatureSurface(SignatureTone.CALM) {
+                Overline("REPÈRES PAR EXERCICE")
+                Text(exercise.fr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text("Retrouvez vos séances, comparez vos résultats et relisez la technique du geste.", style = MaterialTheme.typography.bodyLarge)
+                ExerciseDetailsTag { openExercise(exercise) }
+            }
             val all = ExerciseProgress.exposures(state.activities, exercise.id, now)
             val keys = all.map { it.key }.distinct()
             var selectedLoad by
@@ -235,19 +253,12 @@ fun ExerciseProgressScreen(
                                     else "Valeurs : ${number(low)} à ${number(high)} $unit",
                                     style = MaterialTheme.typography.labelMedium,
                                 )
-                                TrendChart(points)
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        date(points.first().at).substringBefore(" ·"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
-                                    Text(
-                                        date(points.last().at).substringBefore(" ·"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
+                                ProductChart(rows.map { row -> ProductChartPoint(
+                                    row.activity, date(row.at), value(row),
+                                    "${value(row)?.let(::number) ?: "inconnu"} $unit · ${row.sets.size} séries · ${contextLabel(row.activityContext)}", row.at)
+                                }, unit, tag = "exercise-progress-chart", onInspect = { point -> chartActivity = point.id })
+                                chartActivity?.takeIf { id -> rows.any {it.activity==id} }?.let { id ->
+                                    TextButton({selectedActivity=id}) {Text("Explorer la séance sélectionnée")}
                                 }
                             }
                             Empty(
@@ -264,6 +275,8 @@ fun ExerciseProgressScreen(
                             ),
                             activeMetric,
                             key,
+                            state.activities,
+                            pack,
                         )
                     }
                     val latest = matching.last()
@@ -313,7 +326,7 @@ fun ExerciseProgressScreen(
                                 "${row.sets.size} séries · " +
                                     listOfNotNull(
                                             row.totalReps?.let { "$it rép." },
-                                            row.totalSeconds?.let { "$it s" },
+                                            row.totalSeconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                                             row.totalDistance?.let { "${number(it)} m" },
                                         )
                                         .joinToString(" · ") +
@@ -331,6 +344,7 @@ fun ExerciseProgressScreen(
                                     "RIR déclarés : ${margins.joinToString(" / ")}"
                                 else "RIR partiellement ou totalement inconnu"
                             )
+                            TextButton({selectedActivity=row.activity}) {Text("Voir cette séance et ses sources")}
                             HorizontalDivider()
                         }
                         if (rows.size > 30)
@@ -342,4 +356,7 @@ fun ExerciseProgressScreen(
             }
         }
     }
+    selectedActivity?.let { id -> state.activities.firstOrNull {it.id==id}?.let { activity ->
+        ActivityRecordDetails(activity, pack) { selectedActivity=null }
+    } }
 }

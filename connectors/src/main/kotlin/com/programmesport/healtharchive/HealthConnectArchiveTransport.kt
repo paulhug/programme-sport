@@ -1,0 +1,66 @@
+@file:OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
+package com.programmesport.healtharchive
+
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.changes.DeletionChange
+import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.request.ChangesTokenRequest
+import java.time.Instant
+import kotlin.reflect.KClass
+
+data class HealthConnectSourceChange(val record: RawHealthRecord? = null,val deletion: RawDeletion? = null) {
+    init { require((record==null)!=(deletion==null)) }
+    override fun toString()="HealthConnectSourceChange(REDACTED)"
+}
+data class HealthConnectSourceChanges(val changes: List<HealthConnectSourceChange>,val nextToken: String,
+    val hasMore: Boolean,val expired: Boolean) {
+    override fun toString()="HealthConnectSourceChanges(REDACTED)"
+}
+interface HealthConnectArchiveTransport {
+    suspend fun allowed(type: String): Boolean
+    suspend fun reserve(type: String): String
+    suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch
+    suspend fun changes(type: String,token: String): HealthConnectSourceChanges
+}
+
+/** READ only. No route requested, no writes, no LLM, no hidden network client. */
+class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClient,
+    private val now: ()->Instant = Instant::now): HealthConnectArchiveTransport {
+    companion object {
+        val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.supported.associateBy { requireNotNull(it.simpleName) }
+        fun permission(type: String)=HealthPermission.getReadPermission(requireNotNull(types[type]))
+        fun snapshotStream(type: String,from: Instant,until: Instant)="hc.$type."+java.security.MessageDigest.getInstance("SHA-256")
+            .digest("snapshot-v1|${requireNotNull(types[type]).qualifiedName}|$from|$until|route=false".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
+    }
+    override suspend fun allowed(type: String): Boolean {
+        val reader=HealthConnectArchiveReader(client,requireNotNull(types[type]),Instant.EPOCH,Instant.EPOCH.plusSeconds(1),now)
+        return reader.canRead(reader.stream)
+    }
+    override suspend fun reserve(type: String): String {
+        check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
+        return client.getChangesToken(ChangesTokenRequest(setOf(requireNotNull(types[type]))))
+    }
+    override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
+        // The original grant date is not exposed here. For an older request require explicit
+        // extended-history access instead of presenting a permission-filtered empty result as full.
+        if(from<now().minus(java.time.Duration.ofDays(30)))check(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
+        return HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now).page(cursor)
+    }
+    override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {
+        check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
+        val response=client.getChanges(token)
+        val imported=now()
+        val mapped=if(response.changesTokenExpired)emptyList() else response.changes.map { change -> when(change) {
+            is UpsertionChange -> {
+                check(change.record::class==types[type]) { "HEALTH_CHANGE_TYPE_MISMATCH" }
+                HealthConnectSourceChange(record=HealthConnectArchiveMapping.map(change.record,imported))
+            }
+            is DeletionChange -> HealthConnectSourceChange(deletion=RawDeletion(RecordKey("health_connect",type,change.recordId),imported.toString()))
+            else->error("HEALTH_CHANGE_UNKNOWN")
+        } }
+        check(allowed(type)) { "HEALTH_PERMISSION_REVOKED" }
+        return HealthConnectSourceChanges(mapped,response.nextChangesToken,response.hasMore,response.changesTokenExpired)
+    }
+}

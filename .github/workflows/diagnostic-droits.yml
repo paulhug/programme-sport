@@ -1,0 +1,179 @@
+name: Diagnostic — droits d'écriture des jetons
+
+# Vingt secondes pour repondre a une question qui a coute quatre builds de vingt minutes.
+#
+# PREMIERE MESURE (run 2 de ce workflow). Les deux jetons — celui d'Actions et le secret
+# `RELEASE_TOKEN` — ont cree une reference `refs/tags/diagnostic-droits-*` en 201. Le droit
+# d'ecriture n'a donc JAMAIS ete le blocage, contrairement a ce que trois documents de ce
+# depot ont affirme. Le refus du run 36 portait sur un appel qui differe du mien par deux
+# variables seulement : le NOM de la reference (`v0.40.0-beta`) et le COMMIT vise (`dc30f0b`).
+#
+# SECONDE MESURE (ce fichier). Quatre references croisent les deux variables, pour qu'aucune
+# des deux ne reste une hypothese :
+#
+#   nom banal   x commit de la branche  -> temoin, doit reussir
+#   nom banal   x commit dc30f0b        -> isole le commit
+#   nom en v*   x commit de la branche  -> isole le motif de nom
+#   nom en v*   x commit dc30f0b        -> reproduit l'appel refuse, au suffixe pres
+#
+# Et surtout : le CORPS de la reponse est imprime. La premiere sonde ne lisait que le code et
+# les en-tetes, et c'est le corps qui nomme une regle de protection quand il y en a une. Ne
+# pas lire une source disponible est exactement l'erreur que ce workflow existe pour corriger.
+#
+# Il n'ecrit rien de durable : chaque reference creee est supprimee. Il ne fait jamais echouer
+# le run — son objet est de RAPPORTER.
+#
+# Declenchement par `push` filtre sur ce seul fichier : un `workflow_dispatch` ne voit que les
+# workflows presents sur la branche par defaut (constate au run 34, 404), alors qu'un push
+# execute le fichier de la branche poussee.
+#
+# Il ne teste pas l'ecriture par le protocole git : cela exigerait de materialiser un jeton
+# dans une URL ou un en-tete de transport. L'API REST le porte dans un `Authorization`
+# standard, et c'est elle qui rend l'information decisive.
+
+# DECLENCHEMENT MANUEL UNIQUEMENT. Le declenchement par `push` a provoque une boucle : creer
+# une reference de tag EST un evenement `push`, donc chaque essai de la sonde relancait la
+# sonde, qui creait d'autres references, et ainsi de suite — 134 runs en quelques minutes.
+# Le filtre `paths` n'a rien retenu : sur un push de tag, il est evalue sur les fichiers du
+# commit pointe, pas sur ceux du push.
+#
+# C'est la meme faute que celles que ce workflow documente, commise par le workflow lui-meme :
+# j'ai raisonne sur ce que `paths` filtre au lieu de mesurer ce qu'un push de tag declenche.
+#
+# Consequence pratique : ce fichier doit etre sur la branche par defaut pour etre dispatchable
+# (un `workflow_dispatch` ne voit que les workflows de la branche par defaut — constate au
+# run 34, 404). Tant qu'il n'y est pas, cette sonde ne peut pas etre lancee.
+# Verification du declencheur `push`, point par point — exigee avant d'en activer un :
+#
+#   branches ................ `claude/**` seulement. Un push sur `main`, `cycle/**` ou `lot/**`
+#                             ne declenche rien.
+#   tags .................... exclus. Un filtre `branches` ne retient aucun push de tag, un push
+#                             de tag n'ayant pas de branche. C'est la borne qui compte ici,
+#                             puisque les ecritures de cette sonde sont precisement des tags.
+#   commits crees par le
+#   workflow lui-meme ....... aucun : la sonde ne commite pas, elle cree des references et les
+#                             supprime. Et une reference de tag est exclue par le point ci-dessus.
+#   jetons personnels ....... la protection anti-boucle de GitHub ne couvre PAS les PAT : les
+#                             references creees par `RELEASE_TOKEN` declenchaient des runs, celles
+#                             du jeton d'Actions non. La protection vient donc de la forme du
+#                             declencheur, jamais du jeton.
+#   boucles recursives ...... structurellement impossibles par les tags ; et si une autre voie
+#                             existait, `concurrency` ci-dessus en borne l'effet.
+#
+# Mesure de controle apres correction : une poussee sur la branche a produit UN run (196 -> 197)
+# et aucune suite, malgre huit references creees et supprimees.
+on:
+  workflow_dispatch:
+  push:
+    # `branches:` et NON `paths:`. Un filtre `branches` exclut les pushes de tags, donc les
+    # ecritures de la sonde ne peuvent plus la relancer. `paths` ne protege pas : sur un push de
+    # tag il est evalue sur les fichiers du commit pointe, pas sur ceux du push — c'est ce qui a
+    # produit la boucle de 196 runs.
+    branches:
+      - 'claude/**'
+    paths:
+      - '.github/workflows/diagnostic-droits.yml'
+
+permissions:
+  contents: write
+
+# Borne le nombre de runs simultanes. `cancel-in-progress: true` est le bon choix ICI parce que
+# la sonde est idempotente et jetable : une mesure plus recente vaut toujours mieux qu'une
+# ancienne, et une mesure prise pendant une inondation de runs ne vaut rien (constate : a 23:03
+# la sonde rendait 201/403 selon le commit, a 23:07 elle rendait 403 partout, temoin compris).
+# Ce ne serait PAS le bon choix pour une publication, qu'on n'interrompt pas a mi-chemin.
+concurrency:
+  group: diagnostic-droits-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  droits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Le commit exact de la beta 0.40.0, valide par le gate 145 et construit par les
+      # runs 31, 32, 33, 35 et 36.
+      COMMIT_BETA: dc30f0b679acf1b7a686b7afb6f9da246baa35f1
+    steps:
+      - name: Qu'est-ce qui est refusé — le jeton, le nom, ou le commit ?
+        shell: bash
+        env:
+          JETON_ACTIONS: ${{ github.token }}
+          JETON_SECRET: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -uo pipefail
+
+          # `essai <jeton> <nom-de-tag> <sha> <ce-que-ca-isole>`
+          essai() {
+            local jeton="$1" tag="$2" sha="$3" isole="$4"
+            local entetes corps code
+            entetes="$(mktemp)"
+            corps="$(mktemp)"
+            code="$(curl -sS -D "$entetes" -o "$corps" -w '%{http_code}' \
+                      -X POST \
+                      -H "Authorization: Bearer $jeton" \
+                      -H 'Accept: application/vnd.github+json' \
+                      "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs" \
+                      -d "{\"ref\":\"refs/tags/$tag\",\"sha\":\"$sha\"}")"
+            printf '  %-34s sha %s  → %s   (%s)\n' "$tag" "${sha:0:8}" "$code" "$isole"
+            if [ "$code" != '201' ]; then
+              # Le corps nomme la regle quand un ruleset ou une protection de tag refuse.
+              sed 's/^/      /' "$corps" | head -n 12
+              grep -i '^x-accepted-github-permissions:' "$entetes" | sed 's/^/      /' || true
+            else
+              curl -sS -o /dev/null -X DELETE \
+                -H "Authorization: Bearer $jeton" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs/tags/$tag"
+              echo "      créée puis supprimée."
+            fi
+            rm -f "$entetes" "$corps"
+          }
+
+          sonde() {
+            local nom="$1" jeton="$2" n="$GITHUB_RUN_ID"
+            echo "────────────────────────────────────────────────────────────"
+            echo "JETON : $nom"
+            if [ -z "$jeton" ]; then
+              echo "  absent — rien a sonder."
+              echo
+              return
+            fi
+            essai "$jeton" "sonde-$nom-$n"          "$GITHUB_SHA"   'temoin'
+            essai "$jeton" "sonde-$nom-beta-$n"     "$COMMIT_BETA"  'isole le commit'
+            essai "$jeton" "v0.0.0-sonde-$nom-$n"   "$GITHUB_SHA"   'isole le motif v*'
+            essai "$jeton" "v0.40.0-beta-s$n"       "$COMMIT_BETA"  'les deux a la fois'
+            echo
+          }
+
+          echo "Depot        : $GITHUB_REPOSITORY"
+          echo "Commit push  : $GITHUB_SHA"
+          echo "Commit beta  : $COMMIT_BETA"
+          echo
+
+          # Les regles de protection de references sont lisibles, et elles trancheraient
+          # directement. Un refus de lecture ici est lui-meme une information.
+          echo "=== Rulesets declares sur ce depot ==="
+          curl -sS -H "Authorization: Bearer $JETON_ACTIONS" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets" \
+            | head -c 2000
+          echo
+          echo "=== Regles s_appliquant a refs/tags/v0.40.0-beta ==="
+          curl -sS -H "Authorization: Bearer $JETON_ACTIONS" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/rules/branches/v0.40.0-beta" \
+            | head -c 2000
+          echo
+          echo "=== Protections de tags (ancien mecanisme) ==="
+          curl -sS -H "Authorization: Bearer $JETON_ACTIONS" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tags/protection" \
+            | head -c 2000
+          echo
+          echo
+
+          sonde 'actions' "$JETON_ACTIONS"
+          sonde 'secret'  "$JETON_SECRET"
+
+          echo "────────────────────────────────────────────────────────────"
+          echo "Lecture : la ligne qui echoue nomme la variable responsable."
+          echo "Si seules les lignes « v* » echouent, c_est une regle sur le nom des tags."
+          echo "Si seules les lignes « beta » echouent, c_est le commit vise."
+          echo "Si tout reussit, le refus du run 36 venait d_autre chose encore."

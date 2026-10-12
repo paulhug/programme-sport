@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "clean_jerk",
+ "purposeFr": "Enchaîner deux gestes : amener la barre du sol aux épaules, puis la jeter au-dessus de la tête en fente.",
+ "setup": [
+  "N’enchaînez que si l’épaulé et le jeté sont déjà acquis séparément.",
+  "Barre au sol, disques adaptés, espace libre devant, derrière et sur les côtés."
+ ],
+ "execution": [
+  "Épaulez la barre et stabilisez-la sur les épaules, debout.",
+  "Courte flexion verticale des genoux, puis poussée vive des jambes.",
+  "Passez sous la barre en fente, bras tendus ; stabilisez, puis rassemblez les pieds par petits pas.",
+  "Ramenez la barre aux épaules, puis au sol sous contrôle."
+ ],
+ "breathingFr": "Reprenez votre souffle barre sur les épaules ; inspirez et gainez juste avant la flexion du jeté.",
+ "keyPoints": [
+  "Entre les deux gestes, la barre est stable sur les épaules.",
+  "Au jeté, la barre monte à la verticale.",
+  "En fente, le genou avant reste au-dessus du pied."
+ ],
+ "errors": [
+  {
+   "errorFr": "Jeter sans avoir stabilisé l’épaulé.",
+   "fixFr": "Marquez un temps debout, barre posée, avant de jeter."
+  },
+  {
+   "errorFr": "Pousser la barre vers l’avant au jeté.",
+   "fixFr": "Reculez légèrement la tête et poussez à la verticale."
+  },
+  {
+   "errorFr": "Apprendre la réception en fente fatigué ou lourd.",
+   "fixFr": "Travaillez-la avec un bâton ou une barre légère, en début de séance."
+  }
+ ],
+ "feelFr": "Un effort bref et complet : jambes, hanches, épaules et bras ; le tronc tient chaque réception.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux épaules ou dans le dos, ou dès qu’une réception n’est plus stable ; lâchez la barre devant vous si elle vous échappe.",
+ "easierFr": "Travaillez l’épaulé et le jeté séparément, avec un bâton ou une charge très légère sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque réception stable avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

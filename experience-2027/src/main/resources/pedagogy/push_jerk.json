@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "push_jerk",
+ "purposeFr": "Lancer une barre au-dessus de la tête par l’impulsion des jambes et la recevoir bras tendus, genoux fléchis.",
+ "setup": [
+  "Maîtrisez d’abord la poussée avec impulsion des jambes.",
+  "Barre sur l’avant des épaules, décrochée d’un rack, pieds écartés comme les hanches.",
+  "Espace libre autour de vous ; apprenez à lâcher la barre devant vous en sécurité."
+ ],
+ "execution": [
+  "Courte flexion verticale des genoux.",
+  "Extension vive des jambes pour lancer la barre.",
+  "Repassez sous la barre avec une petite flexion des genoux, bras tendus d’un coup.",
+  "Stabilisez, redressez les jambes, puis redescendez la barre sur les épaules en amortissant."
+ ],
+ "breathingFr": "Inspirez et gainez avant la flexion ; soufflez une fois la barre stable en haut.",
+ "keyPoints": [
+  "La barre monte à la verticale.",
+  "Les bras sont tendus au moment où les genoux fléchissent sous la barre.",
+  "La réception se fait pieds à plat."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser avec les bras au lieu de passer dessous.",
+   "fixFr": "Après l’impulsion, descendez sous la barre et verrouillez les bras."
+  },
+  {
+   "errorFr": "Recevoir coudes pliés.",
+   "fixFr": "Allégez ; travaillez le geste à vide jusqu’à verrouiller franchement."
+  },
+  {
+   "errorFr": "Envoyer la barre devant soi.",
+   "fixFr": "Reculez légèrement la tête et gardez la barre au-dessus du milieu des pieds."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes ; les épaules et les bras tiennent la barre à la réception.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux poignets ou dans le dos, ou dès qu’une réception n’est plus stable.",
+ "easierFr": "Décomposez avec un bâton ou une charge très légère sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

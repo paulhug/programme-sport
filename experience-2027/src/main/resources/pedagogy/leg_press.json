@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "leg_press",
+ "purposeFr": "Renforcer les jambes en poussant un plateau guidé, le dos soutenu.",
+ "setup": [
+  "Réglez le dossier et les sécurités de la machine.",
+  "Pieds à plat sur le plateau, écartés comme les hanches."
+ ],
+ "execution": [
+  "Déverrouillez seulement une fois les pieds bien en appui.",
+  "Pliez les genoux en laissant le plateau descendre lentement.",
+  "Arrêtez quand le bassin commence à se décoller du dossier.",
+  "Repoussez sans verrouiller brutalement les genoux, puis remettez les sécurités."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Le bassin reste plaqué au dossier.",
+  "Les genoux suivent les pieds.",
+  "Les talons restent sur le plateau."
+ ],
+ "errors": [
+  {
+   "errorFr": "Descendre jusqu’à enrouler le bassin.",
+   "fixFr": "Raccourcissez l’amplitude."
+  },
+  {
+   "errorFr": "Claquer les genoux en extension.",
+   "fixFr": "Gardez une légère flexion en haut."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur dans un genou ou dans le bas du dos ; remettez les sécurités avant de sortir.",
+ "easierFr": "Allégez la charge et réduisez l’amplitude.",
+ "harderFr": "Ralentissez la descente ou travaillez une jambe à la fois, plus légèrement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

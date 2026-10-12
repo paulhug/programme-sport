@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "scap_pull",
+ "purposeFr": "Apprendre à abaisser et stabiliser les omoplates, base de toutes les tractions.",
+ "setup": [
+  "Suspendez-vous à une barre stable, prise confortable.",
+  "Gardez les pieds sur un support si vous en avez besoin."
+ ],
+ "execution": [
+  "Laissez les bras longs, coudes tendus.",
+  "Abaissez les épaules en les éloignant des oreilles : le corps monte de quelques centimètres.",
+  "Relâchez lentement pour revenir suspendu, sans chute."
+ ],
+ "breathingFr": "Expirez en abaissant les épaules, inspirez au retour.",
+ "tempoFr": "Une à deux secondes pour abaisser, une courte tenue, deux secondes pour relâcher.",
+ "keyPoints": [
+  "Les coudes ne plient pas.",
+  "Le mouvement est petit et vient des omoplates.",
+  "La tête ne cherche pas la barre."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les coudes pour monter davantage.",
+   "fixFr": "Gardez les bras tendus : seule la position des épaules change."
+  },
+  {
+   "errorFr": "Relâcher d’un coup en bas.",
+   "fixFr": "Freinez le retour jusqu’à la suspension."
+  }
+ ],
+ "feelFr": "Un travail sous les aisselles et entre les omoplates.",
+ "stopFr": "Arrêtez si l’épaule pince ou si la prise ne tient plus.",
+ "easierFr": "Gardez les pieds en appui pour alléger.",
+ "harderFr": "Marquez une tenue plus longue épaules abaissées.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

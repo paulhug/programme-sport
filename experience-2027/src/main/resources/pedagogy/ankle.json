@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "ankle",
+ "purposeFr": "Retrouver une flexion de cheville confortable avant de courir, de s’accroupir ou de monter des marches.",
+ "setup": [
+  "Face à un mur, avancez un pied et reculez légèrement l’autre.",
+  "Posez les doigts au mur pour l’équilibre ; le talon avant reste au sol."
+ ],
+ "execution": [
+  "Avancez doucement le genou avant vers le mur, dans la direction des orteils.",
+  "Gardez la base du gros orteil et celle du petit orteil en appui.",
+  "Revenez en arrière, répétez, puis changez de pied."
+ ],
+ "breathingFr": "Respirez calmement ; expirez pendant que le genou avance.",
+ "tempoFr": "Lent et régulier, une à deux secondes pour avancer puis pour revenir.",
+ "keyPoints": [
+  "Le talon avant ne se décolle pas.",
+  "Le genou avance au-dessus du deuxième ou du troisième orteil.",
+  "Le pied ne s’affaisse pas vers l’intérieur."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le talon se lever pour aller plus loin.",
+   "fixFr": "Rapprochez le pied du mur jusqu’à garder le talon posé."
+  },
+  {
+   "errorFr": "Laisser la voûte du pied s’écraser vers l’intérieur.",
+   "fixFr": "Gardez le poids réparti sur tout le pied, genou dans l’axe des orteils."
+  }
+ ],
+ "feelFr": "Une tension douce dans le mollet ou le devant de la cheville.",
+ "stopFr": "Arrêtez si vous sentez un pincement à l’avant de la cheville plutôt qu’une tension douce.",
+ "easierFr": "Réduisez l’amplitude et gardez le pied plus près du mur.",
+ "harderFr": "Éloignez progressivement le pied du mur, tant que le talon reste posé.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

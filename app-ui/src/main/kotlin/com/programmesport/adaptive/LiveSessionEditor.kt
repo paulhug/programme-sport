@@ -4,7 +4,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
@@ -13,12 +17,20 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 @Composable
-fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
+fun LiveSessionEditor(
+    vm: AppModel,
+    session: Session,
+    // Entraînement 2027 : l'adaptation s'ouvre depuis l'étape concernée (« Remplacer », « Retirer »)
+    // ou depuis les outils (« Ajouter un exercice », « Changer l'ordre »), déjà positionnée.
+    initialKind: PlanEditKind = PlanEditKind.REPLACE,
+    initialTarget: String? = null,
+    dismiss: () -> Unit,
+) {
     val original = remember(session.id) { session }
     val baseActions = rememberSaveable(session.id) { session.actions.sorted().joinToString("|") }
     val snapshot by vm.state.collectAsState()
     val busy by vm.busy.collectAsState()
-    var mode by rememberSaveable { mutableStateOf(PlanEditKind.REPLACE.name) }
+    var mode by rememberSaveable { mutableStateOf(initialKind.name) }
     val targets =
         original.plan.steps.filter {
             it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) &&
@@ -26,7 +38,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
         }
     var targetId by rememberSaveable {
         mutableStateOf(
-            targets.find { it.id == original.current }?.id ?: targets.firstOrNull()?.id.orEmpty()
+            targets.find { it.id == (initialTarget ?: original.current) }?.id ?: targets.firstOrNull()?.id.orEmpty()
         )
     }
     var selected by rememberSaveable {
@@ -49,7 +61,12 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
     var warmKg by rememberSaveable(selected, targetId, loadId) { mutableStateOf("") }
     var block by rememberSaveable { mutableStateOf(Block.MAIN.name) }
     var order by rememberSaveable { mutableStateOf(original.plan.steps.map { it.id }) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var draftChanged by rememberSaveable { mutableStateOf(false) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    var detailsId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showSources by rememberSaveable { mutableStateOf(false) }
+    var operation by remember { mutableStateOf<String?>(null) }
     var review by remember { mutableStateOf<LiveEditReview?>(null) }
     var suggestionJson by rememberSaveable { mutableStateOf("") }
     var explanation by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -68,10 +85,14 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
     val target = targets.find { it.id == targetId }
     fun name(id: String) = vm.pack.exercises.find { it.id == id }?.fr ?: id
     fun manualChange() {
+        draftChanged = true
+        error = null
         generation++
         pendingProposal = false
     }
     fun clearProposal() {
+        draftChanged = true
+        showSources = false
         generation++
         pendingProposal = true
         suggestionJson = ""
@@ -94,6 +115,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
     fun requestProposal() {
         if (busy || selected.isBlank()) return
         pendingProposal = false
+        operation = "Préparation des valeurs proposées…"
         val request = ++generation
         val key = "$mode|$targetId|$selected|$block"
         vm.suggestLiveEdit(
@@ -102,9 +124,10 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
             selected,
             targetId,
             Block.valueOf(block),
-            { if (request == generation) error = it },
+            { if (request == generation) { error = it; operation = null } },
         ) { result ->
             if (request == generation && key == "$mode|$targetId|$selected|$block") {
+                operation = null
                 suggestionJson = result.trace?.let { Codec.json.encodeToString(it) }.orEmpty()
                 explanation = result.explanation
                 missing = result.missing
@@ -137,458 +160,467 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
         )
             requestProposal()
     }
-    FormDialog("Adapter la séance en cours", dismiss) {
+
+    fun verify() {
+        try {
+            require(original.actions.sorted().joinToString("|") == baseActions) {
+                "La séance a changé ; fermez puis rouvrez l’adaptation."
+            }
+            var step =
+                if (kind in setOf(PlanEditKind.ADD, PlanEditKind.REPLACE)) {
+                    val e =
+                        requireNotNull(vm.pack.exercises.find { it.id == selected }) {
+                            "Choisissez un mouvement"
+                        }
+                    val n = sets.toIntOrNull()
+                    val r = reps.takeIf { it.isNotBlank() }?.toInt()
+                    val t = seconds.takeIf { it.isNotBlank() }?.toInt()
+                    val d = distance.takeIf { it.isNotBlank() }?.let(::decimal)
+                    require(
+                        n != null &&
+                            n in 1..20 &&
+                            listOfNotNull(r, t, d).isNotEmpty() &&
+                            listOfNotNull(r?.toDouble(), t?.toDouble(), d).all {
+                                it.isFinite() && it > 0
+                            }
+                    ) {
+                        "Saisissez 1 à 20 séries et au moins une dose positive : répétitions, durée ou distance. Chaque valeur renseignée doit être positive."
+                    }
+                    require(distance.isBlank() || d != null)
+                    val pause = rest.toIntOrNull()
+                    require(pause != null && pause in 0..86400) {
+                        "Renseignez le repos en secondes"
+                    }
+                    val margin =
+                        rir.takeIf { it.isNotBlank() }
+                            ?.let { value ->
+                                requireNotNull(value.toIntOrNull()) {
+                                    "RIR cible : saisissez un seul entier de 0 à 10, par exemple 3."
+                                }
+                            }
+                    require(margin == null || margin in 0..10) {
+                        "RIR cible : un entier de 0 à 10, ou vide si inconnu."
+                    }
+                    require(TempoInput.valid(tempo)) {
+                        "Complétez les durées du tempo ou saisissez une consigne de rythme."
+                    }
+                    val inv =
+                        snapshot.input(vm.pack).equipment.find {
+                            it.id == loadId && it.confirmed && it.id in e.equipment
+                        }
+                    val load =
+                        if (loadId == "body") Load(LoadKind.BODYWEIGHT)
+                        else {
+                            requireNotNull(inv) { "Choisissez le matériel confirmé" }
+                            Load(
+                                    inv.kind,
+                                    if (inv.kind == LoadKind.BAND) null
+                                    else requireNotNull(decimal(kg)),
+                                    inv.id,
+                                    inv.tare,
+                                    band.takeIf { it.isNotBlank() },
+                                )
+                                .also { require(inv.allows(it)) }
+                        }
+                    val perKm =
+                        if (e.type == "run")
+                            requireNotNull(PaceInput.parseMinutes(pace)) {
+                                "Renseignez l’allure en minutes/km"
+                            }
+                        else null
+                    val slowPace =
+                        if (e.type == "run") {
+                            if (paceHigh.isBlank()) perKm
+                            else
+                                requireNotNull(PaceInput.parseMinutes(paceHigh)) {
+                                    "Vérifiez la limite lente en minutes/km"
+                                }
+                        } else null
+                    require(perKm == null || slowPace != null && slowPace >= perKm) {
+                        "La limite lente doit être au moins égale à l’allure en minutes/km."
+                    }
+                    Step(
+                        UUID.randomUUID().toString(),
+                        e.id,
+                        if (kind == PlanEditKind.REPLACE) requireNotNull(target).block
+                        else Block.valueOf(block),
+                        n,
+                        r,
+                        t,
+                        d,
+                        load,
+                        pause,
+                        tempo.takeIf { it.isNotBlank() },
+                        margin,
+                        e.unilateral,
+                        perKm,
+                        slowPace,
+                        e.technique.execution,
+                        "Adaptation choisie en séance ; seul le réalisé sera compté.",
+                        hard =
+                            LiveSessionEditing.demanding(
+                                e,
+                                margin,
+                                perKm,
+                                snapshot.settings.easyPace,
+                            ),
+                        dependsOn =
+                            if (kind == PlanEditKind.REPLACE)
+                                SpecificWarmup.remainingPrerequisites(
+                                    original,
+                                    requireNotNull(target),
+                                )
+                            else emptySet(),
+                        suggestion = trace?.takeIf { it.exercise == e.id },
+                    )
+                } else null
+            val preparation =
+                if (includeWarmup && step != null) {
+                    val main = requireNotNull(step)
+                    val load =
+                        if (main.load.kind == LoadKind.BODYWEIGHT) main.load
+                        else
+                            main.load.copy(
+                                kg =
+                                    requireNotNull(decimal(warmKg)) {
+                                        "Renseignez la charge d’échauffement choisie."
+                                    }
+                            )
+                    SpecificWarmup.create(
+                            vm.pack,
+                            main,
+                            load,
+                            UUID.randomUUID().toString(),
+                            snapshot.input(vm.pack).equipment,
+                        )
+                        .also {
+                            step = main.copy(dependsOn = main.dependsOn + it.id)
+                        }
+                } else null
+            val edit =
+                PlanEdit(
+                    kind,
+                    if (kind in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE))
+                        requireNotNull(target).id
+                    else null,
+                    step,
+                    if (kind == PlanEditKind.REORDER) order else emptyList(),
+                    preparation = preparation,
+                )
+            draftChanged = true
+            operation = "Vérification de la dose, du matériel et des contraintes…"
+            vm.reviewLiveEdit(original, edit, { error = it; operation = null }) {
+                review = it
+                error = null
+                operation = null
+            }
+        } catch (e: Exception) {
+            operation = null
+            error = e.message ?: "Vérifiez les champs de l’adaptation"
+        }
+    }
+    val close = {
+        if (!busy) {
+            if (draftChanged || review != null) discard = true else dismiss()
+        }
+    }
+    FormDialog("Adapter la séance en cours", close, actions = {
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(operation ?: "Opération en cours…", style = MaterialTheme.typography.bodySmall)
+        }
         val checked = review
         if (checked != null) {
-            Text("Vérifier l’adaptation", style = MaterialTheme.typography.titleLarge)
-            checked.summary.forEach { Text(it) }
-            if (kind == PlanEditKind.REORDER)
-                order.forEachIndexed { index, id ->
-                    Text(
-                        "${index + 1}. ${name(original.plan.steps.first { it.id == id }.exercise)}"
-                    )
-                }
-            Empty(
-                "Les saisies non validées de l’exercice courant seront à ressaisir si vous changez d’étape. L’adaptation est enregistrée et peut être annulée avant une autre action de séance."
-            )
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             WideButton("Appliquer à la suite de la séance", !busy) {
-                vm.applyLiveEdit(checked, { error = it }, dismiss)
+                operation = "Enregistrement de l’adaptation…"
+                vm.applyLiveEdit(checked, { error = it; operation = null }, dismiss)
             }
-            Secondary("Revenir aux choix") {
-                review = null
-                error = null
+            TextButton({ if (!busy) { review = null; error = null } }, enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Revenir aux choix") }
+        } else {
+            Text("Vérifiez le travail à venir avant de l’appliquer.", style = MaterialTheme.typography.bodySmall)
+            WideButton("Vérifier l’adaptation", !busy) { verify() }
+        }
+    }) {
+        val checked = review
+        if (checked != null) {
+            SignatureSurface(SignatureTone.WARM, Modifier.testTag("live-edit-review-v2")) {
+                Overline("Votre confirmation")
+                Text(liveEditTitle(checked.edit.kind), style = MaterialTheme.typography.headlineLarge)
+                Text("${original.actual.size} résultats déjà enregistrés", style = MaterialTheme.typography.titleLarge)
+                Text("La confirmation adapte le travail à venir et inscrit une seule action dans le journal. Aucune série supplémentaire n’est validée.")
+            }
+            val before = original.plan.steps.find { it.id == checked.edit.target }
+            before?.let { step ->
+                LiveEditStepCard("Avant · prescription prévue", step, vm.pack,
+                    original.plan.steps, original.actual.count { it.step == step.id }) { detailsId = step.exercise }
+            }
+            checked.edit.preparation?.let { warm ->
+                LiveEditStepCard("Après · préparation spécifique", warm, vm.pack,
+                    original.plan.steps + listOfNotNull(checked.edit.step, warm)) { detailsId = warm.exercise }
+            }
+            checked.edit.step?.let { step ->
+                LiveEditStepCard("Après · prescription à confirmer", step, vm.pack,
+                    original.plan.steps + listOfNotNull(checked.edit.preparation, step)) { detailsId = step.exercise }
+            }
+            if (checked.edit.kind == PlanEditKind.REMOVE) SignatureSurface(SignatureTone.CALM) {
+                Overline("Après")
+                Text("La suite de cet exercice sera retirée", style = MaterialTheme.typography.titleLarge)
+                Text("Les séries déjà enregistrées restent dans votre séance. Les séries abandonnées ne deviennent pas des résultats.")
+            }
+            if (checked.edit.kind == PlanEditKind.REORDER) {
+                SectionHeader("Avant · ordre prévu")
+                original.plan.steps.forEachIndexed { index, step ->
+                    Text("${index + 1}. ${name(step.exercise)} · ${blockLabel(step.block)}")
+                }
+                SectionHeader("Après · ordre à confirmer")
+                checked.edit.order.forEachIndexed { index, id ->
+                    val step = original.plan.steps.first { it.id == id }
+                    LiveEditStepCard("${index + 1}. ${name(step.exercise)}", step, vm.pack, original.plan.steps,
+                        original.actual.count { it.step == step.id }) { detailsId = step.exercise }
+                }
+            }
+            SignatureSurface(SignatureTone.CALM) {
+                Overline("Vérifications et effets")
+                checked.summary.forEach { Text(it) }
+                Text("Les saisies non validées de l’exercice courant seront à ressaisir si vous changez d’étape. L’adaptation peut être annulée avant une autre action de séance.",
+                    style = MaterialTheme.typography.bodySmall)
             }
         } else {
-            Empty(
-                "${original.actual.size} résultat(s) conservé(s). Modifier le travail à venir ne valide aucune série. Les changements sont inscrits dans le journal."
-            )
-            Choose(
-                "Modification",
-                mode,
-                linkedMapOf(
-                    PlanEditKind.REPLACE.name to "Modifier ou remplacer un exercice",
-                    PlanEditKind.ADD.name to "Ajouter un exercice",
-                    PlanEditKind.REMOVE.name to "Retirer la suite d’un exercice",
-                    PlanEditKind.REORDER.name to "Changer l’ordre",
-                ),
-            ) {
+            SignatureSurface(SignatureTone.WARM, Modifier.testTag("live-session-editor-v2")) {
+                Overline("Séance en cours · ${original.plan.name}")
+                Text("Adapter la suite.", style = MaterialTheme.typography.headlineLarge)
+                Text("${original.actual.size} résultats enregistrés · ${targets.size} étapes de travail modifiables",
+                    style = MaterialTheme.typography.titleMedium)
+                Text("Choisissez l’adaptation utile aujourd’hui. Vos résultats restent conservés ; seuls les efforts réellement effectués seront comptés.")
+            }
+            SectionHeader("1 · Votre intention")
+            Choose("Modification", mode, linkedMapOf(
+                PlanEditKind.REPLACE.name to "Modifier ou remplacer un exercice",
+                PlanEditKind.ADD.name to "Ajouter un exercice",
+                PlanEditKind.REMOVE.name to "Retirer la suite d’un exercice",
+                PlanEditKind.REORDER.name to "Changer l’ordre",
+            )) {
                 mode = it
                 clearProposal()
-                selected =
-                    if (it == PlanEditKind.REPLACE.name)
-                        targets.find { t -> t.id == targetId }?.exercise.orEmpty()
-                    else ""
+                selected = if (it == PlanEditKind.REPLACE.name)
+                    targets.find { t -> t.id == targetId }?.exercise.orEmpty() else ""
             }
             if (kind in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE)) {
-                Choose(
-                    "Étape à adapter",
-                    targetId,
-                    targets.associate { it.id to "${name(it.exercise)} · ${blockLabel(it.block)}" },
-                ) {
+                Choose("Étape à adapter", targetId,
+                    targets.associate { it.id to "${name(it.exercise)} · ${blockLabel(it.block)}" }) {
                     targetId = it
                     clearProposal()
-                    if (mode == PlanEditKind.REPLACE.name) {
-                        selected = targets.find { t -> t.id == it }?.exercise.orEmpty()
-                    }
+                    if (mode == PlanEditKind.REPLACE.name) selected = targets.find { t -> t.id == it }?.exercise.orEmpty()
                 }
-                target?.let {
-                    Text(
-                        "${original.actual.count { r -> r.step == it.id }} série(s) déjà enregistrée(s) ; ${it.sets - original.actual.count { r -> r.step == it.id }} prévue(s) restante(s)."
-                    )
-                } ?: Empty("Aucune étape de travail à adapter.")
+                target?.let { step ->
+                    LiveEditStepCard("Actuellement prévu", step, vm.pack, original.plan.steps,
+                        original.actual.count { it.step == step.id }) { detailsId = step.exercise }
+                } ?: EmptyState(SportIcons.Today, "Aucune étape de travail à adapter",
+                    "Le travail déjà réalisé ou retiré reste conservé. Vous pouvez choisir une autre intention.")
             }
             if (kind == PlanEditKind.REORDER) {
                 val fixed = original.done + original.skipped + original.actual.map { it.step }
-                Empty(
-                    "Monter ou descendre les étapes à venir. Les étapes déjà réalisées restent à leur place ; les prérequis seront contrôlés."
-                )
+                SignatureSurface(SignatureTone.CALM) {
+                    Text("Un ordre qui vous convient", style = MaterialTheme.typography.titleLarge)
+                    Text("Déplacez les étapes à venir. Les étapes déjà réalisées ou retirées restent à leur place. La vérification contrôle aussi les prérequis et les préparations.")
+                }
                 order.forEachIndexed { index, id ->
                     val step = original.plan.steps.first { it.id == id }
                     Panel("${index + 1}. ${name(step.exercise)}") {
-                        Text(blockLabel(step.block))
-                        if (id in fixed) Empty("Réalisé ou retiré : position conservée")
-                        else
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    {
-                                        order =
-                                            order.toMutableList().apply {
-                                                set(index, order[index - 1])
-                                                set(index - 1, id)
-                                            }
-                                    },
-                                    enabled = index > 0 && order[index - 1] !in fixed,
-                                    modifier = Modifier.testTag("move-up-$id"),
-                                ) {
-                                    Text("Monter")
-                                }
-                                OutlinedButton(
-                                    {
-                                        order =
-                                            order.toMutableList().apply {
-                                                set(index, order[index + 1])
-                                                set(index + 1, id)
-                                            }
-                                    },
-                                    enabled = index < order.lastIndex && order[index + 1] !in fixed,
-                                    modifier = Modifier.testTag("move-down-$id"),
-                                ) {
-                                    Text("Descendre")
-                                }
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ExerciseSketchPreview(step.exercise, Modifier.size(64.dp, 82.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(blockLabel(step.block), style = MaterialTheme.typography.labelLarge)
+                                Text(step.label(), style = MaterialTheme.typography.bodySmall)
                             }
+                        }
+                        if (id in fixed) Text("Réalisé ou retiré · position conservée", style = MaterialTheme.typography.labelLarge)
+                        else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            OutlinedButton({
+                                manualChange()
+                                order = order.toMutableList().apply { set(index, order[index - 1]); set(index - 1, id) }
+                            }, enabled = index > 0 && order[index - 1] !in fixed,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("move-up-$id")) { Text("Monter") }
+                            OutlinedButton({
+                                manualChange()
+                                order = order.toMutableList().apply { set(index, order[index + 1]); set(index + 1, id) }
+                            }, enabled = index < order.lastIndex && order[index + 1] !in fixed,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("move-down-$id")) { Text("Descendre") }
+                        }
                     }
                 }
             }
             if (kind in setOf(PlanEditKind.ADD, PlanEditKind.REPLACE)) {
-                Field("Chercher un mouvement", search, { search = it })
-                Choose(
-                    "Nouveau mouvement",
-                    selected,
-                    vm.pack.exercises
-                        .filter {
-                            it.id == selected ||
-                                search.isBlank() ||
-                                (listOf(it.fr, it.en) + it.aliases).any { alias ->
-                                    searchText(alias).contains(searchText(search))
-                                }
-                        }
-                        .associate { it.id to it.fr },
-                ) {
-                    selected = it
-                    clearProposal()
+                SectionHeader("2 · Le mouvement")
+                Field("Chercher un mouvement", search, { search = it; draftChanged = true }, "Nom, alias ou mouvement")
+                val matches = vm.pack.exercises.filter {
+                    it.id == selected || search.isBlank() ||
+                        (listOf(it.fr, it.en) + it.aliases).any { alias -> searchText(alias).contains(searchText(search)) }
                 }
+                Choose("Nouveau mouvement", selected, matches.associate { it.id to it.fr }) { selected = it; clearProposal() }
+                if (matches.isEmpty()) Empty("Aucun mouvement ne correspond à cette recherche.")
                 val e = vm.pack.exercises.find { it.id == selected }
                 if (e != null) {
-                    Text(e.technique.setup)
-                    Empty(e.technique.safety)
-                    Empty(
-                        "Vérifiez la préparation spécifique de ce mouvement. La charge d’un autre exercice n’est pas transférée automatiquement."
-                    )
-                    if (kind == PlanEditKind.ADD)
-                        Choose(
-                            "Bloc",
-                            block,
-                            mapOf(
-                                Block.MAIN.name to "Travail principal",
-                                Block.CORE.name to "Tronc",
-                                Block.MOBILITY.name to "Mobilité",
-                            ),
-                        ) {
-                            block = it
-                            clearProposal()
+                    SignatureSurface(SignatureTone.CALM) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ExerciseSketchPreview(e.id, Modifier.size(84.dp, 108.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Overline("Mouvement choisi")
+                                Text(e.fr, style = MaterialTheme.typography.titleLarge)
+                                Text(if (e.unilateral) "Quantités par côté" else "Quantités du mouvement", style = MaterialTheme.typography.labelLarge)
+                            }
                         }
-                    Panel("Proposition de valeurs") {
-                        if (explanation.isEmpty())
-                            Empty(
-                                "Choisissez un mouvement puis demandez une proposition à partir de la séance et de vos repères."
-                            )
+                        Text(e.technique.setup)
+                        Text(e.technique.safety, style = MaterialTheme.typography.bodySmall)
+                        Secondary("Voir le geste et ses repères") { detailsId = e.id }
+                    }
+                    if (kind == PlanEditKind.ADD) Choose("Bloc", block, mapOf(
+                        Block.MAIN.name to "Travail principal", Block.CORE.name to "Tronc", Block.MOBILITY.name to "Mobilité",
+                    )) { block = it; clearProposal() }
+                    Panel("Point de départ proposé") {
+                        trace?.let {
+                            Text(liveSuggestionBasis(it.basis), style = MaterialTheme.typography.titleMedium)
+                            Text("Proposition du ${date(it.at)}", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (explanation.isEmpty()) Empty("Les valeurs se préparent à partir de cette séance, de vos repères et des protocoles disponibles pour ce mouvement.")
                         explanation.forEach { Text(it) }
                         missing.forEach { Empty("À renseigner : $it") }
-                        if (trace != null)
-                            Empty(
-                                "Les champs ci-dessous reprennent cette proposition. Vous pouvez les modifier ; rien n’est appliqué avant votre validation."
-                            )
-                        WideButton("Proposer des valeurs", !busy) { requestProposal() }
-                        Empty(
-                            "Une nouvelle demande remplace les champs par la nouvelle proposition lorsqu’une dose peut être établie."
-                        )
-                    }
-                    Field(
-                        "Séries à effectuer",
-                        sets,
-                        {
-                            manualChange()
-                            sets = it
-                        },
-                    )
-                    Field(
-                        "Répétitions" + if (e.unilateral) " par côté" else "",
-                        reps,
-                        {
-                            manualChange()
-                            reps = it
-                        },
-                    )
-                    Field(
-                        "Ou durée en secondes" + if (e.unilateral) " par côté" else "",
-                        seconds,
-                        {
-                            manualChange()
-                            seconds = it
-                        },
-                    )
-                    Field(
-                        "Ou distance en mètres",
-                        distance,
-                        {
-                            manualChange()
-                            distance = it
-                        },
-                    )
-                    Field(
-                        "Repos en secondes",
-                        rest,
-                        {
-                            manualChange()
-                            rest = it
-                        },
-                    )
-                    if (reps.isNotBlank() || tempo.isNotBlank())
-                        TempoFields(e.id, tempo) {
-                            manualChange()
-                            tempo = it
+                        if (trace != null) Text("Les champs reprennent ce point de départ et restent modifiables. La vérification utilise vos valeurs finales.",
+                            style = MaterialTheme.typography.bodySmall)
+                        WideButton("Proposer des valeurs", !busy) { draftChanged = true; requestProposal() }
+                        Text("Une nouvelle proposition remplace les champs lorsqu’une dose peut être établie. La charge d’un autre exercice n’est jamais transférée automatiquement.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        trace?.let { t ->
+                            TextButton({ showSources = !showSources }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                                Text(if (showSources) "Refermer les sources" else "Sources de la proposition")
+                            }
+                            if (showSources) Column(Modifier.testTag("live-proposal-diagnostic"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Sources et diagnostic", style = MaterialTheme.typography.titleSmall)
+                                Text("Origine : ${t.basis} · moteur ${t.engine}", style = MaterialTheme.typography.bodySmall)
+                                t.sources.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                                val values = t.proposed
+                                Text("Dose proposée : ${values.sets} × " + listOfNotNull(
+                                    values.reps?.let { "$it répétitions" }, values.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
+                                    values.distanceM?.let { "${number(it)} m" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                                Text("Charge proposée : ${values.load?.label() ?: "à renseigner"} · repos ${HumanDuration.seconds(values.rest.toLong(), HumanDuration.Precision.SPORT_REST)}",
+                                    style = MaterialTheme.typography.bodySmall)
+                                values.tempo?.let { Text("Tempo proposé : $it", style = MaterialTheme.typography.bodySmall) }
+                                values.rir?.let { Text("RIR proposé : $it", style = MaterialTheme.typography.bodySmall) }
+                                values.paceLow?.let { Text("Allure proposée : ${pace(it)} à ${pace(values.paceHigh ?: it)}",
+                                    style = MaterialTheme.typography.bodySmall) }
+                            }
                         }
-                    RirTargetField(rir) {
-                        manualChange()
-                        rir = it
                     }
+                    SectionHeader("3 · La dose à vérifier")
+                    Text("Renseignez au moins une dose. Vous pouvez combiner répétitions, durée et distance si votre prescription l’exige ; toutes les valeurs renseignées seront vérifiées.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Field("Séries à effectuer", sets, { manualChange(); sets = it }, keyboardType = KeyboardType.Number)
+                    Field("Répétitions" + if (e.unilateral) " par côté" else "", reps, { manualChange(); reps = it }, keyboardType = KeyboardType.Number)
+                    Field("Durée en secondes" + if (e.unilateral) " par côté" else "", seconds, { manualChange(); seconds = it }, keyboardType = KeyboardType.Number)
+                    Field("Distance en mètres", distance, { manualChange(); distance = it }, keyboardType = KeyboardType.Decimal)
+                    Field("Repos en secondes", rest, { manualChange(); rest = it }, keyboardType = KeyboardType.Number)
+                    if (reps.isNotBlank() || tempo.isNotBlank()) TempoFields(e.id, tempo) { manualChange(); tempo = it }
+                    RirTargetField(rir) { manualChange(); rir = it }
                     if (e.type == "run") {
-                        Field(
-                            "Allure en minutes/km",
-                            pace,
-                            {
-                                manualChange()
-                                pace = it
-                            },
-                        )
-                        Field(
-                            "Limite lente en minutes/km · facultative",
-                            paceHigh,
-                            {
-                                manualChange()
-                                paceHigh = it
-                            },
-                            "Vide = même allure ; par exemple 6,5",
-                        )
+                        Field("Allure en minutes/km", pace, { manualChange(); pace = it }, keyboardType = KeyboardType.Decimal)
+                        Field("Limite lente en minutes/km · facultative", paceHigh, { manualChange(); paceHigh = it },
+                            "Vide = même allure ; par exemple 6,5", KeyboardType.Decimal)
                     }
-                    val loaded =
-                        e.equipment.any { id ->
-                            vm.pack.equipment.any { it.id == id && it.kind != LoadKind.BODYWEIGHT }
-                        }
-                    val equipment =
-                        snapshot.input(vm.pack).equipment.filter {
-                            it.confirmed && it.id in e.equipment && it.kind != LoadKind.BODYWEIGHT
-                        }
-                    Choose(
-                        "Matériel et convention de charge",
-                        loadId,
-                        (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
-                            equipment.associate { it.id to it.name },
-                    ) {
-                        manualChange()
-                        loadId = it
-                        kg = ""
-                        band = ""
+                    SectionHeader("4 · Matériel et préparation")
+                    val loaded = e.equipment.any { id -> vm.pack.equipment.any { it.id == id && it.kind != LoadKind.BODYWEIGHT } }
+                    val equipment = snapshot.input(vm.pack).equipment.filter {
+                        it.confirmed && it.id in e.equipment && it.kind != LoadKind.BODYWEIGHT
+                    }
+                    Choose("Matériel et convention de charge", loadId,
+                        (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) + equipment.associate { it.id to it.name }) {
+                        manualChange(); loadId = it; kg = ""; band = ""
                     }
                     val inventory = equipment.find { it.id == loadId }
-                    if (inventory?.kind == LoadKind.BAND)
-                        Choose("Élastique confirmé", band, inventory.bands.associateWith { it }) {
-                            manualChange()
-                            band = it
-                        }
-                    else if (inventory != null)
-                        EquipmentLoadField("Charge disponible", kg, inventory) {
-                            manualChange()
-                            kg = it
-                        }
-                    val canPrepare =
-                        SpecificWarmup.eligible(
-                            vm.pack,
-                            selected,
-                            reps.toIntOrNull(),
-                            rir.toIntOrNull(),
-                        ) && seconds.isBlank() && distance.isBlank()
-                    Panel("Préparer ce mouvement") {
+                    if (inventory?.kind == LoadKind.BAND) Choose("Élastique confirmé", band, inventory.bands.associateWith { it }) {
+                        manualChange(); band = it
+                    } else if (inventory != null) EquipmentLoadField("Charge disponible", kg, inventory) { manualChange(); kg = it }
+                    val canPrepare = SpecificWarmup.eligible(vm.pack, selected, reps.toIntOrNull(), rir.toIntOrNull()) && seconds.isBlank() && distance.isBlank()
+                    SignatureSurface(SignatureTone.CALM) {
+                        Overline("Préparer ce mouvement")
                         if (canPrepare || includeWarmup) {
-                            FilterChip(
-                                includeWarmup,
-                                { includeWarmup = !includeWarmup },
-                                label = { Text("Ajouter un échauffement spécifique") },
-                                modifier = Modifier.testTag("live-specific-warmup"),
-                            )
-                            Empty(
-                                "Proposition du protocole de repères : 1 série de 4 répétitions faciles, tempo 2 / 1 / 2, avant cet exercice. Cet échauffement reste séparé du travail et ne valide rien automatiquement."
-                            )
-                            if (includeWarmup && inventory != null)
-                                EquipmentLoadField(
-                                    "Charge d’échauffement choisie",
-                                    warmKg,
-                                    inventory,
-                                    decimal(kg),
-                                ) {
-                                    warmKg = it
-                                }
-                            if (includeWarmup)
-                                Empty(
-                                    "En l’ajoutant, vous confirmez pouvoir réaliser facilement ces 4 répétitions à la difficulté choisie. Sinon, choisissez une variante plus accessible."
-                                )
-                        } else
-                            Empty(
-                                "Le protocole court proposé ici concerne 22 mouvements contrôlés, à dose facile : 4 à 10 répétitions et RIR cible au moins 4. Les efforts lourds, explosifs ou complexes nécessitent une préparation dédiée ; ce protocole ne suffit pas à les préparer."
-                            )
+                            FilterChip(includeWarmup, { manualChange(); includeWarmup = !includeWarmup },
+                                label = { Text("Ajouter un échauffement spécifique") }, modifier = Modifier.testTag("live-specific-warmup"))
+                            Text("1 série de 4 répétitions faciles · tempo 2 / 1 / 2", style = MaterialTheme.typography.titleMedium)
+                            Text("Le protocole de repères place cette préparation avant l’exercice. Elle reste séparée du travail et ne valide rien automatiquement.",
+                                style = MaterialTheme.typography.bodySmall)
+                            if (includeWarmup && inventory != null) EquipmentLoadField("Charge d’échauffement choisie", warmKg, inventory, decimal(kg)) {
+                                manualChange(); warmKg = it
+                            }
+                            if (includeWarmup) Text("En l’ajoutant, vous confirmez pouvoir réaliser facilement ces 4 répétitions à la difficulté choisie. Sinon, choisissez une variante plus accessible.",
+                                style = MaterialTheme.typography.bodySmall)
+                        } else Text("Le protocole court concerne 22 mouvements contrôlés : 4 à 10 répétitions et RIR cible au moins 4. Les efforts lourds, explosifs ou complexes nécessitent une préparation dédiée.",
+                            style = MaterialTheme.typography.bodySmall)
                     }
-                    if (loaded && equipment.isEmpty())
-                        Empty(
-                            "Confirmez d’abord le matériel et ses charges dans Exercices → Matériel."
-                        )
-                }
-            }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            WideButton("Vérifier l’adaptation", !busy) {
-                try {
-                    require(original.actions.sorted().joinToString("|") == baseActions) {
-                        "La séance a changé ; fermez puis rouvrez l’adaptation."
-                    }
-                    var step =
-                        if (kind in setOf(PlanEditKind.ADD, PlanEditKind.REPLACE)) {
-                            val e =
-                                requireNotNull(vm.pack.exercises.find { it.id == selected }) {
-                                    "Choisissez un mouvement"
-                                }
-                            val n = sets.toIntOrNull()
-                            val r = reps.takeIf { it.isNotBlank() }?.toInt()
-                            val t = seconds.takeIf { it.isNotBlank() }?.toInt()
-                            val d = distance.takeIf { it.isNotBlank() }?.let(::decimal)
-                            require(
-                                n != null &&
-                                    n in 1..20 &&
-                                    listOfNotNull(r, t, d).size == 1 &&
-                                    listOfNotNull(r?.toDouble(), t?.toDouble(), d).all {
-                                        it.isFinite() && it > 0
-                                    }
-                            ) {
-                                "Saisissez les séries et une seule dose positive : répétitions, durée ou distance."
-                            }
-                            require(distance.isBlank() || d != null)
-                            val pause = rest.toIntOrNull()
-                            require(pause != null && pause in 0..86400) {
-                                "Renseignez le repos en secondes"
-                            }
-                            val margin =
-                                rir.takeIf { it.isNotBlank() }
-                                    ?.let { value ->
-                                        requireNotNull(value.toIntOrNull()) {
-                                            "RIR cible : saisissez un seul entier de 0 à 10, par exemple 3."
-                                        }
-                                    }
-                            require(margin == null || margin in 0..10) {
-                                "RIR cible : un entier de 0 à 10, ou vide si inconnu."
-                            }
-                            require(TempoInput.valid(tempo)) {
-                                "Complétez les durées du tempo ou saisissez une consigne de rythme."
-                            }
-                            val inv =
-                                snapshot.input(vm.pack).equipment.find {
-                                    it.id == loadId && it.confirmed && it.id in e.equipment
-                                }
-                            val load =
-                                if (loadId == "body") Load(LoadKind.BODYWEIGHT)
-                                else {
-                                    requireNotNull(inv) { "Choisissez le matériel confirmé" }
-                                    Load(
-                                            inv.kind,
-                                            if (inv.kind == LoadKind.BAND) null
-                                            else requireNotNull(decimal(kg)),
-                                            inv.id,
-                                            inv.tare,
-                                            band.takeIf { it.isNotBlank() },
-                                        )
-                                        .also { require(inv.allows(it)) }
-                                }
-                            val perKm =
-                                if (e.type == "run")
-                                    requireNotNull(PaceInput.parseMinutes(pace)) {
-                                        "Renseignez l’allure en minutes/km"
-                                    }
-                                else null
-                            val slowPace =
-                                if (e.type == "run") {
-                                    if (paceHigh.isBlank()) perKm
-                                    else
-                                        requireNotNull(PaceInput.parseMinutes(paceHigh)) {
-                                            "Vérifiez la limite lente en minutes/km"
-                                        }
-                                } else null
-                            require(perKm == null || slowPace != null && slowPace >= perKm) {
-                                "La limite lente doit être au moins égale à l’allure en minutes/km."
-                            }
-                            Step(
-                                UUID.randomUUID().toString(),
-                                e.id,
-                                if (kind == PlanEditKind.REPLACE) requireNotNull(target).block
-                                else Block.valueOf(block),
-                                n,
-                                r,
-                                t,
-                                d,
-                                load,
-                                pause,
-                                tempo.takeIf { it.isNotBlank() },
-                                margin,
-                                e.unilateral,
-                                perKm,
-                                slowPace,
-                                e.technique.execution,
-                                "Adaptation choisie en séance ; seul le réalisé sera compté.",
-                                hard =
-                                    LiveSessionEditing.demanding(
-                                        e,
-                                        margin,
-                                        perKm,
-                                        snapshot.settings.easyPace,
-                                    ),
-                                dependsOn =
-                                    if (kind == PlanEditKind.REPLACE)
-                                        SpecificWarmup.remainingPrerequisites(
-                                            original,
-                                            requireNotNull(target),
-                                        )
-                                    else emptySet(),
-                                suggestion = trace?.takeIf { it.exercise == e.id },
-                            )
-                        } else null
-                    val preparation =
-                        if (includeWarmup && step != null) {
-                            val main = requireNotNull(step)
-                            val load =
-                                if (main.load.kind == LoadKind.BODYWEIGHT) main.load
-                                else
-                                    main.load.copy(
-                                        kg =
-                                            requireNotNull(decimal(warmKg)) {
-                                                "Renseignez la charge d’échauffement choisie."
-                                            }
-                                    )
-                            SpecificWarmup.create(
-                                    vm.pack,
-                                    main,
-                                    load,
-                                    UUID.randomUUID().toString(),
-                                    snapshot.input(vm.pack).equipment,
-                                )
-                                .also {
-                                    step = main.copy(dependsOn = main.dependsOn + it.id)
-                                }
-                        } else null
-                    val edit =
-                        PlanEdit(
-                            kind,
-                            if (kind in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE))
-                                requireNotNull(target).id
-                            else null,
-                            step,
-                            if (kind == PlanEditKind.REORDER) order else emptyList(),
-                            preparation = preparation,
-                        )
-                    vm.reviewLiveEdit(original, edit, { error = it }) {
-                        review = it
-                        error = null
-                    }
-                } catch (e: Exception) {
-                    error = e.message ?: "Vérifiez les champs de l’adaptation"
-                }
+                    if (loaded && equipment.isEmpty()) EmptyState(SportIcons.Edit, "Matériel à confirmer",
+                        "Confirmez d’abord le matériel et ses charges dans Exercices → Matériel. La vérification vous indiquera ce qui manque.")
+                } else EmptyState(SportIcons.Search, "Choisissez votre mouvement", "Sélectionnez un exercice pour consulter son geste, ses repères et une proposition de dose.")
             }
         }
+    }
+    detailsId?.let { id -> vm.pack.exercises.find { it.id == id }?.let { exercise ->
+        Dialog(onDismissRequest = { detailsId = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxWidth().fillMaxHeight(.94f).padding(12.dp), shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                ExerciseDetailScreen(exercise, "Revenir à l’adaptation") { detailsId = null }
+            }
+        }
+    } }
+    if (discard) Confirm("Abandonner l’adaptation ?", "Les choix et les valeurs non appliqués seront abandonnés. La séance et ses résultats enregistrés restent conservés.",
+        "Abandonner", { discard = false }, dismiss)
+}
+
+private fun liveEditTitle(kind: PlanEditKind): String = when (kind) {
+    PlanEditKind.ADD -> "Un exercice en plus."
+    PlanEditKind.REPLACE -> "Une nouvelle suite."
+    PlanEditKind.REMOVE -> "Alléger la suite."
+    PlanEditKind.REORDER -> "Un nouvel ordre."
+}
+
+private fun liveSuggestionBasis(basis: String): String = when (basis) {
+    "current-plan" -> "La prescription de cette séance"
+    "recorded-reference" -> "Un repère réellement enregistré"
+    "embedded-protocol" -> "Un protocole du programme embarqué"
+    "calibration-protocol" -> "Le parcours de prise de repères"
+    else -> "Les repères disponibles pour ce mouvement"
+}
+
+@Composable
+private fun LiveEditStepCard(title: String, step: Step, pack: Pack, related: List<Step>,
+    recordedCount: Int? = null, details: () -> Unit) {
+    Panel(title) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            ExerciseSketchPreview(step.exercise, Modifier.size(76.dp, 98.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(pack.exercises.find { it.id == step.exercise }?.fr ?: "Exercice conservé", style = MaterialTheme.typography.titleLarge)
+                Text(blockLabel(step.block), style = MaterialTheme.typography.labelLarge)
+                Text("${step.sets} × " + listOfNotNull(step.reps?.let { "$it répétitions" },
+                    step.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) }, step.distanceM?.let { "${number(it)} m" }).joinToString(" · ") +
+                    if (step.perSide) " par côté" else "", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        Text("Charge : ${step.load.label()}")
+        step.load.equipment?.let { id -> pack.equipment.find { it.id == id }?.let { Text("Matériel : ${it.name}") } }
+        Text("Repos : ${HumanDuration.seconds(step.rest.toLong(), HumanDuration.Precision.SPORT_REST)}")
+        step.tempo?.let { Text("Tempo : $it") }
+        Text(step.rir?.let { "RIR cible : $it" } ?: "RIR cible : non renseigné")
+        step.paceLow?.let { Text("Allure : ${pace(it)} à ${pace(step.paceHigh ?: it)}") }
+        if (step.hard) Text("Effort exigeant · soumis au contrôle des contraintes", style = MaterialTheme.typography.bodySmall)
+        recordedCount?.let { Text("$it série(s) enregistrée(s) · ${(step.sets - it).coerceAtLeast(0)} prévue(s) restante(s)",
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
+        if (step.dependsOn.isNotEmpty()) Text("Prérequis : " + step.dependsOn.map { id ->
+            related.find { it.id == id }?.let { prerequisite -> pack.exercises.find { it.id == prerequisite.exercise }?.fr }
+                ?: "préparation conservée"
+        }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+        Text(step.instruction, style = MaterialTheme.typography.bodyMedium)
+        Text(step.purpose, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Secondary("Voir le geste et ses repères", details)
     }
 }

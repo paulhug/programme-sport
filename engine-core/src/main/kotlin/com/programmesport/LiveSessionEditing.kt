@@ -35,7 +35,7 @@ object LiveSessionEditing {
         val u = s.planUndo ?: return true
         val oldIds = u.plan.steps.map { it.id }.toSet()
         fun validTimer(t: Timer?) =
-            t == null || (t.seconds >= 0 && (t.frozen == null || t.frozen in 0..t.seconds))
+            t == null || SessionTime.valid(t)
         return canUndo(s) &&
             u.plan.steps.size in 1..200 &&
             SpecificWarmup.validLinks(u.plan.steps) &&

@@ -1,0 +1,62 @@
+package com.programmesport.visual
+
+import com.programmesport.anatomy.AnatomyTheme
+import com.programmesport.anatomy.Bounds
+import com.programmesport.anatomy.MuscleRole
+
+/**
+ * Vignette d'un exercice guidé (recette Galaxy 0.46, WC-G46-PED-01) : la **même figure** que sa fiche
+ * et son explorateur — même gréement, mêmes proportions, mêmes mains et pieds, même matériel — à une
+ * phase retenue, sans texte, sans trajectoire ni repère, rôle principal seul en couleur. Ce n'est
+ * jamais un autre dessin miniaturisé : ce qu'on reconnaît dans la liste est ce qu'on retrouve en
+ * ouvrant la fiche.
+ *
+ * Les exercices sans guide gardent la planche de poses de leur fiche (même dessin en vignette et en
+ * fiche) : la cohérence vaut exercice par exercice, jusqu'à ce que leur guide existe.
+ */
+object GuideThumbnails {
+    /** La phase qui nomme le geste au premier coup d'œil, et pourquoi. */
+    data class Choice(val phase: Float, val phaseFr: String, val whyFr: String)
+
+    val CHOICES: Map<String, Choice> = mapOf(
+        "bench" to Choice(0.5f, "Descente",
+            "Allongé sur le banc, barre à mi-course au-dessus de la poitrine : banc, prise et trajet se lisent ensemble ; bras tendus, la figure ne dirait qu'un maintien de barre."),
+        "back_squat" to Choice(1f, "Bas",
+            "Le bas du squat est la silhouette du geste : hanches au niveau des genoux, barre sur les trapèzes."),
+        "deadlift" to Choice(1f, "Départ au sol",
+            "Barre au sol, dos neutre penché : ce qui distingue le soulevé de terre d'une simple station debout barre en main."),
+        "pullup" to Choice(1f, "Menton au-dessus",
+            "Corps sous la barre fixe, menton au-dessus : la suspension seule ne dit pas la traction."),
+        "pushup" to Choice(0f, "Haut",
+            "Corps gainé en planche, bras tendus : la planche se lit en petit ; plus bas, la figure se colle au sol et le muscle principal sort du champ."),
+    )
+
+    /** Rendu léger, carré, sans texte : ce que la liste montre. */
+    fun options(choice: Choice) = VisualOptions(
+        focusPhase = choice.phase, ghostPhases = emptyList(), trajectory = false, amplitude = false, joints = false,
+        muscles = true, fibers = false, innerEdges = false, roles = setOf(MuscleRole.PRIMARY),
+    )
+
+    /** `null` pour un exercice sans guide (il garde la planche de sa fiche). */
+    fun scene(visual: ExerciseVisual2027, exerciseId: String, theme: AnatomyTheme): ExerciseScene? {
+        val motion = ExerciseMotions.of(exerciseId) ?: return null
+        val choice = CHOICES[exerciseId] ?: return null
+        val full = visual.render(motion, theme, options(choice))
+        return full.copy(viewBox = frame(motion.pose(choice.phase), full.viewBox), labels = emptyList())
+    }
+
+    /**
+     * Cadre carré autour du corps à la phase retenue, un peu de matériel autour ; jamais plus large que
+     * le cadre de la fiche (rien d'inventé hors champ).
+     */
+    internal fun frame(pose: Pose, sheet: Bounds): Bounds {
+        val body = BodyBounds.of(pose)
+        val side = maxOf(body.width, body.height) * 1.12f
+        val cx = (body.left + body.right) / 2; val cy = (body.top + body.bottom) / 2
+        var l = cx - side / 2; var t = cy - side / 2
+        // Glissé (pas rétréci) pour rester dans le cadre de la fiche quand c'est possible.
+        if (side <= sheet.width) l = l.coerceIn(sheet.left, sheet.right - side)
+        if (side <= sheet.height) t = t.coerceIn(sheet.top, sheet.bottom - side)
+        return Bounds(l, t, l + side, t + side)
+    }
+}

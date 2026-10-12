@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -24,6 +23,10 @@ import org.robolectric.annotation.GraphicsMode
 class EncryptedBackupIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
+    private fun openSurface(id: String) { compose.openProductDestination(id) }
+
+
     private fun idle(model: AppModel) {
         compose.waitUntil(20000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
@@ -35,8 +38,16 @@ class EncryptedBackupIntegrationTest {
     fun encryptedExportWrongPasswordAndExplicitRestore() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val resolver = shadowOf(compose.activity.application.contentResolver)
-        runBlocking { model.repo.reset() }
-        runBlocking {
+        // Today commits daily/week references asynchronously. Finish that entry, then
+        // leave it before resetting the fixture: backup equality needs a stable journal,
+        // not a race between its two real automatic editorial writes and the export.
+        compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture de sauvegarde") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        openSurface("settings")
+        compose.repositoryFixture { model.repo.reset() }
+        compose.repositoryFixture {
             val activity =
                 Activity(
                     "protected",
@@ -51,7 +62,7 @@ class EncryptedBackupIntegrationTest {
                 )
             model.repo.put("activity", activity.id, Codec.json.encodeToString(activity))
         }
-        val before = runBlocking { model.repo.backup() }
+        val before = compose.repositoryFixture { model.repo.backup() }
         val uri = Uri.parse("content://backup-test/portable.psbackup")
         val output = ByteArrayOutputStream()
         resolver.registerOutputStream(uri, output)
@@ -72,7 +83,7 @@ class EncryptedBackupIntegrationTest {
         assertTrue(wrong.all { it == '\u0000' })
         assertNull(model.prepared.value)
         assertTrue(model.backupNeedsPassword.value)
-        assertEquals(before.entries, runBlocking { model.repo.backup() }.entries)
+        assertEquals(before.entries, compose.repositoryFixture { model.repo.backup() }.entries)
         compose.runOnIdle { model.unlockBackup("Une longue phrase de test".toCharArray()) }
         idle(model)
         assertFalse(model.backupNeedsPassword.value)
@@ -88,7 +99,7 @@ class EncryptedBackupIntegrationTest {
     fun cancellationDiscardsPendingSecretAndImport() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val uri = Uri.parse("content://backup-test/cancelled.psbackup")
-        val data = Codec.json.encodeToString(runBlocking { model.repo.backup() }).toByteArray()
+        val data = Codec.json.encodeToString(compose.repositoryFixture { model.repo.backup() }).toByteArray()
         shadowOf(compose.activity.application.contentResolver)
             .registerInputStream(
                 uri,
@@ -112,7 +123,12 @@ class EncryptedBackupIntegrationTest {
 
     @Test
     fun csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery() {
-        compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+        openSurface("settings")
+        compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo()
+            .assertIsDisplayed().performClick()
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Exporter un CSV non chiffré").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Exporter un CSV non chiffré").performScrollTo().performClick()
         compose.onNodeWithText("Exporter un CSV non chiffré ?").assertExists()
         compose.onNodeWithText("Annuler").performClick()

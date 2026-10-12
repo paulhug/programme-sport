@@ -1,0 +1,20 @@
+{
+  "verifiedAtUtc": "2026-10-08T21:41:16.749581+00:00",
+  "workBase": "2a8ad9ff830b7c14f4a543f04182897f2d95e2f2",
+  "workBeforeCheckpoint": "2a8ad9ff830b7c14f4a543f04182897f2d95e2f2",
+  "claudeStart": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+  "claudeMiddle": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+  "claudeBeforeConsolidation": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "claudeFinal": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "firstParentCommitsReviewedSinceLastAlignment": [
+    "3e4d3e31bef06978d6ee45efd4a81192e58197e0",
+    "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+    "125f1e0c970a0e7105e26ba723cdece47fa11ed1"
+  ],
+  "gitFetch": "attempted first; native HTTPS auth unavailable",
+  "refTransport": "Authorized GitHub ref / Git commit / full recursive tree; guarded fast-forward Work checkpoint",
+  "fullCI": false,
+  "apk": false,
+  "galaxy": false,
+  "realProcessDeath": false
+}

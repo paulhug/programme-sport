@@ -1,0 +1,29 @@
+{
+  "first_raster": "MapLibre initialization outside main in fixture",
+  "first_position": {
+    "instrumentation_complete": false,
+    "signal": "SIGSEGV",
+    "native_frame": "mln::android::MapRenderer::actor() const",
+    "jni_operation": "queryRenderedFeatures before a first-frame witness"
+  },
+  "health_after_crash": {
+    "code": "HEALTH_DATA_DATABASE_TRUNCATED",
+    "database_bytes": 0,
+    "journal_bytes": 512,
+    "fixture_only": true
+  },
+  "dense_health_retry": {
+    "status": "instrumentation timeout",
+    "timeout_seconds": 600,
+    "complete": false,
+    "stage_not_measured": true,
+    "native_performance_claim": false
+  },
+  "gps_cadence_before": {
+    "delays_ms": 50,
+    "requested_minimum_interval_ms": 2000,
+    "failure": "NATIVE_POSITION_TIMEOUT",
+    "failed_phase": "latest position after burst",
+    "first_fix_render_passed": true
+  }
+}

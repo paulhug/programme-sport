@@ -1,0 +1,18 @@
+{
+  "level": "JVM source preparation",
+  "java": "21.0.12.1",
+  "repetitions": 5,
+  "essential_count": 196,
+  "index_cold_ms": 0.941621,
+  "sheet_cold_ms": 15.70295,
+  "sheet_warm_ms": 0.00043505000000000003,
+  "all_essential_load_ms": 21.341168,
+  "heap_delta_approx_bytes": -4487432,
+  "profile_points": 20000,
+  "profile_median_ms": 6.788332,
+  "alternatives": 12,
+  "points_per_alternative": 2000,
+  "style_bytes": 791825,
+  "style_median_ms": 42.520755,
+  "limits": "Host JVM, GC estimate, no timing gate; excludes native View/JNI/GPU/battery and Galaxy."
+}

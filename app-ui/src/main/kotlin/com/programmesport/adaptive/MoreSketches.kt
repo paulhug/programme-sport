@@ -100,18 +100,20 @@ internal fun additionalSketches(base: Map<String, ExerciseSketch>): Map<String, 
         "pullup" to
             ExerciseSketch(
                 hang,
+                // Refit the top pose to the filled athlete's short neck: chin at the
+                // fixed bar (y=10), with the torso/legs lifted together and hands fixed.
                 pose(
-                    p(50, 8),
-                    p(50, 23),
-                    p(50, 48),
+                    p(50, 6),
+                    p(50, 14),
+                    p(50, 39),
                     p(26, 35),
                     p(22, 10),
-                    p(44, 63),
-                    p(44, 79),
+                    p(44, 54),
+                    p(44, 70),
                     p(74, 35),
                     p(78, 10),
-                    p(56, 63),
-                    p(56, 79),
+                    p(56, 54),
+                    p(56, 70),
                 ),
                 "Prise pronation, accès stable, bras allongés sans douleur.",
                 "Tirer les coudes vers le bas ; menton à hauteur de barre sans tendre le cou.",

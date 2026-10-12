@@ -1,0 +1,176 @@
+{
+  "source_parent": "506244e37d0edf5d79da9850ae91854279ace5dd",
+  "dirty_worktree": true,
+  "level": "Robolectric API34/36",
+  "result": "failure",
+  "tests": 28,
+  "failures": 1,
+  "cause": "Benchmark fixture captured journal revisions while automatic Today editorial writes remained active; product stale-revision refusal preserved",
+  "pump_regression": "2 cases passed with bounded due-task pump",
+  "reports": [
+    {
+      "path": "app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.BenchmarkJourneyTest.xml",
+      "sha256": "b64fd49af557cb735c8fa97a3205af643680dd165ee7031208cfe2f8b7104a4c",
+      "tests": 4,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+          "failure": [
+            "java.lang.IllegalArgumentException: Le journal a changé. Vérifiez à nouveau le test."
+          ]
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+          "failure": []
+        },
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+          "failure": []
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "path": "app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "sha256": "98f8a3eaccccb5df9fd2019decd04abda23279eb392c0f6e27e37914d3a4e6ce",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+          "failure": []
+        },
+        {
+          "name": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+          "failure": []
+        },
+        {
+          "name": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+          "failure": []
+        },
+        {
+          "name": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+          "failure": []
+        },
+        {
+          "name": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+          "failure": []
+        },
+        {
+          "name": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+          "failure": []
+        },
+        {
+          "name": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+          "failure": []
+        },
+        {
+          "name": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "path": "app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "sha256": "a47ad395a17de7933391d15fe1682ed2ee31d3121b6e60f192c4d28532fc1e66",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "cancellationDiscardsPendingSecretAndImport[34]",
+          "failure": []
+        },
+        {
+          "name": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+          "failure": []
+        },
+        {
+          "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+          "failure": []
+        },
+        {
+          "name": "cancellationDiscardsPendingSecretAndImport",
+          "failure": []
+        },
+        {
+          "name": "encryptedExportWrongPasswordAndExplicitRestore",
+          "failure": []
+        },
+        {
+          "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "path": "app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.RepositoryFixturePumpTest.xml",
+      "sha256": "013b5690b1f67e42e622f7f139d7ee7b68b9f9e2454f3cfa21d750c9b01743d3",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "completedFixtureDoesNotRequireAnActiveMainProducerToStop[34]",
+          "failure": []
+        },
+        {
+          "name": "completedFixtureDoesNotRequireAnActiveMainProducerToStop",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "path": "app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "sha256": "8abd02721d5b9806cb6103ebdd0882d777168445cfda2b71eaeae32e0aa046e1",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+          "failure": []
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray[34]",
+          "failure": []
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+          "failure": []
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+          "failure": []
+        },
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+          "failure": []
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray",
+          "failure": []
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+          "failure": []
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState",
+          "failure": []
+        }
+      ]
+    }
+  ]
+}

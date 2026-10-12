@@ -1,0 +1,88 @@
+package com.programmesport.adaptive
+
+import com.programmesport.*
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Pure renderer contracts. These tests intentionally do not claim a GPU/device validation. */
+class MapLibreStyleTest {
+    private val a=GeoPoint(44.6,6.7,1500.0)
+    private val b=GeoPoint(44.61,6.71,1520.0)
+    private val c=GeoPoint(44.8,6.9,1600.0)
+    private val d=GeoPoint(44.81,6.91,1650.0)
+    private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
+        mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
+
+    @Test fun denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets() {
+        val points=List(20_000) { i->GeoPoint(44.6+i*.0000002,6.7) }
+        val long=route.copy(points=points,segments=points.chunked(10_000),
+            waypoints=List(16) { i->RouteWaypoint("SYNTHETIC-$i","SYNTHETIC step",points[i*1000]) })
+        val features=List(2500) { i->OfflineMapFeature("SYNTHETIC-$i",OfflineMapLayer.SUMMIT_POI,"Point",
+            listOf(listOf(a)),OfflineMapGeometry.bounds(listOf(a)),name="SYNTHETIC POI $i") }
+        val started=System.nanoTime()
+        val style=routeMapStyle(emptyList(),long,emptyList(),a,null,features,MapBounds(6.6,44.5,7.0,44.9),true)
+        val source=Codec.json.parseToJsonElement(style).jsonObject.getValue("sources").jsonObject
+        val lines=source.getValue("route").jsonObject.getValue("data").jsonObject.getValue("features").jsonArray
+        assertEquals(2,lines.size)
+        assertEquals(20_000,lines.sumOf { it.jsonObject.getValue("geometry").jsonObject.getValue("coordinates").jsonArray.size })
+        val labels=source.getValue("labels").jsonObject.getValue("data").jsonObject.getValue("features").jsonArray
+        assertEquals(32,labels.size);assertFalse(style.contains("https://"));assertFalse(style.contains("\"glyphs\""))
+        println("OUTDOOR_CASE style-json points=20000 poi=2500 labels=${labels.size} bytes=${style.toByteArray().size} elapsed_ms=${(System.nanoTime()-started)/1_000_000.0}")
+    }
+
+    @Test fun disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson() {
+        val raw=Codec.json.parseToJsonElement(mapRouteJson(listOf(route))).jsonObject
+        val features=raw.getValue("features").jsonArray
+        assertEquals(2,features.size)
+        val lines=features.map {it.jsonObject.getValue("geometry").jsonObject.getValue("coordinates").jsonArray}
+        assertEquals(2,lines[0].size);assertEquals(2,lines[1].size)
+        assertEquals(b.lon,lines[0].last().jsonArray[0].jsonPrimitive.double,0.0)
+        assertEquals(c.lon,lines[1].first().jsonArray[0].jsonPrimitive.double,0.0)
+        assertEquals(listOf(a,b,c,d),route.points)
+    }
+
+    @Test fun localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl() {
+        val raw=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN),route,emptyList(),a,null,
+            emptyList(),MapBounds(6.6,44.5,7.0,44.9),true)).jsonObject
+        assertNull(raw["glyphs"]);assertNull(raw["sprite"])
+        val text=raw.toString()
+        assertFalse(text.contains("https://"));assertFalse(text.contains("\"url\""))
+        raw.getValue("sources").jsonObject.values.forEach { source->
+            assertEquals("geojson",source.jsonObject.getValue("type").jsonPrimitive.content)
+            assertTrue(source.jsonObject.getValue("data") is JsonObject)
+        }
+        assertTrue(raw.getValue("layers").jsonArray.any {it.jsonObject["id"]?.jsonPrimitive?.content=="route-glow"})
+    }
+
+    @Test fun onlyExactPublishedTilesCanCrossTheNativeTransport() {
+        MapLayer.entries.forEach { layer->
+            val z=14
+            val x=8505;val y=5831
+            assertTrue("Published ${layer.name} tile",nativeTileRequestAllowed(layer.url(x,y,z)))
+        }
+        assertFalse(nativeTileRequestAllowed("https://data.geopf.fr/private-style.json"))
+        assertFalse(nativeTileRequestAllowed("https://tile.openstreetmap.org/style.json"))
+        assertFalse(nativeTileRequestAllowed("https://tile.openstreetmap.org/14/8505/5831.png?unknown=true"))
+        assertFalse(nativeTileRequestAllowed(MapLayer.WINTER.url(8299,5636,14)))
+        assertFalse(nativeTileRequestAllowed("https://evil.example/14/8505/5831.png"))
+        assertFalse(nativeTileRequestAllowed("http://tile.openstreetmap.org/14/8505/5831.png"))
+        assertFalse(nativeTileRequestAllowed("https://tile.openstreetmap.org/3/999/999.png"))
+    }
+
+    @Test fun nativePolygonRenderingPreservesHolesAndDisconnectedAreas() {
+        fun ring(w:Double,s:Double,e:Double,n:Double)=listOf(GeoPoint(s,w),GeoPoint(n,w),GeoPoint(n,e),GeoPoint(s,e),GeoPoint(s,w))
+        val outer=ring(6.0,44.0,7.0,45.0)
+        val hole=ring(6.2,44.2,6.4,44.4)
+        val separate=ring(8.0,44.0,8.5,44.5)
+        val feature=OfflineMapFeature("SYNTHETIC-polygon",OfflineMapLayer.WATER,"MultiPolygon",listOf(outer,hole,separate),MapBounds(6.0,44.0,8.5,45.0))
+        val native=offlineFeatureJson(listOf(feature)).getValue("features").jsonArray.single().jsonObject
+        val geometry=native.getValue("geometry").jsonObject
+        assertEquals("MultiPolygon",geometry.getValue("type").jsonPrimitive.content)
+        val polygons=geometry.getValue("coordinates").jsonArray
+        assertEquals(2,polygons.size)
+        assertEquals(2,polygons.first().jsonArray.size)
+        assertEquals(1,polygons.last().jsonArray.size)
+        assertEquals(listOf(outer,hole,separate),feature.paths)
+    }
+}

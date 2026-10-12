@@ -1,0 +1,15 @@
+{
+  "phase": "K-compile",
+  "runtime": "GitHub runner; Gradle compile and Robolectric SDK34 CPU Skia; ART recorded separately; not physical/Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "0ced274b20d8d314951ed6e4d35ec0d3bfdb0006b22d6f84dab51c2fcffa1aaf",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [],
+  "totals": {
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

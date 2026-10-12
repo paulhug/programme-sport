@@ -1,0 +1,37 @@
+package com.programmesport.adaptive
+
+import com.programmesport.MapTileResponse
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.*
+import org.junit.Test
+import org.maplibre.android.http.HttpResponder
+
+class MapLibreCacheProtocolTest {
+    private fun request(response:MapTileResponse,etag:String="",modified:String=""):MapTileResponse? {
+        GuardedMapResources.setOnline(true)
+        val completed=CountDownLatch(1);var received:MapTileResponse?=null
+        val request=GuardedTileRequest(fetch={_,e,m->assertEquals(etag,e);assertEquals(modified,m);response})
+        try {
+            request.executeRequest(object:HttpResponder {
+                override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {
+                    received=MapTileResponse(code,body,e,m,c,x,r,rate);completed.countDown()
+                }
+                override fun handleFailure(type:Int,message:String) {assertFalse(message.contains("https://"));completed.countDown()}
+            },0,MapLayer.IGN.url(8505,5831,14),"",etag,modified,false)
+            assertTrue(completed.await(5,TimeUnit.SECONDS));return received
+        } finally {request.cancelRequest();GuardedMapResources.setOnline(false)}
+    }
+    @Test fun revalidationKeepsServerPolicyAndDoesNotRequireAnImageBody() {
+        val response=MapTileResponse(304,ByteArray(0),etag="current",cacheControl="max-age=60, must-revalidate")
+        val received=request(response,etag="previous")!!
+        assertEquals(304,received.status);assertEquals("current",received.etag)
+        assertEquals("max-age=60, must-revalidate",received.cacheControl)
+        assertNull(request(response)) // unsolicited 304 never becomes a cached image
+    }
+    @Test fun nativeSdkReceives429AndRetryAfterWithoutClientRetryStorm() {
+        val received=request(MapTileResponse(429,ByteArray(0),retryAfter="120"))!!
+        assertEquals(429,received.status);assertEquals("120",received.retryAfter)
+        assertFalse(NativeTileDiagnostics.summary().contains("8505"));assertFalse(NativeTileDiagnostics.summary().contains("http"))
+    }
+}

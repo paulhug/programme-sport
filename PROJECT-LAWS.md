@@ -1,0 +1,85 @@
+# Lois permanentes — Programme Sport
+
+Normatif, révisé le 8 octobre 2026 sur instruction du propriétaire. Cette révision remplace les formulations historiques archivées ; elle ne supprime aucune preuve. Les instructions explicites plus récentes du propriétaire priment.
+
+**Les données et garanties sont sacrées. Les capacités utilisateur sont sacrées. L’expérience actuelle ne l’est pas.** L’UI, la navigation, les composants, les flows, les animations, les wrappers et les architectures internes sont réécrivables. Leur ancienneté ne les protège pas.
+
+## Lire et reprendre
+
+Vérifier le HEAD distant, puis lire AGENTS → ce fichier → HANDOFF → DECISIONS → KNOWN_ISSUES. Le cadre de conception est [BOUNDARIES-2027](docs/BOUNDARIES-2027.md), puis [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). L’aperçu de BOUNDARIES suffit pour la reprise ; son inventaire sert à l’audit du lot concerné. Vérifier le code réel avant modification.
+
+Hiérarchie : instruction utilisateur récente → lois de garanties ci-présentes → frontières canoniques → doctrine Experience et direction visuelle → décisions actives → état opérationnel. Les anciennes directives, ADR, spécifications et recettes sont des sources de contrats/preuves, pas une seconde gouvernance. Une contradiction doit être explicitée et résolue avec cette hiérarchie, sans demander au propriétaire un arbitrage de layout. Une véritable décision réservée au propriétaire suit les neuf cas ci-dessous.
+
+## Répartition Experience 2027 — mandat actuel
+
+Claude porte Anatomy Visual Renderer, Exercise Visuals, pédagogie, Experience Layer/UX/motion/Today, bibliothèque éditoriale/citations, direction visuelle et architecture interactive. Work porte Android/Compose réel, Samsung/HC, sécurité, SQLCipher/stockage/migrations, MapLibre/gestes/GPS/offline, performance, tests/CI/build/APK et intégration finale. [Mandat opérationnel](docs/WORK-PLATFORM-2027.md).
+
+**Instruction du propriétaire du 11 octobre 2026 : Work devient intégrateur et responsable qualité exclusif.** Il n'initie plus de grand chantier fonctionnel indépendant. Ses modifications fonctionnelles sont limitées aux raccordements et défauts transversaux ; les défauts internes des moteurs reviennent à leurs propriétaires. Préserver et documenter les développements partiels avant transfert. Claude conserve ses responsabilités jusqu'à redistribution explicite. [Périmètre et rythme](docs/WORK-INTEGRATOR-2027.md).
+
+L'interruption temporaire de Claude n'arrête pas Work et ne lui transfère pas la création d'une UX concurrente. Raccords Android réversibles, primitives d’intégration et preuves autorisés ; compilation/test dans des snapshots séparés, sans fusion prématurée du cycle créatif. **SUPERSEDED :** tout ancien conseil « Work garde l'écran/style/texte » utilisé comme contrainte de conservation de l'Experience Layer, ou comme mandat pour créer un second univers pédagogique/éditorial. Les données, prescriptions, provenance et restrictions restent garanties.
+
+**Toute préparation Work destinée à Claude est candidate et non normative jusqu’à adoption explicite par Claude. Claude peut l’utiliser, la modifier ou la rejeter sans considération du coût déjà engagé.** Privilégier primitives/interfaces/adaptateurs paramétrables lorsque le contrat est encore ouvert ; une hypothèse ne devient pas une contrainte technique de fait. Tests verts, performances et finition ne valent ni adoption ni obligation d’intégration. Le coût déjà investi est interdit comme argument. Documenter le statut : CANDIDAT — NON INTÉGRÉ ; PRÉPARATION PLATEFORME — NON NORMATIVE ; VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE ; ADOPTÉ PAR CLAUDE ; ADAPTÉ PAR CLAUDE ; REJETÉ / SUPERSEDED. Seul un arbitrage explicite Claude permet les deux statuts d’adoption.
+
+## Mémoire et livraison — lois I à VI, X
+
+- Sauvegarder tout travail substantiel par un commit poussé sur la branche autorisée. Une session et un dossier temporaire ne sont pas une sauvegarde. Ne pas dire « fait » avant le push.
+- Garder HANDOFF court : HEAD vérifiable, APK exacte et état physique, invariants, défauts ouverts, chantier, Claude, prochaine action. Archiver l’historique et conserver les preuves.
+- Aucune micro-bêta. Une livraison utilisateur représente un lot cohérent et substantiel, avec une seule APK consolidée. Les checkpoints documentaires ne changent pas la version.
+- Distinguer **codé, compilé, testé localement, validé CI, construit/signé, testé Galaxy, accepté par l’utilisateur**. Aucune équivalence entre ces niveaux. Un mock, une intention ou une mesure JVM ne devient pas une intégration ou une mesure Galaxy.
+- La recette physique prime sur une suite verte. Diagnostiquer la cause et les occurrences similaires ; ajouter une contre-épreuve pertinente au défaut réel. Ne pas masquer les échecs ou supprimer une garantie pour faire passer un gate.
+- Une capacité inaccessible, sans effet ou sans persistance n’est pas livrée. Succès seulement après effet réel ; refus, annulation, erreur et données absentes doivent rester honnêtes.
+
+## Autonomie — loi VII
+
+Audits, refactorings, reconstruction UX/UI, expérimentations réversibles, migrations non destructives, tests et checkpoints Git/GitHub sont autorisés. L’agent choisit et justifie les solutions. Aucun retour écran par écran ni demande d’approbation esthétique.
+
+Interrompre le propriétaire seulement pour :
+
+1. authentification ou autorisation externe que lui seul peut effectuer ;
+2. paiement ou engagement financier ;
+3. suppression irréversible de données utilisateur ;
+4. export/envoi sensible hors de l’appareil nécessitant son accord ;
+5. création, exposition ou rotation de secrets nécessitant son intervention ;
+6. changement de clé de signature Android ;
+7. force-push, réécriture destructive Git, suppression d’une Release ou d’un tag stable ;
+8. action juridique ou acceptation de conditions externes ;
+9. blocage impossible à résoudre sans une information que lui seul détient.
+
+L’autorisation déjà donnée reste valable dans son périmètre. Le consentement du produit reste obligatoire ; l’autonomie de développement ne l’accorde pas à la place de l’utilisateur.
+
+## Actions et preuve — lois VIII et IX
+
+La marge GitHub a augmenté : ne pas refuser un contrôle utile pour économiser quelques minutes. Tester localement et de façon ciblée pendant le développement ; utiliser Actions pour une preuve non raisonnablement obtenue localement. Un gate complet sécurise un vrai lot produit consolidé, pas chaque petit correctif. Aucun workflow « juste pour voir », aucune répétition sans changement pertinent, aucune APK intermédiaire inutile ; rétention courte des artefacts de recette. Un nouveau chat ou un HEAD documentaire ne justifie pas de reconstruire Run57.
+
+Devant un run rouge, lire commit réellement testé, étapes, jobs, annotations et journaux ; quotas/stockage/compte lorsque pertinents. La couleur seule n’est pas un diagnostic. Un résultat non bloquant reste visible. Les workflows ne doivent pas se déclencher récursivement : déclencheurs explicitement bornés, branches/tags/écritures propres/PAT vérifiés, concurrence adaptée ; aucune annulation automatique d’une publication en cours. Les contrôles correspondants restent utiles, leur implémentation peut évoluer.
+
+## Données, sécurité et compatibilité
+
+- Préserver données confirmées, sources, révisions, corrections, identifiants canoniques, historique et tombstones. Aucune perte silencieuse, migration destructive, duplication de réalisé ou liaison fabriquée. Projections/index reconstruisibles ; formats et schémas évolutifs avec migrations et tests de compatibilité.
+- Dates de réalisation/source distinctes de réception/import/modification ; unités, précision, provenance et confiance explicites. Absence ≠ zéro ; score, phase de sommeil, durée, trace et activité jamais inventés. Déduction ≠ mesure fournisseur.
+- SQLCipher et chiffrement des données sensibles, Keystore, restauration additive/idempotente, suppression effective autorisée, absence de fuite dans logs/exports/backup système : garanties à maintenir. Les classes, tables et écrans associés ne sont pas sacrés.
+- Local/offline par défaut. Aucun élargissement implicite du réseau, des permissions ou de l’accès du modèle. Consentement explicite, spécifique et révocable pour données sensibles et localisation. Pas de GPS de fond ni de trace live persistée dans le périmètre actuel ; une extension exige une revue de menace et un consentement distinct.
+- L’import manuel confirme un lot, après aperçu/bilan ; la synchronisation automatique peut conserver le périmètre explicitement autorisé. La vision ne transforme pas une valeur extraite en mesure validée. **SUPERSEDED : validation manuelle obligatoire de chaque record déjà couvert par un consentement de lot ou d’auto-sync.**
+- Aucun format ni fournisseur annoncé sans implémentation réelle. Licences et attributions respectées ; aucun asset/code propriétaire copié, aucune protection contournée.
+- Secrets, clés privées et sauvegardes personnelles hors Git et artefacts. Maintenir la clé de signature historique et l’identité permettant les mises à jour. Toute évolution de compatibilité doit être démontrée, pas supposée.
+- `FLAG_SECURE` est une politique à proportionner aux surfaces et au verrou, pas une obligation de bloquer toute capture. Protéger les surfaces réellement sensibles et vérifier les transitions ; le périmètre reste à auditer.
+
+## Assistant et moteur — loi XI
+
+Système personnel mono-utilisateur. Assistant généraliste et contextuel : comprendre, expliquer, rechercher, comparer, raisonner, enseigner et discuter librement ; agir seulement quand demandé et confirmé. Le message présent domine les objectifs mémorisés. Une question hors sport ne doit pas être détournée vers entraînement/santé. Une protection vise un danger précis, jamais une interdiction générale de converser.
+
+Récupération pertinente, compacte, datée et sourcée, jamais la base entière ou du SQL/réseau arbitraire. Conversation durable et reprise fidèle ; confirmer les écritures canoniques et produire un reçu après succès. Prescription personnalisée chiffrée et décisions sportives exécutées par le moteur déterministe. **SUPERSEDED : « le LLM ne calcule pas/ne décide pas » employé pour interdire toute comparaison, hypothèse, raisonnement général ou explication.** Cela ne transfère pas au modèle l’autorité d’écriture ou de prescription métier.
+
+En santé, distinguer faits, calculs, interprétations et incertitudes ; permettre questions, hypothèses prudentes et triage utile. Aucun diagnostic certain non établi, traitement certain ni minimisation d’un signal préoccupant. Revoir le [modèle de menace](docs/MODELE-DE-MENACE.md) avant d’élargir l’accès.
+
+## Garanties sportives
+
+Allures prescrites numériques ; charge ou « poids du corps » explicite ; échauffement, exercices, récupération/retour au calme et étirements pertinents ; séries, répétitions, repos, tempo et RPE/RIR utiles, expliqués sans double saisie redondante. Objectifs multiples dans une trajectoire globale ; historique/récence/confiance par domaine ; reprise recalibrée, pas retour au dernier palier imposé. Aucune dette de séance, streak culpabilisant ou semaine civile contraignante. Une vue de semaine reste possible.
+
+Pause/reprise conserve identité, horloges et réalisé sans résultats fictifs. Restrictions et alertes corporelles conservent leur effet protecteur. Outdoor : boucle, A→B, trek, étapes ordonnées ; aucune connexion déduite d’un croisement/petit écart, aucun demi-tour artificiel ; géométrie ≠ praticabilité ; vraie carte offline explicitement couverte. Les garanties Run50/Run51/0.43 sont récapitulées dans BOUNDARIES.
+
+## Doctrine et historique
+
+Seules garanties et capacités ont autorité de conservation. Figma/Samsung sont des inspirations, les mannequins géométriques un état intermédiaire, Garmin propriétaire n’est pas prioritaire. Garder Work, prendre Claude ou combiner selon le gain réel ; jamais selon l’auteur ou la date. Branches séparées, revue sélective en lecture seule avant future candidate modifiée.
+
+Toute nouvelle loi permanente s’inscrit ici ; état et arbitrages ailleurs. [Archive intégrale et audit des anciennes règles](docs/archive/pre-experience-2027/README.md). Les gel/quotas/solutions de cycles antérieurs sont **SUPERSEDED** comme instructions actuelles ; les preuves datées restent intactes.

@@ -1,0 +1,116 @@
+{
+  "phase": "3d-platform-first",
+  "runtime": "Local official Gradle/Android compile and JVM/Robolectric; no native instrumentation/Galaxy",
+  "samsungOfficialSdk": true,
+  "buildSuccessful": false,
+  "sourceFingerprint": "0e54f1ccb6e7fbbe6e304c18a3bda8098975b13529e61b796d4fd7dcaba18210",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "recycledExerciseAndThemeNeverRetainTheOtherGuidesIdentity",
+          "seconds": 5.124,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure",
+          "seconds": 5.582,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "talkBackReachesEveryViewWithoutGestures",
+          "seconds": 0.245,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "closedByDefaultThenViewsReadingsAndFault",
+          "seconds": 0.523,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt",
+          "seconds": 0.33,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+          "seconds": 0.116,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+          "seconds": 0.834,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames",
+          "seconds": 4.439,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MovementPreparationPlatformTest",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "inFlightPreparationMakesProgressAndRetiredExerciseOrThemeCannotBePainted",
+          "seconds": 6.805,
+          "failed": true,
+          "skipped": false
+        },
+        {
+          "name": "readingCourseAtTwoHundredPercentHasAnAccessibleDescriptionAndSelectablePhase",
+          "seconds": 0.444,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 10,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  }
+}

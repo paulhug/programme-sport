@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "burpee_box",
+ "purposeFr": "Enchaîner un burpee et un saut sur une box, puis descendre de l’autre côté avec contrôle.",
+ "setup": [
+  "Box maîtrisée, stable, face à vous.",
+  "Réception dégagée de l’autre côté de la box."
+ ],
+ "execution": [
+  "Faites le burpee avec passage au sol, puis ramenez les pieds près des mains.",
+  "Sautez sur la box et amortissez sur les deux pieds.",
+  "Descendez de l’autre côté avec contrôle, en marchant si besoin."
+ ],
+ "breathingFr": "Soufflez au saut, reprenez votre souffle en descendant.",
+ "keyPoints": [
+  "La réception sur la box est complète, pieds à plat.",
+  "La descente est contrôlée.",
+  "Le passage au sol reste maîtrisé."
+ ],
+ "errors": [
+  {
+   "errorFr": "Sauter sans regarder la box, fatigué.",
+   "fixFr": "Ralentissez avant chaque saut ; montez en marchant si besoin."
+  },
+  {
+   "errorFr": "Atterrir jambes tendues ou bruyamment.",
+   "fixFr": "Pliez hanches et genoux pour amortir, réception silencieuse sur tout le pied."
+  }
+ ],
+ "feelFr": "Un effort de tout le corps ; le souffle et le rythme cardiaque montent vite.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux ou aux chevilles, de vertige, ou dès que la réception devient imprécise.",
+ "easierFr": "Décomposez : burpee marché, puis montée sur la box en marchant.",
+ "harderFr": "Gardez la même précision en enchaînant sans pause.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

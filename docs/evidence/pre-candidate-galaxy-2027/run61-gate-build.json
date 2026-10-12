@@ -1,0 +1,39 @@
+{
+  "runId": 38041290083,
+  "jobId": 114181891941,
+  "sourceSha": "2edd2c6598c6e8d7e8d20a8f6459b31a37ddba6d",
+  "conclusion": "failure",
+  "globalGate": {
+    "result": "success",
+    "tests": 2494,
+    "duration": "28m40s",
+    "evidence": "2026-10-10T09:54:49.9743040Z JUnit: 2494 successful tests; no physical validation claimed"
+  },
+  "lintSignedAssembly": {
+    "result": "success",
+    "duration": "15m41s"
+  },
+  "identityAndSecurity": {
+    "historicalPreviewCertificate": "passed",
+    "package": "com.programmesport.adaptive.preview",
+    "version": "0.46.0",
+    "versionCode": 56,
+    "securityChecks": 26,
+    "failures": []
+  },
+  "firstCausalStep": "Contrôler identité, signature et contenu Samsung",
+  "classification": "stale APK class requirements after adopted Santé 2027 replacement",
+  "missingObsoleteClasses": [
+    "HealthHomeScreenKt",
+    "HealthMetricAggregateViewsKt"
+  ],
+  "artifactUploaded": false,
+  "apkDelivered": false,
+  "cleanup": "success",
+  "logSha256": "2ecc616c376078b51cc7d693b1748f3abe6bc44b6e2c40a2f862ac6de14afce5",
+  "fullHistory": {
+    "commits": 559,
+    "refs": 39,
+    "pathBlobPairs": 5836
+  }
+}

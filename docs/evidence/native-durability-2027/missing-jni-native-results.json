@@ -1,0 +1,24 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 6718,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeMissingLibraryTest",
+      "test": "productionFactoryNeverFallsBackWhenJniIsUnavailable",
+      "status": "passed",
+      "duration_ms": 1537.360488
+    }
+  ],
+  "metrics": [],
+  "scenario": "SQLCipher JNI deliberately absent; production factory refuses, preserves ciphertext and envelope",
+  "removed_abis": 4,
+  "normal_apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e",
+  "negative_apk_sha256": "03fa4ac893660bfe0f1fbee2cdf1c85fd10f0260aee96fe5e27e0836f8cb3384"
+}

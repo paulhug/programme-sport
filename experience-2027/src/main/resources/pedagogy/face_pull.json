@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "face_pull",
+ "purposeFr": "Renforcer l’arrière des épaules et le haut du dos en tirant une corde vers le visage.",
+ "setup": [
+  "Réglez une poulie à hauteur du visage avec une corde, charge légère.",
+  "Tenez les deux extrémités, reculez d’un pas, pieds stables."
+ ],
+ "execution": [
+  "Tirez vers le haut du visage en séparant les mains.",
+  "Laissez les coudes s’écarter confortablement, épaules basses.",
+  "Revenez lentement, sans avancer la tête vers la corde."
+ ],
+ "breathingFr": "Soufflez en tirant, inspirez en revenant.",
+ "tempoFr": "Tirage en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Les mains finissent de chaque côté du visage.",
+  "Le dos ne se cambre pas.",
+  "Les épaules restent loin des oreilles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher en arrière pour tirer.",
+   "fixFr": "Allégez et gardez le buste droit."
+  },
+  {
+   "errorFr": "Hausser les épaules.",
+   "fixFr": "Pensez à tirer les coudes en arrière, épaules basses."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des épaules et entre les omoplates.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Marquez un arrêt mains près du visage.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

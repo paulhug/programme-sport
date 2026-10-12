@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "authorized_work_branch": "chatgpt/samsung-health-android-043",
+  "work_base": {
+    "sha": "f5895b8871542efe9799cbd219dc1dc111f41098",
+    "ref": "refs/heads/chatgpt/samsung-health-android-043",
+    "observed_at_utc": "2026-10-09T18:56:29.227Z"
+  },
+  "claude_start": {
+    "sha": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+    "ref": "refs/heads/claude/v2-specialized-systems",
+    "observed_at_utc": "2026-10-09T18:56:29.227Z"
+  },
+  "pre_checkpoint_refs": [
+    {
+      "sha": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+      "ref": "refs/heads/claude/v2-specialized-systems",
+      "observed_at_utc": "2026-10-09T19:29:53.922Z"
+    },
+    {
+      "sha": "f5895b8871542efe9799cbd219dc1dc111f41098",
+      "ref": "refs/heads/chatgpt/samsung-health-android-043",
+      "observed_at_utc": "2026-10-09T19:29:53.922Z"
+    }
+  ],
+  "new_claude_commits": [],
+  "new_claude_P1_relays": [],
+  "claude_outdoor_started": false,
+  "initial_workspace_clean": true,
+  "experience_convergences_repeated": false,
+  "pedagogy_kit_repeated": false,
+  "canonical_relay_register_modified": false,
+  "SEC_O2": "DÉCISION PROPRIÉTAIRE — unchanged",
+  "APK_release_version_full_CI_gate": false
+}

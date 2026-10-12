@@ -1,7 +1,48 @@
+// `java` designe l'extension Gradle du projet dans un script Kotlin DSL, et masque donc le
+// paquet du meme nom : `java.time.Duration` ne resout pas. L'import leve l'ambiguite.
+import java.time.Duration
+import java.security.MessageDigest
+
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
+// Proprietary SDK is optional and never part of the versioned source tree. Never silently compile a stub as Samsung.
+val samsungAar = providers.gradleProperty("samsungSdkAar")
+    .orElse(providers.environmentVariable("SAMSUNG_SDK_AAR")).orNull?.let { file(it) }
+val recipeSource = providers.exec { commandLine("git","rev-parse","HEAD") }
+    .standardOutput.asText.map { it.trim() }.get().also { check(it.matches(Regex("[0-9a-f]{40}"))) }
+val recipeRun = providers.environmentVariable("GITHUB_RUN_NUMBER").orElse("LOCAL").get()
+    .also { check(it=="LOCAL" || it.matches(Regex("[0-9]{1,12}"))) }
+samsungAar?.let {
+    check(it.isFile && it.length() == 501608L) { "Official Samsung 1.1.0 AAR required" }
+    val digest=MessageDigest.getInstance("SHA-256").digest(it.readBytes()).joinToString("") { b -> "%02x".format(b) }
+    check(digest == "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654") { "Samsung AAR checksum mismatch" }
+}
 tasks.withType<Test>().configureEach {
- testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+ // Les causes des echecs termines restent lues dans les rapports JUnit XML
+ // (tools/report_test_failures.py), pas dans un tail de log. Le timeout du run63 n'a
+ // produit ni rapport complet ni nom du cas bloque : conserver aussi les seuls
+ // identifiants de debut permet de localiser ce cas, sans dump de donnees sensibles.
+ testLogging {
+  // Coarse fixture/test identifiers only. A stalled runner must identify its last
+  // started case without dumping model messages, health data, secrets or a heap.
+  events("started", "failed", "skipped")
+  exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+ }
+ // Un blocage doit echouer, pas consommer les six heures du job par defaut. Le gate complet
+ // tient en une quinzaine de minutes ; quarante laissent de la marge a un runner lent sans
+ // laisser un interblocage tourner jusqu'au soir.
+ timeout.set(Duration.ofMinutes(40))
  providers.environmentVariable("SPORT_TEST_JAVA_HOME").orNull?.let { executable = "$it/bin/java" }
+ // 366 Robolectric tests x 2 SDK configs (34, 36) in NATIVE graphics mode in a single fork;
+ // Gradle's small default heap risks enough GC pressure under CI load to stall the Compose
+ // test clock/idling checks (observed as compose.waitUntil timing out on ordinary navigation
+ // that normally settles in milliseconds), not just slow individual assertions.
+ maxHeapSize = "3g"
+ // Raising the heap alone did not resolve a reproducible ComposeTimeoutException pattern
+ // (ordinary navigation never completing, confirmed by a semantics-tree dump, on a shifting
+ // subset of tests each run). Robolectric's NATIVE graphics mode loads native Skia bindings
+ // once per JVM; forcing a fresh fork periodically bounds how much native/graphics state can
+ // accumulate across ~730 test executions (366 tests x 2 SDK configs) sharing one process.
+ forkEvery = 40L
 }
 android {
  namespace="com.programmesport.adaptive"; compileSdk=37
@@ -9,8 +50,11 @@ android {
         applicationId = "com.programmesport.adaptive"
         minSdk = 34
         targetSdk = 37
-        versionCode = 42
-        versionName = "0.32.0"
+        versionCode = 56
+        versionName = "0.46.0"
+        buildConfigField("boolean", "SAMSUNG_HEALTH_SDK", (samsungAar != null).toString())
+        buildConfigField("String", "SOURCE_REVISION", "\"$recipeSource\"")
+        buildConfigField("String", "RECIPE_RUN", "\"$recipeRun\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
  signingConfigs {
@@ -33,16 +77,36 @@ android {
   }
   release { isMinifyEnabled=true; isShrinkResources=true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
+ sourceSets.getByName("main").kotlin.directories += if (samsungAar != null) "src/samsung/kotlin" else "src/withoutSamsung/kotlin"
+ // Metadata-only profiler shared by host counter-tests and the disposable native fixture.
+ listOf("test", "androidTest").forEach { sourceSets.getByName(it).kotlin.directories += "../tools/native-durability/shared" }
+ if (samsungAar != null) {
+  sourceSets.getByName("main").kotlin.directories += "../connectors/src/samsungHealth/kotlin"
+  sourceSets.getByName("test").kotlin.directories += "src/samsungTest/kotlin"
+  sourceSets.getByName("test").kotlin.directories += "../connectors/src/samsungHealthTest/kotlin"
+ }
  buildFeatures { compose=true; buildConfig=true }
  testOptions { unitTests.isIncludeAndroidResources=true; unitTests.all { it.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED","--add-opens=java.base/java.util=ALL-UNNAMED","--add-opens=java.base/java.io=ALL-UNNAMED","--add-opens=java.base/java.net=ALL-UNNAMED","--add-opens=java.base/java.security=ALL-UNNAMED","--add-opens=java.base/java.text=ALL-UNNAMED","--add-opens=java.base/jdk.internal.access=ALL-UNNAMED","--add-opens=java.desktop/java.awt.font=ALL-UNNAMED","--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED") } }
 }
 dependencies {
+ implementation("org.maplibre.gl:android-sdk:13.6.1")
  implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.0")
  implementation("androidx.work:work-runtime-ktx:2.11.2")
  testImplementation("androidx.work:work-testing:2.11.2")
  implementation(project(":engine-core")); implementation(project(":content")); implementation(project(":data-local")); implementation(project(":connectors"))
+ implementation(project(":experience-2027")); implementation(project(":exercise-visual-2027"))
  implementation(platform("androidx.compose:compose-bom:2026.09.00")); implementation("androidx.compose.material3:material3"); implementation("androidx.compose.ui:ui"); implementation("androidx.activity:activity-compose:1.13.0"); implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0"); implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
  testImplementation("junit:junit:4.13.2")
+ testImplementation(project(":exercise-media-v2")) // Cross-module tempo semantics; no production media adoption.
  testImplementation("org.robolectric:robolectric:4.17"); testImplementation("androidx.test:core:1.7.0"); testImplementation("androidx.compose.ui:ui-test-junit4")
  androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00")); androidTestImplementation("androidx.compose.ui:ui-test-junit4"); debugImplementation("androidx.compose.ui:ui-test-manifest"); androidTestImplementation("androidx.test:runner:1.7.0"); androidTestImplementation("androidx.test.ext:junit:1.3.0")
+}
+
+// Runtime classes used by the already compiled Samsung Parcelable models. No code-generation plugin needed.
+dependencies {
+ implementation("org.jetbrains.kotlin:kotlin-parcelize-runtime:2.4.20")
+ if (samsungAar != null) {
+  implementation(files(samsungAar))
+  implementation("com.google.code.gson:gson:2.13.2")
+ }
 }

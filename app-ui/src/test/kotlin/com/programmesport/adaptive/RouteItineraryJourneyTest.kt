@@ -1,0 +1,86 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.*
+import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import kotlinx.coroutines.*
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+class RouteItineraryJourneyTest {
+    @get:Rule val compose=createComposeRule()
+    @Test fun ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination() {
+        val vm=AppModel(ApplicationProvider.getApplicationContext())
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        val controller=RouteController(scope,RouteService { url->
+            val anne=url.contains("Anne")
+            """{"features":[{"geometry":{"type":"Point","coordinates":[${if(anne)"6.8117,44.6168" else "6.8055,44.6265"}]},"properties":{"name":"${if(anne)"Lac Sainte-Anne" else "Lac Miroir"}","city":"Ceillac","_type":"poi"}}]}"""
+        })
+        val snapshot=runBlocking {
+            vm.repo.reset()
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(departure=GeoPoint(44.668,6.777),departureLabel="Ceillac")))
+            Snapshot(vm.repo.current(),true)
+        }
+        val restore=StateRestorationTester(compose)
+        try {
+            restore.setContent { MaterialTheme { Surface { RoutePlannerScreen(vm,snapshot,null,"Retour",{},controller) } } }
+            compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Circuit et aller-retour").performScrollTo().performClick()
+            compose.onNodeWithTag("route-shape-CIRCUIT").performScrollTo().performClick()
+            fun add(name:String,first:Boolean=false) {
+                compose.onNodeWithText(if(first) "Ajouter l’arrivée" else "Ajouter une destination ou étape").performScrollTo().performClick()
+                compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement(name)
+                compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
+                compose.onNodeWithText("$name — Ceillac, France").performScrollTo().performClick()
+            }
+            add("Lac Sainte-Anne",first=true);add("Lac Miroir")
+            fun ids()=compose.onAllNodes(SemanticsMatcher("waypoint IDs") {
+                it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("waypoint-")==true
+            }).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }.toSet()
+            val originalIds=ids();assertEquals(2,originalIds.size)
+            compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithContentDescription("Modifier l’étape 1").performScrollTo().performClick()
+            restore.emulateSavedInstanceStateRestore()
+            compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).assertTextContains("Lac Sainte-Anne",substring=true)
+            compose.onNodeWithText("Revenir au point de départ").performScrollTo().performClick()
+            assertEquals(originalIds,ids())
+            compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithContentDescription("Modifier l’étape 1").performScrollTo().performClick()
+            compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement("Lac Miroir")
+            compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
+            compose.onNodeWithText("Lac Miroir — Ceillac, France").performScrollTo().performClick()
+            compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
+            restore.emulateSavedInstanceStateRestore()
+            assertEquals(originalIds,ids())
+            compose.onNodeWithTag("route-undo-waypoints").performScrollTo().performClick()
+            compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithContentDescription("Monter l’étape 2").performScrollTo().performClick()
+            compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
+            restore.emulateSavedInstanceStateRestore()
+            compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
+            assertEquals(originalIds,ids())
+            compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo().performClick()
+            assertEquals(1,ids().size)
+            restore.emulateSavedInstanceStateRestore()
+            compose.onNodeWithTag("route-undo-waypoints").performScrollTo().performClick()
+            assertEquals(originalIds,ids())
+            compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo().performClick()
+            compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().performClick()
+            compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("La dernière étape est l’arrivée.",substring=true).assertExists()
+            assertTrue(runBlocking { vm.repo.current() }.none { it.kind in setOf("route","activity","session") })
+        } finally { controller.cancel();scope.cancel() }
+    }
+}

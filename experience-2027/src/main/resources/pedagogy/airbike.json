@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "airbike",
+ "purposeFr": "Développer l’endurance en pédalant tout en poussant et tirant des poignées mobiles.",
+ "setup": [
+  "Réglez la selle : genou légèrement fléchi quand la pédale est en bas.",
+  "Pieds sur les pédales, mains sur les poignées mobiles."
+ ],
+ "execution": [
+  "Pédalez en accompagnant les poignées avec les bras.",
+  "Gardez le bassin sur la selle et dosez l’effort au rythme demandé.",
+  "Ralentissez progressivement avant de descendre."
+ ],
+ "breathingFr": "Respirez régulièrement ; ne bloquez pas l’air dans les accélérations.",
+ "keyPoints": [
+  "Le bassin reste sur la selle.",
+  "Bras et jambes travaillent ensemble.",
+  "L’effort reste celui de la séance."
+ ],
+ "errors": [
+  {
+   "errorFr": "Partir trop fort.",
+   "fixFr": "Commencez plus facile ; la résistance de l’air monte vite avec la vitesse."
+  },
+  {
+   "errorFr": "Se lever de la selle.",
+   "fixFr": "Restez assis, buste droit."
+  }
+ ],
+ "feelFr": "Un effort de tout le corps ; le souffle monte vite.",
+ "stopFr": "Arrêtez en cas de vertige, de douleur dans la poitrine ou d’essoufflement inhabituel.",
+ "easierFr": "Passez au vélo stationnaire facile, plus court.",
+ "harderFr": "Gardez la même régularité un peu plus longtemps.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

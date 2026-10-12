@@ -62,8 +62,11 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
             scope.launch {
                 try {
                     controller.configure(config)
-                } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    // `Throwable`, pas `Exception` : voir HealthAutoController.guarded.
+                    if (com.programmesport.ScreenFailures.fatal(e)) throw e
                     controller.error.value =
                         "Réglages non appliqués. Réessayez ; votre journal est conservé."
                 }
@@ -108,42 +111,32 @@ fun HealthAutoContent(
         }
     var invalid by rememberSaveable { mutableStateOf<String?>(null) }
     FormDialog("Lectures automatiques", dismiss) {
-        Text("Health Connect", style = MaterialTheme.typography.titleLarge)
-        Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"))
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("HEALTH CONNECT · À VOTRE RYTHME")
+            Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"), style = MaterialTheme.typography.headlineSmall)
+            Text("Choisissez les données et les moments de lecture. Chaque import reste à vérifier avant enregistrement.", style = MaterialTheme.typography.bodyMedium)
+            if (state.status == HealthAutoStatus.READING) LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
         state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
         state.lastSuccess?.let { Empty("Dernière lecture complète réussie : ${date(it)}") }
         if (state.pendingCount > 0)
             Empty(
                 "${state.pendingCount} éléments en attente. Revenez à Health Connect pour vérifier l’aperçu et confirmer l’import."
             )
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { HealthSourceState("La dernière opération n’a pas abouti", it, failure = true) }
         Empty(
             "Les lectures préparent un aperçu chiffré sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucun envoi de données de santé à un serveur."
         )
-        Row {
-            Checkbox(enabled, { enabled = it }, Modifier.testTag("auto-enabled"))
-            Text("Activer les lectures automatiques", Modifier.padding(top = 12.dp))
-        }
-        Text("Catégories à récupérer automatiquement")
+        SectionHeader("Votre accord")
+        HealthSourceChoice("Activer les lectures automatiques", "Prépare un aperçu local ; aucune validation automatique de l’import.", enabled, { enabled = it }, tag = "auto-enabled")
+        SectionHeader("Les données à relire")
         HealthCategory.entries.forEach { category ->
-            Row {
-                Checkbox(
-                    category.name in selected,
-                    { checked ->
-                        selected =
-                            if (checked) selected + category.name else selected - category.name
-                    },
-                    Modifier.testTag("auto-category-${category.name}"),
-                )
-                Column(Modifier.padding(top = 8.dp)) {
-                    Text(category.title)
-                    Empty(
-                        if (category in access?.granted.orEmpty()) "Autorisé"
-                        else "À autoriser depuis Health Connect"
-                    )
-                }
-            }
+            HealthSourceChoice(category.title,
+                if (category in access?.granted.orEmpty()) "Autorisé" else "À autoriser depuis Health Connect",
+                category.name in selected, { checked -> selected = if (checked) selected + category.name else selected - category.name },
+                tag = "auto-category-${category.name}")
         }
+        SectionHeader("Votre rythme")
         Choose(
             "Période relue",
             days,
@@ -151,13 +144,7 @@ fun HealthAutoContent(
         ) {
             days = it
         }
-        Row {
-            Checkbox(background, { background = it }, Modifier.testTag("auto-background"))
-            Text(
-                "Permettre aussi les lectures en arrière-plan",
-                Modifier.weight(1f).padding(top = 12.dp),
-            )
-        }
+        HealthSourceChoice("Permettre aussi les lectures en arrière-plan", "Accord distinct de la lecture à l’ouverture.", background, { background = it }, tag = "auto-background")
         Empty(
             when {
                 access?.backgroundAvailable != true ->
@@ -176,7 +163,8 @@ fun HealthAutoContent(
             OutlinedButton(onClick = authorizeBackground) {
                 Text("Autoriser la lecture en arrière-plan")
             }
-        Text("Fenêtres quotidiennes · heure locale")
+        SectionHeader("Les moments de lecture")
+        Text("Fenêtres quotidiennes · heure locale", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             first,
             { first = it },
@@ -206,7 +194,7 @@ fun HealthAutoContent(
         Empty(
             "Avec votre accord : reprise à l’ouverture, après une séance et au retour du réseau lorsque l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent de leur arrivée depuis les applications sources."
         )
-        invalid?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        invalid?.let { HealthSourceState("Réglages à vérifier", it, failure = true) }
         Button(
             onClick = {
                 val config =
@@ -226,7 +214,7 @@ fun HealthAutoContent(
                         "Choisissez au moins une catégorie si vous activez les lectures, puis deux horaires distincts au format HH:mm, ou laissez-les vides."
                 }
             },
-            modifier = Modifier.testTag("auto-save"),
+            modifier = Modifier.fillMaxWidth().testTag("auto-save"),
         ) {
             Text("Enregistrer ces réglages")
         }
@@ -234,6 +222,7 @@ fun HealthAutoContent(
             OutlinedButton(
                 onClick = synchronize,
                 enabled = state.status != HealthAutoStatus.READING,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Synchroniser maintenant")
             }

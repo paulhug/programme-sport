@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "arch_hold",
+ "purposeFr": "Renforcer l’arrière du corps en tenant une légère position en arc, sur le ventre.",
+ "setup": [
+  "Allongé sur le ventre, bras devant, jambes allongées.",
+  "Nuque dans l’axe, regard vers le sol."
+ ],
+ "execution": [
+  "Soulevez légèrement bras et cuisses, sans chercher la hauteur.",
+  "Gardez les jambes proches et respirez.",
+  "Reposez lentement et relâchez."
+ ],
+ "breathingFr": "Respirez de façon fluide pendant le maintien.",
+ "keyPoints": [
+  "La hauteur reste petite.",
+  "La nuque reste dans l’axe.",
+  "Les fessiers travaillent."
+ ],
+ "errors": [
+  {
+   "errorFr": "Relever la tête.",
+   "fixFr": "Gardez le regard vers le sol."
+  },
+  {
+   "errorFr": "Chercher une grande hauteur.",
+   "fixFr": "Quelques centimètres suffisent."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, les fessiers et l’arrière des épaules.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos.",
+ "easierFr": "Levez un bras ou une jambe à la fois.",
+ "harderFr": "Allongez le maintien.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

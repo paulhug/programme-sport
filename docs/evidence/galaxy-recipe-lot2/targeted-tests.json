@@ -1,0 +1,336 @@
+{
+  "scope": "targeted host tests, JVM and Robolectric API34; not physical Galaxy",
+  "suites": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSummaryRecipeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:32.762Z",
+      "seconds": "21.572",
+      "xml_sha256": "06744e6e0cd1ba11c4e72bbb9cb71e8fedd50011bb1d084ea64add0ad4106038",
+      "cases": [
+        "keysetPagesCoverEveryRevisionExactlyOnceAndMutationDiscardsTheWholeSummary",
+        "denseArchiveSearchCanReturnASmallCompleteResultWithoutRemovingOverviewLimits",
+        "cancellingAStreamDoesNotPublishAPartialSummaryOrChangeSources",
+        "differentSourcesAndUnitsNeverMergeInGlobalBuckets",
+        "globalAndFamiliesBeyond20000HeadersAreSummarisedBySourceAndYearWithoutZeros"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthLongHistoryRecipeTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:17.131Z",
+      "seconds": "11.366",
+      "xml_sha256": "b93c83d8f88d37df6b22efdb4004dc11f590e0a9d603cfce17a1b685744c8a4d",
+      "cases": [
+        "quarterBeyondOverviewCapStreamsEveryObservationAndKeepsOriginalAccessible",
+        "twelveYearSparseHistoryHasMissingDaysRatherThanZeros",
+        "correctionBetweenBatchesInvalidatesTheWholeAggregate"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:28.505Z",
+      "seconds": "4.163",
+      "xml_sha256": "331e230b0414f8d38fd3464a9c6f88504a7cd457f0a2a39d8e790b42de76151f",
+      "cases": [
+        "unknownSkinSeriesUnitDoesNotBecomeZeroOrOverrideItsDeclaredSourceHeader",
+        "streamingDaysKeepWeightedMeanMissingDaySourceIsolationAndCorrections",
+        "excludedOriginalAliasesCannotReappearInLongSourceStatistics",
+        "denseDayRechunksByActualHoursWithoutCountingHeadersOrDroppingPoints"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthArchiveBrowseRegressionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:11.479Z",
+      "seconds": "4.774",
+      "xml_sha256": "dc89373f725ae5e33361be41beb88485e74e5c4b3fb53e25a5f4e8c072c646e4",
+      "cases": [
+        "warmIndexDoesNotDecodePagesAndLaterWindowsBackfillIndependently",
+        "overviewDoesNotRetainEmbeddedExerciseSamplesAndDetailStillHasEveryPoint",
+        "limitedOverviewCannotClaimAnEmptyOrCompletePeriod",
+        "marchActivityReceivedAndModifiedInOctoberStaysInMarchAfterReopen",
+        "detailWindowsKeepExactSourcePathsAndEveryBoundaryPointOnce"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:35:05.403Z",
+      "seconds": "0.004",
+      "xml_sha256": "848b29af942ac8a719f738ef00861bd7dd54791f38d7566cc3af8b3fc7f2b497",
+      "cases": [
+        "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+        "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:57.729Z",
+      "seconds": "7.647",
+      "xml_sha256": "b524788b68aab4e1e4d1bd5b2805cc2d6df09884b03dad157fb2f912900b451a",
+      "cases": [
+        "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance",
+        "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress",
+        "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress",
+        "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl",
+        "explicitStopReturnsToInactiveAndRemovesLiveMeasurements",
+        "disabledProviderOffersSettingsWithoutOpeningThemAutomatically",
+        "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation",
+        "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession",
+        "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable",
+        "inactiveScreenNeverActivatesLocationUntilAnExplicitTap",
+        "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress",
+        "unavailablePositionHasNoInventedZeroDistanceOrProgress"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:10.570Z",
+      "seconds": "0.018",
+      "xml_sha256": "e35eebf75b4f8d165b0a10f15fd63d69d6a218d68762a73388a31c83bedd7772",
+      "cases": [
+        "filePresenceReceiptLoadingAndConversationAreDifferentEvidence"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:04.330Z",
+      "seconds": "2.513",
+      "xml_sha256": "776ad5f797782929380a7ddcf6a656c3f78b5cab065174d5be784cb2db56c884",
+      "cases": [
+        "diskIdentityChangeInvalidatesLoadedProofAndBackendWithoutDeletingWeights",
+        "rejectedDigestIsReportedBeforeJniAndRetainsEvidenceForDiagnosis"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:54.348Z",
+      "seconds": "0.063",
+      "xml_sha256": "acfb681797c29e6cf48ba2ffd59e865e7f7ce4b4c99ecee2638b5e3bb8aea074",
+      "cases": [
+        "cancellingAQueuedMessageDoesNotReleaseThePreparationGate",
+        "messageWaitsForPreparationInsteadOfReportingAnUnavailableModel"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:06.981Z",
+      "seconds": "3.559",
+      "xml_sha256": "0663e370d7e91f5f5f90ffcca0734e9673f58ba472a8205a1ffb1165a067ba27",
+      "cases": [
+        "hugeSavedOffsetStaysWithinItsAnchorMessage",
+        "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+        "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+        "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+        "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:55.131Z",
+      "seconds": "0.079",
+      "xml_sha256": "597a6a271a9fb91f247468561b2b2efd4bcee71b1470e7d1fc683d79ee9bd87e",
+      "cases": [
+        "revalidationKeepsServerPolicyAndDoesNotRequireAnImageBody",
+        "nativeSdkReceives429AndRetryAfterWithoutClientRetryStorm"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:57.683Z",
+      "seconds": "0.0",
+      "xml_sha256": "3916e26e8304bbb6f6f28d575604387535a45abcaad70bd1c9b97734dee2067b",
+      "cases": [
+        "lateCallbackFromIdenticalOldStyleCannotDeclareNewStyleLoaded"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:55.461Z",
+      "seconds": "2.201",
+      "xml_sha256": "feaf05fe70047cc292520138b1752355cb5a788a3c07ec3282c1d3b69b565ad1",
+      "cases": [
+        "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+        "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreStyleTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:34:55.214Z",
+      "seconds": "0.23",
+      "xml_sha256": "6b4310129c0878a515a475a2030fd8444f7d2411e383cca705c66c820c5246f5",
+      "cases": [
+        "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+        "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+        "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+        "onlyExactPublishedTilesCanCrossTheNativeTransport",
+        "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl"
+      ]
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteMathTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:13:13.443Z",
+      "seconds": "0.133",
+      "xml_sha256": "4c060956fb83855e30f5ce0fba2c0d79b25862e5befbfc59751cd3618a306eb8",
+      "cases": [
+        "IgnPoiArrayNamesAndCitiesAreNotSilentlyDiscarded",
+        "allModesAskForFootRoutingAndRoadConstraintsAreExplicit",
+        "nonPedestrianAndWrongDistanceResponsesCannotBePresentedAsValidLoops",
+        "outboundOnlyGeometryCannotBecomeALoopByChangingTheLabel",
+        "plannedRoutesSurviveBackupWithoutBecomingCompletedActivities",
+        "unknownAltitudeStaysUnknownAndAscentIgnoresTinyOscillations",
+        "gpxContainsTheMeasuredGeometryAndEscapesUserText",
+        "restrictedAccessIsRejectedEvenWhenTheServiceSaysPedestrian",
+        "minutesNeedAnExplicitPaceAndDoNotInventOne",
+        "realPublicRouteIsClosedAndUsesTheRunnersPaceInsteadOfPedestrianDuration"
+      ]
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteTerrainUnknownRecipeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:13:13.105Z",
+      "seconds": "0.115",
+      "xml_sha256": "05b6342ddb5be6a6381ce2beb34f5190b1ff5fc1f7f8397d316627326de84b88",
+      "cases": [
+        "blankNatureIsUnknownEvenWhenTheServiceSuppliesTheField"
+      ]
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:09:50.727Z",
+      "seconds": "0.442",
+      "xml_sha256": "e6f66664ee1d4bce5123336eaaa75c9e9848372b96e162b16fdac08086d7ebd2",
+      "cases": [
+        "tileHostAndRedirectCannotBroadenNetworkAccess",
+        "aCacheWriteFailureDoesNotDiscardAValidComputedRoute",
+        "notModifiedRequiresAnExistingCacheAndIsNotATimeout",
+        "tileDeadlineCoversHeadersAndSlowBody",
+        "cacheEntryCountIsBoundedEvenForTinyResponses",
+        "unknownLengthOversizeTileIsRejectedAndClosed",
+        "cancellationReturnsBeforeAnUncooperativeTileSocket",
+        "nativeResponseKeepsConditionalValidatorsAndServerCachePolicy",
+        "repeatedNavigationCannotGrowTheCachePastEitherLimit",
+        "rateLimitIsNotTurnedIntoAnImageOrATransportFailure"
+      ]
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteReliefDurationRecipeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T18:09:51.197Z",
+      "seconds": "0.125",
+      "xml_sha256": "8c93277a922bee088dc7b044e3f3dec0fb1b5ac538679e2d5b9e7ab5ca047ce8",
+      "cases": [
+        "publicQueyrasFixtureDisclosesRoadsAndUnknownTechnicalDifficulty",
+        "elevationEnrichmentUpdatesWalkingDurationInsteadOfKeepingTheFlatEstimate"
+      ]
+    }
+  ],
+  "passed": 74,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "requested_but_not_executed": [
+    "LocalModelProviderTest (API36 excluded by enabledSdks=34; absent from counts)"
+  ],
+  "native_instrumentation": {
+    "compileDebugAndroidTestKotlin": "succeeded",
+    "executed": false,
+    "attached_devices": 0
+  },
+  "public_python_countertests": {
+    "passed": 3,
+    "physical": false
+  },
+  "historical_run65_2496": "not rerun or added",
+  "previous_checkpoint_149": "not added",
+  "final_app_build": {
+    "status": "BUILD SUCCESSFUL",
+    "duration": "2m 56s",
+    "log_sha256": "7c16129eaf9526d15d328a0ec2cc6f344a7fb27ab9a65db1b6a7a2af3f06cfca"
+  }
+}

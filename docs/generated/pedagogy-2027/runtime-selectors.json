@@ -1,0 +1,1960 @@
+[
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 21,
+    "scope": "runtime_selector_not_frequency",
+    "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/CatalogueDiscrepancies.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 22,
+    "scope": "runtime_selector_not_frequency",
+    "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/CatalogueDiscrepancies.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises",
+      "pack.exercises"
+    ],
+    "line": 30,
+    "scope": "runtime_selector_not_frequency",
+    "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/CatalogueDiscrepancies.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 792,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 799,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 1146,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 1159,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 81,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 118,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 295,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 296,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 311,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 334,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 34,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CalibrationScreen.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 50,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CalibrationScreen.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "result.exercise"
+    ],
+    "line": 45,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt"
+  },
+  {
+    "expressions": [
+      "result.exercise"
+    ],
+    "line": 47,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "result.exercise"
+    ],
+    "line": 50,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt"
+  },
+  {
+    "expressions": [
+      "result.exercise"
+    ],
+    "line": 56,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt"
+  },
+  {
+    "expressions": [
+      "fact.exercise"
+    ],
+    "line": 133,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 2804,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 2811,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget"
+    ],
+    "line": 49,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachCyclePanels.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 103,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 140,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget"
+    ],
+    "line": 243,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+  },
+  {
+    "expressions": [
+      "old.exerciseTarget"
+    ],
+    "line": 291,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+  },
+  {
+    "expressions": [
+      "a.exercises"
+    ],
+    "line": 107,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 27,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalForm.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 30,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalForm.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 97,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalForm.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 100,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalForm.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 122,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 124,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "term.exercises"
+    ],
+    "line": 79,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Glossary.kt"
+  },
+  {
+    "expressions": [
+      "it.exercises"
+    ],
+    "line": 109,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Glossary.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget",
+      "pack.exercises"
+    ],
+    "line": 250,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 256,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 272,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 40,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthTimelineViews.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 115,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthTimelineViews.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 86,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 172,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 274,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 357,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "warm.exercise"
+    ],
+    "line": 361,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 365,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 375,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 380,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 381,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 412,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 419,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 431,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 433,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 458,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 464,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 568,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 600,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 602,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "prerequisite.exercise"
+    ],
+    "line": 619,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 564,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 578,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 1167,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+  },
+  {
+    "expressions": [
+      "review.exercises"
+    ],
+    "line": 199,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/PerformancePanels.kt"
+  },
+  {
+    "expressions": [
+      "review.exercises"
+    ],
+    "line": 201,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/PerformancePanels.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 202,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/PerformancePanels.kt"
+  },
+  {
+    "expressions": [
+      "set.exercise"
+    ],
+    "line": 185,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt"
+  },
+  {
+    "expressions": [
+      "g.exercise"
+    ],
+    "line": 64,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 98,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 117,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 57,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt"
+  },
+  {
+    "expressions": [
+      "row.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 141,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 203,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 352,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 369,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 374,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 552,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 570,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 673,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 21,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "result.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 72,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "result.exercise"
+    ],
+    "line": 73,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "last.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 100,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 109,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "original.exercise",
+      "vm.pack.exercises"
+    ],
+    "line": 130,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "original.exercise"
+    ],
+    "line": 131,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionCorrections.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 167,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt"
+  },
+  {
+    "expressions": [
+      "a.exercises"
+    ],
+    "line": 329,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 40,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 145,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 158,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+  },
+  {
+    "expressions": [
+      "vm.pack.exercises"
+    ],
+    "line": 195,
+    "scope": "runtime_selector_not_frequency",
+    "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+  },
+  {
+    "expressions": [
+      "p.exercises"
+    ],
+    "line": 54,
+    "scope": "runtime_selector_not_frequency",
+    "source": "content/src/main/kotlin/com/programmesport/ContentPack.kt"
+  },
+  {
+    "expressions": [
+      "g.exercise",
+      "p.exercises"
+    ],
+    "line": 72,
+    "scope": "runtime_selector_not_frequency",
+    "source": "content/src/main/kotlin/com/programmesport/ContentPack.kt"
+  },
+  {
+    "expressions": [
+      "p.exercises"
+    ],
+    "line": 102,
+    "scope": "runtime_selector_not_frequency",
+    "source": "content/src/main/kotlin/com/programmesport/ContentPack.kt"
+  },
+  {
+    "expressions": [
+      "p.exercises",
+      "s.exercise"
+    ],
+    "line": 123,
+    "scope": "runtime_selector_not_frequency",
+    "source": "content/src/main/kotlin/com/programmesport/ContentPack.kt"
+  },
+  {
+    "expressions": [
+      "p.exercises",
+      "t.exercises"
+    ],
+    "line": 129,
+    "scope": "runtime_selector_not_frequency",
+    "source": "content/src/main/kotlin/com/programmesport/ContentPack.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 206,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"
+  },
+  {
+    "expressions": [
+      "spec.exercise"
+    ],
+    "line": 211,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 349,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 570,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "spec.exercise"
+    ],
+    "line": 573,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 28,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AnatomicalLoad.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 29,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AnatomicalLoad.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 62,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AnatomicalLoad.kt"
+  },
+  {
+    "expressions": [
+      "it.second.exercise"
+    ],
+    "line": 65,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AssistantNotices.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 77,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AssistantNotices.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 23,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 103,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt"
+  },
+  {
+    "expressions": [
+      "it.second.exercise"
+    ],
+    "line": 336,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/AthleteContext.kt"
+  },
+  {
+    "expressions": [
+      "p.exercise"
+    ],
+    "line": 9,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "p.exercise",
+      "pack.exercises"
+    ],
+    "line": 36,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 73,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 106,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "p.exercise"
+    ],
+    "line": 175,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "p.exercise"
+    ],
+    "line": 508,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 640,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 53,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"
+  },
+  {
+    "expressions": [
+      "target.exercise"
+    ],
+    "line": 145,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"
+  },
+  {
+    "expressions": [
+      "sources.exercises"
+    ],
+    "line": 107,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt"
+  },
+  {
+    "expressions": [
+      "sources.exercises"
+    ],
+    "line": 108,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt"
+  },
+  {
+    "expressions": [
+      "sources.exercises"
+    ],
+    "line": 109,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 125,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt"
+  },
+  {
+    "expressions": [
+      "it.set.exercise"
+    ],
+    "line": 136,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt"
+  },
+  {
+    "expressions": [
+      "it.set.exercise"
+    ],
+    "line": 137,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CapabilityStates.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 43,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget",
+      "it.exercise"
+    ],
+    "line": 45,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 48,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 52,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget",
+      "it.exercise",
+      "spec.exercise"
+    ],
+    "line": 78,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 99,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget"
+    ],
+    "line": 129,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Coach.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 34,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachCoverage.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 35,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachCoverage.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 36,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachCoverage.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 37,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachCoverage.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 38,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachCoverage.kt"
+  },
+  {
+    "expressions": [
+      "it.exerciseTarget",
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 9,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachInsights.kt"
+  },
+  {
+    "expressions": [
+      "before.exerciseTarget",
+      "goal.exerciseTarget"
+    ],
+    "line": 52,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachInsights.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 65,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise",
+      "target.exercise"
+    ],
+    "line": 66,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "row.exercise"
+    ],
+    "line": 71,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 33,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 43,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 209,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise",
+      "s.exercise"
+    ],
+    "line": 227,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 317,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 341,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "s.exercise"
+    ],
+    "line": 421,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  {
+    "expressions": [
+      "a.exercise",
+      "b.exercise"
+    ],
+    "line": 42,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/ExerciseProgress.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 65,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/ExerciseProgress.kt"
+  },
+  {
+    "expressions": [
+      "target.exercise"
+    ],
+    "line": 152,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/ExerciseProgress.kt"
+  },
+  {
+    "expressions": [
+      "p.exercise",
+      "target.exercise"
+    ],
+    "line": 169,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/ExerciseProgress.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 43,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalDrafts.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 29,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget",
+      "it.exercise"
+    ],
+    "line": 31,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 36,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "goal.exerciseTarget"
+    ],
+    "line": 47,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "spec.exercise"
+    ],
+    "line": 54,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise",
+      "spec.exercise"
+    ],
+    "line": 77,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise",
+      "spec.exercise"
+    ],
+    "line": 93,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget"
+    ],
+    "line": 148,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Journal.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget"
+    ],
+    "line": 149,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Journal.kt"
+  },
+  {
+    "expressions": [
+      "g.exerciseTarget"
+    ],
+    "line": 150,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Journal.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise",
+      "target.exercise"
+    ],
+    "line": 241,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Journal.kt"
+  },
+  {
+    "expressions": [
+      "it.second.exercise"
+    ],
+    "line": 157,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/JournalLookup.kt"
+  },
+  {
+    "expressions": [
+      "world.pack.exercises"
+    ],
+    "line": 158,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/JournalLookup.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 31,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSessionEditing.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 235,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSessionEditing.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 239,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSessionEditing.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 315,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSessionEditing.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 26,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "r.exercise"
+    ],
+    "line": 64,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 89,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 103,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 140,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 190,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 193,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "t.exercise"
+    ],
+    "line": 222,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise",
+      "t.exercise"
+    ],
+    "line": 324,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise",
+      "target.exercise"
+    ],
+    "line": 74,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/PerformanceReview.kt"
+  },
+  {
+    "expressions": [
+      "original.exercise",
+      "pack.exercises"
+    ],
+    "line": 55,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/PrescriptionPlanning.kt"
+  },
+  {
+    "expressions": [
+      "original.exercise"
+    ],
+    "line": 57,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/PrescriptionPlanning.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 96,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/PrescriptionPlanning.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 45,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/QualityReview.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 53,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/QualityReview.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 57,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/QualityReview.kt"
+  },
+  {
+    "expressions": [
+      "state.exercise"
+    ],
+    "line": 46,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Recalibration.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 49,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/Recalibration.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise"
+    ],
+    "line": 9,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/ResultValidation.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 221,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/RunningBenchmark.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 105,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 107,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises",
+      "step.exercise"
+    ],
+    "line": 11,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SessionActionSafety.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 11,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SessionHealthContext.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 12,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SessionHealthContext.kt"
+  },
+  {
+    "expressions": [
+      "current.exercise",
+      "r.exercise"
+    ],
+    "line": 63,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt"
+  },
+  {
+    "expressions": [
+      "old.exercise",
+      "revised.exercise"
+    ],
+    "line": 205,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 319,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt"
+  },
+  {
+    "expressions": [
+      "main.exercise"
+    ],
+    "line": 10,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SpecificWarmup.kt"
+  },
+  {
+    "expressions": [
+      "main.exercise",
+      "pack.exercises"
+    ],
+    "line": 18,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SpecificWarmup.kt"
+  },
+  {
+    "expressions": [
+      "warm.exercise",
+      "work.exercise"
+    ],
+    "line": 69,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/SpecificWarmup.kt"
+  },
+  {
+    "expressions": [
+      "p.exercise",
+      "t.exercise"
+    ],
+    "line": 23,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/WorkReference.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise",
+      "t.exercise"
+    ],
+    "line": 32,
+    "scope": "runtime_selector_not_frequency",
+    "source": "engine-core/src/main/kotlin/com/programmesport/WorkReference.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 129,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 189,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 190,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 192,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 193,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 121,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/MediaResolver.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 168,
+    "scope": "runtime_selector_not_frequency",
+    "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/figure/PosedFigure.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 64,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 81,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 83,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 194,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt"
+  },
+  {
+    "expressions": [
+      "input.exercises"
+    ],
+    "line": 201,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt"
+  },
+  {
+    "expressions": [
+      "input.exercises"
+    ],
+    "line": 217,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 27,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/today/SessionFocus.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 45,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/today/SessionFocus.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 93,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayComposer.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 43,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt"
+  },
+  {
+    "expressions": [
+      "s.exercise"
+    ],
+    "line": 44,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 45,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise"
+    ],
+    "line": 108,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 115,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 41,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingCues.kt"
+  },
+  {
+    "expressions": [
+      "input.exercises"
+    ],
+    "line": 80,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingHome.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 89,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 111,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 112,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 195,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt"
+  },
+  {
+    "expressions": [
+      "input.exercises"
+    ],
+    "line": 158,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt"
+  },
+  {
+    "expressions": [
+      "r.exercise"
+    ],
+    "line": 229,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 269,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 281,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt"
+  },
+  {
+    "expressions": [
+      "step.exercise"
+    ],
+    "line": 292,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt"
+  },
+  {
+    "expressions": [
+      "anatomy.exercises"
+    ],
+    "line": 62,
+    "scope": "runtime_selector_not_frequency",
+    "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"
+  }
+]

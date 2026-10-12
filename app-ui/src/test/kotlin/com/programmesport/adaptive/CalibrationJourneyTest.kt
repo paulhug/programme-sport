@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -24,15 +23,16 @@ class CalibrationJourneyTest {
 
     private fun model(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
-                vm.state.value.entries.isEmpty()
+            compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
+                vm.state.value.emptyExceptTodayEditorial
         }
         return vm
     }
 
     private fun open() {
+        compose.openProductDestination("training")
         compose.onNodeWithText("Prendre des repères sur un exercice")
             .performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
@@ -91,7 +91,7 @@ class CalibrationJourneyTest {
         compose.onNodeWithText("Fermer").performClick()
         compose.onNodeWithText("Répétitions par série · 4 à 10").assertTextContains("8")
         compose.onNodeWithText("Vérifier la prise de repères").performScrollTo().performClick()
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -106,7 +106,7 @@ class CalibrationJourneyTest {
     @Test
     fun loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention() {
         val vm = model()
-        runBlocking {
+        compose.repositoryFixture {
             for (id in listOf("bench", "bar20")) {
                 val e =
                     vm.pack.equipment
@@ -150,7 +150,7 @@ class CalibrationJourneyTest {
         compose.onNodeWithTag("calibration-confirm").performScrollTo().performClick()
         compose.onNodeWithText("Vérifier la prise de repères").performScrollTo().performClick()
         compose.onNodeWithText("Repères · Développé couché à la barre").assertExists()
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -189,7 +189,7 @@ class CalibrationJourneyTest {
                     techniqueOk = true,
                 )
             }
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.start(
                 SessionReducer.start("cal", p, now).copy(actual = actual),
                 Decision("decision", now, p.id, p.reasons),
@@ -199,7 +199,10 @@ class CalibrationJourneyTest {
             )
         }
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Consulter le journal").performScrollTo().performClick()
+        compose.awaitOrDump("la nouvelle surface Progrès prête") {
+            compose.onAllNodesWithTag("progress-history").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("progress-history").performScrollTo().performClick()
         compose
             .onNodeWithTag("calibration-summary")
             .performScrollTo()
@@ -209,7 +212,7 @@ class CalibrationJourneyTest {
             .performScrollTo()
             .assertIsDisplayed()
         capture("25-bilan-reperes")
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.act(
                 Action(
                     "edit",
@@ -233,7 +236,7 @@ class CalibrationJourneyTest {
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }

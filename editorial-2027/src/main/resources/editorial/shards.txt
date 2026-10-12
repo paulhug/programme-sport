@@ -1,0 +1,14 @@
+# Fichiers du corpus éditorial, dans l'ordre de chargement. Un fichier par grand thème ; une entrée par ligne.
+scripture.jsonl
+philosophy.jsonl
+literature.jsonl
+history.jsonl
+sport.jsonl
+screen.jsonl
+franchises.jsonl
+games.jsonl
+proverbs.jsonl
+humor.jsonl
+music.jsonl
+originals.jsonl
+originals-2.jsonl

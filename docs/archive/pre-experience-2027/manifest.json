@@ -1,0 +1,181 @@
+{
+  "source_commit": "8fd0a2d8917cb37748faee36876e7b2930fd52b4",
+  "date": "2026-10-08",
+  "status": "SUPERSEDED for current governance; historical evidence preserved",
+  "body_marker": "\n---\n\n",
+  "documents": [
+    {
+      "source_path": "AGENTS.md",
+      "archive_path": "docs/archive/pre-experience-2027/AGENTS.md",
+      "original_blob_sha": "42331fd241d4192f0ab72d03008e14f758e26c72",
+      "original_characters": 2614,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "CLAUDE.md",
+      "archive_path": "docs/archive/pre-experience-2027/CLAUDE.md",
+      "original_blob_sha": "815df7c3cdf65415242150b3a5b098b1c55c8d89",
+      "original_characters": 2224,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "GEMINI.md",
+      "archive_path": "docs/archive/pre-experience-2027/GEMINI.md",
+      "original_blob_sha": "6c9aac11557a07ae68540c7fe1207700ff898841",
+      "original_characters": 2235,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "README.md",
+      "archive_path": "docs/archive/pre-experience-2027/ROOT-README.md",
+      "original_blob_sha": "08c9743d53be634cbb35a7d9193a660cf60d1c90",
+      "original_characters": 5500,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "PROJECT-LAWS.md",
+      "archive_path": "docs/archive/pre-experience-2027/PROJECT-LAWS.md",
+      "original_blob_sha": "0ec990c1ac90f8d71e45962b5e03f5bef104ae1c",
+      "original_characters": 24774,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "HANDOFF.md",
+      "archive_path": "docs/archive/pre-experience-2027/HANDOFF.md",
+      "original_blob_sha": "bd6e7435cf3ba8b6697b37c49e80b64766ab8ddc",
+      "original_characters": 211524,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "DECISIONS.md",
+      "archive_path": "docs/archive/pre-experience-2027/DECISIONS.md",
+      "original_blob_sha": "ce9b7d862a01fba62567aee53499abf531c67037",
+      "original_characters": 126889,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "KNOWN_ISSUES.md",
+      "archive_path": "docs/archive/pre-experience-2027/KNOWN_ISSUES.md",
+      "original_blob_sha": "21c57a225045a96cc85b37d25c9f4bfcde4cc96c",
+      "original_characters": 102640,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/REFONTE-RADICALE-V2.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/REFONTE-RADICALE-V2.md",
+      "original_blob_sha": "a3a13fc8f41af5d0f4bb1fadd44cf5ebd522957b",
+      "original_characters": 31268,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/REFONTE-TOTALE-RUN52.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/REFONTE-TOTALE-RUN52.md",
+      "original_blob_sha": "5128c943ff6bd965265d875063f3a18d86c8cff1",
+      "original_characters": 14301,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/REFONTE-RUN52-IMPLEMENTATION.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/REFONTE-RUN52-IMPLEMENTATION.md",
+      "original_blob_sha": "8cac44ea2e3a1974daa5ab823a7db30014565070",
+      "original_characters": 6765,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/REFONTE-V2-IMPLEMENTATION.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/REFONTE-V2-IMPLEMENTATION.md",
+      "original_blob_sha": "8e7f1521c2fbc7ef0971b1f5712cbfc0f3b0fa69",
+      "original_characters": 23115,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/GATE-V2-RUN53.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/GATE-V2-RUN53.md",
+      "original_blob_sha": "5fa54481d831d83ed0cc13322dc9e4665adece49",
+      "original_characters": 21966,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/REVUE-INTEGRATION-CLAUDE-V2.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/REVUE-INTEGRATION-CLAUDE-V2.md",
+      "original_blob_sha": "78ab1d24ab7731aa8a0856faf91473f2dd1b7c84",
+      "original_characters": 9688,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/RECETTE-V2-GALAXY.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/RECETTE-V2-GALAXY.md",
+      "original_blob_sha": "1270b09bc78514ae5664a4bd9acef066eefde7b5",
+      "original_characters": 13615,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/OUTDOOR-LOCALISATION-V2.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/OUTDOOR-LOCALISATION-V2.md",
+      "original_blob_sha": "2efe38e2c7d61332f6762ec8658371d1ddf34818",
+      "original_characters": 15576,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/DIRECTIVE-MEGA-BETA-90.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/DIRECTIVE-MEGA-BETA-90.md",
+      "original_blob_sha": "a5008e3c114976002ef57dff3dd25975e795d6a8",
+      "original_characters": 16605,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/samsung-health/DIRECTIVE-MEGA-CYCLE-RUN49.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/samsung-health/DIRECTIVE-MEGA-CYCLE-RUN49.md",
+      "original_blob_sha": "1ceecdbbdd203d0e7f7ba1e022574a6f9b5a7de9",
+      "original_characters": 46104,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/samsung-health/DIRECTIVE-RUN51.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/samsung-health/DIRECTIVE-RUN51.md",
+      "original_blob_sha": "8e13fafcc711d7c28dca9536886b91dbe6af96a8",
+      "original_characters": 4787,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/HANDOFF-SAMSUNG-HEALTH-WIP.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/HANDOFF-SAMSUNG-HEALTH-WIP.md",
+      "original_blob_sha": "110161e99b2c004365c7a149863dabfb0e138c2d",
+      "original_characters": 21467,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/design-v2/README.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/design-v2/README.md",
+      "original_blob_sha": "38927d4219b3fa0a5b0d6519ddb0bc950406741f",
+      "original_characters": 2485,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/design-v2/OUTDOOR-MAPLIBRE.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/design-v2/OUTDOOR-MAPLIBRE.md",
+      "original_blob_sha": "3aacdd194042e58ca0eb97469d84c9de3e2a9e8a",
+      "original_characters": 7537,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/ARCHITECTURE.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/ARCHITECTURE.md",
+      "original_blob_sha": "63b089963e230c33ff7724130790ab94d66066c3",
+      "original_characters": 32337,
+      "body_unchanged": true
+    },
+    {
+      "source_path": "docs/MODELE-DE-MENACE.md",
+      "archive_path": "docs/archive/pre-experience-2027/docs/MODELE-DE-MENACE.md",
+      "original_blob_sha": "80fe2a4b2278dbd5addc82fd26eea5a5a521e910",
+      "original_characters": 13578,
+      "body_unchanged": true
+    }
+  ],
+  "evidence_untouched": [
+    "docs/evidence/",
+    "CHANGELOG.md",
+    "docs/design-v2/* binary files"
+  ]
+}

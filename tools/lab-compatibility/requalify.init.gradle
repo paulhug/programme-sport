@@ -1,0 +1,40 @@
+// Bounded host-only lab requalification. Candidate classes stay outside application sourceSets.
+gradle.projectsEvaluated {
+    def engine = gradle.rootProject.project(':engine-core')
+    def content = gradle.rootProject.project(':content')
+    def prepare = { task, script, output, extra ->
+        task.dependsOn engine.tasks.named('classes'), content.tasks.named('classes')
+        task.doFirst {
+            def compiler = engine.configurations.getByName('kotlinCompilerClasspath').asPath
+            def runtime = (engine.sourceSets.main.runtimeClasspath + content.sourceSets.main.runtimeClasspath).asPath
+            def junit = engine.configurations.getByName('testRuntimeClasspath').filter {
+                it.name.startsWith('junit-') || it.name.startsWith('hamcrest-core-')
+            }.asPath
+            def revision = providers.exec {
+                workingDir gradle.rootProject.rootDir
+                commandLine 'git', 'rev-parse', 'HEAD'
+            }.standardOutput.asText.get().trim()
+            task.workingDir gradle.rootProject.rootDir
+            task.commandLine(['python3', script,
+                '--java', new File(System.getProperty('java.home'), 'bin/java').absolutePath,
+                '--compiler-classpath', compiler, '--runtime-classpath', runtime,
+                '--junit-classpath', junit,
+                script.endsWith('review_place.py') ? '--work-compiled-sha' : '--work-remote-sha', revision,
+                '--output', output] + extra)
+        }
+    }
+    engine.tasks.register('reviewSportFix', Exec) {
+        prepare(delegate, 'tools/lab-compatibility/review.py', 'build/reports/work-native/lab/sport.json',
+            // MultisportContractTest also needs the lab BrickPrograms API. N proved
+            // that prerequisite missing on Work; qualify these two adapters separately.
+            ['--manifest', 'tools/lab-compatibility/candidates-S.json', '--owner', 'sport', '--additional-counterexamples'])
+    }
+    engine.tasks.register('reviewPlaceFix', Exec) {
+        prepare(delegate, 'tools/lab-compatibility/review_place.py', 'build/reports/work-native/lab/place.json',
+            ['--manifest', 'tools/lab-compatibility/place-candidates-S.json', '--temporary-counterexamples',
+             '--suite', 'com.programmesport.place.GeoNamesIndexTest',
+             '--suite', 'com.programmesport.place.PlaceIndexStoreTest',
+             '--suite', 'com.programmesport.place.PlaceIndexStoreSecurityTest',
+             '--suite', 'com.programmesport.place.GeoStoreRedTest'])
+    }
+}

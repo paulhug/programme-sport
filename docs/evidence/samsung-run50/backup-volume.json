@@ -1,0 +1,12 @@
+{
+  "environment": "JVM / Robolectric native SQLite; synthetic data only; not SQLCipher Galaxy",
+  "records": 20000,
+  "yearsRepresented": 4.56,
+  "encryptedBytes": 16860730,
+  "exportMillis": 2570,
+  "restoreMillis": 4683,
+  "heapBeforeBytes": 266097728,
+  "sampledHeapMaximumBytes": 385711056,
+  "heapSamplingMillis": 10,
+  "memoryLimit": "Sampled total JVM heap, including test fixtures; not an exact allocation peak or Android device bound"
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantHealthTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-04T11:56:26.731Z" hostname="683851a5e427" time="0.347">
+  <properties/>
+  <testcase name="fiveRequestsSelectTypedReadScopesAndPainKeepsTriage" classname="com.programmesport.AssistantHealthTest" time="0.041"/>
+  <testcase name="difficultyRequestsClarifyReferentAndConvertSpeedDeterministically" classname="com.programmesport.AssistantHealthTest" time="0.092"/>
+  <testcase name="restingTrendUsesDailyMediansAndSeparatesDevices" classname="com.programmesport.AssistantHealthTest" time="0.027"/>
+  <testcase name="ordinaryLowHeartRateCannotBecomeRestingRateAndLimitsRemainExplicit" classname="com.programmesport.AssistantHealthTest" time="0.002"/>
+  <testcase name="modelCannotReplaceOrStreamReassignedHealthFigures" classname="com.programmesport.AssistantHealthTest" time="0.166"/>
+  <testcase name="healthExplanationCannotBypassDeterministicValuesWithWordsOrPersonalClaims" classname="com.programmesport.AssistantHealthTest" time="0.001"/>
+  <testcase name="marchImportedInOctoberCountsInMarchAndDuplicateEpisodeOnlyOnce" classname="com.programmesport.AssistantHealthTest" time="0.004"/>
+  <testcase name="missingDistanceAndContradictoryDatesCannotInflateTotal" classname="com.programmesport.AssistantHealthTest" time="0.004"/>
+  <testcase name="comparisonsKeepRealDistanceAndElapsedTimeInsteadOfFabricatingPerformance" classname="com.programmesport.AssistantHealthTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

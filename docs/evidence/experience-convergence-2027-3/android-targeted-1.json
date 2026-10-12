@@ -1,0 +1,356 @@
+{
+  "total_tests": 28,
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "level": "Robolectric API 34",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:15.892Z",
+      "xml_sha256": "089aafdeb3e0822973623b6fae5a52bbf9053a48cba384c1eb630b36e948de96",
+      "cases": [
+        {
+          "name": "otherExercisesKeepTheirPoses",
+          "seconds": 4.992,
+          "status": "passed"
+        },
+        {
+          "name": "theTimelineIsScrubbable",
+          "seconds": 0.598,
+          "status": "passed"
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+          "seconds": 0.226,
+          "status": "passed"
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+          "seconds": 0.401,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:23.127Z",
+      "xml_sha256": "0fd852f29725e6c2313c07dff7eb66db9d65cb2f4a41ef4ceecc5b190a8f87e1",
+      "cases": [
+        {
+          "name": "anEssentialSheetTeachesAndSaysWhereItComesFrom",
+          "seconds": 4.568,
+          "status": "passed"
+        },
+        {
+          "name": "aTechnicalLiftSaysToLearnItWithSomeoneFirst",
+          "seconds": 0.115,
+          "status": "passed"
+        },
+        {
+          "name": "coachingAndSectionsRemainReadableAtFontScaleTwo",
+          "seconds": 0.167,
+          "status": "passed"
+        },
+        {
+          "name": "aCatalogueSheetKeepsTheStructureWithoutInventingCorrections",
+          "seconds": 0.087,
+          "status": "passed"
+        },
+        {
+          "name": "theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn",
+          "seconds": 1.343,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "level": "Robolectric API 34",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:30.433Z",
+      "xml_sha256": "0d3230220d36f14c05d43951400f9989fba3523e5294fa167a7dc21268671b50",
+      "cases": [
+        {
+          "name": "actualHostRestoresTheScrubbedStatePausedWithoutReplayingSelection",
+          "seconds": 5.718,
+          "status": "passed"
+        },
+        {
+          "name": "fiveGuidesKeepActionSemanticsAndTouchTargetsAtThreeFontScalesInBothThemes",
+          "seconds": 5.686,
+          "status": "passed"
+        },
+        {
+          "name": "adoptedRuntimePausesOnDetachAndResumesWithNoCatchupOrEffectReplay",
+          "seconds": 0.039,
+          "status": "passed"
+        },
+        {
+          "name": "selectionZoomScrubAndParentScrollUseTheActualAndroidHierarchy",
+          "seconds": 0.321,
+          "status": "passed"
+        }
+      ],
+      "measurements": [
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=41 guide=bench font=1.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=181 guide=pushup font=1.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=145 guide=back_squat font=1.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=165 guide=deadlift font=1.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=166 guide=pullup font=1.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=142 guide=bench font=1.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=113 guide=pushup font=1.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=111 guide=back_squat font=1.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=132 guide=deadlift font=1.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=106 guide=pullup font=1.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=134 guide=bench font=1.5 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=110 guide=pushup font=1.5 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=111 guide=back_squat font=1.5 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=107 guide=deadlift font=1.5 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=104 guide=pullup font=1.5 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=88 guide=bench font=1.5 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=84 guide=pushup font=1.5 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=81 guide=back_squat font=1.5 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=80 guide=deadlift font=1.5 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=77 guide=pullup font=1.5 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=92 guide=bench font=2.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=77 guide=pushup font=2.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=81 guide=back_squat font=2.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=81 guide=deadlift font=2.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=75 guide=pullup font=2.0 dark=false width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=75 guide=bench font=2.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=70 guide=pushup font=2.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=70 guide=back_squat font=2.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=70 guide=deadlift font=2.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=69 guide=pullup font=2.0 dark=false width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=80 guide=bench font=1.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=71 guide=pushup font=1.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=71 guide=back_squat font=1.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=69 guide=deadlift font=1.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=pullup font=1.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=bench font=1.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=65 guide=pushup font=1.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=69 guide=back_squat font=1.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=66 guide=deadlift font=1.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=72 guide=pullup font=1.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=75 guide=bench font=1.5 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=61 guide=pushup font=1.5 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=back_squat font=1.5 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=deadlift font=1.5 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=61 guide=pullup font=1.5 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=60 guide=bench font=1.5 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=58 guide=pushup font=1.5 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=back_squat font=1.5 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=63 guide=deadlift font=1.5 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=59 guide=pullup font=1.5 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=73 guide=bench font=2.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=56 guide=pushup font=2.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=55 guide=back_squat font=2.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=60 guide=deadlift font=2.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=57 guide=pullup font=2.0 dark=true width=280",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=bench font=2.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=57 guide=pushup font=2.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=68 guide=back_squat font=2.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=54 guide=deadlift font=2.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=56 guide=pullup font=2.0 dark=true width=600",
+        "CONVERGENCE_ROBOLECTRIC explorer_60_configurations_heap_delta_bytes=190745616"
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:43.616Z",
+      "xml_sha256": "4f5016d6f93ed5efe21bc38fe1090360ae076f85a03dc9fb3ff73f4e30693046",
+      "cases": [
+        {
+          "name": "actualNativeLabelMetricsAreFiniteAndTheirPhoneScaleIsReportedToClaude",
+          "seconds": 3.36,
+          "status": "passed"
+        }
+      ],
+      "measurements": [
+        "CONVERGENCE_ROBOLECTRIC actual_preparation_guide=bench frame_ms=68.497064 native_replay_and_labels_ms=1459.780524",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=bench canvas_width_dp=240.0 nominal_text_dp_min=3.5999997 max=3.5999997",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=bench canvas_width_dp=560.0 nominal_text_dp_min=8.4 max=8.4",
+        "CONVERGENCE_ROBOLECTRIC actual_preparation_guide=deadlift frame_ms=22.676265 native_replay_and_labels_ms=29.495722",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=deadlift canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.5999997",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=deadlift canvas_width_dp=560.0 nominal_text_dp_min=7.2799993 max=8.4",
+        "CONVERGENCE_ROBOLECTRIC actual_preparation_guide=pullup frame_ms=12.691933 native_replay_and_labels_ms=14.269914",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=pullup canvas_width_dp=240.0 nominal_text_dp_min=3.6000001 max=3.6000001",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=pullup canvas_width_dp=560.0 nominal_text_dp_min=8.4 max=8.4",
+        "CONVERGENCE_ROBOLECTRIC actual_preparation_guide=pushup frame_ms=12.782097 native_replay_and_labels_ms=25.806099",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=pushup canvas_width_dp=240.0 nominal_text_dp_min=3.5999994 max=3.5999994",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=pushup canvas_width_dp=560.0 nominal_text_dp_min=8.399999 max=8.399999",
+        "CONVERGENCE_ROBOLECTRIC actual_preparation_guide=back_squat frame_ms=13.79721 native_replay_and_labels_ms=27.257255",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=back_squat canvas_width_dp=240.0 nominal_text_dp_min=3.6 max=3.6",
+        "CONVERGENCE_ROBOLECTRIC native_annotation_guide=back_squat canvas_width_dp=560.0 nominal_text_dp_min=8.4 max=8.4"
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "level": "JVM",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:47.950Z",
+      "xml_sha256": "c5f8f8a0ce5d376b1b425a9ef5ffa9a67fa91685cdc54215ef3358c6700e7160",
+      "cases": [
+        {
+          "name": "aPublishedPackageSurvivesFailedOrPendingReplacementButAPartialNeverBecomesReady",
+          "seconds": 0.023,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:48.507Z",
+      "xml_sha256": "30816f2274bca63f1d186eaa55650e620b1954f363bbb6fc523aca5443d26b6f",
+      "cases": [
+        {
+          "name": "routeOutingAndStopKeepOneCameraAndStopLocationExplicitly",
+          "seconds": 6.53,
+          "status": "passed"
+        }
+      ],
+      "measurements": [
+        "CONVERGENCE_ROBOLECTRIC planner_open_ms=1436",
+        "CONVERGENCE_ROBOLECTRIC outing_route_back_stop_ms=414"
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:56.062Z",
+      "xml_sha256": "94436af6fbc54a53bdc61a8a5cb2c50e0894a108d89ca18cf504ec2f393a776f",
+      "cases": [
+        {
+          "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+          "seconds": 4.792,
+          "status": "passed"
+        },
+        {
+          "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+          "seconds": 0.134,
+          "status": "passed"
+        },
+        {
+          "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+          "seconds": 0.154,
+          "status": "passed"
+        },
+        {
+          "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+          "seconds": 0.152,
+          "status": "passed"
+        },
+        {
+          "name": "trackingGivesProgressOnlyWhenReliable",
+          "seconds": 0.079,
+          "status": "passed"
+        },
+        {
+          "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+          "seconds": 0.142,
+          "status": "passed"
+        },
+        {
+          "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+          "seconds": 0.08,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    },
+    {
+      "suite": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:08:02.680Z",
+      "xml_sha256": "00423f7babe09ea4f1d604a5eba3c0639aa31eb284f8303a277d18b5601daf0a",
+      "cases": [
+        {
+          "name": "everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts",
+          "seconds": 1.805,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    },
+    {
+      "suite": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "level": "JVM",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:08:05.450Z",
+      "xml_sha256": "93d19a9af6afd164edf6aa815ba09028b8257d3020f2f7734f5f31c7b7674c97",
+      "cases": [
+        {
+          "name": "absentCoachedIsBackwardCompatibleAndFalseNeverAddsASafetyClaim",
+          "seconds": 0.173,
+          "status": "passed"
+        },
+        {
+          "name": "theCatalogueIsCoveredExactlyOnceAndAllResourcesParseAsUtf8",
+          "seconds": 0.092,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    },
+    {
+      "suite": "com.programmesport.adaptive.TempoConvergence2027Test",
+      "level": "Robolectric API 34",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T03:07:04.992Z",
+      "xml_sha256": "a5e6f29545000a8b637e81cba2afee476faaac5575b14eb6d18205310a168549",
+      "cases": [
+        {
+          "name": "invalidNumericNotationsStayInvalid",
+          "seconds": 4.091,
+          "status": "passed"
+        },
+        {
+          "name": "editorJournalExplorerAndTheActiveRuntimeUseTheSamePhasesWithoutRewritingStorage",
+          "seconds": 5.683,
+          "status": "passed"
+        }
+      ],
+      "measurements": []
+    }
+  ]
+}

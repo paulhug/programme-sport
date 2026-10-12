@@ -1,0 +1,15 @@
+// Opt-in tool sources ONLY. Nothing is added to an application/runtime source set.
+gradle.beforeProject { p ->
+    if (p.path == ':experience-2027') {
+        p.pluginManager.withPlugin('org.jetbrains.kotlin.jvm') {
+            p.kotlin.sourceSets.getByName('test').kotlin.srcDir(p.rootProject.file('tools/experience-reserve/kotlin'))
+            p.tasks.register('exportExperienceReserve', JavaExec) {
+                dependsOn(p.tasks.named('testClasses'))
+                classpath = p.sourceSets.test.runtimeClasspath
+                mainClass = 'com.programmesport.production.ProductionReserveExport'
+                args(p.rootProject.projectDir.absolutePath,
+                    p.rootProject.file(p.providers.gradleProperty('reserveOutput').getOrElse('build/experience-reserve')).absolutePath)
+            }
+        }
+    }
+}

@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "squat_clean",
+ "purposeFr": "Amener la barre du sol aux épaules et la recevoir en squat complet, avant de se relever.",
+ "setup": [
+  "Maîtrisez d’abord le squat avant et l’épaulé en puissance.",
+  "Barre au sol au-dessus du milieu des pieds, mains juste à l’extérieur des jambes, dos stable.",
+  "Disques adaptés et zone dégagée : apprenez avec l’encadrant à lâcher la barre en sécurité avant d’en avoir besoin."
+ ],
+ "execution": [
+  "Poussez le sol pour décoller la barre, puis étendez vivement les hanches au-dessus des genoux.",
+  "Tirez-vous sous la barre et recevez-la sur les épaules en descendant directement en squat.",
+  "Coudes hauts, relevez-vous comme dans un squat avant.",
+  "Ramenez la barre aux cuisses et au sol sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de décoller la barre ; gardez le gainage dans le squat, soufflez une fois debout.",
+ "keyPoints": [
+  "La barre reste près du corps.",
+  "Les coudes restent hauts dans le squat.",
+  "Les talons restent au sol à la réception."
+ ],
+ "errors": [
+  {
+   "errorFr": "Recevoir la barre buste penché, coudes bas.",
+   "fixFr": "Travaillez le squat avant et passez les coudes devant plus tôt."
+  },
+  {
+   "errorFr": "S’effondrer en bas du squat.",
+   "fixFr": "Gardez le gainage ; allégez jusqu’à recevoir la barre stable."
+  },
+  {
+   "errorFr": "Tirer avec les bras trop tôt.",
+   "fixFr": "Bras tendus jusqu’à l’extension des hanches."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des hanches, puis un squat complet sous la barre.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux épaules ou dans le dos, ou dès que la vitesse ou la trajectoire se dégradent.",
+ "easierFr": "Décomposez avec un bâton ou une barre très légère sous encadrement, ou revenez à l’épaulé en puissance.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

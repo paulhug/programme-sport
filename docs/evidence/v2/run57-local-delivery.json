@@ -1,0 +1,111 @@
+{
+  "verifiedAt": "2026-10-08T09:56:55.020903+00:00",
+  "sourceSha": "a5616c75f26888676e8d61477f66e70edfdee46c",
+  "workHeadAtResume": "b33b9101cad20cc7fcf9215ad07aa4488eff4c30",
+  "claudeHeadReviewed": "ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17",
+  "runId": 37698230808,
+  "artifactId": 11518090890,
+  "productModified": false,
+  "workflowDispatched": false,
+  "zip": {
+    "bytes": 59202881,
+    "sha256": "2273e81a0227ac556dd6076c8c6e91384b45e6f08c80c387eb3a3c7b6bc7630d",
+    "matchesGithubArtifactDigest": true,
+    "crcVerified": true
+  },
+  "apk": {
+    "name": "Programme-Sport-0.46.0-Samsung-recette.apk",
+    "bytes": 147350361,
+    "sha256": "5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3",
+    "matchesRunnerSha256": true,
+    "identityFromCompiledManifest": {
+      "versionCode": 56,
+      "versionName": "0.46.0",
+      "compileSdkVersion": 37,
+      "compileSdkVersionCodename": "17",
+      "package": "com.programmesport.adaptive.preview",
+      "platformBuildVersionCode": 37,
+      "platformBuildVersionName": 17
+    },
+    "signatureCrossCheck": {
+      "scheme": "v3",
+      "algorithm": "0x103",
+      "certificateSha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+      "subject": "CN=Programme Sport essai 2,OU=Developpement,O=Programme Sport,C=FR",
+      "minSdk": 24,
+      "maxSdk": 2147483647,
+      "contentChunks": 143,
+      "contentDigest": "5bbb01d6e38033f55cc04e560f2b9e9ddd89286bec5942482c266c73c57b4ae2",
+      "signingBlockIds": [
+        "0x7109871a",
+        "0xf05368c0",
+        "0x42726577"
+      ],
+      "signatureVerified": true,
+      "contentDigestVerified": true,
+      "certificateVerified": true,
+      "limits": "Pinned one-signer RSA/SHA256 APK, no proof of rotation; not a general apksigner replacement",
+      "tamperedContentRejected": true
+    },
+    "actualClassDefinitionsVerified": 68,
+    "maplibreArm64ElfVerified": true
+  },
+  "tests": {
+    "sourceDirty": false,
+    "successful": 2015,
+    "perModule": {
+      "domain-model": {
+        "tests": 93,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "engine-core": {
+        "tests": 959,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "content": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "connectors": {
+        "tests": 118,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "data-local": {
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "app-ui": {
+        "tests": 812,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "suiteReexecuted": false,
+    "evidence": "test-summary.json downloaded from the hash-verified Run57 artifact"
+  },
+  "security": {
+    "ciChecksPassed": 23,
+    "ciReportMatchesApkDigest": true,
+    "all23ChecksReexecutedLocally": false,
+    "limits": "No aapt2/apksigner installed here; manifest identity read from binary XML, v3 RSA/SHA256 cryptographic cross-check and content digest performed; full Android signature/platform and security gate remain the successful runner evidence on identical APK bytes"
+  },
+  "transfer": {
+    "directDownload": "HTTP 403 error code 1010",
+    "completed": "Supported host materialization of the connector file reference",
+    "manualUserDownloadRequired": false
+  },
+  "physicalGalaxyVerified": false,
+  "stableReleaseApproved": false,
+  "nextAction": "Install this exact consolidated Run57 APK as an update and run docs/RECETTE-V2-GALAXY.md; review future Claude anatomy 2027 / Outdoor safety checkpoints selectively before any product-modified final candidate"
+}

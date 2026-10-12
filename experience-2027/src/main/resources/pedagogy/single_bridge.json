@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "single_bridge",
+ "purposeFr": "Renforcer le fessier d’un côté à la fois en levant le bassin sur un pied.",
+ "setup": [
+  "Allongé sur le dos, un pied à plat près des fesses.",
+  "L’autre hanche fléchie, genou vers le plafond, bras au sol."
+ ],
+ "execution": [
+  "Appuyez dans le pied au sol en gardant le bassin horizontal.",
+  "Montez les hanches jusqu’à aligner cuisse porteuse et buste, sans cambrer.",
+  "Redescendez doucement ; répétez avant de changer de côté."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée régulière, arrêt d’une seconde en haut, descente en deux secondes.",
+ "keyPoints": [
+  "Le bassin reste horizontal.",
+  "Le talon pousse le sol.",
+  "Le bas du dos ne se creuse pas en haut."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le bassin pencher d’un côté.",
+   "fixFr": "Réduisez la hauteur et gardez les deux hanches au même niveau."
+  },
+  {
+   "errorFr": "Creuser le bas du dos.",
+   "fixFr": "Soufflez et rapprochez légèrement les côtes du bassin ; réduisez l’amplitude."
+  }
+ ],
+ "feelFr": "Un travail dans le fessier et à l’arrière de la cuisse de la jambe porteuse.",
+ "stopFr": "Arrêtez en cas de crampe à l’arrière de la cuisse ou de douleur dans le bas du dos.",
+ "easierFr": "Faites le pont fessier sur deux pieds.",
+ "harderFr": "Allongez l’arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

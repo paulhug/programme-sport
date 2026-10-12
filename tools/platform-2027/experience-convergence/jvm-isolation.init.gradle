@@ -1,0 +1,7 @@
+// Scope native Skia/Robolectric state to each class for this targeted local proof.
+// No repository, dependency, verification, product or CI setting is changed.
+gradle.projectsEvaluated {
+    rootProject.project(':app-ui').tasks.withType(Test).configureEach {
+        forkEvery = 1
+    }
+}

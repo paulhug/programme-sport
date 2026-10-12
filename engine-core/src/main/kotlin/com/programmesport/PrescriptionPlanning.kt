@@ -191,7 +191,8 @@ class PrescriptionPlanning(private val pack: Pack, private val now: Long) {
                 error =
                     "dose mixte : une prise de repères explicite est nécessaire avant une réduction automatique."
             )
-        val effort = anchor.sets.mapNotNull { it.rpe }.maxOrNull()
+        // Comme dans WorkReference : le RIR dit le meme effort, il ne doit pas etre perdu.
+        val effort = anchor.sets.mapNotNull { EffortScale.effort(it.rpe, it.rir) }.maxOrNull()
         var completed = 0
         val evidence = mutableListOf(anchor.activity)
         for (exposure in after) {

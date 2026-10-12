@@ -1,0 +1,143 @@
+{
+ "planId": "upper-a",
+ "engine": "sport-engine-demo",
+ "engineVersion": "0.1.0",
+ "decidedAt": 1791698400000,
+ "inputsDigest": "journal-2026-10-11-a",
+ "confidence": "HIGH",
+ "doses": [
+  {
+   "stepId": "s1",
+   "exerciseId": "bench",
+   "baseline": {
+    "sets": 4,
+    "reps": 8,
+    "loadKg": 60.0,
+    "restSeconds": 150,
+    "rirLow": 2,
+    "rirHigh": 3
+   },
+   "baselineAt": 1791133200000,
+   "target": {
+    "sets": 4,
+    "reps": 8,
+    "loadKg": 62.5,
+    "restSeconds": 150,
+    "rirLow": 2,
+    "rirHigh": 3
+   },
+   "cause": "PROGRESSION",
+   "evidence": [
+    {
+     "kind": "SET",
+     "id": "b1-1"
+    },
+    {
+     "kind": "SET",
+     "id": "b1-2"
+    },
+    {
+     "kind": "SET",
+     "id": "b1-3"
+    }
+   ],
+   "stopRules": [
+    {
+     "kind": "RIR_BELOW",
+     "threshold": 1
+    },
+    {
+     "kind": "PAIN"
+    }
+   ]
+  },
+  {
+   "stepId": "s2",
+   "exerciseId": "back_squat",
+   "baseline": {
+    "sets": 3,
+    "reps": 6,
+    "loadKg": 80.0,
+    "rirLow": 2,
+    "rirHigh": 2
+   },
+   "baselineAt": 1791392400000,
+   "target": {
+    "sets": 3,
+    "reps": 6,
+    "loadKg": 80.0,
+    "rirLow": 2,
+    "rirHigh": 2
+   },
+   "cause": "HOLD",
+   "evidence": [
+    {
+     "kind": "ACTIVITY",
+     "id": "a7"
+    }
+   ]
+  },
+  {
+   "stepId": "s3",
+   "exerciseId": "pullup",
+   "target": {
+    "sets": 3,
+    "reps": 5,
+    "rirLow": 2,
+    "rirHigh": 3
+   },
+   "cause": "CALIBRATION"
+  }
+ ],
+ "progression": [
+  {
+   "subject": "bench",
+   "phase": "ACCUMULATION",
+   "week": 2,
+   "weeks": 4
+  },
+  {
+   "subject": "back_squat",
+   "phase": "ACCUMULATION",
+   "week": 2,
+   "weeks": 4,
+   "plateauSince": 1789923600000,
+   "plateauEvidence": [
+    {
+     "kind": "ACTIVITY",
+     "id": "a1"
+    },
+    {
+     "kind": "ACTIVITY",
+     "id": "a4"
+    },
+    {
+     "kind": "ACTIVITY",
+     "id": "a7"
+    }
+   ]
+  }
+ ],
+ "feedback": [
+  {
+   "kind": "RIR_PER_SET",
+   "stepId": "s1",
+   "required": true
+  },
+  {
+   "kind": "PAIN"
+  }
+ ],
+ "wouldChange": [
+  {
+   "kind": "RIR_BELOW",
+   "stepId": "s1",
+   "threshold": 1,
+   "effect": "REDUCTION"
+  },
+  {
+   "kind": "SESSION_MISSED",
+   "effect": "RETURN_AFTER_GAP"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreStyleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-10T19:58:44.055Z" hostname="ef0a05925c46" time="0.342">
+  <properties/>
+  <testcase name="disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.052"/>
+  <testcase name="nativePolygonRenderingPreservesHolesAndDisconnectedAreas" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.007"/>
+  <testcase name="denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.262"/>
+  <testcase name="onlyExactPublishedTilesCanCrossTheNativeTransport" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.017"/>
+  <testcase name="localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <system-out><![CDATA[OUTDOOR_CASE style-json points=20000 poi=2500 labels=32 bytes=754982 elapsed_ms=244.749442
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

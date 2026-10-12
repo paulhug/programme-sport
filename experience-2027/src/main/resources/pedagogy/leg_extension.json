@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "leg_extension",
+ "purposeFr": "Renforcer l’avant des cuisses en tendant les genoux, assis à la machine.",
+ "setup": [
+  "Réglez le siège pour placer l’axe de la machine face au genou.",
+  "Coussin sur le bas du tibia, dos en appui."
+ ],
+ "execution": [
+  "Tendez progressivement les genoux.",
+  "Gardez le bassin et le dos en appui.",
+  "Repliez lentement, sans rebond en bas."
+ ],
+ "breathingFr": "Expirez en tendant, inspirez en repliant.",
+ "tempoFr": "Extension en une à deux secondes, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Le bassin ne se décolle pas.",
+  "Pas de coup de pied en fin d’extension.",
+  "L’amplitude reste confortable pour le genou."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer la charge.",
+   "fixFr": "Allégez et montez lentement."
+  },
+  {
+   "errorFr": "Décoller les fesses du siège.",
+   "fixFr": "Tenez les poignées et gardez le bassin en appui."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des cuisses.",
+ "stopFr": "Arrêtez si l’avant du genou fait mal ; réduisez l’amplitude.",
+ "easierFr": "Allégez la charge et réduisez l’amplitude.",
+ "harderFr": "Marquez une courte pause jambes tendues.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

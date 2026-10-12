@@ -1,0 +1,63 @@
+name: Mesure — capacité réelle d'un modèle candidat
+
+# Le choix du modele local s'est fait pendant plus de dix betas sur des tailles annoncees. Resultat
+# mesure le 2 octobre 2026 : le modele que le catalogue recommandait en premier essai etait derriere
+# une porte d'autorisation, et rendait 401 sur l'appareil. Une fiche produit ne dit pas cela.
+#
+# Ce workflow EXECUTE le modele sur les instructions de production de ce projet et sur la batterie
+# imposee. Il mesure la capacite des poids : comprehension du francais, respect du contrat JSON
+# d'extraction, transmission entiere d'une contrainte double, suivi d'une reference d'un tour a
+# l'autre, refus d'inventer un chiffre deja calcule par le moteur.
+#
+# Ce qu'il ne mesure PAS, et qui doit etre dit a chaque fois : ni le format `.litertlm`, ni le
+# moteur LiteRT-LM, ni l'appareil. LiteRT-LM ne publie aucun binaire Linux (verifie : macOS arm64
+# et iOS seulement) et les runners macOS facturent au decuple — non employes sans accord explicite.
+# L'execution se fait en GGUF via llama.cpp sur x86.
+#
+# Declencheur manuel uniquement, et `push` borne a son propre chemin sur les branches claude/** :
+# ce workflow n'ecrit rien dans le depot, il ne peut donc pas se declencher lui-meme (loi VIII).
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidats:
+        description: Familles de modeles a mesurer, separees par des virgules
+        required: true
+        default: Qwen3-0.6B,Ministral-3-3B-Instruct-2512
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'tools/measure_model_capability.py'
+      - '.github/workflows/mesure-modele.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mesure-modele-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mesurer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Faire de la place pour les poids
+        shell: bash
+        run: |
+          # Un GGUF quantifie pese jusqu'a 2,7 Go, et deux candidats se succedent. L'image du
+          # runner embarque plusieurs gigaoctets d'outils dont rien ici ne se sert.
+          df -h / | tail -1
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+
+      - name: Exécuter le modèle sur les instructions de production
+        shell: bash
+        env:
+          CANDIDATS: ${{ inputs.candidats || 'Qwen3-0.6B,Ministral-3-3B-Instruct-2512' }}
+        run: python3 tools/measure_model_capability.py

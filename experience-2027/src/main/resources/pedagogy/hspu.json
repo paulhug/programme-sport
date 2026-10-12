@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "exerciseId": "hspu",
+ "purposeFr": "Renforcer les épaules en descendant puis en poussant le corps, en équilibre au mur.",
+ "setup": [
+  "Maîtrisez d’abord l’équilibre au mur et sa sortie.",
+  "Protégez la surface sous la tête avec un tapis.",
+  "Mains écartées un peu plus que les épaules, à courte distance du mur."
+ ],
+ "execution": [
+  "Montez en équilibre, dos au mur.",
+  "Fléchissez les coudes pour descendre la tête devant la ligne des mains.",
+  "Effleurez le tapis sans y transférer votre poids.",
+  "Repoussez jusqu’aux bras tendus, tronc gainé."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en poussant.",
+ "tempoFr": "Descente lente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "La tête touche le tapis à peine, sans appui.",
+  "Les mains et la tête forment un triangle.",
+  "Le dos ne se creuse pas contre le mur."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se laisser tomber sur la tête.",
+   "fixFr": "Ralentissez la descente ; réduisez l’amplitude avec des tapis plus épais."
+  },
+  {
+   "errorFr": "Écarter les coudes sur les côtés.",
+   "fixFr": "Rentrez-les légèrement vers l’avant."
+  }
+ ],
+ "feelFr": "Un travail dans les épaules et à l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur à la nuque, aux épaules ou aux poignets, ou dès que la descente n’est plus contrôlée.",
+ "easierFr": "Faites les pompes en V, ou une amplitude réduite accompagnée.",
+ "harderFr": "Ralentissez la descente avec la même amplitude.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

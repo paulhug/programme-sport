@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteOrderedServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-04T20:45:45.785Z" hostname="732c9cfc0556" time="0.186">
+  <properties/>
+  <testcase name="editedLastStopReusesTheUnchangedFirstLeg" classname="com.programmesport.RouteOrderedServiceTest" time="0.124"/>
+  <testcase name="failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall" classname="com.programmesport.RouteOrderedServiceTest" time="0.048"/>
+  <testcase name="autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates" classname="com.programmesport.RouteOrderedServiceTest" time="0.004"/>
+  <testcase name="controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget" classname="com.programmesport.RouteOrderedServiceTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

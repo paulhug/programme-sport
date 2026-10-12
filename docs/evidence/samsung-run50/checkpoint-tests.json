@@ -1,0 +1,127 @@
+{
+  "kind": "local-targeted-checkpoint-not-final-gate",
+  "base": "b2f73843c79ac202b40ed836f095a013a4b61d19",
+  "tests": 121,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.SamsungReadSessionTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.158"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungTaskFailureTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.047"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungEpisodesJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.347"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthDataStoreTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.139"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungReadableArchiveTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.414"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.033"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungHealthScreenTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.248"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.589"
+    },
+    {
+      "name": "com.programmesport.healtharchive.samsung.SamsungSdkReaderTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.069"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungDiagnosticJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.418"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungPendingImportTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.944"
+    },
+    {
+      "name": "com.programmesport.healtharchive.samsung.SamsungSdkMappingTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.391"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthConnectDataImportTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.912"
+    },
+    {
+      "name": "com.programmesport.adaptive.SamsungTaskIsolationTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.794"
+    }
+  ],
+  "limits": [
+    "Synthetic SDK transport with genuine SDK builders/models; no Samsung service or Galaxy test.",
+    "SQLite native and Robolectric UI; no physical SQLCipher/Keystore claim.",
+    "Small diagnostic wording refinements after this run need the final gate."
+  ]
+}

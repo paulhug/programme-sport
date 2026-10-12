@@ -96,6 +96,26 @@ class MapResourceAuditTest {
         }
     }
 
+    @Test fun nativeResponseKeepsConditionalValidatorsAndServerCachePolicy()=runBlocking {
+        val response=object:Response(304) {
+            override fun getHeaderField(name:String)=mapOf("ETag" to "fixture-etag","Cache-Control" to "no-cache", "Last-Modified" to "Wed, 01 Oct 2025 08:00:00 GMT")[name]
+        }
+        val read=MapTileHttp {response}.response(tileUrl,etag="fixture-etag",modified="Wed, 01 Oct 2025 08:00:00 GMT")
+        assertEquals(304,read.status);assertTrue(read.body.isEmpty());assertEquals("no-cache",read.cacheControl)
+        assertEquals("fixture-etag",response.getRequestProperty("If-None-Match"))
+        assertEquals("Wed, 01 Oct 2025 08:00:00 GMT",response.getRequestProperty("If-Modified-Since"))
+        assertFalse(read.toString().contains(tileUrl));assertEquals(0,response.disconnected.count)
+    }
+    @Test fun rateLimitIsNotTurnedIntoAnImageOrATransportFailure()=runBlocking {
+        val response=object:Response(429) {
+            override fun getHeaderField(name:String)=if(name=="Retry-After")"120" else null
+            override fun getInputStream():InputStream=error("error body must not be read")
+        }
+        val read=MapTileHttp {response}.response(tileUrl)
+        assertEquals(429,read.status);assertEquals("120",read.retryAfter);assertTrue(read.body.isEmpty())
+        assertEquals(0,response.disconnected.count)
+    }
+
     @Test
     fun tileDeadlineCoversHeadersAndSlowBody() {
         for (phase in listOf(false, true)) {

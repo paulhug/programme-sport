@@ -20,6 +20,7 @@ class MapCandidateInterrupted(message: String) : java.io.IOException(message)
 class MapHttp(
     private val directory: File,
     private val callTimeoutMillis: Long = 75_000,
+    private val minimumIntervalMillis: Long = 1000,
     private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) {
     private val gate = Mutex()
@@ -30,23 +31,23 @@ class MapHttp(
             "ProgrammeSport/0.5.0 (com.programmesport.adaptive; personal Android training app)"
     }
 
-    suspend fun text(url: String, ttlSeconds: Long = 86400): String = gate.withLock {
+    suspend fun text(url: String, ttlSeconds: Long = 86400, cacheResponse: Boolean = true): String = gate.withLock {
         withContext(Dispatchers.IO) {
             val target = MapNetworkPolicy.url(url)
-            directory.mkdirs()
+            if(cacheResponse)directory.mkdirs()
             val name =
                 MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") {
                     "%02x".format(it)
                 }
             val cache = File(directory, name)
             if (
-                cache.isFile &&
+                cacheResponse && cache.isFile &&
                     System.currentTimeMillis() - cache.lastModified() < ttlSeconds * 1000
             )
                 return@withContext cache.inputStream().use {
                     InputLimits.utf8(InputLimits.read(it, InputLimits.NETWORK_BYTES))
                 }
-            val pause = 1000 - (System.nanoTime() / 1_000_000 - lastCall)
+            val pause = minimumIntervalMillis.coerceAtLeast(200) - (System.nanoTime() / 1_000_000 - lastCall)
             if (pause > 0) delay(pause)
             lastCall = System.nanoTime() / 1_000_000
             val connection = open(target)
@@ -54,7 +55,7 @@ class MapHttp(
                 withTimeoutOrNull(callTimeoutMillis) { read(connection) }
                     ?: throw SocketTimeoutException("Map request exceeded its total deadline")
             coroutineContext.ensureActive()
-            MapDiskCache(directory, 32L * 1024 * 1024, 512).write(cache, text.toByteArray())
+            if(cacheResponse)MapDiskCache(directory, 32L * 1024 * 1024, 512).write(cache, text.toByteArray())
             text
         }
     }
@@ -151,18 +152,28 @@ class MapHttp(
 }
 
 class RouteService(private val get: suspend (String) -> String) {
-    suspend fun search(query: String, placesOnly: Boolean = false): List<PlaceResult> {
+    // Session-only validated legs. Editing a neighbour never destroys unrelated good geometry.
+    private val legs = linkedMapOf<RouteRequest, RunningRoute>()
+
+    suspend fun search(query: String, placesOnly: Boolean = false,around:GeoPoint?=null,autocomplete:Boolean=false): List<PlaceResult> {
         require(query.trim().length in 3..200) { "Précisez une adresse ou un lieu et sa commune" }
+        require(around==null || around.valid())
+        if(autocomplete) {
+            val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
+            around?.let { params["lonlat"]="${it.lon},${it.lat}" }
+            return RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+        }
         val params =
             linkedMapOf(
                 "q" to query.trim(),
-                "limit" to "6",
+                "limit" to "15",
                 "index" to if (placesOnly) "poi" else "address,poi",
                 "autocomplete" to "0",
             )
-        return RouteMath.parsePlaces(
+        around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
+        return RouteGeography.disambiguate(RouteMath.parsePlaces(
             get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
-        )
+        ))
     }
 
     /** Nearby named sports facilities, never a certified or measured shuttle track. */
@@ -185,6 +196,7 @@ class RouteService(private val get: suspend (String) -> String) {
         progress: (String) -> Unit = {},
         onNotice: (String) -> Unit = {},
         onAttempt: (RouteAttempt) -> Unit = {},
+        onSegments: (List<RouteSegmentResult>) -> Unit = {},
     ): List<RunningRoute> {
         require(request.origin.valid()) { "Choisissez le point de départ" }
         RouteMath.pace(request)
@@ -226,6 +238,8 @@ class RouteService(private val get: suspend (String) -> String) {
                     onAttempt(RouteAttempt(0, RouteAttemptStatus.FOUND))
                 }
         }
+        if(request.shape!=RouteShape.GENERATED_LOOP)
+            return computeItinerary(request,onRoutes,progress,onAttempt,onSegments)
         val target = RouteMath.target(request)
         val result = mutableListOf<RunningRoute>()
         var lastError: Exception? = null
@@ -277,7 +291,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 if (request.mode == RunMode.HILLS) {
                     try {
                         serviceFailure?.let { throw it }
-                        route = withElevation(route)
+                        route = withElevation(route, request)
                     } catch (e: Exception) {
                         optionalFailure(e)
                         route =
@@ -406,7 +420,66 @@ class RouteService(private val get: suspend (String) -> String) {
 
     private fun similar(a: RunningRoute, b: RunningRoute) = RouteCollection.samePath(a, b)
 
-    suspend fun withElevation(route: RunningRoute): RunningRoute {
+    private suspend fun computeItinerary(request: RouteRequest, onRoutes: (List<RunningRoute>) -> Unit,
+        progress: (String) -> Unit, onAttempt: (RouteAttempt) -> Unit,
+        onSegments: (List<RouteSegmentResult>) -> Unit): List<RunningRoute> {
+        val points = RouteItinerary.points(request)
+        val outward = listOf("Départ") + request.waypoints.map { it.label }
+        val labels = when(request.shape) {
+            RouteShape.CIRCUIT -> if (points.size == outward.size) outward else outward + "Départ"
+            RouteShape.OUT_AND_BACK -> outward + outward.dropLast(1).reversed()
+            else -> outward
+        }
+        val results = points.zipWithNext().mapIndexed { i, _ -> RouteSegmentResult(i, labels[i], labels[i+1]) }.toMutableList()
+        onSegments(results.toList())
+        onAttempt(RouteAttempt(0, RouteAttemptStatus.RUNNING))
+        for (i in results.indices) {
+            currentCoroutineContext().ensureActive()
+            progress("Tronçon ${i+1}/${results.size} · ${labels[i]} → ${labels[i+1]}")
+            results[i] = results[i].copy(status = RouteSegmentStatus.RUNNING)
+            onSegments(results.toList())
+            val legRequest = request.copy(origin=points[i], shape=RouteShape.POINT_TO_POINT,
+                waypoints=listOf(RouteWaypoint("arrival", "Arrivée", points[i+1])), seed=0,
+                distanceM=null, durationSeconds=null)
+            try {
+                val now = System.currentTimeMillis()
+                var route = legs[legRequest]?.takeIf { now-it.computedAt in 0..3_600_000L }
+                val reused = route != null
+                if (route == null) {
+                    route = RouteMath.parseRoute(get(RouteMath.routeUrl(listOf(points[i], points[i+1]), request.mode, request.travel)),legRequest,now)
+                    try { route=withElevation(route, request) } catch(e:Exception) {
+                        if(e is CancellationException)throw e
+                        route=route.copy(notes=route.notes+"Profil altimétrique indisponible ; le tracé calculé est conservé.")
+                    }
+                    currentCoroutineContext().ensureActive()
+                    legs[legRequest] = route
+                    while (legs.size>32 || legs.values.sumOf { it.points.size }>40000) legs.remove(legs.keys.first())
+                }
+                results[i] = results[i].copy(status=RouteSegmentStatus.READY, reused=reused,
+                    route=route.copy(name="Tronçon ${i+1} · ${labels[i]} → ${labels[i+1]}",
+                        waypoints=listOf(RouteWaypoint("arrival",labels[i+1],points[i+1]))))
+            } catch(e:Exception) {
+                if(e is CancellationException)throw e
+                results[i] = results[i].copy(status=RouteSegmentStatus.FAILED,
+                    error=if(e is java.io.IOException) "Service cartographique indisponible ; réessayez ce calcul." else e.message?.take(240) ?: "Tracé non validé")
+            }
+            onSegments(results.toList())
+        }
+        val good = results.mapNotNull { it.route }
+        if (good.size != results.size) {
+            currentCoroutineContext().ensureActive()
+            onRoutes(good)
+            val failed=results.filter { it.status==RouteSegmentStatus.FAILED }.joinToString { (it.index+1).toString() }
+            error("Tronçons $failed non validés. ${good.size}/${results.size} conservés ; corrigez les étapes indiquées ou réessayez.")
+        }
+        val joined=RouteSegments.join(request,good)
+        currentCoroutineContext().ensureActive()
+        onRoutes(listOf(joined))
+        onAttempt(RouteAttempt(0,RouteAttemptStatus.FOUND))
+        return listOf(joined)
+    }
+
+    suspend fun withElevation(route: RunningRoute, request: RouteRequest? = null): RunningRoute {
         val samples = RouteMath.sampled(route.points)
         val params =
             linkedMapOf(
@@ -425,7 +498,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 ),
                 samples,
             )
-        return route.copy(
+        val enriched = route.copy(
             ascentM = points?.let(RouteMath::ascent),
             elevationProfile = points.orEmpty(),
             notes =
@@ -434,5 +507,6 @@ class RouteService(private val get: suspend (String) -> String) {
                     else
                         "Dénivelé estimé à partir du relief IGN ; les petites variations peuvent être lissées.",
         )
+        return if (request == null) enriched else RouteDuration.apply(enriched, request)
     }
 }

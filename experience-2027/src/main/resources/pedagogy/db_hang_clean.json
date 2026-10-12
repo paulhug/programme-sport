@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "db_hang_clean",
+ "purposeFr": "Amener deux haltères des cuisses aux épaules par une extension des hanches : la version d’apprentissage de l’épaulé.",
+ "setup": [
+  "Debout, haltères contre les cuisses, genoux souples.",
+  "Dos stable, épaules au-dessus des haltères."
+ ],
+ "execution": [
+  "Reculez légèrement les hanches, haltères le long des cuisses.",
+  "Étendez vivement les hanches en gardant les charges près du corps.",
+  "Passez les coudes devant et recevez aux épaules, genoux légèrement fléchis, puis redressez-vous."
+ ],
+ "breathingFr": "Inspirez avant l’extension, expirez à la réception.",
+ "tempoFr": "Extension rapide, réception amortie, retour contrôlé.",
+ "keyPoints": [
+  "Les haltères restent près du corps.",
+  "Les coudes passent vite devant.",
+  "La réception se fait genoux souples."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer avec les bras.",
+   "fixFr": "Les hanches lancent ; les bras ne font que guider."
+  },
+  {
+   "errorFr": "Laisser les haltères partir loin devant.",
+   "fixFr": "Gardez-les au contact des cuisses jusqu’à l’extension."
+  }
+ ],
+ "feelFr": "Un effort des hanches et du haut du dos, coordonné.",
+ "stopFr": "Arrêtez si les poignets ou les épaules font mal à la réception.",
+ "easierFr": "Allégez et décomposez : extension des hanches seule, puis réception.",
+ "harderFr": "Partez de plus bas sur les cuisses.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

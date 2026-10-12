@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "triceps_kickback",
+ "purposeFr": "Renforcer l’arrière du bras en tendant le coude vers l’arrière, buste incliné.",
+ "setup": [
+  "Une main et un genou en appui sur un banc, buste incliné, dos stable.",
+  "Haltère dans l’autre main, bras le long du tronc, coude plié."
+ ],
+ "execution": [
+  "Tendez l’avant-bras vers l’arrière sans bouger le haut du bras.",
+  "Marquez un bref arrêt bras tendu.",
+  "Revenez lentement au coude plié, puis changez de côté."
+ ],
+ "breathingFr": "Soufflez en tendant le bras, inspirez en revenant.",
+ "tempoFr": "Extension en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Le haut du bras reste immobile, collé au tronc.",
+  "Le dos garde sa forme naturelle.",
+  "Le poignet reste aligné."
+ ],
+ "errors": [
+  {
+   "errorFr": "Balancer le bras pour lancer l’haltère.",
+   "fixFr": "Allégez ; seul l’avant-bras bouge."
+  },
+  {
+   "errorFr": "Laisser le coude descendre.",
+   "fixFr": "Gardez le haut du bras parallèle au buste."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière du bras.",
+ "stopFr": "Arrêtez en cas de douleur au coude ou à l’épaule.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Marquez un arrêt plus long bras tendu.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

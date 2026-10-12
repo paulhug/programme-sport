@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "bar_row",
+ "purposeFr": "Renforcer le dos et l’arrière des épaules en tirant une barre, buste incliné.",
+ "setup": [
+  "Prenez la barre en pronation, mains un peu plus larges que les épaules.",
+  "Pliez aux hanches jusqu’à incliner le buste, genoux souples, dos stable."
+ ],
+ "execution": [
+  "Laissez la barre pendre sous les épaules, bras allongés.",
+  "Tirez les coudes vers l’arrière pour amener la barre vers le bas des côtes.",
+  "Redescendez lentement sans relâcher l’inclinaison du buste."
+ ],
+ "breathingFr": "Expirez en tirant, inspirez en redescendant ; gardez le tronc gainé.",
+ "tempoFr": "Tirage en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "L’inclinaison du buste ne change pas pendant la série.",
+  "Les coudes passent près du corps.",
+  "Le cou prolonge le dos."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se redresser pour tirer la barre.",
+   "fixFr": "Allégez et gardez le buste à la même inclinaison."
+  },
+  {
+   "errorFr": "Arrondir le dos en bas.",
+   "fixFr": "Remontez un peu le buste et réduisez la charge."
+  }
+ ],
+ "feelFr": "Un travail entre les omoplates, sur les côtés du dos et à l’arrière des épaules.",
+ "stopFr": "Arrêtez si le bas du dos fatigue avant le haut du dos ou en cas de douleur lombaire.",
+ "easierFr": "Faites le tirage d’un haltère avec appui sur un banc.",
+ "harderFr": "Marquez une pause barre contre le ventre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

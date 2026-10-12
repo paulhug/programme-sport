@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "lateral_lunge",
+ "purposeFr": "Renforcer les cuisses et assouplir l’intérieur des hanches en fente sur le côté.",
+ "setup": [
+  "Debout, espace libre sur le côté.",
+  "Pieds orientés vers l’avant."
+ ],
+ "execution": [
+  "Faites un pas sur le côté, puis reculez la hanche au-dessus du pied qui vient de se poser.",
+  "Pliez ce genou pendant que l’autre jambe reste allongée sans forcer.",
+  "Poussez dans le pied pour revenir ; répétez, puis changez de côté."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en revenant.",
+ "tempoFr": "Descente en deux secondes, retour régulier.",
+ "keyPoints": [
+  "Le genou plié suit la direction du pied.",
+  "Le talon du côté plié reste au sol.",
+  "Le dos garde sa forme naturelle."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  },
+  {
+   "errorFr": "Forcer l’étirement de la jambe tendue.",
+   "fixFr": "Descendez moins ; l’étirement doit rester confortable."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier du côté plié, et un étirement à l’intérieur de l’autre cuisse.",
+ "stopFr": "Arrêtez en cas de douleur à l’aine ou au genou.",
+ "easierFr": "Écartez les pieds d’avance et déplacez le poids sans faire de pas.",
+ "harderFr": "Marquez un arrêt en bas.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

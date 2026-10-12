@@ -1,5 +1,10 @@
 # Couverture cumulative — cycle méga-bêta en développement
 
+> Cycle actif après le run49 : [matrice unique de la directive](samsung-health/MATRICE-DIRECTIVE-RUN49.md).
+> Les éléments historiques ci-dessous décrivent l’existant ; ils ne constituent pas une validation
+> Galaxy des nouveaux imports, corrections ou sauvegardes.
+
+
 État du 19 septembre 2026 : la dernière livraison reste **0.31.0/code41**. Les sections historiques ci-dessous sont datées implicitement par leur version ; elles ne constituent pas une preuve pour le candidat courant. Les limites actuelles figurent dans `../KNOWN_ISSUES.md` et le SHA de reprise dans `../HANDOFF.md`.
 
 ## Extension actuelle, sans déclaration de livraison

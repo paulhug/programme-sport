@@ -1,0 +1,71 @@
+name: Banc — LiteRT-LM réel, fichiers réels
+
+# Recette 0.41 sur Galaxy S25 : plus d'une minute par reponse avec Ministral 3B. La mesure du
+# cycle precedent passait par llama.cpp et GGUF, faute de binaire Linux de LiteRT-LM : elle ne
+# pouvait rien dire de la latence reelle. LiteRT-LM publie maintenant `litert-lm-api` sur PyPI
+# (roues Linux x86_64 et aarch64) : ce banc execute LE MEME MOTEUR que l'application, a la meme
+# version que son AAR, sur LES MEMES fichiers `.litertlm`. Voir tools/bench_litertlm.py.
+#
+# Ce qu'il ne mesure pas, et qui doit etre dit avec chacun de ses chiffres : ni le GPU, ni le
+# NPU, ni le Galaxy. Les rapports entre candidats et entre pipelines se transposent ; les debits
+# absolus, non.
+#
+# Machine : aarch64 par defaut (memes familles de noyaux XNNPACK que le telephone). Un message de
+# commit contenant « [banc-x86] » bascule sur x86_64. Une ligne « banc-modeles: a,b » restreint
+# les candidats.
+#
+# Declenchement (loi VIII, points 16 a 20) :
+#   - branches : `push` limite aux branches `claude/**` (liste d'autorisation), et au seul chemin
+#     de ce banc ; `workflow_dispatch` en plus ;
+#   - tags : le filtre `branches` les exclut tous ;
+#   - commits du workflow : il n'ecrit RIEN (`contents: read`), il ne peut donc pas se relancer ;
+#   - jetons personnels : aucun n'est employe ;
+#   - boucle recursive : impossible, aucune ecriture ;
+#   - concurrence : une mesure recente vaut mieux qu'une ancienne, `cancel-in-progress`.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'tools/bench_litertlm.py'
+      - '.github/workflows/banc-litertlm.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: banc-litertlm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  banc:
+    runs-on: ${{ contains(github.event.head_commit.message, '[banc-x86]') && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Installer le moteur, à la version de l'application
+        shell: bash
+        run: |
+          # La version suit l'AAR declare par app-ui : un banc qui mesure un autre moteur que
+          # celui livre ne mesure pas le produit.
+          version="$(grep -oE 'litertlm-android:[0-9.]+' app-ui/build.gradle.kts | cut -d: -f2)"
+          test -n "$version"
+          echo "LITERT_LM_VERSION=$version" >> "$GITHUB_ENV"
+          python3 -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install --quiet "litert-lm-api==$version"
+          uname -a; nproc; free -g; df -h / | tail -1
+
+      - name: Exécuter les candidats
+        shell: bash
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          modeles="$(printf '%s\n' "$MESSAGE" | sed -n 's/^banc-modeles: *//p' | head -1)"
+          if [ -n "$modeles" ]; then export BANC_MODELES="$modeles"; fi
+          export BANC_DOSSIER="$RUNNER_TEMP/modeles"
+          "$RUNNER_TEMP/v/bin/python" tools/bench_litertlm.py

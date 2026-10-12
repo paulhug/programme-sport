@@ -1,0 +1,204 @@
+{
+  "repository": "paulhug/programme-sport",
+  "branch": "chatgpt/samsung-health-android-043",
+  "base_commit": "cba8d416d76a58cbb2446ab1f19e1eb4963b600e",
+  "base_tree": "f7b81d5d1d2525f0860d553ee2b6be5c386476a1",
+  "local_snapshot_is_not_remote_history": true,
+  "claude_read_only": "bf21d4a4af682295f9757fc7c4ed0f898c8110db",
+  "source_delta": [
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "base_blob": "1525e8296d07dec60ab1212ee7d9496c337d4a7c",
+      "blob": "c0941895f3590f75bd5fb81b4fd72cebaa5275c9",
+      "sha256": "7fc9aef59122667c2f0657fd435a0bcdb0c0df878f167d842f9fa6064f882c29",
+      "bytes": 20304
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantRuntimeEvidence.kt",
+      "base_blob": "5c21b0578475311ec2394efbc8a5bd62ae95c73b",
+      "blob": "00d5b2f6979e34364f31aba23ca5cb461960ed5e",
+      "sha256": "02bd201734979500b9914aaeab1cbd96aeb6ba496a3e8962e0f623d7fdae7eef",
+      "bytes": 2319
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Diagnostics.kt",
+      "base_blob": "666064834564867471c3e3b23fef0e16f20b7d36",
+      "blob": "500a349fa0445c6c6d74af11e8b0ba476030eb5c",
+      "sha256": "d01738ea0b4f6b69534e816804bbd9e3be1a0ff34e48faceb055be2ad9b14fbb",
+      "bytes": 10280
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt",
+      "base_blob": "1ed4a09ccbfbc6139f901b3225cdbae3a4b7a913",
+      "blob": "42bbb4890867f19c5d70b412971c58c1c773101a",
+      "sha256": "7ba04d0ad254dbf0b03f64ff16f40251cf4d9a2d646a4c64a09d585a553b1ab7",
+      "bytes": 9149
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt",
+      "base_blob": null,
+      "blob": "6e627ac2da3e6d951ade2b4f489f291478b5b0e2",
+      "sha256": "b8339b76c3c687ce6e8a36dd073d7c9709d8db37d725a4708333adadeecae123",
+      "bytes": 6188
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt",
+      "base_blob": "5a43cf90fb7eae666774ba893d4510fc7a7a116f",
+      "blob": "ae3caec83eeac6ea9d8fb9b474e1af5bc766f49b",
+      "sha256": "856850e57602a8e8fa2b73d17bb3d912c5bac640a093735a6a8ce7ae9b53410a",
+      "bytes": 42975
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "base_blob": "edfc52701bf8334d86f0571dafd442ccd807a67e",
+      "blob": "31c1dd75a086dd7216a55edd1202dc8acbc1c87a",
+      "sha256": "e0ec8ed6147bae4e8d36b012aadaaed2d69a967bae0a3563b6a181dfdc107568",
+      "bytes": 31760
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt",
+      "base_blob": "bafe3e922d26c4e3e67d0a9fc3631010525cb81f",
+      "blob": "4606e06067b013b4f3794239e9ab83a42429b642",
+      "sha256": "794e74cf1161e31dcf6c14036a31310aed83c2a0b53e6aa0c5ca198d8f122e4e",
+      "bytes": 25730
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "base_blob": "53a0bae542973392a8ebaccf9eb54d9b6a2b3a5e",
+      "blob": "924a03cde506fee83f6114acc82b454f41997b5f",
+      "sha256": "d53340fc412ec5edb6d3e65f5097e17a3a8fbb5196fb5b064cb0f41d8679c5bf",
+      "bytes": 38568
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleEpoch.kt",
+      "base_blob": null,
+      "blob": "51c44a4a96ca125bca2862ad34085bde271bea96",
+      "sha256": "eaa1ebddf3779baf2ecf3a73f8607e10922405d1b5c58002f89a80ebbe15e717",
+      "bytes": 283
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeTileDiagnostics.kt",
+      "base_blob": null,
+      "blob": "6cf1f1113f5e9e9d35a13b23ff7368d50700caa1",
+      "sha256": "4e115be7fbddc27afa6b88b648ce0e3f20425ed272e9cd31d3b1edeb661add42",
+      "bytes": 864
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnostic.kt",
+      "base_blob": null,
+      "blob": "f3eecd20e3158d1fd6f9b9d70e0a7fab47e18ec9",
+      "sha256": "18ef2cdcd422478397c2b8c50a7a5870133d789be95465ea1e5efcf8d4526f05",
+      "bytes": 6162
+    },
+    {
+      "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSummaryRecipeTest.kt",
+      "base_blob": null,
+      "blob": "09ec8738498cfadc1dc2ea6267d74108a6e8fdb4",
+      "sha256": "d439bca0e8160763b905360d3a434bbdad014143392d5df0f948ea1570250b3e",
+      "bytes": 6761
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt",
+      "base_blob": null,
+      "blob": "32ba4ac508c4d9edc31371b351dcf8e915b92c0e",
+      "sha256": "5ea330355837ea3df1e9e3f599a18496675f2a76418d5ecf16e465e4f5b9d3be",
+      "bytes": 4930
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantRuntimeEvidenceTest.kt",
+      "base_blob": "99cd936b1987cccf939999b7b04f052e5fe09d10",
+      "blob": "7a689b03e22fd0464b52c3a23b67d215aec017a2",
+      "sha256": "9918a4973a48e029acef39e32a3476545481ca31947a276470a40e2f6b91b1cb",
+      "bytes": 2103
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreCacheProtocolTest.kt",
+      "base_blob": null,
+      "blob": "63a439343b9ca91931992359d291296fe3ab269e",
+      "sha256": "199ae3ef823fbd8a01b65ea55b3dc56f3c4bb006540d9c181df387e8ec81e13f",
+      "bytes": 2168
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapStyleEpochTest.kt",
+      "base_blob": null,
+      "blob": "f0c880206be9515a1114da4b097717a763650cce",
+      "sha256": "290cb6a4770adb67f02d90bcfb38832c373b341b1adddfeefff27f52b00e048a",
+      "bytes": 358
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnosticTest.kt",
+      "base_blob": null,
+      "blob": "d7ec9b985a58003bafa1aeaa5316e0fefeedb98e",
+      "sha256": "19c14ea85cae8dba89ecd2c0f6c57fbedb641b5f32f44beaba68c7485e0e79fd",
+      "bytes": 1635
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt",
+      "base_blob": "72bab1a1639c7b37aa812ea845a2d4b1b754266c",
+      "blob": "d927b26b00bb57db314cdeb68cc98b81a8c9bc0b",
+      "sha256": "ebfdb3da959bd0a91d8f2329c105701f1fa0d5cf63df918e3e9c1bd9af561b76",
+      "bytes": 5204
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/MapResourceAuditTest.kt",
+      "base_blob": "4c450eee3b3fda1047c23049a2a56529cc8148a0",
+      "blob": "c0df77e10df7bef44b12779278d4e19b922ae964",
+      "sha256": "6789d78f6cc71261dd36d8cba5ece29e568e1e2133f124c1444ffe34698bb66e",
+      "bytes": 7204
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "base_blob": "7c0543dfe2c059438ed1b5c8d07d1603b67add4a",
+      "blob": "77a11521d3e86a3847d47e97b4dce9d69a6d3e37",
+      "sha256": "2c3f94ee1202a608220b828becdd659ba7b54ae97580801987c5f0bba3d2a45e",
+      "bytes": 63151
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthOverviewPage.kt",
+      "base_blob": null,
+      "blob": "028c405709e50f864935062bf956d94ef0bdecdf",
+      "sha256": "84071c3a3442e3b836df2b612f79de0d4558e8d4933d05aac641d4a6173d675f",
+      "bytes": 348
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteMath.kt",
+      "base_blob": "84fe6b688b93703f47a5877dcc91e078ac9fa51b",
+      "blob": "baedcce96dba634ba55ade89c185f00b4f46bb13",
+      "sha256": "aec76a1787e7115ddfebe2d0cd6821c4b63b3e515fe371f52062b8659092ea92",
+      "bytes": 19146
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/RouteTerrainUnknownRecipeTest.kt",
+      "base_blob": null,
+      "blob": "2e1a86d40c4556c3569f582712717fbefc491fbe",
+      "sha256": "6599472b2324d1ecc7af1e8929bd95bbd6bdf179f12ec80e9dac6dc6e23c3f85",
+      "bytes": 1310
+    },
+    {
+      "path": "tools/galaxy-recipe/terrain_bench.py",
+      "base_blob": null,
+      "blob": "f443a909755bcaa30444305629c89ffaa435ccbb",
+      "sha256": "33dfce3f025cea4cd2a5aa771bae9cc2d11d6133ef2fc6f3fcb86ad3efff3f5e",
+      "bytes": 8573
+    },
+    {
+      "path": "tools/galaxy-recipe/test_terrain_bench.py",
+      "base_blob": null,
+      "blob": "95aeb68d16ab710afbafbf1499561f9d31bafe62",
+      "sha256": "8a4f640578b1cc21b02690f1f9032ed3ca8d2542e79b126630dcb260429c63f2",
+      "bytes": 1926
+    }
+  ],
+  "public_archive": {
+    "path": "docs/evidence/galaxy-recipe-lot2/public-terrain/public-responses.zip",
+    "sha256": "0c88dd941aac4dc13239176ba20e1fa7e29fd89cc132cf116c58b956f01befcb",
+    "bytes": 1056661
+  },
+  "version": "0.46.0/56 unchanged",
+  "new_apk_or_ci": false,
+  "physical_execution": false,
+  "issue_2_last_read_updated_at": "2026-10-10T18:03:17Z",
+  "release_constraint": "docs/RELEASE-CONSTRAINT-ISSUE-2.md",
+  "claude_initial": "d9b041e95b4bd575db42899a813abafa2c00f6fd",
+  "claude_advance_excluded": "One Editorial commit since initial review; WC-G46 relays still pending, no new Experience adoption"
+}

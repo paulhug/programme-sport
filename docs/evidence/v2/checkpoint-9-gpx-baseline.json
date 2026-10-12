@@ -1,0 +1,24 @@
+{
+  "baseCommit": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
+  "scope": "New export tests executed against unchanged HEAD RouteMath.gpx; synthetic data only. Reproduces GPX scientific notation and invalid XML text before grouped correction.",
+  "tests": 2,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 0,
+  "timestamp": "2026-10-07T21:40:11.174Z",
+  "failuresObserved": [
+    {
+      "test": "decimalsAreLosslessAcrossLocalesAndSeparateSegmentsStaySeparate",
+      "message": "java.lang.AssertionError: GPX decimal, without scientific notation: 5.0E-4"
+    },
+    {
+      "test": "namedStopsAndXmlTextAreExportedWithoutCreatingAnotherTrack",
+      "message": "org.xml.sax.SAXParseException: An invalid XML character (Unicode: 0xffff) was found in the element content of the document."
+    }
+  ],
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/RouteMath.kt": "05907c23b079db51e6ace4212b08bf9d30412a0241394e6a4d66290b7bb3d696",
+    "engine-core/src/test/kotlin/com/programmesport/GpxExportTest.kt": "d1d16b77a41737cf8c2d812a4fae201dad024f5ccf44532f452a9aeacded33b6"
+  },
+  "xmlSha256": "0854026113b3315349b9e3403a66e5992cc4649ff53b3192242aedb58692cfa5"
+}

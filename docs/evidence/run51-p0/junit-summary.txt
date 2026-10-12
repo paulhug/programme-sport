@@ -1,0 +1,6 @@
+com.programmesport.adaptive.HealthArchiveBrowseRegressionTest | 5 | 0 | 0 | 0
+com.programmesport.adaptive.HealthCorrectionJourneyTest | 1 | 0 | 0 | 0
+com.programmesport.adaptive.HealthSchemaMigrationTest | 6 | 0 | 0 | 0
+com.programmesport.adaptive.HealthSourceDatesRegressionTest | 3 | 0 | 0 | 0
+com.programmesport.adaptive.SamsungEpisodesJourneyTest | 3 | 0 | 0 | 0
+com.programmesport.adaptive.SamsungUpgradeJourneyTest | 10 | 0 | 0 | 0

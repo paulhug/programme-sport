@@ -1,0 +1,13 @@
+# Point d’entrée — agents Programme Sport
+
+Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.
+
+**Données/garanties et capacités sont sacrées ; Experience Layer, écrans, layouts, composants, flows, navigation et tests de présentation sont réécrivables.** L’agent arbitre dans l’autonomie des lois ; aucun choix esthétique écran par écran à renvoyer au propriétaire.
+
+AGENTS, CLAUDE et GEMINI pointent vers la même hiérarchie ; aucune loi dupliquée ici. L’[archive](docs/archive/pre-experience-2027/README.md) conserve les preuves/anciennes directives **SUPERSEDED**, hors chemin critique. Les anciens gels et états ne redeviennent pas normatifs parce qu’un markdown les contient.
+
+Work et Claude restent sur leurs branches respectives. Lecture sélective, aucune fusion automatique. Ce point d’entrée ne mandate aucune délégation ou travail multi-agent.
+
+Mandat plateforme actif : [WORK-PLATFORM-2027](docs/WORK-PLATFORM-2027.md), [contrats](docs/contracts/WORK-PLATFORM-2027.md), [preuves](docs/PLATFORM-2027-VALIDATION.md). Claude porte Experience/visuels/pédagogie ; Work porte Android/données/sécurité/gestes/performance/build. Vérifier les deux HEAD à chaque reprise, conserver les modifications locales et comparer les nouveaux commits avant de poursuivre. Aucune CI complète ni APK intermédiaire pour ce lot.
+
+Relais Claude ↔ Work : registre canonique [CLAUDE-WORK-RELAYS](docs/contracts/CLAUDE-WORK-RELAYS.md). Au début de chaque lot **et** avant son checkpoint final, chaque agent vérifie le HEAD réel de l’autre branche et les relais nouveaux qui le concernent ; un relais est une demande de capacité, de mesure ou de validation, jamais une décision produit.

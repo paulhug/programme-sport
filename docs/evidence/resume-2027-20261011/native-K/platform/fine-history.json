@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "complete": true,
+  "openKeyAuthSchemaMs": 52,
+  "ingestAndConfirmMs": 94466,
+  "coldYearMs": 195462,
+  "coldYearFirstUsefulMs": 195462,
+  "coldYearFirstIndexProgressMs": 23535,
+  "warmMonthMs": 2327,
+  "warmMonthFirstUsefulMs": 2327,
+  "warmMonthFirstIndexProgressMs": 264,
+  "reopenDayMs": 122,
+  "reopenDayFirstUsefulMs": 122,
+  "reopenDayFirstIndexProgressMs": 23,
+  "records": 3652,
+  "finePoints": 1095600,
+  "sources": 2,
+  "originalExact": true,
+  "pssKbNotPeak": 131063
+}

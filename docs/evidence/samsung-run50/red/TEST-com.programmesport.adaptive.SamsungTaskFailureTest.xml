@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungTaskFailureTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-10-04T02:58:03.893Z" hostname="683851a5e427" time="4.08">
+  <properties/>
+  <testcase name="firstFamilyFailureDoesNotPreventIndependentFamilyAndNeverBecomesComplete" classname="com.programmesport.adaptive.SamsungTaskFailureTest" time="3.462">
+    <failure message="com.samsung.android.sdk.health.data.error.HealthDataException: 2001: SYNTHETIC PRIVATE PAYLOAD" type="com.samsung.android.sdk.health.data.error.HealthDataException">com.samsung.android.sdk.health.data.error.HealthDataException: 2001: SYNTHETIC PRIVATE PAYLOAD
+	at com.programmesport.adaptive.SamsungTaskFailureTest$firstFamilyFailureDoesNotPreventIndependentFamilyAndNeverBecomesComplete$1.invokeSuspend$lambda$0(SamsungTaskFailureTest.kt:25)
+	at com.programmesport.healtharchive.samsung.SyntheticSamsungTransport.records(SamsungFixtures.kt:47)
+	at com.programmesport.healtharchive.samsung.SamsungSnapshotReader.page(SamsungReaders.kt:91)
+	at com.programmesport.adaptive.SamsungDataImport$collect$batch$1.invokeSuspend(SamsungDataImport.kt:100)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:829)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

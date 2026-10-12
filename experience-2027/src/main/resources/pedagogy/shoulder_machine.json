@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "shoulder_machine",
+ "purposeFr": "Renforcer les épaules et l’arrière des bras en poussant vers le haut sur une trajectoire guidée.",
+ "setup": [
+  "Réglez le siège pour que les poignées soient à hauteur des épaules.",
+  "Dos contre le dossier, pieds à plat au sol.",
+  "Prenez les poignées, avant-bras dans la direction de la poussée."
+ ],
+ "execution": [
+  "Poussez les poignées vers le haut jusqu’aux bras presque tendus.",
+  "Redescendez avec contrôle jusqu’à hauteur des épaules.",
+  "Reposez la charge sans la laisser claquer avant de lâcher les poignées."
+ ],
+ "breathingFr": "Soufflez en poussant, inspirez en redescendant.",
+ "tempoFr": "Poussée régulière, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le dos reste collé au dossier.",
+  "Les poignets restent alignés avec les avant-bras.",
+  "La charge ne se repose pas entre deux répétitions."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller le bas du dos pour pousser.",
+   "fixFr": "Allégez et gardez le dos en appui, ventre gainé."
+  },
+  {
+   "errorFr": "Laisser la charge retomber.",
+   "fixFr": "Contrôlez la descente jusqu’en bas, sans à-coup."
+  }
+ ],
+ "feelFr": "Un travail dans les épaules et à l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule ; ne descendez pas plus bas que ce qui reste confortable.",
+ "easierFr": "Réduisez la charge et faites vérifier le réglage par le personnel.",
+ "harderFr": "Marquez un arrêt en bas, sans reposer la charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

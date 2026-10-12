@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +22,9 @@ class RunningGoalsJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private fun click(text:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
-        compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+        val node=compose.onAllNodesWithText(text).onLast()
+        if(text=="Enregistrer l’objectif") node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun capture(name:String) {
@@ -38,9 +39,14 @@ class RunningGoalsJourneyTest {
     }
     @Test fun EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-tests").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.entries.isEmpty() }
-        compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
+        compose.openProductDestination("tests")
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("Mes objectifs de course never appeared after shortcut-tests click.\n" + compose.onRoot().printToString(), e)
+        }
         click("Mes objectifs de course")
         for(p in RunningGoals.protocols(vm.pack)) {
             compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()
@@ -73,14 +79,14 @@ class RunningGoalsJourneyTest {
         assertEquals(ShuttleBenchmark.result(13,5).total.toDouble(),vm.state.value.goals.single { it.metric=="leger_20m_shuttles" }.target!!,0.0)
         compose.onNodeWithText("Cible : 3:30:00").assertExists()
         capture("suivi-objectifs")
-        click("Modifier : ${goal.name}")
+        compose.manageGoal(vm, goal.name, "goal-action-edit")
         field("Temps visé · facultatif","3:20:00")
         click("Enregistrer l’objectif")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.goals.any { it.id==goal.id && it.target==12000.0 } }
         val edited=vm.state.value.goals.single { it.id==goal.id }
         assertEquals(goal.created,edited.created);assertEquals(GoalStatus.ACTIVE,edited.status)
         val goals=vm.state.value.goals
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup();vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
         }

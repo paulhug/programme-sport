@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "breathing",
+ "purposeFr": "Revenir au calme après l’effort : laisser le souffle et le rythme cardiaque redescendre.",
+ "setup": [
+  "Asseyez-vous avec un appui ou allongez-vous, dans une position confortable.",
+  "Desserrez les mâchoires et laissez retomber les épaules."
+ ],
+ "execution": [
+  "Laissez l’air entrer sans forcer, de préférence par le nez.",
+  "Expirez lentement, un peu plus longtemps que l’inspiration, sans vider complètement les poumons.",
+  "Gardez ce rythme tranquille pendant la durée prévue."
+ ],
+ "breathingFr": "Une expiration un peu plus longue que l’inspiration, sans apnée ni grande inspiration forcée.",
+ "keyPoints": [
+  "Les épaules ne montent pas à l’inspiration.",
+  "Le souffle devient plus lent sans effort.",
+  "Aucune sensation d’étourdissement."
+ ],
+ "errors": [
+  {
+   "errorFr": "Chercher à respirer très profondément.",
+   "fixFr": "Une respiration ordinaire et lente suffit ; le but est le calme, pas l’amplitude."
+  },
+  {
+   "errorFr": "Bloquer la respiration entre deux cycles.",
+   "fixFr": "Laissez l’inspiration suivante venir d’elle-même, sans pause imposée."
+  }
+ ],
+ "feelFr": "Une détente progressive des épaules, de la nuque et du ventre.",
+ "stopFr": "Reprenez une respiration habituelle si vous êtes étourdi ou si vos doigts fourmillent.",
+ "easierFr": "Raccourcissez la durée ou restez assis avec le dos soutenu.",
+ "harderFr": "Allongez doucement la durée de l’expiration, toujours sans forcer.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

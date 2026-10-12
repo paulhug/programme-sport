@@ -1,0 +1,1152 @@
+{
+  "work_base": "c504c870dfb9d9569f7eb967dc42a545cd7448f6",
+  "claude_bound": "647efc5c07cd447f1245ad8405cfc7f8009f0c7c",
+  "claude_final_observed": "15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db",
+  "android_compile": "PASSED actual :app-ui:compileDebugKotlin, Samsung sources, strict Gradle verification",
+  "android": {
+    "executions": 119,
+    "classes": 29,
+    "framework": "Robolectric API 34/36, Compose Android, Skia/SQLite test; method-only Gradle filters without wildcard select the unsuffixed SDK case",
+    "cases": [
+      {
+        "class": "com.programmesport.adaptive.AssistantContextRestoreTest",
+        "test": "aValidSavedContextIsRestoredExactly",
+        "status": "PASSED",
+        "seconds": 0.053,
+        "junit_report_sha256": "4161866c89389d1bd42140fa7ac9998b4e1f5ffab901d8123f91bc790de9d649",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantContextRestoreTest",
+        "test": "corruptedOrIncompatibleSavedContextsAreDroppedInsteadOfCrashing",
+        "status": "PASSED",
+        "seconds": 0.0,
+        "junit_report_sha256": "4161866c89389d1bd42140fa7ac9998b4e1f5ffab901d8123f91bc790de9d649",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "test": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+        "status": "PASSED",
+        "seconds": 0.271,
+        "junit_report_sha256": "4137be532efaadbf59c85ea7dfc011128c73e00d5c5e7742db3f5a95a4b2db40",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "test": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+        "status": "PASSED",
+        "seconds": 3.494,
+        "junit_report_sha256": "4137be532efaadbf59c85ea7dfc011128c73e00d5c5e7742db3f5a95a4b2db40",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "test": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+        "status": "PASSED",
+        "seconds": 0.29,
+        "junit_report_sha256": "4137be532efaadbf59c85ea7dfc011128c73e00d5c5e7742db3f5a95a4b2db40",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "test": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+        "status": "PASSED",
+        "seconds": 0.418,
+        "junit_report_sha256": "4137be532efaadbf59c85ea7dfc011128c73e00d5c5e7742db3f5a95a4b2db40",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "test": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+        "status": "PASSED",
+        "seconds": 0.304,
+        "junit_report_sha256": "4137be532efaadbf59c85ea7dfc011128c73e00d5c5e7742db3f5a95a4b2db40",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer",
+        "status": "PASSED",
+        "seconds": 0.123,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer[34]",
+        "status": "PASSED",
+        "seconds": 0.169,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository",
+        "status": "PASSED",
+        "seconds": 4.334,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository[34]",
+        "status": "PASSED",
+        "seconds": 3.411,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "anInvalidPurgeDoesNotInvalidateAValidSend",
+        "status": "PASSED",
+        "seconds": 0.032,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "anInvalidPurgeDoesNotInvalidateAValidSend[34]",
+        "status": "PASSED",
+        "seconds": 0.031,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners",
+        "status": "PASSED",
+        "seconds": 0.04,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners[34]",
+        "status": "PASSED",
+        "seconds": 0.034,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "committingBeforePurgeLeavesNoPayloadOrMetadata",
+        "status": "PASSED",
+        "seconds": 0.032,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "committingBeforePurgeLeavesNoPayloadOrMetadata[34]",
+        "status": "PASSED",
+        "seconds": 0.047,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "simultaneousCommitAndPurgeNeverResurrectTheConversation",
+        "status": "PASSED",
+        "seconds": 0.117,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "simultaneousCommitAndPurgeNeverResurrectTheConversation[34]",
+        "status": "PASSED",
+        "seconds": 0.133,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+        "status": "PASSED",
+        "seconds": 0.091,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "test": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]",
+        "status": "PASSED",
+        "seconds": 0.097,
+        "junit_report_sha256": "4d04cc7f2bfd12ffb3731d453c0121fed9087f0b84d5e5e45657b713bd94f9dd",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "a long thread keeps counting every turn, so the model conversation is reused past twelve",
+        "status": "PASSED",
+        "seconds": 0.101,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "a timeout falls back on the engine sentence without losing the turn",
+        "status": "PASSED",
+        "seconds": 0.081,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "alors refers to the goal named in the previous turn",
+        "status": "PASSED",
+        "seconds": 0.162,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "confirmation is atomic, keeps the answer, and cannot replay the same turn",
+        "status": "PASSED",
+        "seconds": 0.068,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "conversation retrieval remains isolated beyond the latest global turns",
+        "status": "PASSED",
+        "seconds": 0.152,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn",
+        "status": "PASSED",
+        "seconds": 0.109,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "the engine computes, the model explains, and the reply is streamed then stored",
+        "status": "PASSED",
+        "seconds": 0.051,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "the model claiming a write creates nothing and its sentence is not shown",
+        "status": "PASSED",
+        "seconds": 3.768,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.AssistantSessionTest",
+        "test": "without a model the engine answers, and says why in the diagnostics",
+        "status": "PASSED",
+        "seconds": 0.068,
+        "junit_report_sha256": "06bb91d1595f167ff718933a5135fb86ef388a34c5d832b8156989375ef46c96",
+        "batch": "testDebugUnitTest"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+        "test": "aCorruptInterimBlocksCsvExportBeforeWritingAndLeavesBothStoresIntact",
+        "status": "PASSED",
+        "seconds": 0.151,
+        "junit_report_sha256": "5cc8024619ac32158c78a8ce4ab20a5e47fae471cc3af11bf0107fe7903ce866",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+        "test": "realEncryptedExportIncludesInterimBeforeSnapshotAndRestoreAndErasureKeepTheirContracts",
+        "status": "PASSED",
+        "seconds": 5.48,
+        "junit_report_sha256": "5cc8024619ac32158c78a8ce4ab20a5e47fae471cc3af11bf0107fe7903ce866",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+        "test": "aStaleWriterDuringImportIsDetectedAndNeitherVersionIsDiscarded",
+        "status": "PASSED",
+        "seconds": 0.053,
+        "junit_report_sha256": "57ae01294beff41d278f95dfa41f34a8a361190dec40c015a5bd19d4ba336d66",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+        "test": "ambiguousWeeklyDuplicatesAndFutureVersionsAreRefusedAndErasureDisablesStaleImport",
+        "status": "PASSED",
+        "seconds": 0.039,
+        "junit_report_sha256": "57ae01294beff41d278f95dfa41f34a8a361190dec40c015a5bd19d4ba336d66",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+        "test": "committedBeforeCleanupRetryImportsExactlyAndColdRepositoryKeepsTheWinner",
+        "status": "PASSED",
+        "seconds": 3.041,
+        "junit_report_sha256": "57ae01294beff41d278f95dfa41f34a8a361190dec40c015a5bd19d4ba336d66",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+        "test": "corruptionWrongTypeConflictsAndTombstonesNeverPartiallyImportOrClearTheSource",
+        "status": "PASSED",
+        "seconds": 0.1,
+        "junit_report_sha256": "57ae01294beff41d278f95dfa41f34a8a361190dec40c015a5bd19d4ba336d66",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+        "test": "concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData",
+        "status": "PASSED",
+        "seconds": 3.022,
+        "junit_report_sha256": "b78d65a89d1773188814b9eac84304692efbec7750df3306712ec86f68299c3a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+        "test": "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories",
+        "status": "PASSED",
+        "seconds": 0.718,
+        "junit_report_sha256": "b78d65a89d1773188814b9eac84304692efbec7750df3306712ec86f68299c3a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+        "test": "historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard",
+        "status": "PASSED",
+        "seconds": 1.005,
+        "junit_report_sha256": "b78d65a89d1773188814b9eac84304692efbec7750df3306712ec86f68299c3a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+        "test": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+        "status": "PASSED",
+        "seconds": 0.267,
+        "junit_report_sha256": "452301528224a1b53a0fb23abc8c8fb5de615aa2077726de07e500ac148d388a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+        "test": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+        "status": "PASSED",
+        "seconds": 0.568,
+        "junit_report_sha256": "452301528224a1b53a0fb23abc8c8fb5de615aa2077726de07e500ac148d388a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+        "test": "otherExercisesKeepTheirPoses",
+        "status": "PASSED",
+        "seconds": 5.659,
+        "junit_report_sha256": "452301528224a1b53a0fb23abc8c8fb5de615aa2077726de07e500ac148d388a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+        "test": "theTimelineIsScrubbable",
+        "status": "PASSED",
+        "seconds": 0.648,
+        "junit_report_sha256": "452301528224a1b53a0fb23abc8c8fb5de615aa2077726de07e500ac148d388a",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+        "test": "horizontalDaySwipeAndVerticalScrollUseTheActualNestedTodayHierarchy",
+        "status": "PASSED",
+        "seconds": 6.702,
+        "junit_report_sha256": "8ae121ba5af27dc252ac3df77aa546af91039270f1742369bf49de178645ed75",
+        "batch": "conv-junit-ui-green"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+        "test": "todayHealthAssistantAndReturnNeverPassAnImplicitHealthContext",
+        "status": "PASSED",
+        "seconds": 6.925,
+        "junit_report_sha256": "08b68363c7b3305514cac274d0e6e76e7b5288394451ce2d9e7fa1b5b8bc7018",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+        "test": "todayPhraseFavoritesHistorySearchAndReturnShareTheDurableEditorialBinding",
+        "status": "PASSED",
+        "seconds": 2.142,
+        "junit_report_sha256": "08b68363c7b3305514cac274d0e6e76e7b5288394451ce2d9e7fa1b5b8bc7018",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+        "test": "actualHostRestoresTheScrubbedStatePausedWithoutReplayingSelection",
+        "status": "PASSED",
+        "seconds": 6.339,
+        "junit_report_sha256": "b1fd52f855ff76c26b46056b7692932e7622ab6767e1e40169ec6b1cc72b377b",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+        "test": "adoptedRuntimePausesOnDetachAndResumesWithNoCatchupOrEffectReplay",
+        "status": "PASSED",
+        "seconds": 0.06,
+        "junit_report_sha256": "b1fd52f855ff76c26b46056b7692932e7622ab6767e1e40169ec6b1cc72b377b",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+        "test": "fiveGuidesKeepActionSemanticsAndTouchTargetsAtThreeFontScalesInBothThemes",
+        "status": "PASSED",
+        "seconds": 6.178,
+        "junit_report_sha256": "b1fd52f855ff76c26b46056b7692932e7622ab6767e1e40169ec6b1cc72b377b",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+        "test": "selectionZoomScrubAndParentScrollUseTheActualAndroidHierarchy",
+        "status": "PASSED",
+        "seconds": 0.381,
+        "junit_report_sha256": "b1fd52f855ff76c26b46056b7692932e7622ab6767e1e40169ec6b1cc72b377b",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+        "test": "actualNativeLabelMetricsAreFiniteAndTheirPhoneScaleIsReportedToClaude",
+        "status": "PASSED",
+        "seconds": 3.973,
+        "junit_report_sha256": "5ab10ba8865d4ea55087c8db491f8ce281eca849c02c355e17f13bdf8fa0012b",
+        "batch": "conv-junit-last-repair"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch",
+        "status": "PASSED",
+        "seconds": 1.725,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch[34]",
+        "status": "PASSED",
+        "seconds": 1.527,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "BodyShortcutSelectsTheBackWithoutInventingAPainRecord",
+        "status": "PASSED",
+        "seconds": 0.617,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "BodyShortcutSelectsTheBackWithoutInventingAPainRecord[34]",
+        "status": "PASSED",
+        "seconds": 0.632,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "CourseSearchInBuilderNeverPresentsASquatAsTheResult",
+        "status": "PASSED",
+        "seconds": 6.202,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "CourseSearchInBuilderNeverPresentsASquatAsTheResult[34]",
+        "status": "PASSED",
+        "seconds": 7.838,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore",
+        "status": "PASSED",
+        "seconds": 1.122,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "test": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]",
+        "status": "PASSED",
+        "seconds": 1.198,
+        "junit_report_sha256": "a081e0de09cc6f91acb08982eab9577d78d280d20ec6ad15fa0a45cbbf73ecad",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "aDayWithoutMeasuresSaysSoAndNeverDrawsAZero",
+        "status": "PASSED",
+        "seconds": 0.206,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "aMetricOpenedFromTodayReopensOnEachRequestButNotOnRecreation",
+        "status": "PASSED",
+        "seconds": 0.35,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "aMonthOfCalculatedDaysOpensTheOriginalMeasuresOfADay",
+        "status": "PASSED",
+        "seconds": 0.444,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "aNightChosenOnTheDurationsChartReadsExactlyAndOpens",
+        "status": "PASSED",
+        "seconds": 0.243,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "aPinnedMetricStaysOnTheHomeAcrossReopening",
+        "status": "PASSED",
+        "seconds": 0.223,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt",
+        "status": "PASSED",
+        "seconds": 0.314,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "allHistoryHasNeitherPreviousWindowNorComparison",
+        "status": "PASSED",
+        "seconds": 0.222,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "chartScrubPeriodAndBackRemainInsideTheRealScrollableHealthPage",
+        "status": "PASSED",
+        "seconds": 0.348,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord",
+        "status": "PASSED",
+        "seconds": 6.198,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "healthConnectSleepWindowsSpanThreeMonthsWithoutInventingASleepDuration",
+        "status": "PASSED",
+        "seconds": 0.512,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep",
+        "status": "PASSED",
+        "seconds": 0.39,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "nothingBeforeTheArchiveBeginsCanBeBrowsedAsIfItWereAbsent",
+        "status": "PASSED",
+        "seconds": 0.285,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "providedSleepDurationsAndAMarch2024BikeRideAreFoundWithTheirSourceDates",
+        "status": "PASSED",
+        "seconds": 0.651,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "revisionExclusionOriginalAndExplicitAssistantContextShareTheIntegratedFacts",
+        "status": "PASSED",
+        "seconds": 0.303,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "samsungScoresAndSuppliedSkinExtremaStayOpenableAsReceived",
+        "status": "PASSED",
+        "seconds": 0.495,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "searchFindsAnOldFineMetricAcrossTheWholeHistoryAndKeepsTheQuery",
+        "status": "PASSED",
+        "seconds": 0.52,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.Health2027JourneyTest",
+        "test": "theChartCanBeExploredWithoutTouchThroughAccessibilityActions",
+        "status": "PASSED",
+        "seconds": 0.318,
+        "junit_report_sha256": "eb1ef052a51616dfed66c9c011ec389e6fee4ddab27bcaf6223a240a6d521845",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthConvergenceReadingTest",
+        "test": "compactSleepSummaryReachesTheUniverseWithoutDecodingTheDetailedChronology",
+        "status": "PASSED",
+        "seconds": 0.105,
+        "junit_report_sha256": "d1f647d4626d33bba1b49394f0ba9adb1a048ff5e172e15e621fb5c6846f26e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthConvergenceReadingTest",
+        "test": "confirmedEventIdentityComesFromWorkAndAnUnresolvedCandidateNeverFuses",
+        "status": "PASSED",
+        "seconds": 0.103,
+        "junit_report_sha256": "d1f647d4626d33bba1b49394f0ba9adb1a048ff5e172e15e621fb5c6846f26e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthConvergenceReadingTest",
+        "test": "dashboardAndLongMetricReadUseTheSameOverlapProofAndKeepOtherSourcesSeparate",
+        "status": "PASSED",
+        "seconds": 3.209,
+        "junit_report_sha256": "d1f647d4626d33bba1b49394f0ba9adb1a048ff5e172e15e621fb5c6846f26e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthConvergenceReadingTest",
+        "test": "excludedObservationCountsAreWindowScopedAndSurviveReplayRevisionAndReactivation",
+        "status": "PASSED",
+        "seconds": 0.126,
+        "junit_report_sha256": "d1f647d4626d33bba1b49394f0ba9adb1a048ff5e172e15e621fb5c6846f26e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthCorrectionJourneyTest",
+        "test": "activityChoiceCanBeConfirmedAt130PercentAndSurvivesReopen",
+        "status": "PASSED",
+        "seconds": 6.303,
+        "junit_report_sha256": "5284e3ed5b19cff241d388dc9f29453868e3d5a9043e2947c398979bcde9a2cf",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthCorrectionStoreTest",
+        "test": "correctionsSurviveDatabaseReopenReplayAndRevisionAndUndoIsDurable",
+        "status": "PASSED",
+        "seconds": 3.369,
+        "junit_report_sha256": "0e6ae35e72ab5736dd04ccc28c857db3b54d2c493851a6ef555d106792af3794",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthCorrectionStoreTest",
+        "test": "failedCorrectionTransactionPreservesPriorDecisionsAndConfirmedRaw",
+        "status": "PASSED",
+        "seconds": 0.067,
+        "junit_report_sha256": "0e6ae35e72ab5736dd04ccc28c857db3b54d2c493851a6ef555d106792af3794",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthCorrectionStoreTest",
+        "test": "idConflictCannotOverwritePriorPersonalDecision",
+        "status": "PASSED",
+        "seconds": 0.031,
+        "junit_report_sha256": "0e6ae35e72ab5736dd04ccc28c857db3b54d2c493851a6ef555d106792af3794",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+        "test": "denseDayRechunksByActualHoursWithoutCountingHeadersOrDroppingPoints",
+        "status": "PASSED",
+        "seconds": 0.84,
+        "junit_report_sha256": "1b4d08462fed4f72ed64300750db5c1f1ae78719d9b7a0ee4d5f539ea1b38b65",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+        "test": "excludedOriginalAliasesCannotReappearInLongSourceStatistics",
+        "status": "PASSED",
+        "seconds": 0.138,
+        "junit_report_sha256": "1b4d08462fed4f72ed64300750db5c1f1ae78719d9b7a0ee4d5f539ea1b38b65",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+        "test": "streamingDaysKeepWeightedMeanMissingDaySourceIsolationAndCorrections",
+        "status": "PASSED",
+        "seconds": 0.126,
+        "junit_report_sha256": "1b4d08462fed4f72ed64300750db5c1f1ae78719d9b7a0ee4d5f539ea1b38b65",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+        "test": "unknownSkinSeriesUnitDoesNotBecomeZeroOrOverrideItsDeclaredSourceHeader",
+        "status": "PASSED",
+        "seconds": 4.824,
+        "junit_report_sha256": "1b4d08462fed4f72ed64300750db5c1f1ae78719d9b7a0ee4d5f539ea1b38b65",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricV2JourneyTest",
+        "test": "calculatedMeansUseReadablePrecisionWhileOriginalObservationValuesRemainExact",
+        "status": "PASSED",
+        "seconds": 4.116,
+        "junit_report_sha256": "d902cd21d8b48effc80cac08ebf7541346dbcc9fdd9b0f1d838d2bd06083d9c9",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricV2JourneyTest",
+        "test": "detailReaderNeverConvertsAnExcludedSampleOrMissingWindowIntoZero",
+        "status": "PASSED",
+        "seconds": 0.397,
+        "junit_report_sha256": "d902cd21d8b48effc80cac08ebf7541346dbcc9fdd9b0f1d838d2bd06083d9c9",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMetricV2JourneyTest",
+        "test": "sourceSummaryNeverBecomesAnExtraFineSampleOrFallbackAfterExclusion",
+        "status": "PASSED",
+        "seconds": 0.112,
+        "junit_report_sha256": "d902cd21d8b48effc80cac08ebf7541346dbcc9fdd9b0f1d838d2bd06083d9c9",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMultiSourceJourneyTest",
+        "test": "galaxyThirtyDaysImportMergeCompareAndReturn",
+        "status": "PASSED",
+        "seconds": 1.285,
+        "junit_report_sha256": "8c54944eaad7c4d5fe94891e00abdc7b2c412dad6ccc6f8c293e71495f029344",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMultiSourceJourneyTest",
+        "test": "largeFontStillAllowsSourceComparison",
+        "status": "PASSED",
+        "seconds": 1.33,
+        "junit_report_sha256": "8c54944eaad7c4d5fe94891e00abdc7b2c412dad6ccc6f8c293e71495f029344",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthMultiSourceJourneyTest",
+        "test": "smallPhoneControlsStayReachable",
+        "status": "PASSED",
+        "seconds": 8.094,
+        "junit_report_sha256": "8c54944eaad7c4d5fe94891e00abdc7b2c412dad6ccc6f8c293e71495f029344",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthPointCorrectionJourneyTest",
+        "test": "isolatedPointCanBeExcludedAndRestoredAndActivityTypeIsSaved",
+        "status": "PASSED",
+        "seconds": 5.97,
+        "junit_report_sha256": "70e10bc02b7ac722156b4762a7c999c1d3df3eb17779b701235eb4f94939adcf",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthSessionJourneyTest",
+        "test": "activeProgrammeAnnotationAndLateDeviceObservationAppearOnSeparateTimelineLevels",
+        "status": "PASSED",
+        "seconds": 7.732,
+        "junit_report_sha256": "d687517ed9c300cc241ac2155a74002dd3a35ebcf525fa64c29384ef155c69db",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthSourceDatesRegressionTest",
+        "test": "contradictoryNestedMarchSessionInsideOctoberEnvelopeIsFlaggedNeverGuessed",
+        "status": "PASSED",
+        "seconds": 0.046,
+        "junit_report_sha256": "0ae2e5c69da30e2d2b2bbcc9378479c6beff64be1dbe3f4ab26b65e70aa1ee83",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthSourceDatesRegressionTest",
+        "test": "healthConnectActivitySleepDistanceAndHeartRateUseMarchMeasureTimes",
+        "status": "PASSED",
+        "seconds": 0.096,
+        "junit_report_sha256": "0ae2e5c69da30e2d2b2bbcc9378479c6beff64be1dbe3f4ab26b65e70aa1ee83",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.HealthSourceDatesRegressionTest",
+        "test": "samsungFamiliesKeepMeasurementEnvelopeAndNestedSessionApartFromOctoberAudit",
+        "status": "PASSED",
+        "seconds": 1.677,
+        "junit_report_sha256": "0ae2e5c69da30e2d2b2bbcc9378479c6beff64be1dbe3f4ab26b65e70aa1ee83",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+        "test": "healthAndAssistantContextOwnPrivacyIndependentlyThroughRestoreAndGlobalLock",
+        "status": "PASSED",
+        "seconds": 6.294,
+        "junit_report_sha256": "6c9c6cdfc1f6a32b0708874529e13e2de7b756da1d56da0171991d5abfce18a9",
+        "batch": "conv-junit-completion"
+      },
+      {
+        "class": "com.programmesport.adaptive.ProductChartGapsTest",
+        "test": "aRegularSeriesHasNoGapCaption",
+        "status": "PASSED",
+        "seconds": 5.169,
+        "junit_report_sha256": "fba3b592763434caf1b86b1887a47350ca9c968e3b49bb37a1756e5588594c4d",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.ProductChartGapsTest",
+        "test": "aSeriesWithMissingDaysSaysSoAndKeepsEveryObservationInspectable",
+        "status": "PASSED",
+        "seconds": 0.352,
+        "junit_report_sha256": "fba3b592763434caf1b86b1887a47350ca9c968e3b49bb37a1756e5588594c4d",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.Run52ProductShellTest",
+        "test": "explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite",
+        "status": "PASSED",
+        "seconds": 0.973,
+        "junit_report_sha256": "57e7132f845318918c873d3ee33e87516140c5a4901b99b3d3eb4448440f200c",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.Run52ProductShellTest",
+        "test": "populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText",
+        "status": "PASSED",
+        "seconds": 7.726,
+        "junit_report_sha256": "57e7132f845318918c873d3ee33e87516140c5a4901b99b3d3eb4448440f200c",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+        "test": "compactPhoneJourney",
+        "status": "PASSED",
+        "seconds": 1.315,
+        "junit_report_sha256": "ab68eef082e318c37afb6e151d863add634b62db8cc5d61d4dcc253da1107079",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+        "test": "compactPhoneWithLargerText",
+        "status": "PASSED",
+        "seconds": 6.289,
+        "junit_report_sha256": "ab68eef082e318c37afb6e151d863add634b62db8cc5d61d4dcc253da1107079",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+        "test": "keyboardInsetsKeepDateAndReadControlsReachable",
+        "status": "PASSED",
+        "seconds": 0.531,
+        "junit_report_sha256": "ab68eef082e318c37afb6e151d863add634b62db8cc5d61d4dcc253da1107079",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+        "test": "phoneJourney",
+        "status": "PASSED",
+        "seconds": 8.366,
+        "junit_report_sha256": "ab68eef082e318c37afb6e151d863add634b62db8cc5d61d4dcc253da1107079",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+        "test": "migration17AndImportRemainAvailableAfterActivityRecreation",
+        "status": "PASSED",
+        "seconds": 8.124,
+        "junit_report_sha256": "f8e9630a6b19039aea074ab3938624bd3ad7c652813fefac16f913ee8d970b62",
+        "batch": "conv-junit-navigation"
+      },
+      {
+        "class": "com.programmesport.adaptive.TodayHealthSignalsTest",
+        "test": "aDescriptiveSleepDecreaseKeepsItsSignAndNeverCrashesTheDetail",
+        "status": "PASSED",
+        "seconds": 0.018,
+        "junit_report_sha256": "942ce15fed80754d8e331f64889eeeda63ed18007e8f01199fe550dcad2e30e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.TodayHealthSignalsTest",
+        "test": "aSeriesHeaderNeverReturnsAsTodaysCardioWhenItsActualPointsAreExcluded",
+        "status": "PASSED",
+        "seconds": 0.08,
+        "junit_report_sha256": "942ce15fed80754d8e331f64889eeeda63ed18007e8f01199fe550dcad2e30e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.TodayHealthSignalsTest",
+        "test": "healthConnectCardioUsesTheActualLatestPointBeyondTheDiscoverySampleAndHonorsCorrections",
+        "status": "PASSED",
+        "seconds": 0.281,
+        "junit_report_sha256": "942ce15fed80754d8e331f64889eeeda63ed18007e8f01199fe550dcad2e30e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.TodayHealthSignalsTest",
+        "test": "observedZeroRemainsRealAndSleepNeverUsesBedtimeEnvelope",
+        "status": "PASSED",
+        "seconds": 3.307,
+        "junit_report_sha256": "942ce15fed80754d8e331f64889eeeda63ed18007e8f01199fe550dcad2e30e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.TodayHealthSignalsTest",
+        "test": "oldOrExcludedReadingsCannotBecomeTodaysSignals",
+        "status": "PASSED",
+        "seconds": 0.089,
+        "junit_report_sha256": "942ce15fed80754d8e331f64889eeeda63ed18007e8f01199fe550dcad2e30e7",
+        "batch": "conv-junit-repairs"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "test": "emptyJournalDoesNotInventPerformanceAndNavigationWorks",
+        "status": "PASSED",
+        "seconds": 8.262,
+        "junit_report_sha256": "76b896e422ae23113732d161bc946362ba3beb92d61e858e0b7f6447093241ea",
+        "batch": "conv-junit-ui-green"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "test": "exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt",
+        "status": "PASSED",
+        "seconds": 0.865,
+        "junit_report_sha256": "76b896e422ae23113732d161bc946362ba3beb92d61e858e0b7f6447093241ea",
+        "batch": "conv-junit-ui-green"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "test": "exerciseDetailsReturnToThePreviewAndTheExerciseNameIsNotALink",
+        "status": "PASSED",
+        "seconds": 0.568,
+        "junit_report_sha256": "76b896e422ae23113732d161bc946362ba3beb92d61e858e0b7f6447093241ea",
+        "batch": "conv-junit-ui-green"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "test": "fullSessionPreviewThenStartShowsAnExplicitActualForm",
+        "status": "PASSED",
+        "seconds": 0.608,
+        "junit_report_sha256": "76b896e422ae23113732d161bc946362ba3beb92d61e858e0b7f6447093241ea",
+        "batch": "conv-junit-ui-green"
+      },
+      {
+        "class": "com.programmesport.adaptive.UiJourneyTest",
+        "test": "lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise",
+        "status": "PASSED",
+        "seconds": 1.285,
+        "junit_report_sha256": "76b896e422ae23113732d161bc946362ba3beb92d61e858e0b7f6447093241ea",
+        "batch": "conv-junit-ui-green"
+      }
+    ]
+  },
+  "jvm": {
+    "executions": 137,
+    "wave_modules": {
+      "executions": 115,
+      "status": "PASSED",
+      "method": "Kotlin 2.4.20 targeted source compilation + JUnit",
+      "health_final_recheck": 48,
+      "recheck_not_added_to_total": true
+    },
+    "engine_p1": {
+      "executions": 22,
+      "status": "PASSED",
+      "cases": [
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "sans modele, le moteur repond et dit pourquoi",
+          "status": "PASSED",
+          "seconds": 0.251,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "une reponse entierement inventee est ecartee, avec sa cause et sa sortie brute",
+          "status": "PASSED",
+          "seconds": 0.089,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "une phrase inventee est retiree sans perdre le reste, et le tour suivant le dit au modele",
+          "status": "PASSED",
+          "seconds": 0.076,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "une generation interrompue garde ce qui a ete dit et le signale",
+          "status": "PASSED",
+          "seconds": 0.012,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "une reponse affichee telle quelle ne force aucune reconstruction",
+          "status": "PASSED",
+          "seconds": 0.009,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "le modele recoit le calcul du moteur et sa reponse est diffusee puis affichee",
+          "status": "PASSED",
+          "seconds": 0.009,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "la conversation rejoue les tours precedents et compte ceux deja echanges",
+          "status": "PASSED",
+          "seconds": 0.019,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "test": "un delai depasse retombe sur le moteur avec la cause exacte",
+          "status": "PASSED",
+          "seconds": 0.005,
+          "junit_report_sha256": "99d4de3f86e0d466befd7ee9656fbdbd78ec20b97a8cb91a70cf12547061a5e2"
+        },
+        {
+          "class": "com.programmesport.AssistantModelPrivacyTest",
+          "test": "deniedConsentDoesNotInferHealthFromAMutableSupplierName",
+          "status": "PASSED",
+          "seconds": 0.199,
+          "junit_report_sha256": "ec99af1589af6e9ff5bab769abbff80c4e944cfc1e69e7b05f2a6b21ea268058"
+        },
+        {
+          "class": "com.programmesport.AssistantModelPrivacyTest",
+          "test": "prewarmingAndCurrentTurnWithholdMeasurementsWhenConsentIsDisabled",
+          "status": "PASSED",
+          "seconds": 0.159,
+          "junit_report_sha256": "ec99af1589af6e9ff5bab769abbff80c4e944cfc1e69e7b05f2a6b21ea268058"
+        },
+        {
+          "class": "com.programmesport.AssistantModelPrivacyTest",
+          "test": "explicitEnabledConsentStillSuppliesReceivedMeasurements",
+          "status": "PASSED",
+          "seconds": 0.025,
+          "junit_report_sha256": "ec99af1589af6e9ff5bab769abbff80c4e944cfc1e69e7b05f2a6b21ea268058"
+        },
+        {
+          "class": "com.programmesport.AssistantModelPrivacyTest",
+          "test": "enabledConsentPreservesExactSourcesAndProvenance",
+          "status": "PASSED",
+          "seconds": 0.001,
+          "junit_report_sha256": "ec99af1589af6e9ff5bab769abbff80c4e944cfc1e69e7b05f2a6b21ea268058"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "une preface changee change la cle de conversation",
+          "status": "PASSED",
+          "seconds": 0.285,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "un tour sans calcul n envoie que le message",
+          "status": "PASSED",
+          "seconds": 0.042,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "la note se place en tete des notes du message",
+          "status": "PASSED",
+          "seconds": 0.001,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "la preface porte le profil, une seule fois",
+          "status": "PASSED",
+          "seconds": 0.004,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "le modele sait quels boutons suivront et ce qu un oui ouvrira",
+          "status": "PASSED",
+          "seconds": 0.022,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "une reponse raccourcie est signalee au tour suivant, sans reconstruire la conversation",
+          "status": "PASSED",
+          "seconds": 0.014,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "un tour avec calcul joint le bloc du moteur",
+          "status": "PASSED",
+          "seconds": 0.005,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "le chiffre du moteur d un tour precedent reste citable",
+          "status": "PASSED",
+          "seconds": 0.05,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "la reprise rejoue les derniers echanges avec leurs calculs",
+          "status": "PASSED",
+          "seconds": 0.002,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "test": "les instructions restent courtes, parce qu elles sont preremplies a chaque ouverture",
+          "status": "PASSED",
+          "seconds": 0.001,
+          "junit_report_sha256": "04acbc72421575521be529c54795cfc14b22324fee9e0f78a3b297b89492d834"
+        }
+      ]
+    }
+  },
+  "log_sha256": {
+    "conv-compile.log": "c066cf958d9ac8151d1cb5c860eb992275318a5e59e40e8d0e914e39080a1b89",
+    "conv-pure.log": "aa008cd510f1fec62316f0cd0a47d964f3374e31a6b209294a5987a314d1df3e",
+    "conv-pure-health-final.log": "70529cb9732286eef6584232bd250375f6d0994e67fadd10aeefdc0f6a34073c",
+    "conv-android-completion.log": "d1dc068a7393f8e7d4fc71dc7ecb39bccea6ecec8a1a1d154b8b924779e3befe",
+    "conv-android-repairs.log": "7db1601349d67f5c6e65236b3f1cd5f1815da64afc18fb33b8fe5910e7895ed2",
+    "conv-android-navigation-final.log": "31d9d2d9a7ca36e7d4dfe20c86208ed27e05e7cec11c3e24ffbe3b1121fcfe3b",
+    "conv-android-final-repairs.log": "a0534875804b4f14dff05e546aa34d61a1b0270cc903bfb904968cf2ac2f2242",
+    "conv-android-ui-gestures-final.log": "c2c45ec8b99538fdcd3e1a70f5d47d633b84fcb25bbd50211341573e0b3beaa5",
+    "conv-assistant-final-p1-success.log": "f9d2bac62cbf9401af1269de2de3bdf2ded1b051610b0467dcf9160d6ad1a688"
+  },
+  "interrupted_and_prior_failing_batches_not_successful": true,
+  "full_history": "NOT VALIDATED; missing legacy Git objects",
+  "galaxy": "NOT TESTED",
+  "instrumentation_emulator": "NOT AVAILABLE",
+  "sqlcipher_keystore_jni": "NOT VALIDATED",
+  "apk_release_full_ci": "NOT RUN"
+}

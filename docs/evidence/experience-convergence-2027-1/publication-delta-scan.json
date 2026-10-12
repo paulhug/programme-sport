@@ -1,0 +1,6 @@
+{
+  "scope": "Changed and new indexed blobs only; NOT a current-tree/full-history gate",
+  "blobs": 355,
+  "findings": [],
+  "history": "NOT VALIDATED"
+}

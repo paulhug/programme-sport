@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "single_rdl",
+ "purposeFr": "Renforcer l’arrière de la cuisse et le fessier d’une jambe à la fois, tout en travaillant l’équilibre.",
+ "setup": [
+  "Debout sur une jambe, genou porteur souple ; tenez l’haltère dans la main opposée.",
+  "Prévoyez un appui à portée de main si l’équilibre est incertain."
+ ],
+ "execution": [
+  "Reculez la jambe libre en penchant le buste, hanches face au sol.",
+  "Laissez l’haltère descendre près de la jambe porteuse, dos dans sa forme naturelle.",
+  "Arrêtez quand la hanche ne recule plus sans arrondir le dos.",
+  "Revenez debout en poussant le sol, puis changez de côté."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en revenant debout.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Le bassin reste face au sol, sans s’ouvrir sur le côté.",
+  "La jambe arrière et le buste bougent ensemble, d’une seule pièce.",
+  "Le genou porteur garde la même légère flexion."
+ ],
+ "errors": [
+  {
+   "errorFr": "Ouvrir la hanche de la jambe arrière vers le plafond.",
+   "fixFr": "Pointez les orteils de la jambe arrière vers le sol."
+  },
+  {
+   "errorFr": "Arrondir le dos pour aller plus bas.",
+   "fixFr": "Arrêtez plus haut ; l’amplitude vient de la hanche, pas du dos."
+  },
+  {
+   "errorFr": "Perdre l’équilibre à chaque répétition.",
+   "fixFr": "Touchez un support du bout des doigts de la main libre."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière de la cuisse et dans le fessier de la jambe porteuse ; le pied et la cheville travaillent à l’équilibre.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou à l’arrière de la cuisse, ou si vous perdez l’équilibre avec la charge.",
+ "easierFr": "Gardez la pointe du pied arrière au sol, ou faites-le sans charge.",
+ "harderFr": "Ralentissez la descente ou marquez un arrêt en bas.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

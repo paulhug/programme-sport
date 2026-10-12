@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "ring_pushup",
+ "purposeFr": "Renforcer la poitrine, les épaules et les bras en pompes sur des anneaux instables.",
+ "setup": [
+  "Anneaux bas et stables, sangles vérifiées.",
+  "Commencez corps très incliné, pieds au sol, corps aligné."
+ ],
+ "execution": [
+  "Descendez la poitrine entre les mains, anneaux près du corps.",
+  "Repoussez en gardant les anneaux proches et immobiles.",
+  "Terminez bras tendus, en appui stable."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les anneaux ne s’écartent pas.",
+  "Le corps reste aligné.",
+  "Les épaules restent stables en bas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les anneaux s’écarter en descendant.",
+   "fixFr": "Redressez le corps pour alléger, anneaux serrés."
+  },
+  {
+   "errorFr": "Descendre trop bas.",
+   "fixFr": "Arrêtez quand les mains arrivent près de la poitrine."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, les épaules et l’arrière des bras ; les épaules travaillent à stabiliser.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou si les anneaux deviennent incontrôlables.",
+ "easierFr": "Redressez le corps pour réduire la charge.",
+ "harderFr": "Abaissez progressivement les anneaux.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

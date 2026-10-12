@@ -1,0 +1,59 @@
+{
+  "product_base": "5e1d30e685efe06e2c6052e2b13ebcc94ba84f31",
+  "claude_product_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "claude_observed": "941027a0bb71ba75a488943cd47f6e3b7efc2e72",
+  "excluded": [
+    "17e3a949072d6124626d58df9cf2f8f3a58b3ec2",
+    "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304",
+    "bd1461979bdc523d61167d94c3155da92a003f2f",
+    "ebd8a493ba7ecc04fb109cca912ed147c97cbf7b",
+    "f41cca19c75bba5ced208122560a0c9964239bf0",
+    "5b5493f6bc83b70bc259d64fe4543ac0ffa97f26",
+    "0f2cf3688c7006a921c9bf3e2407a7f5f1174b83",
+    "d6f0697bdc1c327aab23705c818b11b4d8170bd5",
+    "51707da7b4dae35e72b5e01258ccd9a6e503921c",
+    "1dc66c59fad4ff097834ca1ffa6c8d72291714d2",
+    "274cf01fc84d7d565f1e41c241304018003e4450",
+    "12b7ce2edf08a5fe32428aaeecccf51cc6891ca6",
+    "e3c90e407c6163b0995d5696ca1412e570a90d2a",
+    "ab20e41c57753bd770cfdf84f01e5cc543a45f23",
+    "6c926a9c2b0b3855ce121ac815fba01e36f4c1a8",
+    "941027a0bb71ba75a488943cd47f6e3b7efc2e72"
+  ],
+  "new_compatible_p1": [],
+  "review": "Latest four commits: Editorial corpus/sourcing/audit only. Relay register explicitly reports reading df93b97, no new relay/P1. Sixteen post-bound commits excluded; no merge.",
+  "new_commits": [
+    {
+      "sha": "51707da7b4dae35e72b5e01258ccd9a6e503921c",
+      "subject": "feat(editorial): jeux vidéo, littérature française, textes originaux — 163 entrées"
+    },
+    {
+      "sha": "1dc66c59fad4ff097834ca1ffa6c8d72291714d2",
+      "subject": "feat(editorial): proverbes créoles et européens attestés — 147 entrées"
+    },
+    {
+      "sha": "274cf01fc84d7d565f1e41c241304018003e4450",
+      "subject": "feat(editorial): sagesses du monde — Égypte, Mishna, Perse, Inde, Japon, monde arabe"
+    },
+    {
+      "sha": "12b7ce2edf08a5fe32428aaeecccf51cc6891ca6",
+      "subject": "feat(editorial): littératures d'Amérique latine, du Brésil et des Philippines — 30 entrées"
+    },
+    {
+      "sha": "e3c90e407c6163b0995d5696ca1412e570a90d2a",
+      "subject": "feat(editorial): antiquité du sport, écrits sportifs d'avant 1930, classiques français"
+    },
+    {
+      "sha": "ab20e41c57753bd770cfdf84f01e5cc543a45f23",
+      "subject": "feat(editorial): grand air, Dhammapada, Khayyam, Bushido et golf — 32 entrées"
+    },
+    {
+      "sha": "6c926a9c2b0b3855ce121ac815fba01e36f4c1a8",
+      "subject": "feat(editorial): proverbes d'Afrique de l'Ouest et de Chine, registre Internet Archive — 60 entrées"
+    },
+    {
+      "sha": "941027a0bb71ba75a488943cd47f6e3b7efc2e72",
+      "subject": "chore(editorial): checkpoint de pause — proverbes tamouls, preuves d'audit, état de l'audit"
+    }
+  ]
+}

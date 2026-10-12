@@ -1,0 +1,17 @@
+{
+  "level": "Robolectric API34/36; helper contract, no product/JNI/Galaxy claim",
+  "sourceParent": "506244e37d0edf5d79da9850ae91854279ace5dd",
+  "result": "expected red",
+  "tests": 2,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 0,
+  "messages": [
+    "java.lang.AssertionError: Fixture completion required stopping the Main producer",
+    "java.lang.AssertionError: Fixture completion required stopping the Main producer"
+  ],
+  "xmlSha256": "ff0503060e756fa6436fd95e0781ea982df1e354a41d277497428e79c8f568c7",
+  "logSha256": "04563668e7034f1b484dd62525a8ae7304eaef572e15ebb4ed4fe942790bc5d5",
+  "counterexample": "Main continuation returns 42, but fixture cannot return while a due callback producer remains active; it only returns after an independent safety stop",
+  "ci63SpecificTestStillUnknown": true
+}

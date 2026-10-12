@@ -1,0 +1,98 @@
+package com.programmesport.adaptive
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import com.programmesport.AppDestinations
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
+
+/** Identify the actual Today surface across the Work/Claude integration boundary.
+ * Callers still check repository readiness and their business assertions separately.
+ * The legacy heading is absent from Today 2027; the toolbar alone cannot identify a page.
+ */
+internal fun ComposeTestRule.todaySurfaceNodes() =
+    onAllNodes(hasTestTag("today-2027") or hasText("VOS 7 DERNIERS JOURS"))
+
+/** The 2027 progress scene is computed off Main. Await its real analysis row,
+ * rather than the navigation label, then exercise its clickable parent. */
+internal fun ComposeTestRule.openProgressAnalysis(title: String) {
+    openProductDestination("progress")
+    awaitOrDump("l’analyse Progrès $title") {
+        onAllNodesWithText(title, useUnmergedTree = true).fetchSemanticsNodes().size == 1
+    }
+    onNodeWithText(title, useUnmergedTree = true).performScrollTo().performClick()
+}
+
+/** Real Run52 gestures shared by the regression journeys; no direct state navigation. */
+internal fun ComposeTestRule.openProductDestination(id:String) {
+    when(id) {
+        "settings","sync" -> {
+            onNodeWithTag("top-$id").performClick()
+            // The toolbar is already interactive while Room is loading the journal.
+            // Compose idle does not await that IO. Wait for the destination itself,
+            // not the toolbar label that existed before the click (Run56).
+            val marker = if (id == "settings") "Votre expérience, vos choix, vos données."
+                else "Votre historique, relié à ses origines."
+            awaitOrDump("la destination $id rendue après le chargement du journal") {
+                onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        "health","training","assistant","progress" -> onNodeWithTag("nav-$id").performClick()
+        "profile" -> {
+            onNodeWithTag("find-feature").performClick()
+            waitUntil(15000) { onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Que cherchez-vous ?").performTextReplacement("profil")
+            // The adopted finder now reads/matches off Main; idle alone does not await it.
+            awaitOrDump("le résultat canonique $id") {onAllNodesWithTag("global-search-hit-feature-$id").fetchSemanticsNodes().isNotEmpty()}
+            onNodeWithTag("global-search-hit-feature-$id").performScrollTo().performClick()
+        }
+        else -> {
+            val label=mapOf("exercises" to "Bibliothèque d’exercices","programs" to "Programmes", "routes" to "Outdoor",
+                "coach" to "Objectifs et trajectoire","tests" to "Tests physiques","body" to "Douleurs et restrictions",
+                "running-program" to "Programme de course adaptatif","equipment" to "Matériel et charges","builder" to "Composer une séance").getValue(id)
+            onNodeWithTag("nav-training").performClick()
+            waitUntil(15000) { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText(label).performScrollTo().performClick()
+        }
+    }
+    waitForIdle()
+}
+
+/** Today commits its automatic quote references on entry. An otherwise empty fixture
+ * may contain those two metadata kinds; no other business data is permitted. */
+internal val com.programmesport.adaptive.Snapshot.emptyExceptTodayEditorial: Boolean
+    get() = entries.all { it.kind in setOf("editorial_shown", "editorial_favorite") }
+
+/** Pump a bounded native-Main continuation even when the Compose clock is paused.
+ * Do not advance a future callback or wait for the whole UI queue to become empty. */
+internal fun pumpDueMainTask() {
+    val main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+    if (main.getNextScheduledTaskTime().toMillis() <= android.os.SystemClock.uptimeMillis()) {
+        main.runOneTask()
+    }
+}
+
+/** Await repository fixtures while pumping the Android looper. Blocking that looper in
+ * runBlocking can deadlock behind the runtime's startup read: its IO continuation needs
+ * Main to release the same repository mutex. This helper never changes product dispatchers. */
+internal fun <T> ComposeTestRule.repositoryFixture(block: suspend () -> T): T {
+    val result = kotlinx.coroutines.CompletableDeferred<Result<T>>()
+    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    try {
+        scope.launch { result.complete(runCatching { block() }) }
+        waitUntil(20_000) {
+            // A fixture needs Main continuations, not a semantics/layout query.
+            // Fetching roots invokes Compose's idler and can re-enter an Android
+            // measure while startup or a repository snapshot invalidates layout.
+            // This also works before setContent; UI assertions remain with callers.
+            // Do not drain until the UI queue is empty: a continuing callback
+            // producer can keep idle() inside this predicate after IO completes.
+            // Run one already-due callback and return to the timeout/frame check.
+            // Future callbacks are left at their scheduled time.
+            if (!result.isCompleted) pumpDueMainTask()
+            result.isCompleted
+        }
+        // Completion is already known; this await cannot block the Android looper.
+        return kotlinx.coroutines.runBlocking { result.await().getOrThrow() }
+    } finally { scope.cancel() }
+}

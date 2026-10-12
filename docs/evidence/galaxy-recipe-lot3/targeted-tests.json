@@ -1,0 +1,332 @@
+{
+  "level": "Host JVM/Robolectric API34; no model or device",
+  "unique_cases": 64,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": "20",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.005",
+      "timestamp": "2026-10-10T19:33:46.196Z",
+      "cases": [
+        "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+        "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+        "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+        "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+        "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+        "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+        "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+        "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint",
+        "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+        "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+        "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+        "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+        "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+        "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+        "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+        "currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult",
+        "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider",
+        "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+        "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+        "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty"
+      ],
+      "evidence": "TEST-com.programmesport.adaptive.OutdoorLocationControllerTest-final.xml",
+      "xml_sha256": "ff82ed66b7f986bedbafd48894e8afb52fc0a0127e21bc865188a0f1f312d332",
+      "run": "lot3-final-validation.log"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.252",
+      "timestamp": "2026-10-10T19:26:00.640Z",
+      "cases": [
+        "onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction",
+        "plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition",
+        "dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing",
+        "accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.16",
+      "timestamp": "2026-10-10T19:25:59.756Z",
+      "cases": [
+        "cancellationAndLifecycleReleaseDoNotCloseWhileNativeCallStillRuns",
+        "ordinaryFailureDoesNotQuarantineOwnerOrInventSuccess",
+        "timedOutCallCannotStartAnotherLoadAndClosesOnItsOwnerBeforeRecovery",
+        "lifecycleReleaseDiscardsInFlightSuccessAndSlowCleanupDoesNotBlockCaller"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.43",
+      "timestamp": "2026-10-10T19:26:06.969Z",
+      "cases": [
+        "connectionTimeoutUnbindsExactlyOnceAndDoesNotLeakIntoNextAttempt",
+        "cancelledBindingIsUnboundAndLateConnectionCannotResurrectIt",
+        "bindingDeathWakesInitialWaiterAndAllowsFreshAttempt"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.101",
+      "timestamp": "2026-10-10T19:29:39.968Z",
+      "cases": [
+        "cancellingAQueuedMessageDoesNotReleaseThePreparationGate",
+        "messageWaitsForPreparationInsteadOfReportingAnUnavailableModel",
+        "queuedPreparationCannotReturnAnUnverifiedBackendWhileAnotherRequestOwnsEngine"
+      ],
+      "evidence": "targeted-third-suites.json",
+      "run": "lot3-final-targeted.log",
+      "test_excerpt": "lot3-final-targeted-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthReadCacheTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.358",
+      "timestamp": "2026-10-10T19:25:49.440Z",
+      "cases": [
+        "summaryReuseKeepsSourcesSeparateAndCannotCrossArchiveOwnersOrResolution",
+        "completeReadIsReusedButCorrectionAndNewHeadsInvalidateItWithoutLosingOriginals"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthSummaryRecipeTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "23.964",
+      "timestamp": "2026-10-10T19:29:15.996Z",
+      "cases": [
+        "keysetPagesCoverEveryRevisionExactlyOnceAndMutationDiscardsTheWholeSummary",
+        "denseArchiveSearchCanReturnASmallCompleteResultWithoutRemovingOverviewLimits",
+        "cancellingAStreamDoesNotPublishAPartialSummaryOrChangeSources",
+        "differentSourcesAndUnitsNeverMergeInGlobalBuckets",
+        "globalAndFamiliesBeyond20000HeadersAreSummarisedBySourceAndYearWithoutZeros"
+      ],
+      "evidence": "targeted-third-suites.json",
+      "run": "lot3-final-targeted.log",
+      "test_excerpt": "lot3-final-targeted-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisibleTileLoaderTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.07",
+      "timestamp": "2026-10-10T19:21:21.780Z",
+      "cases": [
+        "slowTileDoesNotBlockOtherVisibleTilesAndCancelledViewportCannotPublishLateResult"
+      ],
+      "evidence": "targeted-first-pass.json",
+      "run": "lot3-targeted2.log",
+      "test_excerpt": "lot3-targeted2-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreStyleTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.22",
+      "timestamp": "2026-10-10T19:21:10.773Z",
+      "cases": [
+        "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+        "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+        "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+        "onlyExactPublishedTilesCanCrossTheNativeTransport",
+        "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl"
+      ],
+      "evidence": "targeted-first-pass.json",
+      "run": "lot3-targeted2.log",
+      "test_excerpt": "lot3-targeted2-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.281",
+      "timestamp": "2026-10-10T19:21:11.004Z",
+      "cases": [
+        "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+        "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation"
+      ],
+      "evidence": "targeted-first-pass.json",
+      "run": "lot3-targeted2.log",
+      "test_excerpt": "lot3-targeted2-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.01",
+      "timestamp": "2026-10-10T19:25:59.938Z",
+      "cases": [
+        "oldNativeIdleCannotUndoNewGpsTargetButManualExplorationAndZoomStillWork"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.895",
+      "timestamp": "2026-10-10T19:25:54.846Z",
+      "cases": [
+        "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.033",
+      "timestamp": "2026-10-10T19:25:47.648Z",
+      "cases": [
+        "filePresenceReceiptLoadingAndConversationAreDifferentEvidence"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.536",
+      "timestamp": "2026-10-10T19:25:40.725Z",
+      "cases": [
+        "diskIdentityChangeInvalidatesLoadedProofAndBackendWithoutDeletingWeights",
+        "rejectedDigestIsReportedBeforeJniAndRetainsEvidenceForDiagnosis"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.304",
+      "timestamp": "2026-10-10T19:25:43.305Z",
+      "cases": [
+        "hugeSavedOffsetStaysWithinItsAnchorMessage",
+        "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+        "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+        "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+        "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.OsmTopologyEvidenceTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.451",
+      "timestamp": "2026-10-10T19:24:06.449Z",
+      "cases": [
+        "accessDoesNotCertifyActivityDifficultyOrExposureAndConditionalIsUnresolved",
+        "topologyNeedsSharedNodeIdentityAndCoordinatesAndRespectsExplicitDirection",
+        "publicWitnessUsesExactArchivedWaysAndKeepsSafetyUnknown"
+      ],
+      "evidence": "targeted-second-pass.json",
+      "run": "lot3-validation.log",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExerciseSearchRecipeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "8.374",
+      "timestamp": "2026-10-10T19:29:06.329Z",
+      "cases": [
+        "typoSearchFindsTheActualBenchExerciseAndOpensItsGuide"
+      ],
+      "evidence": "targeted-third-suites.json",
+      "run": "lot3-final-targeted.log",
+      "test_excerpt": "lot3-final-targeted-tests.txt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FeatureFinderRecipeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.782",
+      "timestamp": "2026-10-10T19:33:36.802Z",
+      "cases": [
+        "multiWordAndTypoQueriesOpenActualDestinationsAndKeepCategoryFilter"
+      ],
+      "evidence": "TEST-com.programmesport.adaptive.FeatureFinderRecipeTest-final.xml",
+      "xml_sha256": "d8b799ef5a41afef5844edfa1043ce02e012ceca6c3799f8f4566a8ab1e39f1d",
+      "run": "lot3-final-validation.log"
+    }
+  ]
+}

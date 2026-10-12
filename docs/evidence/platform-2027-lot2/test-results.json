@@ -1,0 +1,238 @@
+{
+  "baseWork": "fa68e0aa4b5b1c56f1c691d25f273cd54c754921",
+  "scope": "Work targeted local; no CI/APK/device/process death",
+  "caseCounting": "43 JUnit executions, including one AppLock case on 3 SDKs; latest report per suite only; no addition with lot1",
+  "totalWork": 43,
+  "suites": [
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AppLockJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "777ab4a794700f4e75a674833627a1791f819c49e3d4e6f4224abddc8ece190e",
+      "cases": [
+        "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]",
+        "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]",
+        "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantActivityRecreationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "2cc49ec2c174bc6db2d02dbedf4f565401e85ec2e55f4e509abfe24373461bdb",
+      "cases": [
+        "activityRecreationAndThreadReopenRestoreReadingWithoutTranscriptInPreferences",
+        "activityRecreationReacquiresPrivateRowsAndOldWindowDisposalCannotClearTheNewLock"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "319c0d8c0ebd827ad07cecafdf77e1da099375f42b2dd80d9168c72ce612ee4c",
+      "cases": [
+        "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+        "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+        "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "c58fdb7f8bd241614540e46a6a505365b8ce3a9604aba44277219777e5ad26b6",
+      "cases": [
+        "hugeSavedOffsetStaysWithinItsAnchorMessage",
+        "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+        "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+        "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+        "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "0de92b040d4db205613ec4d12789b47d4d28b02581b3f3b04db5f365b2e18432",
+      "cases": [
+        "shortResumeRestoresAnchorRatherThanLatest",
+        "userReadingHistoryKeepsPositionWhileStreamingContinues",
+        "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantViewportStoreTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "3b75ae10279314347834d027e651aa3d5711b926ad1e9a4126b8be396c9f24da",
+      "cases": [
+        "recentResumeAfterSeveralDaysKeepsHistoricalBookmarkAndLegacyMarkers",
+        "corruptJsonWrongPreferenceTypeAndInvalidNestedMetadataAreIgnored",
+        "onlyMetadataSurvivesReopenPerConversation",
+        "retentionBoundsMarkersRatherThanTranscript"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "53084c81e61e9c0ff7156840a58744a1c993cba9a80abfbb556a66129b0feea2",
+      "cases": [
+        "realisticArchiveRetainsEveryFactAndMeasuresReadersInAlternatingOrder"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "905fdfd08cc9ba4034de518ce2b91d70874db286c9aac44f1dec58d284a38516",
+      "cases": [
+        "recreatedWindowDoesNotInheritReleasedOwnersFromAnOlderActivity",
+        "shellUnlockWhileHealthIsVisibleKeepsPrivacyUntilTheLastOwnerLeaves"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "be52991f203139fae223af5d5b4a59d50f9acec5e09667fb341af9cad9128ae9",
+      "cases": [
+        "shellRecompositionAndNestedDisposalCannotExposeHealthWindow"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "e9c412e76bdbedb02668c762b6679b64e393dbc161b6cf18defb7b72d8ecaef7",
+      "cases": [
+        "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "a3a5b86c38a5c1768ec875384ee54882c07b4adca8e771fb17b817c00d347201",
+      "cases": [
+        "healthAndAssistantContextOwnPrivacyIndependentlyThroughRestoreAndGlobalLock"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "e0cddd43d7ffe180c2662bacded4b04da85ea4786cc4ffc3aa7b33057cd86733",
+      "cases": [
+        "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "1f383f8a0916bafcfae30213fbf8351199e6aaf992e119b983841fd8be8a4c6b",
+      "cases": [
+        "offlineExplanationsSeparateTraceMapPositionAndRouting",
+        "profileSelectsARealPointAndAccessibleControlsReachTheEndpoints",
+        "verticalDragOnElevationLeavesSelectionAloneAndScrollsOnlyByTheFingerDistance"
+      ]
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteOrderedServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "49ec84ba3b7d3cc2222d32a691829933acee002bc4a30bde5dfcb8f3658266d1",
+      "cases": [
+        "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+        "editedLastStopReusesTheUnchangedFirstLeg",
+        "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+        "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+        "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget"
+      ]
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.AssistantPrivacyPolicyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "a22dd71c8b1dbed0109f8da404af5f9cff431e0bef8f09bb6248ebdd44715414",
+      "cases": [
+        "generalConversationShareableButPersonalHealthRemainsProtected"
+      ]
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.AssistantViewportPolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "811a47a03e7c073ddedebda02f4ea19ba49295a6830b1c20dfe7e031c181d542",
+      "cases": [
+        "SeveralDaysResumeRecentWithoutDeletingHistory",
+        "shortAbsenceKeepsHistoricalPosition",
+        "corruptOrFutureMarkersAreNotApplied",
+        "corruptNestedAnchorAndTimestampCannotWrapTheResumeWindow"
+      ]
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.RouteWaypointEditsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "4cbefb062ea0caa0364ab3e3d08e344b8798e020ee08e9b64f1ba553994eb3fb",
+      "cases": [
+        "invalidEditsNeverPartiallyModifyTheOriginal",
+        "serializedMementoRestoresAndStaleUndoIsRejected",
+        "operationsPreserveIdentityAndInputUntilAtomicCommit"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "level": "Host API34 only, no device or weights",
+  "tests": 48,
+  "suites": [
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.16",
+      "timestamp": "2026-10-10T19:25:59.756Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.43",
+      "timestamp": "2026-10-10T19:26:06.969Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.01",
+      "timestamp": "2026-10-10T19:25:59.938Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": "20",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.663",
+      "timestamp": "2026-10-10T19:25:59.957Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.252",
+      "timestamp": "2026-10-10T19:26:00.640Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.895",
+      "timestamp": "2026-10-10T19:25:54.846Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.033",
+      "timestamp": "2026-10-10T19:25:47.648Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.536",
+      "timestamp": "2026-10-10T19:25:40.725Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.304",
+      "timestamp": "2026-10-10T19:25:43.305Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthReadCacheTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.358",
+      "timestamp": "2026-10-10T19:25:49.440Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.105",
+      "timestamp": "2026-10-10T19:25:53.859Z"
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.OsmTopologyEvidenceTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.451",
+      "timestamp": "2026-10-10T19:24:06.449Z"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+SYNTHETIC mode=legacy days=365 samples=438000 approximateRawBytes=33453345 heapMax=268435456
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.lang.AbstractStringBuilder.<init>(AbstractStringBuilder.java:88)
+	at java.base/java.lang.StringBuilder.<init>(StringBuilder.java:119)
+	at java.base/java.time.format.DateTimeFormatter.format(DateTimeFormatter.java:1822)
+	at java.base/java.time.Instant.toString(Instant.java:1326)
+	at com.programmesport.healtharchive.HealthArchiveMemoryProbe.raw$lambda$0$0$0$0(HealthArchiveMemoryProbe.kt:22)
+	at com.programmesport.healtharchive.HealthArchiveMemoryProbe$$Lambda$11/0x00007fe2ec011370.invoke(Unknown Source)
+	at kotlinx.serialization.json.JsonElementBuildersKt.putJsonArray(JsonElementBuilders.kt:236)
+	at com.programmesport.healtharchive.HealthArchiveMemoryProbe.raw$lambda$0$0(HealthArchiveMemoryProbe.kt:21)
+	at com.programmesport.healtharchive.HealthArchiveMemoryProbe$$Lambda$10/0x00007fe2ec010c48.invoke(Unknown Source)
+	at kotlinx.serialization.json.JsonElementBuildersKt.putJsonArray(JsonElementBuilders.kt:236)
+	at com.programmesport.healtharchive.HealthArchiveMemoryProbe.raw(HealthArchiveMemoryProbe.kt:18)
+	at com.programmesport.healtharchive.HealthArchiveMemoryProbe.main(HealthArchiveMemoryProbe.kt:33)
+

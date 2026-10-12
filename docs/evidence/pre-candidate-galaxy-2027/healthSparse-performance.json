@@ -1,0 +1,12 @@
+{
+  "runtime": "Robolectric SDK34 native Framework SQLite; SYNTHETIC, not SQLCipher/Galaxy",
+  "sourceReader": "a5616c75f26888676e8d61477f66e70edfdee46c",
+  "method": "one cold index build; one warm old reader then one warm optimized reader; timings descriptive",
+  "records": 60,
+  "calendarDays": 1826,
+  "occupiedDays": 60,
+  "coldIndexMs": 2.346407,
+  "run57WarmMs": 281.190792,
+  "optimizedWarmMs": 6.55826,
+  "exactResultAndRawEquality": true
+}

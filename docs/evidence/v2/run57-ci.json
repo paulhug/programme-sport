@@ -1,0 +1,203 @@
+{
+  "runId": 37698230808,
+  "jobId": 113055130532,
+  "sourceSha": "a5616c75f26888676e8d61477f66e70edfdee46c",
+  "conclusion": "success",
+  "completedAt": "2026-10-07T23:21:14Z",
+  "runDuration": "35m19s",
+  "jobDuration": "35m14s",
+  "gateDuration": "22m29s",
+  "lintAssemblyDuration": "11m37s",
+  "publishRelease": false,
+  "versionName": "0.46.0",
+  "versionCode": 56,
+  "tests": {
+    "successful": 2015,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "evidence": "CI health_gate_report.py accepted all six modules; synthetic JVM/Robolectric, not physical Galaxy",
+    "perModuleEvidence": "Downloaded test-summary.json; six-module totals in run57-local-delivery.json"
+  },
+  "sdk": {
+    "verifiedAt": "2026-10-07T22:46:09.334Z",
+    "bytes": 501608,
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "pointerNeutralized": true,
+    "neutralization": "GitHub Secret updated confirmation observed after step 5 success",
+    "runnerEphemeralCleanup": "success"
+  },
+  "apk": {
+    "name": "Programme-Sport-0.46.0-Samsung-recette.apk",
+    "sha256": "5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3",
+    "applicationId": "com.programmesport.adaptive.preview",
+    "certificateSha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+    "identitySignatureAndContent": "CI step 12 success",
+    "securityChecksPassed": 23,
+    "samsungSdkActualClasses": true,
+    "v2ActualClasses": true,
+    "maplibreArm64Packaging": true,
+    "localDownloadedBytesVerified": true,
+    "physicalGalaxyVerified": false
+  },
+  "artifact": {
+    "id": 11518090890,
+    "name": "programme-sport-samsung-recette",
+    "size_in_bytes": 59202881,
+    "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/11518090890",
+    "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/11518090890/zip",
+    "expired": false,
+    "created_at": "2026-10-07T23:21:09Z",
+    "expires_at": "2026-10-10T23:21:04Z",
+    "updated_at": "2026-10-07T23:21:09Z",
+    "digest": "sha256:2273e81a0227ac556dd6076c8c6e91384b45e6f08c80c387eb3a3c7b6bc7630d",
+    "workflow_run": {
+      "id": 37698230808,
+      "repository_id": 1375828910,
+      "head_repository_id": 1375828910,
+      "head_branch": "chatgpt/samsung-health-android-043",
+      "head_sha": "a5616c75f26888676e8d61477f66e70edfdee46c"
+    }
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Refuser toute release et tout autre arbre",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Identifier les sources réellement construites",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Préparer le SDK officiel privé avant tout build",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Run actions/setup-java@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Run gradle/actions/setup-gradle@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Préparer la clé éphémère",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Contrôles statiques locaux (app-ui)",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Gate complet V2, Run52 et non-régressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Lint et assemblage signé",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Contrôler identité, signature et contenu",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Publier les artefacts vérifiés",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13
+    },
+    {
+      "name": "Effacer la clé et le SDK éphémères",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "L'APK signé est-il réellement atteignable ?",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Post Run gradle/actions/setup-gradle@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Post Run actions/setup-java@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 30
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 31
+    }
+  ],
+  "annotations": {
+    "errors": 0,
+    "warnings": [
+      "Node.js 20 actions forced to Node.js 24",
+      "setup-java v4 deprecated"
+    ],
+    "notice": "ubuntu-latest migration announced for October 19"
+  },
+  "claudeReview": {
+    "head": "ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17",
+    "checkedAt": "2026-10-07T23:19:22.787Z",
+    "report": "docs/REVUE-INTEGRATION-CLAUDE-V2.md",
+    "branchReadOnly": true,
+    "unchangedSinceReview": true
+  },
+  "delivery": {
+    "status": "ready_for_galaxy_recipe",
+    "connector": "artifact ZIP reference returned; execution environment HTTP 403, body error code 1010",
+    "browser": "download event timeout, documented downloadMedia timeout; subsequent browser actions refused by URL security policy",
+    "localFileAvailable": true,
+    "manualAction": null,
+    "previousStatus": "blocked_local_transfer",
+    "resolution": "2026-10-08: supported host materialization of connector file reference; ZIP/APK hashes, compiled identity, v3 cryptographic cross-check and actual class/ELF packaging verified; see run57-local-delivery.json"
+  },
+  "releasePublished": false
+}

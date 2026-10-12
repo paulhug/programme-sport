@@ -1,0 +1,29 @@
+{
+  "runId": 38050299960,
+  "jobId": 114207913303,
+  "sourceSha": "df93b97617242baec84f15d9cc337ee864034cef",
+  "conclusion": "failure",
+  "uiTestsCompleted": 1064,
+  "uiFailures": 2,
+  "globalGate": "not qualified",
+  "causes": [
+    {
+      "case": "AuditResetIntegrationTest.erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+      "finding": "Reset completed and form discarded, but short confirmation absent at assertExists; busy=false does not synchronize its rendered window. CI log does not distinguish not-yet-rendered from already-expired."
+    },
+    {
+      "case": "SecurityAudit027IntegrationTest.malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+      "finding": "exact journal equality changed only by concurrent automatic Today daily reference; original activity exact"
+    }
+  ],
+  "lintSignedAssembly": "skipped",
+  "apkProduced": false,
+  "cleanup": "success",
+  "fullHistory": {
+    "commits": 569,
+    "refs": 39,
+    "pathBlobPairs": 5915
+  },
+  "logSha256": "37bc72ccb9c241584b5ade3aebef8770b83398033303dc33dbdf2b091e847fb7",
+  "build": "BUILD FAILED in 25m24s"
+}

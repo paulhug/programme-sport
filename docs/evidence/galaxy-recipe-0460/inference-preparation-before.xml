@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.programmesport.adaptive.InferencePreparationRaceTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-10-10T17:14:53.460Z" time="3.312">
+  <testcase name="messageWaitsForPreparationInsteadOfReportingAnUnavailableModel" classname="com.programmesport.adaptive.InferencePreparationRaceTest" time="1.817">
+    <failure message="java.lang.AssertionError: A queued conversation must not fail just because preparation holds the gate" type="java.lang.AssertionError">java.lang.AssertionError: A queued conversation must not fail just because preparation holds the gate
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.adaptive.InferencePreparationRaceTest$messageWaitsForPreparationInsteadOfReportingAnUnavailableModel$1.invokeSuspend(InferencePreparationRaceTest.kt:29)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+</failure>
+  </testcase>
+  </testsuite>

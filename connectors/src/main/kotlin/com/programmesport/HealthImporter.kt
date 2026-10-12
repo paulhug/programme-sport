@@ -19,6 +19,16 @@ data class HealthImportState(
     val omitted: Int = 0,
     val resumable: Boolean = false,
     val checkedAt: Long? = null,
+    /**
+     * Vrai quand la derniere operation demandee n'a PAS eu lieu : une autre lecture tenait le
+     * verrou partage. Distinct de [error], et distinct d'un resultat.
+     *
+     * Sans ce drapeau, un appelant ne peut pas faire la difference entre « la source a
+     * repondu qu'elle est indisponible » et « on n'a pas regarde ». Le Centre de
+     * synchronisation consignait le premier alors que le second s'etait produit : une
+     * affirmation non mesuree, exactement ce que la regle de provenance interdit.
+     */
+    val skipped: Boolean = false,
 )
 
 /** Foreground import only. Missing permissions never silently broaden the requested read. */
@@ -47,6 +57,11 @@ class HealthImporter(
             mutable.value =
                 old.copy(
                     access = access,
+                    // Une actualisation qui aboutit efface l'echec de la precedente. Sans
+                    // cela l'indicateur est collant : une source reparee continuait d'etre
+                    // presentee comme en panne, et un compte rendu de synchronisation lu sur
+                    // cet indicateur affirmait un echec qui n'avait plus lieu.
+                    error = false,
                     review = if (hasPending) review else null,
                     categories = pending.state.selected,
                     window = pending.state.window,
@@ -63,6 +78,7 @@ class HealthImporter(
         mutable.value =
             old.copy(
                 access = access,
+                error = false,
                 review = if (revoked) null else old.review,
                 message =
                     if (revoked)
@@ -196,12 +212,13 @@ class HealthImporter(
         if (!gate.tryLock()) {
             mutable.value =
                 mutable.value.copy(
+                    skipped = true,
                     message =
                         "Une lecture est déjà en cours. Réessayez après sa fin ; le journal reste disponible."
                 )
             return
         }
-        mutable.value = mutable.value.copy(busy = true)
+        mutable.value = mutable.value.copy(busy = true, skipped = false)
         try {
             block()
         } catch (e: Exception) {

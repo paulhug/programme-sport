@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "split_jerk",
+ "purposeFr": "Lancer une barre au-dessus de la tête et la recevoir bras tendus en ouvrant les pieds en fente.",
+ "setup": [
+  "Maîtrisez d’abord la poussée avec impulsion et la position de fente.",
+  "Barre sur l’avant des épaules ; espace libre devant et derrière vous."
+ ],
+ "execution": [
+  "Courte flexion verticale des genoux, puis poussée vive des jambes.",
+  "Passez sous la barre en ouvrant les pieds en fente, bras tendus.",
+  "Stabilisez, puis rassemblez les pieds par petits pas, pied avant d’abord.",
+  "Redescendez la barre sur les épaules en amortissant."
+ ],
+ "breathingFr": "Inspirez et gainez avant la flexion ; soufflez une fois stable en fente.",
+ "keyPoints": [
+  "En fente, le genou avant est au-dessus du pied, le genou arrière souple.",
+  "Les pieds gardent l’écartement des hanches.",
+  "La barre est au-dessus de la tête, entre les deux pieds."
+ ],
+ "errors": [
+  {
+   "errorFr": "Ouvrir la fente sur une même ligne.",
+   "fixFr": "Gardez l’écart de largeur de hanches, comme sur deux rails."
+  },
+  {
+   "errorFr": "Recevoir la barre devant la tête.",
+   "fixFr": "Passez la tête sous la barre en verrouillant les bras."
+  },
+  {
+   "errorFr": "Rassembler les pieds avant d’être stable.",
+   "fixFr": "Attendez que la barre soit immobile, puis rassemblez par petits pas."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes ; les épaules, les bras et le tronc tiennent la réception.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux genoux ou dans le dos, ou dès qu’une réception n’est plus stable ; lâchez la barre devant vous si elle vous échappe.",
+ "easierFr": "Décomposez avec un bâton sous encadrement : fente seule, puis réception.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "kind": "derived receipt; original files retained unchanged in the local recovery checkpoint",
+  "run": 38162987228,
+  "job": 114539623290,
+  "sourceSha": "c582a0e7f8b9d5bd6cfd1514979b0afa82e27c57",
+  "conclusion": "failure",
+  "startedAt": "2026-10-11T18:14:38Z",
+  "completedAt": "2026-10-11T18:45:49Z",
+  "artifact": {
+    "id": 11711965931,
+    "bytes": 89992,
+    "sha256": "04f94633db1651d0486ab1dcd3c01388217a1578b81ba535433f09d229706140",
+    "originalEntries": 21
+  },
+  "host": {
+    "androidCompilation": "passed",
+    "instrumentedFixtures": "compiled",
+    "jvmOrRobolectricExecutedInK": 0,
+    "pythonTestsPassed": 30
+  },
+  "runtime": {
+    "level": "Android instrumentation executed on emulator",
+    "api": 34,
+    "abi": "x86_64",
+    "model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "physicalDevice": false,
+    "personalGalaxy": false,
+    "realGemmaWeights": false
+  },
+  "library": {
+    "complete": true,
+    "tests": 9,
+    "failures": 0,
+    "ignored": 0
+  },
+  "forceStopReader": {
+    "complete": true,
+    "tests": 1,
+    "failures": 0,
+    "ignored": 0,
+    "pid": 5277,
+    "writerKillIsNotPassingTest": true
+  },
+  "platform": {
+    "complete": false,
+    "selected": 9,
+    "deadlineSeconds": 600,
+    "failed": [
+      {
+        "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+        "category": "TimeoutCancellationException",
+        "innerTimeoutMs": 120000,
+        "awaitPhase": "not attributed; requires phase evidence"
+      }
+    ],
+    "passedByIndividualInstrumentationStatus": [
+      "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+      "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload"
+    ],
+    "startedIncomplete": [
+      "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal"
+    ],
+    "notStartedCount": 4,
+    "fixtureForceStopped": true,
+    "fixtureMainPidAbsent": true,
+    "fullSuitePass": false
+  },
+  "disk": {
+    "freeBeforeBytes": 6581813248,
+    "freeAfterBytes": 8371191808,
+    "preAvdFreeBytes": 8371138560,
+    "ready": true
+  },
+  "fineHistory": {
+    "synthetic": true,
+    "complete": true,
+    "openKeyAuthSchemaMs": 52,
+    "ingestAndConfirmMs": 94466,
+    "coldYearMs": 195462,
+    "coldYearFirstUsefulMs": 195462,
+    "coldYearFirstIndexProgressMs": 23535,
+    "warmMonthMs": 2327,
+    "warmMonthFirstUsefulMs": 2327,
+    "warmMonthFirstIndexProgressMs": 264,
+    "reopenDayMs": 122,
+    "reopenDayFirstUsefulMs": 122,
+    "reopenDayFirstIndexProgressMs": 23,
+    "records": 3652,
+    "finePoints": 1095600,
+    "sources": 2,
+    "originalExact": true,
+    "pssKbNotPeak": 131063
+  },
+  "healthPhases": {
+    "synthetic": true,
+    "complete": false,
+    "lastPhase": "CORRECTED_READ",
+    "lastStatus": "running",
+    "lastStartedMs": 145800,
+    "passedPhaseTotals": [
+      {
+        "phase": "BUILD_SYNTHETIC_PAGE",
+        "count": 81,
+        "durationMs": 436
+      },
+      {
+        "phase": "INGEST_PAGE",
+        "count": 81,
+        "durationMs": 4985
+      },
+      {
+        "phase": "CONFIRM_IMPORT",
+        "count": 1,
+        "durationMs": 22057
+      },
+      {
+        "phase": "INDEX_PAGE",
+        "count": 82,
+        "durationMs": 11322
+      },
+      {
+        "phase": "READ_AND_AGGREGATE",
+        "count": 1,
+        "durationMs": 34968
+      },
+      {
+        "phase": "ORIGINAL_READ",
+        "count": 1,
+        "durationMs": 26
+      },
+      {
+        "phase": "REOPEN_KEY_AUTH",
+        "count": 1,
+        "durationMs": 525
+      },
+      {
+        "phase": "WARM_READ_AND_AGGREGATE",
+        "count": 1,
+        "durationMs": 35232
+      },
+      {
+        "phase": "VALIDATED_CACHE",
+        "count": 1,
+        "durationMs": 886
+      },
+      {
+        "phase": "CONCURRENT_CORRECTION",
+        "count": 1,
+        "durationMs": 34681
+      }
+    ],
+    "notAProvenProductHang": true
+  },
+  "caution": "Original K-compile runtime wording mentions Robolectric; totals are zero and this campaign compiled fixtures only. Do not reinterpret it as an executed JVM suite."
+}

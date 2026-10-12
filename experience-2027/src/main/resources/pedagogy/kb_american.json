@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "kb_american",
+ "purposeFr": "Prolonger le balancement de kettlebell jusqu’au-dessus de la tête, quand la mobilité des épaules le permet.",
+ "setup": [
+  "Maîtrisez d’abord le balancement à hauteur de poitrine et la charnière de hanche.",
+  "Vérifiez que vous levez les bras au-dessus de la tête sans cambrer le dos.",
+  "Zone dégagée devant, derrière et au-dessus de vous ; kettlebell légère."
+ ],
+ "execution": [
+  "Basculez la kettlebell entre les cuisses, puis poussez vivement les hanches.",
+  "Accompagnez-la jusqu’au-dessus de la tête, bras tendus, fond de la kettlebell vers le plafond.",
+  "Laissez-la redescendre en la guidant et reculez les hanches au dernier moment.",
+  "Pour finir, ralentissez et reposez-la devant vous."
+ ],
+ "breathingFr": "Soufflez à la poussée des hanches, laissez l’air rentrer à la descente.",
+ "keyPoints": [
+  "Les côtes restent basses en haut : le dos ne se creuse pas.",
+  "La kettlebell reste sous contrôle au-dessus de la tête.",
+  "Les hanches donnent l’élan, pas les épaules."
+ ],
+ "errors": [
+  {
+   "errorFr": "Cambrer le dos pour amener la kettlebell en haut.",
+   "fixFr": "Arrêtez à hauteur de poitrine tant que les épaules ne permettent pas plus."
+  },
+  {
+   "errorFr": "Tirer la kettlebell avec les bras.",
+   "fixFr": "Relâchez les bras ; renforcez la poussée des hanches."
+  },
+  {
+   "errorFr": "Laisser la kettlebell basculer vers l’arrière en haut.",
+   "fixFr": "Allégez et gardez-la au-dessus de vous, poignée tenue fermement."
+  }
+ ],
+ "feelFr": "Un travail rapide des fessiers et de l’arrière des cuisses ; les épaules et le tronc guident la kettlebell en haut.",
+ "stopFr": "Arrêtez dès que la kettlebell n’est plus contrôlée en haut, en cas de douleur à l’épaule ou dans le bas du dos, ou si la poignée glisse.",
+ "easierFr": "Revenez au balancement à hauteur de poitrine.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "wall_slide",
+ "purposeFr": "Réveiller la mobilité des épaules et le contrôle des omoplates avant un travail du haut du corps.",
+ "setup": [
+  "Debout dos près du mur, pieds légèrement avancés, genoux souples.",
+  "Placez les bras en « W », coudes pliés, sans forcer les contacts avec le mur."
+ ],
+ "execution": [
+  "Glissez les mains vers le haut en ouvrant progressivement les coudes.",
+  "Gardez les épaules basses, loin des oreilles.",
+  "Arrêtez avant de cambrer le dos, puis redescendez lentement au « W »."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en redescendant.",
+ "tempoFr": "Lent et continu, sans à-coup.",
+ "keyPoints": [
+  "Les côtes ne partent pas vers l’avant pour gagner de la hauteur.",
+  "Les épaules ne se haussent pas.",
+  "Le mouvement reste confortable."
+ ],
+ "errors": [
+  {
+   "errorFr": "Cambrer le bas du dos pour monter plus haut.",
+   "fixFr": "Rentrez légèrement les côtes et acceptez une montée plus courte."
+  },
+  {
+   "errorFr": "Forcer les poignets ou l’arrière de la tête contre le mur.",
+   "fixFr": "Gardez seulement les contacts confortables ; décollez le reste."
+  }
+ ],
+ "feelFr": "Un travail léger entre les omoplates et une ouverture douce des épaules.",
+ "stopFr": "Arrêtez si vous ressentez un pincement dans l’épaule ou un fourmillement dans les bras.",
+ "easierFr": "Réduisez la hauteur et écartez-vous un peu du mur.",
+ "harderFr": "Marquez une courte pause en haut, épaules toujours basses.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

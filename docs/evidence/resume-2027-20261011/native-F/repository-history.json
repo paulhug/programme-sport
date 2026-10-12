@@ -1,0 +1,14 @@
+{
+  "scope": "reachable-history",
+  "complete": true,
+  "path_blob_pairs": 6798,
+  "findings": [],
+  "historical_exceptions": [
+    {
+      "path": "docs/design-v2/samsung-health-reference-originals.zip",
+      "blob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+      "rule": "unreadable-archive",
+      "limit": "Raw bytes and surviving JPEG prefix scanned; missing member bytes remain unauditable."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "overhead_triceps",
+ "purposeFr": "Renforcer l’arrière des bras en dépliant les coudes, haltère tenu au-dessus de la tête.",
+ "setup": [
+  "Asseyez-vous sur un banc avec dossier ou tenez-vous debout, pieds stables.",
+  "Prenez l’haltère à deux mains sous un disque, paumes contre lui, et montez-le bras tendus au-dessus de la tête."
+ ],
+ "execution": [
+  "Pliez les coudes pour descendre l’haltère derrière la tête, bras près des oreilles.",
+  "Descendez jusqu’à un étirement confortable à l’arrière des bras.",
+  "Dépliez les coudes pour remonter l’haltère, sans bouger le haut des bras."
+ ],
+ "breathingFr": "Inspirez en descendant l’haltère, soufflez en le remontant.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Les coudes pointent vers le haut et restent près de la tête.",
+  "Le bas du dos ne se creuse pas.",
+  "Les mains tiennent l’haltère fermement à tout moment."
+ ],
+ "errors": [
+  {
+   "errorFr": "Creuser le dos quand l’haltère descend.",
+   "fixFr": "Gainez, côtes basses ; asseyez-vous dos contre un dossier si besoin."
+  },
+  {
+   "errorFr": "Écarter les coudes.",
+   "fixFr": "Gardez-les pointés vers le haut ; allégez si nécessaire."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des bras, avec un étirement en bas du mouvement.",
+ "stopFr": "Arrêtez en cas de douleur au coude ou à l’épaule, ou si la prise devient incertaine au-dessus de la tête.",
+ "easierFr": "Réduisez fortement la charge et l’amplitude, ou passez aux extensions à la poulie.",
+ "harderFr": "Faites-le debout, avec le même contrôle du tronc.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteProfileInspectionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-04T12:14:28.675Z" hostname="683851a5e427" time="0.217">
+  <properties/>
+  <testcase name="offlineExplanationsSeparateTraceMapPositionAndRouting" classname="com.programmesport.adaptive.RouteProfileInspectionTest" time="0.098"/>
+  <testcase name="profileSelectsARealPointAndAccessibleControlsReachTheEndpoints" classname="com.programmesport.adaptive.RouteProfileInspectionTest" time="0.116"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

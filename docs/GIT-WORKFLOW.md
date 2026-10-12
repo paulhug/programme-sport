@@ -13,7 +13,7 @@ git config push.default simple
 python3 tools/check_repository.py --history
 ```
 
-Le contrôle inspecte les blobs de l'index ou de tous les commits accessibles et le contenu des ZIP/DOCX/JAR. Il affiche seulement chemins et règles. Les quatre fixtures fictives admises sont figées par chemin, règle et empreinte dans `tools/secret-test-fixtures.json`. Toute nouvelle détection exige une revue privée ; ne pas élargir aveuglément les exceptions. Une analyse heuristique ne remplace pas la revue des changements, des documents binaires et des nouveaux types de secrets.
+Le contrôle inspecte les blobs de l'index ou de tous les commits accessibles et le contenu des ZIP/DOCX/JAR. Il affiche seulement chemins et règles. Les cinq fixtures fictives admises sont figées par chemin, règle et empreinte dans `tools/secret-test-fixtures.json`. Toute nouvelle détection exige une revue privée ; ne pas élargir aveuglément les exceptions. Une analyse heuristique ne remplace pas la revue des changements, des documents binaires et des nouveaux types de secrets.
 
 ## Lots et branches
 

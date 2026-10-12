@@ -1,0 +1,141 @@
+{
+  "run": 51,
+  "runId": 37209464562,
+  "runNumber": 51,
+  "runAttempt": 2,
+  "createdAt": "2026-10-04T14:29:49Z",
+  "attemptStartedAt": "2026-10-04T14:50:24Z",
+  "completedAt": "2026-10-04T15:14:46Z",
+  "event": "workflow_dispatch",
+  "sourceCommit": "58dc4f9cf4b4d046bbf8c4fcb8dba6ab1ce1c119",
+  "sourceTree": "a6e39bf60954007101154250a3c7c82ced4b03b9",
+  "conclusion": "success",
+  "dispatchCount": 1,
+  "publishRelease": false,
+  "jobs": [
+    {
+      "id": 111461245107,
+      "name": "build-preview",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 37209464562,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Refuser toute release et tout autre arbre",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Identifier les sources réellement construites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Préparer le SDK officiel privé avant tout build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Préparer la clé éphémère",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Contrôles statiques locaux (app-ui)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Gate multi-sources, migrations, confiance et navigation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Lint et assemblage signé",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Contrôler identité, signature et contenu",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Publier les artefacts vérifiés",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Effacer la clé et le SDK éphémères",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "L'APK signé est-il réellement atteignable ?",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Post Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        }
+      ]
+    }
+  ]
+}

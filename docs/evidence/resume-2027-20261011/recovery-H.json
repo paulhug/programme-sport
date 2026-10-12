@@ -1,0 +1,28 @@
+{
+  "recoveryUtc": "2026-10-11T17:47:09.730Z",
+  "workHead": "578e299f4a0fac9116d43a7479aceeecd4a8023a",
+  "claudeHead": "4665c91cb7113fa6698d7986a7571a0142cb5aa5",
+  "mistralHead": "76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c",
+  "grokHead": "898250b182d6eca743da22ed91353784ea2c120d",
+  "run": {
+    "id": 38157176267,
+    "head": "578e299f4a0fac9116d43a7479aceeecd4a8023a",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "artifact": {
+    "id": 11709836836,
+    "bytes": 190370,
+    "sha256": "4535a85d7fbb6072c54b1dd5b05448280a9c519fe9ff3fed3b52debd814a0e48"
+  },
+  "limits": {
+    "modernCheckoutRecovered": false,
+    "unpublishedBenchRecovered": false,
+    "previousBundlesPreserved": true,
+    "localJava": 17,
+    "localAndroidSdk": false,
+    "localKvm": false,
+    "physicalDevice": false,
+    "galaxy": false
+  }
+}

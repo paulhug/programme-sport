@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "kb_clean",
+ "purposeFr": "Amener une kettlebell d’un bras jusqu’à l’épaule par une extension des hanches, sans choc sur l’avant-bras.",
+ "setup": [
+  "Maîtrisez d’abord le soulevé de terre et le balancement à la kettlebell.",
+  "Kettlebell devant vous, prise à une main, charnière de hanche préparée."
+ ],
+ "execution": [
+  "Basculez la kettlebell entre les jambes, puis étendez vivement les hanches.",
+  "Gardez le coude près du corps et laissez la main passer autour de la poignée.",
+  "Recevez la kettlebell en appui contre l’avant-bras et la poitrine, poignet droit.",
+  "Redescendez-la près du corps entre les jambes, puis reposez-la ou recommencez."
+ ],
+ "breathingFr": "Soufflez à la poussée des hanches, inspirez kettlebell posée à l’épaule.",
+ "keyPoints": [
+  "Le coude reste près du corps pendant toute la montée.",
+  "La kettlebell se pose doucement, sans frapper l’avant-bras.",
+  "À la réception, poignet droit et coude devant les côtes."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer la kettlebell en arc loin du corps.",
+   "fixFr": "Gardez le coude contre le flanc ; la kettlebell monte en ligne, près du corps."
+  },
+  {
+   "errorFr": "Laisser la kettlebell frapper l’avant-bras.",
+   "fixFr": "Desserrez un peu la prise et faites tourner la main autour de la poignée plus tôt."
+  }
+ ],
+ "feelFr": "Un effort bref des hanches ; l’épaule et l’avant-bras reçoivent la kettlebell.",
+ "stopFr": "Arrêtez en cas de douleur au poignet, à l’avant-bras ou dans le bas du dos.",
+ "easierFr": "Faites le soulevé de terre d’une main, puis travaillez la réception légère séparément.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

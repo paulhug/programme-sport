@@ -1,0 +1,151 @@
+package com.programmesport.adaptive
+
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.experience.health.*
+import com.programmesport.healtharchive.*
+import java.math.BigDecimal
+import java.time.*
+import java.util.UUID
+import java.io.File
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.SQLiteMode
+
+/** Synthetic original records, real store/readers; Framework SQLite, not SQLCipher/Galaxy. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],application=TestSportApplication::class)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class HealthHistoryPlatform2027Test {
+    private val zone=ZoneId.of("Europe/Paris")
+    private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
+        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-history-${UUID.randomUUID()}.db")
+        .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
+            override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
+            override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
+            override fun onUpgrade(db:SupportSQLiteDatabase,a:Int,b:Int)=HealthDataStore.upgradeSchema(db,a,b)
+        }).build())
+    private fun put(data:HealthDataStore,records:List<RawHealthRecord>) {
+        val spec=buildJsonObject {put("legacyArchive","SYNTHETIC")}
+        val run=data.begin(spec,listOf(HealthImportTask("synthetic",spec)))
+        val cursor=ArchiveCursor("synthetic",run.id,null)
+        data.append(run.id,"synthetic",ArchiveBatch(cursor,cursor.copy(page=1,complete=true),records,requestContext=spec))
+        data.confirm(run.id,true)
+    }
+    private fun record(id:String,day:LocalDate,type:String,fields:JsonObject,device:String="SYNTHETIC-WATCH",fullDay:Boolean=false):RawHealthRecord {
+        val at=if(fullDay)day.atStartOfDay(zone).toInstant() else day.atTime(10,0).atZone(zone).toInstant()
+        return RawHealthRecord(RecordKey("health_connect",type,id),
+            MeasureTime(at.toString(),if(fullDay)day.plusDays(1).atStartOfDay(zone).toInstant().toString() else at.plusSeconds(3).toString()),
+            Provenance("test.synthetic",deviceId=device,sdkVersion="SYNTHETIC",modifiedAt="2026-10-11T00:00:00Z"),
+            "2026-10-11T00:00:00Z",fields)
+    }
+    private fun heart(id:String,day:LocalDate,values:List<Int>,device:String="SYNTHETIC-WATCH")=record(id,day,"HeartRateRecord",buildJsonObject {
+        put("heartRate",buildJsonObject {put("value",999);put("unit","bpm")})
+        putJsonArray("samples") {values.forEachIndexed {i,v->add(buildJsonObject {
+            put("time",day.atTime(10,0).atZone(zone).toInstant().plusSeconds(i.toLong()).plusNanos(123456789).toString())
+            put("beatsPerMinute",buildJsonObject {put("value",v);put("unit","bpm")})
+        })}}
+    },device)
+    private fun key(raw:RawHealthRecord)=HealthMetricExplorer.value(
+        HealthEpisodes.points(VersionedHealthRecord("synthetic",raw)).first(),raw)!!.let {SeriesKey(it.metric,it.unit,it.sourceKey)}
+
+    @Test fun fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase);val a=LocalDate.of(2021,1,1);val b=LocalDate.of(2025,1,1)
+            val raw=heart("SYNTHETIC-a",a,listOf(80,120));val later=heart("SYNTHETIC-b",b,listOf(60))
+            put(data,listOf(raw,later,heart("SYNTHETIC-other",a,listOf(200),"OTHER")))
+            val selected=key(raw)
+            suspend fun read()=(readHealthHistory2027(data,selected,a,b,HistoryResolution.YEAR,zone) as HistoryRead.Ready).buckets
+            val before=read();val mine=before.filter {it.series==selected}
+            assertEquals(2,before.map {it.series.sourceKey}.distinct().size)
+            assertEquals(3L,mine.sumOf {it.count});assertEquals(BigDecimal("260"),mine.fold(BigDecimal.ZERO) {s,v->s+v.sum})
+            assertEquals(123456789,mine.first {it.from.year==2021}.latestAt.nano)
+            assertEquals(BigDecimal("120"),mine.first {it.from.year==2021}.max)
+            val excluded=HealthEpisodes.points(VersionedHealthRecord("synthetic",raw)).single {it.evidence.normalizedValue==BigDecimal("120")}
+            data.correct(HealthCorrection.exclude(excluded))
+            assertEquals(2L,read().filter {it.series==selected}.sumOf {it.count})
+            val revised=heart("SYNTHETIC-b",b,listOf(61)).copy(provenance=later.provenance.copy(modifiedAt="2026-10-11T01:00:00Z"),sourceChangedAt="2026-10-11T01:00:00Z")
+            put(data,listOf(revised))
+            assertEquals(BigDecimal("61"),read().single {it.series==selected && it.from.year==2025}.latest)
+            assertEquals(2,data.history(later.key).size)
+            assertEquals(raw,data.current(a.atStartOfDay(zone).toInstant(),a.plusDays(1).atStartOfDay(zone).toInstant()).records.single {it.raw.key==raw.key}.raw)
+        } finally {db.close()}
+    }
+    @Test fun intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2025,10,26)
+            fun steps(id:String,d:LocalDate,full:Boolean)=record(id,d,"StepsRecord",buildJsonObject {
+                put("count",buildJsonObject {put("value",1234);put("unit","count")})
+            },fullDay=full)
+            val full=steps("SYNTHETIC-full",day,true);val partial=steps("SYNTHETIC-partial",day.plusDays(1),false)
+            put(data,listOf(full,partial))
+            val selected=HealthDashboard.values(VersionedHealthRecord("synthetic",full)).single().let {SeriesKey(it.metric,it.unit,it.sourceKey)}
+            val daily=(readHealthHistory2027(data,selected,day,day.plusDays(2),HistoryResolution.DAY,zone) as HistoryRead.Ready).buckets
+            assertEquals(2,daily.size) // missing day stays absent, never zero
+            assertEquals(BigDecimal("1234"),daily.single {it.from==day}.verifiedTotal)
+            assertEquals(1,daily.single {it.from==day}.verifiedDays)
+            assertNull(daily.single {it.from==day.plusDays(1)}.verifiedTotal)
+            val monthly=(readHealthHistory2027(data,selected,day,day.plusDays(2),HistoryResolution.MONTH,zone) as HistoryRead.Ready).buckets.single()
+            assertNull(monthly.verifiedTotal) // no complete-looking total from a partial day
+            put(data,listOf(full.copy(key=full.key.copy(externalId="SYNTHETIC-overlap"))))
+            val overlapping=(readHealthHistory2027(data,selected,day,day,HistoryResolution.DAY,zone) as HistoryRead.Ready).buckets.single()
+            assertNull(overlapping.verifiedTotal)
+            assertEquals(2L,overlapping.count)
+        } finally {db.close()}
+    }
+    @Test fun revisionDuringReadRefusesWholeResultAndCancellationPropagates()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2025,1,1);val raw=heart("SYNTHETIC-change",day,listOf(60))
+            put(data,listOf(raw));var changed=false
+            val refused=readHealthHistory2027(data,key(raw),day,day,HistoryResolution.DAY,zone) {
+                if(!changed) {changed=true;put(data,listOf(heart("SYNTHETIC-late",day,listOf(80))))}
+            }
+            assertTrue(changed);assertSame(HistoryRead.Refused,refused)
+            // Use a new period to prevent a warm summary cache from skipping progress.
+            try {
+                readHealthHistory2027(data,key(raw),day.minusDays(1),day,HistoryResolution.DAY,zone) {throw CancellationException("SYNTHETIC-cancel")}
+                fail("a cancelled read cannot publish Ready")
+            } catch(expected:CancellationException) {assertEquals("SYNTHETIC-cancel",expected.message)}
+        } finally {db.close()}
+    }
+    @Test fun fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase);val from=LocalDate.of(2021,1,1);val through=LocalDate.of(2025,12,31)
+            val records=(0L until 60L).map {month->
+                val raw=heart("SYNTHETIC-scale-$month",from.plusMonths(month),(0 until 300).map {60+it%20})
+                raw.copy(time=raw.time.copy(end=from.plusMonths(month).atTime(10,0).atZone(zone).toInstant().plusSeconds(301).toString()))
+            }
+            put(data,records);val selected=key(records.first())
+            val measurements=buildJsonArray {
+                for(resolution in HistoryResolution.entries.reversed()) {
+                    val start=if(resolution==HistoryResolution.DAY)LocalDate.of(2025,12,1) else from
+                    val beforeHeap=Runtime.getRuntime().let {it.totalMemory()-it.freeMemory()};val before=System.nanoTime()
+                    val read=readHealthHistory2027(data,selected,start,through,resolution,zone) as HistoryRead.Ready
+                    val ms=(System.nanoTime()-before)/1e6
+                    assertEquals(if(resolution==HistoryResolution.DAY)300L else 18000L,read.buckets.sumOf {it.count})
+                    assertEquals(when(resolution) {HistoryResolution.YEAR->5;HistoryResolution.MONTH->60;HistoryResolution.DAY->1},read.buckets.size)
+                    assertTrue(read.buckets.all {it.min==BigDecimal("60") && it.max==BigDecimal("79")})
+                    add(buildJsonObject {
+                        put("resolution",resolution.name);put("from",start.toString());put("through",through.toString())
+                        put("elapsedMs",ms);put("usedHeapBeforeBytes",beforeHeap)
+                        put("usedHeapAfterBytes",Runtime.getRuntime().let {it.totalMemory()-it.freeMemory()})
+                        put("buckets",read.buckets.size);put("observations",read.buckets.sumOf {it.count})
+                    })
+                }
+            }
+            File("build/reports/experience-2027-native/history-scale.json").also {it.parentFile.mkdirs()}.writeText(buildJsonObject {
+                put("runtime","SYNTHETIC Robolectric SDK34 native Framework SQLite; not SQLCipher/Galaxy")
+                put("method","one pass YEAR, MONTH, last MONTH as DAY; cache warming included; heap endpoints are not peak memory")
+                put("records",records.size);put("finePoints",18000);put("calendarYears",5);put("readings",measurements)
+            }.toString())
+            assertEquals(records.toSet(),data.current(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()).records.map {it.raw}.toSet())
+        } finally {db.close()}
+    }
+}

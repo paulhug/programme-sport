@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "preacher_curl",
+ "purposeFr": "Renforcer l’avant du bras en pliant le coude, l’arrière du bras posé sur un pupitre.",
+ "setup": [
+  "Réglez le siège pour que l’aisselle arrive au bord du pupitre.",
+  "Arrière du bras posé à plat, haltère en main, épaule détendue."
+ ],
+ "execution": [
+  "Fléchissez le coude pour monter l’haltère.",
+  "Allongez le bras lentement, sans verrouiller le coude brutalement en bas.",
+  "Changez de côté en fin de série."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une seconde, descente lente en trois secondes.",
+ "keyPoints": [
+  "L’arrière du bras reste collé au pupitre.",
+  "Le coude ne se verrouille pas d’un coup en bas.",
+  "Le poignet reste aligné."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser l’haltère tomber en bas du mouvement.",
+   "fixFr": "Ralentissez la fin de la descente ; arrêtez juste avant le bras tendu."
+  },
+  {
+   "errorFr": "Décoller le bras du pupitre.",
+   "fixFr": "Allégez et gardez l’appui du début à la fin."
+  }
+ ],
+ "feelFr": "Un travail à l’avant du bras, surtout en bas du mouvement.",
+ "stopFr": "Arrêtez en cas de douleur au coude, en particulier bras tendu.",
+ "easierFr": "Réduisez la charge et l’amplitude en bas.",
+ "harderFr": "Marquez un arrêt à mi-course.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

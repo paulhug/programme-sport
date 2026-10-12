@@ -9,12 +9,15 @@ import android.os.Build
 import android.security.NetworkSecurityPolicy
 import androidx.health.connect.client.HealthConnectClient
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
@@ -81,6 +84,12 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
             "Application" to context.packageName,
             "Version installée" to (info?.versionName ?: unknown),
             "Code de version" to (info?.longVersionCode?.toString() ?: unknown),
+            "Révision source" to BuildConfig.SOURCE_REVISION,
+            "Construction de recette" to BuildConfig.RECIPE_RUN,
+            "Modèle appareil" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "Schéma journal attendu" to com.programmesport.Versions.DB.toString(),
+            "MapView (processus local)" to "créations=${NativeMapDiagnostics.created.get()} ; destructions=${NativeMapDiagnostics.destroyed.get()}",
+            "Transport tuiles natif (processus local, hors cache interne)" to NativeTileDiagnostics.summary(),
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             "Correctif de sécurité Android" to Build.VERSION.SECURITY_PATCH.ifBlank { unknown },
             "Mode débogable" to
@@ -99,10 +108,16 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
                 HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "Mise à jour du fournisseur requise"
                 else -> "Indisponible"
             },
-            "Samsung Health direct" to "Non configuré — aucune connexion directe simulée",
+            "Samsung Health direct" to if (BuildConfig.SAMSUNG_HEALTH_SDK)
+                "SDK 1.1.0 intégré — permissions et lecture à vérifier dans Samsung Health direct"
+            else "SDK absent de cet APK — aucune connexion directe simulée",
             "Strava" to "Non configuré — aucun OAuth simulé",
             "Pack de contenu actif" to (pack?.let {"${it.id} ${it.version} · empreinte ${if(it.valid) "valide" else "invalide"}"} ?: unknown),
             "Pack distant" to "Non configuré — repli sur le pack local vérifié",
+            "Runtime séance (local)" to (context.applicationContext as? SportApplication)?.activeSession?.runtime?.let { runtime ->
+                (runtime.diagnostics.snapshot() + runtime.resourceCounts().mapValues { it.value.toString() }).toSortedMap()
+                    .entries.joinToString(" ; ") { "${it.key}=${it.value}" }
+            }.orEmpty(),
         )
     )
 }
@@ -140,26 +155,46 @@ internal fun DiagnosticsContent(
     dismiss: () -> Unit,
     copy: (String) -> Unit,
 ) {
+    var technical by rememberSaveable {mutableStateOf(false)}
+    var protectHelp by rememberSaveable {mutableStateOf(false)}
     FormDialog("Informations de diagnostic", dismiss) {
-        Text(
-            "Ces informations identifient la version installée et le correctif Android du téléphone. Elles ne contiennent ni données de santé, ni emplacement, ni identifiant personnel."
-        )
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Votre installation",style=MaterialTheme.typography.headlineSmall)
+            Text("Les repères de cette version et des services disponibles sur ce téléphone.",style=MaterialTheme.typography.bodyMedium)
+            details?.rows?.filter {it.first in setOf("Version installée","Android","Health Connect sur cet appareil","Samsung Health direct","Pack de contenu actif")}?.forEach { (label,value)->
+                Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if(label=="Android")value.substringBefore(" (API") else value,style=MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        Text("Ces informations ne contiennent ni données de santé, ni emplacement, ni identifiant personnel.",style=MaterialTheme.typography.bodyMedium)
         Text(
             "Rien n’est envoyé automatiquement. Copier place uniquement le texte affiché dans votre presse-papiers."
         )
         Text(
             "Ce panneau ne fournit pas le verdict de Play Protect. En cas d’alerte, conservez son texte exact et laissez la protection activée."
         )
-        Text("Analyse impossible à terminer : ce message ne fournit aucun verdict. Un accès Internet fonctionnel ne prouve pas que l’échange avec le service d’analyse a abouti. Réessayez plus tard ou sur un autre réseau, en conservant Play Protect actif. Joignez le texte exact et le diagnostic ci-dessous si le problème persiste.")
+        TextButton({protectHelp=!protectHelp},Modifier.testTag("diagnostics-play-protect-help")) {
+            Text(if(protectHelp)"Masquer l’aide Play Protect" else "Aide en cas d’alerte Play Protect")
+        }
+        if(protectHelp)Text("Si Play Protect affiche « Analyse impossible à terminer », aucun verdict ne peut être déduit de ce message. Réessayez plus tard ou sur un autre réseau, en conservant la protection active. En cas de problème persistant, gardez le texte exact de l’alerte avec le rapport ci-dessous.",style=MaterialTheme.typography.bodySmall)
         if (details == null)
             Text(
                 if (error) "Diagnostic indisponible. Vous pouvez fermer cet écran et réessayer."
                 else "Lecture des informations de cette application…"
             )
         details?.let {
-            SelectionContainer { Text(it.report(), Modifier.testTag("diagnostics-report")) }
-            Button({ copy(it.report()) }, Modifier.testTag("diagnostics-copy")) {
-                Text("Copier le diagnostic")
+            TextButton({technical=!technical},Modifier.testTag("diagnostics-expand")) {
+                Text(if(technical)"Masquer le rapport technique" else "Voir le rapport technique")
+            }
+            if(technical) {
+                Surface(shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surface) {
+                    SelectionContainer {Text(it.report(),Modifier.padding(16.dp).testTag("diagnostics-report"),style=MaterialTheme.typography.bodySmall)}
+                }
+                Button({ copy(it.report()) }, Modifier.fillMaxWidth().testTag("diagnostics-copy")) {
+                    Text("Copier le diagnostic")
+                }
             }
         }
         if (copied) Text("Diagnostic copié. Vous choisissez à qui le transmettre.")

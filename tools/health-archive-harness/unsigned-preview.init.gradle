@@ -1,0 +1,11 @@
+// Explicit local packaging gate when the historical Preview signing key is unavailable.
+// Does not create a replacement key, change applicationId, or change the normal signed build.
+gradle.beforeProject { project ->
+    if (project.path == ':app-ui') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { android ->
+                android.buildTypes.getByName('preview').signingConfig = null
+            }
+        }
+    }
+}

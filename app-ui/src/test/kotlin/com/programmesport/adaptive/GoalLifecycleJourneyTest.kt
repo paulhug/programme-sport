@@ -7,7 +7,6 @@ import java.io.File
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +22,9 @@ class GoalLifecycleJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private fun click(s:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
-        compose.onAllNodesWithText(s).onLast().performScrollTo().performClick()
+        val node=compose.onAllNodesWithText(s).onLast()
+        if(s in setOf("Enregistrer l’objectif","Continuer vers l’objectif")) node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
     }
     fun field(s:String,v:String)=compose.onNodeWithText(s).performScrollTo().performTextReplacement(v)
     private fun capture(name:String) {
@@ -34,14 +35,20 @@ class GoalLifecycleJourneyTest {
     }
     @Test fun DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-programs").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.entries.isEmpty() }
-        compose.onNodeWithTag("shortcut-programs").performScrollTo().performClick()
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
+        compose.openProductDestination("running-program")
+        compose.awaitOrDump("le programme de course calculé hors Main") {
+            compose.onAllNodesWithText("Définir mes objectifs").fetchSemanticsNodes().isNotEmpty()
+        }
         click("Définir mes objectifs")
         compose.onNodeWithText("Objectifs de course").assertExists()
         capture("objectifs")
         for(p in RunningGoals.protocols(vm.pack)) {
-            click("Nouvel objectif · ${p.name}")
+            compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()
+            compose.onNode(hasText(p.name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
+            compose.onNodeWithTag("choice-Épreuve").assertTextEquals(p.name)
+            click("Définir un objectif")
             field("Échéance facultative","25/11/2026")
             click("Enregistrer l’objectif")
             compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.any{it.metric==p.metric} }
@@ -64,19 +71,28 @@ class GoalLifecycleJourneyTest {
         val custom=vm.state.value.goals.single{it.name=="Course personnelle"}
         assertEquals(7500.0,RunningGoals.customDistance(custom)!!,0.0)
         assertEquals(2400.0,custom.target!!,0.0)
-        click("Mettre en pause : Course personnelle")
+        compose.manageGoal(vm, "Course personnelle", "goal-action-pause")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.PAUSED} }
-        click("Réactiver : Course personnelle")
+        compose.manageGoal(vm, "Course personnelle", "goal-action-resume")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.ACTIVE} }
-        runBlocking {
+        compose.repositoryFixture {
             val a=Activity("retained-run","run",System.currentTimeMillis(),"Europe/Paris",duration=1800,distanceM=4000.0,sources=emptyList())
             vm.repo.put("activity",a.id,Codec.json.encodeToString(Activity.serializer(),a))
         }
-        click("Supprimer : Course personnelle")
+        // La suppression passe par la feuille commune et un dialogue qui dit ce qui part ET ce
+        // qui reste — ce que la recette 0.38 exigeait. Le bouton porte désormais le caractère
+        // définitif de l'action.
+        // Même raison que plus haut : « Objectif réactivé » s'affiche encore en bas d'écran,
+        // là où le bouton « Gérer » vient d'être amené. openGoalSheet attend qu'il se referme.
+        compose.openGoalSheet(vm, "Course personnelle", "goal-action-delete")
+        compose.onNodeWithTag("goal-action-delete").performScrollTo().performClick()
+        compose.awaitOrDump("le dialogue de confirmation de suppression") {
+            compose.onAllNodesWithText("Supprimer définitivement").fetchSemanticsNodes().isNotEmpty()
+        }
         capture("suppression")
-        compose.onNodeWithText("Supprimer l’objectif").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==8 }
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))

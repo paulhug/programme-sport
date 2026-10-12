@@ -1,0 +1,96 @@
+{
+  "level": "Host API34 only, no model/device",
+  "tests": 46,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": "20",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.434",
+      "timestamp": "2026-10-10T19:20:45.245Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.293",
+      "timestamp": "2026-10-10T19:21:13.491Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.14",
+      "timestamp": "2026-10-10T19:21:13.316Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.082",
+      "timestamp": "2026-10-10T19:21:19.869Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.08",
+      "timestamp": "2026-10-10T19:21:10.017Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthReadCacheTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.41",
+      "timestamp": "2026-10-10T19:20:40.824Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthSummaryRecipeTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "22.412",
+      "timestamp": "2026-10-10T19:20:47.590Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisibleTileLoaderTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.07",
+      "timestamp": "2026-10-10T19:21:21.780Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreStyleTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.22",
+      "timestamp": "2026-10-10T19:21:10.773Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.281",
+      "timestamp": "2026-10-10T19:21:11.004Z"
+    }
+  ]
+}

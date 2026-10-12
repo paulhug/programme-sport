@@ -4,17 +4,13 @@ package com.programmesport
 object SessionReducer {
     fun minutesLabel(seconds: Int): String {
         val value = seconds.coerceAtLeast(0)
-        return "${value / 60} min ${(value % 60).toString().padStart(2, '0')} s"
+        return HumanDuration.seconds(value.toLong(), HumanDuration.Precision.SECONDS)
     }
 
     fun remaining(t: Timer, wall: Long, mono: Long, boot: String): Int {
-        t.frozen?.let {
-            return it
+        return requireNotNull(SessionTime.remaining(t, BenchmarkClock(wall, mono, boot)).seconds) {
+            "Origine du minuteur inconnue : aucun temps n’a été estimé"
         }
-        val elapsed =
-            if (t.boot == boot && mono >= t.mono) mono - t.mono
-            else (wall - t.wall).coerceAtLeast(0)
-        return (t.seconds.toLong() - elapsed / 1000).coerceIn(0L, t.seconds.toLong()).toInt()
     }
 
     private fun stage(s: Step?) =
@@ -29,11 +25,16 @@ object SessionReducer {
             it.id !in s.done + s.pending + s.skipped && s.done.containsAll(it.dependsOn)
         }
 
-    fun start(id: String, p: Plan, at: Long) = Session(id, p, at, p.steps.firstOrNull()?.id)
+    fun start(id: String, p: Plan, at: Long, clock: BenchmarkClock? = null): Session {
+        require(clock == null || clock.wall == at && SessionTime.validClock(clock))
+        return Session(id, p, at, p.steps.firstOrNull()?.id, initialPlan = p,
+            timing = clock?.let { SessionTiming(it, issue = if (it.boot == "unknown") SessionClockIssue.UNKNOWN_ORIGIN else null) })
+    }
 
     fun apply(s: Session, a: Action): Session {
         require(a.session == s.id) { "Mauvaise séance" }
         if (a.id in s.actions) return s
+        require(a.id.isNotBlank() && SessionTime.validClock(BenchmarkClock(a.at, a.mono, a.boot)))
         require(
             s.finished == null ||
                 a.kind in
@@ -100,14 +101,7 @@ object SessionReducer {
                 }
                 ActionKind.EXTEND -> {
                     require(s.stage == Stage.REST && s.timer != null)
-                    s.copy(
-                        timer =
-                            timer(
-                                (remaining(s.timer!!, a.at, a.mono, a.boot).toLong() + 30)
-                                    .coerceAtMost(Int.MAX_VALUE.toLong())
-                                    .toInt()
-                            )
-                    )
+                    s.copy(timer = SessionTime.extend(s.timer!!, BenchmarkClock(a.at, a.mono, a.boot)))
                 }
                 ActionKind.PAUSE -> {
                     require(s.stage != Stage.PAUSED)
@@ -116,10 +110,10 @@ object SessionReducer {
                         resumeWorkTimer = s.workTimer != null && s.workTimer?.frozen == null,
                         stage = Stage.PAUSED,
                         timer =
-                            s.timer?.let { it.copy(frozen = remaining(it, a.at, a.mono, a.boot)) },
+                            s.timer?.let { SessionTime.freeze(it, BenchmarkClock(a.at, a.mono, a.boot)) },
                         workTimer =
                             s.workTimer?.let {
-                                it.copy(frozen = remaining(it, a.at, a.mono, a.boot))
+                                SessionTime.freeze(it, BenchmarkClock(a.at, a.mono, a.boot))
                             },
                     )
                 }
@@ -128,10 +122,10 @@ object SessionReducer {
                     s.copy(
                         stage = s.previous ?: stage(current),
                         previous = null,
-                        timer = s.timer?.let { timer(it.frozen ?: it.seconds) },
+                        timer = s.timer?.let { SessionTime.resume(it, BenchmarkClock(a.at, a.mono, a.boot)) },
                         workTimer =
                             if (s.resumeWorkTimer)
-                                s.workTimer?.let { timer(it.frozen ?: it.seconds) }
+                                s.workTimer?.let { SessionTime.resume(it, BenchmarkClock(a.at, a.mono, a.boot)) }
                             else s.workTimer,
                         resumeWorkTimer = false,
                     )
@@ -180,7 +174,9 @@ object SessionReducer {
                             current?.seconds != null
                     )
                     require(s.workTimer == null || s.workTimer?.frozen != null)
-                    s.copy(workTimer = timer(s.workTimer?.frozen ?: current!!.seconds!!))
+                    require(s.workTimer?.clockIssue == null) { "Réinitialisez explicitement le minuteur dont l’origine est inconnue" }
+                    s.copy(workTimer = s.workTimer?.let { SessionTime.resume(it, BenchmarkClock(a.at, a.mono, a.boot)) }
+                        ?: timer(current!!.seconds!!))
                 }
                 ActionKind.PAUSE_TIMER -> {
                     require(
@@ -189,9 +185,7 @@ object SessionReducer {
                     )
                     s.copy(
                         workTimer =
-                            s.workTimer!!.copy(
-                                frozen = remaining(s.workTimer!!, a.at, a.mono, a.boot)
-                            )
+                            SessionTime.freeze(s.workTimer!!, BenchmarkClock(a.at, a.mono, a.boot))
                     )
                 }
                 ActionKind.RESET_TIMER -> {
@@ -281,6 +275,7 @@ object SessionReducer {
                                     }
                             ),
                             a.at,
+                            BenchmarkClock(a.at, a.mono, a.boot),
                         )
                         .copy(
                             stage = Stage.PAUSED,
@@ -296,7 +291,13 @@ object SessionReducer {
             }
         return next.copy(
             actions = next.actions + a.id,
+            initialPlan = s.initialPlan ?: s.plan,
+            timelineActions = s.timelineActions + SessionActionStamp(a.id,a.kind,a.at,
+                a.result?.step ?: a.target ?: s.current,a.result,
+                if(a.kind in setOf(ActionKind.EDIT_PLAN,ActionKind.UNDO_PLAN_EDIT))next.plan else null),
+            interruptions = s.interruptions,
             planUndo = if (a.kind == ActionKind.EDIT_PLAN) next.planUndo else null,
+            timing = if (a.kind == ActionKind.RESET_SESSION) next.timing else SessionTime.advance(s, BenchmarkClock(a.at, a.mono, a.boot)),
         )
     }
 
@@ -307,7 +308,8 @@ object SessionReducer {
             sport = s.plan.sport,
             at = s.started,
             zone = zone,
-            duration = ((s.finished!! - s.started).coerceAtLeast(0) / 1000).coerceAtLeast(1),
+            // Activity's contract is positive whole seconds. Keep subsecond facts in Session.
+            duration = s.timing?.let { SessionTime.reading(s, it.anchor).exactMillis?.div(1000)?.takeIf { seconds -> seconds > 0 } },
             sources = listOf(Source(Origin.MANUAL, "séance guidée", s.id, s.finished!!)),
             sets = s.actual,
             planned =

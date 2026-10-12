@@ -1,0 +1,61 @@
+{
+  "workBranch": "chatgpt/samsung-health-android-043",
+  "claudeBranch": "claude/v2-specialized-systems",
+  "initial": {
+    "work": "7c90ff3e15325485e60062190c5f2f9ce7b5d2cd",
+    "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1"
+  },
+  "preCheckpoint": {
+    "work": "7c90ff3e15325485e60062190c5f2f9ce7b5d2cd",
+    "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1"
+  },
+  "workspaceInitially": "clean; no local edits discarded",
+  "transport": "native fetch attempted first, exit128 no Git username; actual authenticated GitHub connector refs/objects",
+  "claudeDelta": "two Claude merges importing four already-acquired Work checkpoints + two Experience feature commits; contracts and relevant sources read; no overlap with five modified Work platform sources",
+  "status": "Work-only platform fixes; explicit Claude adoption/adaptation/rejection observed and recorded, no integration Work",
+  "prePublication": {
+    "work": "7c90ff3e15325485e60062190c5f2f9ce7b5d2cd",
+    "claude": "e867ff28b1cb0e542cc848509cf9465ed451b741"
+  },
+  "newClaudeCommits": [
+    {
+      "sha": "5b998bc8340591b69a00f0aa32b41bce9f0c087d",
+      "title": "merge(work): intégrer 57467b9 — persistance éditoriale durable, relais Android, tests Today alignés"
+    },
+    {
+      "sha": "01cea7b4b9eaed8231bf2955dd3e84c77a2c77dc",
+      "title": "feat(experience): relais Work adoptés, explorateur dans la fiche exercice, « Mes phrases »"
+    },
+    {
+      "sha": "9349ca17dbd51fd7808b58f3eaa9f64162beeaf7",
+      "title": "merge(work): intégrer 7c90ff3 — hôte candidat de l'explorateur, restauration sans scène"
+    },
+    {
+      "sha": "e867ff28b1cb0e542cc848509cf9465ed451b741",
+      "title": "feat(experience): arbitrage des préparations Work 7c90ff3, reprise de l'Assistant"
+    }
+  ],
+  "contractsRead": [
+    {
+      "path": "docs/contracts/ASSISTANT-RESUME-2027.md",
+      "blobSha": "7639a8c3d17eb82f557f2b7cda0b35cebf5e265c"
+    },
+    {
+      "path": "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+      "blobSha": "2fa803955c59f340d52d3e1992333abf3eb7f1b0"
+    },
+    {
+      "path": "docs/contracts/EDITORIAL-2027.md",
+      "blobSha": "94aa69b980381ccb4dc3ebb17bf4ff2008d37007"
+    },
+    {
+      "path": "docs/contracts/EXERCISE-VISUALS-2027.md",
+      "blobSha": "1695f08015363420d1032dad86050b2d8f643226"
+    },
+    {
+      "path": "docs/contracts/TODAY-2027.md",
+      "blobSha": "e60cfc4dd7ff68a33831015d88a86797e325d557"
+    }
+  ],
+  "newClaudeAndroidValidated": false
+}

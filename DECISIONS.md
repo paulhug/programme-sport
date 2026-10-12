@@ -1,136 +1,41 @@
-# Décisions de référence
+# Décisions actives — 8 octobre 2026
 
-Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
+Les [lois](PROJECT-LAWS.md) protègent garanties/capacités ; [BOUNDARIES-2027](docs/BOUNDARIES-2027.md) classe les éléments. L’[archive intégrale](docs/archive/pre-experience-2027/DECISIONS.md) conserve les arbitrages et leurs preuves. Les choix de cycle ci-dessous sont réexaminables à partir d’un gain démontré.
 
-## 2026-09-18 — historique Git et sauvegarde permanente
+| Décision active | Pourquoi / portée | Statut historique remplacé |
+| --- | --- | --- |
+| Préparation Work candidate/non normative jusqu’à adoption Claude | Audit à sa reprise, liberté d’adapter/rejeter ; garanties normatives et décisions d’architecture séparées | **SUPERSEDED** : tests verts, finition ou coût investi comme obligation d’intégration |
+| Données et capacités sacrées, Experience Layer réécrivable | Mandat explicite du propriétaire ; autonome, sans arbitre écran par écran | **SUPERSEDED** : conservation de navigation, layout, wrapper, moteur/classe ou test du seul fait qu’il existe |
+| La 0.46 est un socle, pas la cible UX | CI/signature validées ; recette physique signale des défauts | **SUPERSEDED** : « recette non commencée », « UI V2 livrée donc cible atteinte » |
+| Interaction avant décoration ; interfaces distinctes selon univers | Les références deviennent intentions et gestes, pas skins | **SUPERSEDED** : cinq onglets imposés, fiche uniforme, palette/gradients/80-15-5/200–350 ms comme critères rigides |
+| Tests par garanties, pas par ancienne présentation | Migrer simultanément UI et assertions de structure ; garder contre-épreuves métier | **SUPERSEDED** : tous tags/libellés/snapshots/classes DEX gelés |
+| Run57 existant reste l’APK de référence | Source `a5616c75`, 0.46.0/56 ; preuve et transfert résolus | **SUPERSEDED** : blocage de transfert, demande manuelle du ZIP, rebuild pour documentation |
+| Nouvelle marge Actions, usage rationnel | Contrôles utiles autorisés ; tests plateforme ciblés d’abord ; gate final pour une vraie candidate consolidée | **SUPERSEDED** : quotas anciens transformés en interdiction durable de CI ; gel « ne jamais relancer ces tests » hors de son checkpoint |
+| Assistant généraliste ; moteur exact pour les prescriptions | La conversation n’est pas un bouton de création ni un redirecteur sportif | **SUPERSEDED** : sports-first systématique, gel Assistant Run49/50, interdiction générale de raisonner |
+| Consentement d’import par lot, auto-sync explicitement bornée | Conservation sûre et pragmatique ; vision reste à valider | **SUPERSEDED** : validation manuelle record par record et ancien import limité arbitrairement à 28 jours |
+| Politique de capture proportionnée à auditer | Verrou et données réellement sensibles protégés ; parcours ordinaires praticables | **SUPERSEDED** : `FLAG_SECURE` global considéré comme invariant de toute UI |
+| Revue Claude sélective, bénéfice mesuré | HEAD `125f1e0` lu, snapshots compilés/testés séparément ; aucun module créatif embarqué | **SUPERSEDED** : verdict « garder Work pour Run57 » comme veto permanent contre atlas, médias, index ou navigation Claude |
+| Moteur/taxonomie et renderer évalués séparément | Le mannequin géométrique n’est pas une cible finale premium | **SUPERSEDED** : « garder l’écran Work » imposé par l’intégration ; conserver sélection/persistance ne fige pas l’écran |
+| Garmin spécifique hors priorité | Export/handoff standards utiles, aucune montre Garmin prioritaire | **SUPERSEDED** : intégration propriétaire/SDK Garmin obligatoire |
 
-- GitHub doit être la source de vérité technique après synchronisation vérifiée. Le dépôt est privé. Les données de santé et les secrets restent hors dépôt.
-- `main` contient uniquement l'état recommandé et validé selon le périmètre déclaré. Pas de branche `develop` par défaut. Une branche de lot est utile seulement pour un travail incomplet ou risqué.
-- Les checkpoints 0.28.0/code37, 0.29.0/code38 et 0.29.1/code39 sont importés successivement. Ils n'avaient pas d'historique Git fourni. Les dates Git sont celles de l'import, sans fabrication d'ancien historique.
-- Les sources importées conservent le code applicatif ; la signature est configurée par variables d'environnement privées. Les mots de passe littéraux sont absents de tous les commits. Les imports assainis ne sont pas présentés comme les archives compilées originales.
-- Les archives originales privées ne sont jamais écrasées ni envoyées telles quelles sur GitHub. APK dans Releases ; code, Gradle, ressources, schémas, tests, outils et documentation dans Git. Annexes personnelles et diagnostics bruts hors Git.
-- Commits par lots cohérents suffisamment testés ; push après chaque lot et avant interruption prolongée. Aucun force-push, amend ou rebase de l'historique partagé ; correction par nouveau commit ou `git revert` examiné.
-- Tags immuables pour les bêtas importantes. Le dernier état stable est explicitement nommé dans `HANDOFF.md`, sans assimilation automatique au commit le plus récent.
-- Aucun nouveau keystore pour contourner l'absence de la clé historique. La restauration du projet et les tests peuvent se faire depuis GitHub ; la fabrication d'une mise à jour signée exige en plus la clé privée conservée séparément.
+Le natif Kotlin/Compose reste le socle réel ; Room/SQLCipher, moteurs et contrats sont en place. On peut restructurer navigation, état, modules, rendu et caches avec compatibilité démontrée. Un changement de stack se justifie par bénéfice/coût/risque mesurés ; ni obligation ni interdiction de principe. Aucun cloud, nouvelle intégration ou permission n’est activé par ce mandat documentaire.
 
-Architecture préservée : Android natif Kotlin/Compose, moteur local déterministe, Room/SQLCipher local-first, Android 14 minimum. Pas de semaine fixe, de dette après repos/refus ni de données inventées.
+## Raccords plateforme du lot Work
 
-## 2026-09-18 — programmes, Assistant et donnée canonique
+| Choix / justification | Garantie / limite |
+| --- | --- |
+| Host natif renouvelle disallow-intercept au DOWN | Pas de facteur de vitesse ni MotionEvent fabriqué ; multi-doigts ≠ tap ; MapLibre GPU à constater |
+| Scroll Assistant par hauteur mesurée, suivi suspendu par lecture volontaire | Streaming n’arrache pas l’historique ; reprise courte/restauration ; seuil long configurable par Claude |
+| Repère historique conservé séparément au retour récent | Métadonnées seulement, pas transcript en préférences ; migration legacy additive |
+| Opérations étapes par ID, memento validé et annulation périmée refusée | Données intactes, géométrie invalidée, cache de tronçons contrôlé existant ; process death réel ouvert |
+| Formatter central d’affichage contextualisé | Stockage/calcul/tempo numériques inchangés ; tests d’ancien texte réécrits en garanties |
+| Santé lit les journées source présentes, corrections une fois par requête | Repli exhaustif en cas de limite ; aucune journée manquante transformée en zéro |
+| IGN conserve longueur de segments sans attributs avec nature inconnue | Praticabilité des segments suivants jamais décalée ; unknown explicite |
+| Confidentialité par propriétaires imbriqués et sensibilité visible | Verrou inchangé ; classification libre heuristique, capture Galaxy non prouvée |
+| Probe Claude hors graphe produit, ressource content de test explicite | Guide a635 manque une dépendance testRuntimeOnly upstream ; ni fusion ni nouvelle candidate |
+| Editorial utilisateur dans le journal chiffré existant, corpus séparé | Transactions/export/effacement réutilisés ; kinds versionnés, aucune nouvelle table. [Contrat](docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md) ; adapter de test non branché |
+| Reprise par données engagées, état temporaire qualifié | Favoris/historique durables ; chunks non engagés/brouillons sans Bundle non promis. [Matrice](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md) ; backup système désactivé, vraie mort de processus Galaxy ouverte |
 
-- Un programme d’objectifs regroupe les objectifs canoniques existants ; il ne crée ni second moteur ni copie d’objectif. Les valeurs communes sont des défauts héritables, avec exceptions individuelles explicites.
-- L’Assistant est une quatrième voie d’entrée. Après confirmation, ses mesures, douleurs et activités rejoignent le journal principal avec la provenance `ASSISTANT`. Il ne possède aucune base parallèle.
-- Une activité prévue est persistée comme `PLANNED` et exclue de l’entrée du moteur jusqu’à sa réalisation explicite.
-- Les observations brutes sont conservées séparément. Le rapprochement produit une activité canonique unique, enrichie champ par champ ; chaque champ retient sa source. Les contradictions significatives restent originales et placent l’événement `TO_REVIEW`, sans moyenne inventée.
-- La chaîne appareil → application → relais reste descriptive. Plusieurs copies issues d’un même événement ou capteur n’augmentent ni volume, ni charge, ni niveau de confiance.
-- Le parseur déterministe hors ligne reste toujours disponible. Une couche de langage éventuelle ne pourra que proposer une interprétation soumise aux mêmes contrôles et à la confirmation utilisateur.
+## Work intégrateur exclusif — instruction du 11 octobre 2026
 
-## 2026-09-18 — règle normative d'interprétation des exemples utilisateur
-
-Cette règle est **transversale à tout le projet** et s'applique à toutes les demandes présentes et futures.
-
-- Tout élément introduit par « par exemple », « ex. », « comme », « notamment », « du style », « imaginons » ou formulation équivalente est une **illustration non exhaustive**, sauf si l'utilisateur précise explicitement qu'il s'agit d'une liste fermée/exhaustive.
-- Ne jamais coder une fonctionnalité uniquement autour de l'exemple cité.
-- Toujours identifier le **besoin générique** derrière l'exemple et l'implémenter de manière **extensible** pour toutes les valeurs pertinentes de la même catégorie.
-- Un exemple sert de **cas de test**, jamais de limite fonctionnelle.
-- Éviter les listes, combinaisons ou comportements codés en dur lorsqu'ils ne sont pas explicitement exigés.
-- Avant de valider une implémentation issue d'un exemple utilisateur, vérifier : « si je remplace cet exemple par une autre valeur valide de la même catégorie, le système fonctionne-t-il sans modifier le code ? ». Si non, l'implémentation est trop spécialisée et doit être généralisée.
-
-Exemples d'interprétation :
-- « sélectionner plusieurs sports/compétences, par exemple tractions + grip » signifie : **sélection multiple générique** de sports, compétences, qualités physiques, zones/capacités et objectifs compatibles ; pas une combinaison spéciale `tractions + grip`.
-- « autre sport, par exemple piscine, padel, escalade » signifie : système d'activités externes extensible ; pas une liste limitée à ces trois sports.
-- « douleur au genou ou à l'épaule » signifie : gestion générique des zones corporelles ; pas seulement genou/épaule.
-- « objectifs comme 5 km, tractions, grip » signifie : moteur multi-objectifs générique ; pas trois objectifs codés en dur.
-
-Cette règle doit rester active dans toutes les futures conversations Work et ne doit être considérée comme supersédée que sur instruction explicite de l'utilisateur.
-
-## 2026-09-18 — bêta 0.30 groupée
-
-- Les onze lots Coach après 0.29 forment une seule bêta substantielle. Les corrections isolées découvertes par le gate ne créent pas de version supplémentaire.
-- La reprise est pilotée par les expositions réellement enregistrées et pertinentes pour chaque objectif. Les prévisions, activités futures et autres sports sans transfert ne font jamais avancer un palier.
-- La charge anatomique reste un indicateur logiciel conservateur. Une donnée commune « par côté » ne permet pas d'inventer une asymétrie ni de déclarer le côté opposé sûr.
-- Les connecteurs non réellement configurés sont annoncés comme tels. Health Connect utilise l'état du framework sur l'appareil ; Samsung direct, Strava et le pack distant signé conservent leurs fallbacks existants.
-- La bêta conserve l'identifiant `com.programmesport.adaptive.preview`, la signature d'essai historique et les formats persistants. Aucun changement destructif de schéma ou de données n'est introduit.
-
-## 2026-09-18 — focus multi-objectifs et périodisation continue
-
-- Une sélection explicite de plusieurs objectifs est stockée dans les préférences locales. `null` signifie « tous les objectifs actifs » pour préserver les anciens journaux ; l'ensemble vide signifie « entretien général uniquement ». Aucun objectif n'est supprimé ou mis en pause par le focus.
-- Chaque objectif sélectionné conserve sa propre phase à l'intérieur d'une trajectoire commune. Les seuils d'échéance reprennent le cahier V1.9.1 : développement `>21 j`, spécifique `8–21 j`, allègement `4–7 j`, fraîcheur `1–3 j`, échéance le jour même, réexamen après la date.
-- La phase ne fabrique aucune dose. Elle classe ou filtre seulement les prescriptions complètes déjà produites par le moteur et compatibles avec les données réelles. À 0–3 jours, seul le travail difficile servant directement l'objectif est bloqué dans ce premier lot ; les interférences anatomiques plus larges restent au lot fatigue/asymétries.
-- Une échéance passée ne prouve ni réussite, ni échec, ni performance. L'objectif reste conservé jusqu'à une décision explicite.
-
-## 2026-09-19 — architecture Assistant principal, sécurité et méga-bêta
-
-- Le prochain grand cycle est régi par `docs/DIRECTIVE-MEGA-BETA-90.md`. La prochaine livraison vise un saut fonctionnel d'environ 55 % à ~90 % du projet et représente le volume de travail d'environ 8 à 15 grosses bêtas habituelles, sans gonflement artificiel des lots.
-- L'Assistant principal est un LLM local orchestrateur. Son nom utilisateur est différé ; le code reste neutre. Il interroge des assistants/compétences spécialisés qui partagent une mémoire canonique commune.
-- Le meilleur modèle local réellement adapté au projet doit être choisi par benchmark qualité/fiabilité/performance, pas par taille minimale. Le modèle doit rester interchangeable.
-- Mémoire persistante locale sans limite temporelle arbitraire par défaut ; retrieval/indexation plutôt que chargement intégral dans le contexte LLM.
-- Une instruction en langage naturel, un prompt, un document ou une donnée externe ne constitue jamais une autorisation de sécurité. Suppression/export de données sensibles et sorties cloud sensibles nécessitent une validation sécurisée indépendante du LLM.
-- Le cloud IA est facultatif, désactivé par défaut, distinct de la synchronisation. Avant une requête cloud payante, le coût estimé doit être affiché et les plafonds de dépense respectés. Même activé, le cloud n'autorise pas implicitement l'envoi de données sensibles.
-- Interface Simple / Avancée / Experte et profondeur d'analyse sont deux axes différents. Le moteur d'analyse s'adapte aux objectifs et à la qualité des données, sans créer trois moteurs.
-- Priorité d'intégration données : Samsung Health direct si possible, Health Connect en complément/fallback, Strava, puis fusion canonique multi-sources. Les autorisations utilisateur réelles/partenariat ne doivent pas bloquer le développement réalisable sans elles.
-- Knowledge Packs locaux : versionnés, sourcés, licenciés, signés, auditables et réversibles ; connaissance documentaire distincte des règles actives du moteur.
-
-## Cycle méga-bêta — assistant, mémoire et connaissances (19 septembre 2026)
-
-- La conversation utilise le journal chiffré canonique. L’index FTS4 externe référence ses révisions courantes ; aucune limite d’âge ne supprime les faits. Une recherche de 2018 reste possible, tandis qu’une valeur corrigée ne reste pas la vérité courante.
-- Le modèle local produit des propositions JSON bornées. Il ne reçoit ni dépôt de données mutable, ni client réseau, ni outil d’export/suppression, ni autorisation. Les identifiants sont liés aux objets existants avant action ; les mutations passent par revue séparée. Le texte libre du modèle ne sert jamais de reçu d’écriture.
-- LiteRT-LM Android 0.16.0 est épinglé et vérifié. Le premier candidat importable est Gemma 4 E4B, poids publics Apache 2.0 identifiés par révision et SHA-256. Le benchmark comparatif retient E4B pour la recette locale ; Qwen int4/int8 et Gemma E2B ne sont pas retenus sur le contrat testé. Ce choix ne prouve pas la performance Galaxy. Les poids sont privés à l’application, exclus des sauvegardes, et les logs natifs sont désactivés.
-- Les connaissances documentaires sont un pack distinct du `Pack` de prescription : références, dates de revue, limites, licence et domaines. Son import ne peut pas contenir de règles actives ; intégrité SHA-256 et signature Ed25519 d’un éditeur préapprouvé sont exigées. L’import ne peut pas inscrire sa propre clé. Aucun éditeur distant n’est encore configuré. Les tests utilisent uniquement des clés éphémères sans rapport avec la signature Android historique.
-- Simple/Avancé/Expert contrôlent la présentation, sans changer le moteur. Le défaut Avancé conserve l’affichage des installations existantes ; Simple garde les restrictions et permet de déplier les explications. Expert ajoute la traçabilité.
-- Le brouillon de création d’un programme vérifie transactionnellement les objectifs rattachés avant écriture ; un changement concurrent ne peut pas être écrasé. Les valeurs individuelles explicites sont conservées.
-
-
-## 2026-09-19 — cycle méga-bêta, mémoire portable et documentation scientifique
-
-Les fonctions SQLite JSON1 ne sont pas une dépendance portable d’Android 14. Les parcours, fils de discussion et distances utilisent une projection reconstruisible dans la base chiffrée (schéma 18), mise à jour avec le journal dans la même transaction. Le journal reste la source canonique ; les sauvegardes reconstruisent cette projection.
-
-La bibliothèque 1.1.0 sépare exigences du produit et synthèses scientifiques originales. La position ACSM 2026 est référencée avec sa population et ses limites ; elle ne remplace pas automatiquement les coefficients ni prescriptions existants. Les versions documentaires inférieures passent par le rollback explicite. Le canal distant signé reste non configuré, sans nouvelle clé d’éditeur créée.
-
-## 2026-09-19 — clôture fonctionnelle du cycle Assistant/programmes
-
-- Le programme en pause/terminé/archivé retire ses enfants de la vue d’entraînement, sans changer leur état canonique ni leur historique ; sa réactivation restaure leur participation. Une priorité choisie explicitement est une exception même si sa valeur égale l’ancienne valeur locale.
-- Une création conversationnelle compose des objectifs libres et rattache uniquement des objectifs indépendants explicitement nommés. Aucun déplacement implicite d’un autre programme, aucune cible numérique inventée ; confirmation atomique avec contrôle de révision.
-- Plusieurs activités compatibles exigent un arbitrage : ni l’Assistant ni le formulaire manuel ne choisissent arbitrairement la première. Aucun fait partiel n’est écrit.
-- Le signal d’alerte sanitaire est déclaré dans une commande de revue indépendante ; le JSON du modèle ne peut pas le renseigner. Dates, unités et inconnus restent visibles avant confirmation.
-- Les sorties réelles de modèle restent imparfaites. Les corpus bruts sont archivés et rejoués après les gardes canoniques ; une intention de pause doit aussi être demandée explicitement et non niée. Aucun taux de JSON valide ne tient lieu de validation de sécurité.
-- Un gate archive son SHA effectivement extrait, les résultats de toutes les suites et les audits des dépendances runtime/outillage. La Release doit désigner le même commit que l’APK signé, avec empreinte publique et certificat historique. Les commits documentaires ultérieurs ne prétendent pas modifier ce binaire.
-
-
-## 2026-09-19 — autorisation globale permanente de développement
-
-Cette règle de gouvernance s’applique à tout le développement futur du projet, toutes les bêtas, tous les cycles et jusqu’à la version finale, sauf instruction contraire explicite de l’utilisateur.
-
-Sont pré-approuvées toutes les actions techniques raisonnables, réversibles et nécessaires au développement, à la correction, à la validation, à la sécurisation et à la livraison de l’application, notamment :
-- lancement de lots, sous-lots et cycles ;
-- application et adaptation de plans techniques ;
-- corrections de bugs et régressions ;
-- refactorings réversibles ;
-- optimisations performances/RAM/CPU/batterie/runtime IA ;
-- refonte UX/UI ;
-- ajout et modification de tests ;
-- builds, lint, audits, benchmarks et relances ;
-- migrations non destructives ;
-- Git/GitHub : commits, push, branches de travail, GitHub Actions, Releases de travail et documentation, dans le respect des protections ci-dessous ;
-- mise à jour de HANDOFF, CHANGELOG, DECISIONS, KNOWN_ISSUES et preuves ;
-- dépendances nécessaires, raisonnables, vérifiées et auditées ;
-- intégrations déjà prévues par le cahier des charges ;
-- résolution autonome des erreurs, échecs de tests et problèmes techniques réversibles.
-
-L’agent ne doit plus demander de validation pour approuver un plan, lancer un lot, passer au lot suivant, exécuter une correction, relancer des tests ou choisir entre plusieurs solutions techniques réversibles compatibles avec les décisions déjà validées.
-
-Si un test échoue : diagnostiquer, corriger, relancer et continuer. Si une approche échoue : choisir une autre approche compatible et continuer. Si le plan doit évoluer : l’adapter de manière autonome tant qu’il reste conforme au cahier des charges, à HANDOFF.md, DECISIONS.md, KNOWN_ISSUES.md et aux invariants de sécurité.
-
-GitHub reste l’unique source de vérité permanente du projet. Les avancées cohérentes et testées doivent être sauvegardées régulièrement ; HANDOFF.md doit rester exploitable par un autre agent ou une nouvelle session sans dépendre du fil de conversation.
-
-L’agent ne doit interrompre l’utilisateur que pour :
-1. une authentification ou autorisation externe que seul l’utilisateur peut effectuer ;
-2. un paiement, abonnement ou engagement financier ;
-3. une suppression irréversible de données utilisateur ;
-4. un export ou envoi de données sensibles hors de l’appareil ;
-5. une création, exposition ou rotation de secrets/credentials nécessitant l’intervention de l’utilisateur ;
-6. un changement de clé de signature Android ;
-7. un force-push, une réécriture destructive de l’historique Git ou la suppression d’une Release/tag stable ;
-8. une action juridique ou l’acceptation de conditions externes ;
-9. un blocage réellement impossible à résoudre sans une information détenue uniquement par l’utilisateur.
-
-Cette autorisation globale ne réduit aucune barrière de sécurité du produit : elle autorise l’autonomie de développement, pas le contournement des consentements, de l’authentification, de la confidentialité, de la provenance des données ou des protections contre les actions irréversibles.
+Le propriétaire confie à Work l’intégration, la qualité et la préparation des bêta générales. Aucun nouveau grand développement métier indépendant. Corrections fonctionnelles limitées aux raccords et défauts transversaux ; défauts internes renvoyés aux propriétaires. Les travaux partiels sont sauvegardés avant transfert proposé. Claude garde son périmètre jusqu’à décision explicite. [Mandat](docs/WORK-INTEGRATOR-2027.md).

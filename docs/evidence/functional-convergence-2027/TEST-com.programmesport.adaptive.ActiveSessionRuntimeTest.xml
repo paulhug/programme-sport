@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActiveSessionRuntimeTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-10-11T01:09:04.537Z" hostname="ef0a05925c46" time="6.822">
+  <properties/>
+  <testcase name="differentTapIdsAgainstSameRevisionCannotConsumeTwoSets" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="3.423"/>
+  <testcase name="expiredCueCannotBeReclaimedEvenAfterBoundedBookkeepingEvictsIt" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="1.42"/>
+  <testcase name="fiftyReplaysThroughTwoRuntimesCreateOneResultAndOneEvent" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.105"/>
+  <testcase name="actualDatabaseReopenRestoresActionsAndDoesNotDuplicateValidation" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.062"/>
+  <testcase name="duplicateCorrectionHasOneCorrectionStampAndPreservesRawResultVersion" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.054"/>
+  <testcase name="screenAndNotificationPauseThenRepeatedResumeAreIdempotent" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.049"/>
+  <testcase name="finishAndAbortRepeatedHaveOneActivityAndNoZombieObserver" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.089"/>
+  <testcase name="legacySessionRestoresWithExplicitUnknownTotal" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.027"/>
+  <testcase name="attachDetachAndNewOwnerKeepDurableSessionAndClock" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.034"/>
+  <testcase name="ordinaryStoreFailureIsExplicitAndDoesNotExposePayload" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.032"/>
+  <testcase name="liveAddReplaceRemoveReorderAndUndoAreObservedFromSameJournal" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.15"/>
+  <testcase name="staleResumeFromAnEarlierPauseCannotResumeANewPause" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.051"/>
+  <testcase name="invalidRestoredStateAndUnknownSchemaFailClosedWithoutReset" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.024"/>
+  <testcase name="redFlagAddedBeforeCommitBlocksResumeThroughNotificationPath" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.059"/>
+  <testcase name="cancellingActivityAwaitDoesNotCancelAcceptedAtomicWrite" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.128"/>
+  <testcase name="staleFinishMustBeRecheckedAfterLastResultWrite" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.047"/>
+  <testcase name="cueIsNotReplayedAfterRuntimeRestorationAndTwoOwnersClaimOnce" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.15"/>
+  <testcase name="fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.037"/>
+  <testcase name="destroyedOwnerCannotWriteOrClaimACueForNewActivity" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.043"/>
+  <testcase name="repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.042"/>
+  <testcase name="pauseAndStepAtSameClockUseRevisionInsteadOfTimeHeuristic" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.046"/>
+  <testcase name="replacingCurrentDurationStepClearsOnlyItsWorkTimerAndKeepsPriorResults" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.049"/>
+  <testcase name="invalidCommandClockAndMalformedRevisionCannotWrite" classname="com.programmesport.adaptive.ActiveSessionRuntimeTest" time="0.032"/>
+  <system-out><![CDATA[SESSION_RUNTIME_RESOURCES simulated_background_ms=300000 projections=1000 heap_delta_bytes=0 observers=1 durable_writes=0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

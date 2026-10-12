@@ -1,0 +1,12 @@
+{
+  "qualification": "NON QUALIFIÉ : aucun succès natif de ce cycle",
+  "checkout_parent": "de54366bae60c0a0766878af0feaecec202d4583",
+  "remote_parent": "e52f2f04e4fcaba580fae7b1dd99b7cc09986159",
+  "claude_source": "e9d3f7ecb172e71b9fec8b4db2fb6c27b91c6cda",
+  "app_main_sha256_before_live_draft_fix": "8e36e05329cb5f7bc7b83a52af31948bf3c5e84e0b5f5727bf3bbf08d06e9997",
+  "note": "Essais ART antérieurs au correctif de conservation du brouillon. Empreinte du test APK initial non capturée. La dernière compilation ajoute un témoin du corps avant fermeture ActivityScenario ; le corps ne fournit pas de témoin dans le timeout recherche. Aucun essai physique ni mort OS revendiqué.",
+  "last_bench_apks_sha256": {
+    "app-ui/build/outputs/apk/debug/app-ui-debug.apk": "d0b53e52c07aa8a860155fd636f89205a0b7ae52c3e43e2735abde9f900801cb",
+    "app-ui/build/outputs/apk/androidTest/debug/app-ui-debug-androidTest.apk": "09d72f1c678fb36f87cf4a4bf3880399a815e901d73100d0436059937e808b1d"
+  }
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "arnold_press",
+ "purposeFr": "Renforcer les épaules en associant une rotation des bras à la poussée au-dessus de la tête.",
+ "setup": [
+  "Assis avec dossier, haltères devant les épaules, paumes vers vous.",
+  "Pieds au sol, dos en appui."
+ ],
+ "execution": [
+  "Poussez vers le haut en tournant progressivement les paumes vers l’avant.",
+  "Terminez bras presque tendus, paumes devant.",
+  "Redescendez en refaisant la rotation inverse jusqu’au départ."
+ ],
+ "breathingFr": "Inspirez avant de pousser, expirez en fin de poussée.",
+ "tempoFr": "Mouvement lent et continu, sans à-coup sur la rotation.",
+ "keyPoints": [
+  "La rotation reste douce et sans douleur.",
+  "Le dos reste contre le dossier.",
+  "Les haltères montent dans l’axe des épaules."
+ ],
+ "errors": [
+  {
+   "errorFr": "Forcer la rotation des épaules.",
+   "fixFr": "Réduisez la rotation ou faites le développé classique."
+  },
+  {
+   "errorFr": "Décoller le dos du dossier.",
+   "fixFr": "Allégez et gardez l’appui."
+  }
+ ],
+ "feelFr": "Un travail sur l’avant et le dessus des épaules.",
+ "stopFr": "Arrêtez si la rotation provoque un pincement ou une douleur dans l’épaule.",
+ "easierFr": "Faites le développé classique avec haltères.",
+ "harderFr": "Ralentissez la descente avec la même charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

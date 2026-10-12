@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "exerciseId": "overhead_squat",
+ "purposeFr": "Renforcer les jambes et apprendre à tenir une barre bras tendus au-dessus de la tête pendant un squat.",
+ "setup": [
+  "Commencez avec un bâton ou une barre légère.",
+  "Prise large, barre stabilisée bras tendus au-dessus du milieu des pieds.",
+  "Pieds écartés comme les épaules, pointes légèrement ouvertes."
+ ],
+ "execution": [
+  "Gainez, aisselles tournées vers l’avant, bras tendus.",
+  "Descendez en squat en gardant la barre au-dessus du milieu des pieds.",
+  "Arrêtez à la profondeur que vous contrôlez sans que la barre parte vers l’avant.",
+  "Remontez en poussant le sol, barre immobile au-dessus de la tête."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre, soufflez en fin de remontée.",
+ "tempoFr": "Descente lente en trois secondes, remontée régulière.",
+ "keyPoints": [
+  "La barre reste au-dessus du milieu des pieds.",
+  "Les bras restent tendus sans forcer les épaules.",
+  "Les talons restent au sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser la barre partir vers l’avant en descendant.",
+   "fixFr": "Réduisez la profondeur et la charge ; poussez la barre vers le plafond."
+  },
+  {
+   "errorFr": "Plier les coudes.",
+   "fixFr": "Gardez les bras tendus ; élargissez légèrement la prise si besoin."
+  },
+  {
+   "errorFr": "Forcer une profondeur que les épaules ne permettent pas.",
+   "fixFr": "Arrêtez plus haut ; la profondeur viendra avec la mobilité."
+  }
+ ],
+ "feelFr": "Un travail des cuisses et des fessiers ; les épaules et le haut du dos tiennent la barre.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement aux épaules, ou si la barre n’est plus contrôlée ; lâchez-la comme appris.",
+ "easierFr": "Faites-le avec un bâton, ou passez au squat gobelet.",
+ "harderFr": "Marquez un arrêt en bas, barre immobile.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

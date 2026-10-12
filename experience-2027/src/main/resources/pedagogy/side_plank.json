@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "side_plank",
+ "purposeFr": "Renforcer les muscles latéraux du tronc et la stabilité de l’épaule d’appui.",
+ "setup": [
+  "Allongé sur le côté, coude sous l’épaule, avant-bras au sol.",
+  "Pour débuter, genoux pliés ; jambes tendues pour la variante complète."
+ ],
+ "execution": [
+  "Poussez dans l’avant-bras et décollez le bassin.",
+  "Alignez épaules, bassin et genoux (ou pieds).",
+  "Tenez en respirant, reposez le bassin doucement, puis changez de côté."
+ ],
+ "breathingFr": "Respirez lentement pendant le maintien.",
+ "keyPoints": [
+  "L’épaule d’appui pousse le sol, sans s’affaisser.",
+  "Le bassin ne recule pas et ne roule pas vers l’avant.",
+  "Même variante des deux côtés."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le bassin retomber.",
+   "fixFr": "Remontez la hanche du dessous et raccourcissez le maintien si nécessaire."
+  },
+  {
+   "errorFr": "Rouler le buste vers le sol.",
+   "fixFr": "Gardez la poitrine de côté, face au mur devant vous."
+  }
+ ],
+ "feelFr": "Un travail sur le côté de la taille et autour de l’épaule d’appui.",
+ "stopFr": "Arrêtez en cas de douleur dans l’épaule d’appui ou dans le bas du dos.",
+ "easierFr": "Genoux pliés et maintien plus court.",
+ "harderFr": "Jambes tendues, puis jambe du dessus soulevée, sans perdre l’alignement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

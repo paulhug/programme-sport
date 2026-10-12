@@ -1,0 +1,88 @@
+{
+  "remote_parent": "09d61e21aa406d5b81183e6d76492eb633111435",
+  "remote_base_tree": "2c2000f75cca5b755054447b72f975c53f537e5d",
+  "local_snapshot_not_remote_history": "39e532f50aadf184df3093b2b81d82f2532204e3",
+  "claude_read_only_head": "bf21d4a4af682295f9757fc7c4ed0f898c8110db",
+  "emulator": {
+    "version": "37.3.3.0",
+    "build": "16489710",
+    "api": 34,
+    "abi": "x86_64",
+    "acceleration": "TCG; no KVM",
+    "graphics": "SwiftShader software",
+    "vcpus": 2,
+    "boot_seconds": 408.23410412700105,
+    "animation_scales": 0
+  },
+  "resources": [
+    {
+      "filename": "emulator-linux_x64-16489710.zip",
+      "official_url": "https://dl.google.com/android/repository/emulator-linux_x64-16489710.zip",
+      "bytes": 353959232,
+      "official_catalog_sha1_verified": "ae4d823db841f6b527fe09115cc9defbfaf24a85",
+      "local_sha256": "a0da0fa20903a69ae52ab501f30fc5c768dcce31434cd2f55d52addc1a2c0495"
+    },
+    {
+      "filename": "x86_64-34_r04.zip",
+      "official_url": "https://dl.google.com/android/repository/sys-img/android/x86_64-34_r04.zip",
+      "bytes": 720747116,
+      "official_catalog_sha1_verified": "5f6a249f9bc3b1b4c459b13ce2eb646c9680bed1",
+      "local_sha256": "b57f6386af25b0fe5488e77196b43c03778c6760e6f4311611d090391b9cb2b3"
+    }
+  ],
+  "instrumentation_variants": [
+    {
+      "tag": "native-test-v1",
+      "campaigns": [
+        "native-ipc-after.json"
+      ],
+      "native_test_source_sha256": "bdc4e66e1661b6b1bba742e3fd1c2705d0e07e13ba4b7dc05f799c687d697e99",
+      "test_apk_sha256": "556d247c2d4722e2e8f27092f6e15f167c06ea9203407816a7fddc69533e1118",
+      "production_apk_sha256": "3cfd7b77f1794d7fe93fb7d7b553bbfec6d4332f823e3886acd2a2ec9b14795f"
+    },
+    {
+      "tag": "native-test-v2",
+      "campaigns": [
+        "native-map-cadence-before.json",
+        "dense-health-timeout"
+      ],
+      "native_test_source_sha256": "2ee72e188e3231c8795f1bb52a33e6553a797889858fa08c8a8a03188287d9d5",
+      "test_apk_sha256": "5af7c976bbd35779139fba133654ef3df63f8e465e05b9201dca5451696371f2",
+      "production_apk_sha256": "3cfd7b77f1794d7fe93fb7d7b553bbfec6d4332f823e3886acd2a2ec9b14795f"
+    },
+    {
+      "tag": "native-test-v3",
+      "campaigns": [
+        "native-map-after.json",
+        "native-timeout-control.json"
+      ],
+      "native_test_source_sha256": "0e0e06c44d2f6d7def5948c7e43eb9241b9e02793e28ebd3fc092e1a8ea9f3f6",
+      "test_apk_sha256": "a96e6ac900c617c72d0435a139729010d39b390789312e642e15cf78cdefa173",
+      "production_apk_sha256": "3cfd7b77f1794d7fe93fb7d7b553bbfec6d4332f823e3886acd2a2ec9b14795f"
+    }
+  ],
+  "current_source_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "ce2fffd1c023d061dbcd0470c41ebd143362519d5726c699d01516ec9ee68441",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelImages.kt": "2264b0e9a4aa744184e88a3dbf5fd54ab9cb4877108c4e5d0055fcf5da9193ea",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt": "43c5e57aa7ba18c7525f651abc88c4fe7629af224b847542185ed5b63aed2ce7",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt": "665d2120684fe1ff8fecbae5cc9fd9b17bc016d1a878162d7650df58a58f80a6",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt": "54bb06885bb85bc5324b93cf3e83814b84db88a529bd427a9fb9d0042c433042",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": "91675d29e0219304c1a961613539dfcbed43f708d8f91a55eac8063a8bd167c5",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapLifecycle.kt": "81a4d78903acba9f6b07087e934aa01bcbc95439f6970806641c728bf69c718a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeTaskWorker.kt": "8342fc0c7c33b47264527eab7aededf6f11de6c5271283f56302546f5230a93f",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt": "c5e5561d7ffb500da48b10261048f5e5e9698fefd105d2754648a75c2e83ccb6",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "2c3f94ee1202a608220b828becdd659ba7b54ae97580801987c5f0bba3d2a45e",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt": "0e0e06c44d2f6d7def5948c7e43eb9241b9e02793e28ebd3fc092e1a8ea9f3f6",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RemoteInferenceBindingTest.kt": "abb6b11b504cfc3b67101ec575fd9b5e60779edc3a8a2e73bea84cf6e2e23728",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt": "c7c31102d5d37baa97d65f1c8f3003a9afa58abe98184e5847926ead0aebdee2",
+    "tools/native-durability/run.py": "674b97495efa6945518a5a39d148fd7a917ab5caf8de7a5e45a94cbbf205b6ca",
+    "tools/native-durability/platform.py": "3ee2a34fc88f71eb8ac50bcbbcc0b8670d692e1a25d609a1b69e44a8e2a8e73a",
+    "tools/native-durability/test_run.py": "12a4d62d274af2aef2a4da4845186157fb5106786b92c4176d752c62632e3a48",
+    "app-ui/src/main/AndroidManifest.xml": "4d3ed858ed1dadbf5e6f9aa424ce7b9175909eab07d90527c5607fea3d8c225e",
+    "app-ui/build.gradle.kts": "cafed5402e465c3d77125f7c600294d33f5ffd48d43d6da36adf225e2e13c475",
+    "gradle/verification-metadata.xml": "8327243f2b5738f4cd0b0f6fb24b211bbfc53357a8dbe16353dd8f9be5db6ba6"
+  },
+  "no_Galaxy": true,
+  "no_real_weights_or_inference": true,
+  "no_APK_published": true
+}

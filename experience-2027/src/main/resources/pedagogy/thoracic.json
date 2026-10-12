@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "thoracic",
+ "purposeFr": "Redonner de la rotation au haut du dos, utile aux épaules et à la respiration.",
+ "setup": [
+  "Couché sur le côté, hanches et genoux pliés et superposés.",
+  "Bras tendus devant la poitrine, paumes l’une sur l’autre ; tête soutenue si besoin."
+ ],
+ "execution": [
+  "Ouvrez le bras du dessus vers l’arrière, comme un livre.",
+  "Suivez la main du regard et laissez le haut du thorax tourner.",
+  "Gardez les genoux ensemble, revenez lentement, puis changez de côté."
+ ],
+ "breathingFr": "Expirez en ouvrant, inspirez en revenant.",
+ "tempoFr": "Lent, avec une courte tenue en ouverture.",
+ "keyPoints": [
+  "Les genoux restent l’un sur l’autre.",
+  "La rotation vient du haut du dos.",
+  "Le bras n’a pas à toucher le sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les jambes suivre la rotation.",
+   "fixFr": "Gardez une main ou un coussin sur le genou du dessus."
+  },
+  {
+   "errorFr": "Forcer le bras vers le sol.",
+   "fixFr": "Arrêtez là où la rotation s’arrête naturellement."
+  }
+ ],
+ "feelFr": "Une ouverture douce de la poitrine et du haut du dos.",
+ "stopFr": "Arrêtez si l’épaule pince ou si un fourmillement descend dans le bras.",
+ "easierFr": "Réduisez l’ouverture et gardez la tête bien soutenue.",
+ "harderFr": "Tenez plus longtemps en ouverture en respirant lentement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

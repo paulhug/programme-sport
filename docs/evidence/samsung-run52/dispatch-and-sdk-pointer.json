@@ -1,0 +1,21 @@
+{
+  "run": 52,
+  "runId": 37238080713,
+  "jobId": 111541110578,
+  "dispatchCount": 1,
+  "sourceCommit": "05d18d33dc2baf83b0e67009f6b9211836bd8191",
+  "sourceTree": "0d4057fe2e7be6cf32d7a5ee60dc38820f41fa73",
+  "branch": "chatgpt/samsung-health-android-043",
+  "workflow": ".github/workflows/build-preview.yml",
+  "createdAt": "2026-10-04T21:56:25Z",
+  "publishRelease": false,
+  "sourceIdentificationStep": "success",
+  "sdkPreparationStep": "success",
+  "sdkPointerNeutralizedAfterVerifiedRead": true,
+  "sdkPointerFinalValue": "DISABLED_AFTER_SDK_VERIFIED_RUN_37238080713",
+  "sdkPointerSaveEvidence": "GitHub Actions secrets page displayed Secret updated after submitting the non-URL value",
+  "signatureSecretsModified": false,
+  "releaseTokenModified": false,
+  "serverBlobDeletionClaimed": false,
+  "checkpoint": "Dispatch and pointer lifecycle only; final CI and downloaded APK checks recorded separately"
+}

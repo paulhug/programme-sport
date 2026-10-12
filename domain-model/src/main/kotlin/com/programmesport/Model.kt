@@ -28,7 +28,12 @@ enum class Origin {
 }
 
 @Serializable
-data class Source(val origin: Origin, val name: String, val recordId: String? = null, val at: Long)
+enum class SourceDataDomain { HEALTH, USER_FILE }
+
+@Serializable
+data class Source(val origin: Origin, val name: String, val recordId: String? = null, val at: Long,
+    /** Typed provenance, never inferred from a provider display name; null for legacy payloads. */
+    val dataDomain: SourceDataDomain? = null)
 
 @Serializable
 enum class LoadKind {
@@ -250,12 +255,12 @@ data class Step(
         "$sets × " +
             listOfNotNull(
                     reps?.let { "$it répétitions" },
-                    seconds?.let { "$it s" },
+                    seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                     distanceM?.let { "${number(it)} m" },
                 )
                 .joinToString(" · ") +
             (if (perSide) " par côté" else "") +
-            " · ${load.label()} · repos $rest s" +
+            " · ${load.label()} · repos ${HumanDuration.seconds(rest.toLong(), HumanDuration.Precision.SPORT_REST)}" +
             (paceLow?.let { " · ${pace(it)} à ${pace(paceHigh?:it)}" } ?: "") +
             (tempo?.let { " · tempo $it" } ?: "") +
             (rir?.let { " · RIR cible $it" } ?: "")
@@ -313,6 +318,9 @@ data class Timer(
     val boot: String,
     val seconds: Int,
     val frozen: Int? = null,
+    val clockIssue: SessionClockIssue? = null,
+    val durationMillis: Long? = null,
+    val frozenMillis: Long? = null,
 )
 
 @Serializable
@@ -336,7 +344,18 @@ data class Session(
     val planUndo: PlanEditUndo? = null,
     val retired: Set<String> = emptySet(),
     val plannedReference: Map<String, Int>? = null,
+    val initialPlan: Plan? = null,
+    val timelineActions: List<SessionActionStamp> = emptyList(),
+    val interruptions: List<SessionInterruption> = emptyList(),
+    // Monotonic facts belong to this journal snapshot, never to an Activity or preferences.
+    val timing: SessionTiming? = null,
 )
+
+/** User actions are context evidence. A missing action is not proof of a missing effort. */
+@Serializable data class SessionActionStamp(val id: String,val kind: ActionKind,val at: Long,
+    val step: String?,val result: SetResult?=null,val prescriptionAfter: Plan?=null)
+@Serializable enum class SessionInterruptionKind { TOILETS, WATER, MACHINE_WAIT, DISCUSSION, TRAVEL, OTHER }
+@Serializable data class SessionInterruption(val id: String,val at: Long,val kind: SessionInterruptionKind)
 
 @Serializable
 data class SessionCorrection(
@@ -505,6 +524,8 @@ data class Pain(
 @Serializable
 data class Settings(
     val theme: String = "system",
+    /** Presentation choices, preserved in the encrypted journal and portable backups. */
+    val homeSections: List<String> = listOf("week", "session", "recent", "trajectory"),
     val easyPace: Int? = null,
     val keepScreen: Boolean = true,
     val haptics: Boolean = true,
@@ -520,6 +541,33 @@ data class Settings(
     val coachGoalIds: Set<String>? = null,
     /** Presentation only. Never changes computation, safety or source retention. */
     val interfaceLevel: String = "advanced",
+    /** User choice to use the local model at all. The deterministic engine is always the
+     *  source of truth regardless of this value; turning it off simply stops every attempt to
+     *  start Gemma, for a device where it only produces ENGINE_PROCESS_LOST/TIMEOUT. */
+    val localAssistantEnabled: Boolean = true,
+    /** Read-only local summaries, only for an explicit health question. Never raw database/GPS. */
+    val assistantHealthAccess: Boolean = true,
+    /** Whether the engine badge ("Gemma local · 4,2 s" / "Repli déterministe · …") shows inline
+     *  under every reply. False by default since cycle 0.36: shown by default in 0.35, it was
+     *  reported back as still being the normal user experience rather than the secondary,
+     *  beta-only detail it was meant to become. Mechanism unchanged — Settings > Diagnostics
+     *  bêta still turns it on, and it stays reachable under "Détail" either way — only the
+     *  out-of-the-box default moved. */
+    val assistantDiagnosticsVisible: Boolean = false,
+    /** Which [InferenceBudget] the local model runs under. Hard-coded until cycle 0.37, which
+     *  left no way to tell "this model is too large for this phone" apart from "our budgets make
+     *  it too large" — the question the 0.36 recette actually asked. */
+    val inferenceBudgetId: String = "equilibre",
+    /** Developer-grade diagnostics: engines, fallback reasons, memory, runtime, logs, raw
+     *  measurements. Separate from [assistantDiagnosticsVisible], which only governs the inline
+     *  badge: the recette asked for two distinct levels, not one dial with two names. */
+    val developerDiagnosticsEnabled: Boolean = false,
+    /**
+     * Le processeur du modèle local : « auto » (GPU essayé puis vérifié par une vraie
+     * génération, processeur central sinon), « cpu » ou « gpu ». Réglé dans Paramètres →
+     * Assistant / IA.
+     */
+    val assistantBackend: String = "auto",
 )
 
 @Serializable

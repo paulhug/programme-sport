@@ -1,0 +1,60 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 5658,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 6,
+  "failure_count": 1,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "concurrentPurgeAcrossDatabaseHandlesAlwaysWinsAfterBothComplete",
+      "status": "passed",
+      "duration_ms": 72553.056482
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "independentDatabaseHandlesCannotResurrectAPurgedConversation",
+      "status": "passed",
+      "duration_ms": 97684.327643
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "failedRestoreAfterRealInsertsRollsBackJournalHeadsAndIndexes",
+      "status": "passed",
+      "duration_ms": 27805.658716
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "editorialCommittedSelectionFavoritesAndRetiredReferencesAreStable",
+      "status": "passed",
+      "duration_ms": 23568.46468
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+      "status": "failed",
+      "failure_category": "AssertionError",
+      "duration_ms": 18088.529679
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "assistantPagesMetadataAndPurgeSurviveFreshRepositories",
+      "status": "passed",
+      "duration_ms": 25114.688315
+    }
+  ],
+  "metrics": [
+    {
+      "operation": "session_runtime_restore",
+      "samples_ms": [
+        460.473879
+      ],
+      "median_ms": 460.473879
+    }
+  ],
+  "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+}

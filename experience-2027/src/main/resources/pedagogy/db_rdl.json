@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "db_rdl",
+ "purposeFr": "Renforcer l’arrière des cuisses et les fessiers en pliant aux hanches, haltères près des jambes.",
+ "setup": [
+  "Debout, un haltère dans chaque main devant les cuisses.",
+  "Genoux légèrement fléchis, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Reculez les hanches et laissez le buste s’incliner, dos dans sa forme naturelle.",
+  "Les haltères glissent le long des cuisses puis des tibias.",
+  "Arrêtez quand les hanches ne reculent plus sans arrondir le dos.",
+  "Revenez debout en poussant les hanches vers l’avant, sans vous pencher en arrière."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en remontant.",
+ "tempoFr": "Descente en trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Les haltères restent près des jambes.",
+  "Le dos ne s’arrondit pas.",
+  "Les genoux gardent la même légère flexion."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier fortement les genoux comme un squat.",
+   "fixFr": "Gardez les tibias presque verticaux : ce sont les hanches qui reculent."
+  },
+  {
+   "errorFr": "Chercher à toucher le sol.",
+   "fixFr": "Le sol n’est pas un objectif ; arrêtez avant que le dos s’arrondisse."
+  }
+ ],
+ "feelFr": "Un étirement puis un travail à l’arrière des cuisses et dans les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou si vous ne pouvez plus garder le dos neutre.",
+ "easierFr": "Commencez par la charnière de hanche sans charge.",
+ "harderFr": "Ralentissez la descente ou travaillez sur une jambe avec appui.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

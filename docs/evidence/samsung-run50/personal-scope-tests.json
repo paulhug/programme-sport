@@ -1,0 +1,113 @@
+{
+  "scope": "95 targeted synthetic tests, not final gate or Galaxy",
+  "suites": [
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.EventIdentityTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.147Z"
+    },
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.EventReconstructionTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.295Z"
+    },
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.468Z"
+    },
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.558Z"
+    },
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.807Z"
+    },
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.HealthReasoningTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.811Z"
+    },
+    {
+      "module": "domain-model",
+      "name": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:54:02.827Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthCorrectionJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:55:08.069Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthCorrectionStoreTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:55:13.951Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthEpisodeInspectionTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:55:01.251Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthPointCorrectionJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:55:16.435Z"
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.HealthPortableStoreTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:55:16.893Z"
+    }
+  ]
+}

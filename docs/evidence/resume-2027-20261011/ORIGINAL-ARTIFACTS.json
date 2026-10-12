@@ -1,0 +1,500 @@
+{
+  "format": 1,
+  "source": "Original GitHub artifacts; downloaded ZIP bytes independently SHA256 verified on restored terminal",
+  "archives": [
+    {
+      "campaign": "K",
+      "runId": 38162987228,
+      "artifactId": 11711965931,
+      "bytes": 89992,
+      "sha256": "04f94633db1651d0486ab1dcd3c01388217a1578b81ba535433f09d229706140",
+      "files": 21
+    },
+    {
+      "campaign": "M",
+      "runId": 38166999008,
+      "artifactId": 11712178595,
+      "bytes": 82524,
+      "sha256": "cbf11c33d2cf7f46f26cc0e1e114e1bd49b4f52643875bdd5a93d3d3a0812790",
+      "files": 4
+    },
+    {
+      "campaign": "N",
+      "runId": 38169115639,
+      "artifactId": 11713296856,
+      "bytes": 6811,
+      "sha256": "c60f968f40d7237615bad1ad923fc1fcc4af7f491a9f3a686894040f55870ed6",
+      "files": 3
+    },
+    {
+      "campaign": "O",
+      "runId": 38170305291,
+      "artifactId": 11714007843,
+      "bytes": 6112,
+      "sha256": "70827e1c55122c3539637a0e2860333def41d47287b16a5cb7308fad0553a46f",
+      "files": 3
+    },
+    {
+      "campaign": "P",
+      "runId": 38171253209,
+      "artifactId": 11714415066,
+      "bytes": 3404,
+      "sha256": "1be03729f683c7d65ffb72b947b58c369d9862a68bd0875feaf90276b548dc2e",
+      "files": 4
+    },
+    {
+      "campaign": "Q",
+      "runId": 38181370533,
+      "artifactId": 11718328109,
+      "bytes": 101899,
+      "sha256": "8dba1777c44f19c76b915bc14d3abee22f445b51f2900fc44a1bdb3752d57299",
+      "files": 38
+    },
+    {
+      "campaign": "R",
+      "runId": 38181781456,
+      "artifactId": 11718593291,
+      "bytes": 83455,
+      "sha256": "0a36c15ca0eefc32561162a01f971dee3eea1bee98e25cd6196219fc5a493e2e",
+      "files": 4
+    },
+    {
+      "campaign": "S",
+      "runId": 38183781673,
+      "artifactId": 11718847071,
+      "bytes": 10971,
+      "sha256": "b299338c4b77d6d428040fac58b3a935cbd79ed0ae3556b4c02f6d20ba525319",
+      "files": 4
+    },
+    {
+      "campaign": "T",
+      "runId": 38184455208,
+      "artifactId": 11718994034,
+      "bytes": 85512,
+      "sha256": "1a779e629d3a0f12291a13c3bde4278327b6bf07336d45c1e1f341bcb0aa3fff",
+      "files": 7
+    },
+    {
+      "campaign": "U",
+      "runId": 38186049124,
+      "artifactId": 11719628160,
+      "bytes": 89020,
+      "sha256": "edcb92b467038187f1941bf129b2cbf9be2a4a0a79621d88519880c76a2cf8af",
+      "files": 15
+    }
+  ],
+  "entries": [
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/accelerated.json",
+      "sha256": "d03d4f5480e93251b47aa4b4dd69689abae63d1aeee3f3f11a92c7426b313a7d"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/checkout.json",
+      "sha256": "aca0c3723e6890cbdf173e53b84b2a1daf82ca6ca5a9e5bf33f8889c9b9540d5"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/disk-space.json",
+      "sha256": "e0500ca9a20c63416b1d14b6a64a5b321929fdb5922dd3d3250dc0d89ddc3f99"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/host/results.json",
+      "sha256": "dd5c13364bbb1ac6c024ca0c88d9a761fb2f6682963f0b24d05f78fe3e979adb"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/host/sources.json",
+      "sha256": "af4e9e7343f5b200a8367678eed7fe33355312ec96dc9bbdf92e127626e33b0c"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/environment.json",
+      "sha256": "8ac6dadb6e9c2e510512c57d058827815d720f1985979c2a40417d95db18f1b7"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/force-stop-reader-results.json",
+      "sha256": "93c3d48121ee905bec90ff649b7c494d9b44d4e9fd8efaa4065eb4c01f09c56d"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/force-stop-reader.txt",
+      "sha256": "dd45f3a2cbb7a46493b375a1852115a6a2fd4336544d9fb188d7d0dc9e45557f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/force-stop-writer-checkpoint.json",
+      "sha256": "cdcb9780a1a7a017dfa122ffae04d091d7f9ea3b2fd4caa2b63cb08a2ea1ab94"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/force-stop-writer.txt",
+      "sha256": "e1ae841978d76cc58a0c9013e368f1ff3e8b6108e2c43b01600bdfb1b32f9dbf"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/force-stop.json",
+      "sha256": "6d25ccf7e77fd44e9f0e568b02c8872489154dcec9c0af125f46ab860986a857"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/instrumentation.txt",
+      "sha256": "ffa371250383417012314a1dbd8de01d2be68061ef516defca747f329f47e4ad"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/library/results.json",
+      "sha256": "8a58013f947e0ad099d73d216f87dff9d99dcd9655965cefcfe816fc5a89f258"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/platform/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/platform/fine-history.json",
+      "sha256": "1022936a6e6e8592e51e500c032bfdaafa205a801c16d2ea65b0bcc0da52734f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/platform/health-phases.json",
+      "sha256": "29f960195b13bc0e9f09aa2011c56dcbf31c81d489c4be5635bdcea3df3d2aaa"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/platform/instrumentation.txt",
+      "sha256": "95339cc01d49ad84f8755b4d8396f47b6b1ed3601a3f146f422e49c14d2748ab"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/platform/timeout.json",
+      "sha256": "87950a0bfdfeaf8dbb6337919313e3feb52956c6feba7c79ba46eb8744c32117"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/preflight/accelerated.json",
+      "sha256": "835d9a80bce7975ad234a02f08c328721bbfedc0e4f865ffc7d20c30c43b9b57"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/preflight-reopen/accelerated.json",
+      "sha256": "7d2a94749926bcc189a6417e9213be0f9278c4da95b6f226bb662963aead513b"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-K/repository-history.json",
+      "sha256": "1f807090032913e35096ac81461bcbe42e84c75baf44bf48a43e01420b033641"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-M/checkout.json",
+      "sha256": "d704ce089a80a66ffc70951fce69a28d2c741bbd8d8455450b025b6e84eec302"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-M/host/results.json",
+      "sha256": "3d88a74abf550b8a7427b61337047902fcd0d04c5faed88abdb8ecb5a5e9931f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-M/host/sources.json",
+      "sha256": "aa3a1ddbc91db7dadcabe14a6ded2339336dd26054c5e5e5557e5cd0ff6edee6"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-M/repository-history.json",
+      "sha256": "4b3d6b9454707e3bbdc33bebf211601413a2670b95dfd7e8749441481cd87ea6"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-N/checkout.json",
+      "sha256": "e2e955c3dd6f3bf8a6a4d59df31571af8b5777ae9ab25fb43ce8d51342b4e6a4"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-N/lab/place.json",
+      "sha256": "5b05c8fd70f264a8ebdbc619663233f87a7644fed0cde4e462fc2a914452f7b5"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-N/repository-history.json",
+      "sha256": "dfff04caf7b6dc080ca53fcc6b8528d047652012e3298cda7c7af3fda30f94d0"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-O/checkout.json",
+      "sha256": "d1372e45fb702530ecc3e0c6d7728cd32b48c8f7c325cb6e1a0f8bce47b6ead9"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-O/lab/sport.json",
+      "sha256": "a5d44c5c56a671aefeea431af0ac525f464617a6a0d28e17420016ec9c42fedf"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-O/repository-history.json",
+      "sha256": "ad1aa94226499533bf9833fe23ee8d1d2203d8813a7722836f5e3fed7a3f3bbe"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-P/checkout.json",
+      "sha256": "15ce9e7739c6c2c5a5e9f324d3c8b2c71cc028cebe1c3f159ea5685ce4926980"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-P/repository-history.json",
+      "sha256": "cd1feb4f7335fb4695be96f2042bba26f3b1fe252dcb3ff536180343602a0a5d"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-P/preflight-reopen/accelerated.json",
+      "sha256": "851b21fa57185953f95cdb38e8e93ec02ee82da0bd6a6746bae534c4f46f4d06"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-P/preflight/accelerated.json",
+      "sha256": "648f10e3f0018ed334e179b097aac469892784bd3cc7df1d118739f3ad0681f7"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/checkout.json",
+      "sha256": "726760af0a2ad63124b77da950421045c640fd0c9263a0ec30b348dd933362be"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/disk-space.json",
+      "sha256": "0b42b04ffe1db68862e7e6365a24fac736b552497206e29de14db253af56d0ff"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/accelerated.json",
+      "sha256": "f22574352f45e255d82d210ff88e1f36fcc791a7a7c558d3f0fcd8c3d0641241"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/repository-history.json",
+      "sha256": "72e402206c46dbeef14de0e9a1a770ee221c84239763facbe7004385b7bdb449"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/health-dense/health-phases.json",
+      "sha256": "0865bea47d900c00ea2b6f64078fe010f53cde40a4fa7ee7d478e7adcefe23b8"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/health-dense/instrumentation.txt",
+      "sha256": "1e09b53604cd80fc8eaa8b0545b0aafb02e394917676b5ce3569e3069aa8ca73"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/health-dense/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/health-dense/results.json",
+      "sha256": "a632ed2ffde3a28110998e5c4006a1a363036ea0845b0978a14535dd8b502126"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/health-dense/progress.json",
+      "sha256": "7f4cd6da5a366ac467d74499ff818501cf656af25735cfec168118e3e586d3ef"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/map-lifecycle/instrumentation.txt",
+      "sha256": "bd0edf2ff9fcbba406ba966b90a898eeeff659096f35fd7d267e095d8fea9d43"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/map-lifecycle/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/map-lifecycle/results.json",
+      "sha256": "9bebf0615c88e79a7709bd2d41c77e4702e2f56bfb313133949668fe123b75c6"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/map-lifecycle/progress.json",
+      "sha256": "42d24c9ea90806b5a182dbf1f42f2aa9efe67a48d828631ceb805e10733aaad5"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/jni/instrumentation.txt",
+      "sha256": "74cdf66ab03665b699681caa357303fb20c42a8e434f54417e16a5587c90d282"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/jni/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/jni/results.json",
+      "sha256": "bc38688748ff699d8009a8269991bb498eec9630acaae3c77589d21c1aeca597"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/jni/progress.json",
+      "sha256": "585e37e3d42c3fbcf448bb6b3e3fc1eb96c2af9c24992dd162618f4b03a6031d"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/preflight-reopen/accelerated.json",
+      "sha256": "bb311b44ebd0f1c27aeed7d3a11d62092e27b6cacaa9964239eb901ab2c25038"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/preflight/accelerated.json",
+      "sha256": "28b7de405faf9087c8462e1f2ad86c44636addc6df716036c53393006b08c6cf"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/service/instrumentation.txt",
+      "sha256": "a22e99d04f2f5ab519d30f74800b96cf8490114a3d0acd49a60224207c5d1743"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/service/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/service/results.json",
+      "sha256": "0e7fd1111f736c3a94b79d9ef30c453df3c8dc6f72e129f8da13fcccda585af6"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/service/progress.json",
+      "sha256": "bfd2d9276e3cd821e2f3e4b565dbfde15fdb36ace5b1de6f2d658f5ce4387802"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/raster/instrumentation.txt",
+      "sha256": "3b0729f38523fbb594c57c0fe84f3b476c4c6291b86a008ef5d289d24d8ec39f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/raster/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/raster/results.json",
+      "sha256": "b8801c643ef49c6f0d1779a22c21add9d7040e138c26d6136564d78b05d90e62"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/raster/progress.json",
+      "sha256": "28149f394c004cf7e1ace702e9f1abd713bad8d136c860c13d84e4d49759fc40"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/force-stop-writer.txt",
+      "sha256": "8842f290ed0d42c709fa9a6c6eeaecb67f442990371c1c1be608cc62591cf158"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/instrumentation.txt",
+      "sha256": "4901925cbcf5365d3abf70ed94a28a7fa4c42bbc6508c417c6f404066d4198c9"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/results.json",
+      "sha256": "d74454fdb0fcc060b64a32ea534038bd67762749c89073eeb1b4ee33d4ea9c0f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/force-stop-writer-checkpoint.json",
+      "sha256": "0026cb39d5858be2cc18199d5d12f5b7daaa668d92fbd3290c65c7549ff41a72"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/force-stop.json",
+      "sha256": "ebc08b61ccc0d7b9fce730a60ad73c1e30740ac939b274b138445ad65b239501"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/force-stop-reader-results.json",
+      "sha256": "5770d5deb80ef5a12e77fff3f07bebae46b74e242bf68e36cbcf1f31e53de528"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/progress.json",
+      "sha256": "44d042512a1344d9ed2804a26fbfe4631248134bce881521a61c45f5d34a0acc"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/activity/force-stop-reader.txt",
+      "sha256": "2852d110ec1c01c7b7792c93494c211f1d27f67e78128fd909bcb801b875ee9f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/host/results.json",
+      "sha256": "34b8a61efec384633671cc15db9eae815d2f4c17fcd58b3e9a03cef15ba31364"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-Q/host/sources.json",
+      "sha256": "be54eef237105b97b096b913ae2387dfc218acaac7206724a767ab6ef920beac"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-R/checkout.json",
+      "sha256": "23ba93e5c83121577a5053c5b749ddfe18c64148a39b35ce1f1aac7dc2460c40"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-R/repository-history.json",
+      "sha256": "f65f4c410edb5045907756157299cfe388e34f981773db4eb399fe5436152b92"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-R/host/results.json",
+      "sha256": "8b99d36f9a1a8e9a93f028977b848878f25c394dd204978cd3ca218033b3c11f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-R/host/sources.json",
+      "sha256": "55099364ecd733963a1bbd852b048f95784cd89355011c667225daa457ac0ead"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-S/checkout.json",
+      "sha256": "69e2704135af0a93e0b4b864432e82401f8aa9b065153351b786ee26fcf99919"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-S/repository-history.json",
+      "sha256": "c0bc9fa54f94b38a584f5013b78b375baa16fd5f0f97fb9812b9027eacf2887a"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-S/lab/sport.json",
+      "sha256": "e4085d6f006183afb8a17cfc51c54711932d5b6c5ef2c150e5b9b1a28dcdfb5a"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-S/lab/place.json",
+      "sha256": "dc295b72c857f4bd2e6a7b7e65a353d7f1c872d0665672daebc13fd7e8313a72"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/checkout.json",
+      "sha256": "cd9c4d8b5983793da2ae225fdfe7bf15c60ef4801228d8119d640be2985bd0cc"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/disk-space.json",
+      "sha256": "ccfa11bf0981506589b58436b1cc3feefc791538da34a52079c8695f6a98397f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/accelerated.json",
+      "sha256": "b90db365408c007c57d88f9d6b6f592d21e7968e400bf6319dcde569909c60d9"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/repository-history.json",
+      "sha256": "d077a7022f73c1555aa1d9fcc31bed07179bdd5e2ba060caea7e5da0f81bdfc1"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/preflight/accelerated.json",
+      "sha256": "cb5299b6aed9cd19f5f58861219d895214ef00fcb67f665764f480856f3d161e"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/host/results.json",
+      "sha256": "01ec5029818b920f1b83f2ea39181674e4bdeaa804a4d49423f694974c544bae"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-T/host/sources.json",
+      "sha256": "45bdf5048dbfb1edf7f9d6e3af1585b31769161302eb39a97fe858168bac6716"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/checkout.json",
+      "sha256": "1238767aac20bc5e1d56c2140746c59a0dd8408c97bc9a3cd37d0a162ab1d9ab"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/disk-space.json",
+      "sha256": "1cb4e54e5f17d966690cac6ee4ccf6686e02c2a4784131e2ff707ed99b5b0fbd"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/accelerated.json",
+      "sha256": "4781a37e24abed9818fc904aeac7edc46a76fb1e977409e739fba87f424c7f3f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/repository-history.json",
+      "sha256": "e3277f7ee45680cb8b01f109df57a7db57202d8fa80dafa5d4590f6a630860d8"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/instrumentation.txt",
+      "sha256": "3de2997364ca08da17d273f0587f4fde65baf482c90acac932910816a69df5b0"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/results.json",
+      "sha256": "4efb96566678266de21b1d1f10d7a086d4eaeb73d7e978593b8d8acab67263cd"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/progress.json",
+      "sha256": "1a5a15d3e935290e79d60bcede096450398de638e755254002a9a6e856fc7f36"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/preflight/accelerated.json",
+      "sha256": "802cf2c1bec89d1bd3f4fbd3ecda9c1e162d20398ed0c3f53ed721657cb09e58"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/instrumentation.txt",
+      "sha256": "9f7382ed226cf693f18af86a497b0fc604a7e8427b16adaa5b8a125d6f381505"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/results.json",
+      "sha256": "68c644137f73d23bb8a1c715cac670005cf2bd145e5d879c3196f9b12327f102"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/progress.json",
+      "sha256": "ccd85a4328e63130f8fa3ea08e5c7b8f62ce8795e25c30580f74b6eeb8ed2a6f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/host/results.json",
+      "sha256": "ce624a854d933a8b98983397054e9562a122a7aabdc4c83d97a5edc54e003962"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/host/sources.json",
+      "sha256": "3cdc2460037d5c3776b5fa19f70fca08b6a7a25628dd4d8ffa7687be624920c4"
+    }
+  ]
+}

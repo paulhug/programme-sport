@@ -1,0 +1,15 @@
+{
+  "phase": "U-compile",
+  "runtime": "GitHub runner; Android and instrumented-fixture compilation only; no repeated JVM/Robolectric; ART separately; no physical device or Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "0144ef0de3794a5c1c24f9ecf1152d24e6035adc0a196d73d392cf92664ba6c0",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [],
+  "totals": {
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

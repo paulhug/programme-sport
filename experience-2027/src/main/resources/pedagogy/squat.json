@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "squat",
+ "purposeFr": "Renforcer les jambes et apprendre à s’accroupir et se relever avec contrôle.",
+ "setup": [
+  "Debout, pieds à un écartement confortable, pointes légèrement ouvertes si cela convient.",
+  "Répartissez le poids sur tout le pied."
+ ],
+ "execution": [
+  "Reculez légèrement les hanches et pliez les genoux en même temps.",
+  "Laissez les bras partir devant pour l’équilibre.",
+  "Descendez tant que les talons restent au sol et le dos contrôlé.",
+  "Poussez le sol pour remonter, hanches et épaules ensemble."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en remontant.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Les genoux suivent la direction des orteils.",
+  "Les talons restent posés.",
+  "Le dos garde sa forme pendant la descente."
+ ],
+ "errors": [
+  {
+   "errorFr": "Les genoux se rapprochent en remontant.",
+   "fixFr": "Pensez à écarter le sol avec les pieds, genoux dans l’axe."
+  },
+  {
+   "errorFr": "Les talons se lèvent en bas.",
+   "fixFr": "Descendez moins bas ou écartez un peu les pieds."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers.",
+ "stopFr": "Arrêtez si une douleur apparaît dans un genou ou dans le dos.",
+ "easierFr": "Descendez jusqu’à un banc stable et asseyez-vous brièvement.",
+ "harderFr": "Ajoutez une courte pause en bas, toujours talons au sol.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

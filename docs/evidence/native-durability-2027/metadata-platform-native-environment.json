@@ -1,0 +1,15 @@
+{
+  "api": "34",
+  "abi": "x86_64",
+  "model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "emulator": "1",
+  "Galaxy_physique": "NON TESTÉ",
+  "animation_scales": {
+    "animator_duration_scale": "0",
+    "window_animation_scale": "0",
+    "transition_animation_scale": "0"
+  },
+  "notification_permission": "POST_NOTIFICATIONS granted only to disposable debug fixture",
+  "bluetooth_setting": "0"
+}

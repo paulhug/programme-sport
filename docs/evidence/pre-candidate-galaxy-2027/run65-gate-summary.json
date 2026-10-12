@@ -1,0 +1,50 @@
+{
+  "source_sha": "eaa99df1581ff53c330272ed6ce73743764cc882",
+  "source_tree": "81721ef12b6cb21b295638616b56ca754e62610a",
+  "run_id": 38052466440,
+  "run_number": 65,
+  "run_attempt": 1,
+  "job_id": 114214176244,
+  "workflow_path": ".github/workflows/build-preview.yml",
+  "workflow_url": "https://github.com/paulhug/programme-sport/actions/runs/38052466440",
+  "conclusion": "success",
+  "created_at": "2026-10-10T12:34:40Z",
+  "completed_updated_at": "2026-10-10T13:14:27Z",
+  "tests_from_actual_log": 2496,
+  "failures_errors_skips_rejected_by_gate": true,
+  "modules_required_by_gate": 9,
+  "lint_and_signed_assembly": "success",
+  "apk_identity_signature_content": "success",
+  "apk_security_checks_from_actual_log": {
+    "passed": true,
+    "checks": 26,
+    "failed": []
+  },
+  "full_history": {
+    "scope": "reachable-history",
+    "complete": true,
+    "commits": 574,
+    "refs": 39,
+    "path_blob_pairs": 5952,
+    "findings": [],
+    "historical_exceptions": [
+      {
+        "path": "docs/design-v2/samsung-health-reference-originals.zip",
+        "blob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+        "rule": "unreadable-archive",
+        "limit": "Raw bytes and surviving JPEG prefix scanned; missing member bytes remain unauditable."
+      }
+    ]
+  },
+  "levels": {
+    "local": "historical qualified evidence preserved; no global rerun at this reprise",
+    "ci_full_history": "VALIDÉ CI FULL-HISTORY",
+    "signed_build": "VALIDÉ BUILD SIGNÉ — CI",
+    "local_extraction": "BLOQUÉ PAR ENVIRONNEMENT",
+    "galaxy": "NON TESTÉ"
+  },
+  "signed_slsa_attestation": false,
+  "claude_product_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "claude_last_observed": "941027a0bb71ba75a488943cd47f6e3b7efc2e72",
+  "claude_editorial_commits_excluded": 16
+}

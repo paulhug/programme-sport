@@ -1,0 +1,3766 @@
+{
+  "reviewedAt": "2026-10-03",
+  "baseSha": "a96e800df55c3ae28f437be2c013b7134ced2408",
+  "scope": "25 Samsung DataTypes + 41 HC 1.1.0 fitness Records + 1 HC alpha record + 12 PHR categories; fields inventory, not device availability",
+  "rows": [
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "ActiveCaloriesBurned",
+      "api": "androidx.health.connect.client.records.ActiveCaloriesBurnedRecord",
+      "permission": "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+      "type": "interval",
+      "unit": [
+        "kcal"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "energy",
+          "type": "Energy",
+          "unit": "kcal"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ActiveCaloriesBurnedRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BasalBodyTemperature",
+      "api": "androidx.health.connect.client.records.BasalBodyTemperatureRecord",
+      "permission": "android.permission.health.READ_BASAL_BODY_TEMPERATURE",
+      "type": "instant",
+      "unit": [
+        "degC",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "temperature",
+          "type": "Temperature",
+          "unit": "degC"
+        },
+        {
+          "name": "measurementLocation",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BasalBodyTemperatureRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BasalMetabolicRate",
+      "api": "androidx.health.connect.client.records.BasalMetabolicRateRecord",
+      "permission": "android.permission.health.READ_BASAL_METABOLIC_RATE",
+      "type": "instant",
+      "unit": [
+        "W"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "basalMetabolicRate",
+          "type": "Power",
+          "unit": "W"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BasalMetabolicRateRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BloodGlucose",
+      "api": "androidx.health.connect.client.records.BloodGlucoseRecord",
+      "permission": "android.permission.health.READ_BLOOD_GLUCOSE",
+      "type": "instant",
+      "unit": [
+        "mmol/L",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "level",
+          "type": "BloodGlucose",
+          "unit": "mmol/L"
+        },
+        {
+          "name": "specimenSource",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "mealType",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "relationToMeal",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BloodGlucoseRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BloodPressure",
+      "api": "androidx.health.connect.client.records.BloodPressureRecord",
+      "permission": "android.permission.health.READ_BLOOD_PRESSURE",
+      "type": "instant",
+      "unit": [
+        "mmHg",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "systolic",
+          "type": "Pressure",
+          "unit": "mmHg"
+        },
+        {
+          "name": "diastolic",
+          "type": "Pressure",
+          "unit": "mmHg"
+        },
+        {
+          "name": "bodyPosition",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "measurementLocation",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BloodPressureRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BodyFat",
+      "api": "androidx.health.connect.client.records.BodyFatRecord",
+      "permission": "android.permission.health.READ_BODY_FAT",
+      "type": "instant",
+      "unit": [
+        "%"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "percentage",
+          "type": "Percentage",
+          "unit": "%"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BodyFatRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BodyTemperature",
+      "api": "androidx.health.connect.client.records.BodyTemperatureRecord",
+      "permission": "android.permission.health.READ_BODY_TEMPERATURE",
+      "type": "instant",
+      "unit": [
+        "degC",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "temperature",
+          "type": "Temperature",
+          "unit": "degC"
+        },
+        {
+          "name": "measurementLocation",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BodyTemperatureRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BodyWaterMass",
+      "api": "androidx.health.connect.client.records.BodyWaterMassRecord",
+      "permission": "android.permission.health.READ_BODY_WATER_MASS",
+      "type": "instant",
+      "unit": [
+        "kg"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "mass",
+          "type": "Mass",
+          "unit": "kg"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BodyWaterMassRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "BoneMass",
+      "api": "androidx.health.connect.client.records.BoneMassRecord",
+      "permission": "android.permission.health.READ_BONE_MASS",
+      "type": "instant",
+      "unit": [
+        "kg"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "mass",
+          "type": "Mass",
+          "unit": "kg"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BoneMassRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "CervicalMucus",
+      "api": "androidx.health.connect.client.records.CervicalMucusRecord",
+      "permission": "android.permission.health.READ_CERVICAL_MUCUS",
+      "type": "instant",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "appearance",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "sensation",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/CervicalMucusRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "CyclingPedalingCadence",
+      "api": "androidx.health.connect.client.records.CyclingPedalingCadenceRecord",
+      "permission": "android.permission.health.READ_EXERCISE",
+      "type": "series",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "echantillons horodates conserves",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "series",
+      "fields": [
+        {
+          "name": "samples",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/CyclingPedalingCadenceRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "time": "Instant",
+        "revolutionsPerMinute": "rev/min"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Distance",
+      "api": "androidx.health.connect.client.records.DistanceRecord",
+      "permission": "android.permission.health.READ_DISTANCE",
+      "type": "interval",
+      "unit": [
+        "m"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "distance",
+          "type": "Length",
+          "unit": "m"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/DistanceRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "ElevationGained",
+      "api": "androidx.health.connect.client.records.ElevationGainedRecord",
+      "permission": "android.permission.health.READ_ELEVATION_GAINED",
+      "type": "interval",
+      "unit": [
+        "m"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "elevation",
+          "type": "Length",
+          "unit": "m"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ElevationGainedRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "ExerciseSession",
+      "api": "androidx.health.connect.client.records.ExerciseSessionRecord",
+      "permission": "android.permission.health.READ_EXERCISE",
+      "type": "interval",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "exerciseType",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "title",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "notes",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "segments",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "laps",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "exerciseRouteResult",
+          "type": "ExerciseRouteResult",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "plannedExerciseSessionId",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "segments": "start/end Instant, type, repetitions; HC 1.1.0",
+        "laps": "start/end Instant, length m optional",
+        "route": "time Instant, lat/lon deg WGS84, altitude/accuracy m optional; consent separate"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "FloorsClimbed",
+      "api": "androidx.health.connect.client.records.FloorsClimbedRecord",
+      "permission": "android.permission.health.READ_FLOORS_CLIMBED",
+      "type": "interval",
+      "unit": [
+        "floor"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "floors",
+          "type": "Double",
+          "unit": "floor"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/FloorsClimbedRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "HeartRate",
+      "api": "androidx.health.connect.client.records.HeartRateRecord",
+      "permission": "android.permission.health.READ_HEART_RATE",
+      "type": "series",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "echantillons horodates conserves",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "series",
+      "fields": [
+        {
+          "name": "samples",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HeartRateRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "time": "Instant",
+        "beatsPerMinute": "bpm"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "HeartRateVariabilityRmssd",
+      "api": "androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord",
+      "permission": "android.permission.health.READ_HEART_RATE_VARIABILITY",
+      "type": "instant",
+      "unit": [
+        "ms"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "heartRateVariabilityMillis",
+          "type": "Double",
+          "unit": "ms"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HeartRateVariabilityRmssdRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Height",
+      "api": "androidx.health.connect.client.records.HeightRecord",
+      "permission": "android.permission.health.READ_HEIGHT",
+      "type": "instant",
+      "unit": [
+        "m"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "height",
+          "type": "Length",
+          "unit": "m"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HeightRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Hydration",
+      "api": "androidx.health.connect.client.records.HydrationRecord",
+      "permission": "android.permission.health.READ_HYDRATION",
+      "type": "interval",
+      "unit": [
+        "L"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "volume",
+          "type": "Volume",
+          "unit": "L"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HydrationRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "IntermenstrualBleeding",
+      "api": "androidx.health.connect.client.records.IntermenstrualBleedingRecord",
+      "permission": "android.permission.health.READ_INTERMENSTRUAL_BLEEDING",
+      "type": "instant",
+      "unit": [],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/IntermenstrualBleedingRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "LeanBodyMass",
+      "api": "androidx.health.connect.client.records.LeanBodyMassRecord",
+      "permission": "android.permission.health.READ_LEAN_BODY_MASS",
+      "type": "instant",
+      "unit": [
+        "kg"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "mass",
+          "type": "Mass",
+          "unit": "kg"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/LeanBodyMassRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "MenstruationFlow",
+      "api": "androidx.health.connect.client.records.MenstruationFlowRecord",
+      "permission": "android.permission.health.READ_MENSTRUATION",
+      "type": "instant",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "flow",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MenstruationFlowRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "MenstruationPeriod",
+      "api": "androidx.health.connect.client.records.MenstruationPeriodRecord",
+      "permission": "android.permission.health.READ_MENSTRUATION",
+      "type": "interval",
+      "unit": [],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MenstruationPeriodRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "MindfulnessSession",
+      "api": "androidx.health.connect.client.records.MindfulnessSessionRecord",
+      "permission": "android.permission.health.READ_MINDFULNESS",
+      "type": "interval",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "mindfulnessSessionType",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "title",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "notes",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MindfulnessSessionRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Nutrition",
+      "api": "androidx.health.connect.client.records.NutritionRecord",
+      "permission": "android.permission.health.READ_NUTRITION",
+      "type": "interval",
+      "unit": [
+        "kcal",
+        "kg",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "biotin",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "caffeine",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "calcium",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "energy",
+          "type": "Energy?",
+          "unit": "kcal"
+        },
+        {
+          "name": "energyFromFat",
+          "type": "Energy?",
+          "unit": "kcal"
+        },
+        {
+          "name": "chloride",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "cholesterol",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "chromium",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "copper",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "dietaryFiber",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "folate",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "folicAcid",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "iodine",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "iron",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "magnesium",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "manganese",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "molybdenum",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "monounsaturatedFat",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "niacin",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "pantothenicAcid",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "phosphorus",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "polyunsaturatedFat",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "potassium",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "protein",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "riboflavin",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "saturatedFat",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "selenium",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "sodium",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "sugar",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "thiamin",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "totalCarbohydrate",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "totalFat",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "transFat",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "unsaturatedFat",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminA",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminB12",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminB6",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminC",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminD",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminE",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "vitaminK",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "zinc",
+          "type": "Mass?",
+          "unit": "kg"
+        },
+        {
+          "name": "name",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "mealType",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/NutritionRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "OvulationTest",
+      "api": "androidx.health.connect.client.records.OvulationTestRecord",
+      "permission": "android.permission.health.READ_OVULATION_TEST",
+      "type": "instant",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "result",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/OvulationTestRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "OxygenSaturation",
+      "api": "androidx.health.connect.client.records.OxygenSaturationRecord",
+      "permission": "android.permission.health.READ_OXYGEN_SATURATION",
+      "type": "instant",
+      "unit": [
+        "%"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "percentage",
+          "type": "Percentage",
+          "unit": "%"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/OxygenSaturationRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "PlannedExerciseSession",
+      "api": "androidx.health.connect.client.records.PlannedExerciseSessionRecord",
+      "permission": "android.permission.health.READ_PLANNED_EXERCISE",
+      "type": "interval",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "hasExplicitTime",
+          "type": "Boolean",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "exerciseType",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "completedExerciseSessionId",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "blocks",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "title",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "notes",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "inventorie; mapping a faire",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/PlannedExerciseSessionRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Power",
+      "api": "androidx.health.connect.client.records.PowerRecord",
+      "permission": "android.permission.health.READ_POWER",
+      "type": "series",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "echantillons horodates conserves",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "series",
+      "fields": [
+        {
+          "name": "samples",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/PowerRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "time": "Instant",
+        "power": "W"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "RespiratoryRate",
+      "api": "androidx.health.connect.client.records.RespiratoryRateRecord",
+      "permission": "android.permission.health.READ_RESPIRATORY_RATE",
+      "type": "instant",
+      "unit": [
+        "breaths/min"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "rate",
+          "type": "Double",
+          "unit": "breaths/min"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/RespiratoryRateRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "RestingHeartRate",
+      "api": "androidx.health.connect.client.records.RestingHeartRateRecord",
+      "permission": "android.permission.health.READ_RESTING_HEART_RATE",
+      "type": "instant",
+      "unit": [
+        "bpm"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "beatsPerMinute",
+          "type": "Long",
+          "unit": "bpm"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/RestingHeartRateRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "SexualActivity",
+      "api": "androidx.health.connect.client.records.SexualActivityRecord",
+      "permission": "android.permission.health.READ_SEXUAL_ACTIVITY",
+      "type": "instant",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "protectionUsed",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SexualActivityRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "SkinTemperature",
+      "api": "androidx.health.connect.client.records.SkinTemperatureRecord",
+      "permission": "android.permission.health.READ_SKIN_TEMPERATURE",
+      "type": "series",
+      "unit": [
+        "degC",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "echantillons horodates conserves",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "series",
+      "fields": [
+        {
+          "name": "deltas",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "baseline",
+          "type": "Temperature?",
+          "unit": "degC"
+        },
+        {
+          "name": "measurementLocation",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SkinTemperatureRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "time": "Instant",
+        "delta": "degC difference; baseline optional"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "SleepSession",
+      "api": "androidx.health.connect.client.records.SleepSessionRecord",
+      "permission": "android.permission.health.READ_SLEEP",
+      "type": "interval",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "title",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "notes",
+          "type": "String?",
+          "unit": "voir sous-champs / sans unite"
+        },
+        {
+          "name": "stages",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SleepSessionRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "startTime": "Instant",
+        "endTime": "Instant",
+        "stage": "SDK integer enum"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Speed",
+      "api": "androidx.health.connect.client.records.SpeedRecord",
+      "permission": "android.permission.health.READ_SPEED",
+      "type": "series",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "echantillons horodates conserves",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "series",
+      "fields": [
+        {
+          "name": "samples",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SpeedRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "time": "Instant",
+        "speed": "m/s"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "StepsCadence",
+      "api": "androidx.health.connect.client.records.StepsCadenceRecord",
+      "permission": "android.permission.health.READ_STEPS",
+      "type": "series",
+      "unit": [
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "echantillons horodates conserves",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "series",
+      "fields": [
+        {
+          "name": "samples",
+          "type": "List",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/StepsCadenceRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ],
+      "nestedFields": {
+        "time": "Instant",
+        "rate": "steps/min"
+      }
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Steps",
+      "api": "androidx.health.connect.client.records.StepsRecord",
+      "permission": "android.permission.health.READ_STEPS",
+      "type": "interval",
+      "unit": [
+        "count"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "count",
+          "type": "Long",
+          "unit": "count"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/StepsRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "TotalCaloriesBurned",
+      "api": "androidx.health.connect.client.records.TotalCaloriesBurnedRecord",
+      "permission": "android.permission.health.READ_TOTAL_CALORIES_BURNED",
+      "type": "interval",
+      "unit": [
+        "kcal"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "energy",
+          "type": "Energy",
+          "unit": "kcal"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/TotalCaloriesBurnedRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Vo2Max",
+      "api": "androidx.health.connect.client.records.Vo2MaxRecord",
+      "permission": "android.permission.health.READ_VO",
+      "type": "instant",
+      "unit": [
+        "mL/kg/min",
+        "voir sous-champs / sans unite"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "vo2MillilitersPerMinuteKilogram",
+          "type": "Double",
+          "unit": "mL/kg/min"
+        },
+        {
+          "name": "measurementMethod",
+          "type": "Int",
+          "unit": "voir sous-champs / sans unite"
+        }
+      ],
+      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/Vo2MaxRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "Weight",
+      "api": "androidx.health.connect.client.records.WeightRecord",
+      "permission": "android.permission.health.READ_WEIGHT",
+      "type": "instant",
+      "unit": [
+        "kg"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "instant",
+      "fields": [
+        {
+          "name": "weight",
+          "type": "Mass",
+          "unit": "kg"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/WeightRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "name": "WheelchairPushes",
+      "api": "androidx.health.connect.client.records.WheelchairPushesRecord",
+      "permission": "android.permission.health.READ_WHEELCHAIR_PUSHES",
+      "type": "interval",
+      "unit": [
+        "count"
+      ],
+      "granularity": "enregistrement fournisseur",
+      "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
+      "seriesOrAggregate": "interval",
+      "fields": [
+        {
+          "name": "count",
+          "type": "Long",
+          "unit": "count"
+        }
+      ],
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/WheelchairPushesRecord",
+        "https://developer.android.com/health-and-fitness/health-connect/data-types"
+      ]
+    },
+    {
+      "name": "ACTIVE_CALORIES_BURNED_GOAL",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.ACTIVE_CALORIES_BURNED_GOAL / DataType.ActiveCaloriesBurnedGoalType",
+      "permission": "Permission.of(DataTypes.ACTIVE_CALORIES_BURNED_GOAL, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "kcal"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "LAST",
+          "type": "AggregateOperation < Int , AggregateRequest.AllSourceLocalDateBuilder < Int > >",
+          "unit": "kcal"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-active-calories-burned-goal-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-active-calories-burned-goal-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "ACTIVE_TIME_GOAL",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.ACTIVE_TIME_GOAL / DataType.ActiveTimeGoalType",
+      "permission": "Permission.of(DataTypes.ACTIVE_TIME_GOAL, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "duration"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "LAST",
+          "type": "AggregateOperation < Duration , AggregateRequest.AllSourceLocalDateBuilder < Duration > >",
+          "unit": "duration"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-active-time-goal-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-active-time-goal-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "ACTIVITY_SUMMARY",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.ACTIVITY_SUMMARY / DataType.ActivitySummaryType",
+      "permission": "Permission.of(DataTypes.ACTIVITY_SUMMARY, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "duration",
+        "kcal",
+        "m"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : ActiveCaloriesBurnedRecord, TotalCaloriesBurnedRecord, DistanceRecord, StepsRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "TOTAL_ACTIVE_CALORIES_BURNED",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
+          "unit": "kcal"
+        },
+        {
+          "name": "TOTAL_ACTIVE_TIME",
+          "type": "AggregateOperation < Duration , AggregateRequest.LocalTimeBuilder < Duration > >",
+          "unit": "duration"
+        },
+        {
+          "name": "TOTAL_CALORIES_BURNED",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
+          "unit": "kcal"
+        },
+        {
+          "name": "TOTAL_DISTANCE",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
+          "unit": "m"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-activity-summary-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-activity-summary-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "ActiveCaloriesBurnedRecord",
+        "TotalCaloriesBurnedRecord",
+        "DistanceRecord",
+        "StepsRecord"
+      ]
+    },
+    {
+      "name": "BLOOD_GLUCOSE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.BLOOD_GLUCOSE / DataType.BloodGlucoseType",
+      "permission": "Permission.of(DataTypes.BLOOD_GLUCOSE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "mmol/L",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : BloodGlucoseRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "GLUCOSE_LEVEL",
+          "type": "Field < Float >",
+          "unit": "mmol/L"
+        },
+        {
+          "name": "INSULIN_INJECTED",
+          "type": "Field < Float >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "MEAL_STATUS",
+          "type": "Field < DataType.BloodGlucoseType.MealStatus >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "MEAL_TIME",
+          "type": "Field < Instant >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "MEASUREMENT_TYPE",
+          "type": "Field < DataType.BloodGlucoseType.MeasurementType >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "MEDICATION_TAKEN",
+          "type": "Field < Boolean >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "SAMPLE_SOURCE_TYPE",
+          "type": "Field < DataType.BloodGlucoseType.SampleSourceType >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "SERIES_DATA",
+          "type": "Field < List < BloodGlucose > >",
+          "unit": "voir reference du champ"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-blood-glucose-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-blood-glucose-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "BloodGlucoseRecord"
+      ]
+    },
+    {
+      "name": "BLOOD_OXYGEN",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.BLOOD_OXYGEN / DataType.BloodOxygenType",
+      "permission": "Permission.of(DataTypes.BLOOD_OXYGEN, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "%",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : OxygenSaturationRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "MAX_OXYGEN_SATURATION",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "MIN_OXYGEN_SATURATION",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "OXYGEN_SATURATION",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "SERIES_DATA",
+          "type": "Field < List < OxygenSaturation > >",
+          "unit": "voir reference du champ"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-blood-oxygen-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-blood-oxygen-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "OxygenSaturationRecord"
+      ]
+    },
+    {
+      "name": "BLOOD_PRESSURE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.BLOOD_PRESSURE / DataType.BloodPressureType",
+      "permission": "Permission.of(DataTypes.BLOOD_PRESSURE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "mmHg",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : BloodPressureRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "DIASTOLIC",
+          "type": "Field < Float >",
+          "unit": "mmHg"
+        },
+        {
+          "name": "MEAN",
+          "type": "Field < Float >",
+          "unit": "mmHg"
+        },
+        {
+          "name": "MEDICATION_TAKEN",
+          "type": "Field < Boolean >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "PULSE_RATE",
+          "type": "Field < Int >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "SYSTOLIC",
+          "type": "Field < Float >",
+          "unit": "mmHg"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-blood-pressure-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-blood-pressure-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "BloodPressureRecord"
+      ]
+    },
+    {
+      "name": "BODY_COMPOSITION",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.BODY_COMPOSITION / DataType.BodyCompositionType",
+      "permission": "Permission.of(DataTypes.BODY_COMPOSITION, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "%",
+        "L",
+        "cm",
+        "kcal/day",
+        "kg",
+        "kg/m2 (derive Samsung)"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : WeightRecord, HeightRecord, BodyFatRecord, LeanBodyMassRecord, BodyWaterMassRecord, BasalMetabolicRateRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "BASAL_METABOLIC_RATE",
+          "type": "Field < Int >",
+          "unit": "kcal/day"
+        },
+        {
+          "name": "BODY_FAT",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "BODY_FAT_MASS",
+          "type": "Field < Float >",
+          "unit": "kg"
+        },
+        {
+          "name": "BODY_MASS_INDEX",
+          "type": "Field < Float >",
+          "unit": "kg/m2 (derive Samsung)"
+        },
+        {
+          "name": "FAT_FREE",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "FAT_FREE_MASS",
+          "type": "Field < Float >",
+          "unit": "kg"
+        },
+        {
+          "name": "HEIGHT",
+          "type": "Field < Float >",
+          "unit": "cm"
+        },
+        {
+          "name": "MUSCLE_MASS",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "SKELETAL_MUSCLE",
+          "type": "Field < Float >",
+          "unit": "%"
+        },
+        {
+          "name": "SKELETAL_MUSCLE_MASS",
+          "type": "Field < Float >",
+          "unit": "kg"
+        },
+        {
+          "name": "TOTAL_BODY_WATER",
+          "type": "Field < Float >",
+          "unit": "L"
+        },
+        {
+          "name": "WEIGHT",
+          "type": "Field < Float >",
+          "unit": "kg"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-body-composition-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-body-composition-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "WeightRecord",
+        "HeightRecord",
+        "BodyFatRecord",
+        "LeanBodyMassRecord",
+        "BodyWaterMassRecord",
+        "BasalMetabolicRateRecord"
+      ]
+    },
+    {
+      "name": "BODY_TEMPERATURE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.BODY_TEMPERATURE / DataType.BodyTemperatureType",
+      "permission": "Permission.of(DataTypes.BODY_TEMPERATURE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "degC"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : BodyTemperatureRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "BODY_TEMPERATURE",
+          "type": "Field < Float >",
+          "unit": "degC"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-body-temperature-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-body-temperature-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "BodyTemperatureRecord"
+      ]
+    },
+    {
+      "name": "ENERGY_SCORE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.ENERGY_SCORE / DataType.EnergyScoreType",
+      "permission": "Permission.of(DataTypes.ENERGY_SCORE, AccessType.READ)",
+      "type": "daily_record",
+      "unit": [
+        "score Samsung 0..100"
+      ],
+      "granularity": "Score fournisseur quotidien",
+      "timestamp": "HealthDataPoint.startTime : Instant debut du jour + zoneOffset; filtre de lecture LocalDate (pas une serie intrajournaliere)",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "daily_record",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "ENERGY_SCORE",
+          "type": "Field < Float >",
+          "unit": "score Samsung 0..100"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-energy-score-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-energy-score-type/-companion/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-energy-score-type/-companion/-e-n-e-r-g-y_-s-c-o-r-e.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "EXERCISE_LOCATION",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.EXERCISE_LOCATION / DataType.ExerciseLocationType",
+      "permission": "Permission.of(DataTypes.EXERCISE_LOCATION, AccessType.READ)",
+      "type": "permission",
+      "unit": [],
+      "granularity": "Permission additionnelle de lecture des routes ExerciseSession.route; pas un lecteur autonome",
+      "timestamp": "ExerciseLocation.timestamp : Instant de chaque position de route",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "permission",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : ExerciseSessionRecord.exerciseRouteResult. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "Permission EXERCISE_LOCATION et projection route opt-in; pas lecteur autonome; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-exercise-location-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-exercise-location-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "ExerciseSessionRecord.exerciseRouteResult"
+      ]
+    },
+    {
+      "name": "EXERCISE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.EXERCISE / DataType.ExerciseType",
+      "permission": "Permission.of(DataTypes.EXERCISE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "Duration (conserver objet/unite source)",
+        "kcal",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : ExerciseSessionRecord, DistanceRecord, SpeedRecord, StepsCadenceRecord, CyclingPedalingCadenceRecord, PowerRecord, HeartRateRecord, ElevationGainedRecord, Vo2MaxRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "CUSTOM_TITLE",
+          "type": "Field < String >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "EXERCISE_TYPE",
+          "type": "Field < DataType.ExerciseType.PredefinedExerciseType >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "SESSIONS",
+          "type": "Field < List < ExerciseSession > >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "TOTAL_CALORIES",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
+          "unit": "kcal"
+        },
+        {
+          "name": "TOTAL_DURATION",
+          "type": "AggregateOperation < Duration , AggregateRequest.LocalDateBuilder < Duration > >",
+          "unit": "Duration (conserver objet/unite source)"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-exercise-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-exercise-type/-companion/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.data.entries/-exercise-session/vo2-max.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.data.entries/-exercise-session/auto-detected.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "ExerciseSessionRecord",
+        "DistanceRecord",
+        "SpeedRecord",
+        "StepsCadenceRecord",
+        "CyclingPedalingCadenceRecord",
+        "PowerRecord",
+        "HeartRateRecord",
+        "ElevationGainedRecord",
+        "Vo2MaxRecord"
+      ],
+      "openQuestions": [
+        "vo2Max : champ Float? documente, borne 0..100, unite non precisee sur la page de champ consultee; a confirmer avant normalisation",
+        "maxCalorieBurnRate/meanCalorieBurnRate et SwimmingLog.totalDistance : valeurs preservees, unite non verifiee avant normalisation"
+      ],
+      "nestedFieldsVerifiedInAar": {
+        "ExerciseSession.autoDetected": {
+          "type": "Boolean?",
+          "unit": "not applicable",
+          "officialDocumentation": true,
+          "codeCompiled": true,
+          "deviceTested": false
+        }
+      }
+    },
+    {
+      "name": "FLOORS_CLIMBED",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.FLOORS_CLIMBED / DataType.FloorsClimbedType",
+      "permission": "Permission.of(DataTypes.FLOORS_CLIMBED, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "floor"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : FloorsClimbedRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "FLOOR",
+          "type": "Field < Float >",
+          "unit": "floor"
+        },
+        {
+          "name": "TOTAL",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
+          "unit": "floor"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-floors-climbed-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-floors-climbed-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "FloorsClimbedRecord"
+      ]
+    },
+    {
+      "name": "HEART_RATE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.HEART_RATE / DataType.HeartRateType",
+      "permission": "Permission.of(DataTypes.HEART_RATE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "bpm",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : HeartRateRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "HEART_RATE",
+          "type": "Field < Float >",
+          "unit": "bpm"
+        },
+        {
+          "name": "MAX",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalDateBuilder < Float > >",
+          "unit": "bpm"
+        },
+        {
+          "name": "MAX_HEART_RATE",
+          "type": "Field < Float >",
+          "unit": "bpm"
+        },
+        {
+          "name": "MIN",
+          "type": "AggregateOperation < Float , AggregateRequest.LocalDateBuilder < Float > >",
+          "unit": "bpm"
+        },
+        {
+          "name": "MIN_HEART_RATE",
+          "type": "Field < Float >",
+          "unit": "bpm"
+        },
+        {
+          "name": "SERIES_DATA",
+          "type": "Field < List < HeartRate > >",
+          "unit": "voir reference du champ"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-heart-rate-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-heart-rate-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "HeartRateRecord"
+      ]
+    },
+    {
+      "name": "IRREGULAR_HEART_RHYTHM_NOTIFICATION",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.IRREGULAR_HEART_RHYTHM_NOTIFICATION / DataType.IrregularHeartRhythmNotificationType",
+      "permission": "Permission.of(DataTypes.IRREGULAR_HEART_RHYTHM_NOTIFICATION, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "STATUS",
+          "type": "Field < DataType.IrregularHeartRhythmNotificationType.IrregularHeartRhythmStatus >",
+          "unit": "voir reference du champ"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-irregular-heart-rhythm-notification-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-irregular-heart-rhythm-notification-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "NUTRITION_GOAL",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.NUTRITION_GOAL / DataType.NutritionGoalType",
+      "permission": "Permission.of(DataTypes.NUTRITION_GOAL, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "kcal"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "LAST_CALORIES",
+          "type": "AggregateOperation < Float , AggregateRequest.AllSourceLocalDateBuilder < Float > >",
+          "unit": "kcal"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-nutrition-goal-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-nutrition-goal-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "NUTRITION",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.NUTRITION / DataType.NutritionType",
+      "permission": "Permission.of(DataTypes.NUTRITION, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "g",
+        "kcal",
+        "mg",
+        "ug",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : NutritionRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "CALCIUM",
+          "type": "Field < Float >",
+          "unit": "mg"
+        },
+        {
+          "name": "CALORIES",
+          "type": "Field < Float >",
+          "unit": "kcal"
+        },
+        {
+          "name": "CARBOHYDRATE",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "CHOLESTEROL",
+          "type": "Field < Float >",
+          "unit": "mg"
+        },
+        {
+          "name": "DIETARY_FIBER",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "IRON",
+          "type": "Field < Float >",
+          "unit": "mg"
+        },
+        {
+          "name": "MEAL_TYPE",
+          "type": "Field < DataType.NutritionType.MealType >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "MONOSATURATED_FAT",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "POLYSATURATED_FAT",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "POTASSIUM",
+          "type": "Field < Float >",
+          "unit": "mg"
+        },
+        {
+          "name": "PROTEIN",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "SATURATED_FAT",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "SODIUM",
+          "type": "Field < Float >",
+          "unit": "mg"
+        },
+        {
+          "name": "SUGAR",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "TITLE",
+          "type": "Field < String >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "TOTAL_CALORIES",
+          "type": "AggregateOperation < Float , AggregateRequest.DualTimeBuilder < Float > >",
+          "unit": "kcal"
+        },
+        {
+          "name": "TOTAL_FAT",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "TRANS_FAT",
+          "type": "Field < Float >",
+          "unit": "g"
+        },
+        {
+          "name": "VITAMIN_A",
+          "type": "Field < Float >",
+          "unit": "ug"
+        },
+        {
+          "name": "VITAMIN_C",
+          "type": "Field < Float >",
+          "unit": "mg"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-nutrition-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-nutrition-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "NutritionRecord"
+      ]
+    },
+    {
+      "name": "SKIN_TEMPERATURE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.SKIN_TEMPERATURE / DataType.SkinTemperatureType",
+      "permission": "Permission.of(DataTypes.SKIN_TEMPERATURE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "degC",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : SkinTemperatureRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "MAX_SKIN_TEMPERATURE",
+          "type": "Field < Float >",
+          "unit": "degC"
+        },
+        {
+          "name": "MIN_SKIN_TEMPERATURE",
+          "type": "Field < Float >",
+          "unit": "degC"
+        },
+        {
+          "name": "SERIES_DATA",
+          "type": "Field < List < SkinTemperature > >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "SKIN_TEMPERATURE",
+          "type": "Field < Float >",
+          "unit": "degC"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-skin-temperature-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-skin-temperature-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "SkinTemperatureRecord"
+      ]
+    },
+    {
+      "name": "SLEEP_APNEA",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.SLEEP_APNEA / DataType.SleepApneaType",
+      "permission": "Permission.of(DataTypes.SLEEP_APNEA, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "DETECTED_SIGN",
+          "type": "Field < DataType.SleepApneaType.DetectedSign >",
+          "unit": "voir reference du champ"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-sleep-apnea-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-sleep-apnea-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "SLEEP_GOAL",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.SLEEP_GOAL / DataType.SleepGoalType",
+      "permission": "Permission.of(DataTypes.SLEEP_GOAL, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "local time"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "LAST_BED_TIME",
+          "type": "AggregateOperation < LocalTime , AggregateRequest.AllSourceLocalDateBuilder < LocalTime > >",
+          "unit": "local time"
+        },
+        {
+          "name": "LAST_WAKE_UP_TIME",
+          "type": "AggregateOperation < LocalTime , AggregateRequest.AllSourceLocalDateBuilder < LocalTime > >",
+          "unit": "local time"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-sleep-goal-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-sleep-goal-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "SLEEP",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.SLEEP / DataType.SleepType",
+      "permission": "Permission.of(DataTypes.SLEEP, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "Duration (conserver objet/unite source)",
+        "min",
+        "score Samsung",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : SleepSessionRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "DURATION",
+          "type": "Field < Duration >",
+          "unit": "min"
+        },
+        {
+          "name": "SESSIONS",
+          "type": "Field < List < SleepSession > >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "SLEEP_SCORE",
+          "type": "Field < Int >",
+          "unit": "score Samsung"
+        },
+        {
+          "name": "TOTAL_DURATION",
+          "type": "AggregateOperation < Duration , AggregateRequest.LocalDateBuilder < Duration > >",
+          "unit": "Duration (conserver objet/unite source)"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-sleep-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-sleep-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "SleepSessionRecord"
+      ]
+    },
+    {
+      "name": "STEPS_GOAL",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.STEPS_GOAL / DataType.StepsGoalType",
+      "permission": "Permission.of(DataTypes.STEPS_GOAL, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "step"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "LAST",
+          "type": "AggregateOperation < Int , AggregateRequest.AllSourceLocalDateBuilder < Int > >",
+          "unit": "step"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-steps-goal-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-steps-goal-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "STEPS",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.STEPS / DataType.StepsType",
+      "permission": "Permission.of(DataTypes.STEPS, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "step"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : StepsRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "TOTAL",
+          "type": "AggregateOperation < Long , AggregateRequest.LocalTimeBuilder < Long > >",
+          "unit": "step"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-steps-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-steps-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "StepsRecord"
+      ]
+    },
+    {
+      "name": "USER_PROFILE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.USER_PROFILE / DataType.UserProfileDataType",
+      "permission": "Permission.of(DataTypes.USER_PROFILE, AccessType.READ)",
+      "type": "profile",
+      "unit": [
+        "cm",
+        "kg",
+        "voir reference du champ"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "UserDataPoint : pas de temps de mesure universel; conserver date d’observation locale, date de naissance distincte",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "profile",
+      "provenance": "Profil UserDataPoint; pas inventer les metadata/uid de HealthDataPoint",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : HeightRecord, WeightRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungProfileReader; observation datee, pas mesure nouvelle; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "DATE_OF_BIRTH",
+          "type": "Field < String >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "GENDER",
+          "type": "Field < DataType.UserProfileDataType.Gender >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "HEIGHT",
+          "type": "Field < Float >",
+          "unit": "cm"
+        },
+        {
+          "name": "NICKNAME",
+          "type": "Field < String >",
+          "unit": "voir reference du champ"
+        },
+        {
+          "name": "WEIGHT",
+          "type": "Field < Float >",
+          "unit": "kg"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-user-profile-data-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-user-profile-data-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "HeightRecord",
+        "WeightRecord"
+      ]
+    },
+    {
+      "name": "WATER_INTAKE_GOAL",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.WATER_INTAKE_GOAL / DataType.WaterIntakeGoalType",
+      "permission": "Permission.of(DataTypes.WATER_INTAKE_GOAL, AccessType.READ)",
+      "type": "aggregate",
+      "unit": [
+        "mL"
+      ],
+      "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
+      "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "aggregate",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "LAST",
+          "type": "AggregateOperation < Float , AggregateRequest.AllSourceLocalDateBuilder < Float > >",
+          "unit": "mL"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-water-intake-goal-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-water-intake-goal-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": []
+    },
+    {
+      "name": "WATER_INTAKE",
+      "source": "Samsung Health Data SDK 1.1.0",
+      "api": "DataTypes.WATER_INTAKE / DataType.WaterIntakeType",
+      "permission": "Permission.of(DataTypes.WATER_INTAKE, AccessType.READ)",
+      "type": "record+optional_series",
+      "unit": [
+        "mL"
+      ],
+      "granularity": "champs et series du fournisseur, frequence non garantie",
+      "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
+      "history": "H-SAMSUNG",
+      "seriesOrAggregate": "record+optional_series",
+      "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
+      "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
+      "viaHealthConnect": "Correspondances semantiques partielles : HydrationRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
+      "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": true,
+        "deviceTested": false
+      },
+      "fields": [
+        {
+          "name": "AMOUNT",
+          "type": "Field < Float >",
+          "unit": "mL"
+        },
+        {
+          "name": "TOTAL",
+          "type": "AggregateOperation < Float , AggregateRequest.DualTimeBuilder < Float > >",
+          "unit": "mL"
+        }
+      ],
+      "sources": [
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-water-intake-type/index.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-water-intake-type/-companion/index.html"
+      ],
+      "healthConnectSemanticCounterparts": [
+        "HydrationRecord"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-HC",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "ActivityIntensity",
+      "api": "ActivityIntensityRecord (1.2.0-alpha06)",
+      "permission": "android.permission.health.READ_ACTIVITY_INTENSITY",
+      "type": "interval",
+      "unit": [
+        "duration",
+        "intensity class"
+      ],
+      "granularity": "intervalle; agregats minutes intensite",
+      "timestamp": "startTime/endTime, offsets",
+      "seriesOrAggregate": "interval/aggregate",
+      "fields": [
+        {
+          "name": "activityIntensityType",
+          "type": "Int",
+          "unit": "enum"
+        }
+      ],
+      "implementation": "API alpha inventoriee; pas de migration Gradle",
+      "sources": [
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ActivityIntensityRecord",
+        "https://developer.android.com/jetpack/androidx/releases/health-connect"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical ALLERGIES_INTOLERANCES",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical CONDITIONS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_CONDITIONS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical LABORATORY_RESULTS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_LABORATORY_RESULTS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical MEDICATIONS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_MEDICATIONS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical PERSONAL_DETAILS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_PERSONAL_DETAILS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical PRACTITIONER_DETAILS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_PRACTITIONER_DETAILS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical PREGNANCY",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_PREGNANCY",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical PROCEDURES",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_PROCEDURES",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical SOCIAL_HISTORY",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_SOCIAL_HISTORY",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical VACCINES",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_VACCINES",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical VISITS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_VISITS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    },
+    {
+      "source": "Health Connect",
+      "history": "H-FHIR",
+      "provenance": "metadata.id, dataOrigin.packageName, device(type/manufacturer/model), recordingMethod, clientRecordId/clientRecordVersion, lastModifiedTime; deviceId non expose",
+      "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
+      "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
+      "directSamsung": "pas de preuve de pont Samsung Health Monitor -> PHR",
+      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "galaxy": "NON_VERIFIE_SUR_APPAREIL",
+      "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
+      "verification": {
+        "officialDocumentation": true,
+        "codeCompiled": false,
+        "deviceTested": false
+      },
+      "name": "Medical VITAL_SIGNS",
+      "api": "HealthConnectClient.readMedicalResources / MedicalResource",
+      "permission": "android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS",
+      "type": "FHIR resource",
+      "unit": [
+        "selon ressource FHIR"
+      ],
+      "granularity": "ressource versionnee; pas un Record sportif",
+      "timestamp": "dates semantiques dans FHIR + provenance MedicalDataSource; historique H-FHIR",
+      "seriesOrAggregate": "resource",
+      "fields": [],
+      "implementation": "inventorie; non implemente; experimental/feature PHR",
+      "sources": [
+        "https://developer.android.com/health-and-fitness/health-connect/medical-records",
+        "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
+      ]
+    }
+  ],
+  "integrationBaseSha": "26a8d167c2d416a89e544161857ec3213e5279d4",
+  "implementationReviewBase": "151bb603bae4a4dbd0bd19301b064f51355cd5c0"
+}

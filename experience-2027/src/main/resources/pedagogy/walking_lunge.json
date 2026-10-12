@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "walking_lunge",
+ "purposeFr": "Renforcer les jambes en avançant de fente en fente.",
+ "setup": [
+  "Dégagez le trajet, sol plat et non glissant.",
+  "Debout, pieds écartés comme le bassin."
+ ],
+ "execution": [
+  "Avancez d’un pas et descendez entre les deux appuis.",
+  "Poussez dans le pied avant pour remonter, sans bondir depuis la jambe arrière.",
+  "Ramenez le pied arrière vers l’avant pour enchaîner la fente suivante."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Les pieds gardent leur écartement.",
+  "Le genou avant suit la direction du pied.",
+  "Le buste reste droit à chaque pas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  },
+  {
+   "errorFr": "Faire des pas trop courts.",
+   "fixFr": "Allongez le pas pour que le genou avant reste au-dessus du pied."
+  },
+  {
+   "errorFr": "Bondir d’une fente à l’autre.",
+   "fixFr": "Marquez un temps debout entre deux fentes si besoin."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur au genou ou si l’équilibre se dégrade.",
+ "easierFr": "Faites la fente statique sans charge, avec un support.",
+ "harderFr": "Tenez un haltère dans chaque main.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

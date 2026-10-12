@@ -1,0 +1,202 @@
+exercise_id,fr,priority,template_count,template_steps,template_sets,guided_tests,guide_2027,pedagogy_tier,essential_sheet,coached,renderer_2027,legacy_visual,anatomy,equipment_ids,load_kinds,unilateral,blocks,readiness
+airbike,Vélo à air avec bras mobiles,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,airbike,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ankle,Mobilité de cheville,P1,6,6,7,,False,ESSENTIAL,True,False,False,True,True,,,True,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+arch_hold,Maintien dorsal en arc,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+arm_circle,Cercles d’épaules et de bras,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+arnold_press,Développé Arnold assis,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+back_extension,Extension de hanche sur banc à 45°,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,roman_chair,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+back_squat,Squat arrière à la barre,P4,0,0,0,,True,FULL,False,False,True,True,True,bar20|rack,BAR_TOTAL,False,,GUIDE EXISTANT
+bar_curl,Curl biceps à la barre,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bar_muscleup,Muscle-up strict à la barre,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bar_rdl,Soulevé de terre roumain à la barre,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bar_row,Tirage barre buste incliné,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+battle_rope,Vagues alternées aux cordes,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,battle_rope,,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+bear_crawl,Marche de l’ours,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bench,Développé couché à la barre,P2,0,0,0,,True,FULL,False,False,True,True,True,bar20|bench,BAR_TOTAL,False,MAIN|WARMUP,GUIDE EXISTANT
+biceps_curl,Flexion des coudes avec haltères,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bike_easy,Vélo stationnaire facile,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bike,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bird_dog,Extension bras-jambe à quatre pattes,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+box_jump,Saut sur box,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,box,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+box_squat,Squat à la barre vers un banc,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20|rack|bench,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+breathing,Respiration calme,P1,5,5,5,,False,ESSENTIAL,True,False,False,True,True,,,False,COOLDOWN,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bridge,Pont fessier,P2,2,2,5,,False,ESSENTIAL,True,False,False,True,True,,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+broad_jump,Saut en longueur sans élan,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+bulgarian_split,Fente bulgare avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+burpee,Burpee avec passage au sol et saut,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+burpee_bar,Burpee face à la barre et saut,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+burpee_box,Burpee et franchissement de box,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,box,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+burpee_step,Burpee marché sans saut ni pompe,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+butterfly_pullup,Tractions en cycle butterfly,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cable_crunch,Enroulement du buste à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cable_curl,Curl biceps à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cable_fly,Écartés debout à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dual_cable,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cable_kickback,Extension de hanche à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable|ankle_strap,MACHINE,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cable_lateral,Élévation latérale à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+calf,Élévation du mollet,P2,1,1,2,,False,ESSENTIAL,True,False,False,True,True,,,True,MAIN,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+calf_seated,Mollets assis à la machine,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,calf_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cat_cow,Mobilité douce du dos à quatre pattes,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+chest_bar,Tractions poitrine à la barre strictes,P3,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+chest_press,Développé à la machine,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,chest_press_machine,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+chest_row,Tirage haltères poitrine sur banc,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+chinup,Tractions supination,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+clean_jerk,Épaulé-jeté,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+close_bench,Développé couché prise rapprochée,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20|bench,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+cossack,Squat cosaque,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+crunch,Petit enroulement abdominal,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_bench,Développé couché avec haltères,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_clean,Épaulé avec deux haltères,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_fly,Écartés avec haltères au banc,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_front_squat,Squat avant avec deux haltères,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_hang_clean,Épaulé haltères depuis la suspension,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_lunge,Fentes arrière avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_press,Développé épaules avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_push_jerk,Jeté en puissance avec haltères,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_push_press,Développé haltères avec impulsion,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_rdl,Soulevé de terre roumain avec haltères,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_row,Tirage d’un haltère avec appui,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db|bench,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_snatch,Arraché à un haltère,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,single_db,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_step_up,Montée sur box avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|box,PAIR,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+db_thruster,Thruster avec deux haltères,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+dead_bug,Insecte mort alterné,P1,4,4,8,,False,ESSENTIAL,True,False,False,True,True,,,True,CORE,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+dead_hang,Suspension à la barre,P1,0,0,0,hang_max,False,ESSENTIAL,True,False,False,True,True,pullbar,,False,WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+deadlift,Soulevé de terre à la barre,P4,0,0,0,,True,FULL,False,False,True,True,True,bar20,BAR_TOTAL,False,,GUIDE EXISTANT|ALIASES À ARBITRER
+diamond_pushup,Pompes prise rapprochée,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+dips,Dips aux barres parallèles,P1,0,0,0,dips_max,False,ESSENTIAL,True,False,False,True,True,dipbars,,False,WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+double_calf,Élévations des mollets sur deux pieds,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+double_under,"Corde à sauter, double tour",P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,jump_rope,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ez_curl,Curl à la barre EZ,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,ez,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+face_pull,Tirage à la corde vers le visage,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+farmer,Marche du fermier,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+floor_press,Développé avec haltères au sol,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+front_plank,Gainage sur avant-bras,P1,0,0,0,plank_120,False,ESSENTIAL,True,False,False,True,True,,,False,WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+front_rack_lunge,Fentes en position front rack,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20,BAR_TOTAL,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+front_raise,Élévations frontales avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+front_squat,Squat avant à la barre,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20|rack,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ghd_hip_extension,Extension de hanche sur GHD,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,ghd,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ghd_situp,Redressement du buste sur GHD,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,ghd,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+goblet_squat,Squat gobelet,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,kettlebell,OBJECT,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+good_morning,Inclinaison du buste barre sur le dos,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20|rack,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hack_squat,Squat à la machine hack,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,hack_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hammer_curl,Curl marteau,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+handstand,Équilibre sur les mains face au mur,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,wall,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+handstand_walk,Marche sur les mains,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hang_power_clean,Épaulé en puissance depuis la suspension,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hang_snatch,Arraché en puissance depuis la suspension,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hanging_knee,Relevé de genoux suspendu,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hip90,Rotations de hanche assises,P2,1,1,2,,False,ESSENTIAL,True,False,False,True,True,,,True,MAIN|MOBILITY|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hip_abduction,Abduction de hanche à la machine,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,abduction_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hip_adduction,Adduction de hanche à la machine,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,adduction_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hip_hinge,Charnière de hanche sans charge,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hip_stretch,Étirement doux des fléchisseurs de hanche,P2,1,1,1,,False,ESSENTIAL,True,False,False,True,True,,,True,MOBILITY,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hip_thrust,Extension de hanche sur banc à la barre,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20|bench,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hollow_hold,Maintien en cuillère jambes allongées,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hollow_rock,Balancement en cuillère,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hollow_tuck,Gainage creux groupé,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+hspu,Pompes en équilibre au mur strictes,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,wall,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+incline_bar_bench,Développé incliné à la barre,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20|bench|rack,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+incline_curl,Curl incliné avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+incline_db_bench,Développé incliné avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells|bench,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+incline_pushup,Pompes inclinées sur banc,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bench,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+inverted_row,Tirage inversé sous barre,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,rack,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kb_american,Balancement de kettlebell au-dessus de la tête,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,kettlebell,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kb_clean,Épaulé avec kettlebell à un bras,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,kettlebell,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kb_deadlift,Soulevé de terre avec kettlebell,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,kettlebell,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kb_snatch,Arraché de kettlebell à un bras,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,kettlebell,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kb_swing,Balancement de kettlebell à hauteur de poitrine,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,kettlebell,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+kip_swing,Balancement gymnique à la barre,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kipping_pullup,Tractions avec balancement gymnique,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+kipping_toes_bar,Pieds à la barre avec balancement,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+knee_march,Marche avec montée de genou,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+knee_pushup,Pompes sur les genoux,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+knees_elbows,Genoux aux coudes stricts,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+l_sit,Équerre sur parallettes,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,parallettes,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+landmine_press,Développé à la landmine à un bras,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,landmine,ADDED_UNKNOWN_TARE,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+lat_pulldown,Tirage vertical devant la poitrine,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,lat_machine,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+lateral_lunge,Fente latérale,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+lateral_raise,Élévations latérales avec haltères,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+leg_curl,Flexion des jambes assise,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,leg_curl_machine,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+leg_extension,Extension des jambes assise,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,leg_extension_machine,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+leg_press,Presse à cuisses,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,leg_press_machine,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+leg_swing,Balancements de jambe contrôlés,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+low_row,Tirage horizontal à la poulie,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+lying_leg_curl,Flexion des jambes allongée,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,lying_curl_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+medball_clean,Épaulé de médecine-ball,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,wallball,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+mountain_climber,Montées de genoux en planche,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+neutral_pullup,Tractions prise neutre,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,neutral_bar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+overhead_lunge,Fentes haltère au-dessus de la tête,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,single_db,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+overhead_squat,Squat barre au-dessus de la tête,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+overhead_triceps,Extension triceps au-dessus de la tête,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pallof,Poussée antirotation,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pec_deck,Écartés à la machine,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,pecdeck_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pike_pushup,Pompes en V,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pistol,Squat sur une jambe,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+power_clean,Épaulé en puissance depuis le sol,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+power_snatch,Arraché en puissance,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+preacher_curl,Curl au pupitre,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db|preacher,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pullover,Pull-over avec haltère,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db|bench,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pullup,Tractions pronation,P1,1,1,3,pullup_max,True,FULL,False,False,True,True,True,pullbar,,False,MAIN|WARMUP,GUIDE EXISTANT
+push_jerk,Jeté en puissance,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+push_press,Développé avec impulsion des jambes,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+pushup,Pompes au sol,P1,1,1,3,pushup_120|pushup_max,True,FULL,False,False,True,True,True,,,False,MAIN|WARMUP,GUIDE EXISTANT
+reverse_crunch,Enroulement du bassin au sol,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+reverse_curl,Curl prise pronation,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,ez,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+reverse_fly,Oiseau buste incliné avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+reverse_lunge,Fente arrière,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+reverse_pec_deck,Oiseau à la machine,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,pecdeck_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ring_dip,Dips aux anneaux,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,rings,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ring_muscleup,Muscle-up strict aux anneaux,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,rings,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ring_pushup,Pompes aux anneaux,P3,0,0,0,,False,ESSENTIAL,True,True,False,True,True,rings,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+ring_row,Tirage aux anneaux,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,rings,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+rope_climb,Montée de corde avec verrouillage des pieds,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,climb_rope,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+rower,Rameur ergomètre,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,rower,,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+run,Course facile,P1,1,3,3,cooper_720|leger_20m|run_10k|run_15k|run_21k|run_30k|run_42k|run_5k,False,ESSENTIAL,True,False,False,True,True,,,False,COOLDOWN|MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+scap_pull,Traction scapulaire,P2,1,1,1,,False,ESSENTIAL,True,False,False,True,True,pullbar,,False,WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+scap_pushup,Pompes scapulaires,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+shoulder_machine,Développé épaules à la machine,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,shoulder_machine,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+shoulder_tap,Touches d’épaules en appui,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+shrug,Haussement d’épaules avec haltères,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,dumbbells,PAIR,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+side_plank,Gainage latéral,P2,1,1,2,,False,ESSENTIAL,True,False,False,True,True,,,True,CORE,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+single_bridge,Pont fessier sur une jambe,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+single_rdl,Soulevé de terre roumain sur une jambe,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+single_under,"Corde à sauter, un tour",P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,jump_rope,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+sit_stand,Assis-debout sur banc,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bench,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+situp,Redressement du buste au sol,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+skierg,Ergomètre de ski,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,skierg,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+skullcrusher,Extension triceps allongée,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,ez|bench,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+slam_ball,Lancer de ballon au sol,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,slam_ball,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+sled_pull,Tirage de traîneau à la corde,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,sled|rope,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+sled_push,Poussée de traîneau,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,sled,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+smith_squat,Squat guidé à la Smith machine,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,smith,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+snatch_balance,Chute d’arraché,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20|rack,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+split_jerk,Jeté en fente,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+split_squat,Fente statique,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+squat,Squat au poids du corps,P2,2,2,5,,False,ESSENTIAL,True,False,False,True,True,,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+squat_clean,Épaulé en flexion,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+squat_snatch,Arraché en flexion,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+step_up,Montée sur marche basse,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,box,,True,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+straight_pulldown,Tirage bras allongés à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+strict_press,Développé militaire à la barre,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+suitcase,Marche valise à une main,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+sumo_deadlift,Soulevé de terre sumo,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+sumo_high_pull,Soulevé sumo et tirage haut,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+sumo_squat,Squat sumo avec kettlebell,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,kettlebell,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+tbar_row,Tirage à la T-bar,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,landmine,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+thoracic,Rotation thoracique couchée,P2,2,2,3,,False,ESSENTIAL,True,False,False,True,True,,,True,MAIN|MOBILITY,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+thruster,Squat avant et développé enchaînés,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+toes_bar,Pieds à la barre stricts,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,pullbar,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+trap_deadlift,Soulevé de terre avec trap bar,P3,0,0,0,,False,ESSENTIAL,True,False,False,True,True,trapbar,ADDED_UNKNOWN_TARE,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+triceps_kickback,Extension triceps buste incliné,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db|bench,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+triceps_pushdown,Extension des triceps à la poulie,P2,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+turkish_getup,Relevé turc avec haltère,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,single_db,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+vup,Fermeture en V,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+walk,Marche facile,P1,6,12,12,,False,ESSENTIAL,True,False,False,True,True,,,False,COOLDOWN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+walking_lunge,Fentes marchées,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+wall_ball,Squat et lancer de ballon au mur,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,wallball,OBJECT,False,,FICHE ESSENTIELLE EXISTANTE|ALIASES À ARBITRER|VISUEL 2027 MANQUANT
+wall_pushup,Pompes au mur,P2,1,1,2,,False,ESSENTIAL,True,False,False,True,True,,,False,MAIN|WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+wall_slide,Glissement des bras au mur,P1,4,4,4,,False,ESSENTIAL,True,False,False,True,True,,,False,WARMUP,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+wall_walk,Marche au mur sur les mains,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,wall,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+woodchop,Rotation diagonale à la poulie,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,cable,MACHINE,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+wrist_curl,Flexion du poignet avec haltère,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db|bench,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+wrist_extension,Extension du poignet avec haltère,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,single_db|bench,OBJECT,True,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+wrist_rocks,Préparation des poignets en appui,P4,0,0,0,,False,ESSENTIAL,True,False,False,True,True,,,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT
+zercher_squat,Squat Zercher depuis le rack,P4,0,0,0,,False,ESSENTIAL,True,True,False,True,True,bar20|rack,BAR_TOTAL,False,,FICHE ESSENTIELLE EXISTANTE|VISUEL 2027 MANQUANT

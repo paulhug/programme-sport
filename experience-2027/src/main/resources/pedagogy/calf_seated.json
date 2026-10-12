@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "calf_seated",
+ "purposeFr": "Renforcer les mollets genoux fléchis, assis à la machine.",
+ "setup": [
+  "Avant-pieds sur le support, talons dans le vide.",
+  "Coussin réglé sur le bas des cuisses, genoux fléchis."
+ ],
+ "execution": [
+  "Déverrouillez la sécurité, puis levez les talons au plus haut.",
+  "Descendez lentement dans une amplitude contrôlée, sans rebond.",
+  "Remettez la sécurité avant de sortir."
+ ],
+ "breathingFr": "Soufflez en montant les talons, inspirez en descendant.",
+ "tempoFr": "Montée en une seconde, arrêt bref en haut, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Les talons montent et descendent sans rebond.",
+  "La pression passe par la base du gros orteil.",
+  "Les genoux restent immobiles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Rebondir en bas.",
+   "fixFr": "Marquez un bref arrêt en bas avant de remonter."
+  },
+  {
+   "errorFr": "Rouler les pieds vers l’extérieur.",
+   "fixFr": "Gardez l’appui sur la base du gros orteil."
+  }
+ ],
+ "feelFr": "Un travail dans le mollet, en profondeur.",
+ "stopFr": "Arrêtez en cas de douleur au tendon d’Achille ou à la voûte plantaire.",
+ "easierFr": "Réduisez la charge et l’amplitude.",
+ "harderFr": "Allongez l’arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

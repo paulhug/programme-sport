@@ -119,6 +119,15 @@ class MapHttpTest {
         }
     }
 
+    @Test fun offlineExtractNeverUsesOrWritesAnUnencryptedResponseCache() = runBlocking {
+        val cache=Files.createTempDirectory("sport-map-private-").toFile()
+        try {
+            val http=MapHttp(cache) { Response(200,"SYNTHETIC PRIVATE MAP EXTRACT") }
+            assertEquals("SYNTHETIC PRIVATE MAP EXTRACT",http.text("https://data.geopf.fr/wfs/ows?test",cacheResponse=false))
+            assertTrue(cache.listFiles()!!.isEmpty())
+        } finally {cache.deleteRecursively()}
+    }
+
     private class PendingResponse : Response(200, "late old result") {
         val started = CountDownLatch(1)
         val release = CountDownLatch(1)

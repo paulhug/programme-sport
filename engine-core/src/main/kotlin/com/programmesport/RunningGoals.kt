@@ -21,6 +21,54 @@ object RunningGoals {
         return base.copy(id="custom-distance-$metres", name="Course libre · $km km", metric="run_custom_${metres}_seconds",
             guided=base.guided!!.copy(distanceM=distance))
     }
+    /** "5:13/km". One implementation, shared by the roadmap, the assistant review and the
+     *  goal drafts, so a pace is never formatted two different ways in the product. */
+    fun paceLabel(secondsPerKm: Double): String {
+        require(secondsPerKm.isFinite() && secondsPerKm > 0)
+        val rounded = Math.round(secondsPerKm).toInt()
+        return "${rounded / 60}:${(rounded % 60).toString().padStart(2, '0')}/km"
+    }
+
+    /** "1 h 45 min" / "48 min 30 s". */
+    fun durationLabel(totalSeconds: Double): String {
+        require(totalSeconds.isFinite() && totalSeconds > 0)
+        return HumanDuration.seconds(totalSeconds)
+    }
+
+    /** The catalogue protocol for this exact distance, or a custom one. Single place where a
+     *  distance becomes a metric, so a goal built here is always resolvable by [protocol]. */
+    fun protocolForDistance(pack: Pack, distanceM: Double): TestProtocol =
+        protocols(pack).find { it.guided?.mode == BenchmarkMode.RUN_TIME && it.guided?.distanceM == distanceM }
+            ?: customProtocol(pack, distanceM)
+
+    /**
+     * Builds the canonical timed running [Goal] for a request.
+     *
+     * This is the piece the conversational layer was missing: it produces a goal whose
+     * `metric`/`unit` [protocol] can resolve, which is what lets [AdaptiveRoadmapEngine] show a
+     * real plan with a figured pace. Creating such a goal with `metric = "custom_progress"`
+     * — as the assistant did until 0.33 — silently produced a goal with no reachable roadmap.
+     */
+    fun timedGoal(pack: Pack, request: RunningGoalRequest, now: Long, id: String, priority: Double = 1.0): Goal {
+        val protocol = protocolForDistance(pack, request.distanceM)
+        require(validTarget(protocol, request.targetSeconds)) { "Temps cible hors des valeurs acceptées pour cette distance." }
+        val km = java.math.BigDecimal.valueOf(request.distanceM / 1000).stripTrailingZeros().toPlainString().replace('.', ',')
+        return Goal(
+            id = id,
+            name = "Course · $km km" + (request.targetSeconds?.let { " en ${durationLabel(it)}" } ?: ""),
+            quality = "run",
+            metric = protocol.metric,
+            target = request.targetSeconds,
+            unit = "s",
+            priority = priority,
+            deadline = request.deadline,
+            status = GoalStatus.ACTIVE,
+            created = now,
+            modified = now,
+            lowerIsBetter = true,
+        )
+    }
+
     fun protocol(pack: Pack, goal: Goal): TestProtocol? = customDistance(goal)?.let { customProtocol(pack,it) } ?: protocols(pack).find {
         it.metric == goal.metric && goal.unit in when (unit(it)) {
             "s" -> setOf("s", "secondes")

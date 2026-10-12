@@ -6,7 +6,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -32,9 +31,10 @@ class CoachCycleJourneyTest {
         compose.onNode(hasText(value) and hasAnyAncestor(isPopup())).performClick()
     }
     private fun setup() {
-        runBlocking {vm().repo.reset();vm().repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))}
+        val model = vm()
+        compose.repositoryFixture {model.repo.reset();model.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))}
         settled {vm().state.value.loaded && vm().state.value.settings.easyPace==390}
-        compose.onNodeWithTag("shortcut-coach").performScrollTo().performClick()
+        compose.openProductDestination("coach")
         compose.waitUntil(15000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
     }
     private fun capture(name:String) {
@@ -56,7 +56,7 @@ class CoachCycleJourneyTest {
         val goal=vm().state.value.goals.first {it.exerciseTarget?.exercise=="pullup"}
         assertEquals(15.0,goal.target!!,0.0)
         field("Rechercher un objectif","tractions")
-        click("Mettre en pause : ${goal.name}")
+        compose.manageGoal(vm(), goal.name, "goal-action-pause")
         settled {vm().state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
         choose("Filtrer les objectifs",goalLabel(GoalStatus.PAUSED))
         compose.onNodeWithText("1 objectif(s) correspondant(s)").performScrollTo().assertExists()
@@ -91,7 +91,7 @@ class CoachCycleJourneyTest {
         val model=vm();val r=Coach.build(model.pack,model.state.value.input(model.pack),emptyList(),System.currentTimeMillis())
         assertTrue(r.candidates.all {Coach.estimateMinutes(it)<=30})
         val now=System.currentTimeMillis();val a=Activity("climb","climb",now,"UTC",duration=3600,rpe=6.0,sources=emptyList())
-        runBlocking {model.repo.put("activity",a.id,Codec.json.encodeToString(a),a.at)}
+        compose.repositoryFixture {model.repo.put("activity",a.id,Codec.json.encodeToString(a),a.at)}
         settled {model.state.value.activities.size==1}
         assertFalse(CoachPreferences.active(model.state.value.input(model.pack),now))
         choose("Vue du Coach","Besoins par qualité")
@@ -108,7 +108,7 @@ class CoachCycleJourneyTest {
         setup();val model=vm();val now=System.currentTimeMillis()
         val pull=Goal("pull","Tractions","pull","exercise_pullup_reps",15.0,"répétitions",1.5,null,GoalStatus.ACTIVE,now,now,exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS))
         val grip=Goal("grip","Grip durable","grip","general_grip",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
-        runBlocking {model.repo.createGoals(listOf(pull,grip))}
+        compose.repositoryFixture {model.repo.createGoals(listOf(pull,grip))}
         settled {model.state.value.goals.size==2}
         compose.onNodeWithText("Exercice · Tractions").performScrollTo().assertExists().performClick()
         settled {model.state.value.settings.coachGoalIds==setOf("grip")}
@@ -123,7 +123,7 @@ class CoachCycleJourneyTest {
     @Test fun CoachHeadingsAndGoalSelectionsExposeAccessibleSemantics() {
         setup();val model=vm();val now=System.currentTimeMillis()
         val goal=Goal("grip","Grip durable","grip","general_grip",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
-        runBlocking {model.repo.createGoals(listOf(goal))}
+        compose.repositoryFixture {model.repo.createGoals(listOf(goal))}
         settled {model.state.value.goals.size==1}
         val heading=compose.onNodeWithText("Coach multisport").fetchSemanticsNode()
         assertTrue(heading.config.contains(SemanticsProperties.Heading))
@@ -132,7 +132,7 @@ class CoachCycleJourneyTest {
     }
     @Test fun AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap() {
         setup();val model=vm();val now=System.currentTimeMillis();val day=86400000L
-        runBlocking {
+        compose.repositoryFixture {
             val g=Goal("weight","Poids suivi","aerobic","weight",72.0,"kg",1.0,null,GoalStatus.ACTIVE,now,now,lowerIsBetter=true)
             model.repo.createGoals(listOf(g))
             listOf(Observation("a","weight",80.0,"kg",now-day,"UTC",Source(Origin.MANUAL,"Balance A",at=now-day)),Observation("b","weight",76.0,"kg",now,"UTC",Source(Origin.MANUAL,"Balance A",at=now)),Observation("c","weight",95.0,"kg",now-1000,"UTC",Source(Origin.MANUAL,"Balance B",at=now-1000))).forEach {model.repo.put("observation",it.id,Codec.json.encodeToString(it),it.at)}

@@ -1,0 +1,178 @@
+{
+  "sourceParent": "506244e37d0edf5d79da9850ae91854279ace5dd",
+  "dirtyFixtureCorrection": true,
+  "level": "Robolectric API34/36",
+  "result": "failure",
+  "tests": 28,
+  "failures": 2,
+  "cause": "New fixture left Today for the catalog, but had not navigated back to the live benchmark before testing its review form",
+  "reports": [
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "9976d0649ecfef473dbdbe6cb0944d0142bb571c7aed17bedb365b95d26f147b",
+      "cases": [
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+          "failure": [
+            "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+          ]
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+          "failure": []
+        },
+        {
+          "name": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+          "failure": [
+            "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+          ]
+        },
+        {
+          "name": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "cd1665ecfc6096c4aa54a61bf78930ed5b7ae2e052130e92e64898e617e16784",
+      "cases": [
+        {
+          "name": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+          "failure": []
+        },
+        {
+          "name": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+          "failure": []
+        },
+        {
+          "name": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+          "failure": []
+        },
+        {
+          "name": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+          "failure": []
+        },
+        {
+          "name": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+          "failure": []
+        },
+        {
+          "name": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+          "failure": []
+        },
+        {
+          "name": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+          "failure": []
+        },
+        {
+          "name": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "d2419033b61692a3457b67b2415f1e7525e789197eb7e795da6d5d5ed941eac7",
+      "cases": [
+        {
+          "name": "cancellationDiscardsPendingSecretAndImport[34]",
+          "failure": []
+        },
+        {
+          "name": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+          "failure": []
+        },
+        {
+          "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+          "failure": []
+        },
+        {
+          "name": "cancellationDiscardsPendingSecretAndImport",
+          "failure": []
+        },
+        {
+          "name": "encryptedExportWrongPasswordAndExplicitRestore",
+          "failure": []
+        },
+        {
+          "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.RepositoryFixturePumpTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "b45b3313dd89cfa9e632a448d7ef7e5669e02f7255a45c83009c6496eb0702f3",
+      "cases": [
+        {
+          "name": "completedFixtureDoesNotRequireAnActiveMainProducerToStop[34]",
+          "failure": []
+        },
+        {
+          "name": "completedFixtureDoesNotRequireAnActiveMainProducerToStop",
+          "failure": []
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "ce0574ab30d357f927df596f93c5fe076e75cdfd79ce5c53dc60e59768eca3a6",
+      "cases": [
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+          "failure": []
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray[34]",
+          "failure": []
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+          "failure": []
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+          "failure": []
+        },
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+          "failure": []
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray",
+          "failure": []
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+          "failure": []
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState",
+          "failure": []
+        }
+      ]
+    }
+  ],
+  "logSha256": "06e3d172ff0f48d8cb595ca7791317102698afad90ce1205db90d7793ac9995c"
+}

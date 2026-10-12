@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantHealthArchiveTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-04T11:54:52.444Z" hostname="683851a5e427" time="4.136">
+  <properties/>
+  <testcase name="restingRecordsUseDedicatedIndexedFamilyAndIgnoreOrdinaryHeartRate" classname="com.programmesport.adaptive.AssistantHealthArchiveTest" time="3.181"/>
+  <testcase name="disabledAccessAndUnrelatedQuestionsNeverOpenArchiveAndCannotCreateJournalObjects" classname="com.programmesport.adaptive.AssistantHealthArchiveTest" time="0.279"/>
+  <testcase name="recentSearchCrossesEmptyMonthsAndReopensWithoutMovingMarchToImportDate" classname="com.programmesport.adaptive.AssistantHealthArchiveTest" time="0.156"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,125 @@
+{
+  "base_work": "93720812e760548d23adc1e9a1b9feb2d053f06c",
+  "local_snapshot_not_remote_ancestry": "e76c226c130098c23ed7524bdb833024b847bc49",
+  "reports": [
+    {
+      "class_name": "com.programmesport.ObjectSearchTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "7309617a0d84af0daa1aa2578d7a75d287fd6ecf1b13514a856ebac95d1fab7a"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.AppObjectSearchTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "4308975d462428e1c4d53b662d4691453e80fbf3b6156464fb5628b4a3fbf1e7"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.Health2027JourneyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "9c77387b9c307b4534a5eea82fd4fff45ddd04268b6f3a15e0fde533463fd656"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.HealthDenseSearchJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "c5bb2522078cb0b51cd8406e76b59bd3298ee92b5944374c9a2d2d79c60f93fd"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.HealthReadCacheTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "ef4f8392c956133c8824b101e1a35c71e5a55207b6cd2c1fa3f8aff1b12107fb"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.HealthSearchCompletionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "5922c8e0219687d8836ed064545ce3427993a50560768535db5913918811e2fc"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.HealthSummaryRecipeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "45317901b9269cd267a7aff3ac4c5b3d5ce0dd7144092959b7188c56d2eea24e"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "38bf241122520ebd545f92e5525f6a8644874e671061d7cbf59b9fe2a98e584a"
+    },
+    {
+      "class_name": "com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "bc6bd4dbf6d308eaaccfdcdf68a098ada9118d1af683f3fe738bf53f20b67c43"
+    },
+    {
+      "class_name": "com.programmesport.production.ProductionReserveTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "bfbc7ce16ed0178aac3a271a9645d4d1b8502bc700501a8e94ff7b2119d89d04"
+    }
+  ],
+  "source_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "e588b18a11aaaed651b0a5dee5629f94c72f358858d35b135c0c6ff96586a32d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppObjectSearch.kt": "ff490c4e08e42f7697415373f88a9002efe066a11f4efa1197049bf60b37af0d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt": "93161728bffa1eb625af6a2dba74e62f32139530a32132b8411fc85d875eb9f6",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt": "a46efa6793f4074e3ce8e062aad174f90d71a671cf57c116d490ee8b64f39cf9",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt": "45f75167517536734de2dde4050b3c4ceaa74ae72013687ea570626546ae5e7b",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "4fbacbad2cb81cd3ad49da72a455faa7c8ec3df8649495316bf9c2751e4e4489",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "d4d6bf5c3f2686822d54a246ef83bf6e3c778b8a08d66a8c9b78817dfc7a7f9a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt": "83f025f286c44ec07c2f77da79b64906dc0e643429543a5ef4a3b122441edded",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt": "3b93454b34e53e7f5595a77f42dfda05b8870ecf10d5faf6baa3c047bd039c83",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDenseSearchJourneyTest.kt": "b16b36c9f2a0ec560851f73779305a8f27d21fb843f449ddba346d1b32def855",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSearchCompletionTest.kt": "c67354f26a685a3f2e26e594602c9efac11f6d29a1b9f01d1e8d3a5105352d97",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AppObjectSearchTest.kt": "efc7c20ca298183c0a94abe924faeb006ebb528aba20198a44f0b44277ed3c41",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressGoalLifecycleJourneyTest.kt": "f4c987a99afb4d43b28880004629fcdb288756aeded4a4555aa0963edc99623e",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "71e3c1950ba3dd59c55701218e5ddb68538e2a1e0680431f19d93d7486a48bce",
+    "engine-core/src/main/kotlin/com/programmesport/ObjectSearch.kt": "01b44ec8bc60ab2ab7575a90364a7df323c3697b072eb09e276ff0b459c1c84c",
+    "engine-core/src/test/kotlin/com/programmesport/ObjectSearchTest.kt": "e69dc7c8ad2ba3106007e8f231f748e905f64dcf5371281593496554391521c4",
+    "tools/experience-reserve/kotlin/ObjectSearchBridge.kt": "cd80bfc687b7856a8c77a5f11fde2d4099a9433fb026d96e38d5a5c73ec4b931"
+  },
+  "level": "JVM and Robolectric API34 Framework SQLite / Compose Skia; not ART SQLCipher, Keystore or Galaxy",
+  "distinct_cases": 42,
+  "new_native_platform_cases": 0,
+  "new_APK": false,
+  "commands": [
+    "./gradlew --dependency-verification=strict :engine-core:test --tests com.programmesport.ObjectSearchTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthSearchCompletionTest --tests com.programmesport.adaptive.HealthDenseSearchJourneyTest --tests com.programmesport.adaptive.Health2027JourneyTest --tests com.programmesport.adaptive.HealthSummaryRecipeTest --tests com.programmesport.adaptive.HealthReadCacheTest --tests com.programmesport.adaptive.AppObjectSearchTest --tests com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest --tests com.programmesport.adaptive.Progress2027JourneyTest",
+    "./gradlew --dependency-verification=strict :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthSearchCompletionTest --tests com.programmesport.adaptive.HealthDenseSearchJourneyTest --tests com.programmesport.adaptive.Health2027JourneyTest",
+    "./gradlew --dependency-verification=strict -I tools/experience-reserve/reserve.init.gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest :experience-2027:test --tests com.programmesport.production.ProductionReserveTest.searchFindsActualExercisesAndDoesNotExposePrivateObjectsWithoutScope :experience-2027:exportExperienceReserve",
+    "python tools/experience-reserve/exercise_packets.py export --exercise bench neutral_pullup bird_dog --output docs/generated/experience-reserve/exercises",
+    "python tools/experience-reserve/exercise_packets.py check docs/generated/experience-reserve/exercises/*.json",
+    "python tools/experience-reserve/reserve_view.py --check-preview docs/generated/experience-reserve/preview.html",
+    "python tools/check_destinations.py",
+    "python tools/check_compose_imports.py",
+    "python tools/check_duplicate_types.py",
+    "python tools/check_journal_kinds.py",
+    "python tools/check_repository.py --output docs/evidence/functional-completion-2027/index-scan.json"
+  ],
+  "failed_attempts": [
+    "Compilation iterations fixed (non-serializable envelope, suspend call in progress callback, changed dependency during build). Final strict compilation passed.",
+    "Private-scope assertion incorrectly excluded legitimate public destination matches; changed assertion to inspect private kinds.",
+    "Revision fixture changed value without newer provider metadata and correctly remained a conflict; fixture now declares modifiedAt/version; archive rules unchanged."
+  ],
+  "logs_sha256": {
+    "functional-completion-tests.log": "9ae86046554400d3a7d51fd2e8008ab7ecf11b55c74797a3318e0f7bbeaf5954",
+    "functional-health-final-tests.log": "808448172a62f3f6228de8f39d880c4ebc9363c88af1ef6eb65fd190b63ef3ca",
+    "functional-recreation-export-tests.log": "cfe61abe65449cb0f6006c2687870e95f7dc33fb49fd8c666de72d1b090ba16e"
+  },
+  "claude_initial_read_only": "f87ab65d17050e384e036082ef63494c2665b0c7",
+  "claude_prefinal_read_only": "064e6d79d9be82a22b56dbe2ec99ee6e75cb52e2",
+  "repository_scan": "index only, no finding; remote/full-history gate not executed"
+}

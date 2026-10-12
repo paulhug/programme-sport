@@ -1,0 +1,2431 @@
+{
+  "exercises": [
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "airbike"
+      ],
+      "exercise_id": "airbike",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "wall"
+      ],
+      "exercise_id": "ankle",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "arch_hold",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "arm_circle",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · cercles des épaules"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "frontseat|db"
+      ],
+      "exercise_id": "arnold_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "roman"
+      ],
+      "exercise_id": "back_extension",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell|rack"
+      ],
+      "exercise_id": "back_squat",
+      "explorer_authoritative": true,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "bar_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "musclebar"
+      ],
+      "exercise_id": "bar_muscleup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · phases de transition"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "bar_rdl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "bar_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "battlerope"
+      ],
+      "exercise_id": "battle_rope",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "bear_crawl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "bench"
+      ],
+      "exercise_id": "bench",
+      "explorer_authoritative": true,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "farmer"
+      ],
+      "exercise_id": "biceps_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "bike"
+      ],
+      "exercise_id": "bike_easy",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "bird_dog",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "jumpbox"
+      ],
+      "exercise_id": "box_jump",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell|boxsquat"
+      ],
+      "exercise_id": "box_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "breathing",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "bridge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "broad_jump",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db|rearbench"
+      ],
+      "exercise_id": "bulgarian_split",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "burpee",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 5,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor",
+        "groundbar"
+      ],
+      "exercise_id": "burpee_bar",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor",
+        "jumpbox"
+      ],
+      "exercise_id": "burpee_box",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "burpee_step",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 5,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "butterfly_pullup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "cablehigh"
+      ],
+      "exercise_id": "cable_crunch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "cablelow"
+      ],
+      "exercise_id": "cable_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "dualcable"
+      ],
+      "exercise_id": "cable_fly",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "anklecable"
+      ],
+      "exercise_id": "cable_kickback",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "cablelowright"
+      ],
+      "exercise_id": "cable_lateral",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "calf"
+      ],
+      "exercise_id": "calf",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|seatedcalf"
+      ],
+      "exercise_id": "calf_seated",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "catcow"
+      ],
+      "exercise_id": "cat_cow",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "pullbar|chestbar"
+      ],
+      "exercise_id": "chest_bar",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|chestmachine"
+      ],
+      "exercise_id": "chest_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "chestbench|db"
+      ],
+      "exercise_id": "chest_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "pullbar|supination"
+      ],
+      "exercise_id": "chinup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "clean_jerk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 6,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "bench"
+      ],
+      "exercise_id": "close_bench",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "cossack",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "crunch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "lyingbench|db"
+      ],
+      "exercise_id": "db_bench",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "topbench|db"
+      ],
+      "exercise_id": "db_fly",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue du dessus · bras vers le plafond raccourcis par la perspective"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_front_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_hang_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_lunge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_push_jerk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_push_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "farmer"
+      ],
+      "exercise_id": "db_rdl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rowbench|single_db"
+      ],
+      "exercise_id": "db_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "single_db"
+      ],
+      "exercise_id": "db_snatch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db|step"
+      ],
+      "exercise_id": "db_step_up",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "db_thruster",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 5,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "dead_bug",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "pullbar"
+      ],
+      "exercise_id": "dead_hang",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · maintien immobile"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "deadlift",
+      "explorer_authoritative": true,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "diamond_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "dipbars"
+      ],
+      "exercise_id": "dips",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "calf"
+      ],
+      "exercise_id": "double_calf",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "doublejumprope"
+      ],
+      "exercise_id": "double_under",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ez"
+      ],
+      "exercise_id": "ez_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "facecable"
+      ],
+      "exercise_id": "face_pull",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · poulie devant vous"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "farmer"
+      ],
+      "exercise_id": "farmer",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "floor_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "front_plank",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "front_rack_lunge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "front_raise",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell|rack"
+      ],
+      "exercise_id": "front_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ghd"
+      ],
+      "exercise_id": "ghd_hip_extension",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ghd"
+      ],
+      "exercise_id": "ghd_situp",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "goblet"
+      ],
+      "exercise_id": "goblet_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell|rack"
+      ],
+      "exercise_id": "good_morning",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "hack"
+      ],
+      "exercise_id": "hack_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "hammer_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "handwall"
+      ],
+      "exercise_id": "handstand",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "handstand_walk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "hang_power_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "hang_snatch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "hanging_knee",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "hip90",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · rotations des hanches"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "frontseat|abduction"
+      ],
+      "exercise_id": "hip_abduction",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "frontseat|adduction"
+      ],
+      "exercise_id": "hip_adduction",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "hip_hinge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "hip_stretch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "hipbench|hipbar"
+      ],
+      "exercise_id": "hip_thrust",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "hollow_hold",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "hollow_rock",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "hollow_tuck",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rightwall|headpad"
+      ],
+      "exercise_id": "hspu",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "inclined|barbell"
+      ],
+      "exercise_id": "incline_bar_bench",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "inclined|db"
+      ],
+      "exercise_id": "incline_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "inclined|db"
+      ],
+      "exercise_id": "incline_db_bench",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "incline"
+      ],
+      "exercise_id": "incline_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "lowbar"
+      ],
+      "exercise_id": "inverted_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "kettlebell"
+      ],
+      "exercise_id": "kb_american",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "kettlebell_single"
+      ],
+      "exercise_id": "kb_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "kettlebell"
+      ],
+      "exercise_id": "kb_deadlift",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "kettlebell_single"
+      ],
+      "exercise_id": "kb_snatch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "kettlebell"
+      ],
+      "exercise_id": "kb_swing",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "kip_swing",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "kipping_pullup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "kipping_toes_bar",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "knee_march",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "knee_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "knees_elbows",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "parallettes"
+      ],
+      "exercise_id": "l_sit",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "landmine"
+      ],
+      "exercise_id": "landmine_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|lat"
+      ],
+      "exercise_id": "lat_pulldown",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "lateral_lunge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "lateral_raise",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|legcurl"
+      ],
+      "exercise_id": "leg_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|legext"
+      ],
+      "exercise_id": "leg_extension",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "legpress"
+      ],
+      "exercise_id": "leg_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "wall"
+      ],
+      "exercise_id": "leg_swing",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "row"
+      ],
+      "exercise_id": "low_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "lyingbench|lyingcurl"
+      ],
+      "exercise_id": "lying_leg_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ball"
+      ],
+      "exercise_id": "medball_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "mountain_climber",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "neutralbar"
+      ],
+      "exercise_id": "neutral_pullup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "single_db"
+      ],
+      "exercise_id": "overhead_lunge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "overhead_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "single_db"
+      ],
+      "exercise_id": "overhead_triceps",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "pallof"
+      ],
+      "exercise_id": "pallof",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue oblique · la poulie tire latéralement"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "frontseat|pecdeck"
+      ],
+      "exercise_id": "pec_deck",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "pike_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "pistol",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "power_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "power_snatch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|preacher|single_db"
+      ],
+      "exercise_id": "preacher_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "lyingbench|single_db"
+      ],
+      "exercise_id": "pullover",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "pullbar"
+      ],
+      "exercise_id": "pullup",
+      "explorer_authoritative": true,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "push_jerk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "push_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "pushup",
+      "explorer_authoritative": true,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "reverse_crunch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ez"
+      ],
+      "exercise_id": "reverse_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "reverse_fly",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue oblique · bras sur les côtés"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "reverse_lunge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "frontseat|pecdeck"
+      ],
+      "exercise_id": "reverse_pec_deck",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de dos"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rings"
+      ],
+      "exercise_id": "ring_dip",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rings"
+      ],
+      "exercise_id": "ring_muscleup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · phases de transition"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rings"
+      ],
+      "exercise_id": "ring_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rings"
+      ],
+      "exercise_id": "ring_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "climbrope"
+      ],
+      "exercise_id": "rope_climb",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rower"
+      ],
+      "exercise_id": "rower",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 5,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "run",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "scap"
+      ],
+      "exercise_id": "scap_pull",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de dos · activation des omoplates"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "scap_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "frontseat|shouldermachine"
+      ],
+      "exercise_id": "shoulder_machine",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "shoulder_tap",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "db"
+      ],
+      "exercise_id": "shrug",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "side_plank",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "single_bridge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "single_db"
+      ],
+      "exercise_id": "single_rdl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "jumprope"
+      ],
+      "exercise_id": "single_under",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "sitstand"
+      ],
+      "exercise_id": "sit_stand",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "situp",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "skierg"
+      ],
+      "exercise_id": "skierg",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "lyingbench|ez"
+      ],
+      "exercise_id": "skullcrusher",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ball",
+        "ballground"
+      ],
+      "exercise_id": "slam_ball",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "sledrope"
+      ],
+      "exercise_id": "sled_pull",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "sled"
+      ],
+      "exercise_id": "sled_push",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell|smith"
+      ],
+      "exercise_id": "smith_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "snatch_balance",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "split_jerk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "split_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "squat_clean",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "squat_snatch",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "step"
+      ],
+      "exercise_id": "step_up",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "cablehigh"
+      ],
+      "exercise_id": "straight_pulldown",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "strict_press",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "single_db"
+      ],
+      "exercise_id": "suitcase",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "sumo_deadlift",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "sumo_high_pull",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "goblet"
+      ],
+      "exercise_id": "sumo_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face · appuis larges"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "landmine"
+      ],
+      "exercise_id": "tbar_row",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "mat"
+      ],
+      "exercise_id": "thoracic",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue du dessus · ouverture du thorax"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "barbell"
+      ],
+      "exercise_id": "thruster",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 5,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "highbar"
+      ],
+      "exercise_id": "toes_bar",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "trapbar"
+      ],
+      "exercise_id": "trap_deadlift",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "rowbench|single_db"
+      ],
+      "exercise_id": "triceps_kickback",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "cablehigh"
+      ],
+      "exercise_id": "triceps_pushdown",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "single_db"
+      ],
+      "exercise_id": "turkish_getup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 6,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "vup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "walk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "walking_lunge",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "ballflight|targetwall",
+        "ball|targetwall"
+      ],
+      "exercise_id": "wall_ball",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "wall"
+      ],
+      "exercise_id": "wall_pushup",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "backwall"
+      ],
+      "exercise_id": "wall_slide",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "handwall"
+      ],
+      "exercise_id": "wall_walk",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 4,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "cableleft"
+      ],
+      "exercise_id": "woodchop",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de face"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|wristbench|single_db|supination"
+      ],
+      "exercise_id": "wrist_curl",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "seat|wristbench|single_db|pronation"
+      ],
+      "exercise_id": "wrist_extension",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "floor"
+      ],
+      "exercise_id": "wrist_rocks",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    },
+    {
+      "accessible_fallback": true,
+      "apparatus": [
+        "zercher|rack"
+      ],
+      "exercise_id": "zercher_squat",
+      "explorer_authoritative": false,
+      "finite_coordinates": true,
+      "frame_count": 3,
+      "legacy_sketch": true,
+      "view_label": "Vue de profil"
+    }
+  ],
+  "schema": 1,
+  "source_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt": "a4061a09e0a3e0fbeb1d567fc952fa6a41721d39fecacfd783bc15a18d8301f4",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "7f46c43d16626e565fd68582861930db253628d8e2deecbf2f55a01066636fb1",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt": "69d4b26d522a3391e4df50dab5e0a2911379532a22a528deacb0d45a0eb7a4aa",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt": "4cea9131400bad1179900f70e726621405793b4fda36c7430297bca3c436acf9",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyInventoryPlatformTest.kt": "4c9eee2833b7fa204443640b315a0df328a20a486dcf6a5054c63c9d13276dce",
+    "content/src/main/kotlin/com/programmesport/ContentPack.kt": "f3d0d0dd098d155f09b32fdd37d6fc8e292bf707966e341cd1d9d686482afa45",
+    "content/src/main/resources/base-fr.json": "f7129a52de50ed3a2f608d9c5c3b09a97978d922a9872c118d7b6ccfa52d40a8",
+    "content/src/main/resources/base-fr.sha256": "77185c27c1955625e594c0cc6d490f544b92e2a018f2baaf9d22c58c4744bb8b"
+  }
+}

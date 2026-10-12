@@ -1,0 +1,72 @@
+package com.programmesport.adaptive
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import com.programmesport.experience.search.*
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.*
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class GlobalSearchIntegrationJourneyTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private fun ready():AppModel {
+        val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.repositoryFixture {vm.repo.reset()}
+        compose.awaitOrDump("Today prêt") {vm.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("find-feature").performClick()
+        compose.awaitOrDump("recherche globale") {compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isNotEmpty()}
+        return vm
+    }
+    private fun type(query:String)=compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement(query)
+    @Test fun realExerciseOpensAndBackPreservesTheSearchAndItsFocusContext() {
+        val vm=ready();assertFalse(vm.globalSearchContext.personal)
+        type("tractions")
+        compose.awaitOrDump("traction réelle") {compose.onAllNodesWithTag("global-search-hit-exercise-pullup").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-exercise-pullup").performScrollTo().performClick()
+        compose.awaitOrDump("fiche canonique") {compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithTag("exercise-sheet").fetchSemanticsNodes().isNotEmpty()}
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour au contexte") {compose.onAllNodesWithTag("global-search-hit-exercise-pullup").fetchSemanticsNodes().isNotEmpty()}
+        assertEquals("tractions",vm.globalSearchContext.query)
+        type("développée coucher")
+        compose.awaitOrDump("faute proche") {compose.onAllNodesWithTag("global-search-hit-exercise-bench").fetchSemanticsNodes().isNotEmpty()}
+    }
+    @Test fun explicitScopeFreshTombstonesAndSavedRouteOpenTheExactObject() {
+        val vm=ready()
+        val a=GeoPoint(44.66,6.77)
+        val route=RunningRoute("SEARCH_ROUTE_SYNTHETIC","Boucle synthétique des étangs",a,listOf(a,RouteMath.destination(a,400.0,90.0)),400.0,null,null,mode=RunMode.TRAIL,computedAt=1,closed=false,shape=RouteShape.ORDERED)
+        compose.repositoryFixture {vm.repo.put("route",route.id,Codec.json.encodeToString(route))}
+        type("étangs")
+        compose.onNodeWithTag("global-search-hit-route-${route.id}").assertDoesNotExist()
+        compose.onNodeWithTag("global-search-personal").performClick()
+        compose.awaitOrDump("scope activé") {compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isNotEmpty()}
+        val hit=SearchHit(SearchItem(SearchKind.ROUTE,route.id,"Old name",""),0,null,null)
+        compose.onNodeWithTag("global-search-hit-route-${route.id}").performScrollTo().performClick()
+        compose.awaitOrDump("parcours enregistré exact") {vm.routeController.state.value.selected?.id==route.id}
+        assertEquals(route,vm.routeController.state.value.selected)
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour de carte à recherche") {compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isNotEmpty()}
+        val updated=route.copy(name="Boucle synthétique des étangs révisée",distanceM=700.0,
+            points=listOf(a,RouteMath.destination(a,700.0,90.0)))
+        compose.repositoryFixture {vm.repo.put("route",route.id,Codec.json.encodeToString(updated))}
+        compose.awaitOrDump("nom révisé") {compose.onAllNodesWithText(updated.name).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-route-${route.id}").performScrollTo().performClick()
+        compose.awaitOrDump("même ID, nouvelle tête") {vm.routeController.state.value.selected==updated}
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour après révision") {compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {vm.repo.delete("route",route.id)}
+        compose.awaitOrDump("suppression reflétée") {compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isEmpty()}
+        assertNull(compose.repositoryFixture {vm.objectSearch.resolveGlobal(vm.pack,hit,true)})
+        compose.onNodeWithTag("global-search-personal").performClick()
+        assertFalse(vm.globalSearchContext.personal)
+        assertNull(compose.repositoryFixture {vm.objectSearch.resolveGlobal(vm.pack,hit,false)})
+    }
+}

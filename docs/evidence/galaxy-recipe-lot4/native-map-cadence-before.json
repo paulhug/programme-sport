@@ -1,0 +1,29 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 4043,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 2,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+      "status": "passed",
+      "duration_ms": 65728.718685
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+      "status": "failed",
+      "failure_category": "IllegalStateException",
+      "duration_ms": 173966.932177
+    }
+  ],
+  "application_apk_sha256": "3cfd7b77f1794d7fe93fb7d7b553bbfec6d4332f823e3886acd2a2ec9b14795f",
+  "test_apk_sha256": "5af7c976bbd35779139fba133654ef3df63f8e465e05b9201dca5451696371f2"
+}

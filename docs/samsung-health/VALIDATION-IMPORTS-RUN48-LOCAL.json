@@ -1,0 +1,212 @@
+{
+  "baseCommit": "7792aadfbfb3793b44a72d31899fceb920332aa3",
+  "sourceDirty": true,
+  "tests": 230,
+  "modules": {
+    "domain-model": {
+      "tests": 70,
+      "suites": [
+        {
+          "suite": "com.programmesport.healtharchive.EventIdentityTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.EventReconstructionTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.HealthEpisodesTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.HealthImportIdentityTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.HealthReasoningTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "data-local": {
+      "tests": 24,
+      "suites": [
+        {
+          "suite": "com.programmesport.healtharchive.EncryptedArchiveTest",
+          "tests": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "app-ui": {
+      "tests": 136,
+      "suites": [
+        {
+          "suite": "com.programmesport.adaptive.HealthConnectDataImportTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthDataStoreTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthDatabaseConfigurationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthKeyRecoveryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthMultiSourceJourneyTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthSchemaMigrationTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.NavigationRoutesTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungEpisodesJourneyTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungHealthScreenTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungPendingImportTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungReadSessionTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungReadableArchiveTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.samsung.SamsungSdkMappingTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "com.programmesport.healtharchive.samsung.SamsungSdkReaderTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "staticChecks": 12,
+  "pythonTests": 154,
+  "lint": {
+    "errors": 0,
+    "warnings": 27
+  },
+  "redBaseline": "Run48 SamsungHealthDataEntry makes pendingHealthConnectWithFamiliesCannotBeClaimedBySamsung fail on Lire toute la période [Disabled]. Corrected test passes.",
+  "evidence": "JVM/Robolectric, native SQLite and synthetic providers. No physical Galaxy or real Samsung/HC IPC validation."
+}

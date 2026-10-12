@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "reverse_curl",
+ "purposeFr": "Renforcer les avant-bras et l’avant des bras en pliant les coudes, paumes vers le sol.",
+ "setup": [
+  "Debout, barre EZ tenue en pronation, paumes vers le sol.",
+  "Coudes près du corps, poignets droits."
+ ],
+ "execution": [
+  "Levez les avant-bras vers les épaules, poignets droits.",
+  "Marquez un bref arrêt en haut.",
+  "Redescendez sans casser les poignets."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Les poignets restent dans le prolongement des avant-bras.",
+  "Les coudes restent près des flancs.",
+  "Le buste reste immobile."
+ ],
+ "errors": [
+  {
+   "errorFr": "Casser les poignets vers le bas.",
+   "fixFr": "Allégez et gardez le dos de la main dans l’alignement de l’avant-bras."
+  },
+  {
+   "errorFr": "Balancer le buste pour monter la charge.",
+   "fixFr": "Allégez, serrez fessiers et ventre ; seuls les avant-bras bougent."
+  }
+ ],
+ "feelFr": "Un travail sur le dessus des avant-bras et à l’avant des bras.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou aux coudes.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

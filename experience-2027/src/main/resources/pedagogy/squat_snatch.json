@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "squat_snatch",
+ "purposeFr": "Amener la barre du sol au-dessus de la tête et la recevoir en squat complet, bras tendus, avant de se relever.",
+ "setup": [
+  "Maîtrisez d’abord le squat barre au-dessus de la tête et l’arraché en puissance.",
+  "Barre au sol, prise large, dos stable, bras tendus.",
+  "Disques adaptés et zone dégagée : apprenez avec l’encadrant à lâcher la barre en sécurité avant d’en avoir besoin."
+ ],
+ "execution": [
+  "Poussez le sol pour décoller la barre, puis étendez vivement les hanches au-dessus des genoux.",
+  "Tirez-vous sous la barre et recevez-la bras tendus en descendant en squat.",
+  "Stabilisez en bas, puis relevez-vous, barre au-dessus du milieu des pieds.",
+  "Redescendez la barre aux hanches et au sol sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de décoller la barre ; gardez le gainage dans le squat, soufflez une fois debout.",
+ "keyPoints": [
+  "La barre reste près du corps pendant toute la montée.",
+  "En bas, la barre est au-dessus du milieu des pieds, bras verrouillés.",
+  "Les talons restent au sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Recevoir la barre trop en avant.",
+   "fixFr": "Gardez-la près du corps et passez plus vite dessous ; allégez."
+  },
+  {
+   "errorFr": "Se relever avant d’être stable.",
+   "fixFr": "Marquez un temps en bas, barre immobile."
+  },
+  {
+   "errorFr": "Retenir à tout prix une barre qui part.",
+   "fixFr": "Lâchez-la et écartez-vous, comme appris avec l’encadrant."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des hanches, puis un squat complet ; épaules et tronc tiennent la barre.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux poignets, aux genoux ou dans le dos, ou dès que la barre n’est plus contrôlée.",
+ "easierFr": "Décomposez avec un bâton sous encadrement, ou revenez à l’arraché en puissance.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -34,9 +33,14 @@ class DetailedBodyJourneyTest {
 
     @Test fun AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-body").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
-        compose.onNodeWithTag("shortcut-body").performClick()
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
+        compose.openProductDestination("body")
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("body-layer-detailed").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("body-layer-detailed never appeared after shortcut-body click.\n" + compose.onRoot().printToString(), e)
+        }
         compose.onNodeWithTag("body-layer-detailed").performScrollTo().performClick()
         compose.onNodeWithTag("body-front-adducteurs-gauche").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextEquals("Sélection : Intérieur de cuisse / adducteurs · Gauche")
@@ -52,14 +56,19 @@ class DetailedBodyJourneyTest {
         val p=vm.state.value.pain.single()
         assertEquals("adducteurs",p.zone);assertEquals("gauche",p.side);assertEquals("front",p.bodyView)
         assertTrue("zone" in p.rules)
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.pain.singleOrNull()==p }
         compose.mainClock.advanceTimeBy(5000)
-        compose.onNodeWithTag("shortcut-body").performScrollTo().performClick()
+        compose.openProductDestination("body")
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("body-layer-detailed").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("body-layer-detailed never appeared after shortcut-body click (second time).\n" + compose.onRoot().printToString(), e)
+        }
         compose.onNodeWithTag("body-layer-detailed").performScrollTo().performClick()
         compose.onNodeWithTag("body-front-cuisse-droit").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextEquals("Sélection : Cuisse / quadriceps · Droit")

@@ -1,0 +1,98 @@
+{
+  "work_base": "02929015513b71143e07cf9f455e4cb797ae4098",
+  "files": [
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "sha256": "e62e8ab08c0d89383ba7f02f89620cfad7b9ca29632f8b434a6878a928e1b1ea"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "sha256": "428af88a681163aadf20643b84d8cccdfdf3ce58220213f7f2bac4770d85119d"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformProcessCheckpointTest.kt",
+      "sha256": "298af536294a7e0ad262338d0a94fd4c559adc72770822533c50954f98cb7c81"
+    },
+    {
+      "path": "data-local/build.gradle.kts",
+      "sha256": "acb03c5e65ef17f5a00a7f4727f8311b0a6076866202e1da8838c7ededd613bc"
+    },
+    {
+      "path": "data-local/src/androidTest/AndroidManifest.xml",
+      "sha256": "4ded09f61c647dfbccb4549474f5c758c01368755700d450956eeb078319c945"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeDatabaseDurabilityTest.kt",
+      "sha256": "8e395f89c753f7f63b484f9c4ecc11b1117c6472536914c7136b2dd49eff0d25"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeDurabilityEvidence.kt",
+      "sha256": "47b687614d68c1cd60384cc0adcf2eef7cc1e6afa7bbadad987256aa91411fd2"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeDurabilityHarness.kt",
+      "sha256": "e5e53ae78f7ff1924f62d18ce0c3d12f88d2c5ae7107e968c0a00ab11bc40611"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeHealthDurabilityTest.kt",
+      "sha256": "e7d87e516c7c4c6deea343063b6854ef70b5499a4707b2274ab8b69537f033ce"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeJournalRecoveryTest.kt",
+      "sha256": "60c685b52114dc4a35c84aa3c7dff23b1589b747ff22da23098a84e31ad8e279"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeMigrationDurabilityTest.kt",
+      "sha256": "a93d6ab5c5d1c523b62ca46897d3317ba430960f067fa9b0a487154103076c0e"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeMissingLibraryTest.kt",
+      "sha256": "3187376a5e9f3787a583f7b7218805769c51e1850c9c34c0208a13d5925d392c"
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeProcessDeathTest.kt",
+      "sha256": "a5ee4206ab6d7f90a131f57f77b1a9976207f258ecbe2fbc12996428e4172118"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt",
+      "sha256": "3db463eee7989024162a3bbb48d825aff0f2fa8930152314aedee2ad6e5d7c37"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt",
+      "sha256": "dd287e298e2ce9dadcdf544fce3e9708a684be911965a8efdb19e643fad6e1ed"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "sha256": "659dfa08cbecdabf64356d3a53bb3818b58b0c9a3934ce075292f6140af6d421"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt",
+      "sha256": "c5e5561d7ffb500da48b10261048f5e5e9698fefd105d2754648a75c2e83ccb6"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "sha256": "f533afdae4c9a73e48c6ad8eda90b2a21fe5233241df99fbaeee4919e74db2dd"
+    },
+    {
+      "path": "tools/native-durability/README.md",
+      "sha256": "5ff7b019ab936aeb9d9a61b64098dad120895758d5e069c2ab299c4c5ebca3ac"
+    },
+    {
+      "path": "tools/native-durability/missing_jni.py",
+      "sha256": "4ea21796921516d0b97c24f279feeaee759aa90090689e6f6f75170da4cbf950"
+    },
+    {
+      "path": "tools/native-durability/platform.py",
+      "sha256": "0b7d410a182b433042d174caf071ed6b621245231811731154edcf8dc2e4dafa"
+    },
+    {
+      "path": "tools/native-durability/run.py",
+      "sha256": "9fbc0b16aa03a976e3c7605923e90beaa5fc052e2ee0d5d93e31ab2f9f0f653a"
+    },
+    {
+      "path": "tools/native-durability/test_run.py",
+      "sha256": "e01b539c0fbeece9922a97441c8dce2e3f105131697c39e075c86a412487c74b"
+    }
+  ],
+  "scope": "Source files of this checkpoint; frozen APK hashes and executed cases are recorded separately. Test-only fixture/listener changes produced several APKs; this manifest does not equate them."
+}

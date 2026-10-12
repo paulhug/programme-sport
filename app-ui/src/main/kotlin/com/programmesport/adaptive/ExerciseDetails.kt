@@ -1,5 +1,8 @@
 package com.programmesport.adaptive
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -11,11 +14,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +62,7 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(
-            "${remaining.coerceAtLeast(0)} s",
+            HumanDuration.seconds(remaining.coerceAtLeast(0).toLong(), HumanDuration.Precision.SECONDS),
             Modifier.testTag("countdown-seconds"),
             fontSize = 52.sp,
             fontWeight = FontWeight.Bold,
@@ -73,72 +81,55 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
 }
 
 @Composable
-fun ExerciseDetailScreen(e: Exercise, returnLabel: String, onBack: () -> Unit) {
+fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null, onBack: () -> Unit) {
     val uri = LocalUriHandler.current
     Column(Modifier.fillMaxSize()) {
-        Surface(tonalElevation = 2.dp) {
-            TextButton(
-                onBack,
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise"),
-            ) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise")) {
                 Text("← $returnLabel")
             }
         }
         Page(e.fr, e.en) {
-            Text(e.level, style = MaterialTheme.typography.labelLarge)
-            key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text(e.level, Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
+                }
+                if (e.unilateral) Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Text("Un côté à la fois", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
+            if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
+            else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
+            // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
+            if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
             ExerciseVocabulary(e)
-            Panel("Avant de commencer") { Text(e.technique.setup) }
-            Panel("Le geste, pas à pas") {
-                (e.technique.steps.ifEmpty { listOf(e.technique.execution) }).forEachIndexed {
-                    i,
-                    text ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            "${i + 1}.",
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(text, Modifier.weight(1f))
-                    }
-                }
+            // Pédagogie 2027 (PEDAGOGY-2027) : même fiche pour tout le catalogue, meilleur contenu disponible
+            // (fiche essentielle, sinon technique du catalogue), niveau et provenance dits.
+            val sheet = remember(e.id) {
+                com.programmesport.experience.pedagogy.ExerciseSheets.of(e,
+                    runCatching { com.programmesport.experience.pedagogy.EssentialGuides.of(e.id) }.getOrNull(), ExplorerGuides.has(e.id))
             }
-            if (e.technique.checks.isNotEmpty())
-                Panel("Mes repères de posture") {
-                    e.technique.checks.forEach { Text("• $it") }
-                }
-            Panel("Respiration et comptage") {
-                Text(e.technique.breathing)
-                if (e.technique.counting.isNotBlank()) Text(e.technique.counting)
-                Empty(
-                    "Les séries, répétitions, allures et repos à suivre sont ceux de votre séance."
-                )
-            }
-            Panel("Erreurs fréquentes") { Text(e.technique.errors) }
-            Panel("Si le mouvement est trop difficile") { Text(e.technique.easier) }
-            Panel("Confort et progression") {
-                Text(e.technique.safety)
-                Text(e.technique.progression)
-            }
+            ExerciseSheet2027(sheet)
             if (e.technique.sources.isNotEmpty())
-                Panel("Pour approfondir") {
+                Panel("Références du geste") {
+                    Text("Les illustrations et consignes de cette fiche restent disponibles hors ligne.", style = MaterialTheme.typography.bodyMedium)
                     e.technique.sources.forEach { source ->
-                        TextButton({ uri.openUri(source.url) }, Modifier.heightIn(min = 48.dp)) {
+                        OutlinedButton({ uri.openUri(source.url) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text("${source.title} ↗")
                         }
                     }
-                    Empty(
-                        "Pages de référence externes, en anglais. Les explications de cette fiche restent disponibles hors ligne."
-                    )
+                    Text("Pages de référence externes, en anglais. Leur ouverture utilise le navigateur ; aucun extrait vidéo n’est intégré.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            Empty(
-                "Fiche ${e.version} · positions clés illustrées. Adaptez l’amplitude à votre contrôle et à votre confort."
-            )
+            Text("Fiche ${e.version} · illustrations originales Programme Sport. Adaptez l’amplitude à votre contrôle et à votre confort.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-// Original schematic key poses, not imported images or a motion-capture model.
+// Original key-pose storyboards, rendered as an anatomical vector athlete.
+// The drawings are authored here; they are not photographs or motion-capture measurements.
 // Coordinates are normalized in a square to preserve proportions on any screen.
 data class SketchPose(
     val head: Offset,
@@ -460,8 +451,13 @@ fun SketchCard(sketch: ExerciseSketch) {
     var phase by rememberSaveable { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     var enlarged by remember { mutableStateOf(false) }
-    LaunchedEffect(playing) {
-        while (playing) {
+    val motion = rememberSportMotion()
+    val haptic = LocalHapticFeedback.current
+    val haptics = LocalSportHaptics.current
+    fun feedback() { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    LaunchedEffect(playing, motion) {
+        if (!motion) playing = false
+        while (playing && motion) {
             delay(1600)
             phase = (phase + 1) % sketch.sequence.size
         }
@@ -469,114 +465,88 @@ fun SketchCard(sketch: ExerciseSketch) {
     val text = sketch.sequence[phase].text
     @Composable
     fun controls() {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             sketch.sequence.indices.forEach { i ->
-                val label =
-                    if (sketch.sequence.size == 3)
-                        listOf("1 · Départ", "2 · Geste", "3 · Retour")[i]
-                    else "${i+1} · Étape"
-                FilterChip(
-                    phase == i,
-                    {
-                        phase = i
-                        playing = false
-                    },
-                    label = { Text(label, fontSize = 12.sp) },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("sketch-phase-$i"),
-                )
+                val label = if (sketch.sequence.size == 3) listOf("1 · Départ", "2 · Geste", "3 · Retour")[i] else "${i+1} · Étape"
+                FilterChip(phase == i, { feedback(); phase = i; playing = false }, label = { Text(label, fontSize = 12.sp) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("sketch-phase-$i"))
             }
         }
-        Text(
-            "${phase+1}/${sketch.sequence.size} · $text",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.testTag("sketch-caption"),
-        )
-        TextButton({ playing = !playing }) {
-            Text(if (playing) "Arrêter l’animation" else "Animer les positions")
+        Text("${phase+1}/${sketch.sequence.size} · $text", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("sketch-caption"))
+        LinearProgressIndicator(progress = { (phase + 1f) / sketch.sequence.size }, modifier = Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton({ feedback(); playing = !playing }, enabled = motion, modifier = Modifier.weight(1f)) {
+                Text(if (playing) "Arrêter l’animation" else "Animer les positions")
+            }
+            OutlinedButton({ feedback(); playing = false; enlarged = true }, Modifier.weight(1f)) { Text("Agrandir le croquis") }
         }
+        if (!motion) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
     }
-    Panel("Repères du mouvement") {
-        Text(sketch.view, style = MaterialTheme.typography.labelMedium)
-        SketchDrawing(
-            sketch,
-            phase,
-            Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"),
-        )
-        controls()
-        TextButton({
-            playing = false
-            enlarged = true
-        }) {
-            Text("Agrandir le croquis")
+    SignatureSurface(SignatureTone.CALM) {
+        Text("L’atelier du mouvement", style = MaterialTheme.typography.titleLarge)
+        Text(sketch.view, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->
+            SketchDrawing(sketch, visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
         }
+        controls()
         if (sketch.backdrop == "scap") {
-            Text(
-                "① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes."
-            )
-            Empty(
-                "La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre."
-            )
-        } else
-            Text(
-                "Bleu : côté proche · clair : côté opposé · ocre : déplacement ou articulation à surveiller.",
-                style = MaterialTheme.typography.labelSmall,
-            )
-        Empty(
-            "Positions clés simplifiées, à lire avec les étapes ci-dessous. L’animation présente les repères ; elle ne fixe ni cadence ni amplitude à reproduire exactement."
-        )
+            Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
+            Text("La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre.",
+                style = MaterialTheme.typography.bodySmall)
+        } else Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
+        Text("Positions clés illustrées. Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (enlarged)
-        Dialog(
-            onDismissRequest = {
-                enlarged = false
-                playing = false
-            }
-        ) {
-            Surface(shape = MaterialTheme.shapes.large) {
-                Column(
-                    Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("Croquis agrandi", style = MaterialTheme.typography.titleLarge)
+        Dialog(onDismissRequest = { enlarged = false; playing = false }) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Mouvement en grand", style = MaterialTheme.typography.titleLarge)
                     SketchDrawing(sketch, phase, Modifier.fillMaxWidth().height(380.dp))
                     controls()
-                    TextButton({
-                        enlarged = false
-                        playing = false
-                    }) {
-                        Text("Revenir à la fiche")
-                    }
+                    TextButton({ enlarged = false; playing = false }) { Text("Revenir à la fiche") }
                 }
             }
         }
+}
+
+/**
+ * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01) : figure 2027 à la phase retenue
+ * pour un exercice guidé, sinon la posture de départ de sa planche de poses — jamais une pose de substitution.
+ */
+@Composable
+internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modifier) {
+    val sketch = ExerciseSketches[exerciseId]
+    if (ExplorerGuides.has(exerciseId)) GuideThumbnail2027(exerciseId, modifier) {
+        if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    }
+    else if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    else Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Box(contentAlignment = Alignment.Center) {
+            Text("Geste", style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.semantics { contentDescription = "Illustration indisponible pour cet exercice" })
+        }
+    }
 }
 
 @Composable
 private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier) {
     val body = sketch.sequence[phase].pose
     val apparatus = (sketch.sequence[phase].apparatus ?: sketch.backdrop).split('|').toSet()
-    val ink = Color(0xFF24617B)
-    val far = Color(0xFF8FAAB7)
-    val accent = Color(0xFFB57616)
-    val support = Color(0xFF667780)
+    val dark = MaterialTheme.colorScheme.surface.luminance() < .2f
+    val ink = if (dark) Color(0xFFD0C0EF) else Color(0xFF635386)
+    val accent = if (dark) Color(0xFFF3BD99) else Color(0xFFA2633F)
+    val support = if (dark) Color(0xFFACBABA) else Color(0xFF72817E)
     val label = sketch.sequence[phase].text
     Canvas(modifier.semantics { contentDescription = "Croquis ${sketch.view} : $label" }) {
-        drawRoundRect(
-            Color(0xFFF1F6F7),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
-        )
+        drawRoundRect(Brush.linearGradient(if (dark) listOf(Color(0xFF292C38), Color(0xFF283D3E))
+            else listOf(Color(0xFFF2F0FA), Color(0xFFE5F2ED))),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(24.dp.toPx()))
         val side = minOf(size.width, size.height)
         val origin = Offset((size.width - side) / 2, (size.height - side) / 2)
         fun at(pt: Offset) = origin + pt * side
         fun line(a: Offset, b: Offset, color: Color = ink, width: Float = .022f) {
             drawLine(color, at(a), at(b), side * width, StrokeCap.Round)
-        }
-        fun joint(pt: Offset) {
-            drawCircle(Color.White, side * .012f, at(pt))
-            drawCircle(ink, side * .012f, at(pt), style = Stroke(side * .005f))
         }
         fun arrow(a: Offset, b: Offset) {
             if ((a - b).getDistance() < .015f) return
@@ -595,16 +565,15 @@ private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier
             sketch.view.contains("face") ||
                 sketch.view.contains("dos") ||
                 sketch.view.contains("dessus")
-        val leftShoulder = if (front) body.shoulder + Offset(-.095f, 0f) else body.shoulder
-        val rightShoulder =
-            if (front) body.shoulder + Offset(.095f, 0f) else body.shoulder + Offset(.013f, .008f)
-        val leftHip = if (front) body.hip + Offset(-.045f, 0f) else body.hip
-        val rightHip = if (front) body.hip + Offset(.045f, 0f) else body.hip + Offset(.01f, 0f)
         line(p(4, 91), p(96, 91), support.copy(alpha = .4f), .006f)
         if ("wall" in apparatus) line(p(82, 5), p(82, 91), support, .015f)
         if ("backwall" in apparatus)
             for (x in listOf(15, 50, 85)) line(p(x, 3), p(x, 93), support.copy(alpha = .15f), .005f)
-        if ("scap" in apparatus || "pullbar" in apparatus) {
+        if ("chestbar" in apparatus) {
+            line(Offset(.16f, .222f), Offset(.84f, .222f), support, .025f)
+            line(Offset(.17f, .222f), Offset(.17f, .1646f), support, .012f)
+            line(Offset(.83f, .222f), Offset(.83f, .1646f), support, .012f)
+        } else if ("scap" in apparatus || "pullbar" in apparatus) {
             line(p(16, 10), p(84, 10), support, .025f)
             line(p(17, 10), p(17, 3), support, .012f)
             line(p(83, 10), p(83, 3), support, .012f)
@@ -622,62 +591,14 @@ private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier
             line(p(8, 15), p(8, 86), support)
             line(p(8, 42), body.hand, accent, .006f)
         }
-        drawSketchEquipment(apparatus, body, side, origin, phase, false)
-        line(rightShoulder, body.otherElbow, far, .034f)
-        line(body.otherElbow, body.otherHand, far, .029f)
-        line(rightHip, body.otherKnee, far, .052f)
-        line(body.otherKnee, body.otherFoot, far, .041f)
-        val axis = body.hip - body.shoulder
-        val normal =
-            if (front) Offset(1f, 0f)
-            else Offset(-axis.y, axis.x) / axis.getDistance().coerceAtLeast(.01f)
-        val wide = if (front) .11f else .06f
-        val torso =
-            Path().apply {
-                if ("catcow" in apparatus) {
-                    val bend = if (phase == 1) .10f else -.18f
-                    val mid = (body.shoulder + body.hip) / 2f + Offset(0f, bend)
-                    val a = at(body.shoulder - Offset(0f, .045f))
-                    val z = at(body.hip - Offset(0f, .035f))
-                    val c = at(mid - Offset(0f, .04f))
-                    moveTo(a.x, a.y)
-                    quadraticTo(c.x, c.y, z.x, z.y)
-                    val d = at(body.hip + Offset(0f, .035f))
-                    lineTo(d.x, d.y)
-                    val e = at(body.shoulder + Offset(0f, .045f))
-                    val f = at(mid + Offset(0f, .04f))
-                    quadraticTo(f.x, f.y, e.x, e.y)
-                    close()
-                    return@apply
-                }
-                val a = at(body.shoulder + normal * wide)
-                moveTo(a.x, a.y)
-                for (pt in
-                    listOf(
-                        body.shoulder - normal * wide,
-                        body.hip - normal * wide * .60f,
-                        body.hip + normal * wide * .60f,
-                    )) {
-                    val q = at(pt)
-                    lineTo(q.x, q.y)
-                }
-                close()
-            }
-        drawPath(torso, ink.copy(alpha = .80f))
-        drawPath(torso, ink, style = Stroke(side * .008f))
-        line(body.head, body.shoulder, ink, .018f)
-        line(leftShoulder, body.elbow, ink, .034f)
-        line(body.elbow, body.hand, ink, .029f)
-        line(leftHip, body.knee, ink, .052f)
-        line(body.knee, body.foot, ink, .041f)
-        for (pt in listOf(body.elbow, body.knee, body.hand, leftShoulder, leftHip)) joint(pt)
-        drawCircle(Color(0xFFFFF5E7), side * .049f, at(body.head))
-        drawCircle(ink, side * .049f, at(body.head), style = Stroke(side * .008f))
-        if (!front)
-            line(body.head + Offset(.036f, -.012f), body.head + Offset(.057f, .008f), ink, .005f)
+        drawSketchEquipment(apparatus, body, side, origin, phase, false, dark)
+        drawAnatomicalAthlete(body, front, side, origin, dark, apparatus, phase)
         if ("calf" in apparatus && phase == 1) line(body.foot, p(54, 90), ink, .018f)
-        else line(body.foot, body.foot + Offset(.045f, 0f), ink, .016f)
-        drawSketchEquipment(apparatus, body, side, origin, phase, true)
+        drawSketchEquipment(apparatus, body, side, origin, phase, true, dark)
+        // This bar meets the front of the upper chest, rather than disappearing behind
+        // the torso. Its location stays fixed in suspension, at the top and on return.
+        if ("chestbar" in apparatus)
+            line(Offset(.16f, .222f), Offset(.84f, .222f), support, .025f)
         if ("scap" in apparatus) {
             val sy = if (phase == 1) 50 else 49
             line(p(44, sy - 3), p(41, sy + 3), accent, .011f)
@@ -710,4 +631,138 @@ private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier
             else arrow(movement.first + shift, movement.second + shift)
         }
     }
+}
+
+
+/** A clothed, volumetric vector athlete; canonical joints drive every authored catalogue pose. */
+private fun DrawScope.drawAnatomicalAthlete(b: SketchPose, front: Boolean, side: Float, origin: Offset, dark: Boolean, apparatus: Set<String>, phase: Int) {
+    fun at(p: Offset) = origin + p * side
+    val skin = if (dark) Color(0xFFC7BCDA) else Color(0xFFC9BCD5)
+    val skinLight = if (dark) Color(0xFFE7DEED) else Color(0xFFF0E7ED)
+    val skinShade = if (dark) Color(0xFF9B8FAF) else Color(0xFF9D8CAB)
+    val cloth = if (dark) Color(0xFFAF9ADC) else Color(0xFF73618D)
+    val clothLight = if (dark) Color(0xFFD0C0EF) else Color(0xFFA48DC0)
+    val clothShade = if (dark) Color(0xFF756B92) else Color(0xFF514760)
+    val shoeColor = if (dark) Color(0xFF9BC7B8) else Color(0xFF527F72)
+    val outline = if (dark) Color(0xFF3C344D) else Color(0xFF584B6E)
+    val axis = b.hip - b.shoulder
+    val direction = axis / axis.getDistance().coerceAtLeast(.01f)
+    val normal = if (front) Offset(1f,0f) else Offset(-direction.y,direction.x)
+    val nearShoulder = if(front) b.shoulder - normal * .088f else b.shoulder
+    val farShoulder = if(front) b.shoulder + normal * .088f else b.shoulder + Offset(.013f,.008f)
+    val nearHip = if(front) b.hip - normal * .046f else b.hip
+    val farHip = if(front) b.hip + normal * .046f else b.hip + Offset(.01f,0f)
+    fun path(block: Path.() -> Unit) = Path().apply(block)
+    fun paint(path: Path, color: Color, light: Color, far: Boolean = false) {
+        val base = if(far) color.copy(alpha=.70f) else color
+        val shine = if(far) light.copy(alpha=.70f) else light
+        drawPath(path,Brush.linearGradient(listOf(shine,base,color),Offset.Zero,Offset(size.width,size.height)))
+        drawPath(path,outline.copy(alpha=if(far) .24f else .50f),style=Stroke(side*.003f))
+    }
+    // Tapered cubic contours give each limb a muscle belly and narrower joint/tendon ends.
+    fun segment(a: Offset,z: Offset,start: Float,bulge: Float,end: Float,color: Color,light: Color,far: Boolean=false) {
+        val v=z-a; val length=v.getDistance()
+        if(length<.002f) return
+        val n=Offset(-v.y,v.x)/length
+        val q=path {
+            val t=at(a+n*start); moveTo(t.x,t.y)
+            val c1=at(a+v*.24f+n*bulge);val c2=at(a+v*.68f+n*bulge);val e=at(z+n*end)
+            cubicTo(c1.x,c1.y,c2.x,c2.y,e.x,e.y)
+            val cap=at(z+v/length*end);val f=at(z-n*end);quadraticTo(cap.x,cap.y,f.x,f.y)
+            val c3=at(a+v*.68f-n*bulge*.8f);val c4=at(a+v*.24f-n*bulge*.9f);val g=at(a-n*start)
+            cubicTo(c3.x,c3.y,c4.x,c4.y,g.x,g.y)
+            val cap2=at(a-v/length*start);quadraticTo(cap2.x,cap2.y,t.x,t.y);close()
+        }
+        paint(q,color,light,far)
+        if(!far && length>.09f) drawLine(light.copy(alpha=.32f),at(a+v*.24f+n*bulge*.36f),at(a+v*.70f+n*bulge*.30f),side*.006f,StrokeCap.Round)
+    }
+    fun shoe(foot: Offset, knee: Offset, far: Boolean) {
+        val v=(foot-knee)/(foot-knee).getDistance().coerceAtLeast(.01f)
+        val sole=if(front) Offset(if(foot.x<b.hip.x) -.055f else .055f,.006f) else Offset(.061f,.007f)
+        val q=path {
+            val a=at(foot-v*.013f-Offset(.014f,0f));moveTo(a.x,a.y)
+            val top=at(foot+sole*.60f-v*.016f);val toe=at(foot+sole)
+            quadraticTo(top.x,top.y,toe.x,toe.y)
+            val end=at(foot+sole+Offset(0f,.014f));lineTo(end.x,end.y)
+            val heel=at(foot-Offset(.018f,-.015f));lineTo(heel.x,heel.y);close()
+        }
+        paint(q,shoeColor,skinLight,far)
+    }
+    fun leg(hip:Offset,knee:Offset,foot:Offset,far:Boolean) {
+        segment(hip,knee,.034f,.043f,.023f,clothShade,clothLight,far)
+        segment(knee,foot,.021f,.031f,.012f,skin,skinLight,far)
+        // Patella and ankle planes are quiet shading, never a mechanical ball joint.
+        drawCircle(skinShade.copy(alpha=if(far) .20f else .28f),side*.017f,at(knee))
+        shoe(foot,knee,far)
+    }
+    fun arm(shoulder:Offset,elbow:Offset,hand:Offset,far:Boolean) {
+        segment(shoulder,elbow,.025f,.029f,.018f,skin,skinLight,far)
+        segment(elbow,hand,.017f,.022f,.011f,skin,skinLight,far)
+        val v=(hand-elbow)/(hand-elbow).getDistance().coerceAtLeast(.01f)
+        segment(hand,hand+v*.027f,.013f,.015f,.009f,skin,skinLight,far)
+    }
+    leg(farHip,b.otherKnee,b.otherFoot,true)
+    arm(farShoulder,b.otherElbow,b.otherHand,true)
+    // The torso follows the authored spine axis. Cat/cow retains its explicitly curved contour.
+    val torso=path {
+        if("catcow" in apparatus) {
+            val bend=if(phase==1) .10f else -.18f
+            val mid=(b.shoulder+b.hip)/2f+Offset(0f,bend)
+            val a=at(b.shoulder-Offset(0f,.045f));moveTo(a.x,a.y)
+            val c=at(mid-Offset(0f,.04f));val z=at(b.hip-Offset(0f,.035f));quadraticTo(c.x,c.y,z.x,z.y)
+            val d=at(b.hip+Offset(0f,.04f));lineTo(d.x,d.y)
+            val f=at(mid+Offset(0f,.04f));val e=at(b.shoulder+Offset(0f,.045f));quadraticTo(f.x,f.y,e.x,e.y);close()
+        } else {
+            val width=if(front) .103f else .061f
+            val a=at(b.shoulder-normal*width-direction*.01f);moveTo(a.x,a.y)
+            val c1=at(b.shoulder+axis*.27f-normal*width*1.12f)
+            val c2=at(b.shoulder+axis*.73f-normal*width*.67f)
+            val h=at(b.hip-normal*width*.66f);cubicTo(c1.x,c1.y,c2.x,c2.y,h.x,h.y)
+            val pelvis=at(b.hip+direction*.025f);val z=at(b.hip+normal*width*.66f);quadraticTo(pelvis.x,pelvis.y,z.x,z.y)
+            val c3=at(b.shoulder+axis*.72f+normal*width*.70f);val c4=at(b.shoulder+axis*.27f+normal*width*1.18f)
+            val top=at(b.shoulder+normal*width-direction*.01f);cubicTo(c3.x,c3.y,c4.x,c4.y,top.x,top.y)
+            val collar=at(b.shoulder+direction*.035f);quadraticTo(collar.x,collar.y,a.x,a.y);close()
+        }
+    }
+    paint(torso,cloth,clothLight)
+    if("catcow" !in apparatus) {
+        val width=if(front) .103f else .061f
+        drawLine(clothLight.copy(alpha=.42f),at(b.shoulder+axis*.77f-normal*width*.66f),at(b.shoulder+axis*.77f+normal*width*.66f),side*.005f,StrokeCap.Round)
+        drawLine(clothShade.copy(alpha=.28f),at(b.shoulder+axis*.20f),at(b.shoulder+axis*.65f),side*.006f,StrokeCap.Round)
+    }
+    leg(nearHip,b.knee,b.foot,false)
+    arm(nearShoulder,b.elbow,b.hand,false)
+    val headDistance=(b.shoulder-b.head).getDistance().coerceAtLeast(.01f)
+    val headAxis=(b.shoulder-b.head)/headDistance
+    val headNormal=Offset(headAxis.y,-headAxis.x)
+    // The old skeleton's head anchor includes its line connector. Keep its direction,
+    // but give the filled figure a short anatomical neck rather than that full gap.
+    val headCenter=b.shoulder-headAxis*minOf(headDistance,.084f)
+    segment(headCenter+headAxis*.030f,b.shoulder,.019f,.021f,.026f,skin,skinLight)
+    fun h(x:Float,y:Float)=at(headCenter+headNormal*x+headAxis*y)
+    val head=path {
+        val start=h(0f,-.055f);moveTo(start.x,start.y)
+        val c1=h(-.043f,-.056f);val c2=h(-.047f,-.010f);val e=h(-.037f,.022f)
+        cubicTo(c1.x,c1.y,c2.x,c2.y,e.x,e.y)
+        val chin=h(-.007f,.054f);val jaw=h(.026f,.041f);quadraticTo(chin.x,chin.y,jaw.x,jaw.y)
+        if(front) {
+            val c3=h(.046f,.010f);val c4=h(.043f,-.056f);cubicTo(c3.x,c3.y,c4.x,c4.y,start.x,start.y)
+        } else {
+            val cheek=h(.039f,.018f);lineTo(cheek.x,cheek.y)
+            val nose=h(.052f,.004f);lineTo(nose.x,nose.y)
+            val brow=h(.035f,-.01f);lineTo(brow.x,brow.y)
+            val c3=h(.041f,-.045f);val c4=h(.019f,-.056f);cubicTo(c3.x,c3.y,c4.x,c4.y,start.x,start.y)
+        };close()
+    }
+    paint(head,skin,skinLight)
+    // Hair cap and small face details keep orientation identifiable without distracting from form.
+    val hair=path {
+        val a=h(-.038f,-.010f);moveTo(a.x,a.y)
+        val c1=h(-.056f,-.056f);val c2=h(.03f,-.076f);val z=h(.037f,-.021f)
+        cubicTo(c1.x,c1.y,c2.x,c2.y,z.x,z.y)
+        val c3=h(.015f,-.040f);val c4=h(-.019f,-.029f);cubicTo(c3.x,c3.y,c4.x,c4.y,a.x,a.y);close()
+    }
+    drawPath(hair,clothShade)
+    drawCircle(outline.copy(alpha=.6f),side*.003f,h(if(front) -.017f else .027f,-.005f))
+    if(front) drawCircle(outline.copy(alpha=.6f),side*.003f,h(.017f,-.005f))
 }

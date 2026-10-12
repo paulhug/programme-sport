@@ -1,0 +1,21 @@
+// Opt-in probe for pure connector parsers using the already-resolved app-ui test runtime.
+// No production source, dependency, lock or verification change. Does not replace the
+// connectors test suite or exercise Samsung IPC. Invoke with Gradle -I <this file>.
+allprojects { project ->
+    project.afterEvaluate {
+        if (project.path == ':app-ui') {
+            def directory = project.layout.buildDirectory.dir('security-parser-probes')
+            def prepare = project.tasks.register('prepareSecurityParserProbes', Sync) {
+                from(project.rootProject.file('connectors/src/test/kotlin')) {
+                    include 'com/programmesport/TcxActivityImportTest.kt'
+                    include 'com/programmesport/NetworkSecurityTest.kt'
+                }
+                into(directory)
+            }
+            project.android.sourceSets.getByName('test').kotlin.srcDir(directory.get().asFile)
+            project.tasks.matching { it.name == 'compileDebugUnitTestKotlin' }.configureEach {
+                dependsOn(prepare)
+            }
+        }
+    }
+}

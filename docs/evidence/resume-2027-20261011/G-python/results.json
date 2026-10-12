@@ -1,0 +1,149 @@
+{
+  "runtime": "Python host; directory ownership, real subprocess cleanup, evidence classifiers; no Android",
+  "baseSha": "9ae656561142f0559e461b07f600347153679ef2",
+  "successful": true,
+  "tests": 25,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_absent_signal_does_not_invent_a_graphics_cause",
+      "status": "passed",
+      "seconds": 0.0011
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_failed_boot_also_stops_the_emulator_before_removing_its_files",
+      "status": "passed",
+      "seconds": 0.003
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_failure_categories_do_not_export_private_host_content",
+      "status": "passed",
+      "seconds": 0.0001
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_host_library_and_gpu_failures_remain_distinct",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_preflight_stops_the_emulator_while_its_avd_files_still_exist",
+      "status": "passed",
+      "seconds": 0.0024
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_repeated_launch_failures_remain_diagnostic_without_host_secrets",
+      "status": "passed",
+      "seconds": 0.0001
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_runner_directory_does_not_shadow_python_platform",
+      "status": "passed",
+      "seconds": 0.0167
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_sdk_user_and_emulator_registries_are_owned_by_the_fixture",
+      "status": "passed",
+      "seconds": 0.0009
+    },
+    {
+      "id": "test_accelerated.LaunchDiagnosticsTest.test_stop_terminates_a_real_launcher_and_its_uncooperative_child",
+      "status": "passed",
+      "seconds": 0.2426
+    },
+    {
+      "id": "test_phases.PhaseTests.test_failed_collector_does_not_hide_native_failure",
+      "status": "passed",
+      "seconds": 0.0003
+    },
+    {
+      "id": "test_phases.PhaseTests.test_fake_completion_bad_ordinals_and_costs_are_refused",
+      "status": "passed",
+      "seconds": 0.0001
+    },
+    {
+      "id": "test_phases.PhaseTests.test_fine_costs_require_complete_exact_metadata_and_reject_private_payload",
+      "status": "passed",
+      "seconds": 0.0013
+    },
+    {
+      "id": "test_phases.PhaseTests.test_timeout_metadata_is_retained_as_incomplete",
+      "status": "passed",
+      "seconds": 0.0002
+    },
+    {
+      "id": "test_phases.PhaseTests.test_unknown_payload_fields_are_never_saved",
+      "status": "passed",
+      "seconds": 0.0006
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_adb_success_or_compile_is_not_a_native_proof",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_another_passing_selection_cannot_qualify",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_case_count_mismatch_cannot_qualify",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_exact_methods_and_whole_class_are_accepted",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_failed_fixture_stop_does_not_hide_original_timeout",
+      "status": "passed",
+      "seconds": 0.0002
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_ignored_tests_cannot_hide_behind_passing_cases",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_interrupted_run_cannot_qualify_even_if_completed_cases_passed",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_missing_duplicate_or_unidentified_selected_cases_are_rejected",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_real_instrumentation_pass_is_accepted",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_skipped_failed_empty_and_missing_cases_are_rejected",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "test_run.ProofClassificationTest.test_timeout_preserves_partial_output_stops_only_fixture_and_cannot_pass",
+      "status": "passed",
+      "seconds": 0.0004
+    }
+  ],
+  "sourceSha256": {
+    "tools/native-durability/accelerated.py": "3d9be6062ab3e58c332ea0faa43af78a97e61849e8e09d9a5bc739a628fe3675",
+    "tools/native-durability/test_accelerated.py": "3bab4e4f9acb444063fc4d395abad472b2d676f3c35b0c109d5e0c8305d89374",
+    "tools/native-durability/run.py": "674b97495efa6945518a5a39d148fd7a917ab5caf8de7a5e45a94cbbf205b6ca",
+    "tools/native-durability/phase_costs.py": "ff02afa0033d2f82eb3c09dabae5756a85bb67b046af4e80ce6305883e0b0c50",
+    "tools/native-durability/test_run.py": "12a4d62d274af2aef2a4da4845186157fb5106786b92c4176d752c62632e3a48",
+    "tools/native-durability/test_phases.py": "d19d1494d8a76c47787d05c0cca706a937052e33ed0fed778936fa1c76d0977f"
+  },
+  "ciPolicyChecks": [
+    "check_ci_supply_chain",
+    "check_workflow_refs",
+    "check_workflow_self_trigger"
+  ]
+}

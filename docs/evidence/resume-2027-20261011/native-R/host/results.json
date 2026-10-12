@@ -1,0 +1,226 @@
+{
+  "phase": "R-integration",
+  "runtime": "GitHub runner; Gradle Android compilation and selected Robolectric SDK34 CPU Skia; no ART, physical device or Galaxy",
+  "samsungOfficialSdk": false,
+  "buildSuccessful": true,
+  "sourceFingerprint": "729ee86eb77689321c3aff68f34749eedf13c1389670c8ad1de50845f60f81d2",
+  "sourceFingerprintScope": "Candidate working tree at receipt collection; see README for tested scope and earlier snapshots",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "otherExercisesKeepTheirPoses[34]",
+          "seconds": 10.097,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theTimelineIsScrubbable[34]",
+          "seconds": 1.756,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]",
+          "seconds": 0.814,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]",
+          "seconds": 1.067,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "otherExercisesKeepTheirPoses",
+          "seconds": 7.824,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theTimelineIsScrubbable",
+          "seconds": 1.414,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+          "seconds": 0.859,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+          "seconds": 1.181,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack",
+          "seconds": 0.697,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "sourcesNeverMixAndARefusalOffersRetry",
+          "seconds": 0.199,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "passagesClimbsAndPreparationLeadToTheSamePoint",
+          "seconds": 0.665,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+          "seconds": 0.167,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+          "seconds": 0.131,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+          "seconds": 0.161,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+          "seconds": 0.227,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "trackingGivesProgressOnlyWhenReliable",
+          "seconds": 0.133,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+          "seconds": 0.25,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+          "seconds": 0.163,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Programs2027PlatformJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "startingFromAProgramOpensTheRealLiveRuntimeInsteadOfItsParentHub",
+          "seconds": 9.803,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "catalogSeedsTheRealGoalAndRequestsTheExactBenchmarkWithAContextualReturn",
+          "seconds": 5.526,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "pauseResumeArchiveAndUnarchiveUseTheSameDurableGoalAndKeepItsFacts",
+          "seconds": 2.284,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "returnFromALowGoalDetailRestoresTheHomeScrollPosition",
+          "seconds": 1.059,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail",
+          "seconds": 0.901,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.StatesAndHealthCharts2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "retryReexecutesAFailedLocalCalculationWithoutShowingItsException",
+          "seconds": 0.133,
+          "failed": false,
+          "skipped": false
+        },
+        {
+          "name": "largerFontGrowsTheHealthChartAndKeepsTheSameSourcePointSelectable",
+          "seconds": 0.149,
+          "failed": false,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "tests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

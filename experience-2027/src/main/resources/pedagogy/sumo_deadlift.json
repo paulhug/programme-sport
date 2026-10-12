@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "sumo_deadlift",
+ "purposeFr": "Renforcer les hanches, les cuisses et le dos en soulevant une barre du sol, pieds écartés et mains entre les jambes.",
+ "setup": [
+  "Pieds nettement plus écartés que les épaules, pointes ouvertes, barre au-dessus du milieu des pieds.",
+  "Pliez aux hanches et aux genoux pour saisir la barre mains entre les jambes, bras tendus.",
+  "Genoux poussés vers l’extérieur dans l’axe des pieds, buste plus droit qu’au soulevé classique."
+ ],
+ "execution": [
+  "Gainez et mettez la barre en tension sans la décoller.",
+  "Poussez le sol en écartant les genoux, barre au contact des jambes.",
+  "Terminez debout, hanches tendues, sans vous pencher en arrière.",
+  "Redescendez en reculant les hanches puis en pliant les genoux, barre près des jambes."
+ ],
+ "breathingFr": "Inspirez et gainez avant de décoller la barre, soufflez une fois debout ou barre posée, sans prolonger l’apnée.",
+ "tempoFr": "Montée régulière, descente contrôlée.",
+ "keyPoints": [
+  "Les genoux restent dans l’axe des pieds.",
+  "La barre reste au contact des jambes.",
+  "Le dos garde sa forme naturelle."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les genoux rentrer vers l’intérieur.",
+   "fixFr": "Poussez les genoux vers l’extérieur, au-dessus des pieds ; réduisez l’écart si besoin."
+  },
+  {
+   "errorFr": "Arracher la barre du sol d’un coup.",
+   "fixFr": "Mettez-la d’abord en tension, puis poussez progressivement."
+  },
+  {
+   "errorFr": "Lever les hanches avant la barre.",
+   "fixFr": "Hanches et épaules montent ensemble ; allégez si le dos prend le relais."
+  }
+ ],
+ "feelFr": "Un travail dans les fessiers, l’intérieur et l’avant des cuisses ; le dos travaille à rester stable.",
+ "stopFr": "Arrêtez en cas de douleur à l’aine, aux hanches ou dans le bas du dos, ou si le dos s’arrondit.",
+ "easierFr": "Revenez au soulevé avec kettlebell, ou posez la barre sur des supports pour réduire l’amplitude.",
+ "harderFr": "Marquez un arrêt juste après le décollage de la barre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

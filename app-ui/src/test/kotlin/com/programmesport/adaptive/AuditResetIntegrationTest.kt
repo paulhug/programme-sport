@@ -13,9 +13,28 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.Implementation
+
+/** This suite checks journal/form/cache reset. Real Keystore is unavailable on this JVM.
+ * Independent health/offline-map file purges are delegated explicitly, never claimed as
+ * Keystore device tests. Encrypted map files and cancellation are covered by OfflineMapStoreTest
+ * and OfflineMapJourneyTest. */
+@Implements(value=SamsungArchiveFiles::class,isInAndroidSdk=false)
+class ShadowResetHealthArchivePurge {
+    @Implementation fun purge(context:android.content.Context) { calls++ }
+    companion object { var calls=0 }
+}
+
+@Implements(value=OfflineMapFiles::class,isInAndroidSdk=false)
+class ShadowResetOfflineMapPurge {
+    @Implementation fun purge(context:android.content.Context) { calls++ }
+    companion object { var calls=0 }
+}
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = TestSportApplication::class)
+@Config(sdk = [36], application = TestSportApplication::class,
+    shadows=[ShadowResetHealthArchivePurge::class,ShadowResetOfflineMapPurge::class])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AuditResetIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -23,7 +42,7 @@ class AuditResetIntegrationTest {
     @Test
     fun resetClearsPreparedBackupAndBothLocationCaches() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         val pending = Backup(Versions.DB, 1, emptyList())
         compose.runOnIdle { model.prepared.value = pending }
         // Robolectric may retain a ViewModel factory's Application from an earlier test.
@@ -36,6 +55,8 @@ class AuditResetIntegrationTest {
             it.mkdirs()
             File(it, "location-cache").writeText("test")
         }
+        val purgeCalls=ShadowResetHealthArchivePurge.calls
+        val offlinePurgeCalls=ShadowResetOfflineMapPurge.calls
         compose.runOnIdle { model.reset() }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
@@ -46,31 +67,48 @@ class AuditResetIntegrationTest {
             "Remaining cache files: ${caches.flatMap { it.walkTopDown().filter { f -> f.isFile }.toList() }}; reset result: ${model.message.value}; model cache before=$modelCache; after=${model.getApplication<android.app.Application>().cacheDir}; activity=${compose.activity.cacheDir}",
             caches.all { dir -> dir.walkTopDown().none { it.isFile } },
         )
+        assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
+        assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
         assertEquals(1L, model.dataEpoch.value)
     }
 
     @Test
     fun erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { model.repo.reset() }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.repositoryFixture { model.repo.reset() }
+        compose.openProgressAnalysis("Évolution corporelle")
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
         compose.onNodeWithText("Valeur en kg").performTextReplacement("81,25")
-        compose.runOnIdle { model.reset() }
-        compose.waitUntil(15000) {
-            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
-            !model.busy.value
+        val purgeCalls=ShadowResetHealthArchivePurge.calls
+        val offlinePurgeCalls=ShadowResetOfflineMapPurge.calls
+        val autoAdvance = compose.mainClock.autoAdvance
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.runOnIdle { model.reset() }
+            // Repository completion precedes collectAsState/LaunchedEffect rendering.
+            // Advance frames explicitly so the short confirmation cannot disappear
+            // while the fixture waits for IO or checks the discarded form.
+            compose.waitUntil(15000) {
+                pumpDueMainTask()
+                compose.mainClock.advanceTimeByFrame()
+                !model.busy.value && compose.onAllNodesWithText("Données locales effacées")
+                    .fetchSemanticsNodes().size == 1
+            }
+            assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
+            assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
+            assertEquals("Reset failed: ${model.message.value}", 1L, model.dataEpoch.value)
+            compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
+            compose.onNodeWithText("Données locales effacées").assertExists()
+        } finally {
+            compose.mainClock.autoAdvance = autoAdvance
         }
-        compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
-        assertEquals("Reset must finish before opening a new form", 1L, model.dataEpoch.value)
         // The short reset-confirmation snackbar overlaps the button on the
         // 320x470 test display. Let it expire before sending another touch.
-        compose.onNodeWithText("Données locales effacées").assertExists()
         compose.mainClock.advanceTimeBy(5000)
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Données locales effacées").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.openProgressAnalysis("Évolution corporelle")
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
         // A new Android dialog window may attach after Compose becomes idle.
         // Keep the empty-value assertion; wait for the window, never for the value.

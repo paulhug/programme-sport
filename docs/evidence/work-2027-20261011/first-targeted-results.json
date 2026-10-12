@@ -1,0 +1,297 @@
+{
+  "scope": "First Android host pass, before correction of desktop test coordinates/time and malformed synthetic interval fixture",
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "recreatedWindowDoesNotInheritReleasedOwnersFromAnOlderActivity",
+          "failure": null
+        },
+        {
+          "name": "shellUnlockWhileHealthIsVisibleKeepsPrivacyUntilTheLastOwnerLeaves",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 4,
+      "failures": 2,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "talkBackReachesEveryViewWithoutGestures",
+          "failure": null
+        },
+        {
+          "name": "closedByDefaultThenViewsReadingsAndFault",
+          "failure": "java.util.NoSuchElementException: List is empty."
+        },
+        {
+          "name": "reducedMotionOffersNoPlaybackButEveryPhase",
+          "failure": null
+        },
+        {
+          "name": "horizontalDragOrbitsAndVerticalDragIsLeftToThePage",
+          "failure": "java.lang.AssertionError: Trois-quarts"
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "filePresenceReceiptLoadingAndConversationAreDifferentEvidence",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+          "failure": null
+        },
+        {
+          "name": "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap[34]",
+          "failure": null
+        },
+        {
+          "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "thePeriodChangesTheFactsAndNothingIsInvented",
+          "failure": null
+        },
+        {
+          "name": "aSessionInADifferentContextStaysVisibleButIsNotCompared",
+          "failure": null
+        },
+        {
+          "name": "withoutDataTheStoryStartsHereWithoutZeros",
+          "failure": null
+        },
+        {
+          "name": "theChartIsAnInstrumentAndSaysWhatIsNotComparable",
+          "failure": null
+        },
+        {
+          "name": "anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack",
+          "failure": "java.lang.AssertionError: \u00ab 2024 : aucune mesure de cette source \u00bb sous health-history-detail"
+        },
+        {
+          "name": "sourcesNeverMixAndARefusalOffersRetry",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "theBriefIsDatedAndItsOpeningIsPassedOn",
+          "failure": null
+        },
+        {
+          "name": "nothingToPauseWhenAlreadyPaused",
+          "failure": null
+        },
+        {
+          "name": "waitingItemsLeadToTheirPreviewAndTheThreeStopsAreDistinct",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeRenderWitnessTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "optInCountsOnlyEventsDuringTheLocalDiagnosticAndErasesOnClose",
+          "failure": null
+        },
+        {
+          "name": "oldStyleAndDisposedRendererCannotLookReadyOrProduceFreshFrames",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "theLastActiveDayOpensReadAndActiveDaysFollowEachOther",
+          "failure": null
+        },
+        {
+          "name": "anEmptyDaySaysNothingWasRecordedNeverRest",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "tests": 3,
+      "failures": 1,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions",
+          "failure": null
+        },
+        {
+          "name": "revisionDuringReadRefusesWholeResultAndCancellationPropagates",
+          "failure": null
+        },
+        {
+          "name": "intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst",
+          "failure": "java.util.NoSuchElementException: List is empty."
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "shellRecompositionAndNestedDisposalCannotExposeHealthWindow",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "lateCallbackFromIdenticalOldStyleCannotDeclareNewStyleLoaded",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionScore2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "aHorizontalDragScrubsAndTalkBackHasTheSameSteps",
+          "failure": null
+        },
+        {
+          "name": "walkingTheScoreSetBySetSaysWhatYouWouldDo",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        {
+          "name": "passagesClimbsAndPreparationLeadToTheSamePoint",
+          "failure": null
+        },
+        {
+          "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+          "failure": null
+        },
+        {
+          "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+          "failure": null
+        },
+        {
+          "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+          "failure": null
+        },
+        {
+          "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+          "failure": null
+        },
+        {
+          "name": "trackingGivesProgressOnlyWhenReliable",
+          "failure": null
+        },
+        {
+          "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+          "failure": null
+        },
+        {
+          "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+          "failure": null
+        }
+      ]
+    }
+  ]
+}

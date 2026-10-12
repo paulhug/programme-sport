@@ -33,15 +33,15 @@ class TeachingTimerTest {
             ContentPack.load().templates.flatMap { it.steps }.map { it.rest } +
                 listOf(90, 240, 3600, 86400)
         all.forEach { n ->
-            assertEquals(
-                "${n/60} min ${(n%60).toString().padStart(2,'0')} s",
-                SessionReducer.minutesLabel(n),
-            )
+            val units=mapOf("j" to 86400,"h" to 3600,"min" to 60,"s" to 1)
+            val parsed=Regex("([0-9]+) (j|h|min|s)").findAll(SessionReducer.minutesLabel(n))
+                .sumOf { it.groupValues[1].toLong()*units.getValue(it.groupValues[2]) }
+            assertEquals(n.toLong(),parsed)
         }
         assertEquals("1 min 30 s", SessionReducer.minutesLabel(90))
-        assertEquals("4 min 00 s", SessionReducer.minutesLabel(240))
+        assertEquals("4 min", SessionReducer.minutesLabel(240))
         val timer = Timer(0, 0, "old", 240)
-        assertEquals(0, SessionReducer.remaining(timer, 4000000000000, 0, "new"))
+        assertNull(SessionTime.remaining(timer, BenchmarkClock(4000000000000, 0, "new")).seconds)
     }
 
     @Test

@@ -1,0 +1,59 @@
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from phase_costs import collect, validate, collect_fine_history
+
+
+def sample():
+    return dict(schema=1, synthetic=True, complete=False, elapsedMs=21,
+                phases=[dict(phase='INGEST_PAGE', ordinal=0, status='running', startedMs=3, durationMs=None)])
+
+
+class PhaseTests(unittest.TestCase):
+    def test_timeout_metadata_is_retained_as_incomplete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            collect(lambda *a, **k: json.dumps(sample()), output)
+            self.assertFalse(json.loads((output/'health-phases.json').read_text())['complete'])
+
+    def test_unknown_payload_fields_are_never_saved(self):
+        for mutate in [lambda d: d.update(payload='PRIVATE'), lambda d: d['phases'][0].update(source='PRIVATE')]:
+            with tempfile.TemporaryDirectory() as directory:
+                data=sample(); mutate(data); output=Path(directory)
+                collect(lambda *a, **k: json.dumps(data), output)
+                self.assertFalse((output/'health-phases.json').exists())
+                self.assertNotIn('PRIVATE', (output/'health-phases-unavailable.json').read_text())
+
+    def test_fake_completion_bad_ordinals_and_costs_are_refused(self):
+        for mutate in [lambda d: d.update(complete=True), lambda d: d['phases'][0].update(ordinal=4),
+                       lambda d: d['phases'][0].update(status='passed', durationMs=50),
+                       lambda d: d.update(elapsedMs=True), lambda d: d.update(phases=[])]:
+            data=sample(); mutate(data)
+            with self.assertRaises(ValueError): validate(data)
+
+    def test_failed_collector_does_not_hide_native_failure(self):
+        def unavailable(*a, **k): raise RuntimeError('PRIVATE')
+        with tempfile.TemporaryDirectory() as directory:
+            collect(unavailable, Path(directory))
+            self.assertFalse(json.loads((Path(directory)/'health-phases-unavailable.json').read_text())['complete'])
+
+    def test_fine_costs_require_complete_exact_metadata_and_reject_private_payload(self):
+        data=dict(synthetic=True,complete=True,records=3652,finePoints=1095600,sources=2,
+                  originalExact=True,openKeyAuthSchemaMs=10,ingestAndConfirmMs=20,pssKbNotPeak=None)
+        for prefix in ('coldYear','warmMonth','reopenDay'):
+            data.update({prefix+'Ms':30,prefix+'FirstUsefulMs':30,prefix+'FirstIndexProgressMs':None})
+        with tempfile.TemporaryDirectory() as directory:
+            collect_fine_history(lambda *a, **k: json.dumps(data),Path(directory))
+            self.assertEqual(data,json.loads((Path(directory)/'fine-history.json').read_text()))
+        for mutate in (lambda d:d.update(complete=False),lambda d:d.update(coordinates='PRIVATE'),
+                       lambda d:d.update(finePoints=18000),lambda d:d.update(coldYearMs=True)):
+            bad=copy.deepcopy(data);mutate(bad)
+            with tempfile.TemporaryDirectory() as directory:
+                collect_fine_history(lambda *a, **k:json.dumps(bad),Path(directory))
+                self.assertFalse((Path(directory)/'fine-history.json').exists())
+                self.assertNotIn('PRIVATE',(Path(directory)/'fine-history-unavailable.json').read_text())
+
+
+if __name__ == '__main__': unittest.main()

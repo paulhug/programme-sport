@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "kip_swing",
+ "purposeFr": "Apprendre le balancement gymnique contrôlé sous la barre, base des gestes avec balancement.",
+ "setup": [
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Maîtrisez d’abord la suspension active et les positions creuse et en arc au sol."
+ ],
+ "execution": [
+  "Suspendu, passez d’une forme creuse à une légère forme en arc, le mouvement partant des épaules.",
+  "Gardez les bras allongés et les jambes serrées, sans grand coup de genoux.",
+  "Réduisez le balancement puis retrouvez la suspension immobile."
+ ],
+ "breathingFr": "Respirez au rythme du balancement, sans bloquer l’air.",
+ "keyPoints": [
+  "Le balancement vient des épaules et du tronc, pas des jambes.",
+  "Les bras restent allongés.",
+  "Vous savez arrêter le balancement à tout moment."
+ ],
+ "errors": [
+  {
+   "errorFr": "Fouetter avec les genoux.",
+   "fixFr": "Gardez les jambes serrées et tendues ; réduisez l’amplitude."
+  },
+  {
+   "errorFr": "Lâcher la barre en plein balancement.",
+   "fixFr": "Freinez d’abord jusqu’à l’immobilité, puis lâchez."
+  }
+ ],
+ "feelFr": "Un travail dans les épaules, le ventre et le dos ; les mains tiennent la barre.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux coudes ou aux mains, ou dès que le balancement n’est plus contrôlé ; freinez avant de lâcher.",
+ "easierFr": "Travaillez la suspension active et les positions creuse et en arc au sol.",
+ "harderFr": "Gardez la même amplitude en enchaînant plus régulièrement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

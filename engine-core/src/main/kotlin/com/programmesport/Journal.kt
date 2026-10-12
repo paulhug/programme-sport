@@ -12,6 +12,9 @@ object Journal {
             "goal",
             "goal_program",
             "assistant_turn",
+            "conversation_meta",
+            "editorial_shown",
+            "editorial_favorite",
             "pain",
             "equipment",
             "settings",
@@ -21,6 +24,13 @@ object Journal {
             "benchmark",
             "route",
             "health_deletion",
+            // Compte rendu de synchronisation. Absent de cet ensemble jusqu'a la 0.38 incluse,
+            // alors que `AppModel.recordSyncRun` l'ecrivait : `append` refusait l'entree par
+            // `require(Journal.validate(...).isEmpty())`, et l'exception remontait jusqu'en haut
+            // du `scope.launch` du Centre de synchronisation. « Verifier maintenant » fermait
+            // donc l'application a chaque pression, quel que soit l'etat de Health Connect.
+            // `tools/check_journal_kinds.py` ferme cette famille de defaut.
+            "sync_run",
         )
 
     fun visible(entries: List<Entry>): List<Entry> =
@@ -61,10 +71,24 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "editorial_shown" -> {
+                            val shown = Codec.json.decodeFromString<EditorialShown>(e.payload)
+                            require(EditorialUserData.valid(shown) && e.entity == shown.key && e.at ==
+                                java.time.LocalDate.parse(shown.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli())
+                        }
+                        "editorial_favorite" -> {
+                            val favorite = Codec.json.decodeFromString<EditorialFavorite>(e.payload)
+                            require(EditorialUserData.valid(favorite) && e.entity == favorite.entryId &&
+                                e.at == EditorialUserData.instant(favorite.addedAt).toEpochMilli())
+                        }
                         "assistant_turn" -> {
                             val t = Codec.json.decodeFromString<AssistantTurn>(e.payload)
                             require(t.id == e.entity && t.conversation.isNotBlank() && t.userText.length in 1..4000 &&
                                 t.answer.length <= 16000 && t.model.length in 1..200 && t.evidenceIds.size <= 100)
+                        }
+                        "conversation_meta" -> {
+                            val m = Codec.json.decodeFromString<ConversationMeta>(e.payload)
+                            require((m.title?.length ?: 0) <= 120)
                         }
                         "health_deletion" -> {
                             val d = Codec.json.decodeFromString<HealthDeletionReceipt>(e.payload)
@@ -151,6 +175,7 @@ object Journal {
                         }
                         "session" -> {
                             val s = Codec.json.decodeFromString<Session>(e.payload)
+                            require(s.timing == null || SessionTime.valid(s.timing!!))
                             require(
                                 s.id == e.entity &&
                                     s.actual.all { ResultValidation.valid(it) } &&
@@ -195,7 +220,7 @@ object Journal {
                             )
                             require(
                                 listOfNotNull(s.timer, s.workTimer).all { t ->
-                                    t.seconds >= 0 && (t.frozen == null || t.frozen in 0..t.seconds)
+                                    SessionTime.valid(t)
                                 }
                             )
                             require(s.actual.map { it.id }.distinct().size == s.actual.size)
@@ -232,6 +257,30 @@ object Journal {
                         "benchmark" -> {
                             val r = Codec.json.decodeFromString<BenchmarkRun>(e.payload)
                             require(r.id == e.entity && BenchmarkReducer.valid(r))
+                        }
+                        "sync_run" -> {
+                            val r = Codec.json.decodeFromString<SyncRun>(e.payload)
+                            // L'identifiant du connecteur est la cle : une source ne garde
+                            // qu'un compte rendu, le dernier, et le journal ne grossit pas
+                            // d'une entree par appui sur le bouton.
+                            require(r.connectorId == e.entity && r.connectorId.isNotBlank())
+                            require(r.at in -62135596800000L..253402300799999L)
+                            require(r.itemsSeen >= 0 && r.detail.length <= 400)
+                            // Un nom d'issue inconnu se lirait « echec » a l'affichage sans
+                            // que rien n'ait echoue : une affirmation non mesuree, ce que la
+                            // regle de provenance du projet interdit.
+                            require(SyncRunOutcome.entries.any { it.name == r.outcomeName })
+                            // L'historique vit dans l'entree : il doit donc etre borne ici,
+                            // sinon une source bavarde ferait grossir le journal par un
+                            // chemin detourne — exactement ce que la cle par connecteur
+                            // evite par ailleurs.
+                            require(r.history.size <= SyncRuns.MAX_HISTORY)
+                            require(r.history.all { event ->
+                                event.itemsSeen >= 0 &&
+                                    event.detail.length <= 400 &&
+                                    event.at in -62135596800000L..253402300799999L &&
+                                    SyncRunOutcome.entries.any { it.name == event.outcomeName }
+                            })
                         }
                     }
             } catch (_: Exception) {

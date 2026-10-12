@@ -1,0 +1,229 @@
+{
+  "runtime": "Robolectric SDK36 native Skia, JDK21; main-looper restore, worker scene/validation",
+  "coldDefinition": "First decode for a fresh codec/explorer after common resource and host metadata preparation; NOT fresh JVM, process death, ART or Galaxy",
+  "limits": "Descriptive samples, not a device latency target. JVM allocation is thread-local approximate. Worker wall time includes coroutine dispatch and Android Path/Paint compile; bytes on calling thread exclude worker allocations.",
+  "overall": {
+    "oldFirstDecode": {
+      "sampleCount": 20,
+      "medianMs": 3.169203,
+      "minMs": 1.398381,
+      "maxMs": 15.834139,
+      "medianJvmThreadAllocatedBytesApprox": 1704320.0
+    },
+    "newFirstDecode": {
+      "sampleCount": 20,
+      "medianMs": 0.0860385,
+      "minMs": 0.045701,
+      "maxMs": 1.86813,
+      "medianJvmThreadAllocatedBytesApprox": 3552.0
+    },
+    "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+      "sampleCount": 20,
+      "medianMs": 15.093247999999999,
+      "minMs": 6.733558,
+      "maxMs": 81.211599,
+      "medianJvmThreadAllocatedBytesApprox": 1840.0
+    },
+    "oldWarm": {
+      "sampleCount": 180,
+      "medianMs": 3.0377935000000003,
+      "minMs": 1.107786,
+      "maxMs": 28.564491,
+      "medianJvmThreadAllocatedBytesApprox": 1701296.0
+    },
+    "newWarm": {
+      "sampleCount": 180,
+      "medianMs": 0.076129,
+      "minMs": 0.029807,
+      "maxMs": 4.263199,
+      "medianJvmThreadAllocatedBytesApprox": 3552.0
+    }
+  },
+  "perGuide": {
+    "back_squat": {
+      "oldFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 1.8569395000000002,
+        "minMs": 1.583122,
+        "maxMs": 10.787473,
+        "medianJvmThreadAllocatedBytesApprox": 1651816.0
+      },
+      "newFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 0.054941000000000004,
+        "minMs": 0.045701,
+        "maxMs": 0.190932,
+        "medianJvmThreadAllocatedBytesApprox": 3560.0
+      },
+      "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+        "sampleCount": 4,
+        "medianMs": 8.359725,
+        "minMs": 6.733558,
+        "maxMs": 8.697754,
+        "medianJvmThreadAllocatedBytesApprox": 1840.0
+      },
+      "oldWarm": {
+        "sampleCount": 36,
+        "medianMs": 1.6707215,
+        "minMs": 1.107786,
+        "maxMs": 3.150446,
+        "medianJvmThreadAllocatedBytesApprox": 1651816.0
+      },
+      "newWarm": {
+        "sampleCount": 36,
+        "medianMs": 0.044297500000000004,
+        "minMs": 0.029807,
+        "maxMs": 0.168602,
+        "medianJvmThreadAllocatedBytesApprox": 3560.0
+      }
+    },
+    "bench": {
+      "oldFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 9.9639345,
+        "minMs": 3.181302,
+        "maxMs": 15.834139,
+        "medianJvmThreadAllocatedBytesApprox": 1895852.0
+      },
+      "newFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 0.341626,
+        "minMs": 0.091327,
+        "maxMs": 1.86813,
+        "medianJvmThreadAllocatedBytesApprox": 3544.0
+      },
+      "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+        "sampleCount": 4,
+        "medianMs": 34.694860500000004,
+        "minMs": 22.47526,
+        "maxMs": 81.211599,
+        "medianJvmThreadAllocatedBytesApprox": 1840.0
+      },
+      "oldWarm": {
+        "sampleCount": 36,
+        "medianMs": 5.9644545,
+        "minMs": 2.537727,
+        "maxMs": 28.564491,
+        "medianJvmThreadAllocatedBytesApprox": 1893944.0
+      },
+      "newWarm": {
+        "sampleCount": 36,
+        "medianMs": 0.11831,
+        "minMs": 0.080503,
+        "maxMs": 4.263199,
+        "medianJvmThreadAllocatedBytesApprox": 3544.0
+      }
+    },
+    "deadlift": {
+      "oldFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 3.337536,
+        "minMs": 2.015875,
+        "maxMs": 7.025524,
+        "medianJvmThreadAllocatedBytesApprox": 1723232.0
+      },
+      "newFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 0.1223785,
+        "minMs": 0.075702,
+        "maxMs": 0.286482,
+        "medianJvmThreadAllocatedBytesApprox": 3560.0
+      },
+      "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+        "sampleCount": 4,
+        "medianMs": 15.093247999999999,
+        "minMs": 12.068324,
+        "maxMs": 18.477418,
+        "medianJvmThreadAllocatedBytesApprox": 1840.0
+      },
+      "oldWarm": {
+        "sampleCount": 36,
+        "medianMs": 2.5796665,
+        "minMs": 1.6788,
+        "maxMs": 13.441227,
+        "medianJvmThreadAllocatedBytesApprox": 1717140.0
+      },
+      "newWarm": {
+        "sampleCount": 36,
+        "medianMs": 0.0979145,
+        "minMs": 0.063249,
+        "maxMs": 0.638242,
+        "medianJvmThreadAllocatedBytesApprox": 3560.0
+      }
+    },
+    "pullup": {
+      "oldFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 4.267317,
+        "minMs": 1.802161,
+        "maxMs": 10.127294,
+        "medianJvmThreadAllocatedBytesApprox": 1679352.0
+      },
+      "newFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 0.0826095,
+        "minMs": 0.069052,
+        "maxMs": 0.282226,
+        "medianJvmThreadAllocatedBytesApprox": 3552.0
+      },
+      "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+        "sampleCount": 4,
+        "medianMs": 21.9791515,
+        "minMs": 10.809351,
+        "maxMs": 33.389689,
+        "medianJvmThreadAllocatedBytesApprox": 1840.0
+      },
+      "oldWarm": {
+        "sampleCount": 36,
+        "medianMs": 6.30479,
+        "minMs": 1.370409,
+        "maxMs": 19.087449,
+        "medianJvmThreadAllocatedBytesApprox": 1679352.0
+      },
+      "newWarm": {
+        "sampleCount": 36,
+        "medianMs": 0.076129,
+        "minMs": 0.056488,
+        "maxMs": 0.677115,
+        "medianJvmThreadAllocatedBytesApprox": 3552.0
+      }
+    },
+    "pushup": {
+      "oldFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 1.8635365,
+        "minMs": 1.398381,
+        "maxMs": 3.991234,
+        "medianJvmThreadAllocatedBytesApprox": 1616836.0
+      },
+      "newFirstDecode": {
+        "sampleCount": 4,
+        "medianMs": 0.0555125,
+        "minMs": 0.049503,
+        "maxMs": 0.093053,
+        "medianJvmThreadAllocatedBytesApprox": 3544.0
+      },
+      "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+        "sampleCount": 4,
+        "medianMs": 8.5624065,
+        "minMs": 8.079998,
+        "maxMs": 22.012651,
+        "medianJvmThreadAllocatedBytesApprox": 1840.0
+      },
+      "oldWarm": {
+        "sampleCount": 36,
+        "medianMs": 2.2067785,
+        "minMs": 1.140087,
+        "maxMs": 11.521608,
+        "medianJvmThreadAllocatedBytesApprox": 1618260.0
+      },
+      "newWarm": {
+        "sampleCount": 36,
+        "medianMs": 0.0603405,
+        "minMs": 0.039729,
+        "maxMs": 0.483208,
+        "medianJvmThreadAllocatedBytesApprox": 3544.0
+      }
+    }
+  }
+}

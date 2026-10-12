@@ -1,0 +1,38 @@
+[
+  {
+    "file": "gradle-9.6.0-bin.zip",
+    "url": "https://downloads.gradle.org/distributions/gradle-9.6.0-bin.zip",
+    "algorithm": "sha256",
+    "checksum": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01"
+  },
+  {
+    "file": "java17.tar.gz",
+    "url": "https://corretto.aws/downloads/resources/17.0.20.10.1/amazon-corretto-17.0.20.10.1-linux-x64.tar.gz",
+    "algorithm": "sha256",
+    "checksum": "74ff458657da91ca222681993e3c6b9a8e3629ca8e61c0d8cd90527280da9aa5"
+  },
+  {
+    "file": "java21.tar.gz",
+    "url": "https://corretto.aws/downloads/resources/21.0.12.9.1/amazon-corretto-21.0.12.9.1-linux-x64.tar.gz",
+    "algorithm": "sha256",
+    "checksum": "f79824540cef882da0cdf1369f9d1d69afc14b5a9bc3a771fd5bb795793ce2f2"
+  },
+  {
+    "file": "platform-37.0_r02.zip",
+    "url": "https://dl.google.com/android/repository/platform-37.0_r02.zip",
+    "algorithm": "sha1",
+    "checksum": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410"
+  },
+  {
+    "file": "build-tools_r36_linux.zip",
+    "url": "https://dl.google.com/android/repository/build-tools_r36_linux.zip",
+    "algorithm": "sha1",
+    "checksum": "b0b6376977657e8ad9b969bacf4093601da2c6fb"
+  },
+  {
+    "file": "platform-tools_r37.0.1-linux.zip",
+    "url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-linux.zip",
+    "algorithm": "sha1",
+    "checksum": "477254aa5f903c15cf51001717bdf347fb6b53e0"
+  }
+]

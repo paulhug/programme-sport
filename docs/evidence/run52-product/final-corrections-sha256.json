@@ -1,0 +1,21 @@
+{
+  ".github/workflows/build-preview.yml": "dcf53c16ef6da1bc3f5b4bcf4ac5b4200f7b04816dae9ad03120c1b4a5f5513d",
+  "app-ui/build.gradle.kts": "c2533c47cba42efacca1bc6e7dd1cb0d79e8dc3aecba8d16d0ccd1d9be93fd0e",
+  "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt": "a250fbd2016465b991aa900f8e79207d54c3fa09f25a7fad02227f1db9166567",
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSessionJourneyTest.kt": "50b3fa34528f0de6027bfec1d767345b4be3fac99458a513d52557fd9aa9d87c",
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungNavigationJourneyTest.kt": "d54c656c23e34bce24949d4e46d4d04b00109dab10d2db206ef84b000cc24d8f",
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungUpgradeJourneyTest.kt": "1753a755d53c74783d73d5c73882e98701853f51d464bf8fea301b136b585b38",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt": "115c7f1be48fbd41f38ab0fa7b9a3f89ea8b05fda8b16abba4afa569cdde0ea4",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkJourneyTest.kt": "2483198b80a86a5b4ed940e45ba3f016729f950a4d252795514414ac4ccfb4a8",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationJourneyTest.kt": "3523b304f3a6a64ad4e645552796331ab624f667cece5049c8ed0dd9e9ad0d8f",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/ConversationManagementTest.kt": "0463479f0e2acaca568fa978f5e5cfe742a51d2d363a335b6260309bde263179",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt": "bd27ad2d999a028afbe15a882eef190e22194b4458e842e2fcdadb642818cd79",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt": "3a5dfbdd536f75920203fe8941e73920fa89e6285a6a583e1c4fe86274260e46",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PerformanceReviewJourneyTest.kt": "a9151b25d11f1287c19ec9be07068f5112b40e0a21baed8d1948fe68c1b4a3b8",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt": "2c3cde3418e57654f26076b0a915d3136552521017635b72ab156fa1f0276681",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteItineraryJourneyTest.kt": "6dc08f2a4ddfdef0d23879db8d28f40f818d5857939e74136b5d4d6105efd6b8",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningBenchmarkJourneyTest.kt": "c3a57990e48337c0d6a39368c43688ee720e10b1c18061df1772d83c6400a85e",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt": "588e15a2b4ce64103352688f8ddcfdd2bbefa59840855c1da16ebba6bbed863c",
+  "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "375877d5e7f07a35a71fafcac101147f74e6f7923fc4ae9ab19b24d99773a549",
+  "tools/check_samsung_recipe_apk.py": "762b59eb5df9d7a06a60a4c46ab23ffdf68181a8c2cc4a31fc74ab40792dfb3f"
+}

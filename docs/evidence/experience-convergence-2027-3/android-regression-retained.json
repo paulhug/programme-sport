@@ -1,0 +1,573 @@
+{
+  "qualification": "Completed per-suite XML only; aggregate campaign not promoted. Failed suites superseded by targeted replay.",
+  "total_tests": 71,
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "level": "Robolectric API 34",
+      "tests": 2,
+      "timestamp": "2026-10-10T04:09:01.589Z",
+      "xml_sha256": "ac98b089071751504f3b0725a68843db40dae353175d076c1798d687186666c9",
+      "cases": [
+        {
+          "name": "attachDetachAndNewOwnerKeepDurableSessionAndClock",
+          "seconds": 3.132,
+          "status": "passed"
+        },
+        {
+          "name": "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult",
+          "seconds": 0.112,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "level": "Robolectric API 34",
+      "tests": 7,
+      "timestamp": "2026-10-10T04:09:05.901Z",
+      "xml_sha256": "0e54ad1f4b3d05ff424ebfc8758137ea2c360bf714930617c1a79c2f3d5ad8ae",
+      "cases": [
+        {
+          "name": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository",
+          "seconds": 2.871,
+          "status": "passed"
+        },
+        {
+          "name": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+          "seconds": 0.086,
+          "status": "passed"
+        },
+        {
+          "name": "simultaneousCommitAndPurgeNeverResurrectTheConversation",
+          "seconds": 0.119,
+          "status": "passed"
+        },
+        {
+          "name": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners",
+          "seconds": 0.028,
+          "status": "passed"
+        },
+        {
+          "name": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer",
+          "seconds": 0.146,
+          "status": "passed"
+        },
+        {
+          "name": "committingBeforePurgeLeavesNoPayloadOrMetadata",
+          "seconds": 0.026,
+          "status": "passed"
+        },
+        {
+          "name": "anInvalidPurgeDoesNotInvalidateAValidSend",
+          "seconds": 0.024,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "level": "Robolectric API 34",
+      "tests": 3,
+      "timestamp": "2026-10-10T04:09:10.344Z",
+      "xml_sha256": "f6140b76ff1764696acad4fa3792893cb8bcae1cb3d216232ba4492eb2411f5c",
+      "cases": [
+        {
+          "name": "concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData",
+          "seconds": 2.763,
+          "status": "passed"
+        },
+        {
+          "name": "historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard",
+          "seconds": 0.833,
+          "status": "passed"
+        },
+        {
+          "name": "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories",
+          "seconds": 0.717,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergencePerformanceTest",
+      "level": "JVM",
+      "tests": 1,
+      "timestamp": "2026-10-10T04:09:45.280Z",
+      "xml_sha256": "d41b2c331aa59752c607181a91e7617173a0610e7ad5e503745b7642e65dc0e3",
+      "cases": [
+        {
+          "name": "boundedPedagogyCacheAndLongRoutePreparationAreMeasuredWithoutTimingThresholds",
+          "seconds": 0.619,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "level": "JVM",
+      "tests": 2,
+      "timestamp": "2026-10-10T04:09:46.403Z",
+      "xml_sha256": "f27b30367b41e02609b07bfa9e32fdeef3869d79b2195813f124bdfd965d3959",
+      "cases": [
+        {
+          "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+          "seconds": 1.43,
+          "status": "passed"
+        },
+        {
+          "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+          "seconds": 0.109,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "timestamp": "2026-10-10T04:09:49.009Z",
+      "xml_sha256": "c06addf1adc543d12b4a1b7e59c431c04af1e2cf5a3a5ce3aaf7698c9705aeee",
+      "cases": [
+        {
+          "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+          "seconds": 3.109,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OfflineMapJourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "timestamp": "2026-10-10T04:09:53.690Z",
+      "xml_sha256": "02593b1b2c05c03821097dd03608af3fb693eacf4f06dfd5db1d7556d5a01d53",
+      "cases": [
+        {
+          "name": "downloadCloseDisableNetworkReopenAndZoomThePersistedZoneFromItsHub",
+          "seconds": 5.492,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "level": "Robolectric API 34",
+      "tests": 17,
+      "timestamp": "2026-10-10T04:10:00.247Z",
+      "xml_sha256": "3a93726fb37569fbf7845138113cc4590750fcc583903b3aa13efd8f8252b306",
+      "cases": [
+        {
+          "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+          "seconds": 1.647,
+          "status": "passed"
+        },
+        {
+          "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+          "seconds": 0.031,
+          "status": "passed"
+        },
+        {
+          "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+          "seconds": 0.029,
+          "status": "passed"
+        },
+        {
+          "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+          "seconds": 0.016,
+          "status": "passed"
+        },
+        {
+          "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+          "seconds": 0.016,
+          "status": "passed"
+        },
+        {
+          "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+          "seconds": 0.014,
+          "status": "passed"
+        },
+        {
+          "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+          "seconds": 0.015,
+          "status": "passed"
+        },
+        {
+          "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+          "seconds": 0.011,
+          "status": "passed"
+        },
+        {
+          "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+          "seconds": 0.012,
+          "status": "passed"
+        },
+        {
+          "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+          "seconds": 0.011,
+          "status": "passed"
+        },
+        {
+          "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+          "seconds": 0.015,
+          "status": "passed"
+        },
+        {
+          "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+          "seconds": 0.012,
+          "status": "passed"
+        },
+        {
+          "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+          "seconds": 0.015,
+          "status": "passed"
+        },
+        {
+          "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+          "seconds": 0.011,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "level": "Robolectric API 34",
+      "tests": 12,
+      "timestamp": "2026-10-10T04:10:03.213Z",
+      "xml_sha256": "713e24d45ceb38415ee8d8074511e9ddb25aff10cb26c9e9b377f6de4f9fbb48",
+      "cases": [
+        {
+          "name": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance",
+          "seconds": 4.374,
+          "status": "passed"
+        },
+        {
+          "name": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress",
+          "seconds": 0.084,
+          "status": "passed"
+        },
+        {
+          "name": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress",
+          "seconds": 0.071,
+          "status": "passed"
+        },
+        {
+          "name": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl",
+          "seconds": 0.186,
+          "status": "passed"
+        },
+        {
+          "name": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements",
+          "seconds": 0.087,
+          "status": "passed"
+        },
+        {
+          "name": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically",
+          "seconds": 0.064,
+          "status": "passed"
+        },
+        {
+          "name": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation",
+          "seconds": 0.13,
+          "status": "passed"
+        },
+        {
+          "name": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession",
+          "seconds": 2.128,
+          "status": "passed"
+        },
+        {
+          "name": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable",
+          "seconds": 0.053,
+          "status": "passed"
+        },
+        {
+          "name": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap",
+          "seconds": 0.076,
+          "status": "passed"
+        },
+        {
+          "name": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress",
+          "seconds": 0.067,
+          "status": "passed"
+        },
+        {
+          "name": "unavailablePositionHasNoInventedZeroDistanceOrProgress",
+          "seconds": 0.048,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "level": "Robolectric API 34",
+      "tests": 4,
+      "timestamp": "2026-10-10T04:10:11.633Z",
+      "xml_sha256": "d00a093d717dd4063646abbfae1c1c077e424349e6ce6b6dee626e8795dfadef",
+      "cases": [
+        {
+          "name": "onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction",
+          "seconds": 4.967,
+          "status": "passed"
+        },
+        {
+          "name": "plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition",
+          "seconds": 0.975,
+          "status": "passed"
+        },
+        {
+          "name": "dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing",
+          "seconds": 0.138,
+          "status": "passed"
+        },
+        {
+          "name": "accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources",
+          "seconds": 0.237,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "timestamp": "2026-10-10T04:10:19.036Z",
+      "xml_sha256": "2703e57539379ccb0f405e9e6df3f04c13bcd49282669f154c65d41ba4fe9770",
+      "cases": [
+        {
+          "name": "routeOutingAndStopKeepOneCameraAndStopLocationExplicitly",
+          "seconds": 6.27,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "level": "Robolectric API 34",
+      "tests": 2,
+      "timestamp": "2026-10-10T04:10:26.338Z",
+      "xml_sha256": "84c3e8731655ff7ee08e6840a883403f8188141b670a73905a39a5501fe8257f",
+      "cases": [
+        {
+          "name": "pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent",
+          "seconds": 1.57,
+          "status": "passed"
+        },
+        {
+          "name": "repeatedMapAttachDetachDestroysEachOwnerOnceAndIgnoresLateLifecycleCalls",
+          "seconds": 0.025,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 5,
+      "timestamp": "2026-10-10T04:10:28.941Z",
+      "xml_sha256": "30aba1b347af11825ae84f0483abe23a0153eb5b5efba6e23b5587c2071ab4ad",
+      "cases": [
+        {
+          "name": "thePeriodChangesTheFactsAndNothingIsInvented",
+          "seconds": 4.74,
+          "status": "passed"
+        },
+        {
+          "name": "aSessionInADifferentContextStaysVisibleButIsNotCompared",
+          "seconds": 0.199,
+          "status": "passed"
+        },
+        {
+          "name": "withoutDataTheStoryStartsHereWithoutZeros",
+          "seconds": 0.097,
+          "status": "passed"
+        },
+        {
+          "name": "theChartIsAnInstrumentAndSaysWhatIsNotComparable",
+          "seconds": 0.22,
+          "status": "passed"
+        },
+        {
+          "name": "anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo",
+          "seconds": 0.094,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "timestamp": "2026-10-10T04:10:35.344Z",
+      "xml_sha256": "421aedc59c832c4825da89e0eaac6c23f74fd97c9125149c7c1763acd4ce4158",
+      "cases": [
+        {
+          "name": "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination",
+          "seconds": 6.871,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "level": "Robolectric API 34",
+      "tests": 3,
+      "timestamp": "2026-10-10T04:10:43.232Z",
+      "xml_sha256": "1bf4b74253d525405e7eed13d7e3ec18315dfd722873aaba917ad8acd7902c53",
+      "cases": [
+        {
+          "name": "offlineExplanationsSeparateTraceMapPositionAndRouting",
+          "seconds": 4.585,
+          "status": "passed"
+        },
+        {
+          "name": "profileSelectsARealPointAndAccessibleControlsReachTheEndpoints",
+          "seconds": 0.263,
+          "status": "passed"
+        },
+        {
+          "name": "verticalDragOnElevationLeavesSelectionAloneAndScrollsOnlyByTheFingerDistance",
+          "seconds": 0.152,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "level": "Robolectric API 34",
+      "tests": 3,
+      "timestamp": "2026-10-10T04:10:49.235Z",
+      "xml_sha256": "990cc25649bc9635311140f01862ee3f2954e927798881ed13d222bd6f6ed6ec",
+      "cases": [
+        {
+          "name": "pointToPointModeMakesTheArrivalActionVisibleWithoutOpeningTheMap",
+          "seconds": 3.386,
+          "status": "passed"
+        },
+        {
+          "name": "repeatedEditingDoesNotRetainPositionsOfThousandsOfRemovedIds",
+          "seconds": 0.307,
+          "status": "passed"
+        },
+        {
+          "name": "longPressReordersUnequalHeightRowsUsingTheirActualPositions",
+          "seconds": 0.226,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "level": "Robolectric API 34",
+      "tests": 4,
+      "timestamp": "2026-10-10T04:11:02.461Z",
+      "xml_sha256": "4ab69743972ac462ee298770bb4c02b4e096bae0f3bf121ba46ec51d2e7a9c15",
+      "cases": [
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+          "seconds": 4.798,
+          "status": "passed"
+        },
+        {
+          "name": "exportPreparationClearsTheCallerPasswordArray",
+          "seconds": 0.576,
+          "status": "passed"
+        },
+        {
+          "name": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+          "seconds": 0.091,
+          "status": "passed"
+        },
+        {
+          "name": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState",
+          "seconds": 1.484,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.TempoConvergence2027Test",
+      "level": "Robolectric API 34",
+      "tests": 2,
+      "timestamp": "2026-10-10T04:11:10.485Z",
+      "xml_sha256": "5bc4c047151764bc5e956d77e56074b92467c0b31bc5bb70b71aa2da2a0ded12",
+      "cases": [
+        {
+          "name": "invalidNumericNotationsStayInvalid",
+          "seconds": 3.597,
+          "status": "passed"
+        },
+        {
+          "name": "editorJournalExplorerAndTheActiveRuntimeUseTheSamePhasesWithoutRewritingStorage",
+          "seconds": 5.505,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "failed_before_fix": [
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 4,
+      "timestamp": "2026-10-10T04:09:15.763Z",
+      "xml_sha256": "bee6f23597238bf70d9d7810c3ec1f1737fd79ff13a9a970a66b5c1179c7ed90",
+      "cases": [
+        {
+          "name": "horizontalDaySwipeAndVerticalScrollUseTheActualNestedTodayHierarchy",
+          "seconds": 5.828,
+          "status": "passed"
+        },
+        {
+          "name": "todayHealthAssistantAndReturnNeverPassAnImplicitHealthContext",
+          "seconds": 0.613,
+          "status": "passed"
+        },
+        {
+          "name": "theOutdoorOutingOccupiesTheShellAndBackReturnsToTheTrackedRoute",
+          "seconds": 0.819,
+          "status": "passed"
+        },
+        {
+          "name": "todayPhraseFavoritesHistorySearchAndReturnShareTheDurableEditorialBinding",
+          "seconds": 21.312,
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.Run52ProductShellTest",
+      "level": "Robolectric API 34",
+      "tests": 2,
+      "timestamp": "2026-10-10T04:10:54.171Z",
+      "xml_sha256": "c2d6ebcb7b2fdefb52138e0539b1eec104228f2b954cb530764d65b3f5694942",
+      "cases": [
+        {
+          "name": "populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText",
+          "seconds": 6.146,
+          "status": "failed"
+        },
+        {
+          "name": "explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite",
+          "seconds": 1.084,
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

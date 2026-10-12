@@ -1,0 +1,225 @@
+package com.programmesport.experience.training
+
+import com.programmesport.ActionKind
+import com.programmesport.Block
+import com.programmesport.Exercise
+import com.programmesport.HumanDuration
+import com.programmesport.LoadKind
+import com.programmesport.Session
+import com.programmesport.SessionInterruptionKind
+import com.programmesport.SetResult
+import com.programmesport.Stage
+import com.programmesport.Step
+import com.programmesport.number
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * Durée d'une séance telle qu'on peut la prouver. L'hôte la fournit : avec le temps mesuré du
+ * runtime Work (horloge monotone, pauses séparées) quand il existe, sinon l'écart entre début et fin
+ * sur l'horloge civile — qui **inclut** les pauses et le dit — ou rien.
+ */
+sealed interface DurationView {
+    data class Measured(val activeMillis: Long, val pausedMillis: Long?) : DurationView
+    data class Elapsed(val millis: Long) : DurationView
+    data class Unknown(val reasonFr: String) : DurationView
+}
+
+fun DurationView.textFr(): String = when (this) {
+    is DurationView.Measured -> HumanDuration.seconds(activeMillis / 1000) + " d'effort mesuré" +
+        (pausedMillis?.takeIf { it >= 1000 }?.let { " · ${HumanDuration.seconds(it / 1000)} de pause" } ?: "")
+    is DurationView.Elapsed -> HumanDuration.seconds(millis / 1000) + " du début à la fin, pauses comprises"
+    is DurationView.Unknown -> "Durée inconnue : ${SessionClockWording.humanize(reasonFr)}"
+}
+
+enum class LineStatus { COMPLETE, PARTIAL, NOT_DONE, PENDING, RETIRED, LIVE, UPCOMING }
+
+data class SetCompare(val resultId: String, val ordinal: Int, val actualFr: String, val deltaFr: String?, val corrected: Boolean)
+
+data class ReportLine(
+    val stepId: String,
+    val exerciseId: String,
+    val nameFr: String,
+    val block: Block,
+    val blockFr: String,
+    val plannedFr: String,
+    val status: LineStatus,
+    val statusFr: String,
+    val sets: List<SetCompare>,
+    val addedLive: Boolean,
+    /** Échauffement spécifique : l'exercice qu'il préparait. */
+    val preparesFr: String? = null,
+)
+
+data class ReportTotals(
+    val setsDone: Int,
+    val setsPlanned: Int,
+    /** Calculé (somme charge × répétitions des séries chargées connues) ; `null` sans série chargée. */
+    val loadVolumeKg: Double?,
+    val volumeNoteFr: String?,
+)
+
+data class SessionReport(
+    val sessionId: String,
+    val titleFr: String,
+    val dateFr: String,
+    val outcomeFr: String,
+    val closed: Boolean,
+    val complete: Boolean,
+    val durationFr: String,
+    val lines: List<ReportLine>,
+    val totals: ReportTotals,
+    val changesFr: List<String>,
+    val correctionsFr: List<String>,
+    val interruptionsFr: List<String>,
+    val timeline: List<TimelineEvent>,
+)
+
+data class TimelineEvent(val at: Instant, val timeFr: String, val textFr: String)
+
+object TrainingReports {
+    private val DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+    private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
+
+    fun of(s: Session, exercises: Map<String, Exercise>, duration: DurationView, zone: ZoneId): SessionReport {
+        val initial = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
+        val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
+        fun name(step: Step) = exercises[step.exercise]?.fr ?: step.exercise
+        val closed = s.finished != null
+        val lines = s.plan.steps.map { step ->
+            val results = s.actual.filter { it.step == step.id }.sortedBy { it.ordinal }
+            val status = when {
+                step.id in s.retired -> LineStatus.RETIRED
+                step.id in s.done -> LineStatus.COMPLETE
+                step.id in s.skipped -> if (results.isEmpty()) LineStatus.NOT_DONE else LineStatus.PARTIAL
+                step.id in s.pending -> if (closed) LineStatus.NOT_DONE else LineStatus.PENDING
+                results.isNotEmpty() -> if (closed) LineStatus.PARTIAL else LineStatus.LIVE
+                step.id == s.current && !closed -> LineStatus.LIVE
+                else -> if (closed) LineStatus.NOT_DONE else LineStatus.UPCOMING
+            }
+            val statusFr = when (status) {
+                LineStatus.COMPLETE -> "Fait · ${results.size} sur ${step.sets}"
+                LineStatus.PARTIAL -> "Partiel · ${results.size} sur ${step.sets}"
+                LineStatus.NOT_DONE -> "Non fait"
+                LineStatus.PENDING -> "Remis à plus tard"
+                LineStatus.RETIRED -> if (results.isEmpty()) "Retiré pendant la séance" else "Remplacé · ${results.size} série${if (results.size > 1) "s" else ""} conservée${if (results.size > 1) "s" else ""}"
+                LineStatus.LIVE -> "En cours · ${results.size} sur ${step.sets}"
+                LineStatus.UPCOMING -> "À venir"
+            }
+            val p = Prescriptions.of(step, exercises[step.exercise])
+            ReportLine(step.id, step.exercise, name(step), step.block, LiveSessions.blockFr(step.block),
+                listOfNotNull(p.doseFr, p.loadFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
+                status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it), delta(step, it), it.id in corrected) },
+                step.id !in initial,
+                step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })
+        }
+        val planned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } + s.actual.count { it.step in s.retired }
+        // Le volume ne compte que le travail : échauffement, échauffement spécifique et retour au calme en sont exclus.
+        val preparations = s.plan.steps.filter { it.prepares != null }.map { it.id }.toSet()
+        val loaded = s.actual.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && it.step !in preparations }
+            .mapNotNull(::loadVolume)
+        val excludedBodyweight = s.actual.any { it.load.kind == LoadKind.BODYWEIGHT_PLUS && it.reps != null }
+        val totals = ReportTotals(s.actual.size, planned, loaded.takeIf { it.isNotEmpty() }?.sum(),
+            if (loaded.isEmpty()) null else "Calculé : charge × répétitions des séries de travail chargées" +
+                (if (excludedBodyweight) " (le poids du corps, inconnu ici, n'est pas compté)" else "") + ".")
+        val initialPlan = s.initialPlan
+        val changes = buildList {
+            s.plan.steps.filter { it.id !in initial }.forEach { add("Ajouté pendant la séance : ${name(it)}") }
+            s.plan.steps.filter { it.id in s.retired && it.id in initial }.forEach { add("Retiré ou remplacé : ${name(it)}") }
+            if (initialPlan != null) {
+                val before = initialPlan.steps.map { it.id }.filter { id -> s.plan.steps.any { it.id == id } }
+                val after = s.plan.steps.map { it.id }.filter { it in before }
+                if (before != after) add("Ordre des étapes modifié")
+            }
+        }
+        val corrections = s.corrections.filter { it.kind == ActionKind.EDIT_RESULT.name || it.kind == ActionKind.UNDO_LAST.name ||
+            it.kind == ActionKind.RESET_STEP.name || it.kind == ActionKind.RESET_SESSION.name }.map { c ->
+            val at = TIME.format(Instant.ofEpochMilli(c.at).atZone(zone))
+            when (c.kind) {
+                ActionKind.EDIT_RESULT.name -> "$at · série corrigée"
+                ActionKind.UNDO_LAST.name -> "$at · dernière série annulée"
+                ActionKind.RESET_STEP.name -> "$at · étape remise à zéro"
+                else -> "$at · séance recommencée"
+            }
+        }
+        val interruptions = s.interruptions.map { "${TIME.format(Instant.ofEpochMilli(it.at).atZone(zone))} · ${interruptionFr(it.kind)}" }
+        val complete = s.stage == Stage.COMPLETE
+        val outcome = when {
+            !closed -> "En cours"
+            complete -> "Séance terminée"
+            else -> "Séance arrêtée : seul le réalisé est compté"
+        }
+        return SessionReport(s.id, s.plan.name,
+            DATE.format(Instant.ofEpochMilli(s.started).atZone(zone)).replaceFirstChar { it.uppercase() },
+            outcome, closed, complete, duration.textFr(), lines, totals, changes, corrections, interruptions,
+            timeline(s, exercises, zone))
+    }
+
+    /** Écart à la cible, seulement quand il existe et se dit en une unité claire. */
+    fun delta(step: Step, r: SetResult): String? {
+        val parts = buildList {
+            if (step.reps != null && r.reps != null && r.reps != step.reps) add(signed(r.reps!! - step.reps!!) + " rép.")
+            if (step.seconds != null && r.seconds != null && r.seconds != step.seconds) add(signed(r.seconds!! - step.seconds!!) + " s")
+            if (step.distanceM != null && r.distanceM != null && r.distanceM != step.distanceM) add(signed(r.distanceM!! - step.distanceM!!) + " m")
+            val planned = step.load.kg
+            val done = r.load.kg
+            if (planned != null && done != null && kotlin.math.abs(done - planned) > 1e-9) add(signed(done - planned) + " kg")
+        }
+        return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")?.let { "$it par rapport à la cible" }
+    }
+
+    private fun signed(v: Int) = if (v > 0) "+$v" else "−${-v}"
+    private fun signed(v: Double) = if (v > 0) "+${number(v)}" else "−${number(-v)}"
+
+    /** Charge × répétitions pour une série chargée connue ; la paire compte ses deux charges. */
+    fun loadVolume(r: SetResult): Double? {
+        val reps = r.reps ?: return null
+        val kg = r.load.kg ?: return null
+        val sides = if (r.perSide) 2 else 1
+        return when (r.load.kind) {
+            LoadKind.BAR_TOTAL, LoadKind.OBJECT, LoadKind.MACHINE -> kg * reps * sides
+            LoadKind.PAIR -> 2 * kg * reps * sides
+            else -> null
+        }
+    }
+
+    fun interruptionFr(kind: SessionInterruptionKind) = when (kind) {
+        SessionInterruptionKind.TOILETS -> "toilettes"; SessionInterruptionKind.WATER -> "eau"
+        SessionInterruptionKind.MACHINE_WAIT -> "attente d'une machine"; SessionInterruptionKind.DISCUSSION -> "discussion"
+        SessionInterruptionKind.TRAVEL -> "déplacement"; SessionInterruptionKind.OTHER -> "autre interruption"
+    }
+
+    fun timeline(s: Session, exercises: Map<String, Exercise>, zone: ZoneId): List<TimelineEvent> {
+        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { exercises[it.exercise]?.fr ?: it.exercise } }
+        val events = s.timelineActions.mapNotNull { a ->
+            val name = stepName(a.step)
+            val text = when (a.kind) {
+                ActionKind.VALIDATE -> a.result?.let { "Série ${it.ordinal}${name?.let { n -> " de $n" } ?: ""} : ${LiveSessions.setText(it)}" }
+                ActionKind.READY -> null
+                ActionKind.EXTEND -> "Repos prolongé de 30 s"
+                ActionKind.PAUSE -> "Pause"
+                ActionKind.RESUME -> "Reprise"
+                ActionKind.OCCUPIED -> "${name ?: "Étape"} remis à plus tard (matériel occupé)"
+                ActionKind.RETURN -> "Retour à ${name ?: "une étape remise"}"
+                ActionKind.SKIP -> "${name ?: "Étape"} non effectué"
+                ActionKind.ABORT -> "Séance arrêtée"
+                ActionKind.FINISH -> "Séance terminée"
+                ActionKind.START_TIMER, ActionKind.PAUSE_TIMER, ActionKind.RESET_TIMER -> null
+                ActionKind.UNDO_LAST -> "Dernière série annulée"
+                ActionKind.RESET_STEP -> "${name ?: "Étape"} remis à zéro"
+                ActionKind.RESET_SESSION -> "Séance recommencée"
+                ActionKind.EDIT_RESULT -> "Série corrigée${name?.let { " ($it)" } ?: ""}"
+                ActionKind.EDIT_PLAN -> "Séance adaptée"
+                ActionKind.UNDO_PLAN_EDIT -> "Adaptation annulée"
+            } ?: return@mapNotNull null
+            TimelineEvent(Instant.ofEpochMilli(a.at), TIME.format(Instant.ofEpochMilli(a.at).atZone(zone)), text)
+        } + s.interruptions.map {
+            TimelineEvent(Instant.ofEpochMilli(it.at), TIME.format(Instant.ofEpochMilli(it.at).atZone(zone)),
+                "Interruption notée : ${interruptionFr(it.kind)}")
+        }
+        val start = TimelineEvent(Instant.ofEpochMilli(s.started), TIME.format(Instant.ofEpochMilli(s.started).atZone(zone)), "Début de la séance")
+        return (listOf(start) + events).sortedBy { it.at }
+    }
+}

@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "dead_hang",
+ "purposeFr": "Renforcer la prise et habituer les épaules à porter le poids du corps, bras tendus.",
+ "setup": [
+  "Utilisez une barre fixe solide et un support pour l’atteindre sans sauter.",
+  "Choisissez une prise confortable, mains à largeur d’épaules environ."
+ ],
+ "execution": [
+  "Saisissez la barre à pleine main, pouces autour.",
+  "Retirez les pieds du support et laissez les bras s’allonger, sans relâcher totalement les épaules.",
+  "Restez immobile, corps détendu, puis reposez les pieds sur le support avant de lâcher."
+ ],
+ "breathingFr": "Respirez régulièrement pendant tout le maintien, sans bloquer.",
+ "keyPoints": [
+  "Le corps ne se balance pas.",
+  "Les épaules restent actives, sans s’écraser vers les oreilles.",
+  "La sortie se fait toujours vers un appui stable."
+ ],
+ "errors": [
+  {
+   "errorFr": "Sauter pour atteindre la barre ou lâcher en l’air.",
+   "fixFr": "Montez et descendez par un support stable."
+  },
+  {
+   "errorFr": "Se balancer pour tenir plus longtemps.",
+   "fixFr": "Gardez les jambes calmes, légèrement en avant si cela stabilise."
+  }
+ ],
+ "feelFr": "Un effort dans les mains, les avant-bras et autour des épaules.",
+ "stopFr": "Arrêtez dès qu’une douleur vive apparaît dans l’épaule, le coude ou le poignet, ou si la prise lâche.",
+ "easierFr": "Gardez les pieds en appui pour porter une partie du poids (variante qui ne compte pas pour le test).",
+ "harderFr": "Allongez le maintien, ou alternez une main plus chargée que l’autre, toujours avec une sortie sûre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

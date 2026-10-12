@@ -1,0 +1,35 @@
+{
+  "source_sha": "f44e381658f2f90bdcc821769efdc8e22aaebee6",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "pending-Q",
+  "status": "NOT_COMPLETED",
+  "phase": "EMULATOR_BOOT",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 7243956224,
+    "requiredFreeBytes": 6442450944,
+    "disposablePartitionMb": 2048,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1064960,
+      "logicalBytes": 1052798,
+      "files": 6
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 7243980800
+  },
+  "launchDiagnostics": {
+    "exitCode": 1,
+    "signals": [
+      "DISK_SPACE_LOW",
+      "PANIC_OR_FATAL"
+    ]
+  },
+  "failureCategory": "RuntimeError"
+}

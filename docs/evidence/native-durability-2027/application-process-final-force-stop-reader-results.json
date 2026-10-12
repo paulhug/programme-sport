@@ -1,0 +1,20 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 8724,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformProcessCheckpointTest",
+      "test": "realApplicationAfterHostForceStop",
+      "status": "passed",
+      "duration_ms": 120855.024626
+    }
+  ]
+}

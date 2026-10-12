@@ -1,0 +1,42 @@
+{
+  "base": "81db618f0d30386cdbceaf64ffd5c8d7e53f2c1c",
+  "files": [
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "git_blob": "f5eaffab2d380297978ffa8f2002783a67d29067",
+      "sha256": "659dfa08cbecdabf64356d3a53bb3818b58b0c9a3934ce075292f6140af6d421",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt",
+      "git_blob": "45e77285c4b4d07779e9393b475171125cfe92ac",
+      "sha256": "3db463eee7989024162a3bbb48d825aff0f2fa8930152314aedee2ad6e5d7c37",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt",
+      "git_blob": "df710e5a234695bce3bd6bc4f4e580a44fb116d8",
+      "sha256": "dd287e298e2ce9dadcdf544fce3e9708a684be911965a8efdb19e643fad6e1ed",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt",
+      "git_blob": "959d173a980a9d027a23c2e0984219123d3057e0",
+      "sha256": "c5e5561d7ffb500da48b10261048f5e5e9698fefd105d2754648a75c2e83ccb6",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "git_blob": "5fe01371f300ee16b71ca271b1b5766167851096",
+      "sha256": "f533afdae4c9a73e48c6ad8eda90b2a21fe5233241df99fbaeee4919e74db2dd",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/experience/assistant/AssistantCommitGate.kt",
+      "git_blob": "82b7ad1821897231304ed6e250830546c6a22469",
+      "sha256": "baf7a820539ae84791c9396c933cd3a8be64bc6939f84258d26f9da49682277a",
+      "unchanged_from_81db618": true
+    }
+  ],
+  "new_native_claim": false
+}

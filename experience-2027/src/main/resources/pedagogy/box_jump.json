@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "box_jump",
+ "purposeFr": "Développer la puissance des jambes en sautant sur une box, puis en redescendant en marchant.",
+ "setup": [
+  "Box stable, de hauteur maîtrisée, posée sur un sol dégagé.",
+  "Prévoyez de redescendre en marchant, jamais en sautant en arrière."
+ ],
+ "execution": [
+  "Fléchissez les jambes et lancez les bras vers l’avant.",
+  "Sautez et réceptionnez-vous doucement sur toute la plante des pieds.",
+  "Redressez-vous complètement sur la box.",
+  "Descendez un pied après l’autre."
+ ],
+ "breathingFr": "Soufflez au saut, reprenez votre souffle debout sur la box.",
+ "keyPoints": [
+  "La réception est silencieuse, genoux dans l’axe des pieds.",
+  "Vous vous redressez sur la box avant de descendre.",
+  "La hauteur permet d’atterrir sans s’accroupir au fond."
+ ],
+ "errors": [
+  {
+   "errorFr": "Atterrir jambes tendues ou bruyamment.",
+   "fixFr": "Pliez hanches et genoux pour amortir, réception silencieuse sur tout le pied."
+  },
+  {
+   "errorFr": "Choisir une box trop haute.",
+   "fixFr": "Prenez une hauteur où vous atterrissez debout, hanches au-dessus des genoux."
+  },
+  {
+   "errorFr": "Redescendre en sautant en arrière.",
+   "fixFr": "Descendez en marchant, un pied après l’autre."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des fessiers.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux, aux chevilles ou au tendon d’Achille, ou dès que la réception devient imprécise.",
+ "easierFr": "Faites la montée sur marche, sans saut.",
+ "harderFr": "Gardez la même hauteur et rendez chaque réception identique.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

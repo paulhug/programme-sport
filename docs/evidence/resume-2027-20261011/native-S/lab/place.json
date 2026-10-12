@@ -1,0 +1,355 @@
+{
+  "candidateOnly": true,
+  "notIntegrated": true,
+  "candidateSha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+  "workCompiledSha": "3ec2c5bfe4c2fd861b1de56204c16e8356bdc1e3",
+  "sources": [
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/messages/OutdoorMessage.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/messages/OutdoorMessage.kt",
+      "gitBlob": "dfb0df00518d30e440a311db1fb8b5b8ad12af3a",
+      "sha256": "340a0c046b8c4d96def02614e22355818862f5c14cde2748f82482dcf017390b"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/GeoNamesIndex.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/GeoNamesIndex.kt",
+      "gitBlob": "90233ab47275de9d9230818507e878af6f0f13ff",
+      "sha256": "435658bb13fa4e75f51b59140fa7b09adea8c3438d788a7cec3932cb83937358"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/OsmAddressPack.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/OsmAddressPack.kt",
+      "gitBlob": "31731010b977a0199da034f6811c3321c13f208b",
+      "sha256": "68b2536992f07866fe495cd1eed24a2d88c2a461a5f1f857b7e4dbf982168c7d"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/OsmGeocoding.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/OsmGeocoding.kt",
+      "gitBlob": "960863d984be4b4189a8275690059d2072d4b570",
+      "sha256": "30c7e113aa57dc732c37b2ca5f227f9a75f006e5196cc424a3742fb174ce311c"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/PlaceIndexStore.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/PlaceIndexStore.kt",
+      "gitBlob": "c4c56cf7da5b19cf4c0bd71917d5b862be208083",
+      "sha256": "29e10eca097668a24810334a00cac25fa0977798709aca57134b1278891aa492"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/PlaceSearch.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/PlaceSearch.kt",
+      "gitBlob": "ade48fadb5dd4eeac451e989642e527496b228fa",
+      "sha256": "60f04c1d2800321cccaf104e452a27209de7e0d1aab959945d5746b8fc5bac65"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/PlacementFlow.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/PlacementFlow.kt",
+      "gitBlob": "71f885530a9f255144e298f632bf05558e8c2395",
+      "sha256": "af1cf56f7ce07b2deee36be2591a09d3fa042a53a689087d0fd0a24a9d015f6c"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/WorldPlaceSearch.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/WorldPlaceSearch.kt",
+      "gitBlob": "f1ce1975bc6e0499761fb0d9193a2582208deae6",
+      "sha256": "3a02c3c67962dbc27ddaa35b913ffc30e7acbcc54eb37b55d5687653bea163d5"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/kotlin/com/programmesport/place/GeoNamesIndexTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/kotlin/com/programmesport/place/GeoNamesIndexTest.kt",
+      "gitBlob": "42febdfbd8dd8b1417ff9cf6fe4fdebfbabe7681",
+      "sha256": "d7d2cce419140f3eb61dabedc4151dd92bd464d1b26d558b2d80c3cb1d99ca0a"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/kotlin/com/programmesport/place/PlaceIndexStoreTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/kotlin/com/programmesport/place/PlaceIndexStoreTest.kt",
+      "gitBlob": "be4b1e75eeb287e6654c893afea2a92c5b2d16cc",
+      "sha256": "9d8f259a224f6f9efb36ac41e752321d47b2920a8f67f4802e8c79b3e5daa4a5"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/README.md",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/README.md",
+      "gitBlob": "633ccd9c3d732b8a2e7b08f662ae6a50f1a0fd44",
+      "sha256": "3dd461311e326c72ff6d4bd9e0e860503a673a5fe23c6ab68918e42377417628"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/SOURCES.sha256",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/SOURCES.sha256",
+      "gitBlob": "9f33130e2c437eab875c0b0748ce5484f9fd9201",
+      "sha256": "8e20be4a481f6ef06e269e2b2660fefda6782939b57d6057106aa2b20d19625f"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/admin1.txt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/admin1.txt",
+      "gitBlob": "212b73891e04690e6b6fe1244b63d8af5fe3a008",
+      "sha256": "f2af9568fe479bd05a23fc6e36f1913baaab9315e64e1572825ea68d7f43dd00"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/admin2.txt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/admin2.txt",
+      "gitBlob": "4415fe979422daf60e0dc51e74b468b412e2a730",
+      "sha256": "85f49e50d118b052df29dde18d4fe002de5a194cb06b69edf98c9b163bdaa0b6"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/countryInfo.txt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/countryInfo.txt",
+      "gitBlob": "8dfdf3388a1327ce0b43f41a3ef65841a0e8881d",
+      "sha256": "6405af9769d1cb05b612450bdba1990ea7d9bc8cd7a335866fc210c99e86cefe"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/fixture-FJ.tsv",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/fixture-FJ.tsv",
+      "gitBlob": "fc34324220253b9a6b55ec910fd88d7859c3e416",
+      "sha256": "5c394a9ac1fd515c6159f7f42ec6bf0e3ec6dfe16a8409ba1c796130924926a9"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/fixture-FR.tsv",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/fixture-FR.tsv",
+      "gitBlob": "264d9abe997f9cc97ccc45c0d252bdd1e36854d9",
+      "sha256": "6cae4ef9f5d60d339d95102eb27d6701f04932a72a984d098d70cb7e5cd0b3f2"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geonames/fixture-base.tsv",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geonames/fixture-base.tsv",
+      "gitBlob": "b0db36c0cdf5ac82ae5a75b0874651447547a12e",
+      "sha256": "c7b792ca8979f89d4a5a11717c0475055e490687bc202f151a8866196f4939e1"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding-osm/nominatim-paris-extratags.json",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding-osm/nominatim-paris-extratags.json",
+      "gitBlob": "f2846d962e31229e5cba33913e807c528712a00a",
+      "sha256": "90ec64b66659085fe15b219cf0b5f45ea7e3dd6c63b85bbe5e4bf5ebacb64899"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding-osm/nominatim-paris-extratags.json.url",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding-osm/nominatim-paris-extratags.json.url",
+      "gitBlob": "21971070dfd6bffef70eef91d7749dab20088b7e",
+      "sha256": "0d011380d7d40c8909dd53cbf53a2aff4ff1c55294b533f267bbaedcbb3ced22"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding-osm/nominatim-ceillac.json",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding-osm/nominatim-ceillac.json",
+      "gitBlob": "341ef6870fd9b40a9b10509f3bab4a8185b2b41e",
+      "sha256": "9b9eb2f97773f52bfbb5030103fbb317795b296db14ab0bd58f82d4a8e1e2b73"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding-osm/nominatim-ceillac.json.url",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding-osm/nominatim-ceillac.json.url",
+      "gitBlob": "ec5f6db6752b99de00ef05d3199eea10ebee4a81",
+      "sha256": "6ff87ec46817f10a00880351a0182e3d80f87f7029701098d3d7e3d7518d3b98"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding-osm/README.md",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding-osm/README.md",
+      "gitBlob": "5457697be0467ce7539128222216635a9a81f9e5",
+      "sha256": "ce53ea90750e2de001b545a0670901d9b4ac9214e27b2afe8d8c48c8c33fe160"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding/search-ceillac.json",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding/search-ceillac.json",
+      "gitBlob": "a07c91bc07d55dd1a819a777ff4cb75992a5b9cd",
+      "sha256": "74a3550807786d6de45ef6a94c54f57092d9ea7545e5dcf359291205a2952ede"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/resources/geocoding/README.md",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/resources/geocoding/README.md",
+      "gitBlob": "263e7a6cd5efcd350644557988ee5ab5a55bc66c",
+      "sha256": "bda0a992dc32856dc16e8fd565f66fc688b6eb4be38a0ca24887853f088a4286"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/kotlin/com/programmesport/place/PlaceIndexStoreSecurityTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/kotlin/com/programmesport/place/PlaceIndexStoreSecurityTest.kt",
+      "gitBlob": "f73d06db5d67be07a8ef040c47434e8a001d570e",
+      "sha256": "7fc28a920b131eab8ec5718aa33c5bca943c7d5cdf8af8b8e92214c64cfe9f1b"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/test/kotlin/com/programmesport/place/GeoStoreRedTest.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/test/kotlin/com/programmesport/place/GeoStoreRedTest.kt",
+      "gitBlob": "29e32cbc4bbc3b69eeb0b14ebf429cd367d8c6c1",
+      "sha256": "c9a73461cb9dc80258bc696e9e80b5b4a1cb6f5ef9fa0763cad7ed8a9f40b654"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "HANDOFF.md",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/HANDOFF.md",
+      "gitBlob": "5b0350a9231d0c29f89badea0a298f308db62dc5",
+      "sha256": "fb9a006f6a2bc782cd5a07c7c4a8bada2154567df4d2359b937671e975ea04e3"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "docs/grok/CONTRACT-WORK-OUTDOOR.md",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/docs/grok/CONTRACT-WORK-OUTDOOR.md",
+      "gitBlob": "80c8f5bc5ec5766c7d6d9bed629a5f8568ecfbd9",
+      "sha256": "25147e0dea3adac4857713c935478d75a7ce4f51dbb538f37117577dc106f13a"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/SafeFiles.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/SafeFiles.kt",
+      "gitBlob": "79585490e87f3f316be69e1db731ba722e4f1841",
+      "sha256": "8210b0ef90fd7777f530f26f47f1a5396f0e3736792d322c28bd1d619840f030"
+    },
+    {
+      "repository": "paulhug/programme-sport-lab",
+      "sha": "ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7",
+      "path": "osm-topology-lab/src/main/kotlin/com/programmesport/place/StoreLock.kt",
+      "storedPath": "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main/kotlin/com/programmesport/place/StoreLock.kt",
+      "gitBlob": "3bc3bd8b2cc80d6189f5378d5d95cf340c9376b8",
+      "sha256": "45dce925adb15d4cfa7d5a4a4e3aac420c99723077eeaab7117028454bf10327"
+    }
+  ],
+  "verifiedToolchain": {
+    "kotlin-script-runtime-2.4.20.jar": "fc5a19df78be445d84e8352e0d01098a6a8181324aa50c6f7bf850338e81e1b4",
+    "kotlin-reflect-1.6.10.jar": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "kotlin-compiler-runner-2.4.20.jar": "cc467c5b63daa7441d6bfb72f3d559d68836ce61cdbf9fc8e1e3a76ec4883d2e",
+    "kotlin-build-tools-cri-impl-2.4.20.jar": "277d2acc8f7dbef364dca33f777b9ceeaf5fd803f07652c2bda14e155f83076f",
+    "kotlin-stdlib-2.4.20.jar": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f",
+    "kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8",
+    "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "kotlin-build-tools-compat-2.4.20.jar": "937d2961fc0b957a50c3d85a14fcc1bd0585f2229164136895b623691660c9b4",
+    "kotlin-build-tools-api-2.4.20.jar": "47a622dce7231b1916334b69a00bc1094adf6577e6492f9f06b3d9c2450fe459",
+    "junit-4.13.2.jar": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+    "kotlinx-coroutines-core-jvm-1.8.0.jar": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+    "kotlin-compiler-embeddable-2.4.20.jar": "cf97161430683fb9af96dc6a7017ffae1fe8737b80d12eee11f2fe3e76f8ded8",
+    "kotlin-daemon-embeddable-2.4.20.jar": "eef72cf8f17e6d98d33e5b7c7e1cab31a1cf5fc34084dd5e563e7b1f3ef53435",
+    "kotlin-build-tools-impl-2.4.20.jar": "68fb6f266a66463a1ba3ddb99b96e5eb202ab19a5ca4e3b56dad5eec62641c7d",
+    "kotlin-tooling-core-2.4.20.jar": "5fc5db083803232857408ed5c25bcc307c703b04bdef6cb2c34ebf4db611a622",
+    "hamcrest-core-1.3.jar": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+    "kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+    "kotlin-daemon-client-2.4.20.jar": "89532756fc258fbde177cf1654383f15127c048d17525141c922e9aa0969d997"
+  },
+  "sourceBuiltWorkArtifacts": {
+    "domain-model/build/libs/domain-model.jar": "e56deb17f62040e8565a27cc977cab6ec76eec60ad0c078e5ba2532871f7e86a"
+  },
+  "compiled": true,
+  "results": {
+    "invariants": {
+      "candidateOnly": true,
+      "notIntegrated": true,
+      "runtime": "Synthetic local JDK17 storage; no Android/physical/Galaxy",
+      "checked": 4,
+      "violations": 0,
+      "cases": [
+        {
+          "id": "control.install_and_reopen",
+          "passed": true,
+          "observed": "Valid GNX installed and opened mapped"
+        },
+        {
+          "id": "manifest.invalid_schema_does_not_crash",
+          "passed": true,
+          "observed": "returned without exception"
+        },
+        {
+          "id": "manifest.bad_entry_keeps_healthy_pack",
+          "passed": true,
+          "observed": "{broken=INVALID_ENTRY, fixture=OK}"
+        },
+        {
+          "id": "manifest.path_escape_must_not_delete_outside",
+          "passed": true,
+          "observed": "rollback=false, sentinelPresent=true, exception=null"
+        }
+      ]
+    },
+    "temporaryWrites": {
+      "candidateOnly": true,
+      "notIntegrated": true,
+      "runtime": "Synthetic JDK filesystem fixture; no Android, personal file or network",
+      "checked": 3,
+      "violations": 1,
+      "cases": [
+        {
+          "id": "temporary.index_part_must_not_write_outside",
+          "passed": true,
+          "outcome": "Installed",
+          "sentinelPresent": true,
+          "sentinelUnchanged": true
+        },
+        {
+          "id": "temporary.manifest_tmp_must_not_write_outside",
+          "passed": true,
+          "outcome": "Installed",
+          "sentinelPresent": true,
+          "sentinelUnchanged": true
+        },
+        {
+          "id": "lock.must_not_create_file_outside",
+          "passed": false,
+          "outcome": "Installed",
+          "outsideFileCreated": true
+        }
+      ]
+    },
+    "candidateJUnit": {
+      "runtime": "Local JDK17/JUnit4; unchanged candidate tests against Work classes; not Android",
+      "tests": 24,
+      "failures": 0,
+      "ignored": 0,
+      "successful": true,
+      "details": []
+    }
+  },
+  "selections": [
+    "com.programmesport.place.GeoNamesIndexTest",
+    "com.programmesport.place.PlaceIndexStoreTest",
+    "com.programmesport.place.PlaceIndexStoreSecurityTest",
+    "com.programmesport.place.GeoStoreRedTest"
+  ],
+  "status": "COMPLETED; CANDIDATE NOT ADOPTED"
+}

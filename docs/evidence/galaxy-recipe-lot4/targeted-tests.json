@@ -1,0 +1,129 @@
+{
+  "level": "JVM/Robolectric API34, not ART or Galaxy",
+  "distinct_cases": 15,
+  "suites": [
+    {
+      "class": "com.programmesport.adaptive.MapLabelImagesTest",
+      "timestamp": "2026-10-10T19:58:40.818Z",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "junit/TEST-com.programmesport.adaptive.MapLabelImagesTest.xml",
+      "xml_sha256": "e43a0e2e3a86519f3c4312f94e44016b1ffb9811531cbbd5d42fa0b024901cad",
+      "cases": [
+        {
+          "name": "temporaryImagesAreReleasedAfterCopyOrFailedStyleApplication",
+          "duration_seconds": "2.059",
+          "status": "passed"
+        },
+        {
+          "name": "cancellingPreparationAlsoReleasesImagesAllocatedOffMain",
+          "duration_seconds": "0.178",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.MapLibreStyleTest",
+      "timestamp": "2026-10-10T19:58:44.055Z",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "junit/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+      "xml_sha256": "0b6ea2f0400da0aa62fb7a3e9a41f94ff5ac6c65cf7e5838a8472705e6e72639",
+      "cases": [
+        {
+          "name": "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+          "duration_seconds": "0.052",
+          "status": "passed"
+        },
+        {
+          "name": "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+          "duration_seconds": "0.007",
+          "status": "passed"
+        },
+        {
+          "name": "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+          "duration_seconds": "0.262",
+          "status": "passed"
+        },
+        {
+          "name": "onlyExactPublishedTilesCanCrossTheNativeTransport",
+          "duration_seconds": "0.017",
+          "status": "passed"
+        },
+        {
+          "name": "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+          "duration_seconds": "0.002",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "timestamp": "2026-10-10T19:58:44.403Z",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "junit/TEST-com.programmesport.adaptive.MapNativeLifetimeTest.xml",
+      "xml_sha256": "dba168c19586fba275d727ea456858edc4fdbab4af3619c3abf49a05848e1c82",
+      "cases": [
+        {
+          "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+          "duration_seconds": "0.057",
+          "status": "passed"
+        },
+        {
+          "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+          "duration_seconds": "0.049",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "timestamp": "2026-10-10T20:34:38.263Z",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "junit/TEST-com.programmesport.adaptive.RemoteInferenceBindingTest.xml",
+      "xml_sha256": "cf71ef8b4c368d6d499478880438e34f1038eb4c99e25f73c9003bad6cc8435b",
+      "cases": [
+        {
+          "name": "connectionTimeoutUnbindsExactlyOnceAndDoesNotLeakIntoNextAttempt",
+          "duration_seconds": "1.789",
+          "status": "passed"
+        },
+        {
+          "name": "unavailableCallbackCannotSweepTheFreshRequestItStarts",
+          "duration_seconds": "0.07",
+          "status": "passed"
+        },
+        {
+          "name": "cancelledBindingIsUnboundAndLateConnectionCannotResurrectIt",
+          "duration_seconds": "0.03",
+          "status": "passed"
+        },
+        {
+          "name": "releasingWhileTwoRequestsWaitCannotRebindTheRetiredRequest",
+          "duration_seconds": "0.03",
+          "status": "passed"
+        },
+        {
+          "name": "bindingDeathWakesInitialWaiterAndAllowsFreshAttempt",
+          "duration_seconds": "0.024",
+          "status": "passed"
+        },
+        {
+          "name": "refusedServiceIsAnErrorReportRatherThanAFabricatedTimeout",
+          "duration_seconds": "0.067",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

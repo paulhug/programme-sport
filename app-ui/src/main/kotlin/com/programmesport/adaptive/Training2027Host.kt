@@ -1,0 +1,221 @@
+package com.programmesport.adaptive
+
+import android.os.SystemClock
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.programmesport.*
+import com.programmesport.experience.training.*
+import java.time.ZoneId
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Raccord de l'Entraînement 2027 au modèle de l'application (journal chiffré via `AppModel`).
+ *
+ * [TrainingCommand] est traduit en [SessionCommand] depuis la révision rendue, puis engagé par
+ * [ActiveSessionRuntime.command] avec l'owner de composition. La transaction Android revérifie
+ * [SessionActionSafety]. Annulation d'adaptation et éditeur restent les capacités du moteur réel.
+ * [SessionTime] lit les millisecondes monotones et conserve une origine inconnue explicite.
+ */
+@Composable
+internal fun TrainingLiveHost(
+    vm: AppModel,
+    state: Snapshot,
+    s: Session,
+    busy: Boolean,
+    exercise: (Exercise) -> Unit,
+    routes: () -> Unit,
+    pain: () -> Unit,
+    finished: (String) -> Unit,
+    /** Réduire la séance (WC-G46-TRAINING-01) : elle continue, la barre de reprise la ramène. */
+    minimize: (() -> Unit)? = null,
+) {
+    val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+    val zone = remember { ZoneId.systemDefault() }
+    val runtime = vm.activeSession.runtime
+    val owner = remember(s.id) { runtime.attach() }
+    DisposableEffect(owner) { onDispose { runtime.detach(owner) } }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val latestSession by rememberUpdatedState(s)
+    var clock by remember { mutableStateOf(runtime.clock.now()) }
+    LaunchedEffect(lifecycle, runtime) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) { clock = runtime.clock.now(); kotlinx.coroutines.delay(250) }
+        }
+    }
+    val restrictions = remember(s, state.pain) { trainingRestrictions(s, state.pain, vm.pack, System.currentTimeMillis()) }
+    val scene = remember(s, restrictions) {
+        LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot()), restrictions))
+    }
+    // Adaptation ouverte : « KIND » ou « KIND:étape » (identités seulement, aucune valeur de séance).
+    var editor by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
+    // Volatile runtime events, claimed once while STARTED. No inferred/replayed action-size cues.
+    val sent = remember(owner) { mutableMapOf<String, Session>() }
+    var cue by remember { mutableStateOf<Pair<Long, Cue>?>(null) }
+    LaunchedEffect(owner, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            runtime.cues(owner).collect { event ->
+                if (runtime.claim(event, owner)) {
+                    val before = sent.remove(event.actionId) ?: latestSession
+                    val after = withTimeoutOrNull(5_000) {
+                        vm.state.first { snap -> snap.sessions.any { it.id == s.id && event.actionId in it.actions } }
+                            .sessions.first { it.id == s.id }
+                    }
+                    if (after != null) TrainingCues.forAction(event.kind, before, after) { exercises[it]?.fr ?: it }
+                        ?.let { cue = (cue?.first ?: 0L) + 1 to it }
+                }
+            }
+        }
+    }
+    val timers = remember(runtime) { TimerReader { t -> SessionTime.remaining(t, runtime.clock.now()).millis } }
+    fun send(c: TrainingCommand) {
+        if (c is TrainingCommand.UndoEdit) { vm.undoLiveEdit(s); return }
+        val command = when (c) {
+            is TrainingCommand.Act -> runtime.action(s, c.kind, target = c.target)
+            is TrainingCommand.Validate -> runtime.action(s, ActionKind.VALIDATE, c.result)
+            is TrainingCommand.Correct -> runtime.action(s, ActionKind.EDIT_RESULT, c.result, c.result.id)
+            is TrainingCommand.UndoEdit -> return
+        }
+        sent[command.action.id] = s
+        if (sent.size > 128) sent.remove(sent.keys.first())
+        vm.sessionCommand(s, command, owner) {
+            if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) finished(s.id)
+        }
+    }
+    val duration = SessionTime.reading(s, clock)
+    val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} mesurées depuis le début" }
+        ?: SessionClockWording.liveFr(LivePresence.startedFr(s, clock.wall, zone))
+    Surface(Modifier.fillMaxSize()) {
+        TrainingLive2027(
+            scene, timers, busy, ::send,
+            openExercise = { id -> exercises[id]?.let(exercise) },
+            tools = TrainingTools(
+                adapt = { editor = PlanEditKind.REPLACE.name },
+                adaptEdit = { kind, target -> editor = listOfNotNull(kind.name, target).joinToString(":") },
+                pain = pain,
+                route = if (s.plan.sport == "run") routes else null,
+                timeline = { TrainingReports.timeline(s, exercises, zone) },
+                // Note d'interruption et chronologie avec les mesures de santé de la séance : capacités existantes conservées.
+                more = { SessionContextControls(vm, s, busy) },
+            ),
+            inventory = state.equipment,
+            elapsedFr = elapsed,
+            cue = cue,
+            correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
+            minimize = minimize,
+        )
+    }
+    editor?.let { e ->
+        val kind = runCatching { PlanEditKind.valueOf(e.substringBefore(':')) }.getOrDefault(PlanEditKind.REPLACE)
+        LiveSessionEditor(vm, s, kind, e.substringAfter(':', "").ifBlank { null }) { editor = null }
+    }
+}
+
+/**
+ * Restrictions affichées avec [SessionActionSafety.check], puis revérifiées sur les douleurs
+ * courantes dans la transaction Android. Une seule politique, aucun refus contourné par l'écran.
+ */
+internal fun trainingRestrictions(s: Session, pains: List<Pain>, pack: Pack, now: Long): Map<String, String> {
+    return s.plan.steps.mapNotNull { step ->
+        val current = s.copy(current = step.id)
+        val action = Action("restriction-probe", s.id, ActionKind.VALIDATE, now, 0, "probe")
+        runCatching { SessionActionSafety.check(current, action, pains, pack) }.exceptionOrNull()
+            ?.let { step.id to (it.message ?: "Restriction active") }
+    }.toMap()
+}
+
+/** La séance prévue, en page plein écran (remplace l'ancienne boîte de dialogue d'aperçu). */
+@Composable
+internal fun TrainingPreviewHost(
+    vm: AppModel,
+    plan: Plan,
+    busy: Boolean,
+    error: String?,
+    onStart: () -> Unit,
+    onDismiss: () -> Unit,
+    exercise: (Exercise) -> Unit,
+    route: () -> Unit,
+) {
+    val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+    // La date d'une référence de reprise vient du journal (activité d'ancrage) ; inconnue, elle n'est pas inventée.
+    val scene = remember(plan) {
+        val dates = vm.state.value.activities.associate { it.id to it.at }
+        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }
+    }
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            TrainingPreview2027(scene, busy, error, onStart, onDismiss, { id -> exercises[id]?.let(exercise) }, route)
+        }
+    }
+}
+
+/** Le bilan d'une séance terminée, juste après ou depuis l'historique ; une série s'y corrige. */
+@Composable
+internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: Boolean, close: () -> Unit, exercise: (Exercise) -> Unit,
+    editActivity: (() -> Unit)? = null) {
+    val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+    val zone = remember { ZoneId.systemDefault() }
+    // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
+    val report = remember(s) {
+        val time = SessionTime.reading(s, vm.activeSession.runtime.clock.now())
+        TrainingReports.of(s, exercises, time.exactMillis?.let { DurationView.Measured(it - (time.byStageMillis[Stage.PAUSED] ?: 0), time.byStageMillis[Stage.PAUSED] ?: 0) }
+            ?: DurationView.Unknown(time.issue?.name ?: "origine indisponible"), zone)
+    }
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            TrainingRecap2027(report, close, { id -> exercises[id]?.let(exercise) },
+                correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
+                send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
+                busy = busy, inventory = state.equipment, editActivity = editActivity)
+        }
+    }
+}
+
+/**
+ * Accueil Entraînement 2027 branché sur la trajectoire du coach (même calcul que l'ancien
+ * accueil et qu'Aujourd'hui, une fois par minute au plus) et sur les séances du journal.
+ */
+@Composable
+internal fun TrainingHomeHost(
+    vm: AppModel,
+    state: Snapshot,
+    preview: (Plan) -> Unit,
+    navigate: (String) -> Unit,
+    history: () -> Unit,
+    activity: () -> Unit,
+    calibration: () -> Unit,
+    resumeLive: () -> Unit,
+    openRecap: (String) -> Unit,
+) {
+    var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick = System.currentTimeMillis() } }
+    val calculation = computed(state.entries, tick / 60_000) { Coach.build(vm.pack, state.input(vm.pack), state.tests, tick, false) }
+    val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+    val zone = remember { ZoneId.systemDefault() }
+    val sessions = calculation.value?.sessions.orEmpty()
+    val trajectory = when {
+        calculation.error != null -> com.programmesport.experience.today.Trajectory.Failed(calculation.error!!)
+        calculation.value == null -> com.programmesport.experience.today.Trajectory.Computing
+        else -> com.programmesport.experience.today.Trajectory.Ready(sessions.map {
+            com.programmesport.experience.today.PlannedSession(it.plan, it.estimatedMinutes, it.intensity,
+                it.priority.label.lowercase(java.util.Locale.FRENCH), it.goals.map { g -> g.name },
+                com.programmesport.experience.engines.CoachDecisions.stability(it.stability))
+        })
+    }
+    val scene = remember(trajectory, state.live, state.sessions, tick / 60_000) {
+        TrainingHome.scene(TrainingHomeInputs(trajectory, state.live, state.sessions, exercises, java.time.Instant.ofEpochMilli(tick), zone))
+    }
+    TrainingHome2027(scene, resumeLive,
+        preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
+        openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
+        retry = { tick = System.currentTimeMillis() + 60_000 })
+}

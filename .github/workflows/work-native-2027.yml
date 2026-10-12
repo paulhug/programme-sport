@@ -1,0 +1,155 @@
+name: Work 2027 — intégration Android ciblée
+on:
+  workflow_dispatch:
+    inputs:
+      campaign:
+        description: 'Experience JVM/Robolectric ou fixtures natives internes'
+        required: true
+        default: native
+        type: choice
+        options:
+          - experience
+          - native
+          - lab
+  push:
+    branches:
+      - 'chatgpt/samsung-health-android-043'
+    paths:
+      - '.github/workflows/work-native-2027.yml'
+permissions:
+  contents: read
+concurrency:
+  group: work-native-2027
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.ref == 'refs/heads/chatgpt/samsung-health-android-043'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      WORK_CAMPAIGN: ${{ inputs.campaign || 'native' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Vérifier le checkout et les contrôles CI
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/work-native/checkout.json
+          python3 tools/check_repository.py --history --output build/reports/work-native/repository-history.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Préparer le SDK officiel pour la compilation Android
+        run: |
+          set -euo pipefail
+          # Licences déjà acceptées sur ce runner ; aucun nouvel accord.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Exiger KVM et préparer uniquement la campagne native
+        if: env.WORK_CAMPAIGN == 'native'
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Vérifier le prérequis KVM et le nettoyage possédé avant les deux cas T
+        if: env.WORK_CAMPAIGN == 'native'
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/native-durability -p 'test_accelerated.py'
+          python3 -m unittest discover -s tools/native-durability -p 'test_platform_progress.py'
+          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
+      - name: Compiler les deux fixtures sans rejouer les six JVM T acquis
+        if: env.WORK_CAMPAIGN == 'native'
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
+            --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
+            2>&1 | tee build/reports/work-native/host-build-volatile.log
+      - name: Compiler et éprouver le raccordement Experience sous Robolectric
+        if: env.WORK_CAMPAIGN == 'experience'
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:testDebugUnitTest \
+            --tests 'com.programmesport.adaptive.StatesAndHealthCharts2027Test' \
+            --tests 'com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest' \
+            --tests 'com.programmesport.adaptive.Programs2027PlatformJourneyTest' \
+            --tests 'com.programmesport.adaptive.ExerciseExplorer2027Test' \
+            --tests 'com.programmesport.adaptive.HealthHistory2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.OutdoorRoute2027JourneyTest' \
+            --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
+            2>&1 | tee build/reports/work-native/host-build-volatile.log
+      - name: Requalifier SPORT et GEO sur leurs snapshots S complets
+        if: env.WORK_CAMPAIGN == 'lab'
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/lab-compatibility -p 'test_*review_failure.py'
+          ./gradlew -I tools/lab-compatibility/requalify.init.gradle  :engine-core:reviewSportFix :engine-core:reviewPlaceFix \
+            --continue --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          # Les reçus signalent les violations : exit 0 du collecteur ne vaut pas adoption.
+      - name: Conserver les reçus ciblés hôte, même en cas d'échec
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f build/reports/work-native/host-build-volatile.log; then
+            if test "$WORK_CAMPAIGN" = experience; then
+              phase=R-integration
+              runtime='GitHub runner; Gradle Android compilation and selected Robolectric SDK34/36 CPU Skia/legacy; no ART, physical device or Galaxy'
+            else
+              phase=U-compile
+              runtime='GitHub runner; Android and instrumented-fixture compilation only; no repeated JVM/Robolectric; ART separately; no physical device or Galaxy'
+            fi
+            python3 tools/record_experience_2027_cycle.py --phase "$phase" \
+              --log build/reports/work-native/host-build-volatile.log \
+              --evidence-root resume-2027-20261011 --modules app-ui \
+              --runtime "$runtime"
+            mkdir -p build/reports/work-native/host
+            cp "docs/evidence/resume-2027-20261011/$phase/"*.json build/reports/work-native/host/
+            if test -f app-ui/build/reports/experience-2027-native/pipeline.json; then
+              cp app-ui/build/reports/experience-2027-native/pipeline.json build/reports/work-native/host/
+              cp app-ui/build/reports/experience-2027-native/five-guides-native-skia.png build/reports/work-native/host/
+            fi
+            if test -f app-ui/build/reports/experience-2027-native/muscle-layer.json; then
+              cp app-ui/build/reports/experience-2027-native/muscle-layer.json build/reports/work-native/host/
+            fi
+            rm build/reports/work-native/host-build-volatile.log
+          fi
+      - name: Récupérer l'espace du runner avant ART en conservant APK et reçus
+        if: env.WORK_CAMPAIGN == 'native'
+        run: |
+          set -euo pipefail
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" \
+            --output build/reports/work-native/disk-space.json
+      - name: Éprouver SQLCipher, Binder, carte et reprise sous ART
+        if: env.WORK_CAMPAIGN == 'native'
+        run: |
+          set -euo pipefail
+          # Le device peut être recréé/reconfiguré pendant le build : vérifier l'accès
+          # immédiatement avant le second boot, sans élargir les permissions globales.
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          python3 tools/native-durability/accelerated.py --campaign pending-Q --output build/reports/work-native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: work-native-2027-evidence
+          retention-days: 1
+          if-no-files-found: error
+          # Rapports seulement. Les APK jetables et clés debug ne sont jamais téléversées.
+          path: build/reports/work-native/

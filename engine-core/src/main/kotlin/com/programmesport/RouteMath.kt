@@ -1,6 +1,7 @@
 package com.programmesport
 
 import java.net.URLEncoder
+import java.math.BigDecimal
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.*
@@ -140,7 +141,7 @@ object RouteMath {
                 "timeUnit" to "second",
                 "getSteps" to "true",
                 "getBbox" to "true",
-                "waysAttributes" to "nature|acces_pieton|name",
+                "waysAttributes" to "nature|acces_pieton|name|position_par_rapport_au_sol|nature_de_la_restriction|cleabs",
             )
         if (constraints.isNotEmpty()) params["constraints"] = constraints.joinToString("|")
         return "https://data.geopf.fr/navigation/itineraire?" + query(params)
@@ -163,7 +164,7 @@ object RouteMath {
             "Géométrie de parcours non prise en charge"
         }
         val coordinates = geometry["coordinates"]!!.jsonArray
-        require(coordinates.size in 3..20000)
+        require(coordinates.size in 2..20000)
         val points = coordinates.map { c ->
             val v = c.jsonArray
             require(v.size >= 2)
@@ -185,23 +186,20 @@ object RouteMath {
         ) {
             "Distance incohérente avec la géométrie"
         }
-        require(
-            distance(points.first(), request.origin) <= 100 &&
-                distance(points.last(), request.origin) <= 100 &&
-                distance(points.first(), points.last()) <= 30
-        ) {
-            "Le tracé ne revient pas au point de départ demandé"
-        }
+        RouteItinerary.validateGeometry(points,request)
+        val quality=RouteQuality.inspect(points,request)
         val steps =
             obj["portions"]?.jsonArray.orEmpty().flatMap {
                 it.jsonObject["steps"]?.jsonArray.orEmpty()
             }
+        require(steps.size<=20000) { "Trop de tronçons dans la réponse cartographique" }
+        val terrain=mutableListOf<RouteTerrain>()
         var known = 0.0
         var trails = 0.0
         steps.forEach { step ->
             val v = step.jsonObject
-            val attrs = v["attributes"]?.jsonObject ?: return@forEach
-            val nature = attrs.str("nature")?.lowercase(Locale.ROOT)?.replace(' ', '_')
+            val attrs = v["attributes"] as? JsonObject ?: JsonObject(emptyMap())
+            val nature = attrs.str("nature")?.trim()?.takeIf {it.isNotEmpty()}?.lowercase(Locale.ROOT)?.replace(' ', '_')
             val access = attrs.str("acces_pieton")?.lowercase(Locale.ROOT).orEmpty()
             require(
                 !access.contains("interdit") &&
@@ -215,17 +213,18 @@ object RouteMath {
                 "Un tronçon est incompatible avec une sortie de course"
             }
             val d = v.num("distance") ?: 0.0
-            if (nature != null && d.isFinite() && d > 0) {
-                known += d
+            if (d.isFinite() && d > 0) {
+                terrain+=RouteTerrain(nature ?: "Nature non renseignée",d,access.takeIf { it.isNotBlank() })
+                if (nature != null) known += d
                 if (nature in setOf("sentier", "chemin", "route_empierree", "route_empierrée"))
                     trails += d
             }
         }
-        val target = if (request.venue == null) target(request) else null
+        val target = RouteItinerary.target(request)
         val ratio = if (known >= distanceM * .8) (trails / known).coerceIn(0.0, 1.0) else null
-        return RunningRoute(
+        val route = RunningRoute(
             UUID.randomUUID().toString(),
-            if (request.venue == null) "Boucle proposée" else "Accès au terrain · aller-retour",
+            RouteItinerary.label(request),
             request.origin,
             points,
             distanceM,
@@ -233,12 +232,18 @@ object RouteMath {
             pace(request)?.let { (distanceM / 1000 * it).roundToInt() },
             trailShare = ratio,
             mode = request.mode,
-            outAndBack = request.venue != null,
+            outAndBack = request.venue != null || request.shape==RouteShape.OUT_AND_BACK,
+            closed=distance(points.first(),points.last())<=30,
+            shape=request.shape,waypoints=request.waypoints,terrain=terrain, repeatedDistanceM=quality.repeatedM,
             sourceVersion = obj.str("resourceVersion"),
             computedAt = at,
             travel = request.travel,
             notes =
                 buildList {
+                    addAll(quality.notes)
+                    addAll(RouteItinerary.endpointNotes(points,request))
+                    add("Nature de voie renseignée sur ${number(minOf(known,distanceM)/1000)} km sur ${number(distanceM/1000)} km ; nature de voie et revêtement sont des informations différentes.")
+                    if(known<distanceM)add("Nature de voie partiellement inconnue ; aucune garantie de sécurité ou d’ouverture.")
                     if (distance(points.first(), request.origin) > 10)
                         add(
                             "Départ recalé de ${distance(points.first(),request.origin).roundToInt()} m sur le réseau piéton."
@@ -247,8 +252,12 @@ object RouteMath {
                         add("La distance souhaitée n’a pas été atteinte à 10 % près.")
                     if (request.mode == RunMode.TRAIL && (ratio == null || ratio < .5))
                         add("La majorité de chemins souhaitée n’est pas confirmée pour ce tracé.")
+                    val roadM = terrain.filter { it.nature.lowercase(Locale.ROOT).startsWith("route_à_") || it.nature.lowercase(Locale.ROOT).startsWith("route_a_") || it.nature.lowercase(Locale.ROOT) in setOf("bretelle", "rond-point", "rond_point") }.sumOf { it.distanceM }
+                    if (roadM > 0) add("${number(roadM / 1000)} km de voirie routière identifiée ; trottoirs, accotements, trafic et visibilité non évalués.")
+                    add("Difficulté technique des sentiers non évaluée par cette source ; balisage, ouverture et praticabilité ne sont pas garantis.")
                 },
         )
+        return RouteDuration.apply(route, request)
     }
 
     fun parsePlaces(text: String): List<PlaceResult> {
@@ -258,7 +267,7 @@ object RouteMath {
             .jsonObject["features"]
             ?.jsonArray
             .orEmpty()
-            .take(10)
+            .take(15)
             .mapNotNull { f ->
                 runCatching {
                     val obj = f.jsonObject
@@ -299,8 +308,14 @@ object RouteMath {
             (r.ascentM?.let { it.isFinite() && it >= 0 } != false) &&
             (r.trailShare?.let { it.isFinite() && it in 0.0..1.0 } != false) &&
             (r.durationEstimateSeconds?.let { it > 0 } != false) &&
+            r.elevationSegments.size <= 16 && r.elevationSegments.all { segment ->
+                segment.size <= 180 && segment.all { it.valid() && it.elevation != null } } &&
             r.elevationProfile.size <= 180 &&
-            r.elevationProfile.all { it.valid() && it.elevation != null }
+            r.elevationProfile.all { it.valid() && it.elevation != null } &&
+            r.waypoints.size<=16 && r.waypoints.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } &&
+            r.waypoints.map { it.id }.distinct().size==r.waypoints.size &&
+            r.terrain.size<=20000 && r.terrain.all { it.nature.length<=160 && it.distanceM.isFinite() && it.distanceM>=0 && (it.access?.length ?: 0)<=240 && listOf(it.surface,it.smoothness,it.hikingGrade,it.mtbGrade,it.bridge,it.ford,it.barrier).all { s->(s?.length ?: 0)<=120 } } &&
+            (r.repeatedDistanceM?.let { it.isFinite() && it>=0 && it<=r.distanceM*1.15 } != false)
 
     fun segments(route: RunningRoute): List<List<GeoPoint>> =
         route.segments.ifEmpty { listOf(route.points) }
@@ -341,20 +356,31 @@ object RouteMath {
 
     fun gpx(route: RunningRoute): String {
         require(valid(route))
+        // GPX uses xsd:decimal: Double.toString may emit an exponent near the equator
+        // or Greenwich. Preserve the value without rounding it to a fixed precision.
+        fun decimal(value: Double) = BigDecimal.valueOf(value).toPlainString()
         fun xml(s: String) =
-            s.replace("&", "&amp;")
+            buildString {
+                s.codePoints().forEach { cp ->
+                    if (cp == 9 || cp == 10 || cp == 13 || cp in 0x20..0xd7ff ||
+                        cp in 0xe000..0xfffd || cp in 0x10000..0x10ffff) appendCodePoint(cp)
+                }
+            }.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
                 .replace("'", "&apos;")
+        fun coordinates(point: GeoPoint) = "lat=\"${decimal(point.lat)}\" lon=\"${decimal(point.lon)}\""
+        fun elevation(point: GeoPoint) = point.elevation?.let { "<ele>${decimal(it)}</ele>" } ?: ""
         return """<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Programme Sport" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Parcours prévu, non réalisé. ${xml(route.source)}</desc></metadata><trk><name>${xml(route.name)}</name>""" +
+<gpx version="1.1" creator="Programme Sport" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Parcours prévu, non réalisé. ${xml(route.source)}</desc></metadata>""" +
+            route.waypoints.joinToString("") {
+                "<wpt ${coordinates(it.point)}>${elevation(it.point)}<name>${xml(it.label)}</name></wpt>"
+            } + "<trk><name>${xml(route.name)}</name>" +
             segments(route).joinToString("") { segment ->
                 "<trkseg>" +
                     segment.joinToString("") {
-                        "<trkpt lat=\"${it.lat}\" lon=\"${it.lon}\">" +
-                            (it.elevation?.let { z -> "<ele>$z</ele>" } ?: "") +
-                            "</trkpt>"
+                        "<trkpt ${coordinates(it)}>${elevation(it)}</trkpt>"
                     } +
                     "</trkseg>"
             } +

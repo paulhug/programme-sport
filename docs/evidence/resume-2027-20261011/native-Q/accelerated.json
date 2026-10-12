@@ -1,0 +1,77 @@
+{
+  "source_sha": "0d7369e92fd6f3591e81ebafc333c7adab3b4269",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "pending-K",
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 8033837056,
+    "requiredFreeBytes": 6442450944,
+    "disposablePartitionMb": 2048,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1667637248,
+      "logicalBytes": 1731562267,
+      "files": 29
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 8033484800
+  },
+  "bootSeconds": 61.835,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "service",
+      "timeoutSeconds": 180,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "jni",
+      "timeoutSeconds": 90,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "raster",
+      "timeoutSeconds": 180,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "map-lifecycle",
+      "timeoutSeconds": 180,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "activity",
+      "timeoutSeconds": 180,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "health-dense",
+      "timeoutSeconds": 300,
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "raster",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "map-lifecycle",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

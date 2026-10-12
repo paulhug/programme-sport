@@ -77,12 +77,11 @@ def xml_tree(aapt, apk, filename):
     return roots[0]
 
 
-def audit(apk, aapt):
+def manifest_checks(manifest):
     checks = []
     def check(name, passed, observed):
         checks.append({'check': name, 'passed': bool(passed), 'observed': observed})
 
-    manifest = xml_tree(aapt, apk, 'AndroidManifest.xml')
     sdk = next(n for n in manifest['children'] if n['tag'] == 'uses-sdk')['attrs']
     def sdk_number(value):
         return int(value, 16 if value.startswith('0x') else 10)
@@ -100,11 +99,26 @@ def audit(apk, aapt):
     allowed_permissions = {'android.permission.INTERNET', 'android.permission.USE_BIOMETRIC', own_permission,
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
+        'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
+        'android.permission.POST_NOTIFICATIONS',
+        'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'} | {
         'android.permission.health.READ_' + name for name in [
-            'EXERCISE', 'WEIGHT', 'STEPS', 'SLEEP', 'RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY']}
+            'EXERCISE', 'WEIGHT', 'STEPS', 'SLEEP',
+            'RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY', 'ACTIVE_CALORIES_BURNED', 'BASAL_BODY_TEMPERATURE',
+            'BASAL_METABOLIC_RATE', 'BLOOD_GLUCOSE', 'BLOOD_PRESSURE', 'BODY_FAT',
+            'BODY_TEMPERATURE', 'BODY_WATER_MASS', 'BONE_MASS', 'CERVICAL_MUCUS',
+            'DISTANCE', 'ELEVATION_GAINED', 'FLOORS_CLIMBED', 'HEART_RATE',
+            'HEIGHT', 'HYDRATION', 'INTERMENSTRUAL_BLEEDING', 'LEAN_BODY_MASS',
+            'MENSTRUATION', 'MINDFULNESS', 'NUTRITION', 'OVULATION_TEST',
+            'OXYGEN_SATURATION', 'POWER', 'RESPIRATORY_RATE', 'SEXUAL_ACTIVITY',
+            'SKIN_TEMPERATURE', 'SPEED', 'TOTAL_CALORIES_BURNED', 'VO2_MAX',
+            'WHEELCHAIR_PUSHES', 'HEALTH_DATA_HISTORY']}
     permissions = [n['attrs'].get('name') for n in manifest['children'] if n['tag'].startswith('uses-permission')]
     check('permissions_allowlist', set(permissions) == allowed_permissions, permissions)
+    check('outdoor_foreground_only_no_wifi', not set(permissions) & {
+        'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE',
+        'android.permission.FOREGROUND_SERVICE_LOCATION'}, permissions)
     custom = [n['attrs'] for n in manifest['children'] if n['tag'] == 'permission']
     check('internal_receiver_signature_permission', len(custom) == 1 and custom[0].get('name') == own_permission and int(custom[0].get('protectionLevel', '0'), 16) == 2, custom)
     # API 34+ uses framework Health Connect. The legacy SDK callback is removed.
@@ -124,6 +138,19 @@ def audit(apk, aapt):
         elif a.get('exported') != 'false':
             ambiguous.append(name)
     check('reviewed_exported_components_only', exported == expected and not ambiguous, {'exported': exported, 'implicit_export': ambiguous})
+    # This is a single reviewed timer/controller, never a blanket FGS exemption.
+    active = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.ActiveSessionService']
+    check('active_session_service_private_special_use_only', len(active) == 1 and
+          active[0]['tag'] == 'service' and active[0]['attrs'].get('exported') == 'false' and
+          active[0]['attrs'].get('stopWithTask') == 'false' and
+          active[0]['attrs'].get('foregroundServiceType') in {'specialUse', '0x40000000'},
+          [n['attrs'] for n in active])
+    subtype = [p['attrs'] for n in active for p in n['children'] if p['tag'] == 'property']
+    check('active_session_special_use_explanation_exact', subtype == [{
+        'name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
+        'value': 'User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording.'}], subtype)
+    foreground = [n['attrs'].get('name') for n in components if n['attrs'].get('foregroundServiceType')]
+    check('no_other_foreground_service_type', foreground == ['com.programmesport.adaptive.ActiveSessionService'], foreground)
     legacy = [n['attrs'] for n in components if n['attrs'].get('name') == 'androidx.health.platform.client.impl.sdkservice.HealthDataSdkService']
     check('legacy_health_callback_absent', not legacy, legacy)
     unused_work = [n['attrs'].get('name') for n in components if n['attrs'].get('name') in {
@@ -137,6 +164,15 @@ def audit(apk, aapt):
     check('privacy_only_via_protected_alias', len(privacy) == 1 and privacy[0].get('exported') == 'false' and len(alias) == 1 and alias[0].get('targetActivity') == privacy[0].get('name'), {'target': privacy, 'alias': alias})
     intents = [child['attrs'] for node in components for f in node['children'] if f['tag'] == 'intent-filter' for child in f['children'] if child['tag'] == 'data']
     check('no_deep_link_or_file_intent_entry', not intents, intents)
+    return checks
+
+
+def audit(apk, aapt):
+    manifest = xml_tree(aapt, apk, 'AndroidManifest.xml')
+    checks = manifest_checks(manifest)
+    def check(name, passed, observed):
+        checks.append({'check': name, 'passed': bool(passed), 'observed': observed})
+    attrs = next(n for n in manifest['children'] if n['tag'] == 'application')['attrs']
     resources = subprocess.check_output([str(aapt), 'dump', 'resources', str(apk)], text=True)
     xml_resources, current = {}, None
     for line in resources.splitlines():

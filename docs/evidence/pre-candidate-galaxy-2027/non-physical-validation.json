@@ -1,0 +1,34 @@
+{
+  "levels": {
+    "pure": "JVM tests, deterministic synthetic fixtures",
+    "platform": "Robolectric APIs34/35/36 according to existing @Config; real Android compilation and Preview Lint",
+    "native": "8 fresh Android instrumentation cases on API34 x86_64 TCG; actual SQLCipher JNI/software Keystore and force-stop/new-PID reader; no Galaxy/TEE/LMK/reboot",
+    "history": "Local index passed; complete-ref/full-object gate pending Actions",
+    "packaging": "Actual APK DEX/resources/signature check pending final signed artifact"
+  },
+  "stillGalaxy": {
+    "P46-01": "Two-finger pinch online/offline, planner/outing, actual native gestures",
+    "P46-02": "Thumb scroll/pan/drag arbitration and tactile sensitivity",
+    "P46-03": "Physical route editing usability; geometric invalidation has local proofs",
+    "P46-04": "Actual change of day / absence of at least48h; local date fixtures are not elapsed days",
+    "P46-05": "Real model, ordinary non-sports topics and resumed ordinary subject",
+    "P46-06": "Human duration readability on real device after local display fixes",
+    "P46-07": "Screenshots, Recents, sensitive clipboard/OEM behavior",
+    "P46-08": "Personal large Health archive, dates/providers, navigation and cost",
+    "P46-09-10": "Experience depth, interaction, animations: Claude/owner verdict"
+  },
+  "otherPhysical": [
+    "Spoken TalkBack",
+    "200% physical reading",
+    "Samsung/Health Connect provider IPC and private archive",
+    "GPS quality/satellite fixes/background OEM restrictions",
+    "Vibrations",
+    "GPU/battery/sun/thumb",
+    "Rotation on Samsung",
+    "Hardware-backed TEE/StrongBox properties",
+    "LMK",
+    "Reboot",
+    "fsync/ENOSPC/power-loss"
+  ],
+  "SEC-O2": "DÉCISION PROPRIÉTAIRE; no new hidden purge history, no backup semantic change"
+}

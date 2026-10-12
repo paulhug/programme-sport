@@ -1,0 +1,15 @@
+{
+  "variant": "Samsung Preview",
+  "errors": 0,
+  "warningCount": 39,
+  "issues": {
+    "EmptySuperCall": 1,
+    "ApplySharedPref": 7,
+    "ModifierParameter": 7,
+    "UsableSpace": 6,
+    "UseKtx": 18
+  },
+  "baselineChanged": false,
+  "disabledChecksChanged": false,
+  "rerunInAuthoritativeWorkflow": true
+}

@@ -1,0 +1,1536 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
+package com.programmesport.adaptive
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
+import com.programmesport.AssistantContextSelection
+import com.programmesport.AssistantHealthMetricContext
+import com.programmesport.HumanDuration
+import com.programmesport.ScreenFailures
+import com.programmesport.experience.health.*
+import com.programmesport.healtharchive.HealthDataFiles
+import com.programmesport.healtharchive.HealthDataStore
+import com.programmesport.healtharchive.HealthEpisode
+import com.programmesport.healtharchive.HealthEpisodeKind
+import com.programmesport.healtharchive.RawHealthRecord
+import com.programmesport.healtharchive.HealthObservationScope
+import com.programmesport.healtharchive.HealthSeriesId
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.*
+
+/**
+ * Santé 2027 — l'univers complet. L'écran ne calcule aucune règle : il lit les données par les
+ * lectures bornées de Work (`HealthReading2027`), demande les scènes au moteur pur
+ * (`experience-2027`, paquet health) et les dessine (`HealthCharts2027`). Doctrine : HEALTH-2027.
+ *
+ * Chemin universel : accueil → famille → métrique → période → jour → mesure exacte → enregistrement
+ * original (source, appareil, versions). Chaque lieu est sur une pile pure (`HealthNav`), sauvegardée
+ * sans aucune valeur de santé ; le retour restaure exactement le lieu précédent, défilement compris.
+ *
+ * Capacités conservées de l'ancien écran : recherche dans tout l'historique, mesures épinglées
+ * (`dashboard_favorites`), fenêtres fines par tranches, agrégats jour par jour sur de longues
+ * périodes, preuve de chaque point, épisodes et corrections, couverture, archive, sources,
+ * « Comprendre avec l'Assistant », métrique ouverte depuis Aujourd'hui, FLAG_SECURE.
+ */
+@Composable
+internal fun Health2027(
+    sources: () -> Unit,
+    archive: () -> Unit,
+    assistant: (String, AssistantContextSelection?) -> Unit,
+    dataOverride: HealthDataStore? = null,
+    initialMetricKey: String? = null,
+    /** Incrémenté à chaque demande d'ouverture (même métrique deux fois) ; une recréation ne rouvre rien. */
+    metricRequest: Long = 0,
+    clock: () -> Instant = Instant::now,
+    /** Historique long d'une mesure (années → mois → jours, WC-G46-HEALTH-02) ; null tant que l'hôte ne fournit pas la synthèse. */
+    openHistory: ((SeriesKey) -> Unit)? = null,
+    /** Brief (WC-G46-HEALTH-01) : séances guidées récentes du journal, et la séance « Mobilité et contrôle » si l'hôte sait l'ouvrir. */
+    training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
+    openMobility: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val zone = remember { ZoneId.systemDefault() }
+    DisposableEffect(context) {
+        val release = HealthWindowPrivacy.acquire(context.healthActivity()?.window)
+        onDispose { release() }
+    }
+    val reads = remember { SanteReads() }
+    var data by remember { mutableStateOf<HealthDataStore?>(null) }
+    var bounds by remember { mutableStateOf<Pair<LocalDate, LocalDate>?>(null) }
+    var boundsKnown by remember { mutableStateOf(false) }
+    var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
+    var openFailed by remember { mutableStateOf(false) }
+    var refresh by rememberSaveable { mutableIntStateOf(0) }
+    var notice by remember { mutableStateOf<String?>(null) }
+
+    // L'horloge avance à la minute, seulement au premier plan : « il y a 5 min » et la journée en cours restent vrais,
+    // sans animation permanente ni réveil en arrière-plan.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var minute by remember { mutableLongStateOf(clock().epochSecond / 60) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { minute = clock().epochSecond / 60; delay(60_000) } }
+    }
+    val now = remember(minute, refresh) { clock().atZone(zone) }
+
+    // Retour dans l'app après une absence : une source a pu importer entre-temps ; on relit, sans rien garder de périmé.
+    DisposableEffect(lifecycle) {
+        var pausedAt = 0L
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> pausedAt = clock().epochSecond
+                Lifecycle.Event.ON_RESUME -> if (pausedAt > 0 && clock().epochSecond - pausedAt > 120) { reads.clear(); refresh++ }
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(refresh) {
+        try {
+            val d = data ?: withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
+            // L'univers vit dès l'ouverture : les bornes de l'archive (seulement utiles à « Tout » et à la recherche) arrivent ensuite.
+            data = d
+            openFailed = false
+            // Une préférence illisible est abandonnée, jamais une cause de plantage.
+            favorites = withContext(Dispatchers.IO) { d.setting(SANTE_FAVORITES) }?.let { text ->
+                runCatching { (Json.parseToJsonElement(text) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } }.getOrNull()
+            }.orEmpty().filter { HealthReading2027.parseKey(it) != null }.distinct().take(SANTE_MAX_PINNED)
+            bounds = withContext(Dispatchers.IO) { d.bounds() }?.let { it.first.atZone(zone).toLocalDate() to it.second.atZone(zone).toLocalDate() }
+            boundsKnown = true
+        } catch (c: CancellationException) { throw c }
+        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; if (data == null) openFailed = true }
+    }
+
+    var historyKeyText by rememberSaveable { mutableStateOf<String?>(null) }
+    var historyVisible by rememberSaveable { mutableStateOf(false) }
+    var historyReturnDepth by rememberSaveable { mutableStateOf<Int?>(null) }
+    var navText by rememberSaveable { mutableStateOf(HealthNav.encode(listOf(HealthNav.Place.Home))) }
+    val stack = remember(navText) { HealthNav.decode(navText) }
+    val holder = rememberSaveableStateHolder()
+    fun go(place: HealthNav.Place) { navText = HealthNav.encode(HealthNav.open(HealthNav.decode(navText), place)) }
+    fun swap(place: HealthNav.Place) { navText = HealthNav.encode(HealthNav.replace(HealthNav.decode(navText), place)) }
+    fun back() {
+        val current = HealthNav.decode(navText)
+        if (current.size > 1) holder.removeState(santePageKey(current.lastIndex, current.last()))
+        navText = HealthNav.encode(HealthNav.back(current))
+        if (historyReturnDepth == HealthNav.decode(navText).size) { historyVisible = true; historyReturnDepth = null }
+    }
+
+    // Métrique ouverte depuis Aujourd'hui : chaque demande est appliquée une fois, puis la navigation appartient à l'utilisateur.
+    var consumedRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(initialMetricKey, metricRequest) {
+        val request = "$metricRequest|$initialMetricKey"
+        if (initialMetricKey == null || request == consumedRequest) return@LaunchedEffect
+        consumedRequest = request
+        historyVisible = false; historyKeyText = null; historyReturnDepth = null
+        val key = HealthReading2027.parseKey(initialMetricKey) ?: return@LaunchedEffect
+        val samples = HealthCatalog.spec(key.metric).nature == MetricNature.SAMPLES
+        navText = HealthNav.encode(listOf(HealthNav.Place.Home, HealthNav.Place.Metric(key, if (samples) HealthPeriod.DAY else HealthPeriod.MONTH, null)))
+    }
+
+    var coverage by rememberSaveable { mutableStateOf(false) }
+    var episodeId by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = coverage || stack.size > 1) { if (coverage) coverage = false else back() }
+    if (coverage) {
+        HealthDataCoverageScreen({ coverage = false }, archive, sources, data)
+        return
+    }
+
+    val d = data
+    if (openFailed || d == null) {
+        Page("") {
+            if (openFailed) {
+                EmptyState(SportIcons.Archive, "Archive santé indisponible", "Elle n'a pas pu être ouverte. Vos données sont conservées ; rien n'a été modifié.", "Réessayer") { refresh++ }
+            } else SanteLoading("Ouverture de l'archive locale…")
+        }
+        return
+    }
+
+    val historyKey = HealthReading2027.parseKey(historyKeyText.orEmpty())
+    if (historyVisible && historyKey != null && bounds != null) {
+        holder.SaveableStateProvider("history:${HealthReading2027.keyText(historyKey)}") {
+            HealthHistoryHost2027(d, historyKey, bounds!!, zone, now.toLocalDate(), refresh,
+                onDay = { dayKey, day ->
+                    historyReturnDepth = HealthNav.decode(navText).size
+                    historyVisible = false
+                    go(HealthNav.Place.Metric(dayKey, HealthPeriod.DAY, day))
+                }, onBack = { historyVisible = false })
+        }
+        return
+    }
+    fun history(key: SeriesKey) {
+        if (openHistory != null) openHistory(key)
+        else if (boundsKnown && bounds != null) { historyKeyText = HealthReading2027.keyText(key); historyVisible = true }
+    }
+
+    fun pin(key: SeriesKey) {
+        val id = HealthReading2027.keyText(key)
+        val next = if (id in favorites) favorites - id else (listOf(id) + favorites).take(SANTE_MAX_PINNED)
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { d.setting(SANTE_FAVORITES, JsonArray(next.map(::JsonPrimitive)).toString()) }
+                favorites = next
+                notice = if (id in next) "Épinglée à l'accueil Santé." else "Retirée de l'accueil Santé."
+            } catch (c: CancellationException) { throw c }
+            catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; notice = "Préférence non enregistrée ; rien d'autre n'a changé." }
+        }
+    }
+
+    val place = stack.lastOrNull { it !is HealthNav.Place.Source } ?: HealthNav.Place.Home
+    val index = stack.indexOfLast { it !is HealthNav.Place.Source }.coerceAtLeast(0)
+    val previous = stack.take(index).lastOrNull()
+    val env = SanteEnv(d, reads, zone, now, refresh, bounds, boundsKnown, favorites, notice,
+        backLabel = previous?.let { santePlaceLabel(it) },
+        go = ::go, swap = ::swap, back = ::back,
+        episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
+        assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = ::history,
+        training = training, mobility = openMobility)
+
+    // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
+    // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
+    val motion = rememberForegroundMotion()
+    AnimatedContent(index to place, Modifier.fillMaxSize().testTag("health-2027"), label = "health-place",
+        contentKey = { (i, p) -> santePageKey(i, p) },
+        transitionSpec = { depthTransition(motion, if (targetState.first >= initialState.first) 1 else -1) }) { (i, p) ->
+        holder.SaveableStateProvider(santePageKey(i, p)) {
+            when (p) {
+                HealthNav.Place.Home -> SanteHome(env)
+                is HealthNav.Place.Family -> SanteFamily(env, p)
+                is HealthNav.Place.Metric -> SanteMetric(env, p)
+                is HealthNav.Place.Night -> SanteNight(env, p)
+                is HealthNav.Place.Session -> SanteSession(env, p)
+                is HealthNav.Place.Source -> Unit
+            }
+        }
+    }
+
+    episodeId?.let { id ->
+        val episode = reads.episode(id)
+        if (episode == null) LaunchedEffect(id) { episodeId = null }
+        else HealthEpisodeBrowser(d, episode, { revision -> go(HealthNav.Place.Source(revision)) }, { correction ->
+            withContext(Dispatchers.IO) { d.correct(correction) }
+            episodeId = null
+            reads.clear()
+            refresh++
+            notice = "Correction enregistrée ; les originaux restent conservés."
+        }) { episodeId = null }
+    }
+    (stack.last() as? HealthNav.Place.Source)?.let { SanteSource(env, it.revision) }
+}
+
+private const val SANTE_FAVORITES = "dashboard_favorites"
+private const val SANTE_MAX_PINNED = 12
+private val SANTE_SHORT = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+private val SANTE_DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
+private val SANTE_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
+
+private fun santePageKey(index: Int, place: HealthNav.Place): String = "$index|" + when (place) {
+    HealthNav.Place.Home -> "H"
+    is HealthNav.Place.Family -> "F${place.family.name}"
+    is HealthNav.Place.Metric -> "M${HealthReading2027.keyText(place.key)}"
+    is HealthNav.Place.Night -> "N"
+    is HealthNav.Place.Session -> "A${place.id}"
+    is HealthNav.Place.Source -> "S"
+}
+
+private fun santePlaceLabel(place: HealthNav.Place): String = when (place) {
+    HealthNav.Place.Home -> "Santé"
+    is HealthNav.Place.Family -> place.family.titleFr
+    is HealthNav.Place.Metric -> HealthCatalog.spec(place.key.metric).shortFr
+    is HealthNav.Place.Night -> "Nuit"
+    is HealthNav.Place.Session -> "Séance"
+    is HealthNav.Place.Source -> "Mesure"
+}
+
+private fun santeDayToken(day: LocalDate) = "d:$day"
+private fun santeTokenDay(token: String?): LocalDate? = token?.takeIf { it.startsWith("d:") }?.let { runCatching { LocalDate.parse(it.drop(2)) }.getOrNull() }
+
+/** Tout ce qu'un lieu Santé reçoit : données, horloge, préférences et gestes de navigation. */
+private class SanteEnv(
+    val data: HealthDataStore,
+    val reads: SanteReads,
+    val zone: ZoneId,
+    val now: ZonedDateTime,
+    val refresh: Int,
+    val bounds: Pair<LocalDate, LocalDate>?,
+    /** Les bornes ont été lues (elles peuvent être nulles : archive vide). Avant, ni « Tout » ni la recherche ne lisent. */
+    val boundsKnown: Boolean,
+    val favorites: List<String>,
+    val notice: String?,
+    val backLabel: String?,
+    val go: (HealthNav.Place) -> Unit,
+    val swap: (HealthNav.Place) -> Unit,
+    val back: () -> Unit,
+    val episode: (String) -> Unit,
+    val coverage: () -> Unit,
+    val archive: () -> Unit,
+    val sources: () -> Unit,
+    val assistant: (String, AssistantContextSelection?) -> Unit,
+    val pin: (SeriesKey) -> Unit,
+    val retry: () -> Unit,
+    val dismissNotice: () -> Unit,
+    /** Historique long (années, mois, jours) : remplace « fenêtre trop dense » par une échelle plus large. */
+    val history: ((SeriesKey) -> Unit)? = null,
+    val training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
+    val mobility: (() -> Unit)? = null,
+) {
+    val today: LocalDate get() = now.toLocalDate()
+    fun age(at: Instant) = HealthHomeComposer(zone).age(at, now)
+    override fun toString() = "SanteEnv(REDACTED)"
+}
+
+/**
+ * Lectures déjà faites pendant la visite : retour arrière instantané. Bornées en nombre, gardées en
+ * mémoire seulement, effacées après une correction ou un retour dans l'app.
+ */
+private class SanteReads {
+    private val reads = object : LinkedHashMap<String, Any>(16, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Any>?) = size > 8
+    }
+    private val episodes = object : LinkedHashMap<String, HealthEpisode>(64, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, HealthEpisode>?) = size > 600
+    }
+
+    /** Phases de nuits lues une à une (petites) : elles n'évincent jamais les lectures de lieux. */
+    private val phases = object : LinkedHashMap<String, Any>(32, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Any>?) = size > 64
+    }
+    private fun map(key: String) = if (key.startsWith("phases|")) phases else reads
+
+    @Suppress("UNCHECKED_CAST")
+    @Synchronized fun <T> get(key: String): T? = map(key)[key] as T?
+    @Synchronized fun put(key: String, value: Any, found: List<HealthEpisode>) { map(key)[key] = value; found.forEach { episodes[it.id] = it } }
+    @Synchronized fun episode(id: String): HealthEpisode? = episodes[id]
+    @Synchronized fun clear() { reads.clear(); phases.clear(); episodes.clear() }
+
+    /** Mesures fines connues par les lectures de la visite (elles s'ouvrent par jour ou par agrégats). */
+    @Synchronized fun fineKeys(): Set<SeriesKey> = reads.values.flatMap { r ->
+        when (r) { is SanteHomeRead -> r.universe.fine; is HealthUniverseRead -> r.fine; else -> emptyList() }
+    }.map { it.key }.toSet()
+
+    /** La même mesure fournie par d'autres sources, vue pendant la visite (jamais fusionnée). */
+    @Synchronized fun otherSources(key: SeriesKey): List<Triple<SeriesKey, String, Int>> = reads.values.flatMap { r ->
+        when (r) { is SanteHomeRead -> r.universe.values; is HealthUniverseRead -> r.values; else -> emptyList() }
+    }.filter { it.metric == key.metric }.distinctBy { it.id }.groupBy { SeriesKey.of(it) }
+        .filterKeys { it != key }.map { (k, list) -> Triple(k, list.first().source, list.size) }.sortedByDescending { it.third }
+
+    override fun toString() = "SanteReads(REDACTED)"
+}
+
+private class SanteHomeRead(val universe: HealthUniverseRead, val statusFr: String?) {
+    override fun toString() = "SanteHomeRead(REDACTED)"
+}
+
+private sealed interface SanteLoad<out T> {
+    data class Pending(val progressFr: String?) : SanteLoad<Nothing>
+    class Done<T>(val value: T) : SanteLoad<T> { override fun toString() = "Done(REDACTED)" }
+    data object TooDense : SanteLoad<Nothing>
+    data object Unavailable : SanteLoad<Nothing>
+}
+
+/** Une lecture Work identifiée par sa clé ; `null` = trop dense (refusée en bloc, jamais partielle). */
+@Composable
+private fun <T : Any> rememberSanteRead(reads: SanteReads, key: String, episodes: (T) -> List<HealthEpisode> = { emptyList() },
+                                        read: suspend (progress: (String) -> Unit) -> T?): SanteLoad<T> {
+    var state by remember(key) { mutableStateOf<SanteLoad<T>>(reads.get<T>(key)?.let { SanteLoad.Done(it) } ?: SanteLoad.Pending(null)) }
+    LaunchedEffect(key) {
+        if (state is SanteLoad.Done) return@LaunchedEffect
+        try {
+            val value = read { state = SanteLoad.Pending(it) }
+            state = if (value == null) SanteLoad.TooDense else { reads.put(key, value, episodes(value)); SanteLoad.Done(value) }
+        } catch (c: CancellationException) { throw c }
+        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; state = if (healthViewLimit(t)) SanteLoad.TooDense else SanteLoad.Unavailable }
+    }
+    return state
+}
+
+/**
+ * Une scène calculée hors du fil principal. `identity` décrit les données et le lieu ; `soft` ne fait
+ * que rafraîchir (l'horloge) : l'ancienne scène reste affichée pendant son recalcul, jamais celle d'un autre lieu.
+ */
+@Composable
+private fun <T> rememberSanteScene(identity: String?, soft: Any?, compute: () -> T): Result<T>? {
+    val state = remember { mutableStateOf<Pair<String, Result<T>>?>(null) }
+    LaunchedEffect(identity, soft) {
+        if (identity == null) return@LaunchedEffect
+        val result = withContext(Dispatchers.Default) {
+            try { Result.success(compute()) }
+            catch (c: CancellationException) { throw c }
+            catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; Result.failure(t) }
+        }
+        state.value = identity to result
+    }
+    return state.value?.takeIf { identity != null && it.first == identity }?.second
+}
+
+private suspend fun <T> santeSoftly(block: suspend () -> T): T? = try { block() }
+    catch (c: CancellationException) { throw c }
+    catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; null }
+
+// ——— Typographie et éléments communs ——————————————————————————————————————————————
+
+@Composable private fun santeTitle() = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif)
+@Composable private fun santeNumber() = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+@Composable private fun santeMono() = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
+@Composable private fun santeMuted() = MaterialTheme.colorScheme.onSurfaceVariant
+
+@Composable
+private fun SanteOverline(text: String, color: Color = santeMuted(), modifier: Modifier = Modifier) {
+    Text(text.uppercase(Locale.FRENCH), modifier, color = color,
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp, fontWeight = FontWeight.SemiBold))
+}
+
+@Composable
+private fun SanteSectionTitle(text: String) {
+    Text(text, Modifier.padding(top = 6.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
+}
+
+@Composable
+private fun SanteNote(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = santeMuted())
+}
+
+/** « 58 bpm » → 58 en grand, l'unité à côté ; une durée (« 7 h 07 min ») reste entière. */
+private fun santeSplit(valueFr: String): Pair<String, String?> {
+    val tail = valueFr.substringAfterLast(' ', "")
+    val head = valueFr.substringBeforeLast(' ', valueFr)
+    return if (tail.isNotEmpty() && tail.none(Char::isDigit) && head.none(Char::isLetter)) head to tail else valueFr to null
+}
+
+/** Un seul texte (lu d'un trait par TalkBack) : le nombre en grand, l'unité et la légende sur la même ligne de base. */
+@Composable
+private fun SanteBigValue(valueFr: String, captionFr: String?, modifier: Modifier = Modifier) {
+    val (number, unit) = santeSplit(valueFr)
+    val big = santeNumber(); val small = MaterialTheme.typography.bodyLarge; val muted = santeMuted()
+    val tail = listOfNotNull(unit, captionFr).joinToString(" ")
+    Text(buildAnnotatedString {
+        withStyle(SpanStyle(fontSize = big.fontSize, fontWeight = big.fontWeight, letterSpacing = big.letterSpacing)) { append(number) }
+        if (tail.isNotEmpty()) withStyle(SpanStyle(fontSize = small.fontSize, fontWeight = FontWeight.Normal, color = muted)) { append(" $tail") }
+    }, modifier, style = big)
+}
+
+@Composable
+private fun SanteLoading(text: String) = Reading2027(text, tag = "health-loading", announce = false)
+
+@Composable
+private fun SanteFailure(env: SanteEnv) {
+    EmptyState(SportIcons.Archive, "Lecture indisponible", "Vos données sont conservées ; rien n'a été modifié. Vous pouvez réessayer ou ouvrir vos sources.", "Réessayer", env.retry)
+    TextButton(env.sources) { Text("Sources et imports") }
+}
+
+@Composable
+private fun SanteTop(env: SanteEnv) {
+    env.backLabel?.let { label ->
+        TextButton(env.back, Modifier.testTag("health-back")) { Text("‹ $label") }
+    }
+    env.notice?.let { text ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(horizontal = 14.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            TextButton(env.dismissNotice) { Text("OK") }
+        }
+    }
+}
+
+@Composable
+private fun SantePeriods(options: List<HealthPeriod>, current: HealthPeriod, select: (HealthPeriod) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { p -> FilterChip(p == current, { select(p) }, label = { Text(p.labelFr) }, modifier = Modifier.testTag("health-period-${p.name}")) }
+    }
+}
+
+@Composable
+private fun SanteMove(labelFr: String, canPrevious: Boolean, canNext: Boolean, previous: () -> Unit, next: () -> Unit) {
+    val before: @Composable () -> Unit = {
+        TextButton(previous, enabled = canPrevious, modifier = Modifier.testTag("health-previous").semantics { contentDescription = "Période précédente" }) { Text("‹ Avant") }
+    }
+    val after: @Composable () -> Unit = {
+        TextButton(next, enabled = canNext, modifier = Modifier.testTag("health-next").semantics { contentDescription = "Période suivante" }) { Text("Après ›") }
+    }
+    // Texte agrandi : la période sur sa propre ligne, les deux flèches dessous (elle ne se coupe plus en syllabes).
+    if (largeText()) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(labelFr, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        ActionPair(Modifier.fillMaxWidth(), start = before, end = after)
+    } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        before()
+        Text(labelFr, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        after()
+    }
+}
+
+@Composable
+private fun SanteRow(title: String, subtitle: String?, value: String?, tag: String, onClickLabel: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = onClickLabel, onClick = onClick)
+        .padding(vertical = 10.dp, horizontal = 2.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val label: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                subtitle?.let { SanteNote(it) }
+            }
+        }
+        // Texte agrandi : la valeur passe sous le libellé au lieu de le réduire à une colonne de syllabes.
+        if (value == null) Box(Modifier.weight(1f)) { label() }
+        else LabelAndTrailing(Modifier.weight(1f), spacing = 12.dp, labelShare = .55f, label = label) { Text(value, style = santeMono()) }
+        Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp), santeMuted())
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
+}
+
+@Composable
+private fun SanteLineRow(env: SanteEnv, line: MetricLine) {
+    val more = if (line.otherSources > 0) " · +${line.otherSources} autre${if (line.otherSources > 1) "s" else ""} source${if (line.otherSources > 1) "s" else ""}" else ""
+    SanteRow(line.labelFr, "${line.whenFr} · ${line.sourceFr}$more", line.valueFr, "health-line-${line.key.metric}", "Ouvrir ${line.labelFr}") {
+        env.go(HealthNav.Place.Metric(line.key, santeDefaultPeriod(line.key), null))
+    }
+}
+
+private fun santeDefaultPeriod(key: SeriesKey) =
+    if (HealthCatalog.spec(key.metric).nature == MetricNature.SAMPLES) HealthPeriod.DAY else HealthPeriod.MONTH
+
+@Composable
+private fun SanteSessionRow(env: SanteEnv, s: SessionView) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Ouvrir la séance") { env.go(HealthNav.Place.Session(s.id, s.day)) }
+        .padding(vertical = 10.dp).testTag("health-session"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LabelAndTrailing(Modifier.weight(1f), spacing = 12.dp, labelShare = .55f, stackedGap = 4.dp, label = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(s.titleFr, style = MaterialTheme.typography.bodyLarge)
+                SanteNote("${s.whenFr} · ${s.sourcesFr}")
+                s.mergedFr?.let { SanteNote(it) }
+                s.conflictsFr?.let { SanteNote(it) }
+            }
+        }) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(s.durationFr, style = santeMono())
+                s.distanceFr?.let { Text(it, style = santeMono()) }
+                s.paceFr?.let { SanteNote(it) }
+            }
+        }
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
+}
+
+// ——— Accueil ———————————————————————————————————————————————————————————————————
+
+@Composable
+private fun SanteHome(env: SanteEnv) {
+    val from = env.today.minusDays(HealthReading2027.HOME_DAYS - 1)
+    val key = "home|${env.today}|${env.refresh}"
+    val state = rememberSanteRead<SanteHomeRead>(env.reads, key, { it.universe.episodes }) { progress ->
+        val universe = HealthReading2027.universe(env.data, from, env.today, env.zone) { progress("Lecture de vos dernières semaines · ${SANTE_SHORT.format(it)}") }
+        // La dernière nuit montre ses phases : une seule lecture détaillée, bornée à cette nuit.
+        val latest = universe.nights.maxByOrNull { it.end }?.takeIf { ChronoUnit.DAYS.between(it.end.atZone(env.zone).toLocalDate(), env.today) <= 1 }
+        val group = listOfNotNull(latest) // One resolved event; probable candidates stay separate.
+        val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
+        SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data) })
+    }
+    val ready = (state as? SanteLoad.Done)?.value
+    val scene = rememberSanteScene(ready?.let { key }, env.now) {
+        val r = ready!!
+        HealthHomeComposer(env.zone).compose(HealthHomeInputs(env.now, from, r.universe.values, r.universe.nights, r.universe.activities,
+            r.universe.fine, r.universe.limited, r.statusFr, r.universe.intervalObservations, r.universe.factWindow))
+    }
+    var query by rememberSaveable { mutableStateOf("") }
+    var settled by remember { mutableStateOf(query.trim()) }
+    LaunchedEffect(query) { delay(350); settled = query.trim() }
+
+    Page("") {
+        SanteTop(env)
+        val s = scene?.getOrNull()
+        Column(Modifier.fillMaxWidth().testTag("health-2027-home"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SanteOverline(s?.dateFr ?: "Santé")
+            Text(s?.headlineFr ?: "Santé", Modifier.semantics { heading() }.testTag("health-home-headline"),
+                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
+            s?.lastMeasureFr?.let { SanteNote(it) }
+        }
+        // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
+        val brief = remember(s, env.now.hour, env.training) {
+            s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }
+                ?.let { b -> if (b.suggestion?.opening == com.programmesport.experience.health.BriefOpening.MOBILITY && env.mobility == null) b.copy(suggestion = null) else b }
+        }
+        if (settled.isEmpty()) brief?.let { b ->
+            HealthBrief2027(b) { opening ->
+                when (opening) {
+                    com.programmesport.experience.health.BriefOpening.SLEEP -> env.go(HealthNav.Place.Family(HealthFamily.SLEEP))
+                    com.programmesport.experience.health.BriefOpening.RECOVERY -> env.go(HealthNav.Place.Family(HealthFamily.RECOVERY))
+                    com.programmesport.experience.health.BriefOpening.MOBILITY -> env.mobility?.invoke()
+                }
+            }
+        }
+        OutlinedTextField(query, { query = it.take(200) }, Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true,
+            placeholder = { Text("Chercher dans votre historique") },
+            leadingIcon = { Icon(SportIcons.Search, null) },
+            trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Effacer") } })
+        if (settled.isNotEmpty()) {
+            SanteSearch(env, settled)
+            return@Page
+        }
+        when (state) {
+            is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de vos dernières semaines…")
+            SanteLoad.Unavailable, SanteLoad.TooDense -> SanteFailure(env)
+            is SanteLoad.Done -> when {
+                scene == null -> SanteLoading("Mise en forme…")
+                s == null -> SanteFailure(env)
+                else -> SanteHomeContent(env, s, state.value)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteHomeRead) {
+    val u = read.universe
+    fun nightDay(id: String) = u.nights.firstOrNull { it.id == id }?.end?.atZone(env.zone)?.toLocalDate()
+    scene.emptyFr?.let { EmptyState(SportIcons.Body, "Rien n'a encore été reçu", it, "Connecter une source", env.sources) }
+    scene.limitedFr?.let { title ->
+        EmptyState(SportIcons.Archive, title, scene.missing.firstOrNull()?.textFr ?: scene.headlineFr, "Toutes mes données", env.archive)
+    }
+    scene.objects.forEach { o ->
+        when (o) {
+            is HomeObject.Night -> SanteNightObject(env, o)
+            is HomeObject.Heart -> SanteHeartObject(env, o, u.fine.filter { it.key.metric == "heart_rate" }.maxByOrNull { it.lastAt }?.key)
+            is HomeObject.Movement -> SanteMovementObject(env, o)
+            is HomeObject.Lines -> SanteLinesObject(env, o)
+        }
+    }
+    val pinned = env.favorites.mapNotNull(HealthReading2027::parseKey)
+    if (pinned.isNotEmpty()) {
+        SanteSectionTitle("Épinglées")
+        Column(Modifier.fillMaxWidth()) { pinned.forEach { k ->
+            val latest = u.values.filter { SeriesKey.of(it) == k }.maxByOrNull { it.at }
+            val spec = HealthCatalog.spec(k.metric, latest?.family, latest?.label)
+            SanteRow(spec.shortFr, latest?.let { "${env.age(it.at)} · ${it.source}" } ?: "Aucune mesure reçue depuis le ${SANTE_SHORT.format(u.from)}",
+                latest?.let { HealthCatalog.format(it.value, it.unit, spec) }, "health-pinned", "Ouvrir ${spec.shortFr}") {
+                env.go(HealthNav.Place.Metric(k, santeDefaultPeriod(k), null))
+            }
+        } }
+    }
+    if (scene.changes.isNotEmpty()) {
+        SanteSectionTitle("Ce qui a changé")
+        Column(Modifier.fillMaxWidth()) { scene.changes.forEach { SanteNoteRow(env, it, "◇", ::nightDay) } }
+    }
+    if (scene.missing.isNotEmpty() && scene.limitedFr == null) {
+        SanteSectionTitle("Ce qui manque")
+        Column(Modifier.fillMaxWidth()) { scene.missing.forEach { SanteNoteRow(env, it, "○", ::nightDay) } }
+    }
+    SanteSectionTitle("Explorer")
+    val families = if (scene.limitedFr != null) HealthFamily.entries.filter { it != HealthFamily.OTHER }.map { FamilyEntry(it, it.intentFr) } else scene.families
+    Column(Modifier.fillMaxWidth()) { families.forEach { f ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir ${f.family.titleFr}") { env.go(HealthNav.Place.Family(f.family)) }
+            .padding(vertical = 12.dp).testTag("health-family-${f.family.name}"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(10.dp).background(HealthHues.of(f.family), CircleShape))
+            Column(Modifier.weight(1f)) {
+                Text(f.family.titleFr, style = MaterialTheme.typography.titleMedium)
+                SanteNote(f.summaryFr)
+            }
+            Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp), santeMuted())
+        }
+    } }
+    ListRow("", "Toutes mes données", "Mesures originales, versions et corrections", icon = SportIcons.Archive, onClick = env.archive)
+    HealthDataCoverageEntry(env.coverage, env.data)
+    ListRow("", "Sources et imports", "Samsung Health, Health Connect, fichiers et sauvegardes", icon = SportIcons.Sync, onClick = env.sources)
+    SanteNote("Santé montre ce que vos sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : un écart décrit vos mesures, pas leur cause.")
+}
+
+@Composable
+private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: String, nightDay: (String) -> LocalDate?) {
+    val key = note.key
+    val nightId = note.nightId
+    val day = nightId?.let(nightDay)
+    val target: (() -> Unit)? = when {
+        key != null -> ({ env.go(HealthNav.Place.Metric(key, santeDefaultPeriod(key), null)) })
+        nightId != null && day != null -> ({ env.go(HealthNav.Place.Night(nightId, day)) })
+        note.kind == NoteKind.READ -> env.coverage
+        else -> null
+    }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).then(if (target != null) Modifier.clickable(onClickLabel = "Voir le détail", onClick = target) else Modifier)
+        .padding(vertical = 8.dp).testTag("health-note-${note.kind.name}"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(glyph, style = MaterialTheme.typography.bodyLarge, color = note.family?.let { HealthHues.of(it) } ?: santeMuted())
+        Text(note.textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
+    val hue = HealthHues.of(HealthFamily.SLEEP)
+    val n = o.night
+    Surface(onClick = { env.go(HealthNav.Place.Night(n.id, n.wakeDay)) }, color = hue.copy(alpha = .08f), shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth().testTag("health-object-SLEEP").semantics(mergeDescendants = true) { contentDescription = o.descriptionFr }) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline(o.whenFr, hue) }) {
+                Text(n.windowFr, style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace), color = santeMuted())
+            }
+            SanteBigValue(n.providedFr ?: n.windowDurationFr, if (n.providedFr != null) "fournies" else "entre coucher et réveil")
+            when {
+                n.hasPhases -> HealthHypnogram(n, mini = true)
+                n.phasesPending -> SanteNote("Phases lues à l'ouverture de la nuit.")
+                else -> SanteNote("Phases non reçues pour cette nuit : aucune n'est dessinée à leur place.")
+            }
+            SanteNote("${n.titleFr} · ${n.sourcesFr}")
+            n.mergedFr?.let { SanteNote(it) }
+            n.alsoFr?.let { SanteNote(it) }
+        }
+    }
+}
+
+@Composable
+private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: SeriesKey?) {
+    val hue = HealthHues.of(HealthFamily.CARDIO)
+    Column(Modifier.fillMaxWidth().testTag("health-object-CARDIO"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val resting = o.resting
+        if (resting == null) SanteOverline("Cœur", hue)
+        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline("Cœur", hue) }) { SanteNote(resting.whenFr) }
+        o.resting?.let { r ->
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir la fréquence cardiaque au repos") {
+                env.go(HealthNav.Place.Metric(r.key, HealthPeriod.MONTH, null))
+            }) {
+                SanteBigValue(r.valueFr, "au repos")
+                SanteNote(r.sourceFr + if (r.otherSources > 0) " · +${r.otherSources} autre${if (r.otherSources > 1) "s" else ""} source${if (r.otherSources > 1) "s" else ""}" else "")
+            }
+        }
+        o.restingDays?.let { days ->
+            HealthDaysChart(days, hue, null, { env.go(HealthNav.Place.Metric(days.key, HealthPeriod.MONTH, null, santeDayToken(it.day))) },
+                height = 110.dp, tag = "health-home-resting")
+        }
+        o.others.forEach { SanteLineRow(env, it) }
+        if (o.fineAvailable && fineHeart != null) {
+            SanteRow("Fréquence cardiaque détaillée", "La journée d'aujourd'hui, mesure par mesure, avec ses lacunes", null, "health-home-fine-heart", "Ouvrir la journée") {
+                env.go(HealthNav.Place.Metric(fineHeart, HealthPeriod.DAY, env.today))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SanteMovementObject(env: SanteEnv, o: HomeObject.Movement) {
+    val hue = HealthHues.of(HealthFamily.ACTIVITY)
+    Column(Modifier.fillMaxWidth().testTag("health-object-ACTIVITY"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (o.sessionsThisWeek == 0) SanteOverline("Mouvement", hue)
+        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline("Mouvement", hue) }) {
+            SanteNote("${o.sessionsThisWeek} séance${if (o.sessionsThisWeek > 1) "s" else ""} cette semaine")
+        }
+        val stepsKey = o.steps?.key ?: o.days?.key
+        o.today?.let { t ->
+            SanteBigValue(t.valueFr, if (t.partial) "reçus aujourd'hui · journée en cours" else "reçus aujourd'hui",
+                Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir les pas") {
+                    stepsKey?.let { env.go(HealthNav.Place.Metric(it, HealthPeriod.MONTH, null, santeDayToken(t.day))) }
+                })
+            t.quantityNoteFr?.let { SanteNote(it) }
+        } ?: o.steps?.let { SanteLineRow(env, it) }
+        o.days?.let { days ->
+            HealthDaysChart(days, hue, null, { env.go(HealthNav.Place.Metric(days.key, HealthPeriod.MONTH, null, santeDayToken(it.day))) },
+                height = 120.dp, tag = "health-home-steps")
+            SanteNote(days.captionFr)
+        }
+        o.lastSession?.let { SanteSessionRow(env, it) }
+    }
+}
+
+@Composable
+private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
+    val hue = HealthHues.of(o.family)
+    Column(Modifier.fillMaxWidth().testTag("health-object-${o.family.name}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SanteOverline(o.titleFr, hue)
+        o.trend?.let { trend ->
+            HealthSeriesChart(trend, hue, null, { p -> env.go(HealthNav.Place.Metric(trend.key, HealthPeriod.MONTH, null, p.obs.id)) },
+                height = 110.dp, tag = "health-home-trend-${o.family.name}")
+        }
+        o.lines.forEach { SanteLineRow(env, it) }
+    }
+}
+
+// ——— Recherche ——————————————————————————————————————————————————————————————————
+
+@Composable
+private fun SanteSearch(env: SanteEnv, query: String) {
+    val key = "search|$query|${env.bounds}|${env.refresh}"
+    val state: SanteLoad<HealthSearchRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de votre historique…")
+    else rememberSanteRead(env.reads, key, { it.episodes }) {
+        HealthReading2027.search(env.data, query, env.bounds, env.zone).takeUnless { it.limited }
+    }
+    var shown by rememberSaveable(query) { mutableIntStateOf(20) }
+    var shownMetrics by rememberSaveable(query) { mutableIntStateOf(40) }
+    when (state) {
+        is SanteLoad.Pending -> SanteLoading("Recherche dans tout votre historique…")
+        SanteLoad.TooDense -> EmptyState(SportIcons.Search, "Recherche trop large",
+            "Trop de mesures correspondent pour une réponse complète ; aucun résultat partiel n'est montré. Précisez une date : « vélo mars 2024 », « poids 2025 ».")
+        SanteLoad.Unavailable -> SanteFailure(env)
+        is SanteLoad.Done -> {
+            val r = state.value
+            val series = r.series
+            r.excludedScalarHeaders?.takeIf {it>0}?.let {count ->
+                SanteNote("$count mesure${if(count>1) "s" else ""} de synthèse correspondante${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par vous ; les sources restent conservées.")
+            }
+            val fine = remember(r) { r.descriptors.filter { it.fine }.filter { d -> series.none { it.key == SeriesKey(d.metric, d.unit, d.sourceKey) } } }
+            if (series.isEmpty() && fine.isEmpty() && r.episodes.isEmpty()) {
+                EmptyState(SportIcons.Search, "Aucun résultat",
+                    if((r.excludedScalarHeaders ?: 0)>0) "Les mesures correspondantes ont été exclues par vous ; les sources restent conservées."
+                    else "Rien ne correspond à « $query » dans les données reçues. Essayez une mesure, un sport, une source, un appareil ou une date.")
+                return
+            }
+            if (series.isNotEmpty() || fine.isNotEmpty()) SanteSectionTitle("Mesures")
+            Column(Modifier.fillMaxWidth()) { series.take(shownMetrics).forEach { row ->
+                val k = row.key
+                val first = row.first.at.atZone(env.zone).toLocalDate()
+                val last = row.latest
+                val lastDay = last.at.atZone(env.zone).toLocalDate()
+                val span = ChronoUnit.DAYS.between(first, lastDay)
+                val period = when { span < 7 -> HealthPeriod.WEEK; span < 30 -> HealthPeriod.MONTH; span < 91 -> HealthPeriod.QUARTER; else -> HealthPeriod.YEAR }
+                val spec = HealthCatalog.spec(k.metric, last.family, last.label)
+                SanteRow(spec.shortFr, "${row.count} mesure${if (row.count > 1) "s" else ""} · dernière le ${SANTE_DAY.format(lastDay)} · ${last.source}",
+                    HealthCatalog.format(last.value, last.unit, spec), "health-search-metric", "Ouvrir ${spec.shortFr}") {
+                    env.go(HealthNav.Place.Metric(k, period, lastDay, last.id))
+                }
+            }
+            fine.take((shownMetrics-series.size).coerceAtLeast(0)).forEach { d ->
+                val day = d.at.atZone(env.zone).toLocalDate()
+                SanteRow(d.label, "Mesures détaillées · ${d.source} · ${SANTE_DAY.format(day)}", null, "health-search-fine", "Ouvrir la journée") {
+                    env.go(HealthNav.Place.Metric(SeriesKey(d.metric, d.unit, d.sourceKey), HealthPeriod.DAY, day))
+                }
+            } }
+            val metricRows = series.size + fine.size
+            if(shownMetrics<metricRows) TextButton({ shownMetrics += 40 }, Modifier.testTag("health-search-more-metrics")) {
+                Text("Afficher les mesures suivantes (${metricRows-shownMetrics})")
+            }
+            if (r.episodes.isNotEmpty()) SanteSectionTitle("Nuits et activités · ${r.episodes.size}")
+            Column(Modifier.fillMaxWidth()) { r.episodes.take(shown).forEach { e ->
+                val wake = e.end.atZone(env.zone).toLocalDate()
+                // Durée de l'intervalle reçu ; pour une nuit, c'est la fenêtre coucher → réveil, pas une durée de sommeil.
+                val span = HumanDuration.seconds(java.time.Duration.between(e.start, e.end).seconds.coerceAtLeast(0))
+                    .let { if (e.kind == HealthEpisodeKind.SLEEP) "fenêtre $it" else it }
+                SanteRow(e.title, "${DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm", Locale.FRENCH).format(e.start.atZone(env.zone))} · $span · ${e.seeds.size} enregistrement${if (e.seeds.size > 1) "s" else ""}",
+                    null, "health-search-episode", "Ouvrir") {
+                    if (e.kind == HealthEpisodeKind.SLEEP) env.go(HealthNav.Place.Night(e.id, wake))
+                    else env.go(HealthNav.Place.Session(e.id, e.start.atZone(env.zone).toLocalDate()))
+                }
+            } }
+            if (shown < r.episodes.size) TextButton({ shown += 20 }) { Text("Afficher les suivants (${r.episodes.size - shown})") }
+        }
+    }
+}
+
+// ——— Famille ————————————————————————————————————————————————————————————————————
+
+private val SANTE_FAMILY_PERIODS = listOf(HealthPeriod.WEEK, HealthPeriod.MONTH, HealthPeriod.QUARTER)
+
+@Composable
+private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
+    val period = place.period.takeIf { it in SANTE_FAMILY_PERIODS } ?: HealthPeriod.MONTH
+    val through = minOf(place.through ?: env.today, env.today)
+    val from = period.from(through, null)
+    // La période et, avant elle, assez de jours pour situer la plage habituelle (référence personnelle).
+    val readFrom = from.minusDays(maxOf(60L, period.days ?: 60L))
+    val readKey = "universe|$readFrom|$through|${env.refresh}"
+    val state = rememberSanteRead<HealthUniverseRead>(env.reads, readKey, { it.episodes }) { progress ->
+        HealthReading2027.universe(env.data, readFrom, through, env.zone) { progress("Lecture · ${SANTE_SHORT.format(it)}") }.takeUnless { it.limited }
+    }
+    val ready = (state as? SanteLoad.Done)?.value
+    val scene = rememberSanteScene(ready?.let { "$readKey|${place.family}|$period" }, env.now) {
+        val r = ready!!
+        FamilyComposer(env.zone).compose(place.family, r.values, from, through, env.now.toInstant(), r.nights, r.activities, r.fine, previous = r.values,
+            intervalObservations = r.intervalObservations, factWindow = r.factWindow)
+    }
+    val hue = HealthHues.of(place.family)
+    Page("") {
+        SanteTop(env)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SanteOverline(place.family.intentFr, hue)
+            Text(place.family.titleFr, Modifier.semantics { heading() }.testTag("health-family-title"), style = santeTitle())
+        }
+        SantePeriods(SANTE_FAMILY_PERIODS, period) { env.swap(place.copy(period = it)) }
+        SanteMove("${SANTE_DAY.format(from)} → ${SANTE_DAY.format(through)}", true, through < env.today,
+            { env.swap(place.copy(period = period, through = period.move(through, -1))) },
+            { env.swap(place.copy(period = period, through = period.move(through, 1).takeIf { it < env.today })) })
+        when (state) {
+            is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de la période…")
+            SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
+                "Aucune synthèse partielle n'est affichée. Choisissez une semaine, ou ouvrez une mesure : ses longues périodes sont calculées jour par jour.",
+                if (period != HealthPeriod.WEEK) "Voir une semaine" else "Toutes mes données") {
+                if (period != HealthPeriod.WEEK) env.swap(place.copy(period = HealthPeriod.WEEK)) else env.archive()
+            }
+            SanteLoad.Unavailable -> SanteFailure(env)
+            is SanteLoad.Done -> {
+                val s = scene?.getOrNull()
+                when {
+                    scene == null -> SanteLoading("Mise en forme…")
+                    s == null -> SanteFailure(env)
+                    else -> {
+                        s.emptyFr?.let { EmptyState(SportIcons.Body, "Aucune donnée dans cette période", it) }
+                        s.sections.forEach { section ->
+                            when (section) {
+                                is FamilySection.Sleep -> SanteSleepSection(env, section.scene, ready?.nights.orEmpty())
+                                is FamilySection.Series -> SanteSeriesSection(env, section, hue, period, place.through)
+                                is FamilySection.Days -> SanteDaysSection(env, section, hue, period, place.through)
+                                is FamilySection.Pressure -> SantePressureSection(env, section.scene)
+                                is FamilySection.Sessions -> SanteSessionsSection(env, section.scene)
+                                is FamilySection.Fine -> SanteFineSection(env, section.entries)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SanteSectionHeader(title: String, sourceFr: String, open: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Ouvrir le détail de $title", onClick = open).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
+            SanteNote(sourceFr)
+        }
+        Text("Détail ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+private fun SanteSeriesSection(env: SanteEnv, section: FamilySection.Series, hue: Color, period: HealthPeriod, through: LocalDate?) {
+    val scene = section.scene
+    Column(Modifier.fillMaxWidth().testTag("health-section-${scene.key.metric}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SanteSectionHeader(scene.titleFr, scene.sourceFr) { env.go(HealthNav.Place.Metric(scene.key, period, through)) }
+        if (scene.points.isEmpty()) SanteNote(scene.emptyFr ?: "Aucune mesure dans cette période.")
+        else HealthSeriesChart(scene, hue, null, { p -> env.go(HealthNav.Place.Metric(scene.key, period, through, p.obs.id)) },
+            height = 150.dp, tag = "health-family-chart-${scene.key.metric}")
+        scene.stats?.let { st -> SanteNote("Dernière ${st.latest.valueFr} (${st.latest.atFr}) · plus basse ${st.min.valueFr} · plus haute ${st.max.valueFr} · ${st.count} mesure${if (st.count > 1) "s" else ""}") }
+        scene.gapSummaryFr?.let { SanteNote(it) }
+        scene.usual?.let { SanteNote(it.textFr) }
+        if (section.otherSourcesFr.isNotEmpty()) SanteNote("Aussi fournie par ${section.otherSourcesFr.joinToString(", ")} : montrée séparément, jamais fusionnée.")
+    }
+}
+
+@Composable
+private fun SanteDaysSection(env: SanteEnv, section: FamilySection.Days, hue: Color, period: HealthPeriod, through: LocalDate?) {
+    val scene = section.scene
+    Column(Modifier.fillMaxWidth().testTag("health-section-${scene.key.metric}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SanteSectionHeader(scene.titleFr, scene.sourceFr) { env.go(HealthNav.Place.Metric(scene.key, period, through)) }
+        HealthDaysChart(scene, hue, null, { env.go(HealthNav.Place.Metric(scene.key, period, through, santeDayToken(it.day))) },
+            height = 140.dp, tag = "health-family-chart-${scene.key.metric}")
+        SanteNote(scene.captionFr)
+        scene.stats?.let { SanteNote("Moyenne des jours avec valeur : ${it.meanFr} (calcul) · ${it.daysWithValue} jour${if (it.daysWithValue > 1) "s" else ""} avec valeur") }
+        scene.usual?.let { SanteNote(it.textFr) }
+        scene.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
+        if (section.otherSourcesFr.isNotEmpty()) SanteNote("Aussi fournie par ${section.otherSourcesFr.joinToString(", ")} : montrée séparément, jamais additionnée.")
+    }
+}
+
+@Composable
+private fun SanteSleepSection(env: SanteEnv, s: SleepScene, inputs: List<SleepNightInput>) {
+    var shown by rememberSaveable { mutableIntStateOf(7) }
+    // Une nuit choisie dans un graphe l'est dans les deux (même réveil) ; sauvegardée comme une date, jamais une valeur.
+    var pickedText by rememberSaveable { mutableStateOf<String?>(null) }
+    val picked = pickedText?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    s.trend?.let { t ->
+        SanteSectionTitle("Durées")
+        HealthNightTrendChart(t, picked, { pickedText = it.wakeDay.toString() })
+        t.slots.firstOrNull { it.wakeDay == picked }?.let { slot -> SanteNightReadout(env, slot.readoutFr, slot.nightId, slot.wakeDay, "health-sleep-trend-readout") }
+            ?: SanteNote("Touchez ou glissez sur une nuit pour lire ses durées exactes.")
+        SanteNote(t.captionFr)
+        t.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
+    }
+    s.regularity?.let { r ->
+        SanteSectionTitle("Régularité")
+        SanteNote("Coucher et réveil reçus, nuit par nuit, de 18 h à 14 h.")
+        HealthRegularityChart(r, picked, { pickedText = it.wakeDay.toString() })
+        r.slots.firstOrNull { it.wakeDay == picked }?.let { slot -> SanteNightReadout(env, slot.readoutFr, slot.nightId, slot.wakeDay, "health-sleep-regularity-readout") }
+        r.bedSpreadFr?.let { SanteNote(it) }
+        r.wakeSpreadFr?.let { SanteNote(it) }
+    }
+    SanteSectionTitle("Nuits · ${s.nights.size}")
+    val hue = HealthHues.of(HealthFamily.SLEEP)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) { s.nights.take(shown).forEach { n -> key(n.id) {
+        // Compact source facts suffice for the list; detailed chronology is read when the night opens.
+        val view = n
+        Surface(onClick = { env.go(HealthNav.Place.Night(view.id, view.wakeDay)) }, color = hue.copy(alpha = .06f), shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().testTag("health-night-row").semantics(mergeDescendants = true) { contentDescription = view.descriptionFr }) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(view.titleFr, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Text(view.providedFr ?: view.windowDurationFr, style = santeMono())
+                }
+                SanteNote(listOfNotNull(view.windowFr, if (view.providedFr == null) "fenêtre seulement" else null, view.mergedFr).joinToString(" · "))
+                when {
+                    view.hasPhases -> HealthHypnogram(view, mini = true)
+                    view.phasesPending -> Box(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = .3f)))
+                    else -> SanteNote("Phases non reçues.")
+                }
+                view.alsoFr?.let { SanteNote(it) }
+            }
+        }
+    } } }
+    if (shown < s.nights.size) TextButton({ shown += 14 }) { Text("Afficher plus de nuits (${s.nights.size - shown})") }
+    s.limitsFr.forEach { SanteNote(it) }
+}
+
+@Composable
+private fun SantePressureSection(env: SanteEnv, p: PressureScene) {
+    SanteSectionTitle("Tension")
+    SanteNote(p.sourceFr)
+    p.emptyFr?.let { SanteNote(it) }
+    if (p.pairs.isNotEmpty()) {
+        HealthPressureChart(p)
+        Column(Modifier.fillMaxWidth()) { p.pairs.takeLast(6).asReversed().forEach { q ->
+            SanteRow(q.atFr, "Systolique et diastolique du même enregistrement", "${q.systolic.valueFr.substringBefore(' ')}/${q.diastolic.valueFr}",
+                "health-pressure-pair", "Ouvrir la mesure originale") { env.go(HealthNav.Place.Source(q.systolic.revision)) }
+        } }
+    }
+    if (p.unpaired.isNotEmpty()) SanteNote("${p.unpaired.size} valeur${if (p.unpaired.size > 1) "s" else ""} sans sa paire dans le même enregistrement : jamais appariée${if (p.unpaired.size > 1) "s" else ""} par proximité.")
+}
+
+/** Lecture exacte d'une nuit choisie dans un graphe, annoncée ; la nuit reçue s'ouvre en un geste. */
+@Composable
+private fun SanteNightReadout(env: SanteEnv, textFr: String, nightId: String?, wakeDay: LocalDate, tag: String) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag(tag),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        nightId?.let { id -> TextButton({ env.go(HealthNav.Place.Night(id, wakeDay)) }) { Text("Ouvrir") } }
+    }
+}
+
+@Composable
+private fun SanteSessionsSection(env: SanteEnv, a: ActivityScene) {
+    var shown by rememberSaveable { mutableIntStateOf(10) }
+    SanteSectionTitle("Séances · ${a.sessions.size}")
+    HealthWeeksChart(a)
+    Column(Modifier.fillMaxWidth()) { a.sessions.take(shown).forEach { SanteSessionRow(env, it) } }
+    if (shown < a.sessions.size) TextButton({ shown += 20 }) { Text("Afficher les suivantes (${a.sessions.size - shown})") }
+    a.emptyFr?.let { SanteNote(it) }
+}
+
+@Composable
+private fun SanteFineSection(env: SanteEnv, entries: List<FineMetricInput>) {
+    SanteSectionTitle("Mesures détaillées")
+    SanteNote("Échantillons fins : ils s'ouvrent jour par jour, ou jour par jour calculés sur une longue période ; jamais chargés en bloc.")
+    Column(Modifier.fillMaxWidth()) { entries.forEach { e ->
+        val day = e.lastAt.atZone(env.zone).toLocalDate()
+        SanteRow(e.labelFr, "${e.sourceFr} · dernière ${env.age(e.lastAt)}", null, "health-fine-${e.key.metric}", "Ouvrir la journée") {
+            env.go(HealthNav.Place.Metric(e.key, HealthPeriod.DAY, day))
+        }
+    } }
+}
+
+// ——— Détail universel d'une métrique ————————————————————————————————————————————
+
+private val SANTE_METRIC_PERIODS = listOf(HealthPeriod.DAY, HealthPeriod.WEEK, HealthPeriod.MONTH, HealthPeriod.QUARTER, HealthPeriod.YEAR, HealthPeriod.ALL)
+private val SANTE_ZOOMS = listOf(0 to "Journée", 360 to "6 h", 60 to "1 h", 15 to "15 min")
+
+private class SanteMetricView(val detail: MetricDetailScene, val heart: HeartDayScene?, val window: SeriesScene?) {
+    override fun toString() = "SanteMetricView(REDACTED)"
+}
+
+@Composable
+private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
+    val key = place.key
+    val spec = HealthCatalog.spec(key.metric)
+    val hue = HealthHues.of(spec.family)
+    val through = minOf(place.through ?: env.today, env.today)
+    val period = place.period
+    val first = env.bounds?.first
+    val fine = spec.nature == MetricNature.SAMPLES || key in env.reads.fineKeys()
+    val readKey = "metric|${HealthReading2027.keyText(key)}|$period|$through|${if (period == HealthPeriod.ALL) first else ""}|${env.refresh}"
+    val state: SanteLoad<HealthReading2027.MetricRead> = if (period == HealthPeriod.ALL && !env.boundsKnown) SanteLoad.Pending("Recherche du début de votre historique…")
+    else rememberSanteRead(env.reads, readKey, { (it as? HealthReading2027.MetricRead.Values)?.episodes.orEmpty() }) {
+        var read = HealthReading2027.metric(env.data, key, fine, period, through, first, env.zone)
+        // Une mesure fine inconnue de cette visite (reprise, recherche) : les jours sont relus par agrégats plutôt qu'affichés vides.
+        if (!fine && period != HealthPeriod.DAY && read is HealthReading2027.MetricRead.Values && read.values.none { SeriesKey.of(it) == key })
+            read = HealthReading2027.metric(env.data, key, true, period, through, first, env.zone)
+        read.takeUnless { it is HealthReading2027.MetricRead.Limited }
+    }
+
+    // Sélection : une mesure (son identifiant) ou un jour (« d:AAAA-MM-JJ ») ; gardée en changeant d'échelle.
+    var selected by rememberSaveable { mutableStateOf(place.inspectedId) }
+    LaunchedEffect(place.inspectedId) { if (place.inspectedId != null) selected = place.inspectedId }
+    // Tranche d'une journée : zoom dans une journée lue, ou lecture par tranche quand la journée entière est trop dense.
+    var zoomLength by rememberSaveable(readKey) { mutableIntStateOf(0) }
+    var zoomStart by rememberSaveable(readKey) { mutableLongStateOf(0L) }
+    val dayStart = through.atStartOfDay(env.zone).toInstant()
+    val dayEnd = through.plusDays(1).atStartOfDay(env.zone).toInstant()
+    val sliceWindow = if (period == HealthPeriod.DAY && zoomLength > 0) {
+        val a = Instant.ofEpochSecond(zoomStart.coerceIn(dayStart.epochSecond, dayEnd.epochSecond - 60))
+        TimeWindow(a, minOf(a.plusSeconds(zoomLength * 60L), dayEnd))
+    } else null
+    val dayLimited = period == HealthPeriod.DAY && state is SanteLoad.TooDense
+    val sliceKey = if (dayLimited && sliceWindow != null) "slice|${HealthReading2027.keyText(key)}|${sliceWindow.from}|${sliceWindow.until}|${env.refresh}" else null
+    val slice = if (sliceKey != null && sliceWindow != null) rememberSanteRead<HealthReading2027.MetricRead>(env.reads, sliceKey) {
+        HealthReading2027.slice(env.data, sliceWindow.from, sliceWindow.until, fine, env.zone).takeUnless { it is HealthReading2027.MetricRead.Limited }
+    } else null
+
+    val ready = (state as? SanteLoad.Done)?.value
+    val sliceReady = (slice as? SanteLoad.Done)?.value
+    val identity = when {
+        ready != null -> "$readKey|${sliceWindow?.from}|${sliceWindow?.until}"
+        sliceReady != null -> "$sliceKey"
+        else -> null
+    }
+    val view = rememberSanteScene(identity, env.now) {
+        val now = env.now.toInstant()
+        val composer = MetricDetailComposer(env.zone)
+        val day = TimeWindow(dayStart, dayEnd)
+        val values = ((ready ?: sliceReady) as? HealthReading2027.MetricRead.Values)?.values.orEmpty()
+        val episodes = ((ready ?: sliceReady) as? HealthReading2027.MetricRead.Values)?.episodes.orEmpty()
+        val detail = when (val r = ready ?: sliceReady!!) {
+            is HealthReading2027.MetricRead.Values -> composer.compose(key, period, through, now, r.values, r.previous, firstDay = first,
+                intervalObservations = r.intervalObservations, factWindow = r.factWindow)
+            is HealthReading2027.MetricRead.Aggregates -> composer.compose(key, period, through, now, emptyList(), aggregates = r.days, aggregatesLimited = r.limited, firstDay = first)
+            is HealthReading2027.MetricRead.Limited -> error("HEALTH_VIEW_LIMIT")
+        }
+        // Le contexte et la répartition décrivent une journée entière : jamais calculés sur une tranche.
+        val heart = if (ready != null && period == HealthPeriod.DAY && key.metric == "heart_rate" && values.isNotEmpty())
+            CardioComposer(env.zone).heartDay(key, values, day, now, HealthReading2027.nights(episodes, values), HealthReading2027.activities(episodes),
+                HealthReading2027.latestBefore(values, "resting_heart_rate", dayEnd)) else null
+        val window = sliceWindow?.let { SeriesComposer(env.zone).compose(key, values, it, now, titleFr = detail.titleFr) }
+        SanteMetricView(detail, heart, window)
+    }
+    val v = view?.getOrNull()
+    val exclusions = when(val r = ready ?: sliceReady) {
+        is HealthReading2027.MetricRead.Values -> r.exclusions
+        is HealthReading2027.MetricRead.Aggregates -> r.exclusions
+        else -> null
+    }
+    val excluded = exclusions?.takeIf { it.complete }?.series?.firstOrNull { it.series == HealthSeriesId(key.metric,key.unit,key.sourceKey) }?.excluded
+
+    Page("") {
+        SanteTop(env)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SanteOverline(v?.detail?.sourceFr ?: spec.family.titleFr, hue)
+            Text(v?.detail?.titleFr ?: spec.shortFr, Modifier.semantics { heading() }.testTag("health-metric-title"), style = santeTitle())
+            if (dayLimited) sliceWindow?.let { w ->
+                SanteNote("${SANTE_DAY.format(through)} · tranche ${SANTE_TIME.format(w.from.atZone(env.zone))} → ${SANTE_TIME.format(w.until.atZone(env.zone))} lue seule" +
+                    (v?.window?.stats?.let { " · ${it.count} mesure${if (it.count > 1) "s" else ""}" } ?: ""))
+            } else v?.detail?.let { SanteNote("${it.periodFr} · ${it.observationsFr}") }
+            excluded?.takeIf { it > 0 }?.let { count ->
+                SanteNote("$count mesure${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par vous" +
+                    if(exclusions?.scope == HealthObservationScope.SCALAR_HEADERS) " (mesures de synthèse de cette fenêtre)" else " (cette fenêtre)")
+            }
+        }
+        SantePeriods(SANTE_METRIC_PERIODS, period) { p ->
+            // Vers le jour : celui de la sélection s'il y en a une.
+            val selectedDay = santeTokenDay(selected) ?: v?.let { santeFind(it, selected) }?.at?.atZone(env.zone)?.toLocalDate()
+            env.swap(place.copy(period = p, through = if (p == HealthPeriod.DAY) (selectedDay ?: place.through) else place.through, inspectedId = null))
+        }
+        env.history?.let { history ->
+            TextButton({ history(key) }, Modifier.testTag("health-metric-history")) { Text("Tout l'historique, par années et mois") }
+        }
+        if (period != HealthPeriod.ALL) {
+            val label = if (period == HealthPeriod.DAY) SANTE_DAY.format(through) else "${SANTE_DAY.format(period.from(through, first))} → ${SANTE_DAY.format(through)}"
+            SanteMove(label, first == null || period.from(through, first) > first, through < env.today,
+                { env.swap(place.copy(through = period.move(through, -1), inspectedId = null)) },
+                { env.swap(place.copy(through = period.move(through, 1).takeIf { it < env.today }, inspectedId = null)) })
+        }
+        if (period == HealthPeriod.DAY && (dayLimited || v?.detail?.chart is MetricChart.Points)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SANTE_ZOOMS.filter { !dayLimited || it.first > 0 }.forEach { (minutes, label) ->
+                    FilterChip(zoomLength == minutes, {
+                        if (minutes > 0) {
+                            val center = v?.let { santeFind(it, selected) }?.at
+                                ?: (if (through == env.today) env.now.toInstant() else dayStart.plusSeconds(12 * 3600L))
+                            zoomStart = maxOf(dayStart.epochSecond, minOf(center.epochSecond - minutes * 30L, dayEnd.epochSecond - minutes * 60L))
+                        }
+                        zoomLength = minutes
+                    }, label = { Text(label) }, modifier = Modifier.testTag("health-zoom-$minutes"))
+                }
+            }
+            sliceWindow?.let { w ->
+                SanteMove("${SANTE_TIME.format(w.from.atZone(env.zone))} → ${SANTE_TIME.format(w.until.atZone(env.zone))}",
+                    w.from > dayStart, w.until < dayEnd,
+                    { zoomStart = maxOf(dayStart.epochSecond, zoomStart - zoomLength * 60L) },
+                    { zoomStart = minOf(dayEnd.epochSecond - zoomLength * 60L, zoomStart + zoomLength * 60L) })
+            }
+        }
+        when {
+            dayLimited && sliceWindow == null -> EmptyState(SportIcons.Progress, "Journée trop dense pour une lecture entière",
+                "Rien de partiel n'est affiché. Lisez-la par tranche de 6 h, 1 h ou 15 min : chaque mesure reste exacte.")
+            dayLimited && slice is SanteLoad.Pending -> SanteLoading("Lecture des mesures exactes de cette tranche…")
+            dayLimited && slice is SanteLoad.TooDense -> EmptyState(SportIcons.Progress, "Tranche encore trop dense", "Choisissez 15 min ; vos mesures restent intactes.")
+            dayLimited && slice is SanteLoad.Unavailable -> SanteFailure(env)
+            !dayLimited && state is SanteLoad.Pending -> SanteLoading(state.progressFr ?: if (fine && period != HealthPeriod.DAY) "Calcul local des jours observés…" else "Lecture des mesures…")
+            !dayLimited && state is SanteLoad.Unavailable -> SanteFailure(env)
+            !dayLimited && state is SanteLoad.TooDense -> env.history?.let { history ->
+                // Recette 0.46 : la longue période se lit à une échelle plus large plutôt que d'être refusée.
+                EmptyState(SportIcons.Progress, "Cette période se lit par mois ou par années",
+                    "Trop de mesures pour les tracer une à une : l'historique les résume par mois ou par années, source par source, sans rien inventer.",
+                    "Voir l'historique") { history(key) }
+            } ?: EmptyState(SportIcons.Progress, "Fenêtre trop dense pour une vue sûre",
+                "Rien de partiel n'est affiché. Choisissez une période plus courte ; vos mesures restent intactes.", "Voir un jour") {
+                env.swap(place.copy(period = HealthPeriod.DAY, inspectedId = null))
+            }
+            view == null -> SanteLoading("Mise en forme…")
+            v == null -> SanteFailure(env)
+            else -> SanteMetricContent(env, place, v, hue, selected) { selected = it }
+        }
+    }
+}
+
+/** Retrouve l'observation sélectionnée parmi ce que la vue connaît (points, plages, extrêmes). */
+private fun santeFind(v: SanteMetricView, id: String?): ObservationView? {
+    if (id == null || id.startsWith("d:")) return null
+    val scenes = listOfNotNull(v.window, v.heart?.series, (v.detail.chart as? MetricChart.Points)?.scene)
+    scenes.forEach { s ->
+        s.points.firstOrNull { it.obs.id == id }?.let { return it.obs }
+        s.envelopes.firstOrNull { it.low.obs.id == id || it.high.obs.id == id }?.let { e -> return if (e.low.obs.id == id) e.low.obs else e.high.obs }
+        s.stats?.let { st -> listOf(st.min, st.max, st.latest).firstOrNull { it.id == id }?.let { return it } }
+    }
+    return v.detail.inspected?.obs?.takeIf { it.id == id }
+}
+
+@Composable
+private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: SanteMetricView, hue: Color, selected: String?, select: (String) -> Unit) {
+    val detail = v.detail
+    val key = place.key
+    val points = v.window ?: v.heart?.series ?: (detail.chart as? MetricChart.Points)?.scene
+    val days = (detail.chart as? MetricChart.Days)?.scene?.takeIf { v.window == null }
+    if (points != null) {
+        if (points.points.isEmpty()) EmptyState(SportIcons.Progress, "Aucune mesure ici", points.emptyFr ?: "Aucune mesure reçue dans cette fenêtre. Absence n'est pas zéro.")
+        else HealthSeriesChart(points, hue, selected, { select(it.obs.id) }, height = 190.dp, tag = "health-metric-chart",
+            context = v.heart?.context.orEmpty().takeIf { v.window == null }.orEmpty())
+    }
+    days?.let { d -> HealthDaysChart(d, hue, santeTokenDay(selected), { select(santeDayToken(it.day)) }, height = 180.dp, tag = "health-metric-chart") }
+
+    // Lecture exacte de la sélection : valeur, instant, source, et le chemin vers l'enregistrement original.
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("health-readout"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val obs = if (points != null) santeFind(v, selected) else null
+        val slot = days?.slots?.firstOrNull { it is DaySlot.Present && it.day == santeTokenDay(selected) } as? DaySlot.Present
+        when {
+            obs != null -> {
+                SanteBigValue(obs.valueFr, null)
+                Text("${obs.atFr} · ${obs.sourceFr}", style = MaterialTheme.typography.bodyMedium)
+                SanteNote("Instant de mesure fourni par la source ; l'enregistrement original et ses versions restent consultables.")
+                if (obs.providerRevised == true) SanteNote("révisé par la source")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({ env.go(HealthNav.Place.Source(obs.revision)) }, Modifier.testTag("health-point-evidence")) { Text("Mesure originale") }
+                    if (place.period != HealthPeriod.DAY) TextButton({ env.go(HealthNav.Place.Metric(key, HealthPeriod.DAY, obs.at.atZone(env.zone).toLocalDate(), obs.id)) }) { Text("Voir cette journée") }
+                }
+            }
+            slot != null -> {
+                SanteBigValue(slot.valueFr, null)
+                Text("${slot.dayFr} · ${slot.kind.captionFr}", style = MaterialTheme.typography.bodyMedium)
+                SanteNote(if (slot.kind in setOf(DayValueKind.SUM_OF_INTERVALS,DayValueKind.RECEIVED_UNVERIFIED)) "${slot.count} intervalle${if (slot.count > 1) "s" else ""} reçu${if (slot.count > 1) "s" else ""}"
+                    else "${slot.count} mesure${if (slot.count > 1) "s" else ""} reçue${if (slot.count > 1) "s" else ""}")
+                slot.quantityNoteFr?.let { SanteNote(it) }
+                if (slot.partial) SanteNote("Valeur partielle : journée en cours ou lecture incomplète, pas une journée entière.")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({ env.go(HealthNav.Place.Metric(key, HealthPeriod.DAY, slot.day)) }, Modifier.testTag("health-open-day")) { Text("Voir cette journée") }
+                    TextButton({ env.go(HealthNav.Place.Source(slot.evidenceRevision)) }, Modifier.testTag("health-point-evidence")) { Text("Mesure originale") }
+                }
+            }
+            else -> SanteNote("Touchez ou glissez sur le graphe : chaque position désigne une mesure réelle. Avec TalkBack, les actions « suivante » et « précédente » parcourent les mesures.")
+        }
+    }
+
+    // Repères : extrêmes et dernière mesure, chacun ouvrable ; calculs dits comme tels.
+    points?.stats?.let { st ->
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AssistChip({ select(st.min.id) }, label = { Text("Plus basse ${st.min.valueFr}") }, modifier = Modifier.testTag("health-find-min"))
+            AssistChip({ select(st.max.id) }, label = { Text("Plus haute ${st.max.valueFr}") }, modifier = Modifier.testTag("health-find-max"))
+            AssistChip({ select(st.latest.id) }, label = { Text("Dernière ${st.latest.valueFr}") })
+        }
+        SanteNote("Moyenne ${st.meanFr} sur ${st.count} mesure${if (st.count > 1) "s" else ""} (calcul descriptif, non pondéré).")
+        points.gapSummaryFr?.let { SanteNote(it) }
+        points.usual?.let { SanteNote(it.textFr) }
+        if (points.sampledOut > 0) SanteNote("${points.sampledOut} mesures ne sont pas dessinées une à une à cette échelle : chaque tranche montre sa plus basse et sa plus haute réelles. Zoomez ou choisissez un jour pour les voir toutes.")
+    }
+    days?.let { d ->
+        SanteNote(d.captionFr)
+        d.stats?.let { st ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip({ select(santeDayToken(st.lowest.day)) }, label = { Text("Plus bas ${st.lowest.valueFr}") }, modifier = Modifier.testTag("health-find-min"))
+                AssistChip({ select(santeDayToken(st.highest.day)) }, label = { Text("Plus haut ${st.highest.valueFr}") }, modifier = Modifier.testTag("health-find-max"))
+            }
+            SanteNote("Moyenne des jours avec valeur : ${st.meanFr} (calcul) · ${st.daysWithValue} jour${if (st.daysWithValue > 1) "s" else ""} avec valeur, ${st.daysAbsent} sans.")
+        }
+        d.usual?.let { SanteNote(it.textFr) }
+        d.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
+    }
+
+    v.heart?.let { h ->
+        h.restingFr?.let { SanteNote(it) }
+        if (h.context.isNotEmpty()) {
+            SanteSectionTitle("Contexte reçu")
+            Column(Modifier.fillMaxWidth()) { h.context.forEach { c ->
+                SanteRow(c.labelFr, if (c.sleep) "Nuit reçue" else "Séance reçue", null, "health-context", "Ouvrir") {
+                    if (c.sleep) env.go(HealthNav.Place.Night(c.id, c.end.atZone(env.zone).toLocalDate()))
+                    else env.go(HealthNav.Place.Session(c.id, c.start.atZone(env.zone).toLocalDate()))
+                }
+            } }
+            SanteNote("Un fond coloré situe ce que vos sources ont enregistré ; il ne désigne aucune cause.")
+        }
+        h.distribution?.let { dist ->
+            SanteSectionTitle("Répartition des mesures de la journée")
+            HealthDistributionChart(dist, hue)
+            SanteNote(dist.captionFr)
+        }
+    }
+
+    detail.comparison?.let { c ->
+        SanteSectionTitle("Par rapport à la période précédente")
+        Text(c.deltaFr, style = santeNumber().copy(fontSize = 28.sp))
+        SanteNote(c.textFr)
+    }
+    SanteNote(detail.natureFr)
+
+    val others = env.reads.otherSources(key)
+    if (others.isNotEmpty()) {
+        SanteSectionTitle("Même mesure, autres sources")
+        Column(Modifier.fillMaxWidth()) { others.forEach { (k, source, count) ->
+            SanteRow(source, "$count mesure${if (count > 1) "s" else ""} lues pendant cette visite · montrée séparément", null, "health-other-source", "Ouvrir cette source") {
+                env.swap(place.copy(key = k, inspectedId = null))
+            }
+        } }
+    }
+
+    val pinned = HealthReading2027.keyText(key) in env.favorites
+    val from = place.period.from(minOf(place.through ?: env.today, env.today), env.bounds?.first)
+    val selection = remember(key, from, place.through) {
+        val until = minOf(place.through ?: env.today, env.today).plusDays(1).atStartOfDay(env.zone).toInstant().toEpochMilli()
+        runCatching { AssistantContextSelection("health_metric", healthMetric = AssistantHealthMetricContext(key.metric, key.sourceKey, key.unit,
+            from.atStartOfDay(env.zone).toInstant().toEpochMilli(), until)) }.getOrNull()
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton({ env.pin(key) }, Modifier.testTag("health-pin")) { Text(if (pinned) "Retirer de l'accueil" else "Épingler à l'accueil") }
+        if (selection != null) TextButton({ env.assistant("Explique ces données.", selection) }, Modifier.testTag("health-explain")) { Text("Comprendre avec l'Assistant") }
+        TextButton(env.archive) { Text("Toutes mes données") }
+        TextButton(env.coverage) { Text("Sources et couverture") }
+    }
+}
+
+// ——— Nuit ———————————————————————————————————————————————————————————————————————
+
+@Composable
+private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
+    val readKey = "universe|${place.wakeDay.minusDays(1)}|${place.wakeDay}|${env.refresh}"
+    fun target(nights: List<SleepNightInput>) = nights.firstOrNull { it.id == place.id }
+        ?: nights.filter { place.id == HealthNav.ANY_NIGHT && it.end.atZone(env.zone).toLocalDate() == place.wakeDay }.maxByOrNull { it.end }
+    val state = rememberSanteRead<HealthUniverseRead>(env.reads, readKey, { it.episodes }) {
+        val u = HealthReading2027.night(env.data, place.wakeDay, env.zone).takeUnless { it.limited } ?: return@rememberSanteRead null
+        val target = target(u.nights)
+        val group = listOfNotNull(target)
+        val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
+        u.copy(nights = u.nights.map { detailed[it.id] ?: it })
+    }
+    val ready = (state as? SanteLoad.Done)?.value
+    val input = ready?.let { target(it.nights) }
+    val scene = rememberSanteScene(ready?.let { "$readKey|${place.id}" }, env.now) {
+        SleepComposer(env.zone).compose(ready!!.nights, place.wakeDay.minusDays(1), place.wakeDay, env.now.toInstant(), input?.id)
+    }
+    val night = scene?.getOrNull()?.nights?.firstOrNull { it.id == input?.id }
+    val heartKey = ready?.fine?.filter { it.key.metric == "heart_rate" }?.maxByOrNull { it.lastAt }?.key
+    val hue = HealthHues.of(HealthFamily.SLEEP)
+    var band by remember(place.id) { mutableStateOf<SleepStageBand?>(null) }
+    Page("") {
+        SanteTop(env)
+        SanteOverline("Nuit", hue)
+        // Nuit par nuit, datées par leur réveil ; rien avant le début de l'archive, qui n'est pas une absence.
+        SanteMove("Réveil le ${SANTE_DAY.format(place.wakeDay)}", env.bounds?.first?.let { place.wakeDay > it } ?: true, place.wakeDay < env.today,
+            { env.swap(HealthNav.Place.Night(HealthNav.ANY_NIGHT, place.wakeDay.minusDays(1))) },
+            { env.swap(HealthNav.Place.Night(HealthNav.ANY_NIGHT, place.wakeDay.plusDays(1))) })
+        when {
+            state is SanteLoad.Pending -> SanteLoading("Lecture de la nuit…")
+            state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
+            ready != null && input == null && place.id == HealthNav.ANY_NIGHT -> EmptyState(SportIcons.Body, "Aucune nuit reçue",
+                "Aucune nuit terminée le ${SANTE_DAY.format(place.wakeDay)} n'a été reçue de vos sources. Ce n'est pas une nuit sans sommeil : rien n'a été transmis.")
+            scene == null -> SanteLoading("Mise en forme…")
+            night == null -> EmptyState(SportIcons.Body, "Nuit introuvable",
+                "Elle n'apparaît plus dans les données lues : elle a pu être corrigée, rapprochée d'une autre ou retirée. Les originaux restent dans Toutes mes données.",
+                "Toutes mes données", env.archive)
+            else -> {
+                Text(night.titleFr, Modifier.semantics { heading() }.testTag("health-night-title"), style = santeTitle())
+                Text("${night.windowFr} · ${night.windowDurationFr} entre coucher et réveil", style = MaterialTheme.typography.bodyMedium)
+                night.providedFr?.let {
+                    SanteBigValue(it, "de sommeil fournies")
+                    SanteNote("Durée fournie par ${input?.providedSourceFr ?: "la source"} ; elle n'est pas la fenêtre coucher → réveil, qui inclut les réveils.")
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOfNotNull(night.asleepFr, night.awakeFr, night.awakeningsFr).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+                if (night.hasPhases) {
+                    HealthHypnogram(night, mini = false, onBand = { band = it })
+                    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                        band?.let { b ->
+                            Text(b.labelFr, style = MaterialTheme.typography.bodyMedium)
+                            TextButton({ env.go(HealthNav.Place.Source(b.revision)) }, Modifier.testTag("health-point-evidence")) { Text("Mesure originale de cette phase") }
+                        } ?: SanteNote("Touchez une phase pour lire ses horaires exacts.")
+                    }
+                    if (night.partialPhases) SanteNote("Chronologie partielle : les phases reçues ne couvrent pas toute la fenêtre. Rien n'est inventé dans les trous.")
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        night.stageTotalsFr.forEach { (stage, duration) ->
+                            Row(Modifier.fillMaxWidth()) {
+                                Text(stage, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                Text(duration, style = santeMono())
+                            }
+                        }
+                    }
+                } else if (night.phasesPending) SanteNote("Phases non lues : la lecture détaillée de cette nuit est indisponible pour l'instant. Rien n'est dessiné à leur place.")
+                else SanteNote("Aucune phase reçue pour cette nuit : rien n'est dessiné à leur place.")
+                night.scoreFr?.let { SanteNote(it) }
+                night.warnings.forEach { SanteNote(it) }
+                SanteNote("Sources : ${night.sourcesFr}")
+                night.mergedFr?.let { SanteNote(it) }
+                night.alsoFr?.let { SanteNote(it) }
+                if (input != null && heartKey != null) SanteEpisodeHeart(env, "night|${input.id}", input.start, input.end, heartKey,
+                    "Cœur pendant la nuit", "aucune n'est attribuée à une phase de sommeil")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({ env.episode(night.id) }, Modifier.testTag("health-night-episode")) { Text("Sources et corrections") }
+                    night.evidenceRevision?.let { rev -> TextButton({ env.go(HealthNav.Place.Source(rev)) }) { Text("Enregistrement original") } }
+                }
+            }
+        }
+    }
+}
+
+/** La fréquence cardiaque fine pendant un épisode (nuit, séance) : une fenêtre ≤ 25 h, lacunes coupées, jamais d'interprétation. */
+@Composable
+private fun SanteEpisodeHeart(env: SanteEnv, id: String, start: Instant, end: Instant, key: SeriesKey, titleFr: String, limitFr: String) {
+    val readKey = "episodeheart|$id|${env.refresh}"
+    val state = rememberSanteRead<HealthMetricRead>(env.reads, readKey) { HealthReading2027.episodeHeart(env.data, start, end, env.zone) }
+    val ready = (state as? SanteLoad.Done)?.value
+    val scene = rememberSanteScene(ready?.let { readKey }, env.now) {
+        SeriesComposer(env.zone).compose(key, ready!!.values, TimeWindow(start, end), env.now.toInstant(), titleFr = titleFr)
+    }?.getOrNull()
+    var selected by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    SanteSectionTitle(titleFr)
+    when {
+        state is SanteLoad.Pending -> SanteLoading("Lecture des mesures de l'épisode…")
+        state is SanteLoad.TooDense -> SanteNote("Mesures trop denses pour une lecture entière : ouvrez la fréquence cardiaque par tranche.")
+        state is SanteLoad.Unavailable -> SanteNote("Mesures cardiaques indisponibles pour l'instant ; rien n'a été modifié.")
+        scene == null -> Unit
+        scene.points.isEmpty() -> SanteNote(scene.emptyFr ?: "Aucune fréquence cardiaque reçue pendant cet épisode.")
+        else -> {
+            HealthSeriesChart(scene, HealthHues.of(HealthFamily.CARDIO), selected, { selected = it.obs.id }, height = 150.dp, tag = "health-episode-heart")
+            scene.points.firstOrNull { it.obs.id == selected }?.obs?.let { o ->
+                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${o.valueFr} · ${o.atFr}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextButton({ env.go(HealthNav.Place.Source(o.revision)) }) { Text("Original") }
+                }
+            }
+            scene.stats?.let { SanteNote("De ${it.min.valueFr} à ${it.max.valueFr} · ${it.count} mesure${if (it.count > 1) "s" else ""} · moyenne ${it.meanFr} (calcul)") }
+            scene.gapSummaryFr?.let { SanteNote(it) }
+            SanteNote("Mesures de ${scene.sourceFr}, telles que reçues ; $limitFr.")
+        }
+    }
+}
+
+// ——— Séance ———————————————————————————————————————————————————————————————————
+
+@Composable
+private fun SanteSession(env: SanteEnv, place: HealthNav.Place.Session) {
+    val readKey = "universe|${place.day}|${place.day}|${env.refresh}"
+    val state = rememberSanteRead<HealthUniverseRead>(env.reads, readKey, { it.episodes }) {
+        HealthReading2027.universe(env.data, place.day, place.day, env.zone).takeUnless { it.limited }
+    }
+    val ready = (state as? SanteLoad.Done)?.value
+    val input = ready?.activities?.firstOrNull { it.id == place.id }
+    val view = rememberSanteScene(ready?.let { "$readKey|${place.id}" }, null) {
+        ActivityComposer(env.zone).compose(listOfNotNull(input), place.day, place.day).sessions.firstOrNull()
+    }?.getOrNull()
+    val heartKey = ready?.fine?.filter { it.key.metric == "heart_rate" }?.maxByOrNull { it.lastAt }?.key
+    val hue = HealthHues.of(HealthFamily.ACTIVITY)
+    Page("") {
+        SanteTop(env)
+        SanteOverline("Séance", hue)
+        when {
+            state is SanteLoad.Pending -> SanteLoading("Lecture de la séance…")
+            state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
+            ready != null && input == null -> EmptyState(SportIcons.Progress, "Séance introuvable",
+                "Elle n'apparaît plus dans les données lues : elle a pu être corrigée, rapprochée d'une autre ou retirée. Les originaux restent dans Toutes mes données.",
+                "Toutes mes données", env.archive)
+            view == null -> SanteLoading("Mise en forme…")
+            else -> {
+                Text(view.titleFr, Modifier.semantics { heading() }.testTag("health-session-title"), style = santeTitle())
+                SanteNote(view.whenFr)
+                SanteBigValue(view.durationFr, null)
+                SanteNote(view.durationCaptionFr)
+                Column(Modifier.fillMaxWidth()) {
+                    listOfNotNull(view.distanceFr?.let { "Distance" to it }, view.paceFr?.let { "Allure" to it }, view.caloriesFr?.let { "Énergie déclarée" to it })
+                        .forEach { (label, value) ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                Text(value, style = santeMono())
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
+                        }
+                }
+                SanteNote("Sources : ${view.sourcesFr}")
+                view.mergedFr?.let { SanteNote(it) }
+                view.conflictsFr?.let { SanteNote(it) }
+                if (heartKey != null) SanteEpisodeHeart(env, "session|${view.id}", view.start, view.end, heartKey,
+                    "Cœur pendant la séance", "aucune zone ni effort n'en est déduit")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({ env.episode(view.id) }, Modifier.testTag("health-session-episode")) { Text("Sources et corrections") }
+                    view.evidenceRevision?.let { rev -> TextButton({ env.go(HealthNav.Place.Source(rev)) }) { Text("Enregistrement original") } }
+                }
+            }
+        }
+    }
+}
+
+// ——— Enregistrement original ———————————————————————————————————————————————————
+
+@Composable
+private fun SanteSource(env: SanteEnv, revision: String) {
+    var record by remember(revision) { mutableStateOf<RawHealthRecord?>(null) }
+    var failed by remember(revision) { mutableStateOf(false) }
+    LaunchedEffect(revision, env.refresh) {
+        try {
+            record = withContext(Dispatchers.IO) { env.data.source(revision)?.raw }
+            failed = record == null
+        } catch (c: CancellationException) { throw c }
+        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; failed = true }
+    }
+    val r = record
+    if (r != null) SamsungRecordDetail(r, dismiss = env.back)
+    else FormDialog("Mesure originale", env.back) {
+        Text(if (failed) "Enregistrement introuvable ou illisible ; aucune donnée n'a été modifiée." else "Ouverture de l'enregistrement original…")
+    }
+}
+

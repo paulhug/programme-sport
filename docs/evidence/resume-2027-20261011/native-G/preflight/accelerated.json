@@ -1,0 +1,19 @@
+{
+  "source_sha": "d91c66120496055d5eb3c3b2089e47f981c7aa3d",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": true,
+  "status": "ENVIRONMENT_READY, NO INSTRUMENTATION",
+  "phase": "BOOT_COMPLETED",
+  "emulatorVersion": "37.2.12",
+  "bootSeconds": 53.993,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "startClaude": "a6354641e9225fc9033b9c8be5e9d216709b539c",
+  "finalClaude": "98708d2606afeece9120f73c315be4712c729eab",
+  "tree": "447143cea74a30fd3a0985347a91340e54fc29cf",
+  "sourceBlobsVerified": 89,
+  "newCommitsReviewed": 1,
+  "modulesTested": [
+    "exercise-visual-2027"
+  ],
+  "dependencyCompiled": [
+    "anatomy-v2"
+  ],
+  "unchangedModuleSuitesNotRerun": [
+    "anatomy-v2",
+    "map-v2",
+    "navigation-v2",
+    "route-safety-v2"
+  ],
+  "totalCases": 26,
+  "suites": [
+    {
+      "module": "exercise-visual-2027",
+      "name": "com.programmesport.visual.ExerciseVisualsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "14e8eace8bb805a490ecc3b796a5f9cca5dca978c4af6e73c811f6ed439612f3",
+      "cases": [
+        "anglesArePlausibleAndKneesBendForward",
+        "realConstraintsHoldAtEveryInstant",
+        "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+        "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+        "optionsReducedMotionAndDeterminism",
+        "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+        "boneLengthsNeverChangeOnlyForeshortenWithinBounds"
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "name": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "4deee65956a60a9772d60ced74d2856f9b57ef9643a60b7b48a034c51265a6c9",
+      "cases": [
+        "selectingAnErrorShowsItsFaultAtTheRightStep",
+        "corruptNativeEventsAreIgnored",
+        "theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+        "hapticsFollowGesturesNotPlayback",
+        "tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+        "zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+        "playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+        "reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+        "setupViewShowsTheBarInTheHooksWithSetupMarkers",
+        "tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+        "jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+        "timelineFollowsTheGuideTempoAndBreathing"
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "name": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "2014c14373cef8af469089ddfbee41b4dac1b7f40785491e7b6b4e2e8267b335",
+      "cases": [
+        "everyGuideCoversEveryTopicOrSaysWhyNot",
+        "theDrawingObeysItsOwnCues",
+        "identifiersAreUniqueAndReferencesResolve",
+        "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+        "everyErrorHasACorrectionAndTheStopSignalsAreExplicit"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.ClaudeAnatomyAndroidProbeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "c867081cfb8e08e00943247faac6df5f743310370d4f53cc2ec039da740f911e",
+      "cases": [
+        "exerciseAndGuideResourcesReplayOnAndroidAndRolePaintGapIsMeasured"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.ClaudeExplorerAndroidBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "b50948ff6e46e05c8fe04a6c7ca8001e35acf90001e94fd9deeb017973d8ef05",
+      "cases": [
+        "nativeBoundaryRejectsNonFiniteGeometryWithoutChangingValidCreativeEvents"
+      ]
+    }
+  ],
+  "scope": "24 module + 2 Android geometry/event probes; no production embedding; no labels/TalkBack/full Compose/Galaxy",
+  "contentRuntimeInjection": false,
+  "paintRoleGapResolved": true
+}

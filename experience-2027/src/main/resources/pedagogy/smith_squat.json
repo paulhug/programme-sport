@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "smith_squat",
+ "purposeFr": "Renforcer les cuisses et les fessiers en squat sur une barre guidée, avec des butées de sécurité.",
+ "setup": [
+  "Réglez les butées de sécurité juste sous le point le plus bas que vous visez.",
+  "Placez la barre sur le haut du dos, mains un peu plus larges que les épaules.",
+  "Cherchez à vide la position des pieds qui permet de descendre talons au sol et dos stable."
+ ],
+ "execution": [
+  "Tournez la barre pour la décrocher.",
+  "Fléchissez hanches et genoux ensemble jusqu’à la profondeur que vous contrôlez.",
+  "Repoussez le sol pour remonter.",
+  "Tournez la barre pour la raccrocher avant de sortir."
+ ],
+ "breathingFr": "Inspirez et gainez en haut, soufflez en fin de remontée.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Les talons restent au sol.",
+  "Les genoux suivent la direction des pieds.",
+  "Le dos garde sa forme naturelle."
+ ],
+ "errors": [
+  {
+   "errorFr": "Placer les pieds au hasard sous la barre.",
+   "fixFr": "Gardez la position trouvée à vide, où descente et remontée sont confortables."
+  },
+  {
+   "errorFr": "Lâcher la barre sans l’avoir raccrochée.",
+   "fixFr": "Tournez les poignets pour engager les crochets et vérifiez avant de lâcher."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux ou dans le dos ; les butées doivent toujours pouvoir recevoir la barre.",
+ "easierFr": "Réduisez la charge et la profondeur, ou faites un squat au poids du corps.",
+ "harderFr": "Marquez un arrêt en bas, sans poser la barre sur les butées.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

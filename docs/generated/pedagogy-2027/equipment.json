@@ -1,0 +1,1086 @@
+[
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "frontseat|abduction"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "abduction_machine",
+    "exercise_ids": [
+      "hip_abduction"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Abduction de hanche · machine dédiée",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "frontseat|adduction"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "adduction_machine",
+    "exercise_ids": [
+      "hip_adduction"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Adduction de hanche · machine dédiée",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "airbike"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "airbike",
+    "exercise_ids": [
+      "airbike"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Vélo à air et bras mobiles",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "anklecable"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "ankle_strap",
+    "exercise_ids": [
+      "cable_kickback"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Sangle de cheville pour poulie",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "barbell",
+      "barbell|boxsquat",
+      "barbell|rack",
+      "bench",
+      "floor",
+      "groundbar",
+      "hipbench|hipbar",
+      "inclined|barbell",
+      "zercher|rack"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "bar20",
+    "exercise_ids": [
+      "back_squat",
+      "bar_curl",
+      "bar_rdl",
+      "bar_row",
+      "bench",
+      "box_squat",
+      "burpee_bar",
+      "clean_jerk",
+      "close_bench",
+      "deadlift",
+      "front_rack_lunge",
+      "front_squat",
+      "good_morning",
+      "hang_power_clean",
+      "hang_snatch",
+      "hip_thrust",
+      "incline_bar_bench",
+      "overhead_squat",
+      "power_clean",
+      "power_snatch",
+      "push_jerk",
+      "push_press",
+      "snatch_balance",
+      "split_jerk",
+      "squat_clean",
+      "squat_snatch",
+      "strict_press",
+      "sumo_deadlift",
+      "sumo_high_pull",
+      "thruster",
+      "zercher_squat"
+    ],
+    "guide_2027_ids": [
+      "back_squat",
+      "bench",
+      "deadlift"
+    ],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BAR_TOTAL",
+    "name": "Barre olympique 20 kg",
+    "source": "Catalogue fourni ; totaux réalisables à confirmer",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "battlerope"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "battle_rope",
+    "exercise_ids": [
+      "battle_rope"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Cordes ondulatoires et ancrage",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "barbell|boxsquat",
+      "bench",
+      "chestbench|db",
+      "db|rearbench",
+      "frontseat|db",
+      "hipbench|hipbar",
+      "incline",
+      "inclined|barbell",
+      "inclined|db",
+      "lyingbench|db",
+      "lyingbench|ez",
+      "lyingbench|single_db",
+      "rowbench|single_db",
+      "seat|wristbench|single_db|pronation",
+      "seat|wristbench|single_db|supination",
+      "sitstand",
+      "topbench|db"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "bench",
+    "exercise_ids": [
+      "arnold_press",
+      "bench",
+      "box_squat",
+      "bulgarian_split",
+      "chest_row",
+      "close_bench",
+      "db_bench",
+      "db_fly",
+      "db_row",
+      "hip_thrust",
+      "incline_bar_bench",
+      "incline_curl",
+      "incline_db_bench",
+      "incline_pushup",
+      "pullover",
+      "sit_stand",
+      "skullcrusher",
+      "triceps_kickback",
+      "wrist_curl",
+      "wrist_extension"
+    ],
+    "guide_2027_ids": [
+      "bench"
+    ],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Banc stable",
+    "source": "Catalogue fourni ; disponibilité à confirmer",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "bike"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "bike",
+    "exercise_ids": [
+      "bike_easy"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Vélo stationnaire",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "db|step",
+      "floor",
+      "jumpbox",
+      "step"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "box",
+    "exercise_ids": [
+      "box_jump",
+      "burpee_box",
+      "db_step_up",
+      "step_up"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Marche / box basse et stable",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "anklecable",
+      "cablehigh",
+      "cableleft",
+      "cablelow",
+      "cablelowright",
+      "facecable",
+      "pallof",
+      "row"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "cable",
+    "exercise_ids": [
+      "cable_crunch",
+      "cable_curl",
+      "cable_kickback",
+      "cable_lateral",
+      "face_pull",
+      "low_row",
+      "pallof",
+      "straight_pulldown",
+      "triceps_pushdown",
+      "woodchop"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Poulie · charge affichée",
+    "source": "Catalogue fourni ; pile et incréments à confirmer",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "seat|seatedcalf"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "calf_machine",
+    "exercise_ids": [
+      "calf_seated"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Mollets assis · machine dédiée",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "seat|chestmachine"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "chest_press_machine",
+    "exercise_ids": [
+      "chest_press"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Chest press · machine dédiée",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "climbrope"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "climb_rope",
+    "exercise_ids": [
+      "rope_climb"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Corde de grimpe, ancrage et réception adaptés",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "dipbars"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "dipbars",
+    "exercise_ids": [
+      "dips"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Barres parallèles stables",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "dualcable"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "dual_cable",
+    "exercise_ids": [
+      "cable_fly"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Deux poulies · charge par côté à identifier",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "chestbench|db",
+      "db",
+      "db|rearbench",
+      "db|step",
+      "farmer",
+      "frontseat|db",
+      "inclined|db",
+      "lyingbench|db",
+      "topbench|db"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "dumbbells",
+    "exercise_ids": [
+      "arnold_press",
+      "biceps_curl",
+      "bulgarian_split",
+      "chest_row",
+      "db_bench",
+      "db_clean",
+      "db_fly",
+      "db_front_squat",
+      "db_hang_clean",
+      "db_lunge",
+      "db_press",
+      "db_push_jerk",
+      "db_push_press",
+      "db_rdl",
+      "db_step_up",
+      "db_thruster",
+      "farmer",
+      "floor_press",
+      "front_raise",
+      "hammer_curl",
+      "incline_curl",
+      "incline_db_bench",
+      "lateral_raise",
+      "reverse_fly",
+      "shrug"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "PAIR",
+    "name": "Paire d’haltères",
+    "source": "Catalogue : plage 1–50 kg, incréments à confirmer",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "ez",
+      "lyingbench|ez"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "ez",
+    "exercise_ids": [
+      "ez_curl",
+      "reverse_curl",
+      "skullcrusher"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "ADDED_UNKNOWN_TARE",
+    "name": "Barre EZ · tare inconnue",
+    "source": "Catalogue fourni ; tare non confirmée",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "ghd"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "ghd",
+    "exercise_ids": [
+      "ghd_hip_extension",
+      "ghd_situp"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "GHD réglé pour le mouvement",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "hack"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "hack_machine",
+    "exercise_ids": [
+      "hack_squat"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Hack squat · machine dédiée",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "doublejumprope",
+      "jumprope"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "jump_rope",
+    "exercise_ids": [
+      "double_under",
+      "single_under"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Corde à sauter",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "goblet",
+      "kettlebell",
+      "kettlebell_single"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "kettlebell",
+    "exercise_ids": [
+      "goblet_squat",
+      "kb_american",
+      "kb_clean",
+      "kb_deadlift",
+      "kb_snatch",
+      "kb_swing",
+      "sumo_squat"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "OBJECT",
+    "name": "Kettlebell · masse d’un objet",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "landmine"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "landmine",
+    "exercise_ids": [
+      "landmine_press",
+      "tbar_row"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "ADDED_UNKNOWN_TARE",
+    "name": "Landmine ancrée · disques ajoutés, tare inconnue",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "seat|lat"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "lat_machine",
+    "exercise_ids": [
+      "lat_pulldown"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Tirage vertical · machine dédiée",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "seat|legcurl"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "leg_curl_machine",
+    "exercise_ids": [
+      "leg_curl"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Leg curl assis · machine dédiée",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "seat|legext"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "leg_extension_machine",
+    "exercise_ids": [
+      "leg_extension"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Leg extension · machine dédiée",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "legpress"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "leg_press_machine",
+    "exercise_ids": [
+      "leg_press"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Presse à cuisses · machine dédiée",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "lyingbench|lyingcurl"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "lying_curl_machine",
+    "exercise_ids": [
+      "lying_leg_curl"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Leg curl allongé · machine dédiée",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "neutralbar"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "neutral_bar",
+    "exercise_ids": [
+      "neutral_pullup"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Barre à poignées parallèles",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "parallettes"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "parallettes",
+    "exercise_ids": [
+      "l_sit"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Parallettes stables",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "frontseat|pecdeck"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "pecdeck_machine",
+    "exercise_ids": [
+      "pec_deck",
+      "reverse_pec_deck"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Pec deck compatible avec le sens choisi",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "seat|preacher|single_db"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "preacher",
+    "exercise_ids": [
+      "preacher_curl"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Pupitre stable",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "highbar",
+      "musclebar",
+      "pullbar",
+      "pullbar|chestbar",
+      "pullbar|supination",
+      "scap"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "pullbar",
+    "exercise_ids": [
+      "bar_muscleup",
+      "butterfly_pullup",
+      "chest_bar",
+      "chinup",
+      "dead_hang",
+      "hanging_knee",
+      "kip_swing",
+      "kipping_pullup",
+      "kipping_toes_bar",
+      "knees_elbows",
+      "pullup",
+      "scap_pull",
+      "toes_bar"
+    ],
+    "guide_2027_ids": [
+      "pullup"
+    ],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Barre de traction",
+    "source": "Catalogue fourni ; disponibilité à confirmer",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "barbell",
+      "barbell|boxsquat",
+      "barbell|rack",
+      "inclined|barbell",
+      "lowbar",
+      "zercher|rack"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "rack",
+    "exercise_ids": [
+      "back_squat",
+      "box_squat",
+      "front_squat",
+      "good_morning",
+      "incline_bar_bench",
+      "inverted_row",
+      "snatch_balance",
+      "zercher_squat"
+    ],
+    "guide_2027_ids": [
+      "back_squat"
+    ],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Rack, barre verrouillée et sécurités",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "rings"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "rings",
+    "exercise_ids": [
+      "ring_dip",
+      "ring_muscleup",
+      "ring_pushup",
+      "ring_row"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Anneaux et ancrage certifié pour suspension",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "roman"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "roman_chair",
+    "exercise_ids": [
+      "back_extension"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Banc à extensions de hanche à 45°",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "sledrope"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "rope",
+    "exercise_ids": [
+      "sled_pull"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Corde de tirage et ancrage adaptés",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "rower"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "rower",
+    "exercise_ids": [
+      "rower"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Rameur ergomètre",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "frontseat|shouldermachine"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "shoulder_machine",
+    "exercise_ids": [
+      "shoulder_machine"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "MACHINE",
+    "name": "Développé épaules · machine dédiée",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "lyingbench|single_db",
+      "rowbench|single_db",
+      "seat|preacher|single_db",
+      "seat|wristbench|single_db|pronation",
+      "seat|wristbench|single_db|supination",
+      "single_db"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "single_db",
+    "exercise_ids": [
+      "db_row",
+      "db_snatch",
+      "overhead_lunge",
+      "overhead_triceps",
+      "preacher_curl",
+      "pullover",
+      "single_rdl",
+      "suitcase",
+      "triceps_kickback",
+      "turkish_getup",
+      "wrist_curl",
+      "wrist_extension"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "OBJECT",
+    "name": "Haltère unique · masse d’un objet",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "skierg"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "skierg",
+    "exercise_ids": [
+      "skierg"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Ergomètre de ski",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "ball",
+      "ballground"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "slam_ball",
+    "exercise_ids": [
+      "slam_ball"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "OBJECT",
+    "name": "Ballon prévu pour frappe au sol",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "sled",
+      "sledrope"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "sled",
+    "exercise_ids": [
+      "sled_pull",
+      "sled_push"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "ADDED_UNKNOWN_TARE",
+    "name": "Traîneau · disques ajoutés, tare inconnue",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "barbell|smith"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "smith",
+    "exercise_ids": [
+      "smith_squat"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "ADDED_UNKNOWN_TARE",
+    "name": "Smith machine · charge et tare à confirmer",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "trapbar"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "trapbar",
+    "exercise_ids": [
+      "trap_deadlift"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "ADDED_UNKNOWN_TARE",
+    "name": "Trap bar · tare à confirmer",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "handwall",
+      "rightwall|headpad"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "wall",
+    "exercise_ids": [
+      "handstand",
+      "hspu",
+      "wall_walk"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "BODYWEIGHT",
+    "name": "Mur dégagé et sol adapté",
+    "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  },
+  {
+    "anatomy_missing_ids": [],
+    "apparatus_codes": [
+      "ball",
+      "ballflight|targetwall",
+      "ball|targetwall"
+    ],
+    "confirmed_in_default_pack": false,
+    "equipment_id": "wallball",
+    "exercise_ids": [
+      "medball_clean",
+      "wall_ball"
+    ],
+    "guide_2027_ids": [],
+    "legacy_visual_missing_ids": [],
+    "legacy_visual_unknown_ids": [],
+    "load_kind": "OBJECT",
+    "name": "Ballon adapté au wall ball",
+    "source": "Catalogue ou variante proposée ; disponibilité, réglages et masses à confirmer sur place",
+    "source_is_a_specific_manufacturer_inventory": false,
+    "structured_settings_in_equipment_model": false
+  }
+]

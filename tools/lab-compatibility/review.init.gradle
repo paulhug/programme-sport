@@ -1,0 +1,25 @@
+// Optional local host entry point on a complete Work checkout; no CI/Android delivery.
+gradle.projectsEvaluated {
+    def engine = gradle.rootProject.project(':engine-core')
+    def content = gradle.rootProject.project(':content')
+    engine.tasks.register('reviewLabContracts', Exec) {
+        dependsOn engine.tasks.named('classes'), content.tasks.named('classes')
+        doFirst {
+            def compiler = engine.configurations.getByName('kotlinCompilerClasspath').asPath
+            def runtime = (engine.sourceSets.main.runtimeClasspath + content.sourceSets.main.runtimeClasspath).asPath
+            def junit = engine.configurations.getByName('testRuntimeClasspath').filter {
+                it.name.startsWith('junit-') || it.name.startsWith('hamcrest-core-')
+            }.asPath
+            def revision = providers.exec {
+                workingDir gradle.rootProject.rootDir
+                commandLine 'git', 'rev-parse', 'HEAD'
+            }.standardOutput.asText.get().trim()
+            workingDir gradle.rootProject.rootDir
+            commandLine 'python3', 'tools/lab-compatibility/review.py',
+                '--java', new File(System.getProperty('java.home'), 'bin/java').absolutePath,
+                '--compiler-classpath', compiler, '--runtime-classpath', runtime,
+                '--junit-classpath', junit, '--work-remote-sha', revision,
+                '--output', 'build/reports/lab-review/results.json'
+        }
+    }
+}

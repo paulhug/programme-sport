@@ -1,34 +1,114 @@
-name: Construire la bêta signée
+name: Construire la recette Samsung signée
 
 on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Branche, tag ou commit à construire
+        # Meme raison que dans validate-cycle.yml : pas de valeur par defaut, pour qu'un
+        # dispatch sans reference echoue au lieu de construire un autre arbre.
+        description: Branche, tag ou commit a construire (obligatoire, aucune valeur par defaut)
         required: true
-        default: main
+      publish_release:
+        description: Doit rester false ; toute publication est interdite pour cette recette Samsung.
+        required: true
+        type: boolean
+        default: false
+      samsung_sdk_blob_sha:
+        description: SHA facultatif de l’objet privé SDK officiel déjà fourni ; même transport Git blob, empreinte officielle obligatoire, aucun secret modifié.
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - name: Refuser toute release et tout autre arbre
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+        run: |
+          set -euo pipefail
+          test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
+          test "$GITHUB_REF" = refs/heads/chatgpt/samsung-health-android-043 || {
+            echo 'Sélectionner la branche chatgpt/samsung-health-android-043 pour le workflow.' >&2; exit 1; }
+          test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - name: Identifier les sources réellement construites
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le HEAD exact de la branche du workflow.' >&2; exit 1; }
+          resolved="$(git rev-parse --verify --end-of-options "$SOURCE_REF^{commit}" 2>/dev/null ||
+            git rev-parse --verify --end-of-options "refs/remotes/origin/${SOURCE_REF#refs/heads/}^{commit}" 2>/dev/null)"
+          test "$resolved" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le SHA immuable de ce run.' >&2; exit 1; }
+          # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
+          # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
+          # mais seulement apres coup, sur un build qui a reussi.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement construites"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier tout l’historique avant accès aux secrets de build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
+          python3 tools/check_repository.py --history --output build/beta/repository-history.json
+
+      - name: Refuser les sorties périmées
+        shell: bash
+        run: python3 tools/ci_artifact_provenance.py prepare --output build/beta/build-start.json
+
+      - name: Préparer le SDK officiel privé avant tout build
+        shell: bash
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
-          gradle-version: '9.6.0'
+          # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
+          # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
+          cache-disabled: true
 
       - name: Préparer la clé éphémère
         shell: bash
@@ -40,6 +120,42 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
           test -s "$RUNNER_TEMP/preview.keystore"
 
+      - name: Contrôles statiques locaux (app-ui)
+        shell: bash
+        run: |
+          python3 tools/check_compose_imports.py
+          python3 tools/check_sealed_when.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/check_destinations.py
+          python3 tools/check_modal_routes.py
+          python3 tools/check_gradle_scripts.py
+          python3 tools/check_internal_exposure.py
+          python3 tools/check_duplicate_types.py
+          python3 tools/check_journal_kinds.py
+          python3 tools/check_cloud_activation.py
+          python3 tools/check_field_keyboards.py
+          python3 tools/v2/quality/gate.py --strict
+          python3 tools/v2/quality/test_gate.py
+          python3 -m unittest discover -s tools -p test_samsung_ci.py
+          python3 -m unittest discover -s tools -p test_recipe_resources.py
+          python3 -m unittest discover -s tools -p test_check_repository.py
+          python3 -m unittest discover -s tools -p 'test_ci_*.py'
+
+      # One substantial final gate, in the same authorized run as the only signed APK.
+      # No push trigger, no extra workflow, no publication. All UI suites including V2 and Run52.
+      # App test timeout remains 40 min; job leaves 15 min for cold setup, lint and signing.
+      - name: Gate complet V2, Run52 et non-régressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew :domain-model:test :engine-core:test :content:test \
+            :experience-2027:test :exercise-visual-2027:test :editorial-2027:test \
+            :connectors:testDebugUnitTest :data-local:testDebugUnitTest \
+            :app-ui:testDebugUnitTest \
+            --dependency-verification=strict --no-daemon --no-build-cache
+          python3 tools/health_gate_report.py --output build/beta/test-summary.json
+
       - name: Lint et assemblage signé
         shell: bash
         env:
@@ -49,8 +165,8 @@ jobs:
           SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          gradle :app-ui:lintPreview :app-ui:assemblePreview toolingInventory \
-            --dependency-verification=strict --no-daemon
+          ./gradlew :app-ui:lintPreview :app-ui:assemblePreview toolingInventory \
+            --dependency-verification=strict --no-daemon --no-build-cache
 
       - name: Contrôler identité, signature et contenu
         shell: bash
@@ -62,8 +178,7 @@ jobs:
           SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          apk="$(find app-ui/build/outputs/apk/preview -name '*.apk' -type f -print -quit)"
-          test -n "$apk" || { echo 'APK Preview introuvable.' >&2; exit 1; }
+          apk="$(python3 tools/ci_artifact_provenance.py select --root app-ui/build/outputs/apk/preview)"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
           test -x "$apksigner" || { echo 'apksigner introuvable.' >&2; exit 1; }
@@ -81,8 +196,17 @@ jobs:
           grep -Fq "$EXPECTED_CERT_SHA256" <<<"$cert_report" || { echo 'Empreinte du certificat Preview inattendue.' >&2; exit 1; }
           badging="$($aapt dump badging "$apk" | head -n 1)"
           grep -Fq "name='com.programmesport.adaptive.preview'" <<<"$badging" || { echo 'applicationId Preview inattendu.' >&2; exit 1; }
-          grep -Fq "versionCode='42'" <<<"$badging" || { echo 'versionCode Preview inattendu.' >&2; exit 1; }
-          grep -Fq "versionName='0.32.0'" <<<"$badging" || { echo 'versionName Preview inattendue.' >&2; exit 1; }
+          # Version attendue lue dans la source de vérité plutôt que dans une constante du
+          # workflow. Le contrôle garde tout son sens — le binaire signé porte bien ce que les
+          # sources déclarent — sans une valeur à rééditer à chaque cycle, qui passait en
+          # silence si on oubliait de la changer et échouait à tort si on ne changeait que l'une
+          # des deux.
+          expected_code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -n 1)"
+          expected_name="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -n 1)"
+          test -n "$expected_code" && test -n "$expected_name" || { echo 'Version introuvable dans app-ui/build.gradle.kts.' >&2; exit 1; }
+          grep -Fq "versionCode='${expected_code}'" <<<"$badging" || { echo "versionCode Preview inattendu (attendu ${expected_code})." >&2; exit 1; }
+          grep -Fq "versionName='${expected_name}'" <<<"$badging" || { echo "versionName Preview inattendue (attendue ${expected_name})." >&2; exit 1; }
+          version_name="$expected_name"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-file-list.txt"
           if grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password' "$RUNNER_TEMP/apk-file-list.txt"; then
             echo 'Contenu sensible inattendu dans l’APK.' >&2
@@ -91,23 +215,57 @@ jobs:
           mkdir -p build/beta
           aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)"
           python3 tools/audit_apk_security.py "$apk" --aapt2 "$aapt2" --output build/beta/apk-security.json
+          python3 tools/check_samsung_recipe_apk.py "$apk" --output build/beta/samsung-sdk.json
           git rev-parse HEAD > build/beta/source-sha.txt
-          cp "$apk" build/beta/Programme-Sport-0.32.0-essai2.apk
-          (cd build/beta && sha256sum Programme-Sport-0.32.0-essai2.apk > SHA256SUMS.txt)
+          "$apksigner" verify --verbose --print-certs "$apk" > build/beta/signature.txt
+          # Un seul APK, nommé pour ce qu'il est. Jusqu'au cycle 0.36 la Release portait trois
+          # copies du même binaire (-mega-beta, -essai2, nom simple), ce qui obligeait à choisir
+          # entre des fichiers identiques — signalé par la recette 0.37. La version vient du
+          # manifeste de l'APK signé, non d'une constante du workflow : celle-ci était restée à
+          # 0.36.0 et aurait dû être modifiée à chaque cycle.
+          installer="build/beta/Programme-Sport-${version_name}-Samsung-recette.apk"
+          cp "$apk" "$installer"
+          (cd build/beta && sha256sum "$(basename "$installer")" > SHA256SUMS.txt)
+          python3 tools/ci_artifact_provenance.py record --apk "$installer" \
+            --start build/beta/build-start.json --output build/beta/provenance.json
+          echo '--- source-sha.txt ---'
+          cat build/beta/source-sha.txt
+          echo '--- SHA256SUMS.txt ---'
+          cat build/beta/SHA256SUMS.txt
 
+      # Seule livraison autorisée : artefact privé de ce run, aucune Release ni aucun tag.
       - name: Publier les artefacts vérifiés
-        uses: actions/upload-artifact@v4
+        id: artefact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        continue-on-error: true
         with:
-          name: programme-sport-0.32.0-beta
+          name: programme-sport-samsung-recette-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            build/beta/Programme-Sport-0.32.0-essai2.apk
+            build/beta/*.apk
             build/beta/SHA256SUMS.txt
             build/beta/apk-security.json
             build/beta/source-sha.txt
+            build/beta/samsung-sdk.json
+            build/beta/signature.txt
+            build/beta/test-summary.json
+            build/beta/checkout.json
+            build/beta/repository-history.json
+            build/beta/provenance.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 3
 
-      - name: Effacer la clé éphémère
+      - name: Effacer la clé et le SDK éphémères
         if: always()
         shell: bash
-        run: rm -f "$RUNNER_TEMP/preview.keystore"
+        run: rm -f "$RUNNER_TEMP/preview.keystore" "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
+      - name: L'APK signé est-il réellement atteignable ?
+        if: always()
+        shell: bash
+        env:
+          ARTIFACT_OUTCOME: ${{ steps.artefact.outcome }}
+        run: |
+          set -euo pipefail
+          test "$ARTIFACT_OUTCOME" = success || {
+            echo 'Aucun APK de recette livré : consulter le premier pas en échec et le quota des artefacts.' >&2; exit 1; }
+          echo 'APK Samsung signé livré comme artefact privé ; aucune Release publiée.' >> "$GITHUB_STEP_SUMMARY"

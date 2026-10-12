@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "bar_muscleup",
+ "purposeFr": "Passer d’une suspension sous la barre à un appui bras tendus au-dessus, sans élan.",
+ "setup": [
+  "Maîtrisez d’abord les tractions poitrine à la barre et les dips.",
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Barre assez haute pour vos pieds, prise ferme, sol dégagé."
+ ],
+ "execution": [
+  "Tirez haut pour approcher le bas de la poitrine de la barre.",
+  "Passez les épaules au-dessus de la barre en gardant les mains en prise.",
+  "Poussez jusqu’à l’appui bras tendus.",
+  "Redescendez par une transition apprise, sans vous laisser tomber."
+ ],
+ "breathingFr": "Soufflez à la transition et à la poussée ; reprenez votre souffle en appui ou en suspension.",
+ "keyPoints": [
+  "La barre reste proche du corps pendant la transition.",
+  "Les poignets passent au-dessus de la barre sans lâcher la prise.",
+  "L’appui final est stable, bras tendus."
+ ],
+ "errors": [
+  {
+   "errorFr": "Chercher la transition avec un élan des jambes.",
+   "fixFr": "Travaillez séparément la traction haute et le dip, puis la transition sur barre basse."
+  },
+  {
+   "errorFr": "Descendre d’un coup depuis l’appui.",
+   "fixFr": "Inversez le geste lentement, ou descendez par un appui des pieds."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, la poitrine, les épaules et les bras.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux coudes ou aux poignets, ou dès que la transition n’est plus contrôlée.",
+ "easierFr": "Faites la transition pieds au sol sur une barre basse, et travaillez traction et dip séparément.",
+ "harderFr": "Marquez un arrêt en appui avant de redescendre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

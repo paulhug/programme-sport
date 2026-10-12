@@ -1,0 +1,26 @@
+[
+  {
+    "command": "python tools/check_compose_imports.py",
+    "exitCode": 0,
+    "output": "check_compose_imports : OK — 273 fichiers, 244 symboles surveilles.",
+    "stderr": ""
+  },
+  {
+    "command": "python tools/check_internal_exposure.py",
+    "exitCode": 0,
+    "output": "check_internal_exposure : OK — 151 fichiers, 47 types internes surveilles.",
+    "stderr": ""
+  },
+  {
+    "command": "python tools/check_duplicate_types.py",
+    "exitCode": 0,
+    "output": "check_duplicate_types : OK — 674 types de premier niveau, aucun en double entre modules.",
+    "stderr": ""
+  },
+  {
+    "command": "python tools/check_journal_kinds.py",
+    "exitCode": 0,
+    "output": "check_journal_kinds : OK — 16 `kind` ecrits en clair, tous declares parmi les 17 du journal.",
+    "stderr": ""
+  }
+]

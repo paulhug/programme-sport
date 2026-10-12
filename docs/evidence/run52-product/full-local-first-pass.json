@@ -1,0 +1,304 @@
+{
+  "sourceCommit": "d6612e0e278fef9ab0008426fe5a3b2c010f9e9f",
+  "kind": "First complete local pass; failed cases corrected then rerun by suite, no signed APK",
+  "modules": {
+    "domain-model": {
+      "tests": 83,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "tests": 894,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "tests": 118,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "data-local": {
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "tests": 641,
+      "failures": 52,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [
+    {
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "test": "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "test": "conversation pages retain old turns and resume only the chosen thread[34]",
+      "message": "android.database.sqlite.SQLiteException: no such function: json_extract (code 1 SQLITE_ERROR): , while compiling: SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN head"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+      "test": "phoneJourney",
+      "message": "java.lang.AssertionError: Printing with useUnmergedTree = 'false'"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+      "test": "compactPhoneJourney",
+      "message": "java.lang.AssertionError: Printing with useUnmergedTree = 'false'"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+      "test": "keyboardInsetsKeepDateAndReadControlsReachable",
+      "message": "java.lang.AssertionError: Printing with useUnmergedTree = 'false'"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+      "test": "compactPhoneWithLargerText",
+      "message": "java.lang.AssertionError: Printing with useUnmergedTree = 'false'"
+    },
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "test": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+      "message": "java.lang.AssertionError: Failed to inject touch input."
+    },
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "test": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+      "message": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+    },
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "test": "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+      "message": "java.lang.AssertionError: Failed to inject touch input."
+    },
+    {
+      "suite": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "test": "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore",
+      "message": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms"
+    },
+    {
+      "suite": "com.programmesport.adaptive.CalibrationJourneyTest",
+      "test": "detailsAndPreviewKeepTheChosenDoseAndStartOnlyOnExplicitValidation",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.CalibrationJourneyTest",
+      "test": "journalExplainsMissingMarginAndCorrectionUnlocksOrdinaryNextSession",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.CalibrationJourneyTest",
+      "test": "loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthSessionJourneyTest",
+      "test": "activeProgrammeAnnotationAndLateDeviceObservationAppearOnSeparateTimelineLevels",
+      "message": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "legacyArchiveAndPeriodSurviveActivityRecreation",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "emptyInstallationIsExplicitAndStillAllowsFirstImport",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "failedLegacyCopyIsReportedButNewImportAndOriginalArchivesRemainAccessible",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "failedIndexOpeningCannotDisableRun44ReaderOrHide17Archives",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "backgroundDuringFirstOpeningRetriesOnReturn",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "migration17AndImportRemainAvailableAfterActivityRecreation",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "completeActivityRelaunchReopensExisting17RecordsAndReader",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "pendingReviewAndActionsSurviveActivityRecreationWithoutLosingConfirmedArchives",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "episodeSourceListAndPeriodSurviveBackgroundAndRecreation",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungUpgradeJourneyTest",
+      "test": "confirmedImportDetailSurvivesActualActivityBackgroundAndLock",
+      "message": "java.lang.AssertionError: Missing À votre rythme"
+    },
+    {
+      "suite": "com.programmesport.adaptive.PlanningJourneyTest",
+      "test": "recoveryPreviewDoesNotAdvanceAStageAndKeepsTheRecordedSessionIntact",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.PlanningJourneyTest",
+      "test": "changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.PlanningJourneyTest",
+      "test": "nextSessionShowsTheLoadChangeAndStartsExactlyThePreviewedPrescription",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.PlanningJourneyTest",
+      "test": "committedInventoryChangeIsCheckedBeforeTheUiReceivesIt",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+      "test": "qualityTabCanOpenTheCorrespondingExerciseAnalysis[34]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+      "test": "qualityTabCanOpenTheCorrespondingExerciseAnalysis",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "test": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+      "message": "java.lang.AssertionError: Failed to inject touch input."
+    },
+    {
+      "suite": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "test": "RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation[34]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "test": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity",
+      "message": "java.lang.AssertionError: Failed to inject touch input."
+    },
+    {
+      "suite": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "test": "RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "routePlannerRequiresAChosenDepartureAndKeepsTheDistanceOnReturn[34]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "mapMakesAllThreeTravelModesDiscoverable[34]",
+      "message": "java.lang.AssertionError: Assert failed: The component with TestTag = 'travel-WALK' is not displayed!"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession[34]",
+      "message": "java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Importer un fichier GPX' (ignoreCase: false) is not displayed!"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved[34]",
+      "message": "java.lang.AssertionError: Failed to assert the following: (Text + InputText + EditableText contains 'Paire d’haltères' (ignoreCase: false))"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "routePlannerRequiresAChosenDepartureAndKeepsTheDistanceOnReturn[35]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "mapMakesAllThreeTravelModesDiscoverable[35]",
+      "message": "java.lang.AssertionError: Assert failed: The component with TestTag = 'travel-WALK' is not displayed!"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession[35]",
+      "message": "java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Importer un fichier GPX' (ignoreCase: false) is not displayed!"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved[35]",
+      "message": "java.lang.AssertionError: Failed to assert the following: (Text + InputText + EditableText contains 'Paire d’haltères' (ignoreCase: false))"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "routePlannerRequiresAChosenDepartureAndKeepsTheDistanceOnReturn",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "mapMakesAllThreeTravelModesDiscoverable",
+      "message": "java.lang.AssertionError: Assert failed: The component with TestTag = 'travel-WALK' is not displayed!"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession",
+      "message": "java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Importer un fichier GPX' (ignoreCase: false) is not displayed!"
+    },
+    {
+      "suite": "com.programmesport.adaptive.UiJourneyTest",
+      "test": "equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved",
+      "message": "java.lang.AssertionError: Failed to assert the following: (Text + InputText + EditableText contains 'Paire d’haltères' (ignoreCase: false))"
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "test": "ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "test": "ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "test": "EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "test": "EditMachineBoundsThenChooseExactWorkAndWarmupLoads[35]",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "test": "EditMachineBoundsThenChooseExactWorkAndWarmupLoads",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    },
+    {
+      "suite": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "test": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+      "message": "java.lang.AssertionError: Action performScrollTo() failed."
+    }
+  ]
+}

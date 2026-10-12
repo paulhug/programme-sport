@@ -1,0 +1,42 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 7016,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 2,
+  "failure_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "encryptedBackupRestoreRejectsTamperWrongPasswordAndCollisionsAtomically",
+      "status": "passed",
+      "duration_ms": 741527.921533
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "portableRestoreIsAtomicAgainstCancellationTamperAndRetryThenSurvivesReopen",
+      "status": "passed",
+      "duration_ms": 1254093.629469
+    }
+  ],
+  "metrics": [
+    {
+      "operation": "journal_encrypted_restore",
+      "samples_ms": [
+        13803.086907
+      ],
+      "median_ms": 13803.086907
+    },
+    {
+      "operation": "health_encrypted_portable_restore",
+      "samples_ms": [
+        251011.904983
+      ],
+      "median_ms": 251011.904983
+    }
+  ],
+  "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+}

@@ -1,0 +1,229 @@
+{
+  "anatomy": {
+    "data": {
+      "exercise_id": "neutral_pullup",
+      "joints": [
+        {
+          "id": "joint:elbow",
+          "labelFr": "Articulation du coude",
+          "laterality": "PAIRED"
+        },
+        {
+          "id": "joint:scapulothoracic",
+          "labelFr": "Glissement de l'omoplate",
+          "laterality": "PAIRED"
+        },
+        {
+          "id": "joint:shoulder",
+          "labelFr": "Articulation de l'épaule",
+          "laterality": "PAIRED"
+        },
+        {
+          "id": "joint:wrist",
+          "labelFr": "Articulation du poignet",
+          "laterality": "PAIRED"
+        }
+      ],
+      "mapped": true,
+      "muscles": [
+        {
+          "id": "muscle:biceps_brachii",
+          "labelFr": "Biceps brachial",
+          "role": "PRIMARY"
+        },
+        {
+          "id": "muscle:brachialis",
+          "labelFr": "Brachial",
+          "role": "SECONDARY"
+        },
+        {
+          "id": "muscle:brachioradialis",
+          "labelFr": "Brachio-radial",
+          "role": "PRIMARY"
+        },
+        {
+          "id": "muscle:forearm_flexors",
+          "labelFr": "Fléchisseurs du poignet et des doigts",
+          "role": "STABILIZER"
+        },
+        {
+          "id": "muscle:latissimus_dorsi",
+          "labelFr": "Grand dorsal",
+          "role": "PRIMARY"
+        },
+        {
+          "id": "muscle:rhomboids",
+          "labelFr": "Rhomboïdes",
+          "role": "SECONDARY"
+        },
+        {
+          "id": "muscle:teres_major",
+          "labelFr": "Grand rond",
+          "role": "SECONDARY"
+        }
+      ],
+      "pattern": "VERTICAL_PULL"
+    },
+    "source": "docs/generated/experience-reserve/anatomy-links.json"
+  },
+  "catalogue": {
+    "data": {
+      "aliases": [
+        "Neutral-grip pull-up"
+      ],
+      "direct": [],
+      "en": "Neutral-grip pull-up",
+      "equipment": [
+        "neutral_bar"
+      ],
+      "families": [
+        "Poids du corps",
+        "Musculation",
+        "CrossFit / crosstraining"
+      ],
+      "fatigue": {
+        "core": 1,
+        "grip": 3,
+        "hybrid": 3,
+        "pull": 4
+      },
+      "fr": "Tractions prise neutre",
+      "id": "neutral_pullup",
+      "illustration": "neutral_pullup",
+      "impact": false,
+      "level": "Progressif",
+      "overhead": true,
+      "technique": {
+        "breathing": "Respirer régulièrement entre les efforts ; garder le tronc stable pendant la phase chargée. Ne pas prolonger une apnée pour terminer une répétition.",
+        "checks": [
+          "Ne pas compenser par un élan du dos.",
+          "Arrêter l’amplitude avant toute perte de contrôle d’épaule."
+        ],
+        "counting": "Un cycle complet correspond à une répétition.",
+        "easier": "Réduire la charge ou l’inclinaison ; revenir à un appui stable.",
+        "errors": "Ne pas compenser par un élan du dos. Arrêter l’amplitude avant toute perte de contrôle d’épaule.",
+        "execution": "Préparez la prise et le tronc ; choisissez une résistance qui laisse le contrôle du geste. Tirez vers les poignées sans tendre le cou puis redescendez avec contrôle. Terminez dans une position stable avant de reposer le matériel ou de quitter les appuis.",
+        "progression": "Conserver une marge et une amplitude maîtrisée ; augmenter une seule variable à la fois.",
+        "safety": "Arrêter en cas de douleur nouvelle, perte de contrôle ou installation instable.",
+        "setup": "Paumes face à face sur poignées parallèles confirmées, bras allongés confortablement.",
+        "sources": [],
+        "steps": [
+          "Paumes face à face sur poignées parallèles confirmées, bras allongés confortablement.",
+          "Préparez la prise et le tronc ; choisissez une résistance qui laisse le contrôle du geste.",
+          "Tirez vers les poignées sans tendre le cou puis redescendez avec contrôle.",
+          "Terminez dans une position stable avant de reposer le matériel ou de quitter les appuis."
+        ]
+      },
+      "transfers": {
+        "core": 1,
+        "grip": 3,
+        "hybrid": 3,
+        "pull": 4
+      },
+      "type": "strength",
+      "unilateral": false,
+      "version": "1.3.0",
+      "zones": [
+        "epaule",
+        "coude",
+        "poignet",
+        "dos"
+      ]
+    },
+    "pointer": "/exercises/104",
+    "source": "content/src/main/resources/base-fr.json"
+  },
+  "equipment": [
+    {
+      "id": "neutral_bar",
+      "kind": "BODYWEIGHT",
+      "name": "Barre à poignées parallèles",
+      "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place"
+    }
+  ],
+  "exerciseId": "neutral_pullup",
+  "gaps": {
+    "canonicalVariantsNotProvidedByEssentialSheet": true,
+    "equipmentGeometryEstablishedByThisTool": false,
+    "professionalReviewEstablishedByThisTool": false,
+    "rigPhasesNotProvidedByEssentialSheet": true,
+    "technicalReferencesAbsent": true
+  },
+  "pedagogy": {
+    "data": {
+      "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+      "easierFr": "Utilisez un élastique d’assistance solidement fixé, ou faites le tirage inversé sous barre.",
+      "errors": [
+        {
+          "errorFr": "Prendre de l’élan avec les jambes.",
+          "fixFr": "Croisez les chevilles, gainez et partez d’un corps immobile."
+        },
+        {
+          "errorFr": "Lâcher la descente d’un coup.",
+          "fixFr": "Contrôlez la descente jusqu’en bas ; terminez la série quand elle n’est plus contrôlée."
+        },
+        {
+          "errorFr": "Tendre le menton vers les poignées.",
+          "fixFr": "Gardez la nuque alignée ; la poitrine monte vers les mains."
+        }
+      ],
+      "execution": [
+        "Abaissez légèrement les épaules, loin des oreilles, avant de tirer.",
+        "Tirez les coudes vers les côtes pour monter jusqu’à approcher le menton des poignées.",
+        "Redescendez lentement jusqu’aux bras allongés, sans relâcher d’un coup."
+      ],
+      "exerciseId": "neutral_pullup",
+      "feelFr": "Un travail sur les côtés du dos, entre les omoplates et dans les bras.",
+      "harderFr": "Marquez un arrêt en haut, puis descendez plus lentement.",
+      "keyPoints": [
+        "Le corps reste calme, sans balancier.",
+        "Les épaules restent basses tout au long du geste.",
+        "Les coudes descendent vers les côtes."
+      ],
+      "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+      "purposeFr": "Renforcer le dos et les bras en montant le corps vers des poignées parallèles, paumes face à face.",
+      "schema": 1,
+      "setup": [
+        "Vérifiez que les poignées sont solides et que vous pouvez les attraper sans sauter de haut.",
+        "Saisissez-les paumes face à face, bras allongés, pieds décollés ou genoux pliés."
+      ],
+      "stopFr": "Arrêtez en cas de douleur au coude ou à l’épaule, ou si les mains glissent.",
+      "tempoFr": "Montée en une à deux secondes, descente en deux à trois secondes."
+    },
+    "source": "experience-2027/src/main/resources/pedagogy/neutral_pullup.json",
+    "tier": "ESSENTIAL"
+  },
+  "schema": 1,
+  "sourceSha256": {
+    "anatomy-v2/build.gradle.kts": "cce35424447e21432c1c5bc34414a00df0a329fc56bb0ca7d5b7fd6ad193b3c8",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyAtlas2027.kt": "e97f7bcf6a060288acffbb35e2de0fda20de7d69e7a35dcf721545379d7a7ea3",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyCatalogV2.kt": "5b7b9633bed0ddf8f27f852f3ee136ddd98863f1f90f3b3a3b8bce87683bac88",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyGeometry.kt": "c8217297ec227171998d4b34c2952ee729959e4ee3e6c7b36f0fbe31500b53bf",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyHighlighter.kt": "fdc0a9fc6e0de7cc4e0182489ea27cf95ca3b09fda852bcac4c1ed57c3db2f26",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyHistory.kt": "77e4cd411c38da8bb6ed759b44b86ab303e7dd39dca2750e41c967867eccee59",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyLexicon.kt": "2dd5814e44af833b7960f36ee708ffb49412f7a41f6b70cb6d2f38938ccc3f36",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyModel.kt": "a95e7a984591c4e9df4874f2a880112c0caddb42fee3dc6805378d5e0574637f",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyRenderer2027.kt": "8e54fceae3d521fea275e794b4d5a1aa892d8a9edf8d316e8e3f648950c30dc6",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySelection.kt": "c4978d3d83d959e366c1173ffd5226c335b664fb08e2bee340011dac0179dee6",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySvg.kt": "efcd57f6beb9a17fd214e0e204e7a79f84d9526f0420af811e9fd2ea7b2fc6ca",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySvg2027.kt": "e4c55f703d89674f56dc3577b90dee923bb025ebdbb7fa0d02636f0f18c17346",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyTaxonomy.kt": "45b0544d1729995ab78d56a2fd4c4e91ef71d360f8789d4582fbe5de737e213d",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyV2.kt": "7e712f40bcf86492d79748c8dbf765cb2e184adc4ee8d91e5ff41f8ca64d2f74",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/CatalogueDiscrepancies.kt": "b89c1bbdee9af51c3229f5cd4101df1478c66b448a31c453be270f19521e03f1",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt": "8a732676e5b430c72949bf16c5f489b8a040bbdf6b13201844113f9ad5cd1db9",
+    "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/LegacyBodyBridge.kt": "f7acd8653745f012e7f962d536bb960e18f6f479f406dbc0a59bcf11c94e9b89",
+    "anatomy-v2/src/main/resources/anatomy/atlas-2027.json": "00dab3f52212932aa0108e214bed3448b26ab87d1967694a4956b9eec2c638c1",
+    "anatomy-v2/src/main/resources/anatomy/figure-v2.json": "7abfd00841a325a29cca5a7f021720fc1cbaf398f412ae0dee7a20561e0aeb45",
+    "content/src/main/resources/base-fr.json": "f7129a52de50ed3a2f608d9c5c3b09a97978d922a9872c118d7b6ccfa52d40a8",
+    "docs/generated/experience-reserve/anatomy-links.json": "2d2a7028048de72b20072da4b4c99c3f4aa416eb003c0c049f4abd710639f95b",
+    "docs/generated/experience-reserve/export-receipt.json": "caf97db326add590b6b5b7c48da58422eb71f6288b4950b6763eb287c38d3651",
+    "docs/generated/experience-reserve/source-manifest.json": "daa74607a101024ca4676310f84b423239472bd2042e98e913bdf83f469c1a67",
+    "domain-model/src/main/kotlin/com/programmesport/Model.kt": "430da94d762678e57a22b3cfa42d5d11cba3cd5d3c867ef0454abd9d447e2d88",
+    "experience-2027/src/main/resources/pedagogy/neutral_pullup.json": "0742439c68459aca3c74fdc87d39032f773f08b7dc5db48c85bb006f8b98a554",
+    "tools/experience-reserve/exercise_packets.py": "be9f7bf3782b8a640948983a9a803e153cfd6b9c149e940d756b2615849e9768",
+    "tools/experience-reserve/kotlin/ProductionReserveExport.kt": "376f2a654e2576463e6e5317f8a783dfcf52f7cd09b1e625a6a8aad812b21a57"
+  },
+  "status": "PREPARATION_WORK_NON_NORMATIVE",
+  "structuredVariants": null,
+  "technicalReferences": []
+}

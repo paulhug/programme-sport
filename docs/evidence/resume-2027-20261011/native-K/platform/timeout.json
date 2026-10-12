@@ -1,0 +1,7 @@
+{
+  "complete": false,
+  "status": "instrumentation timeout",
+  "timeout_seconds": 600,
+  "fixture_force_stop_requested": true,
+  "fixture_main_pid_absent": true
+}

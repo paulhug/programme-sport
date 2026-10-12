@@ -1,0 +1,72 @@
+package com.programmesport.adaptive
+
+import com.programmesport.LocalInferenceUnavailable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Controlled blocking calls, not model inference. A latch simulates JNI ignoring cancellation. */
+class NativeTaskWorkerTest {
+    @Test fun timedOutCallCannotStartAnotherLoadAndClosesOnItsOwnerBeforeRecovery() = runBlocking {
+        val executor = Executors.newSingleThreadExecutor()
+        val started = CountDownLatch(1); val finish = CountDownLatch(1); val closed = CountDownLatch(1)
+        val loads = AtomicInteger(); var owner: Thread? = null; var closeOwner: Thread? = null
+        val worker = NativeTaskWorker({ closeOwner = Thread.currentThread(); closed.countDown() }, executor)
+        try {
+            assertNull(worker.run(100) { owner = Thread.currentThread(); loads.incrementAndGet(); started.countDown(); finish.await(); "late" })
+            assertTrue(started.await(2, TimeUnit.SECONDS))
+            try { worker.run(100) { loads.incrementAndGet() }; fail("Must not overlap the abandoned call") }
+            catch (_: LocalInferenceUnavailable) { }
+            assertEquals(1, loads.get()); assertEquals(1L, closed.count)
+            finish.countDown(); assertTrue(closed.await(2, TimeUnit.SECONDS))
+            assertSame(owner, closeOwner)
+            assertEquals("recovered", worker.run(2000) { "recovered" })
+        } finally { finish.countDown(); executor.shutdownNow() }
+    }
+
+    @Test fun cancellationAndLifecycleReleaseDoNotCloseWhileNativeCallStillRuns() = runBlocking {
+        val executor = Executors.newSingleThreadExecutor()
+        val started = CountDownLatch(1); val finish = CountDownLatch(1); val closed = CountDownLatch(1)
+        val worker = NativeTaskWorker({ closed.countDown() }, executor)
+        try {
+            val request = async(Dispatchers.Default) { worker.run(5000) { started.countDown(); finish.await(); 1 } }
+            assertTrue(started.await(2, TimeUnit.SECONDS))
+            request.cancelAndJoin(); worker.release()
+            assertEquals(1L, closed.count)
+            try { worker.run(100) { 2 }; fail("Cancellation does not stop JNI") }
+            catch (_: LocalInferenceUnavailable) { }
+            finish.countDown(); assertTrue(closed.await(2, TimeUnit.SECONDS))
+            assertEquals(3, worker.run(2000) { 3 })
+        } finally { finish.countDown(); executor.shutdownNow() }
+    }
+
+    @Test fun ordinaryFailureDoesNotQuarantineOwnerOrInventSuccess() = runBlocking {
+        val executor = Executors.newSingleThreadExecutor(); val worker = NativeTaskWorker({}, executor)
+        try {
+            try { worker.run(2000) { error("synthetic failure") }; fail() } catch (e: IllegalStateException) { assertEquals("synthetic failure",e.message) }
+            assertEquals(7, worker.run(2000) { 7 })
+        } finally { executor.shutdownNow() }
+    }
+    @Test fun lifecycleReleaseDiscardsInFlightSuccessAndSlowCleanupDoesNotBlockCaller()=runBlocking {
+        val executor=Executors.newSingleThreadExecutor()
+        val started=CountDownLatch(1);val finish=CountDownLatch(1);val closing=CountDownLatch(1);val disposed=CountDownLatch(1)
+        val worker=NativeTaskWorker({closing.countDown();disposed.await()},executor)
+        try {
+            val result=async(Dispatchers.Default) { runCatching {worker.run(5000) {started.countDown();finish.await();"stale backend"}} }
+            assertTrue(started.await(2,TimeUnit.SECONDS));worker.release();finish.countDown()
+            assertTrue(closing.await(2,TimeUnit.SECONDS))
+            // Simulates a lifecycle callback while native close itself is slow.
+            withTimeout(1000) {withContext(Dispatchers.Default) {worker.release()}}
+            disposed.countDown()
+            assertTrue(result.await().exceptionOrNull() is LocalInferenceUnavailable)
+            assertEquals("new",worker.run(2000) {"new"})
+            worker.close()
+            try {worker.run(2000) {"after disposal"};fail()} catch (_:LocalInferenceUnavailable) {}
+        } finally {finish.countDown();disposed.countDown();executor.shutdownNow()}
+    }
+
+}

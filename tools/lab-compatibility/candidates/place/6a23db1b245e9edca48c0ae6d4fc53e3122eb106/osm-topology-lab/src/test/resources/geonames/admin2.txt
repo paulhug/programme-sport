@@ -1,0 +1,2058 @@
+AE.03.200	Sector 2	Sector 2	13060545
+AF.03.1311	Baghlān-e Jadīd	Baghlan-e Jadid	7052897
+AF.11.2002	Injīl	Injil	7053041
+AF.26.1204	Chāl	Chal	7053321
+AF.26.1212	Khwājah Ghār	Khwajah Ghar	7053329
+AF.05.2801	Bamyan	Bamyan	7732055
+AL.40.10944370	Bashkia Poliçan	Bashkia Polican	10944370
+AL.43.10944380	Bashkia Elbasan	Bashkia Elbasan	10944380
+AL.45.10944395	Bashkia Kelcyrë	Bashkia Kelcyre	10944395
+AL.45.10944397	Bashkia Memaliaj	Bashkia Memaliaj	10944397
+AL.50.10944420	Bashkia Tiranë	Bashkia Tirane	10944420
+AL.51.10944427	Bashkia Selenicë	Bashkia Selenice	10944427
+AM.02.13133030	Masis Municipality	Masis Municipality	13133030
+AM.04.13156121	Chambarak Municipality	Chambarak Municipality	13156121
+AM.06.13156275	Alaverdi Municipality	Alaverdi Municipality	13156275
+AM.06.13156281	Spitak Municipality	Spitak Municipality	13156281
+AM.01.13156513	Ashtarak Municipality	Ashtarak Municipality	13156513
+AM.05.13156551	Tsaghkadzor Municipality	Tsaghkadzor Municipality	13156551
+AM.03.13156555	Khoy Municipality	Khoy Municipality	13156555
+AR.08.30098	Departamento de Uruguay	Departamento de Uruguay	3427576
+AR.14.54112	Departamento de San Pedro	Departamento de San Pedro	3428569
+AR.03.22140	Departamento de San Fernando	Departamento de San Fernando	3429089
+AR.14.54021	Departamento de Candelaria	Departamento de Candelaria	3435732
+AR.01.06049	Partido de Azul	Partido de Azul	3436197
+AR.14.54007	Departamento de Apóstoles	Departamento de Apostoles	3436309
+AR.23.94014	Departamento de Ushuaia	Departamento de Ushuaia	3833365
+AR.02.10091	Departamento de Santa María	Departamento de Santa Maria	3836129
+AR.21.82119	Departamento de San Lorenzo	Departamento de San Lorenzo	3837090
+AR.05.14140	Departamento de San Justo	Departamento de San Justo	3837121
+AR.01.06595	Partido de Olavarría	Partido de Olavarria	3842669
+AR.16.62042	Departamento de General Roca	Departamento de General Roca	3855061
+AR.21.82042	General López Department	General Lopez Department	3855095
+AR.17.66056	Departamento de General José de San Martín	Departamento de General Jose de San Martin	3855106
+AR.02.10063	Departamento de Fray Mamerto Esquiú	Departamento de Fray Mamerto Esquiu	3855367
+AR.15.58028	Departamento de Collón-Curá	Departamento de Collon-Cura	3860849
+AR.05.14014	Departamento de Capital	Departamento de Capital	3862744
+AR.04.26007	Departamento de Biedma	Departamento de Biedma	3864255
+AR.01.06270	Partido de Ezeiza	Partido de Ezeiza	8063203
+AR.17.66084	La Candelaria	La Candelaria	10231145
+AT.03.325	Politischer Bezirk Zwettl	Politischer Bezirk Zwettl	2760421
+AT.05.506	Politischer Bezirk Zell am See	Politischer Bezirk Zell am See	2760633
+AT.06.617	Politischer Bezirk Weiz	Politischer Bezirk Weiz	2761530
+AT.03.321	Politischer Bezirk Tulln	Politischer Bezirk Tulln	2763265
+AT.04.415	Politischer Bezirk Steyr-Land	Politischer Bezirk Steyr-Land	2764357
+AT.02.206	Politischer Bezirk Spittal an der Drau	Politischer Bezirk Spittal an der Drau	2764785
+AT.03.320	Politischer Bezirk Scheibbs	Politischer Bezirk Scheibbs	2766079
+AT.03.319	Politischer Bezirk Sankt Pölten	Politischer Bezirk Sankt Poelten	2766428
+AT.05.503	Politischer Bezirk Salzburg-Umgebung	Politischer Bezirk Salzburg-Umgebung	2766817
+AT.04.413	Politischer Bezirk Rohrbach	Politischer Bezirk Rohrbach	2767290
+AT.04.412	Politischer Bezirk Ried im Innkreis	Politischer Bezirk Ried im Innkreis	2767470
+AT.07.708	Politischer Bezirk Reutte	Politischer Bezirk Reutte	2767510
+AT.01.109	Politischer Bezirk Oberwart	Politischer Bezirk Oberwart	2769621
+AT.01.107	Politischer Bezirk Neusiedl am See	Politischer Bezirk Neusiedl am See	2770682
+AT.03.318	Politischer Bezirk Neunkirchen	Politischer Bezirk Neunkirchen	2770710
+AT.04.410	Politischer Bezirk Linz-Land	Politischer Bezirk Linz-Land	2772396
+AT.03.314	Politischer Bezirk Lilienfeld	Politischer Bezirk Lilienfeld	2772469
+AT.07.707	Politischer Bezirk Lienz	Politischer Bezirk Lienz	2772504
+AT.06.611	Politischer Bezirk Leoben	Politischer Bezirk Leoben	2772648
+AT.07.705	Politischer Bezirk Kufstein	Politischer Bezirk Kufstein	2773299
+AT.04.409	Politischer Bezirk Kirchdorf an der Krems	Politischer Bezirk Kirchdorf an der Krems	2774389
+AT.07.703	Politischer Bezirk Innsbruck Land	Politischer Bezirk Innsbruck Land	2775219
+AT.07.702	Politischer Bezirk Imst	Politischer Bezirk Imst	2775306
+AT.05.502	Politischer Bezirk Hallein	Politischer Bezirk Hallein	2776950
+AT.06.606	Politischer Bezirk Graz-Umgebung	Politischer Bezirk Graz-Umgebung	2778057
+AT.06.601	Graz Stadt	Graz Stadt	2778058
+AT.03.309	Politischer Bezirk Gmünd	Politischer Bezirk Gmuend	2778438
+AT.04.404	Politischer Bezirk Braunau am Inn	Politischer Bezirk Braunau am Inn	2781519
+AT.03.306	Politischer Bezirk Baden	Politischer Bezirk Baden	2782066
+AT.06.621	Politischer Bezirk Bruck-Mürzzuschlag	Politischer Bezirk Bruck-Muerzzuschlag	8604686
+AU.05.48410	West Torrens	West Torrens	2058592
+AU.02.17310	Tamworth	Tamworth	2147495
+AU.02.15700	Nambucca Valley	Nambucca Valley	2155855
+AU.04.32260	Cassowary Coast	Cassowary Coast	7839350
+AU.02.12750	Eurobodalla	Eurobodalla	7839359
+AU.06.65610	West Coast	West Coast	7839372
+AU.04.35010	Moreton Bay	Moreton Bay	7839376
+AU.04.36510	Scenic Rim	Scenic Rim	7839390
+AU.04.37010	Townsville	Townsville	7839399
+AU.05.42600	Holdfast Bay	Holdfast Bay	7839425
+AU.05.44060	Marion	Marion	7839436
+AU.05.44210	Mid Murray	Mid Murray	7839437
+AU.05.44340	Mitcham	Mitcham	7839438
+AU.05.47910	Tumby Bay	Tumby Bay	7839464
+AU.08.51310	Cambridge	Cambridge	7839478
+AU.08.51330	Canning	Canning	7839479
+AU.08.53430	Fremantle	Fremantle	7839507
+AU.08.53780	Gosnells	Gosnells	7839512
+AU.07.20110	Alpine	Alpine	7839525
+AU.07.21610	Casey	Casey	7839537
+AU.07.22110	East Gippsland	East Gippsland	7839541
+AU.07.22620	Greater Bendigo	Greater Bendigo	7839547
+AU.04.31000	Brisbane	Brisbane	7839562
+AU.04.31820	Bundaberg	Bundaberg	7839564
+AU.04.32250	Carpentaria	Carpentaria	7839568
+AU.04.33430	Gold Coast	Gold Coast	7839581
+AU.04.33960	Ipswich	Ipswich	7839586
+AU.04.34590	Logan	Logan	7839591
+AU.08.56090	Mundaring	Mundaring	7839615
+AU.08.56300	Nannup	Nannup	7839618
+AU.08.58050	Swan	Swan	7839641
+AU.05.40120	Adelaide Hills	Adelaide Hills	7839645
+AU.06.62610	Glenorchy	Glenorchy	7839671
+AU.06.64210	Meander Valley	Meander Valley	7839679
+AU.03.70200	Alice Springs	Alice Springs	7839681
+AU.02.10750	Blacktown	Blacktown	7839694
+AU.02.11400	Cabonne	Cabonne	7839704
+AU.02.11450	Camden	Camden	7839705
+AU.02.11520	Canada Bay	Canada Bay	7839706
+AU.02.11800	Coffs Harbour	Coffs Harbour	7839713
+AU.02.13550	Gunnedah	Gunnedah	7839725
+AU.02.13660	Gwydir	Gwydir	7839727
+AU.02.13800	Hawkesbury	Hawkesbury	7839729
+AU.02.14200	Inverell	Inverell	7839734
+AU.02.14350	Kempsey	Kempsey	7839737
+AU.02.14500	Ku-ring-gai	Ku-ring-gai	7839740
+AU.02.18350	Wingecarribee	Wingecarribee	7839789
+AU.02.18450	Wollongong	Wollongong	7839791
+AU.07.24410	Maroondah	Maroondah	7839804
+AU.07.24970	Monash	Monash	7839809
+AU.07.26490	Surf Coast	Surf Coast	7839826
+AU.07.26610	Swan Hill	Swan Hill	7839827
+AU.07.26890	West Wimmera	West Wimmera	7839832
+AU.07.26980	Whitehorse	Whitehorse	7839833
+AU.06.64810	Sorell	Sorell	7839861
+AU.02.17040	Snowy Monaro	Snowy Monaro	12047262
+AU.02.16490	Queanbeyan-Palerang	Queanbeyan-Palerang	12047265
+AU.04.35740	Noosa	Noosa	12047267
+AU.02.15560	Murrumbidgee	Murrumbidgee	12047278
+AU.02.11570	Canterbury-Bankstown	Canterbury-Bankstown	12047280
+AU.02.11650	Central Coast (NSW)	Central Coast (NSW)	12047281
+AZ.35.409387	Sadarak Rayon	Sadarak Rayon	409387
+AZ.35.7669114	Babek Rayon	Babek Rayon	7669114
+BE.VLG.VOV	Provincie Oost-Vlaanderen	Provincie Oost-Vlaanderen	2789733
+BE.WAL.WNA	Province de Namur	Province de Namur	2790469
+BE.WAL.WLX	Province du Luxembourg	Province du Luxembourg	2791993
+BE.VLG.VLI	Provincie Limburg	Provincie Limburg	2792347
+BE.WAL.WLG	Province de Liège	Province de Liege	2792411
+BE.WAL.WHT	Province du Hainaut	Province du Hainaut	2796741
+BE.VLG.VAN	Provincie Antwerpen	Provincie Antwerpen	2803136
+BE.VLG.VBR	Provincie Vlaams-Brabant	Provincie Vlaams-Brabant	3333250
+BF.09.51	Province du Houet	Province du Houet	2360075
+BF.08.50	Province du Gourma	Province du Gourma	2360223
+BG.40.DOB29	Obshtina Shabla	Obshtina Shabla	727328
+BG.49.PER32	Obshtina Pernik	Obshtina Pernik	728329
+BG.57.SML18	Obshtina Nedelino	Obshtina Nedelino	728850
+BG.52.RAZ17	Obshtina Loznitsa	Obshtina Loznitsa	729528
+BG.59.SZR12	Obshtina Kazanlŭk	Obshtina Kazanluk	730495
+BG.58.SFO34	Obshtina Pravets	Obshtina Pravets	864577
+BG.43.HKV18	Obshtina Madzharovo	Obshtina Madzharovo	864600
+BR.26.4208302	Itapema	Itapema	3460739
+BR.13.2103208	Chapadinha	Chapadinha	6319008
+BR.17.2502508	Boqueirão	Boqueirao	6319047
+BR.05.2932507	Una	Una	6319091
+BR.27.3527603	Luís Antônio	Luis Antonio	6319109
+BR.23.4306304	David Canabarro	David Canabarro	6319137
+BR.23.4315958	Rolador	Rolador	6319172
+BR.24.1100254	Presidente Médici	Presidente Medici	6319244
+BR.31.1709500	Gurupi	Gurupi	6319560
+BR.13.2102507	Cajari	Cajari	6319673
+BR.13.2102804	Carolina	Carolina	6319678
+BR.13.2107456	Olinda Nova do Maranhão	Olinda Nova Do Maranhao	6319752
+BR.13.2114007	Zé Doca	Ze Doca	6319833
+BR.20.2210631	Sebastião Leal	Sebastiao Leal	6320018
+BR.20.2210805	Simplício Mendes	Simplicio Mendes	6320020
+BR.06.2303006	Caridade	Caridade	6320050
+BR.06.2304905	Groaíras	Groairas	6320066
+BR.22.2405207	Janduís	Janduis	6320162
+BR.30.2615102	Terezinha	Terezinha	6320605
+BR.05.2913606	Ilhéus	Ilheus	6320871
+BR.05.2918308	Jitaúna	Jitauna	6320921
+BR.15.3106804	Bias Fortes	Bias Fortes	6321169
+BR.15.3136207	João Monlevade	Joao Monlevade	6321498
+BR.15.3150307	Piedade do Rio Grande	Piedade Do Rio Grande	6321668
+BR.15.3159506	Santa Rita do Itueto	Santa Rita Do Itueto	6321772
+BR.15.3159902	Santo Antônio do Amparo	Santo Antonio Do Amparo	6321776
+BR.08.3200169	Água Doce do Norte	Agua Doce Do Norte	6321931
+BR.08.3202702	Itaguaçu	Itaguacu	6321960
+BR.27.3508207	Buritizal	Buritizal	6322159
+BR.27.3512803	Cosmópolis	Cosmopolis	6322203
+BR.27.3524600	Jacupiranga	Jacupiranga	6322330
+BR.27.3541109	Presidente Alves	Presidente Alves	6322491
+BR.27.3554607	Timburi	Timburi	6322625
+BR.18.4104709	Carlópolis	Carlopolis	6322726
+BR.18.4108809	Guaíra	Guaira	6322786
+BR.18.4128302	Uniflor	Uniflor	6323028
+BR.26.4203105	Caibi	Caibi	6323087
+BR.26.4211009	Mondaí	Mondai	6323196
+BR.26.4211108	Monte Castelo	Monte Castelo	6323198
+BR.26.4211751	Otacílio Costa	Otacilio Costa	6323208
+BR.23.4302808	Caçapava do Sul	Cacapava Do Sul	6323361
+BR.23.4304101	Campos Borges	Campos Borges	6323373
+BR.23.4308656	Garruchos	Garruchos	6323452
+BR.23.4312450	Morro Redondo	Morro Redondo	6323520
+BR.14.5106703	Ponte Branca	Ponte Branca	6323856
+BR.14.5108055	Terra Nova do Norte	Terra Nova Do Norte	6323881
+BR.29.5204706	Campinorte	Campinorte	6323936
+BR.29.5209606	Heitoraí	Heitorai	6323983
+BR.29.5219704	Santa Terezinha de Goiás	Santa Terezinha De Goias	6324084
+BR.29.5220009	São João d'Aliança	Sao Joao D'Alianca	6324087
+BR.05.2927002	Rio Real	Rio Real	6324326
+BR.27.3512902	Cosmorama	Cosmorama	6324335
+BR.27.3550308	São Paulo	Sao Paulo	6324358
+BR.27.3556602	Vera Cruz	Vera Cruz	6324359
+BW.10.11819292	Ngwaketse South	Ngwaketse South	11819292
+BY.03.628034	Grodnenskiy Rayon	Grodnenskiy Rayon	628034
+CA.10.08	Abitibi-Témiscamingue	Abitibi-Temiscamingue	5881941
+CA.08.3557	Algoma	Algoma	5883638
+CA.08.3529	Brant	Brant	5907982
+CA.02.5917	Capital Regional District	Capital Regional District	5916420
+CA.02.5941	Cariboo Regional District	Cariboo Regional District	5916918
+CA.10.05	Estrie	Estrie	5949621
+CA.01.4807031	Flagstaff County	Flagstaff County	5954111
+CA.02.5915	Metro Vancouver Regional District	Metro Vancouver Regional District	5965814
+CA.07.1209	Halifax Regional Municipality	Halifax Regional Municipality	5969424
+CA.04.1308	Kent County	Kent County	5991094
+CA.08.3538	Lambton County	Lambton County	6049019
+CA.10.16	Montérégie	Monteregie	6076966
+CA.09.1102	Queens County	Queens County	6115098
+CA.04.1304	Queens County	Queens County	6115101
+CA.08.3547	Renfrew County	Renfrew County	6119449
+CA.02.5933	Thompson-Nicola Regional District	Thompson-Nicola Regional District	6165501
+CA.08.3507	United Counties of Leeds and Grenville	United Counties of Leeds and Grenville	6172001
+CA.08.3502	Comtés unis de Prescott et Russell	Comtes unis de Prescott et Russell	6172002
+CA.01.4816037	Wood Buffalo	Wood Buffalo	6184011
+CA.04.1310	York County	York County	6185557
+CA.10.01	Bas-Saint-Laurent	Bas-Saint-Laurent	6691318
+CA.08.3520	Toronto county	Toronto county	8133394
+CA.10.17	Centre-du-Québec	Centre-du-Quebec	8449526
+CA.08.3506	Ottawa	Ottawa	8581623
+CA.01.4811061	Edmonton	Edmonton	11807182
+CA.01.4811048	Stony Plain	Stony Plain	11807229
+CA.13.11995137	North Slave Region	North Slave Region	11995137
+CA.11.4715028	Waldheim	Waldheim	12822877
+CA.11.4706027	Regina	Regina	12823358
+CD.11.07	Oicha	Oicha	8260605
+CH.VS.2307	Martigny District	Martigny District	2659752
+CH.AG.1910	Bezirk Zofingen	Bezirk Zofingen	6458746
+CH.ZH.109	Bezirk Uster	Bezirk Uster	6458751
+CH.ZH.111	Bezirk Dietikon	Bezirk Dietikon	6458760
+CH.NW.700	Nidwalden	Nidwalden	6458762
+CH.TI.2105	Lugano District	Lugano District	6458771
+CH.JU.2603	Porrentruy District	Porrentruy District	6458776
+CH.GE.2500	Geneva	Geneva	6458783
+CH.UR.400	Uri	Uri	6458799
+CH.ZH.110	Bezirk Winterthur	Bezirk Winterthur	6458808
+CH.AG.1901	Bezirk Aarau	Bezirk Aarau	6458846
+CH.ZH.106	Bezirk Horgen	Bezirk Horgen	6458847
+CH.BL.1303	Bezirk Liestal	Bezirk Liestal	6458854
+CH.SO.1108	Bezirk Olten	Bezirk Olten	6458893
+CH.SG.1727	Wahlkreis Toggenburg	Wahlkreis Toggenburg	7285001
+CH.VD.2223	Gros-de-Vaud District	Gros-de-Vaud District	7285003
+CH.VD.2224	Jura-Nord vaudois District	Jura-Nord vaudois District	7285004
+CH.VD.2230	Riviera-Pays-d'Enhaut District	Riviera-Pays-d'Enhaut District	7285009
+CH.BE.250	Interlaken-Oberhasli District	Interlaken-Oberhasli District	8260139
+CH.BE.241	Bernese Jura	Bernese Jura	8260140
+CH.BE.244	Oberaargau	Oberaargau	8260141
+CH.GR.1850	Region Surselva	Region Surselva	11611648
+CH.JU.2604	Moutier	Moutier	13561769
+CI.97.2597334	Bafing	Bafing	2597334
+CI.76.11153076	Nawa	Nawa	11153076
+CI.94.11153078	Indénié-Djuablin	Indenie-Djuablin	11153078
+CI.95.11153153	Lôh-Djiboua	Loh-Djiboua	11153153
+CI.81.11153155	Iffou	Iffou	11153155
+CI.81.11153156	Moronou	Moronou	11153156
+CI.82.11153161	Grands-Ponts	Grands-Ponts	11153161
+CI.78.11153163	Cavally	Cavally	11153163
+CI.78.11153164	Guémon	Guemon	11153164
+CI.78.11153165	Tonkpi	Tonkpi	11153165
+CI.96.11153166	Haut-Sassandra	Haut-Sassandra	11153166
+CI.87.11153169	Poro	Poro	11153169
+CI.90.11153170	Gbêkê	Gbeke	11153170
+CI.90.11153171	Hambol	Hambol	11153171
+CI.92.11153176	Gontougo	Gontougo	11153176
+CL.03.23	Provincia de Tocopilla	Provincia de Tocopilla	3869715
+CL.12.136	Provincia de Talagante	Provincia de Talagante	3870304
+CL.01.54	Petorca Province	Petorca Province	3876415
+CL.14.104	Provincia de Palena	Provincia de Palena	8181714
+CL.18.161	Provincia de Diguillín	Provincia de Diguillin	11979370
+CN.14.5405	Shannan Diqu	Shannan Diqu	1280019
+CN.14.5403	Qamdo Shi	Qamdo Shi	1280280
+CN.14.5404	Nyingchi Prefecture	Nyingchi Prefecture	1280390
+CN.14.5406	Nagqu Shi	Nagqu Shi	1280515
+CN.14.5401	Lhasa Shi	Lhasa Shi	1280735
+CN.13.6530	Kezilesu	Kezilesu	1280828
+CN.15.6209	Jiuquan Shi	Jiuquan Shi	1280931
+CN.06.6326	Golog Tibetan Autonomous Prefecture	Golog Tibetan Autonomous Prefecture	1281178
+CN.29.5331	Dehong Daizu Jingpozu Zizhizhou	Dehong Daizu Jingpozu Zizhizhou	1281381
+CN.13.6542	Tacheng Diqu	Tacheng Diqu	1529166
+CN.13.6543	Aletai Diqu	Aletai Diqu	1529650
+CN.30.4404	Zhuhai Shi	Zhuhai Shi	1783950
+CN.09.4101	Zhengzhou Shi	Zhengzhou Shi	1784657
+CN.29.5306	Zhaotong Shi	Zhaotong Shi	1784839
+CN.30.4412	Zhaoqing Shi	Zhaoqing Shi	1784852
+CN.30.4408	Zhanjiang Shi	Zhanjiang Shi	1784987
+CN.07.3506	Zhangzhou Shi	Zhangzhou Shi	1785017
+CN.11.4309	Yiyang Shi	Yiyang Shi	1786419
+CN.03.3606	Yingtan Shi	Yingtan Shi	1786576
+CN.03.3609	Yichun Shi	Yichun Shi	1786745
+CN.25.3706	Yantai Shi	Yantai Shi	1787083
+CN.04.3210	Yangzhou Shi	Yangzhou Shi	1787226
+CN.30.4417	Yangjiang Shi	Yangjiang Shi	1787530
+CN.01.3418	Xuancheng Shi	Xuancheng Shi	1788080
+CN.12.4209	Xiaogan	Xiaogan	1790253
+CN.26.6104	Xianyang Shi	Xianyang Shi	1790352
+CN.26.6101	Xi’an Shi	Xi'an Shi	1790384
+CN.11.4331	Xiangxi Tujiazu Miaozu Zizhizhou	Xiangxi Tujiazu Miaozu Zizhizhou	1790468
+CN.12.4206	Xiangyang	Xiangyang	1790585
+CN.04.3202	Wuxi Shi	Wuxi Shi	1790902
+CN.12.4201	Wuhan Shi	Wuhan Shi	1791243
+CN.02.3303	Wenzhou Shi	Wenzhou Shi	1791385
+CN.25.3710	Weihai Shi	Weihai Shi	1791671
+CN.25.3707	Weifang Shi	Weifang Shi	1791680
+CN.15.6205	Tianshui Shi	Tianshui Shi	1792891
+CN.04.3212	Taizhou Shi	Taizhou Shi	1793502
+CN.02.3310	Taizhou Shi	Taizhou Shi	1793504
+CN.12.4213	Suizhou Shi	Suizhou Shi	1793878
+CN.29.5308	Pu'er City	Pu'er City	1794208
+CN.10.1301	Shijiazhuang Shi	Shijiazhuang Shi	1795266
+CN.30.4403	Shenzhen	Shenzhen	1795563
+CN.02.3306	Shaoxing Shi	Shaoxing Shi	1795854
+CN.30.4402	Shaoguan Shi	Shaoguan Shi	1795873
+CN.07.3504	Sanming Shi	Sanming Shi	1796662
+CN.02.3308	Quzhou Shi	Quzhou Shi	1797262
+CN.30.4418	Qingyuan Shi	Qingyuan Shi	1797626
+CN.15.6210	Qingyang Shi	Qingyang Shi	1797652
+CN.25.3702	Qingdao Shi	Qingdao Shi	1797926
+CN.18.5226	Qiandongnan Miao and Dong Autonomous Prefecture	Qiandongnan Miao and Dong Autonomous Prefecture	1798360
+CN.03.3603	Pingxiang Shi	Pingxiang Shi	1798652
+CN.09.4104	Pingdingshan Shi	Pingdingshan Shi	1798826
+CN.07.3509	Ningde Shi	Ningde Shi	1799392
+CN.02.3302	Ningbo Shi	Ningbo Shi	1799395
+CN.04.3206	Nantong Shi	Nantong Shi	1799719
+CN.07.3507	Nanping Shi	Nanping Shi	1799838
+CN.16.4501	Nanning Shi	Nanning Shi	1799866
+CN.04.3201	Nanjing Shi	Nanjing Shi	1799960
+CN.30.4414	Meizhou Shi	Meizhou Shi	1800794
+CN.09.4103	Luoyang Shi	Luoyang Shi	1801785
+CN.07.3508	Longyan Shi	Longyan Shi	1802274
+CN.15.6212	Longnan Shi	Longnan Shi	1802494
+CN.02.3311	Lishui Shi	Lishui Shi	1803243
+CN.29.5301	Kunming Shi	Kunming Shi	1804649
+CN.09.4102	Kaifeng Shi	Kaifeng Shi	1804878
+CN.02.3307	Jinhua Shi	Jinhua Shi	1805525
+CN.12.4210	Jingzhou Shi	Jingzhou Shi	1805539
+CN.12.4208	Jingmen Shi	Jingmen Shi	1805610
+CN.03.3602	Jingdezhen Shi	Jingdezhen Shi	1805679
+CN.30.4452	Jieyang Shi	Jieyang Shi	1805830
+CN.03.3608	Ji’an Shi	Ji'an Shi	1806430
+CN.30.4413	Huizhou Shi	Huizhou Shi	1806783
+CN.12.4211	Huanggang Shi	Huanggang Shi	1807500
+CN.29.5325	Honghe Hanizu Yizu Zizhizhou	Honghe Hanizu Yizu Zizhizhou	1808130
+CN.30.4416	Heyuan Shi	Heyuan Shi	1808200
+CN.01.3401	Hefei Shi	Hefei Shi	1808721
+CN.16.4512	Hechi Shi	Hechi Shi	1808757
+CN.26.6107	Hanzhong Shi	Hanzhong Shi	1808856
+CN.06.6325	Hainan Zangzu Zizhizhou	Hainan Zangzu Zizhizhou	1809051
+CN.03.3607	Ganzhou Shi	Ganzhou Shi	1810636
+CN.15.6230	Gannan Zangzu Zizhizhou	Gannan Zangzu Zizhizhou	1810686
+CN.07.3501	Fuzhou Shi	Fuzhou Shi	1810815
+CN.03.3610	Fuzhou Shi	Fuzhou Shi	1810818
+CN.30.4419	Dongguan Shi	Dongguan Shi	1812532
+CN.15.6211	Dingxi Shi	Dingxi Shi	1812743
+CN.11.4308	Zhangjiajie Shi	Zhangjiajie Shi	1813170
+CN.29.5323	Chuxiong Yizu Zizhizhou	Chuxiong Yizu Zizhizhou	1814758
+CN.10.1306	Baoding Shi	Baoding Shi	1816969
+CN.32.5132	Aba Zangzu Qiangzu Zizhizhou	Aba Zangzu Qiangzu Zizhizhou	1818175
+CN.04.3205	Suzhou Shi	Suzhou Shi	1881771
+CN.19.2108	Yingkou	Yingkou	2033369
+CN.05.2224	Yanbian Chaoxianzu Zizhizhou	Yanbian Chaoxianzu Zizhizhou	2033525
+CN.05.2205	Tonghua Shi	Tonghua Shi	2034413
+CN.08.2312	Suihua Shi	Suihua Shi	2034654
+CN.08.2302	Qiqihar Shi	Qiqihar Shi	2035264
+CN.08.2310	Mudanjiang Shi	Mudanjiang Shi	2035713
+CN.05.2202	Jilin Shi	Jilin Shi	2036499
+CN.08.2308	Jiamusi Shi	Jiamusi Shi	2036580
+CN.20.1507	Hulunbuir Region	Hulunbuir Region	2036660
+CN.20.1501	Hohhot Shi	Hohhot Shi	2036891
+CN.20.1522	Hinggan Meng	Hinggan Meng	2036898
+CN.08.2301	Harbin Shi	Harbin Shi	2037012
+CN.24.1406	Shuozhou Shi	Shuozhou Shi	6642609
+CN.16.4511	Hezhou Shi	Hezhou Shi	7909224
+CN.32.5120	Ziyang Shi	Ziyang Shi	8594180
+CN.33.8739734	Chongqing	Chongqing	8739734
+CN.11.4311	Yongzhou	Yongzhou	11287265
+CN.22.11876380	Beijing	Beijing	11876380
+CN.12.12324193	Tianmen	Tianmen	12324193
+CN.31.12324196	Dongfang City	Dongfang City	12324196
+CN.28.12324202	Tianjin Municipality	Tianjin Municipality	12324202
+CN.23.12324204	Shanghai Municipality	Shanghai Municipality	12324204
+CO.33.25793	Tausa	Tausa	3667352
+CO.36.15664	San José de Pare	San Jose de Pare	3669542
+CO.12.23678	San Carlos	San Carlos	3670009
+CO.28.73675	San Antonio	San Antonio	3670198
+CO.20.52621	Roberto Payán	Roberto Payan	3670681
+CO.33.25580	Pulí	Puli	3671280
+CO.26.68468	Molagavita	Molagavita	3674619
+CO.19.50318	Guamal	Guamal	3681607
+CO.20.52019	Albán	Alban	3690268
+CO.02.05658	San José de La Montaña	San Jose de La Montana	9172236
+CO.17.44855	Urumita	Urumita	9172388
+CO.11.27810	Unión Panamericana	Union Panamericana	9179543
+CO.37.17665	San José	San Jose	9609549
+CR.01.213	Upala	Upala	3621152
+CR.04.410	Sarapiquí	Sarapiqui	3621497
+CR.08.101	San José	San Jose	3621840
+CU.12.3213	Municipio de Sagua de Tánamo	Municipio de Sagua de Tanamo	3541444
+CU.16.2604	Municipio de Encrucijada	Municipio de Encrucijada	3559414
+CU.02.2304	La Habana Vieja	La Habana Vieja	11288073
+CU.07.2907	Majagua	Majagua	11288187
+CV.21.11996050	Sao Joao Baptista	Sao Joao Baptista	11996050
+CV.18.11996051	Sao Lourenco	Sao Lourenco	11996051
+CZ.78.0647	Okres Znojmo	Okres Znojmo	3061343
+CZ.90.0723	Okres Vsetín	Okres Vsetin	3062338
+CZ.90.0722	Okres Uherské Hradiště	Okres Uherske Hradiste	3063738
+CZ.83.0514	Okres Semily	Okres Semily	3066219
+CZ.82.0524	Okres Rychnov nad Kněžnou	Okres Rychnov nad Kneznou	3066502
+CZ.88.020B	Okres Příbram	Okres Pribram	3067540
+CZ.88.020A	Okres Praha-západ	Okres Praha-zapad	3067692
+CZ.88.0209	Okres Praha-východ	Okres Praha-vychod	3067693
+CZ.79.0315	Okres Prachatice	Okres Prachatice	3067712
+CZ.87.0325	Okres Plzeň-sever	Okres Plzen-sever	3068157
+CZ.86.0532	Okres Pardubice	Okres Pardubice	3068581
+CZ.84.0712	Okres Olomouc	Okres Olomouc	3069010
+CZ.85.0804	Okres Nový Jičín	Okres Novy Jicin	3069304
+CZ.89.0425	Okres Most	Okres Most	3070290
+CZ.89.0424	Okres Louny	Okres Louny	3071506
+CZ.88.0205	Okres Kutná Hora	Okres Kutna Hora	3072462
+CZ.88.0203	Okres Kladno	Okres Kladno	3073698
+CZ.81.0412	Okres Karlovy Vary	Okres Karlovy Vary	3073802
+CZ.80.0632	Okres Jihlava	Okres Jihlava	3074197
+CZ.82.0522	Okres Jičín	Okres Jicin	3074205
+CZ.85.0801	Okres Bruntál	Okres Bruntal	3078544
+CZ.78.0643	Okres Brno-venkov	Okres Brno-venkov	3078607
+CZ.78.0644	Okres Břeclav	Okres Breclav	3078772
+CZ.88.0201	Okres Benešov	Okres Benesov	3079506
+CZ.84.0711	Okres Jeseník	Okres Jesenik	3337501
+CZ.52.8378785	Praha 16	Praha 16	8378785
+DE.02.096	Regierungsbezirk Unterfranken	Regierungsbezirk Unterfranken	2819564
+DE.02.097	Swabia	Swabia	2835521
+DE.02.093	Upper Palatinate	Upper Palatinate	2859444
+DE.02.094	Upper Franconia	Upper Franconia	2860681
+DE.02.091	Upper Bavaria	Upper Bavaria	2861322
+DE.02.092	Lower Bavaria	Lower Bavaria	2863622
+DE.07.055	Regierungsbezirk Münster	Regierungsbezirk Muenster	2867539
+DE.02.095	Regierungsbezirk Mittelfranken	Regierungsbezirk Mittelfranken	2870736
+DE.07.053	Regierungsbezirk Köln	Regierungsbezirk Koeln	2886241
+DE.05.066	Regierungsbezirk Kassel	Regierungsbezirk Kassel	2892513
+DE.01.083	Freiburg Region	Freiburg Region	2925180
+DE.05.064	Regierungsbezirk Darmstadt	Regierungsbezirk Darmstadt	2938912
+DE.07.059	Regierungsbezirk Arnsberg	Regierungsbezirk Arnsberg	2955470
+DE.01.082	Karlsruhe Region	Karlsruhe Region	3214104
+DE.01.081	Regierungsbezirk Stuttgart	Regierungsbezirk Stuttgart	3214105
+DE.01.084	Tübingen Region	Tuebingen Region	3214106
+DE.05.065	Regierungsbezirk Gießen	Regierungsbezirk Giessen	3220941
+DK.17.185	Tårnby Kommune	Tarnby Kommune	2611861
+DK.21.479	Svendborg Kommune	Svendborg Kommune	2612044
+DK.17.101	København	Kobenhavn	2618424
+DK.17.223	Hørsholm Kommune	Horsholm Kommune	2619762
+DK.17.219	Hillerød Kommune	Hillerod Kommune	2620321
+DK.18.751	Aarhus Kommune	Aarhus Kommune	2624647
+DK.21.580	Aabenraa Kommune	Aabenraa Kommune	2625068
+DK.17.260	Halsnæs Kommune	Halsnaes Kommune	6543941
+DO.15.1506	Villa Vásquez	Villa Vasquez	3491906
+DO.06.0601	San Francisco de Macorís	San Francisco de Macoris	3493147
+DO.01.0205	Peralta	Peralta	3495021
+DO.21.2403	Fantino	Fantino	3505779
+DO.01.0209	Guayabal	Guayabal	11154533
+DO.33.2107	San Gregorio De Nigua	San Gregorio De Nigua	11154557
+DZ.14.2506041	Daïra d’Azazga	Daira d'Azazga	2506041
+DZ.29.2508001	Daïra d’Aïn M’lila	Daira d'Ain M'lila	2508001
+DZ.15.12952543	Mansourah	Mansourah	12952543
+DZ.06.12952720	Chellalat El Adhaoura	Chellalat El Adhaoura	12952720
+EC.09.0804	Cantón Quinindé	Canton Quininde	3652499
+EC.09.0803	Cantón Muisne	Canton Muisne	3653966
+EC.18.1703	Cantón Mejía	Canton Mejia	3654259
+EC.07.0501	Latacunga	Latacunga	3654869
+EC.14.1306	Jipijapa	Jipijapa	3655445
+EC.14.1303	Chone	Chone	3659138
+EC.05.0402	Canton Bolivar	Canton Bolivar	9155065
+EC.08.0703	Atahualpa	Atahualpa	10792445
+EC.14.1320	Jama	Jama	10792478
+EE.01.0304	Kiili vald	Kiili vald	7522304
+EE.01.0338	Kose vald	Kose vald	7522317
+EE.11.0809	Tori vald	Tori vald	7522394
+EE.01.0653	Rae vald	Rae vald	7522418
+EE.21.0917	Võru vald	Voru vald	7522483
+ES.60.V	Província de València	Provincia de Valencia	2509951
+ES.54.TO	Province of Toledo	Province of Toledo	2510407
+ES.51.SE	Provincia de Sevilla	Provincia de Sevilla	2510910
+ES.53.TF	Provincia de Santa Cruz de Tenerife	Provincia de Santa Cruz de Tenerife	2511173
+ES.51.MA	Provincia de Málaga	Provincia de Malaga	2514254
+ES.53.GC	Provincia de Las Palmas	Provincia de Las Palmas	2515271
+ES.51.J	Provincia de Jaén	Provincia de Jaen	2516394
+ES.51.GR	Provincia de Granada	Provincia de Granada	2517115
+ES.54.CU	Provincia de Cuenca	Provincia de Cuenca	2519034
+ES.54.CR	Provincia de Ciudad Real	Provincia de Ciudad Real	2519401
+ES.57.CC	Provincia de Cáceres	Provincia de Caceres	2520610
+ES.51.AL	Almería	Almeria	2521883
+ES.60.A	Provincia de Alicante	Provincia de Alicante	2521976
+ES.54.AB	Provincia de Albacete	Provincia de Albacete	2522257
+ES.52.Z	Provincia de Zaragoza	Provincia de Zaragoza	3104323
+ES.55.ZA	Provincia de Zamora	Provincia de Zamora	3104341
+ES.59.BI	Bizkaia	Bizkaia	3104469
+ES.55.VA	Provincia de Valladolid	Provincia de Valladolid	3106671
+ES.52.TE	Provincia de Teruel	Provincia de Teruel	3108125
+ES.56.T	Província de Tarragona	Provincia de Tarragona	3108287
+ES.55.SG	Provincia de Segovia	Provincia de Segovia	3109254
+ES.39.S	Provincia de Cantabria	Provincia de Cantabria	3109716
+ES.55.SA	Provincia de Salamanca	Provincia de Salamanca	3111107
+ES.58.PO	Provincia de Pontevedra	Provincia de Pontevedra	3113208
+ES.55.P	Provincia de Palencia	Provincia de Palencia	3114530
+ES.58.OR	Provincia de Ourense	Provincia de Ourense	3114964
+ES.58.LU	Provincia de Lugo	Provincia de Lugo	3117813
+ES.55.LE	Provincia de León	Provincia de Leon	3118528
+ES.58.C	Provincia da Coruña	Provincia da Coruna	3119840
+ES.52.HU	Provincia de Huesca	Provincia de Huesca	3120513
+ES.54.GU	Provincia de Guadalajara	Provincia de Guadalajara	3121069
+ES.55.BU	Provincia de Burgos	Provincia de Burgos	3127460
+ES.56.B	Província de Barcelona	Provincia de Barcelona	3128759
+ES.55.AV	Provincia de Ávila	Provincia de Avila	3129138
+ES.56.GI	Província de Girona	Provincia de Girona	6355230
+ES.56.L	Província de Lleida	Provincia de Lleida	6355231
+ES.27.LO	Provincia de La Rioja	Provincia de La Rioja	6355232
+ES.29.M	Provincia de Madrid	Provincia de Madrid	6355233
+ES.31.MU	Murcia	Murcia	6355234
+ES.32.NA	Provincia de Navarra	Provincia de Navarra	6355235
+ES.07.PM	Illes Balears	Illes Balears	6424360
+FI.12.125	Pielisen Karjala	Pielisen Karjala	9610653
+FI.14.142	Seinäjoki	Seinaejoki	9610663
+FI.15.154	Jakobstadsregionen	Jakobstadsregionen	9610669
+FI.17.171	Oulu	Oulu	9610672
+FI.02.023	Turku	Turku	9610674
+FI.02.025	Loimaa	Loimaa	9610676
+FI.01.011	Helsinki sub-region	Helsinki sub-region	9610677
+FI.06.064	Tampere	Tampere	9610686
+FI.09.093	Imatra	Imatra	9610693
+FI.18.182	Kajaani	Kajaani	9610704
+FJ.01.12	Rewa Province	Rewa Province	2198876
+FO.SU.44	Hvalbøur	Hvalbour	2619592
+FR.11.78	Yvelines	Yvelines	2967196
+FR.44.88	Vosges	Vosges	2967681
+FR.11.75	Paris	Paris	2968815
+FR.75.86	Vienne	Vienne	2969280
+FR.52.85	Vendée	Vendee	2970140
+FR.93.84	Département du Vaucluse	Departement du Vaucluse	2970554
+FR.93.83	Var	Var	2970749
+FR.11.95	Val d'Oise	Val d'Oise	2971071
+FR.11.94	Val-de-Marne	Val-de-Marne	2971090
+FR.76.82	Tarn-et-Garonne	Tarn-et-Garonne	2973357
+FR.76.81	Tarn	Tarn	2973362
+FR.32.80	Somme	Somme	2974304
+FR.28.76	Seine-Maritime	Seine-Maritime	2975248
+FR.11.77	Seine-et-Marne	Seine-et-Marne	2975249
+FR.84.73	Savoie	Savoie	2975517
+FR.52.72	Sarthe	Sarthe	2975926
+FR.27.71	Saône-et-Loire	Saone-et-Loire	2976082
+FR.76.66	Pyrénées-Orientales	Pyrenees-Orientales	2984885
+FR.75.64	Pyrénées-Atlantiques	Pyrenees-Atlantiques	2984887
+FR.84.63	Puy-de-Dôme	Puy-de-Dome	2984986
+FR.84.69	Rhône	Rhone	2987410
+FR.32.62	Pas-de-Calais	Pas-de-Calais	2988430
+FR.28.61	Orne	Orne	2989247
+FR.32.60	Oise	Oise	2989663
+FR.32.59	Département du Nord	Departement du Nord	2990129
+FR.44.57	Moselle	Moselle	2991627
+FR.53.56	Morbihan	Morbihan	2991879
+FR.44.54	Meurthe et Moselle	Meurthe et Moselle	2994111
+FR.52.53	Mayenne	Mayenne	2994932
+FR.44.51	Marne	Marne	2995603
+FR.28.50	Manche	Manche	2996268
+FR.52.49	Maine-et-Loire	Maine-et-Loire	2996663
+FR.75.47	Lot-et-Garonne	Lot-et-Garonne	2997523
+FR.76.46	Lot	Lot	2997524
+FR.24.41	Loire-et-Cher	Loire-et-Cher	2997856
+FR.24.45	Loiret	Loiret	2997857
+FR.52.44	Loire-Atlantique	Loire-Atlantique	2997861
+FR.84.42	Loire	Loire	2997870
+FR.75.40	Landes	Landes	3007866
+FR.27.39	Jura	Jura	3012051
+FR.84.38	Isère	Isere	3012715
+FR.24.37	Indre-et-Loire	Indre-et-Loire	3012804
+FR.24.36	Indre	Indre	3012805
+FR.53.35	Ille-et-Vilaine	Ille-et-Vilaine	3012849
+FR.76.34	Hérault	Herault	3013500
+FR.44.68	Haut-Rhin	Haut-Rhin	3013663
+FR.76.65	Hautes-Pyrénées	Hautes-Pyrenees	3013726
+FR.84.74	Haute-Savoie	Haute-Savoie	3013736
+FR.27.70	Haute-Saône	Haute-Saone	3013737
+FR.93.05	Hautes-Alpes	Hautes-Alpes	3013738
+FR.44.52	Haute-Marne	Haute-Marne	3013757
+FR.76.31	Upper Garonne	Upper Garonne	3013767
+FR.75.33	Gironde	Gironde	3015948
+FR.76.32	Gers	Gers	3016194
+FR.76.30	Gard	Gard	3016670
+FR.53.29	Finistère	Finistere	3018471
+FR.24.28	Eure-et-Loir	Eure-et-Loir	3019316
+FR.28.27	Eure	Eure	3019317
+FR.11.91	Essonne	Essonne	3019599
+FR.84.26	Drôme	Drome	3020781
+FR.27.25	Doubs	Doubs	3020989
+FR.75.24	Dordogne	Dordogne	3021042
+FR.75.79	Deux-Sèvres	Deux-Sevres	3021501
+FR.75.23	Creuse	Creuse	3022516
+FR.53.22	Côtes-d'Armor	Cotes-d'Armor	3023414
+FR.27.21	Cote d'Or	Cote d'Or	3023423
+FR.24.18	Cher	Cher	3025480
+FR.75.17	Charente-Maritime	Charente-Maritime	3026644
+FR.28.14	Calvados	Calvados	3029094
+FR.93.13	Bouches-du-Rhône	Bouches-du-Rhone	3031359
+FR.27.90	Territoire de Belfort	Territoire de Belfort	3033789
+FR.44.67	Bas-Rhin	Bas-Rhin	3034720
+FR.76.12	Aveyron	Aveyron	3035691
+FR.76.11	Aude	Aude	3036264
+FR.44.10	Aube	Aube	3036420
+FR.76.09	Ariège	Ariege	3036965
+FR.44.08	Ardennes	Ardennes	3037136
+FR.84.07	Ardèche	Ardeche	3037147
+FR.93.06	Alpes-Maritimes	Alpes-Maritimes	3038049
+FR.84.03	Allier	Allier	3038111
+FR.32.02	Aisne	Aisne	3038375
+FR.84.01	Ain	Ain	3038422
+GB.WLS.Z4	Wrexham	Wrexham	2633484
+GB.ENG.P9	Royal Borough of Windsor and Maidenhead	Royal Borough of Windsor and Maidenhead	2633840
+GB.ENG.P8	Wiltshire	Wiltshire	2633868
+GB.SCT.W9	West Lothian	West Lothian	2634354
+GB.SCT.W8	Eilean Siar	Eilean Siar	2634428
+GB.ENG.N7	Surrey	Surrey	2636512
+GB.ENG.N5	Suffolk	Suffolk	2636561
+GB.ENG.M9	Staffordshire	Staffordshire	2637141
+GB.ENG.M3	Somerset	Somerset	2637532
+GB.ENG.L6	Shropshire	Shropshire	2638655
+GB.ENG.L4	District of Rutland	District of Rutland	2638918
+GB.WLS.Y8	Sir Powys	Sir Powys	2639944
+GB.ENG.K2	Oxfordshire	Oxfordshire	2640726
+GB.ENG.J7	North Yorkshire	North Yorkshire	2641209
+GB.ENG.J6	Northumberland	Northumberland	2641235
+GB.ENG.I9	Norfolk	Norfolk	2641455
+GB.ENG.H7	Lincolnshire	Lincolnshire	2644486
+GB.ENG.H5	Leicestershire	Leicestershire	2644667
+GB.ENG.H2	Lancashire	Lancashire	2644974
+GB.ENG.F8	Hertfordshire	Hertfordshire	2647043
+GB.ENG.F7	Herefordshire	Herefordshire	2647071
+GB.ENG.F2	Hampshire	Hampshire	2647554
+GB.WLS.Y2	Gwynedd	Gwynedd	2647716
+GB.ENG.GLA	Greater London	Greater London	2648110
+GB.SCT.V1	Fife	Fife	2649469
+GB.ENG.E4	Essex	Essex	2649889
+GB.ENG.E2	East Sussex	East Sussex	2650328
+GB.ENG.E1	East Riding of Yorkshire	East Riding of Yorkshire	2650345
+GB.ENG.D8	County Durham	County Durham	2650629
+GB.SCT.U2	Dumfries and Galloway	Dumfries and Galloway	2650797
+GB.ENG.D6	Dorset	Dorset	2651079
+GB.ENG.D4	Devon	Devon	2651292
+GB.ENG.C6	Cornwall	Cornwall	2652355
+GB.ENG.C3	Cambridgeshire	Cambridgeshire	2653940
+GB.ENG.B9	Buckinghamshire	Buckinghamshire	2654408
+GB.SCT.T6	Aberdeenshire	Aberdeenshire	2657830
+GB.ENG.A3	Barnsley	Barnsley	3333122
+GB.ENG.G5	Kent	Kent	3333158
+GB.ENG.H8	Liverpool	Liverpool	3333167
+GB.ENG.I3	Medway	Medway	3333170
+GB.ENG.J3	North Lincolnshire	North Lincolnshire	3333176
+GB.ENG.K3	Peterborough	Peterborough	3333180
+GB.ENG.L3	Rotherham	Rotherham	3333189
+GB.ENG.L7	Sandwell	Sandwell	3333191
+GB.ENG.M6	South Gloucestershire	South Gloucestershire	3333198
+GB.SCT.U4	East Ayrshire	East Ayrshire	3333226
+GB.SCT.U7	East Renfrewshire	East Renfrewshire	3333228
+GB.SCT.V8	North Lanarkshire	North Lanarkshire	3333233
+GB.WLS.X3	Bridgend county borough	Bridgend county borough	3333239
+GB.WLS.X8	Conwy	Conwy	3333242
+GB.WLS.Y5	Neath Port Talbot	Neath Port Talbot	3333245
+GB.SCT.T8	Argyll and Bute	Argyll and Bute	6457407
+GB.ENG.Z5	Bedford	Bedford	7290534
+GB.ENG.Z6	Central Bedfordshire	Central Bedfordshire	7290535
+GB.ENG.Z8	Cheshire West and Chester	Cheshire West and Chester	7290537
+GB.NIR.N09000011	Ards and North Down	Ards and North Down	11353074
+GB.NIR.N09000010	Newry Mourne and Down	Newry Mourne and Down	11353077
+GB.NIR.N09000008	Mid and East Antrim	Mid and East Antrim	11353078
+GB.ENG.AA	Bournemouth, Christchurch and Poole Council	Bournemouth, Christchurch and Poole Council	12165737
+GB.ENG.WNH	West Northamptonshire	West Northamptonshire	13192427
+GE.68.611676	Tetritsqaro Municipality	Tetritsqaro Municipality	611676
+GE.02.614611	Gali District	Gali District	614611
+GE.71.615141	Chkhorotsqu Municipality	Chkhorotsqu Municipality	615141
+GH.14.720	Pru	Pru	7647499
+GH.12.707	Tano North	Tano North	7649052
+GN.K.39	Siguiri Prefecture	Siguiri Prefecture	2415702
+GR.ESYE14.22	Trikala	Trikala	252661
+GR.ESYE21.19	Nomós Prevézis	Nomos Prevezis	254695
+GR.ESYE25.40	Nomós Messinías	Nomos Messinias	257149
+GR.ESYE14.21	Nomós Larísis	Nomos Larisis	258575
+GR.ESYE42.49	Nomós Kykládon	Nomos Kykladon	259819
+GR.ESYE43.45	Heraklion Regional Unit	Heraklion Regional Unit	261741
+GR.ESYE21.17	Nomós Ioannínon	Nomos Ioanninon	261777
+GR.ESYE23.39	Nomós Ileías	Nomos Ileias	261797
+GR.ESYE24.29	Nomós Fthiótidos	Nomos Fthiotidos	262187
+GR.ESYE42.47	Dodecanese	Dodecanese	263021
+GR.ESYE25.36	Argolida	Argolida	264673
+GR.ESYE31.96	Nomós Piraiós	Nomos Piraios	406101
+GR.ESYE31.98	Nomarchía Anatolikís Attikís	Nomarchia Anatolikis Attikis	445406
+GR.ESYE31.99	Nomarchía Athínas	Nomarchia Athinas	445408
+GR.ESYE12.13	Nomós Thessaloníkis	Nomos Thessalonikis	734075
+GR.ESYE12.07	Nomós Péllis	Nomos Pellis	734725
+GR.ESYE12.15	Nomós Chalkidikís	Nomos Chalkidikis	735804
+GR.ESYE12.12	Nomós Imathías	Nomos Imathias	736120
+GT.12.1702	Municipio de San José	Municipio de San Jose	3590058
+GT.06.509	Municipio de San José	Municipio de San Jose	3590059
+GT.11.2204	Municipio de Agua Blanca	Municipio de Agua Blanca	3599963
+GW.11.11996003	Sector Autonomo de Bissau	Sector Autonomo de Bissau	11996003
+HN.18.1801	Yoro	Yoro	3600197
+HN.06.0510	Santa Cruz de Yojoa	Santa Cruz de Yojoa	3601628
+HN.05.0420	San Pedro de Copán	San Pedro de Copan	3601815
+HN.05.0417	San José	San Jose	3602093
+HN.12.1212	San José	San Jose	3602160
+HN.14.1410	San Fernando	San Fernando	3602340
+HN.02.0607	Marcovia	Marcovia	3605001
+HN.01.0105	La Masica	La Masica	3607421
+HN.16.1611	Ilama	Ilama	3608861
+HN.04.0303	El Rosario	El Rosario	3610389
+HN.15.1503	Catacamas	Catacamas	3613975
+HN.08.0802	Alubarén	Alubaren	3615227
+HN.04.0302	Ajuterique	Ajuterique	3615280
+HR.18.3187046	Grad Vukovar	Grad Vukovar	3187046
+HR.20.3188243	Grad Velika Gorica	Grad Velika Gorica	3188243
+HR.21.3190965	Sesvete	Sesvete	3190965
+HR.16.11049315	Općina Trnovec Bartolovečki	Opcina Trnovec Bartolovecki	11049315
+HR.01.11049403	Hercegovac	Hercegovac	11049403
+HR.01.11049418	Sirač	Sirac	11049418
+HR.01.11049420	Štefanje	Stefanje	11049420
+HR.11.11049477	Lipik	Lipik	11049477
+HR.02.11049505	Sikirevci	Sikirevci	11049505
+HR.19.11054323	Kolan	Kolan	11054323
+HR.19.11054335	Polača	Polaca	11054335
+HR.19.11054336	Poličnik	Policnik	11054336
+HR.13.11054521	Skradin	Skradin	11054521
+HR.18.11054539	Jarmina	Jarmina	11054539
+HR.15.11054619	Podstrana	Podstrana	11054619
+HR.15.11054720	Solin	Solin	11054720
+HR.18.11054955	Otok	Otok	11054955
+HR.03.11054971	Kula Norinska	Kula Norinska	11054971
+HR.10.11055020	Đurđenovac	GJurgenovac	11055020
+HT.03.3717599	Arrondissement de Saint-Louis du Nord	Arrondissement de Saint-Louis du Nord	3717599
+HT.11.3727134	Arrondissement de Croix des Bouquets	Arrondissement de Croix des Bouquets	3727134
+ID.08.3504	Kabupaten Tulungagung	Kabupaten Tulungagung	1623079
+ID.08.3523	Kabupaten Tuban	Kabupaten Tuban	1623178
+ID.08.3503	Kabupaten Trenggalek	Kabupaten Trenggalek	1623250
+ID.18.5305	Kabupaten Timor Tengah Utara	Kabupaten Timor Tengah Utara	1623839
+ID.18.5304	Kabupaten Timor Tengah Selatan	Kabupaten Timor Tengah Selatan	1623840
+ID.07.3328	Kabupaten Tegal	Kabupaten Tegal	1624493
+ID.30.3206	Kabupaten Tasikmalaya	Kabupaten Tasikmalaya	1624646
+ID.38.7318	Kabupaten Tana Toraja	Kabupaten Tana Toraja	1625123
+ID.02.5102	Kabupaten Tabanan	Kabupaten Tabanan	1625707
+ID.18.5302	Kabupaten Sumba Timur	Kabupaten Sumba Timur	1626190
+ID.18.5301	Kabupaten Sumba Barat	Kabupaten Sumba Barat	1626193
+ID.30.3202	Kabupaten Sukabumi	Kabupaten Sukabumi	1626380
+ID.33.3604	Kabupaten Serang	Kabupaten Serang	1627545
+ID.07.3317	Kabupaten Rembang	Kabupaten Rembang	1629746
+ID.08.3513	Kabupaten Probolinggo	Kabupaten Probolinggo	1630633
+ID.07.3318	Kabupaten Pati	Kabupaten Pati	1631990
+ID.33.3601	Kabupaten Pandeglang	Kabupaten Pandeglang	1632822
+ID.08.3512	Kabupaten Situbondo	Kabupaten Situbondo	1632902
+ID.08.3528	Kabupaten Pamekasan	Kabupaten Pamekasan	1632977
+ID.21.7271	Kota Palu	Kota Palu	1633033
+ID.18.5312	Kabupaten Ngada	Kabupaten Ngada	1634193
+ID.18.5313	Kabupaten Manggarai	Kabupaten Manggarai	1636422
+ID.08.3573	Kota Malang	Kota Malang	1636712
+ID.08.3507	Kabupaten Malang	Kabupaten Malang	1636713
+ID.07.3371	Kota Magelang	Kota Magelang	1636882
+ID.08.3508	Kabupaten Lumajang	Kabupaten Lumajang	1637089
+ID.17.5202	Kabupaten Lombok Tengah	Kabupaten Lombok Tengah	1637366
+ID.33.3602	Kabupaten Lebak	Kabupaten Lebak	1638238
+ID.30.3208	Kabupaten Kuningan	Kabupaten Kuningan	1639093
+ID.08.3509	Kabupaten Jember	Kabupaten Jember	1642587
+ID.02.5104	Kabupaten Gianyar	Kabupaten Gianyar	1644098
+ID.30.3205	Kabupaten Garut	Kabupaten Garut	1644408
+ID.30.3207	Kabupaten Ciamis	Kabupaten Ciamis	1647148
+ID.02.5108	Kabupaten Buleleng	Kabupaten Buleleng	1647803
+ID.07.3309	Kabupaten Boyolali	Kabupaten Boyolali	1648083
+ID.07.3316	Kabupaten Blora	Kabupaten Blora	1648567
+ID.08.3505	Kabupaten Blitar	Kabupaten Blitar	1648579
+ID.17.5206	Kabupaten Bima	Kabupaten Bima	1648758
+ID.12.6304	Kabupaten Barito Kuala	Kabupaten Barito Kuala	1649992
+ID.08.3510	Kabupaten Banyuwangi	Kabupaten Banyuwangi	1650076
+ID.02.5103	Kabupaten Badung	Kabupaten Badung	1650818
+ID.18.5307	Kabupaten Alor	Kabupaten Alor	1651608
+ID.18.5303	Kabupaten Kupang	Kabupaten Kupang	2057086
+ID.07.3301	Kabupaten Cilacap	Kabupaten Cilacap	6384572
+ID.30.3203	Kabupaten Cianjur	Kabupaten Cianjur	6588980
+ID.01.1101	Kabupaten Simeulue	Kabupaten Simeulue	6704825
+ID.01.1116	Kabupaten Aceh Jaya	Kabupaten Aceh Jaya	6705241
+ID.08.3525	Gresik Regency	Gresik Regency	6775904
+ID.17.5207	Kabupaten Sumbawa Barat	Kabupaten Sumbawa Barat	6984549
+ID.08.3524	Kabupaten Lamongan	Kabupaten Lamongan	8080464
+ID.01.1113	Kabupaten Gayo Lues	Kabupaten Gayo Lues	8224054
+ID.36.9409	Kabupaten Biak Numfor	Kabupaten Biak Numfor	8530432
+ID.08.3529	Kabupaten Sumenep	Kabupaten Sumenep	8541464
+ID.01.1118	Kabupaten Pidie Jaya	Kabupaten Pidie Jaya	8571637
+ID.17.5204	Kabupaten Sumbawa	Kabupaten Sumbawa	8594735
+ID.17.5272	Kota Bima	Kota Bima	8659101
+ID.11.6102	Kabupaten Bengkayang	Kabupaten Bengkayang	8740064
+ID.26.1202	Kabupaten Mandailing Natal	Kabupaten Mandailing Natal	9161518
+ID.18.5308	Kabupaten Lembata	Kabupaten Lembata	9165593
+ID.18.5315	Kabupaten Manggarai Barat	Kabupaten Manggarai Barat	9165681
+ID.26.1206	Kabupaten Toba Samosir	Kabupaten Toba Samosir	9165769
+ID.18.5314	Kabupaten Rote Ndao	Kabupaten Rote Ndao	9165782
+ID.18.5311	Kabupaten Ende	Kabupaten Ende	9165840
+ID.36.9427	Kabupaten Supiori	Kabupaten Supiori	9172047
+ID.28.8109	Kabupaten Buru Selatan	Kabupaten Buru Selatan	9821953
+ID.30.3218	Kabupaten Pangandaran	Kabupaten Pangandaran	9827974
+ID.36.9428	Kabupaten Mamberamo Raya	Kabupaten Mamberamo Raya	9828781
+ID.PD.9110	Kabupaten Maybrat	Kabupaten Maybrat	9828956
+ID.18.5318	Kabupaten Nagekeo	Kabupaten Nagekeo	9828965
+ID.18.5320	Kabupaten Sabu Raijua	Kabupaten Sabu Raijua	9844902
+ID.03.1705	Kabupaten Seluma	Kabupaten Seluma	9845356
+ID.18.5317	Kabupaten Sumba Barat Daya	Kabupaten Sumba Barat Daya	9845472
+ID.PT.9435	Kabupaten Intan Jaya	Kabupaten Intan Jaya	9846664
+ID.40.2172	Kota Tanjung Pinang	Kota Tanjung Pinang	9849940
+IE.L.30	Wexford	Wexford	2960963
+IE.L.23	Uíbh Fhailí	Uibh Fhaili	2962187
+IE.L.13	Kilkenny	Kilkenny	2963397
+IE.C.10	County Galway	County Galway	2964179
+IE.M.04	County Cork	County Cork	2965139
+IE.L.33	Dublin City	Dublin City	7778677
+IE.M.42	Limerick City and County Council	Limerick City and County Council	11611445
+IE.M.44	County Waterford	County Waterford	11611446
+IN.26.289	West Tripura	West Tripura	1252864
+IN.12.019	Udhampur	Udhampur	1253957
+IN.24.120	Tonk	Tonk	1254242
+IN.25.614	Tiruchirappalli	Tiruchirappalli	1254389
+IN.36.154	Sitapur	Sitapur	1255971
+IN.24.111	Sikar District	Sikar District	1256321
+IN.35.436	Shājāpur	Shajapur	1256694
+IN.34.219	Sāran	Saran	1257248
+IN.25.608	Salem	Salem	1257630
+IN.38.364	Rānchī	Ranchi	1258527
+IN.37.408	Rāj Nāndgaon	Raj Nandgaon	1258832
+IN.37.403	Raigarh	Raigarh	1259006
+IN.19.559	Raichur	Raichur	1259013
+IN.28.340	Puruliya	Puruliya	1259164
+IN.34.230	Patna	Patna	1260091
+IN.16.513	Parbhani	Parbhani	1260342
+IN.24.112	Nagaur District	Nagaur District	1262217
+IN.40.535	Medak	Medak	1263231
+IN.13.592	Malappuram	Malappuram	1264155
+IN.34.207	Madhubani	Madhubani	1264556
+IN.13.591	Kozhikode	Kozhikode	1265874
+IN.11.024	Kāngra	Kangra	1268085
+IN.09.479	Jūnāgadh	Junagadh	1268774
+IN.23.037	Jalandhar	Jalandhar	1268783
+IN.24.116	Jalore	Jalore	1269393
+IN.36.165	District Jalaun	District Jalaun	1269423
+IN.36.140	Ghāziābād	Ghaziabad	1271310
+IN.35.422	Datia	Datia	1273404
+IN.52.495	Daman District	Daman District	1273616
+IN.19.575	Dakshina Kannada	Dakshina Kannada	1273664
+IN.21.381	Cuttack	Cuttack	1273781
+IN.25.632	Coimbatore	Coimbatore	1273866
+IN.02.554	Chittoor	Chittoor	1274034
+IN.35.425	Chhatarpur	Chhatarpur	1274339
+IN.34.231	Bhojpur	Bhojpur	1275871
+IN.16.506	Bhandara	Bhandara	1276192
+IN.35.447	Betūl	Betul	1276391
+IN.34.222	Begusarāi	Begusarai	1276610
+IN.19.572	Bangalore Urban	Bangalore Urban	1277331
+IN.13.598	Alappuzha	Alappuzha	1278986
+IN.36.146	Āgra	Agra	1279262
+IN.25.609	Namakkal	Namakkal	6640313
+IN.13.593	Palakkad district	Palakkad district	7289568
+IN.16.524	Latur	Latur	7626537
+IN.40.537	Rangareddi	Rangareddi	7626856
+IN.25.627	Thoothukkudi	Thoothukkudi	7627069
+IN.03.301	Dhubri	Dhubri	7627078
+IN.03.309	Tinsukia	Tinsukia	7627085
+IN.37.404	Korba	Korba	7627169
+IN.19.560	Koppal	Koppal	7627234
+IN.25.602	Thiruvallur	Thiruvallur	7627241
+IN.21.386	Khordha	Khordha	7644927
+IN.25.606	Tiruvannamalai	Tiruvannamalai	7646147
+IN.25.624	Theni	Theni	7646155
+IN.25.628	Tirunelveli Kattabo	Tirunelveli Kattabo	7874380
+IN.13.601	Thiruvananthapuram	Thiruvananthapuram	7909823
+IN.16.505	Nagpur Division	Nagpur Division	8131500
+IN.13.594	Thrissur District	Thrissur District	8133543
+IN.25.610	Erode	Erode	8223995
+IN.19.569	Udupi	Udupi	8224051
+IN.28.345	Purba Medinipur	Purba Medinipur	8335139
+IN.07.091	North Delhi	North Delhi	8335422
+IN.07.090	North West Delhi	North West Delhi	8335427
+IN.23.047	Mansa	Mansa	8407027
+IN.23.662	Pathankot	Pathankot	8408318
+IN.17.276	Thoubal	Thoubal	8740335
+IN.36.174	Kaushambi District	Kaushambi District	9072745
+IN.09.493	Tapi	Tapi	9072813
+IN.10.078	Fatehabad District	Fatehabad District	9159091
+IN.33.585	North Goa	North Goa	9255562
+IN.14.587	Lakshadweep	Lakshadweep	9748019
+IN.10.071	Yamunanagar	Yamunanagar	9748037
+IN.37.642	Sukma	Sukma	11875524
+IN.40.691	Sangareddy	Sangareddy	11875544
+IN.40.684	Mancherial	Mancherial	11875550
+IN.02.752	Tirupati	Tirupati	12680264
+IQ.13.94786	Kirkuk District	Kirkuk District	94786
+IQ.11.95444	Arbil	Arbil	95444
+IQ.06.6818313	Al-Mahawil District	Al-Mahawil District	6818313
+IQ.11.9166592	Soran District	Soran District	9166592
+IQ.08.9166607	Semel District	Semel District	9166607
+IR.42.1482426	Khāf	Khaf	1482426
+IT.15.TP	Trapani	Trapani	2522875
+IT.15.SR	Provincia di Siracusa	Provincia di Siracusa	2523082
+IT.15.EN	Enna	Enna	2524818
+IT.03.CS	Provincia di Cosenza	Provincia di Cosenza	2524906
+IT.03.CZ	Provincia di Catanzaro	Provincia di Catanzaro	2525058
+IT.15.CT	Catania	Catania	2525065
+IT.07.VT	Provincia di Viterbo	Provincia di Viterbo	3164038
+IT.20.VI	Provincia di Vicenza	Provincia di Vicenza	3164418
+IT.20.VR	Provincia di Verona	Provincia di Verona	3164526
+IT.12.VB	Provincia Verbano-Cusio-Ossola	Provincia Verbano-Cusio-Ossola	3164567
+IT.20.VE	Provincia di Venezia	Provincia di Venezia	3164600
+IT.09.VA	Provincia di Varese	Provincia di Varese	3164697
+IT.06.TS	Trieste	Trieste	3165184
+IT.20.TV	Provincia di Treviso	Provincia di Treviso	3165200
+IT.17.TN	Provincia autonoma di Trento	Provincia autonoma di Trento	3165241
+IT.12.TO	Torino	Torino	3165523
+IT.18.TR	Provincia di Terni	Provincia di Terni	3165770
+IT.01.TE	Provincia di Teramo	Provincia di Teramo	3165802
+IT.08.SV	Provincia di Savona	Provincia di Savona	3167021
+IT.14.SS	Provincia di Sassari	Provincia di Sassari	3167094
+IT.04.SA	Provincia di Salerno	Provincia di Salerno	3168670
+IT.20.RO	Provincia di Rovigo	Provincia di Rovigo	3168842
+IT.07.RM	Città metropolitana di Roma Capitale	Citta metropolitana di Roma Capitale	3169069
+IT.07.RI	Provincia di Rieti	Provincia di Rieti	3169411
+IT.05.RE	Provincia di Reggio Emilia	Provincia di Reggio Emilia	3169524
+IT.05.RA	Provincia di Ravenna	Provincia di Ravenna	3169560
+IT.02.PZ	Provincia di Potenza	Provincia di Potenza	3170025
+IT.06.PN	Pordenone	Pordenone	3170146
+IT.16.PT	Provincia di Pistoia	Provincia di Pistoia	3170620
+IT.16.PI	Province of Pisa	Province of Pisa	3170646
+IT.05.PC	Provincia di Piacenza	Provincia di Piacenza	3171057
+IT.10.PU	Provincia di Pesaro e Urbino	Provincia di Pesaro e Urbino	3171172
+IT.18.PG	Provincia di Perugia	Provincia di Perugia	3171179
+IT.09.PV	Provincia di Pavia	Provincia di Pavia	3171364
+IT.20.PD	Provincia di Padova	Provincia di Padova	3171727
+IT.14.NU	Provincia di Nuoro	Provincia di Nuoro	3172153
+IT.04.NA	Napoli	Napoli	3172391
+IT.09.MI	Città metropolitana di Milano	Citta metropolitana di Milano	3173434
+IT.16.MS	Provincia di Massa-Carrara	Provincia di Massa-Carrara	3173767
+IT.09.MN	Provincia di Mantova	Provincia di Mantova	3174050
+IT.10.MC	Provincia di Macerata	Provincia di Macerata	3174379
+IT.16.LU	Provincia di Lucca	Provincia di Lucca	3174529
+IT.13.LE	Provincia di Lecce	Provincia di Lecce	3174952
+IT.07.LT	Provincia di Latina	Provincia di Latina	3175057
+IT.01.AQ	Provincia dell' Aquila	Provincia dell' Aquila	3175120
+IT.11.IS	Provincia di Isernia	Provincia di Isernia	3175444
+IT.08.IM	Provincia di Imperia	Provincia di Imperia	3175531
+IT.16.GR	Provincia di Grosseto	Provincia di Grosseto	3175784
+IT.06.GO	Gorizia	Gorizia	3175985
+IT.08.GE	Provincia di Genova	Provincia di Genova	3176217
+IT.05.FC	Provincia di Forlì-Cesena	Provincia di Forli-Cesena	3176745
+IT.16.FI	Province of Florence	Province of Florence	3176958
+IT.05.FE	Provincia di Ferrara	Provincia di Ferrara	3177088
+IT.12.CN	Provincia di Cuneo	Provincia di Cuneo	3177699
+IT.09.CR	Provincia di Cremona	Provincia di Cremona	3177837
+IT.01.CH	Provincia di Chieti	Provincia di Chieti	3178795
+IT.04.CE	Provincia di Caserta	Provincia di Caserta	3179865
+IT.11.CB	Provincia di Campobasso	Provincia di Campobasso	3180990
+IT.13.BR	Provincia di Brindisi	Provincia di Brindisi	3181526
+IT.09.BS	Provincia di Brescia	Provincia di Brescia	3181553
+IT.05.BO	Bologna	Bologna	3181927
+IT.09.BG	Provincia di Bergamo	Provincia di Bergamo	3182163
+IT.04.BN	Provincia di Benevento	Provincia di Benevento	3182178
+IT.20.BL	Provincia di Belluno	Provincia di Belluno	3182209
+IT.13.BA	Bari	Bari	3182350
+IT.04.AV	Provincia di Avellino	Provincia di Avellino	3182649
+IT.16.AR	Province of Arezzo	Province of Arezzo	3182882
+IT.19.AO	Valle d'Aosta	Valle d'Aosta	3182996
+IT.12.AL	Provincia di Alessandria	Provincia di Alessandria	3183298
+IT.12.BI	Provincia di Biella	Provincia di Biella	6457397
+IT.05.RN	Provincia di Rimini	Provincia di Rimini	6457404
+IT.03.VV	Provincia di Vibo-Valentia	Provincia di Vibo-Valentia	6457405
+IT.03.KR	Provincia di Crotone	Provincia di Crotone	6458615
+IT.09.LO	Provincia di Lodi	Provincia di Lodi	6458617
+IT.09.MB	Provincia di Monza e della Brianza	Provincia di Monza e della Brianza	6955700
+IT.14.SU	Provincia del Sud Sardegna	Provincia del Sud Sardegna	11550038
+JM.02.907	Sandy Bay	Sandy Bay	11494996
+JM.11.1127	Lacovia	Lacovia	11495179
+JP.19.1848350	Yokohama Shi	Yokohama Shi	1848350
+JP.34.1849187	Saitama-shi	Saitama-shi	1849187
+JP.33.1850832	Takeo Shi	Takeo Shi	1850832
+JP.20.1851029	Takaoka-gun	Takaoka-gun	1851029
+JP.37.1852349	Shimoda-shi	Shimoda-shi	1852349
+JP.09.1852765	Seki-shi	Seki-shi	1852765
+JP.40.1855502	Nerima-ku	Nerima-ku	1855502
+JP.42.1855873	Nakaniikawa Gun	Nakaniikawa Gun	1855873
+JP.34.1857143	Minamisaitama Gun	Minamisaitama Gun	1857143
+JP.46.1857168	Minamikoma-gun	Minamikoma-gun	1857168
+JP.40.1858962	Kokubunji Shi	Kokubunji Shi	1858962
+JP.46.1859260	Kitatsuru-gun	Kitatsuru-gun	1859260
+JP.07.1859874	Kasuya-gun	Kasuya-gun	1859874
+JP.33.1859936	Kashima	Kashima	1859936
+JP.09.1860766	Kaizu-shi	Kaizu-shi	1860766
+JP.28.1861747	Ikoma-shi	Ikoma-shi	1861747
+JP.34.1862192	Honjō Shi	Honjo Shi	1862192
+JP.40.1862576	Hino Shi	Hino Shi	1862576
+JP.01.1864548	Chiryū Shi	Chiryu Shi	1864548
+JP.19.1864928	Atsugi Shi	Atsugi Shi	1864928
+JP.21.1864975	Aso-gun	Aso-gun	1864975
+JP.11.1865442	Aki-gun	Aki-gun	1865442
+JP.40.1865750	Adachi Ku	Adachi Ku	1865750
+JP.04.2112330	Kashiwa Shi	Kashiwa Shi	2112330
+JP.04.2112994	Chōshi Shi	Choshi Shi	2112994
+JP.12.2128570	Otaru Shi	Otaru Shi	2128570
+JP.12.2130609	Ashibetsu Shi	Ashibetsu Shi	2130609
+JP.18.7383996	Soo Shi	Soo Shi	7383996
+JP.21.7412708	Kuma-gun	Kuma-gun	7412708
+JP.12.7428080	Esashi Gun	Esashi Gun	7428080
+JP.10.7453747	Agatsuma-gun	Agatsuma-gun	7453747
+JP.34.7464128	Fujimino Shi	Fujimino Shi	7464128
+KH.09.1002	Kracheh	Kracheh	7647220
+KH.05.0607	Santuk	Santuk	7647223
+KH.24.1701	Angkor Chum	Angkor Chum	7873944
+KH.26.2301	Srŏk Dâmnăk Châng’aeur	Srok Damnak Chang'aeur	8405987
+KH.02.0306	Kampong Siem	Kampong Siem	9253738
+KR.05.33320	Boeun-gun	Boeun-gun	1838730
+KR.14.37010	Pohang-si	Pohang-si	1839068
+LT.56.38	Varėna	Varena	864487
+LT.57.46	Jonava	Jonava	864488
+LU.LU.02	Contern	Contern	6693276
+LU.LU.03	Hesperange	Hesperange	6693277
+LU.GR.09	Wormeldange	Wormeldange	6693347
+MA.09.581	Tiznit	Tiznit	2527087
+MA.01.571	Tetouan	Tetouan	2528907
+MA.03.531	Taounate	Taounate	2530153
+MA.07.431	Safi	Safi	2537878
+MG.53.53519	Amboasary District	Amboasary District	8299292
+MG.51.51506	Betioky District	Betioky District	8693312
+MM.10.MMR005D008	Hkamti District	Hkamti District	1307521
+MM.17.MMR013D003	Yangon South District	Yangon South District	8239356
+MM.17.MMR013D001	Yangon (North)	Yangon (North)	11154022
+MQ.MQ.972	Martinique	Martinique	6690604
+MW.C.07	Dowa District	Dowa District	929975
+MW.S.02	Chikwawa District	Chikwawa District	931067
+MX.03.008	Los Cabos	Los Cabos	6941773
+MX.02.002	Mexicali	Mexicali	6942831
+MX.02.004	Tijuana	Tijuana	6942833
+MX.02.005	Playas de Rosarito	Playas de Rosarito	6942834
+MX.01.001	Aguascalientes	Aguascalientes	6942835
+MX.01.002	Asientos	Asientos	6942836
+MX.04.002	Campeche	Campeche	6942858
+MX.04.010	Calakmul	Calakmul	6942866
+MX.05.003	Acapetahua	Acapetahua	6955068
+MX.05.013	Bochil	Bochil	6955080
+MX.05.022	Chalchihuitán	Chalchihuitan	6955084
+MX.05.026	Chenalhó	Chenalho	6955088
+MX.05.031	Chilón	Chilon	6955093
+MX.14.019	Bolaños	Bolanos	7778820
+MX.15.002	Acolman de Nezahualcóyotl	Acolman de Nezahualcoyotl	8379113
+MX.15.025	Chalco	Chalco	8379134
+MX.09.009	Milpa Alta	Milpa Alta	8379461
+MX.15.059	Nextlalpan	Nextlalpan	8379462
+MX.15.100	Tezoyuca	Tezoyuca	8379484
+MX.15.120	Zumpango	Zumpango	8379490
+MX.21.194	Venustiano Carranza	Venustiano Carranza	8581714
+MX.05.041	La Independencia	La Independencia	8581727
+MX.05.051	Mapastepec	Mapastepec	8581737
+MX.05.055	Metapa	Metapa	8581741
+MX.05.057	Motozintla	Motozintla	8581743
+MX.05.059	Ocosingo	Ocosingo	8581745
+MX.05.076	Sabanilla	Sabanilla	8581762
+MX.05.077	Salto de Agua	Salto de Agua	8581763
+MX.05.089	Tapachula	Tapachula	8581774
+MX.05.092	Tecpatán	Tecpatan	8581777
+MX.05.099	La Trinitaria	La Trinitaria	8581783
+MX.05.109	Yajalón	Yajalon	8581791
+MX.05.115	Maravilla Tenejapa	Maravilla Tenejapa	8581795
+MX.06.031	Guerrero	Guerrero	8581828
+MX.06.002	Aldama	Aldama	8581830
+MX.10.001	Canatlán	Canatlan	8581856
+MX.10.006	General Simón Bolívar	General Simon Bolivar	8581861
+MX.10.007	Gómez Palacio	Gomez Palacio	8581862
+MX.10.008	Guadalupe Victoria	Guadalupe Victoria	8581863
+MX.10.028	San Juan del Río	San Juan del Rio	8581882
+MX.11.001	Abasolo	Abasolo	8581894
+MX.11.002	Acámbaro	Acambaro	8581895
+MX.11.003	San Miguel de Allende	San Miguel de Allende	8581896
+MX.11.004	Apaseo el Alto	Apaseo el Alto	8581897
+MX.11.015	Guanajuato	Guanajuato	8581909
+MX.11.016	Huanímaro	Huanimaro	8581910
+MX.11.017	Irapuato	Irapuato	8581911
+MX.11.020	León	Leon	8581914
+MX.11.023	Pénjamo	Penjamo	8581917
+MX.11.029	San Diego de la Unión	San Diego de la Union	8581923
+MX.11.033	San Luis de la Paz	San Luis de la Paz	8581927
+MX.11.037	Silao de la Victoria	Silao de la Victoria	8581931
+MX.11.039	Tarimoro	Tarimoro	8581933
+MX.12.012	Ayutla de los Libres	Ayutla de los Libres	8581952
+MX.12.017	Cocula	Cocula	8581956
+MX.12.021	Coyuca de Benítez	Coyuca de Benitez	8581960
+MX.12.022	Coyuca de Catalán	Coyuca de Catalan	8581961
+MX.12.026	Cuetzala del Progreso	Cuetzala del Progreso	8581966
+MX.12.028	Chilapa de Álvarez	Chilapa de Alvarez	8581968
+MX.12.051	Quechultenango	Quechultenango	8581991
+MX.12.068	La Unión de Isidoro Montes de Oca	La Union de Isidoro Montes de Oca	8582008
+MX.12.072	Zapotitlán Tablas	Zapotitlan Tablas	8582012
+MX.13.002	Acaxochitlán	Acaxochitlan	8582022
+MX.13.005	Ajacuba	Ajacuba	8582025
+MX.13.012	Atotonilco el Grande	Atotonilco el Grande	8582032
+MX.13.016	Cuautepec de Hinojosa	Cuautepec de Hinojosa	8582036
+MX.13.019	Chilcuautla	Chilcuautla	8582039
+MX.13.023	Francisco I. Madero	Francisco I. Madero	8582043
+MX.13.028	Huejutla de Reyes	Huejutla de Reyes	8582048
+MX.13.032	Jaltocán	Jaltocan	8582052
+MX.13.062	Tepehuacán de Guerrero	Tepehuacan de Guerrero	8582081
+MX.13.063	Tepeji del Río de Ocampo	Tepeji del Rio de Ocampo	8582082
+MX.13.073	Tlanchinol	Tlanchinol	8582091
+MX.13.077	Tulancingo de Bravo	Tulancingo de Bravo	8582095
+MX.13.083	Zempoala	Zempoala	8582101
+MX.14.006	Ameca	Ameca	8582108
+MX.14.007	San Juanito de Escobedo	San Juanito de Escobedo	8582109
+MX.14.018	La Barca	La Barca	8582119
+MX.14.033	Degollado	Degollado	8582133
+MX.14.094	Tequila	Tequila	8582194
+MX.14.097	Tlajomulco de Zúñiga	Tlajomulco de Zuniga	8582197
+MX.14.113	San Gabriel	San Gabriel	8582212
+MX.15.085	Temascalcingo	Temascalcingo	8582238
+MX.15.114	Villa Victoria	Villa Victoria	8582250
+MX.15.118	Zinacantepec	Zinacantepec	8582253
+MX.15.124	San José del Rincón	San Jose del Rincon	8582256
+MX.16.028	Churintzio	Churintzio	8582284
+MX.16.036	Huandacareo	Huandacareo	8582293
+MX.16.044	Jiménez	Jimenez	8582301
+MX.16.063	Panindícuaro	Panindicuaro	8582320
+MX.16.065	Paracho	Paracho	8582322
+MX.16.088	Tarímbaro	Tarimbaro	8582345
+MX.16.108	Zamora	Zamora	8582364
+MX.16.113	José Sixto Verduzco	Jose Sixto Verduzco	8582369
+MX.17.003	Axochiapan	Axochiapan	8582372
+MX.18.008	Xalisco	Xalisco	8582409
+MX.18.010	Rosamorada	Rosamorada	8582411
+MX.18.020	Bahía de Banderas	Bahia de Banderas	8582421
+MX.19.031	Juárez	Juarez	8582451
+MX.20.027	Chiquihuitlán de Benito Juárez	Chiquihuitlan de Benito Juarez	8582498
+MX.20.043	Heroica Ciudad de Juchitán de Zaragoza	Heroica Ciudad de Juchitan de Zaragoza	8582514
+MX.20.072	San José del Progreso	San Jose del Progreso	8582543
+MX.20.099	San Andrés Tepetlapa	San Andres Tepetlapa	8582570
+MX.20.123	San Bernardo Mixtepec	San Bernardo Mixtepec	8582594
+MX.20.166	San José Chiltepec	San Jose Chiltepec	8582638
+MX.20.168	San José Estancia Grande	San Jose Estancia Grande	8582640
+MX.20.170	San José Lachiguiri	San Jose Lachiguiri	8582642
+MX.20.171	San José Tenango	San Jose Tenango	8582643
+MX.20.176	San Juan Bautista Coixtlahuaca	San Juan Bautista Coixtlahuaca	8582648
+MX.25.011	Guasave	Guasave	8582651
+MX.20.227	San Lorenzo Cacaotepec	San Lorenzo Cacaotepec	8582700
+MX.20.232	San Lucas Ojitlán	San Lucas Ojitlan	8582705
+MX.20.254	San Mateo Río Hondo	San Mateo Rio Hondo	8582728
+MX.20.334	Villa de Tututepec de Melchor Ocampo	Villa de Tututepec de Melchor Ocampo	8582808
+MX.20.386	Santa Cruz Zenzontepec	Santa Cruz Zenzontepec	8582861
+MX.20.447	Santa María Zacatepec	Santa Maria Zacatepec	8582922
+MX.20.489	Santiago Tetepec	Santiago Tetepec	8582964
+MX.20.491	Santiago Textitlán	Santiago Textitlan	8582966
+MX.20.513	Santo Domingo Petapa	Santo Domingo Petapa	8582988
+MX.20.561	Yaxe	Yaxe	8583037
+MX.20.565	Villa de Zaachila	Villa de Zaachila	8583041
+MX.21.007	Ahuatlán	Ahuatlan	8583053
+MX.21.010	Ajalpan	Ajalpan	8583056
+MX.21.043	Cuetzalan del Progreso	Cuetzalan del Progreso	8583088
+MX.21.050	Chichiquila	Chichiquila	8583094
+MX.21.062	Epatlán	Epatlan	8583106
+MX.21.076	Hueytamalco	Hueytamalco	8583120
+MX.21.115	Quecholac	Quecholac	8583160
+MX.21.116	Quimixtlán	Quimixtlan	8583161
+MX.21.128	San José Chiapa	San Jose Chiapa	8583173
+MX.21.161	Tepanco de López	Tepanco de Lopez	8583207
+MX.21.169	Tepexi de Rodríguez	Tepexi de Rodriguez	8583215
+MX.21.170	Tepeyahualco	Tepeyahualco	8583216
+MX.21.172	Tetela de Ocampo	Tetela de Ocampo	8583218
+MX.21.180	Tlahuapan	Tlahuapan	8583226
+MX.21.186	Tlatlauquitepec	Tlatlauquitepec	8583232
+MX.21.187	Tlaxco	Tlaxco	8583233
+MX.21.188	Tochimilco	Tochimilco	8583234
+MX.21.199	Xiutetelco	Xiutetelco	8583244
+MX.21.208	Zacatlán	Zacatlan	8583252
+MX.22.013	Peñamiller	Penamiller	8583274
+MX.22.014	Querétaro	Queretaro	8583275
+MX.22.016	San Juan del Río	San Juan del Rio	8583277
+MX.23.004	Othón P. Blanco	Othon P. Blanco	8583283
+MX.23.006	José María Morelos	Jose Maria Morelos	8583284
+MX.23.007	Lázaro Cárdenas	Lazaro Cardenas	8583285
+MX.24.003	Aquismón	Aquismon	8583292
+MX.24.009	Cerro de San Pedro	Cerro de San Pedro	8583298
+MX.24.021	Mexquitic de Carmona	Mexquitic de Carmona	8583310
+MX.24.024	Rioverde	Rioverde	8583313
+MX.24.028	San Luis Potosí	San Luis Potosi	8583317
+MX.24.052	Villa Juárez	Villa Juarez	8583341
+MX.25.001	Ahome	Ahome	8583348
+MX.25.006	Culiacán	Culiacan	8583353
+MX.25.008	Elota	Elota	8583355
+MX.25.009	Escuinapa	Escuinapa	8583356
+MX.25.010	El Fuerte	El Fuerte	8583357
+MX.25.013	Mocorito	Mocorito	8583359
+MX.25.018	Navolato	Navolato	8583364
+MX.26.003	Alamos	Alamos	8583367
+MX.26.012	Bácum	Bacum	8583376
+MX.26.042	Navojoa	Navojoa	8583406
+MX.26.043	Nogales	Nogales	8583407
+MX.27.001	Balancán	Balancan	8583436
+MX.27.002	Cárdenas	Cardenas	8583437
+MX.27.008	Huimanguillo	Huimanguillo	8583441
+MX.27.011	Jonuta	Jonuta	8583444
+MX.27.013	Nacajuca	Nacajuca	8583446
+MX.28.006	Bustamante	Bustamante	8583455
+MX.28.033	Río Bravo	Rio Bravo	8583479
+MX.29.006	Calpulalpan	Calpulalpan	8583495
+MX.29.013	Huamantla	Huamantla	8583502
+MX.29.015	Ixtacuixtla de Mariano Matamoros	Ixtacuixtla de Mariano Matamoros	8583504
+MX.29.021	Nanacamilpa de Mariano Arista	Nanacamilpa de Mariano Arista	8583510
+MX.30.003	Acayucan	Acayucan	8583551
+MX.30.006	Acultzingo	Acultzingo	8583554
+MX.30.014	Amatlán de los Reyes	Amatlan de los Reyes	8583562
+MX.30.020	Atlahuilco	Atlahuilco	8583568
+MX.30.023	Atzalan	Atzalan	8583572
+MX.30.031	Carrillo Puerto	Carrillo Puerto	8583579
+MX.30.038	Coatepec	Coatepec	8583586
+MX.07.008	Escobedo	Escobedo	8583603
+MX.07.014	Jiménez	Jimenez	8583609
+MX.07.017	Matamoros	Matamoros	8583612
+MX.07.033	San Pedro	San Pedro	8583628
+MX.05.034	Frontera Comalapa	Frontera Comalapa	8583641
+MX.15.005	Almoloya de Juárez	Almoloya de Juarez	8583661
+MX.15.014	Atlacomulco	Atlacomulco	8583666
+MX.15.019	Capulhuac	Capulhuac	8583668
+MX.15.040	Ixtapan de la Sal	Ixtapan de la Sal	8583674
+MX.15.043	Xalatlaco	Xalatlaco	8583677
+MX.15.111	Villa de Allende	Villa de Allende	8583690
+MX.30.069	Gutiérrez Zamora	Gutierrez Zamora	8583715
+MX.30.080	Ixhuatlán del Café	Ixhuatlan del Cafe	8583725
+MX.30.081	Ixhuatlancillo	Ixhuatlancillo	8583726
+MX.30.083	Ixhuatlán de Madero	Ixhuatlan de Madero	8583728
+MX.30.091	Jesús Carranza	Jesus Carranza	8583736
+MX.30.100	Manlio Fabio Altamirano	Manlio Fabio Altamirano	8583745
+MX.30.123	Pánuco	Panuco	8583768
+MX.30.126	Paso de Ovejas	Paso de Ovejas	8583771
+MX.30.127	La Perla	La Perla	8583772
+MX.30.148	Soledad de Doblado	Soledad de Doblado	8583794
+MX.30.160	Álamo Temapache	Alamo Temapache	8583806
+MX.30.169	José Azueta	Jose Azueta	8583815
+MX.30.174	Tierra Blanca	Tierra Blanca	8583820
+MX.30.193	Veracruz	Veracruz	8583839
+MX.31.002	Acanceh	Acanceh	8583860
+MX.31.018	Chapab	Chapab	8583876
+MX.31.019	Chemax	Chemax	8583877
+MX.31.035	Hoctún	Hoctun	8583893
+MX.31.045	Kopomá	Kopoma	8583903
+MX.31.050	Mérida	Merida	8583908
+MX.31.059	Progreso	Progreso	8583917
+MX.32.010	Fresnillo	Fresnillo	8583970
+MX.32.016	General Pánfilo Natera	General Panfilo Natera	8583976
+MX.32.035	Noria de Ángeles	Noria de Angeles	8583993
+MX.32.040	Sain Alto	Sain Alto	8583997
+MX.32.054	Villa Hidalgo	Villa Hidalgo	8584011
+MX.32.057	Trancoso	Trancoso	8584014
+MY.06.0811	Temerluh	Temerluh	1732585
+MY.02.0206	Kulim	Kulim	1734392
+MY.02.0201	Baling	Baling	1734449
+MY.02.0203	Daerah Kota Setar	Daerah Kota Setar	1736342
+MY.11.1319	Bahagian Miri	Bahagian Miri	1738079
+MY.14.0401	WP. Kuala Lumpur	WP. Kuala Lumpur	12231269
+MY.17.1601	W.P. Putrajaya	W.P. Putrajaya	12231292
+MY.07.0909	Manjung (Dinding)	Manjung (Dinding)	12231352
+NG.53.11002	Afikpo North	Afikpo North	7730004
+NG.29.20034	Kiru	Kiru	7871261
+NG.29.20042	Kunchi	Kunchi	7910326
+NG.37.12011	Ikpoba-Okha	Ikpoba-Okha	7932077
+NG.57.803	Birnin Magaji-Kiyaw	Birnin Magaji-Kiyaw	8633502
+NG.49.32007	Kanam	Kanam	8634505
+NL.05.0984	Gemeente Venray	Gemeente Venray	2745633
+NL.15.0183	Gemeente Tubbergen	Gemeente Tubbergen	2746132
+NL.07.0441	Gemeente Schagen	Gemeente Schagen	2747719
+NL.03.0269	Gemeente Oldebroek	Gemeente Oldebroek	2749667
+NL.16.0171	Gemeente Noordoostpolder	Gemeente Noordoostpolder	2749851
+NL.05.0928	Gemeente Kerkrade	Gemeente Kerkrade	2752922
+NL.11.0512	Gemeente Gorinchem	Gemeente Gorinchem	2755433
+NL.07.0376	Gemeente Blaricum	Gemeente Blaricum	2758867
+NL.07.0361	Gemeente Alkmaar	Gemeente Alkmaar	2759898
+NL.07.0880	Gemeente Wormerland	Gemeente Wormerland	6544263
+NL.15.1774	Gemeente Dinkelland	Gemeente Dinkelland	6544285
+NL.04.1895	Gemeente Oldambt	Gemeente  Oldambt	7535498
+NL.06.1948	Meierijstad	Meierijstad	11669500
+NL.04.1966	Het Hogeland	Het Hogeland	12022126
+NL.11.1992	Voorne aan Zee	Voorne aan Zee	13192441
+NO.09.1874	Moskenes	Moskenes	3145382
+NO.34.3446	Gran	Gran	3155280
+NO.46.4625	Austevoll	Austevoll	3162320
+NO.34.3428	Alvdal	Alvdal	3163268
+NO.08.1508	Ålesund	Alesund	6453341
+NO.17.4018	Nome	Nome	6453387
+NO.20.3907	Sandefjord	Sandefjord	6453396
+NP.3.12095461	Chitwan	Chitwan	12095461
+NZ.G1.011	Thames-Coromandel District	Thames-Coromandel District	2181244
+NZ.F1.028	Gisborne District	Gisborne District	2190766
+NZ.E7.076	Auckland	Auckland	2193732
+NZ.E9.060	Christchurch City	Christchurch City	7910036
+NZ.F7.071	Dunedin City	Dunedin City	7910038
+NZ.G1.016	Hamilton City	Hamilton City	7910041
+NZ.G2.046	Lower Hutt City	Lower Hutt City	7910049
+NZ.G2.044	Porirua City	Porirua City	7910057
+NZ.E9.059	Waimakariri District	Waimakariri District	7910069
+PA.13.1309	Distrito de San Carlos	Distrito de San Carlos	3701523
+PA.02.0410	Distrito de Renacimiento	Distrito de Renacimiento	3701989
+PA.03.0206	Distrito Penonomé	Distrito Penonome	3703066
+PA.06.0605	Distrito de Parita	Distrito de Parita	3703351
+PA.08.0808	Distrito de Panamá	Distrito de Panama	3703439
+PA.06.0604	Distrito de Ocú	Distrito de Ocu	3703784
+PA.07.0702	Distrito de Las Tablas	Distrito de Las Tablas	3706205
+PA.03.0203	Distrito de La Pintada	Distrito de La Pintada	3706929
+PA.07.0701	Distrito de Guararé	Distrito de Guarare	3708907
+PA.04.0303	Distrito de Donoso	Distrito de Donoso	3711599
+PA.02.0407	Distrito de Dolega	Distrito de Dolega	3711616
+PA.13.1303	Distrito de Capira	Distrito de Capira	3713045
+PA.10.0903	Distrito de Cañazas	Distrito de Canazas	3713184
+PA.10.0902	Distrito de Calobre	Distrito de Calobre	3713393
+PA.13.1301	Distrito de Arraiján	Distrito de Arraijan	3714635
+PE.02.0220	Provincia de Yungay	Provincia de Yungay	3690672
+PE.02.0219	Provincia de Sihuas	Provincia de Sihuas	3691835
+PE.22.2208	Provincia de Rioja	Provincia de Rioja	3692862
+PE.20.2001	Provincia de Piura	Provincia de Piura	3693524
+PE.20.2004	Provincia de Morropón	Provincia de Morropon	3694581
+PE.10.1007	Provincia de Marañón	Provincia de Maranon	3694961
+PE.14.1403	Provincia de Lambayeque	Provincia de Lambayeque	3695752
+PE.20.2003	Provincia de Huancabamba	Provincia de Huancabamba	3696465
+PE.06.0607	Provincia de Hualgayoc	Provincia de Hualgayoc	3696537
+PE.25.2501	Provincia de Coronel Portillo	Provincia de Coronel Portillo	3697795
+PE.06.0604	Provincia de Chota	Provincia de Chota	3698139
+PE.14.1401	Provincia de Chiclayo	Provincia de Chiclayo	3698348
+PE.11.1101	Provincia de Ica	Provincia de Ica	3925316
+PE.15.1510	Provincia de Yauyos	Provincia de Yauyos	3925567
+PE.09.0907	Provincia de Tayacaja	Provincia de Tayacaja	3927670
+PE.08.0810	Provincia de Paruro	Provincia de Paruro	3932863
+PE.11.1104	Provincia de Palpa	Provincia de Palpa	3933344
+PE.04.0408	Provincia de La Unión	Provincia de La Union	3936625
+PE.21.2107	Provincia de Lampa	Provincia de Lampa	3936995
+PE.15.1506	Provincia de Huaral	Provincia de Huaral	3939284
+PE.03.0307	Provincia de Grau	Provincia de Grau	3940641
+PE.18.1802	Provincia de General Sánchez Cerro	Provincia de General Sanchez Cerro	3940771
+PE.12.1203	Chanchamayo	Chanchamayo	3944390
+PE.04.0405	Provincia de Caylloma	Provincia de Caylloma	3945135
+PE.04.0402	Provincia de Camaná	Provincia de Camana	3945982
+PE.08.0804	Provincia de Calca	Provincia de Calca	3946176
+PE.21.2102	Provincia de Azángaro	Provincia de Azangaro	3946936
+PE.04.0401	Provincia de Arequipa	Provincia de Arequipa	3947318
+PE.12.1209	Provincia de Chupaca	Provincia de Chupaca	7778812
+PE.05.0503	Provincia de Huanca Sancos	Provincia de Huanca Sancos	7778815
+PE.10.1004	Huacaybamba	Huacaybamba	8349555
+PE.13.1302	Ascope	Ascope	8349559
+PE.13.1311	Gran Chimu	Gran Chimu	8349562
+PE.15.1502	Barranca	Barranca	8349564
+PE.15.1508	Huaura	Huaura	8349565
+PH.09.66	Province of Zamboanga del Sur	Province of Zamboanga del Sur	1679428
+PH.09.65	Province of Zamboanga del Norte	Province of Zamboanga del Norte	1679429
+PH.03.64	Province of Zambales	Province of Zambales	1679435
+PH.03.63	Province of Tarlac	Province of Tarlac	1682811
+PH.13.61	Province of Surigao del Norte	Province of Surigao del Norte	1685215
+PH.12.71	Province of Sultan Kudarat	Province of Sultan Kudarat	1685377
+PH.41.54	Province of Romblon	Province of Romblon	1691537
+PH.40.H2	Province of Quezon	Province of Quezon	1692194
+PH.01.51	Province of Pangasinan	Province of Pangasinan	1695357
+PH.03.50	Province of Pampanga	Province of Pampanga	1695848
+PH.41.49	Province of Palawan	Province of Palawan	1696177
+PH.02.48	Province of Nueva Vizcaya	Province of Nueva Vizcaya	1697456
+PH.03.47	Province of Nueva Ecija	Province of Nueva Ecija	1697473
+PH.08.67	Province of Northern Samar	Province of Northern Samar	1697549
+PH.07.46	Province of Negros Oriental	Province of Negros Oriental	1697806
+PH.06.H3	Province of Negros Occidental	Province of Negros Occidental	1697808
+PH.41.41	Oriental Mindoro	Oriental Mindoro	1699585
+PH.41.40	Occidental Mindoro	Occidental Mindoro	1699586
+PH.08.37	Province of Leyte	Province of Leyte	1706800
+PH.14.35	Province of Lanao del Sur	Province of Lanao del Sur	1707667
+PH.10.34	Province of Lanao del Norte	Province of Lanao del Norte	1707668
+PH.02.31	Province of Isabela	Province of Isabela	1710515
+PH.06.30	Province of Iloilo	Province of Iloilo	1711004
+PH.01.29	Province of Ilocos Sur	Province of Ilocos Sur	1711032
+PH.01.28	Province of Ilocos Norte	Province of Ilocos Norte	1711034
+PH.13.I9	Dinagat Islands	Dinagat Islands	1714796
+PH.11.26	Province of Davao Oriental	Province of Davao Oriental	1715342
+PH.11.25	Province of Davao del Sur	Province of Davao del Sur	1715345
+PH.11.I6	Davao de Oro	Davao de Oro	1717055
+PH.07.21	Province of Cebu	Province of Cebu	1717511
+PH.05.16	Province of Camarines Sur	Province of Camarines Sur	1719845
+PH.02.14	Province of Cagayan	Province of Cagayan	1721086
+PH.03.13	Province of Bulacan	Province of Bulacan	1723064
+PH.10.12	Province of Bukidnon	Province of Bukidnon	1723105
+PH.07.11	Bohol	Bohol	1724395
+PH.15.10	Province of Benguet	Province of Benguet	1725582
+PH.40.09	Province of Batangas	Province of Batangas	1726279
+PH.03.G8	Province of Aurora	Province of Aurora	1729926
+PH.06.06	Province of Antique	Province of Antique	1730491
+PH.05.05	Province of Albay	Province of Albay	1731616
+PH.06.04	Province of Aklan	Province of Aklan	1731758
+PH.15.01	Province of Abra	Province of Abra	1732380
+PH.09.ZSI	Province of Zamboanga Sibugay	Province of Zamboanga Sibugay	7115981
+PH.12.M9	Province of Sarangani	Province of Sarangani	7671047
+PH.11.P3	Davao Occidental	Davao Occidental	11189141
+PH.14.MGN	Maguindanao del Norte	Maguindanao del Norte	13308209
+PK.05.1166162	Sanghar	Sanghar	1166162
+PK.04.1166545	Sahiwal District	Sahiwal District	1166545
+PK.03.1168875	North Wazīristān District	North Waziristan District	1168875
+PK.03.1170875	Mardan	Mardan	1170875
+PK.04.1172449	Lahore District	Lahore District	1172449
+PK.06.1173037	Kotli District	Kotli District	1173037
+PK.03.1185055	Abbottābād District	Abbottabad District	1185055
+PK.02.6641896	Awārān District	Awaran District	6641896
+PK.04.7418850	Pākpattan District	Pakpattan District	7418850
+PL.77.1201	Powiat bocheński	Powiat bochenski	6690149
+PL.77.1205	Powiat gorlicki	Powiat gorlicki	6690153
+PL.77.1261	Kraków	Krakow	6690154
+PL.77.1211	Powiat nowotarski	Powiat nowotarski	6690158
+PL.77.1212	Powiat olkuski	Powiat olkuski	6690159
+PL.77.1213	Powiat oświęcimski	Powiat oswiecimski	6690160
+PL.77.1217	Powiat tatrzański	Powiat tatrzanski	6690164
+PL.75.0607	Powiat kraśnicki	Powiat krasnicki	7530741
+PL.78.1406	Powiat grójecki	Powiat grojecki	7530757
+PL.78.1428	Powiat sochaczewski	Powiat sochaczewski	7530759
+PL.83.2404	Powiat częstochowski	Powiat czestochowski	7530763
+PL.80.1805	Powiat jasielski	Powiat jasielski	7530770
+PL.80.1811	Powiat mielecki	Powiat mielecki	7530771
+PL.80.1806	Powiat kolbuszowski	Powiat kolbuszowski	7530774
+PL.80.1807	Powiat krośnieński	Powiat krosnienski	7530775
+PL.80.1816	Powiat rzeszowski	Powiat rzeszowski	7530780
+PL.72.0264	Wrocław	Wroclaw	7530801
+PL.85.2817	Powiat szczycieński	Powiat szczycienski	7530803
+PL.72.0202	Powiat dzierżoniowski	Powiat dzierzoniowski	7530805
+PL.72.0204	Powiat górowski	Powiat gorowski	7530807
+PL.83.2403	Powiat cieszyński	Powiat cieszynski	7530808
+PL.80.1863	Rzeszów	Rzeszow	7530819
+PL.72.0209	Powiat legnicki	Powiat legnicki	7530822
+PL.77.1216	Powiat tarnowski	Powiat tarnowski	7530825
+PL.84.2607	Powiat ostrowiecki	Powiat ostrowiecki	7530829
+PL.80.1804	Powiat jarosławski	Powiat jaroslawski	7530830
+PL.72.0226	Powiat złotoryjski	Powiat zlotoryjski	7530853
+PL.76.0804	Powiat nowosolski	Powiat nowosolski	7530855
+PL.75.0617	Powiat świdnicki	Powiat swidnicki	7530871
+PL.75.0618	Powiat tomaszowski	Powiat tomaszowski	7530872
+PL.78.1418	Powiat piaseczyński	Powiat piaseczynski	7530876
+PL.78.1425	Powiat Radomski	Powiat Radomski	7530878
+PL.78.1409	Powiat lipski	Powiat lipski	7530891
+PL.80.1818	Powiat stalowowolski	Powiat stalowowolski	7530899
+PL.73.0407	Powiat inowrocławski	Powiat inowroclawski	7530910
+PL.73.0408	Powiat lipnowski	Powiat lipnowski	7530911
+PL.86.3010	Powiat Koniński	Powiat Koninski	7530944
+PL.86.3015	Powiat nowotomyski	Powiat nowotomyski	7530957
+PL.82.2204	Powiat gdański	Powiat gdanski	7530971
+PL.84.2611	Powiat starachowicki	Powiat starachowicki	7530999
+PL.76.0802	Powiat krośnieński	Powiat krosnienski	7531030
+PL.78.1403	Powiat garwoliński	Powiat garwolinski	7531031
+PL.84.2602	Powiat jędrzejowski	Powiat jedrzejowski	7531038
+PL.86.3017	Powiat ostrowski	Powiat ostrowski	7531043
+PL.86.3022	Powiat rawicki	Powiat rawicki	7531045
+PL.83.2411	Powiat raciborski	Powiat raciborski	7531054
+PL.80.1801	Powiat bieszczadzki	Powiat bieszczadzki	7531056
+PL.82.2215	Powiat wejherowski	Powiat wejherowski	7531070
+PR.017.7268394	Florida Afuera Barrio	Florida Afuera Barrio	7268394
+PR.133.7268519	Jauca 1 Barrio	Jauca 1 Barrio	7268519
+PR.137.7268646	Media Luna Barrio	Media Luna Barrio	7268646
+PR.119.7268909	Río Grande Barrio-Pueblo	Rio Grande Barrio-Pueblo	7268909
+PR.137.7268946	Sabana Seca Barrio	Sabana Seca Barrio	7268946
+PT.14.1106	Lisbon	Lisbon	6458923
+PT.14.1107	Loures	Loures	6930331
+PT.02.0105	Aveiro	Aveiro	8010417
+PT.02.0109	Santa Maria da Feira	Santa Maria da Feira	8010421
+PT.03.0205	Beja	Beja	8010436
+PT.03.0213	Serpa	Serpa	8010444
+PT.05.0406	Miranda do Douro	Miranda do Douro	8010465
+PT.07.0603	Coimbra	Coimbra	8010483
+PT.08.0704	Estremoz	Estremoz	8010501
+PT.08.0707	Mora	Mora	8010504
+PT.13.1009	Leiria	Leiria	8010549
+PT.13.1016	Porto de Mós	Porto de Mos	8010556
+PT.14.1110	Oeiras	Oeiras	8010564
+PT.14.1112	Sobral de Monte Agraço	Sobral de Monte Agraco	8010566
+PT.14.1115	Amadora	Amadora	8010569
+PT.17.1317	Vila Nova de Gaia	Vila Nova de Gaia	8010592
+PT.18.1401	Abrantes	Abrantes	8010594
+PT.18.1413	Mação	Macao	8010606
+PT.18.1419	Torres Novas	Torres Novas	8010612
+PT.10.3103	Funchal	Funchal	8010675
+PY.04.0505	Santa Rosa Del Mbutuy	Santa Rosa Del Mbutuy	11839981
+PY.04.0510	San Jose De Los Arroyos	San Jose De Los Arroyos	11840011
+PY.23.1705	Carmelo Peralta	Carmelo Peralta	11840019
+PY.24.1602	Mariscal Estigarribia	Mariscal Estigarribia	11840039
+PY.15.0917	Yvytimi	Yvytimi	11840140
+RO.11.50415	Comuna Zărneşti	Comuna Zarnesti	662281
+RO.25.109504	Comuna Vişeu de Jos	Comuna Viseu de Jos	662701
+RO.02.12689	Comuna Vârfurile	Comuna Varfurile	662768
+RO.27.120254	Comuna Vânători	Comuna Vanatori	662830
+RO.23.99968	Comuna Valea Seacă	Comuna Valea Seaca	663410
+RO.13.59764	Comuna Tureni	Comuna Tureni	664450
+RO.02.12509	Comuna Târnova	Comuna Tarnova	664955
+RO.32.139107	Comuna Tiream	Comuna Tiream	665026
+RO.19.82680	Comuna Ţânţăreni	Comuna Tantareni	665057
+RO.34.150310	Comuna Stroieşti	Comuna Stroesti	665925
+RO.19.82314	Comuna Stoina	Comuna Stoina	666047
+RO.29.129095	Comuna Stoeneşti	Comuna Stoenesti	666066
+RO.30.135547	Comuna Şotrile	Comuna Sotrile	666403
+RO.31.142676	Comuna Sânmihaiu Almaşului	Comuna Sanmihaiu Almasului	666988
+RO.06.32599	Oraş Sângeorz-Bãi	Comuna Sangeorz-Bai	667028
+RO.17.70174	Comuna Şimnicu de Sus	Comuna Simnicu de Sus	667097
+RO.06.34645	Comuna Şieu	Comuna Sieu	667239
+RO.22.94456	Comuna Sfântu Gheorghe	Comuna Sfantu Gheorghe	667300
+RO.17.74073	Comuna Scăeşti	Comuna Scaesti	667737
+RO.34.150196	Comuna Satu Mare	Comuna Satu Mare	667870
+RO.41.104886	Comuna Săruleşti	Comuna Sarulesti	667947
+RO.33.145471	Comuna Sadu	Comuna Sadu	668275
+RO.16.68716	Comuna Runcu	Comuna Runcu	668454
+RO.11.48842	Comuna Puieşti	Comuna Puesti	669510
+RO.32.180028	Comuna Porumbeşti	Comuna Porumbesti	669808
+RO.39.171101	Comuna Măciuca	Comuna Maciuca	671585
+RO.37.161106	Comuna Ostrov	Comuna Ostrov	671630
+RO.06.34075	Comuna Nuşeni	Comuna Nuseni	672124
+RO.07.38376	Comuna Mitoc	Comuna Mitoc	673053
+RO.17.73246	Comuna Mischii	Comuna Mischii	673070
+RO.03.17254	Comuna Mihăeşti	Comuna Mihaesti	673409
+RO.26.112664	Comuna Malovãţ	Comuna Malovat	674002
+RO.38.164749	Comuna Lunca Banului	Comuna Lunca Banului	674437
+RO.01.5210	Comuna Lopadea Nouă	Comuna Lopadea Noua	674611
+RO.13.58008	Comuna Iara	Comuna Iara	675815
+RO.39.168041	Oraş Horezu	Comuna Horezu	676024
+RO.29.127224	Comuna Grojdibodu	Comuna Grojdibodu	676682
+RO.08.43279	Comuna Grădiştea	Comuna Gradistea	676807
+RO.41.93664	Comuna Grădiştea	Comuna Gradistea	676811
+RO.28.122702	Comuna Girov	Comuna Girov	677157
+RO.17.72463	Comuna Gighera	Comuna Gighera	677285
+RO.28.125150	Comuna Gâdinţi	Comuna Gadinti	677289
+RO.07.37397	Comuna George Enescu	Comuna George Enescu	677507
+RO.08.43242	Comuna Gemenele	Comuna Gemenele	677531
+RO.39.169994	Comuna Galicea	Comuna Galicea	677649
+RO.07.37324	Comuna Frumuşica	Comuna Frumusica	677871
+RO.09.40928	Comuna Dumbrăviţa	Comuna Dumbravita	678677
+RO.23.96815	Comuna Deleni	Comuna Deleni	679511
+RO.09.40900	Comuna Cristian	Comuna Cristian	680165
+RO.42.102348	Comuna Crevedia Mare	Comuna Crevedia Mare	680255
+RO.18.76040	Comuna Cosmeşti	Comuna Cosmesti	680621
+RO.18.76004	Comuna Corni	Comuna Corni	680739
+RO.40.175787	Comuna Corbiţa	Comuna Corbita	680873
+RO.19.79656	Comuna Ciuperceni	Comuna Ciuperceni	681400
+RO.17.71634	Comuna Celaru	Comuna Celaru	682435
+RO.03.15233	Comuna Căteasca	Comuna Cateasca	682559
+RO.03.15108	Comuna Călineşti	Comuna Calinesti	682944
+RO.25.107519	Comuna Budeşti	Comuna Budesti	683428
+RO.05.27686	Comuna Bratca	Comuna Bratca	683836
+RO.38.162871	Comuna Boţeşti	Comuna Botesti	684064
+RO.25.106746	Oraş Borşa	Comuna Borsa	684152
+RO.11.45361	Comuna Boldu	Comuna Boldu	684278
+RO.25.107234	Comuna Bicaz	Comuna Bicaz	684920
+RO.23.95872	Comuna Belceşti	Comuna Belcesti	685162
+RO.07.36300	Comuna Băluşeni	Comuna Baluseni	685505
+RO.39.168452	Oraş Bãlceşti	Comuna Balcesti	685652
+RO.31.140084	Comuna Băbeni	Comuna Babeni	685976
+RO.33.143959	Comuna Arpaşu de Jos	Comuna Arpasu de Jos	686125
+RO.23.95667	Comuna Andrieşeni	Comuna Andrieseni	686340
+RO.32.136768	Comuna Andrid	Comuna Andrid	686342
+RO.31.140324	Comuna Bocşa	Comuna Bocsa	8299635
+RO.31.141376	Comuna Hereclean	Comuna Hereclean	8334649
+RO.04.25932	Comuna Ungureni	Comuna Ungureni	8334719
+RO.08.43117	Comuna Frecãţei	Comuna Frecatei	8334754
+RO.33.145934	Comuna Turnu Roşu	Comuna Turnu Rosu	8334825
+RO.43.104546	Comuna Periş	Comuna Peris	8334888
+RO.39.169039	Comuna Cernişoara	Comuna Cernisoara	8334930
+RO.09.40367	Oraş Râşnov	Oras Rasnov	8334939
+RO.34.146655	Oraş Siret	Oras Siret	8334975
+RO.39.167473	Municipiul Râmnicu Vâlcea	Municipiul Ramnicu Valcea	8334979
+RS.VO.6	South Bačka	South Backa	7581796
+RS.SE.8	Mačva	Macva	7581799
+RS.SE.24	Pčinja	Pcinja	7581802
+RS.VO.3	North Banat	North Banat	7581905
+RS.VO.2	Central Banat	Central Banat	7581906
+RS.VO.7	Srem	Srem	7581907
+RS.SE.16	Zlatibor	Zlatibor	7581912
+RS.SE.0	Belgrade	Belgrade	8199669
+RU.42.470541	Vyborgskiy Rayon	Vyborgskiy Rayon	470541
+RU.42.471099	Vsevolozhskiy Rayon	Vsevolozhskiy Rayon	471099
+RU.38.480713	Tuapsinskiy Rayon	Tuapsinskiy Rayon	480713
+RU.12.516779	Nozhay-Yurtovskiy Rayon	Nozhay-Yurtovskiy Rayon	516779
+RU.25.527866	Medynskiy Rayon	Medynskiy Rayon	527866
+SE.28.1452	Tranemo Kommun	Tranemo Kommun	2667598
+SE.18.0486	Strängnäs Kommun	Straengnaes Kommun	2671389
+SE.18.0480	Nyköpings Kommun	Nykoepings Kommun	2687698
+SE.16.0586	Mjölby Kommun	Mjoelby Kommun	2691742
+SE.27.1281	Lunds Kommun	Lunds Kommun	2693555
+SE.10.2029	Leksands kommun	Leksands kommun	2696649
+SE.10.2026	Gagnefs Kommun	Gagnefs Kommun	2713217
+SE.10.2080	Falu kommun	Falu kommun	2715458
+SE.08.0686	Eksjö Kommun	Eksjoe Kommun	2716433
+SE.24.2260	Ånge kommun	Ange kommun	2725906
+SE.18.0488	Trosa Kommun	Trosa Kommun	3315141
+SJ.21.2111	Spitsbergen	Spitsbergen	7535696
+SK.08.511	Okres Žilina	Okres Zilina	3056507
+SK.07.207	Okres Trnava	Okres Trnava	3057122
+SK.04.404	Okres Nové Zámky	Okres Nove Zamky	3058471
+SK.07.201	Okres Dunajská Streda	Okres Dunajska Streda	3060307
+SK.08.502	Okres Čadca	Okres Cadca	3060834
+SK.05.703	Okres Kežmarok	Okres Kezmarok	8986288
+SK.08.508	Okres Ružomberok	Okres Ruzomberok	8986300
+SK.02.108	Okres Senec	Okres Senec	8986302
+SK.02.104	Okres Bratislava IV	Okres Bratislava IV	8986341
+ST.02.8299560	Lemba District	Lemba District	8299560
+TH.61.8203	Amphoe Kapong	Amphoe Kapong	1153058
+TH.30.3310	Amphoe Uthumphon Phisai	Amphoe Uthumphon Phisai	1605218
+TH.46.2007	Amphoe Si Racha	Amphoe Si Racha	1606249
+TH.36.1401	Amphoe Phra Nakhon Si Ayutthaya	Amphoe Phra Nakhon Si Ayutthaya	1607531
+TH.10.5307	Amphoe Phichai	Amphoe Phichai	1607727
+TH.27.3014	Amphoe Pak Thong Chai	Amphoe Pak Thong Chai	1608018
+TH.27.3021	Amphoe Pak Chong	Amphoe Pak Chong	1608056
+TH.54.7501	Amphoe Mueang Samut Songkhram	Amphoe Mueang Samut Songkhram	1608621
+TH.35.1501	Amphoe Mueang Ang Thong	Amphoe Mueang Ang Thong	1608665
+TH.40.1033	Khlong Toei	Khlong Toei	1609867
+TH.02.5017	Amphoe Doi Tao	Amphoe Doi Tao	7510615
+TH.28.3113	Amphoe Na Pho	Amphoe Na Pho	7510766
+TH.72.3509	Amphoe Thai Charoen	Amphoe Thai Charoen	7510836
+TL.MT.1105	Barique	Barique	8617857
+TL.BA.306	Venilale	Venilale	8617918
+TN.15.3357	El Jem	El Jem	2473655
+TR.31.436928	Hassa İlçesi	Hassa Ilcesi	436928
+TR.83.437252	İslahiye İlçesi	Islahiye Ilcesi	437252
+TR.90.437628	Kilis Merkez	Kilis Merkez	437628
+TR.74.438624	Pervari İlçesi	Pervari Ilcesi	438624
+TR.74.440906	Kurtalan İlçesi	Kurtalan Ilcesi	440906
+TR.76.441468	Gercüş İlçesi	Gercues Ilcesi	441468
+TR.72.441646	Dargeçit İlçesi	Dargecit Ilcesi	441646
+TR.81.7732063	Seyhan	Seyhan	7732063
+TR.02.7732069	Adıyaman	Adiyaman	7732069
+TR.17.7732343	Biga	Biga	7732343
+TR.83.7732373	Şehitkamil	Sehitkamil	7732373
+TR.49.7732944	Mus	Mus	7732944
+TR.55.7732956	Bafra	Bafra	7732956
+TR.73.7910465	Ulukisla	Ulukisla	7910465
+TR.88.8630872	Aralık İlçesi	Aralik Ilcesi	8630872
+TR.84.8631369	Selim İlçesi	Selim Ilcesi	8631369
+TR.86.8631396	Göle İlçesi	Goele Ilcesi	8631396
+TR.08.8631402	Yusufeli İlçesi	Yusufeli Ilcesi	8631402
+TR.53.8631450	İkizdere İlçesi	Ikizdere Ilcesi	8631450
+TR.53.8631453	Pazar İlçesi	Pazar Ilcesi	8631453
+TR.23.8631561	Baskil İlçesi	Baskil Ilcesi	8631561
+TR.24.8631607	Kemaliye İlçesi	Kemaliye Ilcesi	8631607
+TR.52.8631644	Aybastı İlçesi	Aybasti Ilcesi	8631644
+TR.02.8631679	Kâhta İlçesi	Kahta Ilcesi	8631679
+TR.02.8631681	Besni İlçesi	Besni Ilcesi	8631681
+TR.81.8631905	Feke	Feke	8631905
+TR.81.8631908	İmamoğlu	Imamoglu	8631908
+TR.81.8631909	Karaisalı	Karaisali	8631909
+TR.40.8631937	Akpınar İlçesi	Akpinar Ilcesi	8631937
+TR.19.8632022	Oğuzlar İlçesi	Oguzlar Ilcesi	8632022
+TR.71.8632108	Derebucak İlçesi	Derebucak Ilcesi	8632108
+TR.07.8632165	Elmalı İlçesi	Elmali Ilcesi	8632165
+TR.20.8632190	Çivril İlçesi	Civril Ilcesi	8632190
+TR.20.8632194	Çameli İlçesi	Cameli Ilcesi	8632194
+TR.20.8632212	Pamukkale İlçesi	Pamukkale Ilcesi	8632212
+TR.09.8632395	Bozdoğan İlçesi	Bozdogan Ilcesi	8632395
+TR.64.8632460	Sivaslı İlçesi	Sivasli Ilcesi	8632460
+TR.03.8632463	Evciler İlçesi	Evciler Ilcesi	8632463
+TR.03.8632466	Hocalar İlçesi	Hocalar Ilcesi	8632466
+TR.03.8632468	Sandıklı İlçesi	Sandikli Ilcesi	8632468
+TR.93.8632514	Kaynaşlı İlçesi	Kaynasli Ilcesi	8632514
+TR.22.8632573	İpsala İlçesi	Ipsala Ilcesi	8632573
+TR.07.9535335	Muratpaşa İlçesi	Muratpasa Ilcesi	9535335
+TR.26.9540749	Odunpazarı	Odunpazari	9540749
+TR.48.9548757	Seydikemer	Seydikemer	9548757
+TR.09.9564466	Efeler	Efeler	9564466
+TR.21.9565135	Bağlar	Baglar	9565135
+TR.04.11778423	Ağrı	Agri	11778423
+TR.86.13308766	Ardahan	Ardahan	13308766
+TR.93.13308769	Duzce	Duzce	13308769
+TR.40.13308775	Kirsehir	Kirsehir	13308775
+TR.24.13308784	Erzincan	Erzincan	13308784
+TW.03.TPQ	New Taipei City	New Taipei City	1665148
+TW.04.TPE	Taipei City	Taipei City	1668338
+TW.04.CHA	Changhua	Changhua	1679134
+TZ.10.0501	Kilosa	Kilosa	157402
+TZ.08.2004	Bunda	Bunda	160891
+TZ.31.2401	Bariadi	Bariadi	161217
+TZ.07.0802	Lindi Rural	Lindi Rural	7647665
+TZ.19.1807	Missenyi	Missenyi	9998076
+TZ.11.0907	Masasi Town	Masasi Town	9998154
+UA.01.7104	Zolotonosha Raion	Zolotonosha Raion	686871
+UA.23.0506	Zhmerynka Raion	Zhmerynka Raion	687114
+UA.26.2306	Zaporizhzhya Raion	Zaporizhzhya Raion	687686
+UA.16.4804	Voznesensk Raion	Voznesensk Raion	688857
+UA.25.2110	Uzhhorod Raion	Uzhhorod Raion	690549
+UA.01.7106	Uman Raion	Uman Raion	690686
+UA.25.2108	Tyachiv Raion	Tyachiv Raion	690904
+UA.14.4414	Starobilskyi Raion	Starobilskyi Raion	692830
+UA.11.0116	Simferopol Raion	Simferopol Raion	693803
+UA.18.5308	Poltava Raion	Poltava Raion	696629
+UA.25.2104	Mukachevo Raion	Mukachevo Raion	700644
+UA.18.5306	Myrhorod Raion	Myrhorod Raion	701072
+UA.18.5304	Lubny Raion	Lubny Raion	702724
+UA.18.5302	Kremenchuk Raion	Kremenchuk Raion	704149
+UA.05.1416	Pokrovsk Raion	Pokrovsk Raion	704417
+UA.17.5112	Podilsk Raion	Podilsk Raion	704677
+UA.27.1806	Korosten' Raion	Korosten' Raion	704899
+UA.10.3504	Kropyvnytskyy Raion	Kropyvnytskyy Raion	705813
+UA.25.2112	Khust Raion	Khust Raion	706162
+UA.09.6804	Khmelnytskyy Raion	Khmelnytskyy Raion	706375
+UA.24.0704	Kamin-Kashyrskyi Raion	Kamin-Kashyrskyi Raion	707024
+UA.10.3502	Holovanivsk Raion	Holovanivsk Raion	708583
+UA.08.6504	Henichesk Raion	Henichesk Raion	708876
+UA.23.0504	Haysyn Raion	Haysyn Raion	708899
+UA.11.0106	Dzhankoyskiy rayon	Dzhankoyskiy rayon	709333
+UA.04.1202	Dnipro raion	Dnipro raion	709961
+UA.17.5106	Bolhrad Raion	Bolhrad Raion	711842
+UA.25.2102	Berehove Raion	Berehove Raion	712424
+UA.11.0104	Bilohirsk Raion	Bilohirsk Raion	712585
+UA.16.4802	Bashtanka Raion	Bashtanka Raion	712771
+UA.11.0102	Bakhchysarai Raion	Bakhchysarai Raion	712968
+UA.05.1402	Bakhmut Raion	Bakhmut Raion	713172
+UA.11.0120	Yalta Raion	Yalta Raion	8449687
+UA.11.0110	Kerch Raion	Kerch Raion	8449692
+UA.07.6310	Lozova City Council	Lozova City Council	9101597
+UA.07.6312	Kharkiv Raion	Kharkiv Raion	9114284
+UA.07.6304	Izyum Raion	Izyum Raion	9197254
+UA.19.5606	Rivne Raion	Rivne Raion	9289988
+UA.15.4610	Stryys’ka Mis’krada	Stryys'ka Mis'krada	9290334
+UA.16.4806	Mykolayiv urban raion	Mykolayiv urban raion	9821293
+UA.11.0108	Yevpatoriya Raion	Yevpatoriya Raion	12189506
+UA.17.5110	Odeskyi Raion	Odeskyi Raion	12189513
+UA.15.4606	Lvivskyi Raion	Lvivskyi Raion	12189514
+UA.15.4612	Sheptytskyi Raion	Sheptytskyi Raion	12189515
+UA.14.4408	Rovenkivskyi Raion	Rovenkivskyi Raion	12189521
+UA.05.1414	Mariupolskyi Raion	Mariupolskyi Raion	12189527
+UA.05.1412	Kramatorskyi Raion	Kramatorskyi Raion	12189528
+UA.05.1406	Horlivskyi Raion	Horlivskyi Raion	12189530
+UA.05.1408	Donetsk Raion	Donetsk Raion	12189531
+UA.03.7304	Dnistrovskyi Raion	Dnistrovskyi Raion	12189533
+UA.03.7306	Chernivetskyi Raion	Chernivetskyi Raion	12189534
+UG.E.33	Jinja District	Jinja District	443335
+UG.W.52	Mbarara District	Mbarara District	443355
+UG.C.96	Wakiso District	Wakiso District	448224
+UG.C.F5	Kalungu District	Kalungu District	7910134
+UG.N.H7	Zombo District	Zombo District	8030563
+US.AL.039	Covington County	Covington County	4057296
+US.AL.075	Lamar County	Lamar County	4071676
+US.AL.083	Limestone County	Limestone County	4072707
+US.AL.087	Macon County	Macon County	4074246
+US.AL.089	Madison County	Madison County	4074277
+US.AL.097	Mobile County	Mobile County	4076607
+US.AL.101	Montgomery County	Montgomery County	4076795
+US.AR.007	Benton County	Benton County	4101244
+US.AR.031	Craighead County	Craighead County	4106979
+US.AR.071	Johnson County	Johnson County	4116689
+US.AR.083	Logan County	Logan County	4119581
+US.AR.119	Pulaski County	Pulaski County	4127619
+US.FL.001	Alachua County	Alachua County	4145709
+US.FL.005	Bay County	Bay County	4146810
+US.FL.021	Collier County	Collier County	4151550
+US.FL.031	Duval County	Duval County	4153840
+US.FL.051	Hendry County	Hendry County	4158392
+US.FL.069	Lake County	Lake County	4161204
+US.FL.085	Martin County	Martin County	4163566
+US.FL.087	Monroe County	Monroe County	4164762
+US.FL.095	Orange County	Orange County	4167060
+US.FL.103	Pinellas County	Pinellas County	4168618
+US.FL.105	Polk County	Polk County	4168988
+US.FL.115	Sarasota County	Sarasota County	4172139
+US.FL.121	Suwannee County	Suwannee County	4174543
+US.FL.123	Taylor County	Taylor County	4174886
+US.GA.025	Brantley County	Brantley County	4184153
+US.GA.029	Bryan County	Bryan County	4184899
+US.GA.059	Clarke County	Clarke County	4188191
+US.GA.061	Clay County	Clay County	4188258
+US.GA.063	Clayton County	Clayton County	4188291
+US.GA.067	Cobb County	Cobb County	4188547
+US.GA.103	Effingham County	Effingham County	4193042
+US.GA.299	Ware County	Ware County	4229446
+US.IL.035	Cumberland County	Cumberland County	4236738
+US.IL.045	Edgar County	Edgar County	4237672
+US.IL.051	Fayette County	Fayette County	4238245
+US.IL.115	Macon County	Macon County	4243719
+US.IL.163	Saint Clair County	Saint Clair County	4248751
+US.IL.167	Sangamon County	Sangamon County	4249472
+US.IL.181	Union County	Union County	4251707
+US.IN.019	Clark County	Clark County	4255818
+US.IN.077	Jefferson County	Jefferson County	4259654
+US.KS.041	Dickinson County	Dickinson County	4270394
+US.KS.205	Wilson County	Wilson County	4281852
+US.KY.013	Bell County	Bell County	4283814
+US.KY.017	Bourbon County	Bourbon County	4285233
+US.KY.063	Elliott County	Elliott County	4291095
+US.KY.157	Marshall County	Marshall County	4299896
+US.KY.173	Montgomery County	Montgomery County	4301216
+US.KY.181	Nicholas County	Nicholas County	4302564
+US.KY.229	Washington County	Washington County	4312745
+US.LA.005	Ascension Parish	Ascension Parish	4315067
+US.LA.051	Jefferson Parish	Jefferson Parish	4328978
+US.LA.059	LaSalle Parish	LaSalle Parish	4330078
+US.LA.089	Saint Charles Parish	Saint Charles Parish	4339583
+US.MD.005	Baltimore County	Baltimore County	4347790
+US.MD.510	City of Baltimore	City of Baltimore	4347820
+US.MD.033	Prince George's County	Prince George's County	4366164
+US.MD.043	Washington County	Washington County	4372777
+US.MO.027	Callaway County	Callaway County	4379567
+US.MO.049	Clinton County	Clinton County	4381646
+US.MO.077	Greene County	Greene County	4388781
+US.MO.091	Howell County	Howell County	4391410
+US.MO.113	Lincoln County	Lincoln County	4395330
+US.MO.127	Marion County	Marion County	4397108
+US.MO.137	Monroe County	Monroe County	4398864
+US.MO.141	Morgan County	Morgan County	4399052
+US.MO.145	Newton County	Newton County	4400561
+US.MO.149	Oregon County	Oregon County	4402012
+US.MS.007	Attala County	Attala County	4416669
+US.MS.091	Marion County	Marion County	4434905
+US.MS.113	Pike County	Pike County	4441053
+US.MS.137	Tate County	Tate County	4447998
+US.NC.097	Iredell County	Iredell County	4472769
+US.NC.129	New Hanover County	New Hanover County	4481757
+US.NC.191	Wayne County	Wayne County	4497859
+US.NJ.015	Gloucester County	Gloucester County	4501944
+US.OH.009	Athens County	Athens County	4505546
+US.OH.023	Clark County	Clark County	4508810
+US.OH.025	Clermont County	Clermont County	4508924
+US.OH.061	Hamilton County	Hamilton County	4513583
+US.OH.087	Lawrence County	Lawrence County	4516351
+US.OH.111	Monroe County	Monroe County	4518563
+US.OH.135	Preble County	Preble County	4521907
+US.OK.015	Caddo County	Caddo County	4531901
+US.OK.097	Mayes County	Mayes County	4542291
+US.OK.101	Muskogee County	Muskogee County	4543342
+US.OK.113	Osage County	Osage County	4547304
+US.OK.115	Ottawa County	Ottawa County	4547357
+US.SC.051	Horry County	Horry County	4582287
+US.SC.075	Orangeburg County	Orangeburg County	4590186
+US.TN.047	Fayette County	Fayette County	4621908
+US.TN.051	Franklin County	Franklin County	4623574
+US.TN.079	Henry County	Henry County	4628829
+US.TN.115	Marion County	Marion County	4639514
+US.TN.107	McMinn County	McMinn County	4640873
+US.TN.147	Robertson County	Robertson County	4653638
+US.TX.039	Brazoria County	Brazoria County	4676137
+US.TX.053	Burnet County	Burnet County	4677612
+US.TX.061	Cameron County	Cameron County	4678364
+US.TX.123	DeWitt County	DeWitt County	4685527
+US.TX.121	Denton County	Denton County	4685912
+US.TX.139	Ellis County	Ellis County	4688864
+US.TX.181	Grayson County	Grayson County	4694710
+US.TX.185	Grimes County	Grimes County	4695236
+US.TX.213	Henderson County	Henderson County	4697070
+US.TX.215	Hidalgo County	Hidalgo County	4697444
+US.TX.277	Lamar County	Lamar County	4705086
+US.TX.291	Liberty County	Liberty County	4706143
+US.TX.391	Refugio County	Refugio County	4722147
+US.TX.423	Smith County	Smith County	4729130
+US.TX.427	Starr County	Starr County	4734150
+US.TX.439	Tarrant County	Tarrant County	4735638
+US.TX.493	Wilson County	Wilson County	4742425
+US.VA.031	Campbell County	Campbell County	4750738
+US.VA.041	Chesterfield County	Chesterfield County	4752255
+US.VA.059	Fairfax County	Fairfax County	4758041
+US.VA.067	Franklin County	Franklin County	4759996
+US.VA.121	Montgomery County	Montgomery County	4773711
+US.VA.135	Nottoway County	Nottoway County	4776629
+US.VA.179	Stafford County	Stafford County	4787248
+US.WV.055	Mercer County	Mercer County	4814465
+US.IA.015	Boone County	Boone County	4849058
+US.IA.049	Dallas County	Dallas County	4853335
+US.IA.111	Lee County	Lee County	4864395
+US.IA.123	Mahaska County	Mahaska County	4865894
+US.IA.149	Plymouth County	Plymouth County	4871708
+US.IA.185	Wayne County	Wayne County	4881059
+US.IA.191	Winneshiek County	Winneshiek County	4882242
+US.IL.011	Bureau County	Bureau County	4885994
+US.IL.031	Cook County	Cook County	4888671
+US.IL.043	DuPage County	DuPage County	4890213
+US.IL.089	Kane County	Kane County	4898166
+US.IL.091	Kankakee County	Kankakee County	4898188
+US.IL.097	Lake County	Lake County	4898998
+US.IL.125	Mason County	Mason County	4901395
+US.IL.129	Menard County	Menard County	4901936
+US.IL.195	Whiteside County	Whiteside County	4916434
+US.IN.007	Benton County	Benton County	4917993
+US.IN.039	Elkhart County	Elkhart County	4919988
+US.IN.085	Kosciusko County	Kosciusko County	4922408
+US.IN.141	Saint Joseph County	Saint Joseph County	4925848
+US.IN.171	Warren County	Warren County	4927846
+US.IN.181	White County	White County	4928184
+US.IN.183	Whitley County	Whitley County	4928215
+US.MA.013	Hampden County	Hampden County	4938741
+US.MA.017	Middlesex County	Middlesex County	4943909
+US.MA.021	Norfolk County	Norfolk County	4945455
+US.MA.027	Worcester County	Worcester County	4956199
+US.ME.005	Cumberland County	Cumberland County	4961900
+US.ME.007	Franklin County	Franklin County	4964821
+US.ME.009	Hancock County	Hancock County	4966407
+US.ME.011	Kennebec County	Kennebec County	4968714
+US.ME.017	Oxford County	Oxford County	4974522
+US.ME.025	Somerset County	Somerset County	4978972
+US.ME.027	Waldo County	Waldo County	4982040
+US.ME.029	Washington County	Washington County	4982182
+US.ME.031	York County	York County	4983621
+US.MI.025	Calhoun County	Calhoun County	4987673
+US.MI.077	Kalamazoo County	Kalamazoo County	4997791
+US.MI.125	Oakland County	Oakland County	5004223
+US.MI.159	Van Buren County	Van Buren County	5013104
+US.MN.015	Brown County	Brown County	5019385
+US.MN.027	Clay County	Clay County	5021444
+US.MN.045	Fillmore County	Fillmore County	5026478
+US.MN.049	Goodhue County	Goodhue County	5028232
+US.MN.053	Hennepin County	Hennepin County	5029877
+US.MN.063	Jackson County	Jackson County	5031682
+US.MN.067	Kandiyohi County	Kandiyohi County	5032867
+US.MN.079	Le Sueur County	Le Sueur County	5034327
+US.MN.129	Renville County	Renville County	5042928
+US.MN.143	Sibley County	Sibley County	5047260
+US.NE.153	Sarpy County	Sarpy County	5077695
+US.NH.001	Belknap County	Belknap County	5083273
+US.NH.009	Grafton County	Grafton County	5086767
+US.NH.011	Hillsborough County	Hillsborough County	5087463
+US.NH.019	Sullivan County	Sullivan County	5093334
+US.NJ.025	Monmouth County	Monmouth County	5101305
+US.NJ.039	Union County	Union County	5105640
+US.NY.007	Broome County	Broome County	5110365
+US.NY.019	Clinton County	Clinton County	5112977
+US.NY.027	Dutchess County	Dutchess County	5115580
+US.NY.039	Greene County	Greene County	5119355
+US.NY.043	Herkimer County	Herkimer County	5120548
+US.NY.059	Nassau County	Nassau County	5128316
+US.NY.067	Onondaga County	Onondaga County	5129867
+US.NY.069	Ontario County	Ontario County	5129891
+US.NY.071	Orange County	Orange County	5129915
+US.NY.077	Otsego County	Otsego County	5130111
+US.NY.081	Queens County	Queens County	5133268
+US.NY.091	Saratoga County	Saratoga County	5136325
+US.NY.085	Richmond County	Richmond County	5139559
+US.NY.103	Suffolk County	Suffolk County	5140076
+US.NY.109	Tompkins County	Tompkins County	5141153
+US.NY.121	Wyoming County	Wyoming County	5145163
+US.OH.021	Champaign County	Champaign County	5149757
+US.OH.035	Cuyahoga County	Cuyahoga County	5151606
+US.OH.077	Huron County	Huron County	5158275
+US.OH.095	Lucas County	Lucas County	5161413
+US.OH.151	Stark County	Stark County	5172936
+US.OH.169	Wayne County	Wayne County	5175898
+US.PA.003	Allegheny County	Allegheny County	5178040
+US.PA.005	Armstrong County	Armstrong County	5178515
+US.PA.015	Bradford County	Bradford County	5181416
+US.PA.017	Bucks County	Bucks County	5182201
+US.PA.019	Butler County	Butler County	5182539
+US.PA.029	Chester County	Chester County	5184079
+US.PA.045	Delaware County	Delaware County	5186677
+US.PA.055	Franklin County	Franklin County	5190337
+US.PA.069	Lackawanna County	Lackawanna County	5196674
+US.PA.071	Lancaster County	Lancaster County	5197085
+US.PA.073	Lawrence County	Lawrence County	5197440
+US.PA.077	Lehigh County	Lehigh County	5197646
+US.PA.079	Luzerne County	Luzerne County	5199309
+US.PA.091	Montgomery County	Montgomery County	5201756
+US.PA.101	Philadelphia County	Philadelphia County	5205788
+US.PA.103	Pike County	Pike County	5205930
+US.PA.107	Schuylkill County	Schuylkill County	5211208
+US.PA.111	Somerset County	Somerset County	5212857
+US.PA.115	Susquehanna County	Susquehanna County	5214915
+US.PA.125	Washington County	Washington County	5218076
+US.RI.007	Providence County	Providence County	5224162
+US.SD.009	Bon Homme County	Bon Homme County	5226441
+US.SD.099	Minnehaha County	Minnehaha County	5229782
+US.VT.027	Windsor County	Windsor County	5243062
+US.WI.007	Bayfield County	Bayfield County	5244967
+US.WI.009	Brown County	Brown County	5246898
+US.WI.013	Burnett County	Burnett County	5247230
+US.WI.027	Dodge County	Dodge County	5250710
+US.WI.073	Marathon County	Marathon County	5261790
+US.WI.075	Marinette County	Marinette County	5261856
+US.WI.081	Monroe County	Monroe County	5263335
+US.WI.095	Polk County	Polk County	5267654
+US.WI.133	Waukesha County	Waukesha County	5278054
+US.WI.141	Wood County	Wood County	5279557
+US.AZ.009	Graham County	Graham County	5296368
+US.AZ.013	Maricopa County	Maricopa County	5303754
+US.AZ.019	Pima County	Pima County	5308878
+US.AZ.025	Yavapai County	Yavapai County	5321860
+US.AZ.027	Yuma County	Yuma County	5322057
+US.CA.013	Contra Costa County	Contra Costa County	5339268
+US.CA.033	Lake County	Lake County	5364466
+US.CA.037	Los Angeles County	Los Angeles County	5368381
+US.CA.053	Monterey County	Monterey County	5374376
+US.CA.057	Nevada County	Nevada County	5376509
+US.CA.059	Orange County	Orange County	5379524
+US.CA.065	Riverside County	Riverside County	5387890
+US.CA.067	Sacramento County	Sacramento County	5389519
+US.CA.071	San Bernardino County	San Bernardino County	5391726
+US.CA.073	San Diego County	San Diego County	5391832
+US.CA.079	San Luis Obispo County	San Luis Obispo County	5392329
+US.CA.081	San Mateo County	San Mateo County	5392427
+US.CA.083	Santa Barbara County	Santa Barbara County	5392967
+US.CA.085	Santa Clara County	Santa Clara County	5393021
+US.CA.107	Tulare County	Tulare County	5403789
+US.CO.005	Arapahoe County	Arapahoe County	5412056
+US.CO.009	Baca County	Baca County	5412453
+US.KS.071	Greeley County	Greeley County	5445516
+US.NM.005	Chaves County	Chaves County	5461428
+US.NM.006	Cibola County	Cibola County	5462019
+US.NM.017	Grant County	Grant County	5469835
+US.NM.039	Rio Arriba County	Rio Arriba County	5487732
+US.NV.005	Douglas County	Douglas County	5503178
+US.NV.023	Nye County	Nye County	5509519
+US.TX.389	Reeves County	Reeves County	5529174
+US.CO.049	Grand County	Grand County	5577529
+US.ID.007	Bear Lake County	Bear Lake County	5585000
+US.ID.057	Latah County	Latah County	5598264
+US.ID.065	Madison County	Madison County	5599930
+US.MT.037	Golden Valley County	Golden Valley County	5654674
+US.NE.013	Box Butte County	Box Butte County	5693772
+US.NE.045	Dawes County	Dawes County	5694727
+US.NE.171	Thomas County	Thomas County	5700112
+US.OR.009	Columbia County	Columbia County	5720173
+US.OR.019	Douglas County	Douglas County	5723759
+US.OR.039	Lane County	Lane County	5735869
+US.OR.041	Lincoln County	Lincoln County	5736643
+US.OR.053	Polk County	Polk County	5746351
+US.OR.071	Yamhill County	Yamhill County	5761960
+US.UT.057	Weber County	Weber County	5784440
+US.WA.005	Benton County	Benton County	5786991
+US.WA.007	Chelan County	Chelan County	5789829
+US.WA.011	Clark County	Clark County	5790179
+US.WA.033	King County	King County	5799783
+US.WA.043	Lincoln County	Lincoln County	5800965
+US.WA.053	Pierce County	Pierce County	5806769
+US.WA.059	Skamania County	Skamania County	5810628
+US.WA.061	Snohomish County	Snohomish County	5810982
+US.HI.003	Honolulu County	Honolulu County	5856194
+US.NY.047	Kings County	Kings County	6941775
+US.CT.190	Western Connecticut Planning Region	Western Connecticut Planning Region	12809020
+US.CT.170	South Central Connecticut Planning Region	South Central Connecticut Planning Region	12809023
+US.CT.180	Southeastern Connecticut Planning Region	Southeastern Connecticut Planning Region	12809024
+VE.18.1808	Municipio Páez	Municipio Paez	3631170
+VE.16.1602	Municipio Aguasay	Municipio Aguasay	8129212
+VE.05.0606	Municipio Cruz Paredes	Municipio Cruz Paredes	8129254
+VE.02.0306	Municipio Guanta	Municipio Guanta	8129262
+VE.04.0508	Municipio Mario Briceño Iragorry	Municipio Mario Briceno Iragorry	8131393
+VE.15.1502	Municipio Andrés Bello	Municipio Andres Bello	8131441
+VE.19.1902	Municipio Andrés Mata	Municipio Andres Mata	8131450
+VN.80.805	Huyện Tân Trụ	Huyen Tan Tru	1904993
+VN.01.274	Huyện Hoài Đức	Huyen Hoai GJuc	1905039
+VN.40.412	Thành Phố Vinh	Thanh Pho Vinh	1905049
+VN.51.532	Huyện Nghĩa Hành	Huyen Nghia Hanh	1905621
+VN.46.474	Thành Phố Huế	Thanh Pho Hue	1905644
+XK.10097358.28	Vushtrri	Vushtrri	784096
+XK.10097357.34	Komuna e Kllokotit	Komuna e Kllokotit	8299771
+YE.08.1805	Al Munirah	Al Munirah	6940609
+YE.24.2505	Habil Jabr	Habil Jabr	6940823
+YE.19.2909	Dhi Bin	Dhi Bin	6940874
+YE.18.3004	Ash Shu'ayb	Ash Shu'ayb	6940881
+ZA.07.DC32	Ehlanzeni District	Ehlanzeni District	8299316
+ZA.11.CPT	City of Cape Town	City of Cape Town	8334583
+ZA.05.DC12	Amathole District Municipality	Amathole District Municipality	8347342
+ZA.03.DC16	Xhariep District Municipality	Xhariep District Municipality	8347359
+ZA.02.DC28	uThungulu District Municipality	uThungulu District Municipality	8347368
+ZA.06.DC42	Sedibeng District Municipality	Sedibeng District Municipality	8347377
+ZA.09.DC47	Sekhukhune District Municipality	Sekhukhune District Municipality	8347380
+ZA.08.DC6	Namakwa District Municipality	Namakwa District Municipality	8347382
+ZM.08.919006	Chingola District	Chingola District	919006

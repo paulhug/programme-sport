@@ -1,0 +1,103 @@
+{
+  "sourceParent": "506244e37d0edf5d79da9850ae91854279ace5dd",
+  "dirtyFixtureCorrection": true,
+  "level": "Robolectric API34/36, native graphics for existing journeys; no JNI or Galaxy claim",
+  "result": "success",
+  "tests": 28,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 16.106,
+      "timestamp": "2026-10-10T11:56:16.297Z",
+      "xmlSha256": "e2ae8b629771f08b8dc5406a1db27f90a71a1a6f6fd9aab927659cee9b4b9998",
+      "cases": [
+        "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+        "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+        "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+        "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 25.38,
+      "timestamp": "2026-10-10T11:56:32.411Z",
+      "xmlSha256": "5dba55d3046f130038621e3b04008237c6440c2d08dab4284816a18f493a22a8",
+      "cases": [
+        "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+        "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+        "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+        "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+        "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+        "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+        "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+        "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.242,
+      "timestamp": "2026-10-10T11:56:57.794Z",
+      "xmlSha256": "5d25d92a0017c952234d93bbb9c832743b2c4bc1e5842e514a782717a7bec5dc",
+      "cases": [
+        "cancellationDiscardsPendingSecretAndImport[34]",
+        "encryptedExportWrongPasswordAndExplicitRestore[34]",
+        "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+        "cancellationDiscardsPendingSecretAndImport",
+        "encryptedExportWrongPasswordAndExplicitRestore",
+        "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.RepositoryFixturePumpTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.827,
+      "timestamp": "2026-10-10T11:57:02.039Z",
+      "xmlSha256": "adcfe59cf31872728b3688a49b7bbd5583776be3d1cbd9daada6ba44bb2e6b0c",
+      "cases": [
+        "completedFixtureDoesNotRequireAnActiveMainProducerToStop[34]",
+        "completedFixtureDoesNotRequireAnActiveMainProducerToStop"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.739,
+      "timestamp": "2026-10-10T11:57:06.872Z",
+      "xmlSha256": "bd11e4321925517ca58bda94d0317838b7e6c4b8f4dfee7e3aa52f1f18ab478a",
+      "cases": [
+        "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+        "exportPreparationClearsTheCallerPasswordArray[34]",
+        "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+        "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+        "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+        "exportPreparationClearsTheCallerPasswordArray",
+        "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+        "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState"
+      ]
+    }
+  ],
+  "logSha256": "3ec935b78cf9be6290a0e93bd17947f8037e34b6cf5759a915a71b9cb1976c8e",
+  "build": "BUILD SUCCESSFUL in 1m42s",
+  "change": "Pump one already-due Main task per predicate; Benchmark fixture waits Today references, leaves its producer, and returns via actual navigation to live review. Business revision refusal, assertions, runtime dispatchers and timeouts unchanged."
+}

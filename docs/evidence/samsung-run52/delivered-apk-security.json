@@ -1,0 +1,266 @@
+{
+  "apk_sha256": "d7136a9a4e3593ba1c4b8d2ea0d5c245fb223e5a5a27588aefb7eb0e5a877238",
+  "passed": true,
+  "checks": [
+    {
+      "check": "android14_minimum_recent_target_no_maximum",
+      "passed": true,
+      "observed": {
+        "minSdkVersion": "34",
+        "targetSdkVersion": "37"
+      }
+    },
+    {
+      "check": "distributed_variant",
+      "passed": true,
+      "observed": "com.programmesport.adaptive.preview"
+    },
+    {
+      "check": "debuggable_disabled",
+      "passed": true,
+      "observed": "false (Android default)"
+    },
+    {
+      "check": "testOnly_disabled",
+      "passed": true,
+      "observed": "false (Android default)"
+    },
+    {
+      "check": "allowBackup_disabled",
+      "passed": true,
+      "observed": "false"
+    },
+    {
+      "check": "usesCleartextTraffic_disabled",
+      "passed": true,
+      "observed": "false"
+    },
+    {
+      "check": "fullBackupContent_disabled",
+      "passed": true,
+      "observed": "false"
+    },
+    {
+      "check": "shell_profiling_disabled",
+      "passed": true,
+      "observed": []
+    },
+    {
+      "check": "permissions_allowlist",
+      "passed": true,
+      "observed": [
+        "android.permission.INTERNET",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_HEART_RATE_VARIABILITY",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_BASAL_BODY_TEMPERATURE",
+        "android.permission.health.READ_BASAL_METABOLIC_RATE",
+        "android.permission.health.READ_BLOOD_GLUCOSE",
+        "android.permission.health.READ_BLOOD_PRESSURE",
+        "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.READ_BODY_TEMPERATURE",
+        "android.permission.health.READ_BODY_WATER_MASS",
+        "android.permission.health.READ_BONE_MASS",
+        "android.permission.health.READ_CERVICAL_MUCUS",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_ELEVATION_GAINED",
+        "android.permission.health.READ_FLOORS_CLIMBED",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_HEIGHT",
+        "android.permission.health.READ_HYDRATION",
+        "android.permission.health.READ_INTERMENSTRUAL_BLEEDING",
+        "android.permission.health.READ_LEAN_BODY_MASS",
+        "android.permission.health.READ_MENSTRUATION",
+        "android.permission.health.READ_MINDFULNESS",
+        "android.permission.health.READ_NUTRITION",
+        "android.permission.health.READ_OVULATION_TEST",
+        "android.permission.health.READ_OXYGEN_SATURATION",
+        "android.permission.health.READ_POWER",
+        "android.permission.health.READ_RESPIRATORY_RATE",
+        "android.permission.health.READ_SEXUAL_ACTIVITY",
+        "android.permission.health.READ_SKIN_TEMPERATURE",
+        "android.permission.health.READ_SPEED",
+        "android.permission.health.READ_TOTAL_CALORIES_BURNED",
+        "android.permission.health.READ_VO2_MAX",
+        "android.permission.health.READ_WHEELCHAIR_PUSHES",
+        "android.permission.health.READ_HEALTH_DATA_HISTORY",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.programmesport.adaptive.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    {
+      "check": "internal_receiver_signature_permission",
+      "passed": true,
+      "observed": [
+        {
+          "name": "com.programmesport.adaptive.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+          "protectionLevel": "0x00000002"
+        }
+      ]
+    },
+    {
+      "check": "reviewed_exported_components_only",
+      "passed": true,
+      "observed": {
+        "exported": {
+          "com.programmesport.adaptive.MainActivity": [
+            "activity",
+            null
+          ],
+          "com.programmesport.adaptive.ViewHealthPermissionsActivity": [
+            "activity-alias",
+            "android.permission.START_VIEW_PERMISSION_USAGE"
+          ],
+          "androidx.work.impl.background.systemjob.SystemJobService": [
+            "service",
+            "android.permission.BIND_JOB_SERVICE"
+          ],
+          "androidx.profileinstaller.ProfileInstallReceiver": [
+            "receiver",
+            "android.permission.DUMP"
+          ]
+        },
+        "implicit_export": []
+      }
+    },
+    {
+      "check": "legacy_health_callback_absent",
+      "passed": true,
+      "observed": []
+    },
+    {
+      "check": "unused_work_foreground_and_diagnostics_absent",
+      "passed": true,
+      "observed": []
+    },
+    {
+      "check": "work_receivers_private_after_unlock_only",
+      "passed": true,
+      "observed": [
+        {
+          "name": "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+          "enabled": "true",
+          "exported": "false",
+          "directBootAware": "false"
+        },
+        {
+          "name": "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+          "enabled": "false",
+          "exported": "false",
+          "directBootAware": "false"
+        }
+      ]
+    },
+    {
+      "check": "privacy_only_via_protected_alias",
+      "passed": true,
+      "observed": {
+        "target": [
+          {
+            "name": "com.programmesport.adaptive.HealthPrivacyActivity",
+            "exported": "false"
+          }
+        ],
+        "alias": [
+          {
+            "name": "com.programmesport.adaptive.ViewHealthPermissionsActivity",
+            "permission": "android.permission.START_VIEW_PERMISSION_USAGE",
+            "exported": "true",
+            "targetActivity": "com.programmesport.adaptive.HealthPrivacyActivity"
+          }
+        ]
+      }
+    },
+    {
+      "check": "no_deep_link_or_file_intent_entry",
+      "passed": true,
+      "observed": []
+    },
+    {
+      "check": "explicit_network_config",
+      "passed": true,
+      "observed": "@0x7f0c0001"
+    },
+    {
+      "check": "extraction_rules_bound",
+      "passed": true,
+      "observed": "@0x7f0c0000"
+    },
+    {
+      "check": "tls_system_roots_only_no_debug_override",
+      "passed": true,
+      "observed": {
+        "tag": "network-security-config",
+        "attrs": {},
+        "children": [
+          {
+            "tag": "base-config",
+            "attrs": {
+              "cleartextTrafficPermitted": "false"
+            },
+            "children": [
+              {
+                "tag": "trust-anchors",
+                "attrs": {},
+                "children": [
+                  {
+                    "tag": "certificates",
+                    "attrs": {
+                      "src": "system"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "check": "cloud_and_device_copy_excluded",
+      "passed": true,
+      "observed": {
+        "cloud-backup": [
+          "database",
+          "file",
+          "root",
+          "sharedpref"
+        ],
+        "device-transfer": [
+          "database",
+          "file",
+          "root",
+          "sharedpref"
+        ]
+      }
+    },
+    {
+      "check": "no_packaged_private_key_file",
+      "passed": true,
+      "observed": []
+    },
+    {
+      "check": "standard_apk_zip_headers_and_integrity",
+      "passed": true,
+      "observed": {
+        "entries": 156,
+        "standard_local_headers": true,
+        "crc_verified": true
+      }
+    }
+  ],
+  "limits": [
+    "Static regression checks, not an independent penetration test or Play Protect verdict",
+    "Android platform and network services remain external trust boundaries",
+    "Framework Health Connect behavior still requires physical device testing"
+  ]
+}

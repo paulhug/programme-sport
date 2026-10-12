@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "arm_circle",
+ "purposeFr": "Préparer les épaules au mouvement par de petits cercles de bras.",
+ "setup": [
+  "Debout, pieds stables, genoux souples.",
+  "Épaules relâchées."
+ ],
+ "execution": [
+  "Levez les bras à une hauteur confortable, éventuellement sous les épaules.",
+  "Dessinez de petits cercles réguliers.",
+  "Reposez les bras, puis recommencez dans l’autre sens."
+ ],
+ "breathingFr": "Respirez librement, sans bloquer.",
+ "tempoFr": "Régulier, les cercles grandissent peu à peu.",
+ "keyPoints": [
+  "Les épaules ne montent pas vers les oreilles.",
+  "Les cercles restent réguliers.",
+  "Le buste reste immobile."
+ ],
+ "errors": [
+  {
+   "errorFr": "Faire de grands cercles rapides d’emblée.",
+   "fixFr": "Commencez petit et lent."
+  },
+  {
+   "errorFr": "Hausser les épaules.",
+   "fixFr": "Baissez un peu les bras."
+  }
+ ],
+ "feelFr": "Une chaleur légère dans les épaules.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule.",
+ "easierFr": "Faites des cercles plus petits, coudes pliés.",
+ "harderFr": "Agrandissez progressivement les cercles.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

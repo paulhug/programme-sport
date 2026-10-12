@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "cable_crunch",
+ "purposeFr": "Renforcer le ventre en enroulant le buste contre la résistance d’une poulie haute.",
+ "setup": [
+  "À genoux devant la poulie haute, corde tenue près des tempes.",
+  "Charge légère, hanches au-dessus des genoux."
+ ],
+ "execution": [
+  "Rapprochez la poitrine du bassin par un enroulement du buste.",
+  "Marquez un bref arrêt.",
+  "Revenez lentement, sans laisser la charge vous tirer."
+ ],
+ "breathingFr": "Soufflez en enroulant, inspirez en revenant.",
+ "tempoFr": "Enroulement en une seconde, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Les hanches restent immobiles.",
+  "Le mouvement vient du buste qui s’enroule.",
+  "Les mains ne tirent pas sur la nuque."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer la corde avec les bras.",
+   "fixFr": "Gardez les mains fixes près des tempes."
+  },
+  {
+   "errorFr": "S’asseoir sur les talons.",
+   "fixFr": "Gardez les hanches au-dessus des genoux."
+  }
+ ],
+ "feelFr": "Un travail sur l’avant du ventre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou à la nuque.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Marquez un arrêt plus long en bas.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

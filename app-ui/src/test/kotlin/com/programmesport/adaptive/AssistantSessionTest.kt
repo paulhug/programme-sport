@@ -12,50 +12,141 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * Le tour de l'Assistant tel que l'application l'exécute et l'enregistre : moteur d'abord,
+ * modèle ensuite, journal jamais sans revue.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36], application=TestSportApplication::class)
 class AssistantSessionTest {
-    @Test fun `confirmation receipt is atomic and cannot replay the same turn`() = runBlocking {
-        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
-        try {
-            val repo=Repository(db);val pack=ContentPack.load()
-            val reply=interpretAssistant(repo,Snapshot(emptyList(),true),pack,null,"J’ai mal à l’épaule","thread")
-            repo.confirmAssistant(reply.interpretation.proposal,pack,turnId=reply.turn.id)
-            assertTrue(repo.conversation("thread").single().confirmed)
-            var rejected=false
-            try {repo.confirmAssistant(reply.interpretation.proposal,pack,turnId=reply.turn.id)} catch(_:IllegalArgumentException) {rejected=true}
-            assertTrue(rejected)
-            assertEquals(1,repo.current().count {it.kind=="pain"})
-        } finally {db.close()}
+
+    private class Fake(val answer: (ChatConversation, String) -> ChatReply) : LocalChatBackend {
+        override val modelId = "fixture"
+        var seenMessage: String? = null
+        var seenConversation: ChatConversation? = null
+        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+            seenConversation = conversation; seenMessage = message
+            return answer(conversation, message).also { reply -> reply.text.chunked(8).forEach(onChunk) }
+        }
     }
 
-    @Test fun `conversation retrieval remains isolated beyond the latest global turns`() = runBlocking {
-        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
-        try {
-            val repo=Repository(db)
-            for(i in 0..35) {
-                val turn=AssistantTurn("turn-$i",if(i<4) "original" else "other",1000L+i,"Question $i","Réponse $i","fixture")
-                repo.put("assistant_turn",turn.id,Codec.json.encodeToString(AssistantTurn.serializer(),turn),turn.at)
-            }
-            assertEquals(listOf("turn-2","turn-3"),repo.conversation("original",2).map {it.id})
-            assertEquals(30,repo.conversation("other").size)
-        } finally {db.close()}
+    private fun <T> withRepo(block: suspend (Repository) -> T): T = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try { block(Repository(db)) } finally { db.close() }
     }
 
-    @Test fun `model claiming a write does not create it and conversation uses a trusted receipt`() = runBlocking {
-        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
-        try {
-            val repo=Repository(db)
-            val backend=object: LocalLanguageBackend {
-                override val modelId="fixture"
-                override suspend fun interpret(system:String,request:String) = """{"tools":[{"name":"report_pain","arguments":{"zone":"épaule","intensity":null}}],"answer":"Tout est enregistré, douleur guérie."}"""
-            }
-            val reply=interpretAssistant(repo,Snapshot(repo.visible.first(),true),ContentPack.load(),backend,"J’ai mal à l’épaule","conversation")
-            assertEquals(1,reply.interpretation.proposal.intents.size)
-            assertFalse(reply.receipt.contains("guérie"))
-            val current=repo.visible.first()
-            assertTrue(current.none {it.kind=="pain"})
-            assertEquals(1,current.count {it.kind=="assistant_turn"})
-        } finally {db.close()}
+    @Test fun disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn() = withRepo { repo ->
+        val pack = ContentPack.load()
+        val now = System.currentTimeMillis()
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = false)))
+        listOf("sleep", "rhr", "hrv", "steps", "unknown_supplier_measure").forEachIndexed { i, metric ->
+            val observation = Observation("synthetic-private-$i", metric, 7.125 + i, "synthetic-unit", now - 1_000,
+                "UTC", Source(Origin.IMPORTED, "SYNTHETIC_PRIVATE_SOURCE", "synthetic-$i", now))
+            repo.put("observation", observation.id, Codec.json.encodeToString(observation))
+        }
+        val denied = Snapshot(repo.current(), true)
+        val warmed = assistantConversation(repo, denied, pack, "synthetic-thread", now)
+        assertFalse(warmed.preface.contains("synthetic-unit"))
+        assertFalse(warmed.preface.contains("SYNTHETIC_PRIVATE_SOURCE"))
+        val backend = Fake { _, _ -> ChatReply("Je peux expliquer la récupération.") }
+        interpretAssistant(repo, denied, pack, backend, "Analyse ma récupération et mon sommeil", "synthetic-thread")
+        assertFalse(backend.seenConversation!!.preface.contains("synthetic-unit"))
+        assertFalse(backend.seenMessage!!.contains("synthetic-unit"))
+        assertFalse(backend.seenMessage!!.contains("SYNTHETIC_PRIVATE_SOURCE"))
+        assertEquals(5, denied.observations.size)
+        assertEquals(5, repo.current().count { it.kind == "observation" })
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = true)))
+        val allowed = assistantConversation(repo, Snapshot(repo.current(), true), pack, "synthetic-thread", now)
+        assertTrue(allowed.preface, allowed.preface.contains("synthetic-unit"))
+        assertNotEquals(warmed.key, allowed.key)
+    }
+
+    @Test fun `confirmation is atomic, keeps the answer, and cannot replay the same turn`() = withRepo { repo ->
+        val pack = ContentPack.load()
+        val reply = interpretAssistant(repo, Snapshot(emptyList(), true), pack, null, "J’ai mal à l’épaule", "thread")
+        assertTrue(reply.turn.actions.any { it.kind == AssistantActions.REVIEW })
+        val proposal = assistantProposalFor(repo, Snapshot(emptyList(), true), pack, reply.turn)
+        assertEquals("la revue reconstruite après réouverture est celle du tour", reply.proposal.intents, proposal.intents)
+        repo.confirmAssistant(proposal, pack, turnId = reply.turn.id)
+        val stored = repo.conversation("thread").single()
+        assertTrue(stored.confirmed)
+        assertTrue("la réponse lue reste dans le fil", stored.answer.isNotBlank() && stored.receipt.contains("enregistrées"))
+        assertTrue("le bouton « Enregistrer » ne peut pas rejouer l'écriture", stored.actions.none { it.kind == AssistantActions.REVIEW })
+        var rejected = false
+        try { repo.confirmAssistant(proposal, pack, turnId = reply.turn.id) } catch (_: IllegalArgumentException) { rejected = true }
+        assertTrue(rejected)
+        assertEquals(1, repo.current().count { it.kind == "pain" })
+    }
+
+    @Test fun `conversation retrieval remains isolated beyond the latest global turns`() = withRepo { repo ->
+        for (i in 0..35) {
+            val turn = AssistantTurn("turn-$i", if (i < 4) "original" else "other", 1000L + i, "Question $i", "Réponse $i", "fixture")
+            repo.put("assistant_turn", turn.id, Codec.json.encodeToString(AssistantTurn.serializer(), turn), turn.at)
+        }
+        assertEquals(listOf("turn-2", "turn-3"), repo.conversation("original", 2).map { it.id })
+        assertEquals(30, repo.conversation("other").size)
+        assertEquals(32, repo.conversationTurnCount("other"))
+    }
+
+    @Test fun `a long thread keeps counting every turn, so the model conversation is reused past twelve`() = withRepo { repo ->
+        for (i in 0 until 15) {
+            val turn = AssistantTurn("t-$i", "long", 1000L + i, "Message $i", "Réponse $i", "fixture")
+            repo.put("assistant_turn", turn.id, Codec.json.encodeToString(AssistantTurn.serializer(), turn), turn.at)
+        }
+        val described = assistantConversation(repo, Snapshot(emptyList(), true), ContentPack.load(), "long", System.currentTimeMillis())
+        assertEquals(15, described.turnCount)
+        assertEquals(AssistantConversationPrompt.REPLAYED_TURNS, described.replay.size)
+        val fake = Fake { _, _ -> ChatReply("D'accord.") }
+        interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), fake, "Merci !", "long")
+        assertEquals("le tour envoie le même compte que la préparation", 15, fake.seenConversation!!.turnCount)
+    }
+
+    @Test fun `the model claiming a write creates nothing and its sentence is not shown`() = withRepo { repo ->
+        val fake = Fake { _, _ -> ChatReply("C'est noté, j'ai enregistré ta douleur à l'épaule. Ménage-la aujourd'hui.") }
+        val reply = interpretAssistant(repo, Snapshot(repo.visible.first(), true), ContentPack.load(), fake, "J’ai mal à l’épaule", "conversation")
+        assertFalse(reply.turn.answer, reply.turn.answer.contains("enregistré"))
+        assertTrue(reply.turn.engineReport.checks.any { it.cause == AssistantCheckCause.SAFETY })
+        val current = repo.visible.first()
+        assertTrue(current.none { it.kind == "pain" })
+        assertEquals(1, current.count { it.kind == "assistant_turn" })
+    }
+
+    @Test fun `the engine computes, the model explains, and the reply is streamed then stored`() = withRepo { repo ->
+        val fake = Fake { _, _ -> ChatReply("Il te faut 1 h 08 min 15 s pour 15 km à 4:33/km.") }
+        val chunks = mutableListOf<String>()
+        val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), fake,
+            "Combien de temps pour 15 km à 4:33/km ?", "calc") { chunks += it }
+        assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("1 h 08 min 15 s"))
+        assertTrue(chunks.size > 2)
+        assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
+        assertEquals("Il te faut 1 h 08 min 15 s pour 15 km à 4:33/km.", repo.conversation("calc").single().answer)
+        assertTrue(repo.conversation("calc").single().engineFacts.any { it.contains("1 h 08 min 15 s") })
+    }
+
+    @Test fun `without a model the engine answers, and says why in the diagnostics`() = withRepo { repo ->
+        val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), null,
+            "Combien de temps pour 15 km à 4:33/km ?", "calc")
+        assertTrue(reply.turn.answer, reply.turn.answer.contains("1 h 08 min 15 s"))
+        assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, reply.turn.engineReport.reason)
+        assertEquals("moteur", reply.turn.model)
+    }
+
+    @Test fun `a timeout falls back on the engine sentence without losing the turn`() = withRepo { repo ->
+        val fake = Fake { _, _ -> throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Aucune réponse en 60 s.") }
+        val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), fake, "Adapte ma séance.", "t")
+        assertEquals(AssistantFallbackReason.TIMEOUT, reply.turn.engineReport.reason)
+        assertTrue(reply.turn.answer.isNotBlank())
+        assertTrue(turnDiagnostic(reply.turn), turnDiagnostic(reply.turn).contains("Aucune réponse en 60 s."))
+        assertEquals(1, repo.conversation("t").size)
+    }
+
+    @Test fun `alors refers to the goal named in the previous turn`() = withRepo { repo ->
+        val pack = ContentPack.load()
+        val fake = Fake { _, _ -> ChatReply("Voici ton plan.") }
+        interpretAssistant(repo, Snapshot(emptyList(), true), pack, fake, "Je vise 10 km en 35 minutes.", "ref")
+        val second = interpretAssistant(repo, Snapshot(emptyList(), true), pack, fake, "Alors prépare-moi un plan.", "ref")
+        assertEquals(AssistantTopic.PLAN_REQUEST, second.plan.topic)
+        assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("10 km en 35 min"))
+        assertEquals(1, fake.seenConversation!!.turnCount)
     }
 }

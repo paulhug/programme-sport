@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "db_clean",
+ "purposeFr": "Apprendre à amener deux haltères du bas des jambes aux épaules par une extension rapide des hanches.",
+ "setup": [
+  "Deux haltères près des jambes, pieds écartés comme les hanches.",
+  "Hanches en arrière, dos stable, bras allongés."
+ ],
+ "execution": [
+  "Étendez vivement jambes et hanches en gardant les haltères près du corps.",
+  "Passez les coudes devant et recevez les haltères aux épaules, genoux légèrement fléchis.",
+  "Redressez-vous, puis reposez les haltères en les accompagnant."
+ ],
+ "breathingFr": "Inspirez avant de tirer, expirez à la réception.",
+ "tempoFr": "Départ contrôlé, extension rapide, réception amortie.",
+ "keyPoints": [
+  "Les haltères restent près du corps.",
+  "La réception se fait genoux souples.",
+  "Le dos reste stable au départ."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer avec les bras.",
+   "fixFr": "Laissez les hanches lancer les haltères ; les bras guident."
+  },
+  {
+   "errorFr": "Recevoir jambes tendues.",
+   "fixFr": "Pliez légèrement les genoux pour amortir."
+  }
+ ],
+ "feelFr": "Un effort global des jambes, des hanches et du haut du dos.",
+ "stopFr": "Arrêtez si le dos s’arrondit au départ ou si les poignets font mal à la réception.",
+ "easierFr": "Commencez depuis les cuisses (épaulé depuis la suspension).",
+ "harderFr": "Allongez progressivement la position de départ, toujours dos stable.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

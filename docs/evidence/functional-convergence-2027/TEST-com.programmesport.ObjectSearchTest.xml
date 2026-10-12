@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ObjectSearchTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-11T00:26:12.638Z" hostname="ef0a05925c46" time="0.44">
+  <properties/>
+  <testcase name="healthAndLegacyImportsRequireSeparateAccessWhileTypedUserFilesRemainSearchable" classname="com.programmesport.ObjectSearchTest" time="0.271"/>
+  <testcase name="canonicalCatalogueAndDestinationsUseExistingAccentAndTypoMatcher" classname="com.programmesport.ObjectSearchTest" time="0.116"/>
+  <testcase name="privateScopesAndCanonicalResolutionAreRecheckedWithoutUsingTheHitLabel" classname="com.programmesport.ObjectSearchTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

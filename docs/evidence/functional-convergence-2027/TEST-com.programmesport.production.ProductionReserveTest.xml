@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.production.ProductionReserveTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-11T01:18:13.928Z" hostname="ef0a05925c46" time="0.938">
+  <properties/>
+  <testcase name="denseGraphUsesOriginalIdsAndDrillsToOneExactSuppliedObservation" classname="com.programmesport.production.ProductionReserveTest" time="0.232"/>
+  <testcase name="healthRetainsOriginalRevisionsAndSeparatesSourceConflictsAbsenceAndZero" classname="com.programmesport.production.ProductionReserveTest" time="0.036"/>
+  <testcase name="exportsAreDeterministicAcrossRepeatedCallsLocaleAndTimezone" classname="com.programmesport.production.ProductionReserveTest" time="0.427"/>
+  <testcase name="searchFindsActualExercisesAndDoesNotExposePrivateObjectsWithoutScope" classname="com.programmesport.production.ProductionReserveTest" time="0.194"/>
+  <testcase name="sessionStoryReplaysRealActionsAndKeepsActualThroughPauseCodecAndResume" classname="com.programmesport.production.ProductionReserveTest" time="0.026"/>
+  <testcase name="assistantInstallationIsDistinctFromSyntheticInferenceAndHasNoHealthConsent" classname="com.programmesport.production.ProductionReserveTest" time="0.0"/>
+  <testcase name="outdoorHasAnActualReliefGapAndOutdatedOfflineMetadataWithoutASafetyClaim" classname="com.programmesport.production.ProductionReserveTest" time="0.011"/>
+  <testcase name="programAndDenseHistoryAreUsableByTheExistingComposerWithoutInventedProgress" classname="com.programmesport.production.ProductionReserveTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

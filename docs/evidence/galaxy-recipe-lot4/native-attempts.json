@@ -1,0 +1,98 @@
+{
+  "level": "ART/JNI Android API34 emulator, not Galaxy",
+  "distinct_functional_cases_passed": 4,
+  "dense_health_qualified": false,
+  "attempts": [
+    {
+      "tag": "ipc-before",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim"
+      ],
+      "instrumentation_timeout_seconds": 360,
+      "outcome": "failed; native rebind counterexample",
+      "results.json_sha256": "7dfa0c4e53b7b3e4745a98e20d5f78e852a922d04264092a2d9da3a04dc77f99",
+      "instrumentation.txt_sha256": "e85c8c31da1032c2d23008851a702382fa6ee9ffb46dc815eb091910c3d7410c",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "ipc-after",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim"
+      ],
+      "instrumentation_timeout_seconds": 360,
+      "outcome": "passed",
+      "results.json_sha256": "529270125b3f9eb23078acc3b81f8b7cc530977fad71be0b788c7fab2b913663",
+      "instrumentation.txt_sha256": "1d3b15002abd9cdd47c0000260d2cf6218bdf82d03c9c834fca513c7235dcafc",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "map-before",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"
+      ],
+      "instrumentation_timeout_seconds": 480,
+      "outcome": "failed fixture initialization and native process crash; no complete result",
+      "instrumentation.txt_sha256": "9a5b1e94eb581310f3c5060aed122aa0733f1d1e248ca2d2a2431cd8d92d51fa",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "health-after-crash",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal"
+      ],
+      "instrumentation_timeout_seconds": 600,
+      "outcome": "failed truncated synthetic database guard",
+      "results.json_sha256": "dee7f63e25c125df9724a41bd7f6c71c80cdb42c9b49372a961d788e00f0f54a",
+      "instrumentation.txt_sha256": "4d68ee317af7d7a1b57cb9de4d8df5c57274eb1ebbdcd978d9512e5f636d5f04",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "health-dense",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal"
+      ],
+      "instrumentation_timeout_seconds": 600,
+      "outcome": "timed out; no complete result or performance metric",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "map-cadence-before",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"
+      ],
+      "instrumentation_timeout_seconds": 480,
+      "outcome": "failed latest burst location; first fix rendered; raster passed; campaign failed",
+      "results.json_sha256": "2a7969a808a43ff0e2a687903fa166f8bffb9c8a78e44d9401e6de59cf8763b2",
+      "instrumentation.txt_sha256": "dc540439acb7d3fc2f669b23715fa276c5a14c16d42a952085ddc10760e139fd",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "map-after",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"
+      ],
+      "instrumentation_timeout_seconds": 480,
+      "outcome": "passed",
+      "results.json_sha256": "19bb9cd044bdd565455d37a69551829ed89854b879e9da2c6eacfee8cb835a0f",
+      "instrumentation.txt_sha256": "0a25102a495a3434aa5eb88b41b801e5bb13233f9c8431148b058af2dbf2141a",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae"
+    },
+    {
+      "tag": "timeout-control",
+      "requested": [
+        "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation"
+      ],
+      "instrumentation_timeout_seconds": 5,
+      "outcome": "intentional timeout; retained partial output and verified fixture main PID absent; no functional case counted",
+      "instrumentation.txt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "environment.json_sha256": "bca2cb909ccebca56cb7e1d9c9e6d94b3045cce7c2fac581d63f069328f4b3ae",
+      "timeout.json_sha256": "c39d21893e13587ea91b8215b1d99cb3290bc4ef711a592db1e72b5d0a260d8f"
+    }
+  ],
+  "administrative_marker_refusals_without_instrumentation": 4
+}
