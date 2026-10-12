@@ -98,8 +98,8 @@ sealed interface Focus {
 
 /** Ce qui suit : même étape (série suivante) ou nouvelle étape, avec sa prescription complète. */
 data class NextUp(val step: RailStep, val ordinal: Int, val sameStep: Boolean) {
-    val textFr: String get() = if (sameStep) "Ensuite : série $ordinal sur ${step.sets} · ${step.prescription.perSetFr} · ${step.prescription.loadFr}"
-        else "Ensuite : ${step.nameFr} · ${step.prescription.doseFr} · ${step.prescription.loadFr}"
+    val textFr: String get() = if (sameStep) listOfNotNull("Ensuite : série $ordinal sur ${step.sets}", step.prescription.perSetFr, step.prescription.loadLineFr).joinToString(" · ")
+        else listOfNotNull("Ensuite : ${step.nameFr}", step.prescription.doseFr, step.prescription.loadLineFr).joinToString(" · ")
 }
 
 data class LiveActions(
@@ -227,7 +227,7 @@ object LiveSessions {
         )
         val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
             val name = byId[r.step]?.nameFr ?: r.exercise
-            LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r)}")
+            LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r, input.exercises[r.exercise]?.type)}")
         }
         val setsPlanned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } +
             s.actual.count { it.step in s.retired }
@@ -292,12 +292,13 @@ object LiveSessions {
             step.id, step.exercise, e?.fr ?: step.exercise, step.block, blockFr(step.block), status,
             results.size, step.sets, Prescriptions.of(step, e), step.instruction, step.purpose, prepares,
             step.id !in initial, step.perSide, step.seconds != null, e?.type == "run",
-            results.map { SetLine(it.id, it.ordinal, setText(it), it.id in corrected) }, statusFr,
+            results.map { SetLine(it.id, it.ordinal, setText(it, e?.type), it.id in corrected) }, statusFr,
         )
     }
 
     /** « 8 × 60 kg au total, barre comprise · RIR 2 » : exactement ce qui a été déclaré. */
-    fun setText(r: SetResult): String {
+    /** Une série enregistrée, dite en entier ; [exerciseType] retire « poids du corps » là où il n'apprend rien (CL-11). */
+    fun setText(r: SetResult, exerciseType: String? = null): String {
         val side = if (r.perSide) " par côté" else ""
         val dose = listOfNotNull(
             r.reps?.let { "$it rép." },
@@ -309,6 +310,7 @@ object LiveSessions {
             r.rpe != null -> " · RPE ${number(r.rpe!!)}"
             else -> ""
         }
-        return "$dose · ${Prescriptions.loadFr(r.load).replaceFirstChar { it.lowercase() }}$effort"
+        val load = Prescriptions.loadLineFr(r.load, exerciseType)?.let { " · " + it.replaceFirstChar { c -> c.lowercase() } } ?: ""
+        return "$dose$load$effort"
     }
 }

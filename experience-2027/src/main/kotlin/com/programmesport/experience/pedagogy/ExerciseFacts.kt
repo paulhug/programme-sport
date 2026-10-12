@@ -40,7 +40,8 @@ data class MuscleRoles(
 /** La dose de la séance d'où l'on vient, dite avec les mots de la prescription ; un manque reste dit, jamais comblé. */
 data class SessionDose(
     val doseFr: String,
-    val loadFr: String,
+    /** La charge prescrite, ou null quand elle n'apprend rien (course, marche… au poids du corps : CL-11). */
+    val loadFr: String?,
     val paceFr: String?,
     val restFr: String?,
     val tempoFr: String?,
@@ -91,7 +92,7 @@ object ExerciseFactsBuilder {
     fun dose(step: Step, e: Exercise): SessionDose {
         val p = Prescriptions.of(step, e)
         // Le libellé « Tempo » est déjà celui de la ligne : « 3-1-1 : retour 3 s · pause 1 s · effort 1 s ».
-        return SessionDose(p.doseFr, p.loadFr, p.paceFr, p.restFr, p.tempo?.textFr?.removePrefix("Tempo "), p.rirFr, p.issues.map { it.messageFr })
+        return SessionDose(p.doseFr, p.loadLineFr, p.paceFr, p.restFr, p.tempo?.textFr?.removePrefix("Tempo "), p.rirFr, p.issues.map { it.messageFr })
     }
 
     fun of(e: Exercise, pack: Pack, step: Step? = null): ExerciseFacts {

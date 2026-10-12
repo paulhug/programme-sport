@@ -70,14 +70,17 @@ data class SetDraft(
     fun withRealRest(value: Int?) = copy(realRest = value?.coerceAtLeast(0))
 
     /** « 8 rép. · 60 kg au total, barre comprise » : le contenu exact de l'enregistrement. */
-    val summaryFr: String get() = buildString {
+    val summaryFr: String get() = summaryFr(loadShown = true)
+
+    /** Idem ; [loadShown] faux : sans « poids du corps » là où il n'apprend rien (`Prescription.loadShown`, CL-11). */
+    fun summaryFr(loadShown: Boolean): String = buildString {
         append(listOfNotNull(
             reps?.let { "$it rép." },
             seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
             distanceM?.let { Prescriptions.distanceFr(it) },
         ).joinToString(" · "))
         if (perSide) append(" par côté")
-        append(" · ").append(Prescriptions.loadFr(load).replaceFirstChar { it.lowercase() })
+        if (loadShown || load.kind != LoadKind.BODYWEIGHT) append(" · ").append(Prescriptions.loadFr(load).replaceFirstChar { it.lowercase() })
         rir?.let { append(" · RIR ").append(it) }
         rpe?.let { append(" · RPE ").append(com.programmesport.number(it)) }
     }

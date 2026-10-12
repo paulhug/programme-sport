@@ -41,7 +41,8 @@ data class ScoreStep(
     val endS: Int,
     val sets: Int,
     val perSetFr: String,
-    val loadFr: String,
+    /** La charge, ou null quand elle n'apprend rien (course, marche… au poids du corps : CL-11). */
+    val loadFr: String?,
     val restFr: String?,
     val workIsEstimated: Boolean,
 )
@@ -103,7 +104,7 @@ data class SessionScore(
         val text = when (beat.kind) {
             BeatKind.SETUP -> "${step.nameFr} : installation" + if (step.sets > 1) " avant ${step.sets} séries" else ""
             BeatKind.WORK -> "${step.nameFr} · " + (if (step.sets > 1) "série ${beat.set} sur ${step.sets} : " else "") +
-                "${step.perSetFr}, ${step.loadFr.replaceFirstChar { it.lowercase() }}"
+                step.perSetFr + (step.loadFr?.let { ", " + it.replaceFirstChar { c -> c.lowercase() } } ?: "")
             BeatKind.REST -> "Repos " + (step.restFr?.substringBefore(" entre") ?: "") +
                 (beat.set?.let { if (it < step.sets) " avant la série ${it + 1}" else "" } ?: "")
             BeatKind.TRANSITION -> chain?.let { c -> beat.transition?.let { ChainedPlans.transitionFr(c, it) } } ?: "Transition"
@@ -155,7 +156,7 @@ object SessionScores {
                 beats += ScoreBeat(BeatKind.WORK, t, perSet, i, k); t += perSet; work += perSet
                 if (k < r.sets && r.restSeconds > 0) { beats += ScoreBeat(BeatKind.REST, t, r.restSeconds, i, k); t += r.restSeconds; rest += r.restSeconds }
             }
-            steps += ScoreStep(i, s.nameFr, block.block, block.blockFr, start, t, r.sets, s.prescription.perSetFr, s.prescription.loadFr,
+            steps += ScoreStep(i, s.nameFr, block.block, block.blockFr, start, t, r.sets, s.prescription.perSetFr, s.prescription.loadLineFr,
                 s.prescription.restFr, r.workIsEstimated)
         }
         closePhase()

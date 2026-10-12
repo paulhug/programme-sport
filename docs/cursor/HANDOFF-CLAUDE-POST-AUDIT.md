@@ -172,8 +172,36 @@ développé couché et d'un exercice sans anatomie (pas de carte, liste seule), 
 | Rendus | `RENDER_MAIN=demo2027.PostAuditRenderKt compose-check.sh render` | sortie guidée, hors tracé, reçus, fiche avec carte des muscles (atlas réel) : clair, sombre, 360 dp × 200 % |
 | Non exécuté | Gradle Android, Robolectric, ART, Galaxy, TalkBack réel | — |
 
+## CL-11 — « Poids du corps » retiré là où il n'apprend rien
+
+Écart auto-déclaré (mineur) : une course, une marche, un cardio, une mobilité ou une récupération au poids du corps
+affichait « Poids du corps » comme charge — vrai, mais inutile à côté de la durée, de la distance ou de l'allure.
+
+**Fichiers** :
+- `experience-2027/…/training/TrainingPrescription.kt` : `Prescription(…, loadShown = true)` et `loadLineFr` (null
+  quand la charge n'apprend rien) ; `Prescriptions.loadShown(type, load)` et `loadLineFr(load, type)` — seuls les types
+  `run`, `walk`, `cardio`, `mobility`, `recovery` au **poids du corps** sont concernés ; un lest (`BODYWEIGHT_PLUS`) et
+  toute charge se disent toujours ; un exercice inconnu garde sa ligne ; `loadFr` reste la valeur exacte ;
+- lecteurs mis à jour : `lineFr`, `NextUp.textFr`, `LiveSessions.setText(r, exerciseType = null)`, bilan
+  (`TrainingReport`), partition (`ScoreStep.loadFr: String?`), fiche (`SessionDose.loadFr: String?`),
+  `SetDraft.summaryFr(loadShown)` (`summaryFr` sans argument inchangé) ;
+- écrans : `Training2027.kt` (`PrescriptionLines`, `SetCard(…, loadShown = true)`, `NextCard`, libellé du bouton
+  « Valider · 4 min »), `TrainingPages2027.kt`
+  (ligne de l'aperçu), `Pedagogy2027.kt` (« Charge » de la dose, seulement si elle existe) ;
+- tests : JVM `TrainingEngineTest.aBodyweightRunOrBreathSaysNoUselessLoadButAVestIsAlwaysSaid`,
+  `Family12Test` adapté au type nullable ; banc `Training2027JourneyTest` (séance enchaînée, aperçu, bouton
+  « Valider · 1 min » d'une mobilité au poids du corps).
+
+**Tests exécutés** : JVM **349 / 349** ; `types`, `types-host` OK ; parcours **58 / 58** ; rendu `ChainedRenderKt` (clair)
+relu pour l'aperçu et la séance de course — le libellé du bouton, corrigé ensuite, est prouvé par le parcours.
+
+**Raccord** : aucun hôte touché. Deux types deviennent nullables (`ScoreStep.loadFr`, `SessionDose.loadFr`) : aucune
+branche Mistral Lab, Grok ou Cursor ne les lit (vérifié sur `1dcf7cd`, `c25aff0`, `cd806d6`). Report sur la base
+Cursor : hunks des fichiers ci-dessus.
+
+**À vérifier par Cursor sur Android** : Robolectric `Training2027JourneyTest` ; Galaxy : séance de course et séance
+de musculation au poids du corps (pompes, tractions : « Poids du corps » reste dit).
+
 ## Écarts connus, non traités dans ces lots
 
-- **CL-11 (mineur)** : une étape de course ou de marche affiche « Poids du corps » comme charge (formateur commun
-  `Prescriptions.loadFr`), dans l'aperçu et la séance. Vrai mais inutile ; à corriger dans le formateur, avec toutes
-  les surfaces qui le lisent, sur un lot dédié.
+Aucun écart auto-déclaré ouvert sur les composants Claude à ce jour.

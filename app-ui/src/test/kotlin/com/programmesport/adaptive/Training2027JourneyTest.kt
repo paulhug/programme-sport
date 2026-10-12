@@ -130,7 +130,8 @@ class Training2027JourneyTest {
     @Test fun aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown() {
         val store = Store(); show(store)
         compose.onNodeWithTag("training-work").assertExists()
-        compose.onNodeWithTag("training-validate").assertTextContains("Valider · 1 min · poids du corps", substring = true)
+        // CL-11 : une mobilité au poids du corps ne dit pas « poids du corps ».
+        compose.onNodeWithTag("training-validate").assertTextEquals("Valider · 1 min")
         assertFalse("Le minuteur ne valide rien", store.sent.any { it is TrainingCommand.Validate })
         throughWarmup(store)
         compose.onNodeWithTag("training-set-ordinal").assertTextEquals("Série 1 sur 3")
@@ -295,6 +296,10 @@ class Training2027JourneyTest {
         compose.onNodeWithTag("training-phase").assertTextContains("Phase 1 sur 3 · Course 1", substring = true)
         compose.onNodeWithTag("training-phase").assertTextContains("5:30 à 5:45 /km", substring = true)
         assertUnder("training-rail-h3", "3 · Course 2")
+        // CL-11 : une course au poids du corps ne dit pas « Poids du corps » (la durée et l'allure disent tout).
+        assertTrue("course sans « Poids du corps »", compose.onAllNodes(hasAnyAncestor(hasTestTag("training-work")) and hasText("Poids du corps", substring = true),
+            useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithTag("training-validate").assertTextEquals("Valider · 4 min")
         bottom("training-validate")
         compose.onNodeWithTag("training-chain-transition").assertTextEquals("Transition Course 1 → Station · Wall ball · 30 s (objectif explicite)")
         bottom("training-ready")
@@ -323,6 +328,8 @@ class Training2027JourneyTest {
         compose.onNodeWithTag("training-preview-transition-p2").assertTextEquals("Transition Course 1 → Station · Wall ball · 30 s (objectif explicite)")
         compose.onNodeWithTag("training-preview-transition-p3").assertTextContains("durée inconnue", substring = true)
         compose.onNodeWithTag("training-preview-score-share").assertTextContains("1 transition de durée inconnue, non comptée", substring = true)
+        // CL-11 : la station au poids du corps le dit ; les courses, non.
+        assertEquals(1, compose.onAllNodesWithText("Poids du corps", useUnmergedTree = true).fetchSemanticsNodes().size)
         compose.onNodeWithTag("training-preview-score-phase-p3").performScrollTo().performClick()
         assertEquals("Phase 3 sur 3 · Course 2", text("training-preview-score-phase"))
     }

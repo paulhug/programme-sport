@@ -126,7 +126,7 @@ internal fun SessionDose2027(d: SessionDose) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline("DANS VOTRE SÉANCE")
             Text(d.doseFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Fact("Charge", d.loadFr, "exercise-dose-load")
+            d.loadFr?.let { Fact("Charge", it, "exercise-dose-load") }
             d.paceFr?.let { Fact("Allure", it, "exercise-dose-pace") }
             d.restFr?.let { Fact("Repos", it) }
             d.tempoFr?.let { Fact("Tempo", it) }

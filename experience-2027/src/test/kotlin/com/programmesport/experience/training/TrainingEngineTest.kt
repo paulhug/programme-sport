@@ -55,6 +55,23 @@ class TrainingEngineTest {
         assertEquals("3 séries × 8 répétitions · 60 kg au total, barre comprise · tempo 3-1-1 · Garder 2 répétitions en réserve (RIR 2) · repos 2 min entre les séries", bench.lineFr)
     }
 
+    /** CL-11 : « Poids du corps » ne s'écrit pas là où il n'apprend rien ; un lest se dit toujours ; la valeur exacte reste. */
+    @Test fun aBodyweightRunOrBreathSaysNoUselessLoadButAVestIsAlwaysSaid() {
+        val easy = Prescriptions.of(run.steps[1], exercises["run"])
+        assertEquals("la valeur exacte reste disponible", "Poids du corps", easy.loadFr)
+        assertNull(easy.loadLineFr)
+        assertEquals("20 min · 5:45 à 6:05 /km", easy.lineFr)
+        val vest = Prescriptions.of(run.steps[1].copy(load = Load(LoadKind.BODYWEIGHT_PLUS, 5.0)), exercises["run"])
+        assertEquals("Poids du corps + 5 kg", vest.loadLineFr)
+        assertEquals("traction : le poids du corps est la charge", "Poids du corps", Prescriptions.of(upper.steps[4], exercises["pullup"]).loadLineFr)
+        assertEquals("exercice inconnu : la charge reste dite", "Poids du corps", Prescriptions.of(run.steps[1], null).loadLineFr)
+        listOf("run", "walk", "cardio", "mobility", "recovery").forEach { assertNull(it, Prescriptions.loadLineFr(Load(LoadKind.BODYWEIGHT), it)) }
+        listOf("strength", "core", "carry", "hold", null).forEach { assertEquals("$it", "Poids du corps", Prescriptions.loadLineFr(Load(LoadKind.BODYWEIGHT), it)) }
+        val score = SessionScores.of(PlanPreviews.of(run, exercises).blocks)!!
+        assertTrue(score.steps.all { it.loadFr == null })
+        assertFalse(score.beats.map(score::moment).any { "poids du corps" in it.textFr.lowercase() })
+    }
+
     @Test fun thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate() {
         val p = PlanPreviews.of(upper, exercises)
         assertEquals(listOf(Block.WARMUP, Block.MAIN, Block.CORE, Block.COOLDOWN), p.blocks.map { it.block })

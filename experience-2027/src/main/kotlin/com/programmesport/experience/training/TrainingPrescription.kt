@@ -37,9 +37,17 @@ data class Prescription(
     val estimatedSeconds: Int,
     /** Le rythme prévu de l'étape (séries, travail estimé, repos prescrit), pour la partition de la séance. */
     val rhythm: StepRhythm? = null,
+    /**
+     * Faux pour une marche, une course, un cardio, une mobilité ou une récupération au poids du corps : « Poids du
+     * corps » y serait vrai mais n'apprendrait rien, la dose (durée, distance, allure) dit tout (CL-11).
+     */
+    val loadShown: Boolean = true,
 ) {
+    /** La charge à afficher, ou null quand elle n'apprend rien ([loadShown]). [loadFr] reste la valeur exacte. */
+    val loadLineFr: String? get() = loadFr.takeIf { loadShown }
+
     /** Une ligne complète, pour TalkBack et les listes : rien de la prescription n'y manque. */
-    val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
+    val lineFr: String get() = listOfNotNull(doseFr, loadLineFr, paceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
         .joinToString(" · ")
 }
 
@@ -67,6 +75,15 @@ object Prescriptions {
     private val LOADED = setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE,
         LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS)
 
+    /** Types d'exercice où « Poids du corps » n'apprend rien : la dose dit tout (CL-11). Un lest, lui, se dit toujours. */
+    private val DOSE_ONLY = setOf("run", "walk", "cardio", "mobility", "recovery")
+
+    /** La charge mérite-t-elle une ligne ? Non seulement pour le poids du corps d'un exercice de [DOSE_ONLY]. */
+    fun loadShown(exerciseType: String?, load: Load): Boolean = !(exerciseType in DOSE_ONLY && load.kind == LoadKind.BODYWEIGHT)
+
+    /** [loadFr] quand la charge mérite une ligne ([loadShown]), sinon null. */
+    fun loadLineFr(load: Load, exerciseType: String?): String? = loadFr(load).takeIf { loadShown(exerciseType, load) }
+
     fun of(step: Step, exercise: Exercise?): Prescription {
         val issues = ArrayList<PrescriptionIssue>(2)
         val side = if (step.perSide) " par côté" else ""
@@ -92,7 +109,8 @@ object Prescriptions {
         }
         val rir = step.rir?.let { if (it == 0) "Jusqu'à ne plus pouvoir faire une répétition propre (RIR 0)"
             else "Garder $it répétition${if (it > 1) "s" else ""} en réserve (RIR $it)" }
-        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo), rhythm(step, tempo))
+        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo), rhythm(step, tempo),
+            loadShown(exercise?.type, step.load))
     }
 
     fun rhythm(step: Step, tempo: TempoView?): StepRhythm {

@@ -110,8 +110,8 @@ object TrainingReports {
             }
             val p = Prescriptions.of(step, exercises[step.exercise])
             ReportLine(step.id, step.exercise, name(step), step.block, LiveSessions.blockFr(step.block),
-                listOfNotNull(p.doseFr, p.loadFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
-                status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it), delta(step, it), it.id in corrected) },
+                listOfNotNull(p.doseFr, p.loadLineFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
+                status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it, exercises[step.exercise]?.type), delta(step, it), it.id in corrected) },
                 step.id !in initial,
                 step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })
         }
@@ -196,7 +196,7 @@ object TrainingReports {
         val events = s.timelineActions.mapNotNull { a ->
             val name = stepName(a.step)
             val text = when (a.kind) {
-                ActionKind.VALIDATE -> a.result?.let { "Série ${it.ordinal}${name?.let { n -> " de $n" } ?: ""} : ${LiveSessions.setText(it)}" }
+                ActionKind.VALIDATE -> a.result?.let { "Série ${it.ordinal}${name?.let { n -> " de $n" } ?: ""} : ${LiveSessions.setText(it, exercises[it.exercise]?.type)}" }
                 ActionKind.READY -> null
                 ActionKind.EXTEND -> "Repos prolongé de 30 s"
                 ActionKind.PAUSE -> "Pause"

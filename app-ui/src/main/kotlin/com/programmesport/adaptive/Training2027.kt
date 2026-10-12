@@ -409,7 +409,7 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
         Text(if (big) p.perSetFr.replaceFirstChar { it.uppercase() } else p.doseFr,
             style = if (big) SportType.metric.copy(fontSize = 28.sp, lineHeight = 32.sp) else MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold)
-        Text(p.loadFr, style = MaterialTheme.typography.bodyLarge)
+        p.loadLineFr?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
         p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodyMedium) }
         p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -453,7 +453,7 @@ private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (step.timed) WorkTimer(scene, f, timers, busy, send, now)
-        SetCard(draft, change, inventory)
+        SetCard(draft, change, inventory, step.prescription.loadShown)
     }
 }
 
@@ -469,7 +469,7 @@ private fun Instruction(text: String) {
 
 /** Le réglage de la série : − / + au pouce, rien n'est écrit avant « Valider ». */
 @Composable
-private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>) {
+private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>, loadShown: Boolean = true) {
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f),
         modifier = Modifier.fillMaxWidth().testTag("training-set-card")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -500,7 +500,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         d.load.kg != d.targetLoad.kg -> d.targetLoad.kg?.let { "cible ${Prescriptions.kg(it)}" }
                         else -> null
                     })
-            } else Text(Prescriptions.loadFr(d.load), style = MaterialTheme.typography.bodyMedium)
+            } else if (loadShown) Text(Prescriptions.loadFr(d.load), style = MaterialTheme.typography.bodyMedium)
             if (d.rirApplies) EffortChips("Répétitions en réserve · facultatif", listOf(0, 1, 2, 3, 4, 5), d.rir, { if (it == 5) "5+" else "$it" }, "training-rir") {
                 change(d.withRir(if (d.rir == it) null else it))
             } else if (d.effortApplies) EffortChips("Effort ressenti sur 10 · facultatif", listOf(5, 6, 7, 8, 9, 10), d.rpe?.toInt(), { "$it" }, "training-rpe") {
@@ -702,7 +702,7 @@ private fun NextCard(next: NextUp, openExercise: (String) -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(if (next.sameStep) "Ensuite · série ${next.ordinal} sur ${next.step.sets}" else "Ensuite · ${next.step.blockFr}")
             Text(next.step.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(next.step.prescription.perSetFr, next.step.prescription.loadFr, next.step.prescription.paceFr?.let { "allure $it" }).joinToString(" · "),
+            Text(listOfNotNull(next.step.prescription.perSetFr, next.step.prescription.loadLineFr, next.step.prescription.paceFr?.let { "allure $it" }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium)
             if (!next.sameStep) TextButton({ openExercise(next.step.exerciseId) }) { Text("Voir la fiche") }
         }
@@ -879,7 +879,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, change: (SetDraft) 
                     val blocked = f.restrictionFr != null || d.blockerFr != null
                     Button({ d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) } }, enabled = !busy && !blocked,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-validate")) {
-                        Text("Valider · ${d.summaryFr}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("Valider · ${d.summaryFr(f.step.prescription.loadShown)}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Rest, is Focus.Transition -> {

@@ -65,12 +65,12 @@ class Family12Test {
     @Test fun doseComesFromTheSessionAndAMissingLoadIsSaidNeverInvented() {
         val bench = ex.getValue("bench")
         val dose = ExerciseFactsBuilder.of(bench, pack, step("bench", load = Load(LoadKind.BAR_TOTAL, 57.5), rir = 2, tempo = "3 / 1 / 1")).dose!!
-        assertTrue(dose.loadFr, "57,5 kg" in dose.loadFr && "barre comprise" in dose.loadFr)
+        assertTrue(dose.loadFr, "57,5 kg" in dose.loadFr!! && "barre comprise" in dose.loadFr!!)
         assertTrue(dose.rirFr!!.contains("RIR 2"))
         assertTrue(dose.missingFr.isEmpty())
         val missing = ExerciseFactsBuilder.of(bench, pack, step("bench", load = Load(LoadKind.BAR_TOTAL, null))).dose!!
         assertTrue(missing.missingFr.any { "Charge non prescrite" in it })
-        assertFalse("aucune valeur inventée", Regex("\\d+(,\\d+)? kg").containsMatchIn(missing.loadFr))
+        assertFalse("aucune valeur inventée", Regex("\\d+(,\\d+)? kg").containsMatchIn(missing.loadFr!!))
         assertNull("l'étape d'un autre exercice ne s'applique pas", ExerciseFactsBuilder.of(bench, pack, step("pushup")).dose)
         val run = ExerciseFactsBuilder.of(ex.getValue("run"), pack, step("run", sets = 1, reps = null, seconds = 1200, rest = 0, paceLow = 330, paceHigh = 350)).dose!!
         assertEquals("5:30 à 5:50 /km", run.paceFr)

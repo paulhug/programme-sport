@@ -124,7 +124,7 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
             val p = step.prescription
             Column(Modifier.semantics(mergeDescendants = true) { contentDescription = p.lineFr }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(p.doseFr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                Text(p.loadFr, style = MaterialTheme.typography.bodyMedium)
+                p.loadLineFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
                 p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodySmall) }
                 p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

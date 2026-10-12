@@ -88,6 +88,7 @@ de comportement Compose, **pas** une compilation Android.
 | CL-08 | Banc sur la base Cursor : `Health2027JourneyTest.revisionExclusion…` dépend de l'index de révisions SQLCipher ; `ExerciseSheet2027JourneyTest` de Cursor charge le vrai pack | limite du banc | ouvert ; relève de Robolectric / ART |
 | CL-09 | `GlossaryLinks` garde ses motifs par identifiant de terme pour la durée du processus : un pack rechargé avec un terme renommé sous le même identifiant garderait l'ancien motif | défaut technique potentiel (faible) | ouvert ; le pack est chargé une fois par processus |
 | CL-10 | Écrans 2027 adaptés par Work sur la base Cursor (cycle de vie du minuteur, runtime de séance, objectifs actifs via `GoalPrograms`, lecteurs Santé) : ces adaptations ne sont pas sur la branche Claude | divergence connue | à auditer sur la branche Cursor ; correctifs Galaxy d'Aujourd'hui (`cba8d41`) déjà repris |
+| CL-11 | (post-audit) Une étape de course, marche, cardio, mobilité ou récupération au poids du corps affichait « Poids du corps » comme charge (aperçu, séance, partition, bilan, fiche) : vrai mais inutile | mineur | **corrigé après la révision d'audit** : `Prescription.loadShown` / `loadLineFr`, `Prescriptions.loadLineFr` ; un lest se dit toujours, `loadFr` garde la valeur exacte ([HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md#cl-11---poids-du-corps--retiré-là-où-il-napprend-rien)) |
 
 ## 6. Contradictions contractuelles connues
 
