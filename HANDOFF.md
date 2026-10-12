@@ -13,7 +13,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v1.5** (`cf031a0`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v1.6** (`89524b4`, CL-13 ; v1.5 `cf031a0`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.
@@ -34,9 +34,10 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-04 Kit v1.2–v1.3, R17, D1 | `d254d00` | aucun | aucune |
 | L-CL-05 D6, D3, R22, kit v1.4 | `f7f9720` | aucun | aucune ; fichier R22 non compilé Android |
 | L-CL-06 CL-11 « Poids du corps » | `1118c20` | aucun | aucune |
-| L-CL-07 CL-12 `ListRow` | `2dbbe2a` | aucun | aucune (report attendu de Cursor) |
+| L-CL-07 CL-12 `ListRow` | `2dbbe2a` | PRÊT À INTÉGRER (cycle 6) | reporté par Cursor en `49fba88` |
 | L-CL-08 Revue R10–R12, kit v1.5 | `cf031a0` | revue, hors qualification | aucune |
-| L-CL-09 Preuves Android L-CL-05, deux correctifs de compilation | `9ac41cd` | aucun | aucune ; Gradle + Robolectric exécutés par Claude |
+| L-CL-09 Preuves Android L-CL-05, deux correctifs de compilation | `102f828` | aucun | aucune ; Gradle + Robolectric exécutés par Claude |
+| L-CL-10 Revue passage 3 (R10–R12 validés esthétiquement), CL-13, kit v1.6 | `89524b4` + doc | aucun | aucune |
 
 Un descendant n'hérite d'aucun verdict.
 
@@ -45,19 +46,19 @@ Un descendant n'hérite d'aucun verdict.
 - **Mistral Audit** : cycle 5 : L-CL-04 à L-CL-08 EN ATTENTE DE PREUVES (`ListRow` conforme, aucun conflit avec
   Mistral Sport) ; preuves Android livrées en L-CL-09 ; verdict à rendre sur L-CL-09 et décision sur les 4 comparaisons
   de journal qui voient les `editorial_shown` ([preuves](docs/evidence/claude-l-cl-09/README.md)).
-- **Grok** : RV-13, RV-15, RV-16 corrigés en `5720ba9b` (L-GK-10, non audité, pré-lu par Claude) ; adaptateur `LiveGuidance.Update` →
+- **Grok** : RV-13, RV-15, RV-16 levés au passage 3 (L-GK-10 `5720ba9b`, assemblé en `49fba88`) ; adaptateur `LiveGuidance.Update` →
   `GuidanceLine` (D3).
 - **Mistral Lab** : adaptateurs `HyroxPrograms` / `MultisportSession` → `ChainedPlan` (D1) ; écrans R2, R3 (D7), R5, R14,
   R19 employant le kit.
-- **Cursor** : report des lots qualifiés (dont RV-14 / L-CL-07) ; compilation Android R22 ; service de guidage,
+- **Cursor** : report des lots qualifiés (dont CL-13 `89524b4` après qualification) ; service de guidage,
   notification écran verrouillé, alertes (D3) ; « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ;
   Robolectric et Galaxy.
 
 ## Tâches de reprise
 
 1. Suivre les verdicts de Mistral Audit et corriger ce qui est demandé, avec nouveau SHA et nouvelle fiche.
-2. Passage 3 de la revue R10–R12 dès qu'un SHA Grok corrige RV-13 et que Cursor a reporté L-CL-07 et fourni de nouvelles
-   captures assemblées.
+2. R10–R12 validés esthétiquement au passage 3 (desktop, pas Galaxy) ; revoir Journal et Sources de Mistral Lab avec le
+   nouveau `ListRow` quand ils sont assemblés.
 3. Revue esthétique des écrans Mistral Lab et Grok à mesure que l'audit les qualifie.
 4. Audit esthétique final des 16 familles après assemblage par Cursor.
 

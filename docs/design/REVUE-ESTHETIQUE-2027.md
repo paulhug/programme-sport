@@ -97,28 +97,63 @@ corrige RV-13 et que l'audit a qualifié, le report de CL-12 par Cursor, de nouv
 clair et sombre) et 411 dp × 100 %. RV-15 et RV-16 ne bloquent pas. Ce verdict esthétique n'est ni Validé Android ni
 Validé Galaxy.
 
-## Passage 3 — préparation (2026-10-13), verdict non rendu
+## Passage 3 — 2026-10-13 : R10, R11, R12 assemblés avec RV-13 et L-CL-07
 
-**Pas de verdict.** Le passage 3 se rend sur l'assemblage Cursor qui contient à la fois le correctif Grok et le
-`ListRow` de L-CL-07. Au 2026-10-13, l'assemblage `b51a5998` contient encore `c25aff04` (avant correctif) et
-L-CL-07 n'est pas reporté. Ce qui suit est une lecture de code, pas une revue de rendu.
+**Matière revue.** Assemblage Cursor `49fba88238bc07b25a084788bc42124a36737a1c` (`cursor/android-convergence-2027`),
+document `docs/cursor/REVUE-PASSAGE3-R10-R12.md`, 40 captures `docs/cursor/revue-outdoor-r10-r12/passage3/` : dix états
+(lieux prêts, vides, en lecture, en échec ; itinéraire à deux parties et vide ; zones prêtes, vides, en lecture, en
+échec) × {360 dp × 200 %, 411 dp × 100 %} × {clair, sombre}. Banc desktop Compose, densité 2, faits synthétiques.
+Vérifié par Claude avant lecture : `LongRoutes2027.kt` et `PlaceSearch2027.kt` de l'assemblage sont identiques à Grok
+`5720ba9b` ; le corps de `ListRow` est identique à Claude `2dbbe2a0` (report par fichier, pas par ascendance).
 
-**Pré-lecture de `grok/ui-2027-outdoor-cursor` `5720ba9b` (L-GK-10, non audité)**, diff contre `c25aff04` :
+### Verdict
 
-| Écart | Remède demandé au passage 2 | Lu dans le code | Reste à voir sur le rendu assemblé |
+**R10, R11 et R12 sont validés esthétiquement** sur cet assemblage, au sens du kit v1.5. Aucun défaut bloquant ni
+majeur. Un défaut mineur, dans le composant du kit (Claude), est corrigé hors de ces écrans (CL-13 ci-dessous) ; il ne
+suspend pas le verdict. Ce verdict n'est **ni Validé Android ni Validé Galaxy** : banc desktop, pas TalkBack, pas un
+téléphone.
+
+### Écarts du passage 2
+
+| Écart | Constat au passage 3 | Statut |
+| --- | --- | --- |
+| RV-13 (bloquant, Grok) | « Monter » et « Descendre » entiers dans les deux parties, clair et sombre, aux deux réglages ; à 200 % `ActionPair` empile les deux boutons (début à gauche, fin à droite), mêmes hauteur et contour ; à 100 % ils tiennent sur une ligne, un à chaque bout. L'état inactif (« Monter » de la première partie, « Descendre » de la dernière) reste lisible comme inactif dans les deux thèmes | **levé** |
+| RV-14 (bloquant, composant Claude) | « Haute-Savoie, France · Même nom ailleurs », « Nouvelle-Écosse, Canada · Même nom ailleurs », « Préparation interrompue : l'ancien fond, s'il existe, est conservé · 12 Mo » écrits en entier ; aucun « … » sur les 40 captures | **levé** |
+| RV-15 (mineur, Grok) | « Recherche de « Annecy » » : les guillemets restent collés au nom, aucun guillemet orphelin | **levé** |
+| RV-16 (mineur, Grok) | icône de tracé Outdoor en tête de chaque lieu, même couleur primaire que les lignes de zones | **levé** |
+
+### Grille (kit v1.5)
+
+| Point | 360 dp × 200 % | 411 dp × 100 % | Thème sombre |
 | --- | --- | --- | --- |
-| RV-13 | « Monter » / « Descendre » dans `ActionPair` | `LongRoutes2027.kt` : `Row` remplacé par `ActionPair(start, end)`, cibles 48 dp et étiquettes inchangées | « Descendre » entier à 360 dp × 200 %, empilement propre, aucun bouton plus haut que l'autre sans raison |
-| RV-15 | guillemets français insécables | `OutdoorPlanning.kt` : `« … »` pour la recherche en cours et le vide | « Recherche de « Annecy » » sans guillemet orphelin en fin de ligne |
-| RV-16 | icône de l'univers Outdoor pour un lieu | `PlaceSearch2027.kt` : `SportIcons.Routes` | même icône et même couleur que les autres lignes Outdoor |
-| RV-14 | `ListRow` sans troncature (Claude, L-CL-07 `2dbbe2a0`) | non concerné par ce SHA | sous-titres entiers dans R10 et R12, hauteur de ligne accrue voulue (kit v1.5 §3) |
+| Troncature, mots coupés | aucune ; titres `FitText` en deux lignes sans coupure de mot | aucune | aucune |
+| Faits et actions lisibles | distance inconnue dite (« Distance totale inconnue… », « Boucle · distance inconnue ») ; « Réessayer » visible sous l'échec ; zones disent leur taille ou leur absence | idem | idem |
+| Alignement, hauteurs | voir CL-13 (icône et chevron) ; boutons d'`ActionPair` de même hauteur (test `descendreIsNotTallerThanMonterAtLargeText`) | lignes à deux lignes alignées, chevron centré | idem |
+| États §7 | lecture avec barre et phrase, vide avec phrase d'absence, échec avec ce qui reste et « Réessayer » | idem | idem |
+| Accessibilité visible | cibles des boutons ≥ 48 dp ; couleur jamais seule (états dits en mots) ; contraste du texte secondaire suffisant | idem | texte secondaire bleu-gris clair lisible sur le fond ; violet clair pour l'actif |
+| Harmonie avec le kit | `ListRow`, `ActionPair`, `Reading2027`, `Unavailable2027`, en-têtes de page communs | idem | idem |
 
-Les remèdes sont ceux du passage 2, sans écart de méthode. Aucun écart nouveau n'est lu dans ce diff.
+### Écart nouveau, corrigé par Claude
 
-**Matière attendue de Cursor pour rendre le verdict** : SHA assemblé contenant `5720ba9b` (ou un descendant audité)
-et L-CL-07 ; captures Robolectric ou appareil de R10, R11, R12, clair et sombre, 360 dp × 200 % et 411 dp × 100 % ;
-pour R11, une étape au milieu de la liste (les deux boutons actifs) et la première (« Monter » inactif). Vigilance
-signalée par l'audit (P3) : les écrans Journal et Sources de Mistral Lab emploient aussi `ListRow` ; leurs captures
-après report de L-CL-07 entrent dans le même passage.
+| ID | Écran | Constat | Règle | Gravité | Correction | Responsable |
+| --- | --- | --- | --- | --- | --- | --- |
+| CL-13 | R10, R12 (et toute liste) | à 360 dp × 200 %, une ligne qui grandit (CL-12) garde l'icône et le chevron centrés sur toute sa hauteur : sur « Vercors · Préparation interrompue… » (cinq lignes), l'icône flotte à mi-paragraphe, loin du titre qu'elle désigne | §5 : l'icône d'une ligne se lit avec son titre ; §3 : une ligne qui grandit ne défait pas sa tête | Mineur | `ListRow` centre l'icône et le chevron sur la tête de la ligne (titre + première ligne du sous-titre) ; ligne de deux lignes inchangée ; signature inchangée | **Claude**, livré en `89524b4d` (test Robolectric en échec contre l'ancien composant, vert contre le nouveau) ; report par Cursor après qualification |
+
+Aucune action demandée à Grok. Les écrans R10–R12 n'ont pas à changer pour CL-13.
+
+### Choix esthétiques notés, sans demande
+
+- À 200 %, `ActionPair` empile les deux boutons en escalier (début à gauche, fin à droite) : c'est le comportement du
+  kit, qui garde chaque action à sa place de lecture ; pas de changement.
+- « Haute-Savoie » passe à la ligne sur son trait d'union : coupure permise en français, nom reçu du géocodeur, non
+  modifié par l'écran.
+- En lecture, la phrase d'en-tête (« Recherche de « Annecy » ») et celle de `Reading2027` (« Recherche des lieux. »)
+  se répètent en partie ; déjà acceptée au passage 2 comme deux niveaux (ce qui est demandé, ce qui se fait).
+
+### Hors de ce verdict
+
+Captures sur appareil, TalkBack (ordre de lecture, annonce de l'état inactif), écrans Journal et Sources de Mistral
+Lab avec le nouveau `ListRow` (vigilance P3 de l'audit) : à revoir quand ils sont assemblés.
 
 ## Protocole des passages suivants (à partir de la v1.2 du kit)
 

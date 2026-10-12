@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.5 (2026-10-12)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.6 (2026-10-13)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v1.5 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v1.6 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -97,7 +97,8 @@ Hiérarchie type d'un écran : `Overline` (contexte) → titre (`FitText`) → r
 
 Typographie française (v1.5, RV-15) : dans les guillemets « », une espace insécable (`\u00A0`) à l'intérieur quand le
 texte cité est dynamique (requête, nom saisi) — jamais un « » » seul en début de ligne. Une ligne de liste (`ListRow`) ne
-tronque jamais son titre ni son sous-titre (v1.5, CL-12) : elle grandit.
+tronque jamais son titre ni son sous-titre (v1.5, CL-12) : elle grandit ; son icône et son chevron restent à hauteur
+du titre et de la première ligne du sous-titre (v1.6, CL-13).
 
 ## 4. Espacements, dimensions, rayons, élévations
 
@@ -422,3 +423,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v1.3 | 2026-10-12 | Post-audit (la révision d'audit `936ed4d` reste figée). **Décisions** D3 (guidage Outdoor), D6 (annuler / découverte), D7 (simulation) tranchées : plus aucune décision ouverte ; D1 et D4 précisées sur ce qui est livré (R17 `65e3489`, D1 `eeac62d`). **Nouveau** : [GRILLE-REVUE-2027](GRILLE-REVUE-2027.md) (axes jugés, continuité, états vides, captures Cursor), seuils de contraste écrits (texte ≥ 4,5:1, éléments d'information ≥ 3:1). **Délégable** : R13 (Grok), R20 / R21 (Mistral Lab, Grok), R3 (Mistral Lab). **Impacts** : aucune livraison existante invalidée ; R4 inchangé ; Cursor reporte R17 et D1 (CW-DESIGN-008) |
 | v1.4 | 2026-10-12 | Post-audit, **composants livrés** (aucune signature existante changée) : `Receipt2027` (§7, D6) — **obligatoire** pour toute écriture réversible d'un nouvel écran, **recommandé** pour les écrans déjà livrés au prochain passage ; emplacement de guidage `OutdoorOuting2027(…, guidance, returnToStart)` et contrat `GuidanceLine` / `OffRouteLine` + politique d'alerte en données (D3) ; R22 carte des muscles dans la fiche (`ExerciseAnatomyFigure`), reprise par Claude. **Impacts** : écrans de Mistral Lab et Grok inchangés ; Cursor reporte les hunks du [HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md) (CW-DESIGN-009) |
 | v1.5 | 2026-10-12 | Revue passage 2 (R10–R12 assemblés, [REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)). **Correctif de composant** : `ListRow` ne tronque plus (CL-12, `2dbbe2a`) — **obligatoire** à reporter (un fait caché est bloquant), aucune signature changée. **Règle ajoutée** (§3) : espaces insécables dans les guillemets autour d'un texte dynamique — **recommandée**. **Impacts** : écrans R10 / R12 de Grok corrigés par le seul report du composant ; R11 demande une correction de Grok (RV-13, `ActionPair`) |
+| v1.6 | 2026-10-13 | Revue passage 3 (R10–R12 assemblés par Cursor `49fba88`, **validés esthétiquement**). **Correctif de composant** : `ListRow` centre icône et chevron sur la tête de la ligne (CL-13, `89524b4`) — **recommandé** (mineur), aucune signature changée. **Impacts** : aucun écran à modifier |

@@ -7,7 +7,7 @@ il est lisible par tous les agents, y compris ceux qui ne lisent pas l'issue #7.
 
 | Fichier | Rôle |
 | --- | --- |
-| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v1.5) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
+| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v1.6) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
 | [ARBITRAGES-UX-2027.md](ARBITRAGES-UX-2027.md) | décisions D1 à D7 (séances enchaînées, douleur, guidage Outdoor, une main, calendrier, annuler / découverte, simulation) ; réponses A1 à A3 |
 | [REVUE-ESTHETIQUE-2027.md](REVUE-ESTHETIQUE-2027.md) | relectures design / UX des livraisons des autres agents, écarts par gravité, validations esthétiques, protocole et audit final |
 | [GRILLE-REVUE-2027.md](GRILLE-REVUE-2027.md) | grille de revue des 16 familles : axes jugés et règle citée, continuité entre familles, états vides, captures et parcours à fournir par Cursor |
@@ -60,8 +60,9 @@ Prêts à transmettre : kit §17.1 (Mistral Lab), §17.2 (Grok), §17.3 (Cursor)
 | **v1.2** | **`936ed4d`** (révision d'audit) | décisions D1 / D2 / D4 / D5, palette de blocs unique, règles clarifiées, dossier d'audit |
 | v1.3 | `d254d00` (post-audit) | D3 / D6 / D7 tranchés, D1 et D4 livrés (R17 `65e3489`, D1 `eeac62d`), grille de revue des 16 familles, seuils de contraste |
 | v1.4 | `f7f9720` (post-audit) | `Receipt2027` (obligatoire pour les nouvelles écritures réversibles), emplacement de guidage et contrat `GuidanceLine`, carte des muscles dans la fiche (R22) |
-| **v1.5** | commit « revue passage 2 » (post-audit) | `ListRow` ne tronque plus (CL-12 `2dbbe2a`), guillemets et espaces insécables, revue R10–R12 |
+| v1.5 | commit « revue passage 2 » (post-audit) | `ListRow` ne tronque plus (CL-12 `2dbbe2a`), guillemets et espaces insécables, revue R10–R12 |
+| **v1.6** | commit « revue passage 3 » | `ListRow` : icône et chevron à hauteur du titre (CL-13 `89524b4`), R10–R12 validés esthétiquement |
 
-**Référence officielle actuelle : v1.5** (dernier commit de `docs/design/` sur la branche). **Révision d'audit** des contributions
+**Référence officielle actuelle : v1.6** (dernier commit de `docs/design/` sur la branche). **Révision d'audit** des contributions
 Claude : v1.2, `936ed4d3defa03ab4842c8cc1e94452191944396` — elle n'est plus modifiée ; les commits suivants n'ajoutent que de la documentation ou des corrections citant un
 identifiant d'audit. Le chemin `docs/design/` ne change plus.
