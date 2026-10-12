@@ -74,12 +74,14 @@ class States2027JourneyTest {
             else Receipt2027("Données de santé effacées", undo = null)
         }
         compose.onNodeWithTag("receipt-undo").performClick()
+        compose.waitForIdle() // Robolectric : l'écriture d'état n'est appliquée qu'à l'inactivité de la boucle principale
         compose.mainClock.advanceTimeByFrame()
         assertEquals(1, undone)
         compose.onAllNodesWithTag("receipt-undo").assertCountEquals(0)
         compose.mainClock.advanceTimeBy(11_000)
         assertEquals("annulé : la fenêtre ne se « ferme » pas en plus", 0, closed)
         irreversible = true
+        compose.waitForIdle()
         compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithTag("receipt-text").assertTextEquals("Données de santé effacées")
         compose.onAllNodesWithTag("receipt-undo").assertCountEquals(0)
@@ -90,6 +92,7 @@ class States2027JourneyTest {
         show { Receipt2027(text, undo = {}) }
         compose.mainClock.advanceTimeBy(8_000)
         text = "Séance déplacée à vendredi"
+        compose.waitForIdle()
         compose.mainClock.advanceTimeByFrame()
         compose.mainClock.advanceTimeBy(8_000)
         compose.onNodeWithTag("receipt-undo").assertExists()

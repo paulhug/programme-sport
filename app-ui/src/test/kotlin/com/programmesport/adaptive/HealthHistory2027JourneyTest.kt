@@ -62,6 +62,9 @@ class HealthHistory2027JourneyTest {
         return days
     }
 
+    /** Un tap simple n'est confirmé qu'après le délai de double-tap (le double-tap ouvre) : l'horloge de test doit le dépasser. */
+    private fun settleTap() = compose.mainClock.advanceTimeBy(400)
+
     /** Un texte affiché sous le nœud [tag] (les groupes ne fusionnent pas toutes leurs lignes). */
     private fun assertUnder(tag: String, text: String) = assertTrue("« $text » sous $tag",
         compose.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and hasText(text, substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
@@ -71,19 +74,19 @@ class HealthHistory2027JourneyTest {
         compose.onNodeWithTag("health-history-chart").assertExists()
         compose.onNodeWithTag("health-history-coverage").assertTextContains("Mesures sur 4 années des 5 de la période", substring = true)
         // Lire 2024 : un vide dit, rien à ouvrir.
-        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.5f, .5f)) }
+        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.5f, .5f)) }; settleTap()
         assertUnder("health-history-detail", "2024 : aucune mesure de cette source")
         compose.onNodeWithTag("health-history-open").assertDoesNotExist()
         // Lire 2025 puis l'ouvrir : ses mois.
-        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.7f, .5f)) }
+        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.7f, .5f)) }; settleTap()
         compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
         assertUnder("health-history-crumbs", "2025")
         compose.onNodeWithTag("health-history-coverage").assertTextContains("Mesures sur 12 mois des 12", substring = true)
         // Un mois s'ouvre sur ses jours, un jour sur sa journée.
-        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.2f, .5f)) }
+        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.2f, .5f)) }; settleTap()
         compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
         compose.onNodeWithTag("health-history-res-day").assertIsSelected()
-        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.02f, .5f)) }
+        compose.onNodeWithTag("health-history-chart").performTouchInput { click(percentOffset(.02f, .5f)) }; settleTap()
         compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
         assertEquals(listOf(LocalDate.of(2025, 3, 1)), days)
         compose.onNodeWithText("Tout l'historique").performScrollTo().performClick()

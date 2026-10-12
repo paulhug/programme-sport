@@ -187,6 +187,7 @@ class OutdoorRoute2027JourneyTest {
         assertEquals(1, returns)
         compose.mainClock.autoAdvance = false
         line = onRoute; inputs = reliable
+        compose.waitForIdle() // Robolectric : l'écriture d'état n'est appliquée qu'à l'inactivité de la boucle principale
         compose.mainClock.advanceTimeByFrame(); compose.mainClock.advanceTimeByFrame()
         compose.onAllNodesWithTag("outing-off-route").assertCountEquals(0)
         compose.onNodeWithTag("outing-back-on-route").assertTextEquals("De retour sur le tracé.")

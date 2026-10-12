@@ -529,10 +529,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 val names = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
                 val badge = remember(live, minute) { LivePresence.badge(live, names, System.currentTimeMillis(), ZoneId.systemDefault()) }
                 val boot = remember { vm.boot() }
-                LiveSessionBar(badge, { badge.restTimer?.let { SessionReducer.remaining(it, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime(), boot).toLong() } }) {
+                LiveSessionBar(badge, { badge.restTimer?.let { SessionReducer.remaining(it, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime(), boot).toLong() } }, open = {
                     detailId = null
                     liveOpen = true
-                }
+                })
             }
             val primary = when {
                 liveVisible -> 5

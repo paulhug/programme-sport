@@ -71,8 +71,9 @@ internal suspend fun interpretAssistant(
     conversation: String,
     health:AssistantHealthPort?=null,
     selectedContext:AssistantContextSelection?=null,
-    /** Écrit le tour si son fil existe encore (frontière C04 tenue par l'appelant) ; rend `false` s'il est refusé. */
-    commit: suspend (write: suspend () -> Unit) -> Boolean = { write -> write(); true },
+    /** Écrit le tour si son fil existe encore (frontière C04 tenue par l'appelant) ; rend `false` s'il est refusé.
+     *  `null` : écriture directe. Pas de lambda `suspend` par défaut, que le backend IR de Kotlin 2.4.20 ne sait pas abaisser. */
+    commit: (suspend (write: suspend () -> Unit) -> Boolean)? = null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -124,7 +125,10 @@ internal suspend fun interpretAssistant(
         recalibration = outcome.plan.recalibration,
         selectedContext = selectedContext,
     )
-    val written = withContext(NonCancellable) { commit { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) } }
+    val written = withContext(NonCancellable) {
+        val write: suspend () -> Unit = { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) }
+        commit?.invoke(write) ?: run { write(); true }
+    }
     return AssistantReply(turn, outcome.plan, outcome.stopped, discarded = !written)
 }
 
