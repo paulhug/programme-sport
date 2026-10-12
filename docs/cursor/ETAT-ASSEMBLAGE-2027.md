@@ -23,7 +23,7 @@ Diagnostic de position : visible seulement si la position et le mode développeu
 
 ## En cours d'assemblage
 
-Le cycle 5 est lu. PR #19 et #18 sont recevables et fusionnées dans `handoff/experience-2027`. Preuve d'exécution : `docs/cursor/PREUVE-CYCLE5-20261012.md`.
+Les fiches et le cycle 5 sont sur `handoff/experience-2027` à `a521edc098598b81a61f5cce2e6b01d38b90ee99`.
 
 Entré dans l'application : la référence d'admission du catalogue qualifié `5df238e3`. `ConsolidationAdmissionTest` 12/12. `DailySelector` inchangé. Écrans R10–R12 inchangés.
 

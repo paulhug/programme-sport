@@ -237,4 +237,4 @@ Revue pour Claude : `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`. Rendus : `docs/c
 
 ## Point de livraison commun
 
-Branche `handoff/experience-2027`, créée à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main` `b468ff3e`. Cycle 5 : PR #19 et #18 fusionnées dans cette branche documentaire. Preuve : `docs/cursor/PREUVE-CYCLE5-20261012.md`. Elle ne contient pas cet assemblage.
+Branche `handoff/experience-2027`, créée à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main` `b468ff3e`. Tip après le cycle 5 : `a521edc098598b81a61f5cce2e6b01d38b90ee99`. Preuve : `docs/cursor/PREUVE-CYCLE5-20261012.md`. Elle ne contient pas cet assemblage.
