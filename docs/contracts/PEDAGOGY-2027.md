@@ -112,7 +112,7 @@ Puis **ce que l'exercice demande** (`ExerciseFacts`) :
 
 | Élément | Source | Règle |
 | --- | --- | --- |
-| Résistance | matériel du catalogue (`Equipment.kind`) | barre, haltères, objet, disques → **avec charge** ; machine → **machine à charge réglable** ; cardio, course, marche → **effort d'endurance** ; sinon **poids du corps** |
+| Résistance | matériel du catalogue (`Equipment.kind`) | barre, haltères, objet, disques → **avec charge** ; machine → **machine à charge réglable** ; cardio, course, marche et engins de conditionnement (cordes ondulatoires, corde à sauter, ergomètres) → **effort d'endurance** ; sinon **poids du corps** (un support — barre de traction, anneaux, banc, box, mur — n'est pas une charge) |
 | Matériel | `Pack.equipment` | nom sans la note technique (« Kettlebell », pas « · masse d'un objet ») |
 | Aussi appelé | `Exercise.aliases` | seulement les noms propres à cet exercice ; un nom partagé (famille, §5) n'en est pas un |
 | Muscles | `ExerciseAnatomyCatalogV2` (201 exercices) | principaux, secondaires, stabilisateurs, schéma de mouvement ; description anatomique, **pas une restriction** (§3) |

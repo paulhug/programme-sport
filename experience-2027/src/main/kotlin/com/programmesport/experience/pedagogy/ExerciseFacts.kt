@@ -62,13 +62,18 @@ data class ExerciseFacts(
 
 object ExerciseFactsBuilder {
     private val ENDURANCE_TYPES = setOf("cardio", "run", "walk")
+    /**
+     * Engins de conditionnement sans masse à choisir : l'intensité vient de la cadence ou de l'amplitude, pas du
+     * poids du corps (cordes ondulatoires, cataloguées « strength »).
+     */
+    private val CONDITIONING = setOf("battle_rope", "jump_rope", "skierg", "rower", "bike", "airbike")
     private val LOADED = setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS)
 
     private val taxonomy by lazy { AnatomyTaxonomy(AnatomyCatalogV2.structures) }
     private val anatomy by lazy { ExerciseAnatomyCatalogV2.entries.associateBy { it.exerciseId } }
 
     fun resistance(e: Exercise, pack: Pack): Resistance {
-        if (e.type in ENDURANCE_TYPES) return Resistance.ENDURANCE
+        if (e.type in ENDURANCE_TYPES || e.equipment.any { it in CONDITIONING }) return Resistance.ENDURANCE
         val kinds = e.equipment.mapNotNull { id -> pack.equipment.firstOrNull { it.id == id }?.kind }
         return when {
             kinds.any { it in LOADED } -> Resistance.LOADED

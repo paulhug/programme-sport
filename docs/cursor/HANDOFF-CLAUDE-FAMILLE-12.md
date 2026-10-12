@@ -8,9 +8,11 @@ Dépôt `paulhug/programme-sport`, branche **`claude/youthful-faraday-jfif52`** 
 | --- | --- |
 | `29ae8ab` | moteur pur (`experience-2027/…/pedagogy`), lexique réaligné et complété, tests JVM |
 | `ad5d423` | écrans (`Pedagogy2027.kt`), raccords `ExerciseDetails.kt` / `MainActivity.kt` / aperçu de séance, parcours desktop |
-| ce commit | contrat PEDAGOGY-2027 §8 à §11, ce HANDOFF, relais |
+| `c4415e1` | contrat PEDAGOGY-2027 §8 à §11, ce HANDOFF, relais |
+| ce commit | correction confirmée : cordes ondulatoires en « effort d'endurance » (pas « poids du corps ») ; HANDOFF complété pour Mistral Audit (conflits, vérifications par niveau) |
 
-HEAD lus avant ce point : Cursor `58b196c`, Work `c761a0f`, `main` `b468ff3`. Aucun fichier commun avec leurs
+HEAD lus avant ce point : Cursor `1fe7fde` (désormais basé sur Work), Work `66f0d04`, `main` `b468ff3` ; lab Mistral
+`mistral/sport-hardening-2027` `48e6215` (lecture seule). Aucun fichier commun avec leurs
 commits récents. Aucune APK, Release, fusion, signature, secret ou modification de leurs branches.
 
 ## 1. Inventaire initial (avant la famille 12)
@@ -38,6 +40,23 @@ commits récents. Aucune APK, Release, fusion, signature, secret ou modification
 - **Parcours** : Découverte → Technique → Consolidation → Perfectionnement d'après le journal, lecture d'une autre
   étape sans verrou ; aucune décision du moteur changée.
 
+## 2 bis. Classes, points d'entrée et contrats publics
+
+| Classe / fonction | Module | Contrat |
+| --- | --- | --- |
+| `ExerciseFactsBuilder.of(e, pack, step = null): ExerciseFacts` | experience-2027 | résistance (`Resistance`), matériel, autres noms, `MuscleRoles?`, niveau, `SessionDose?` (seulement si `step.exercise == e.id`) |
+| `ExerciseFactsBuilder.resistance(e, pack): Resistance` | experience-2027 | `ENDURANCE` si type cardio/course/marche ou engin de conditionnement ; `LOADED` si matériel à masse ; `MACHINE` ; sinon `BODYWEIGHT` |
+| `GlossaryLinks.find(texts, glossary, linked = [], limit = 12)` | experience-2027 | termes cités, ordre d'apparition, sigles en capitales tels quels |
+| `SessionGuides.of(plan, exercises, qualities, glossary): SessionGuideScene` | experience-2027 | six parties (`develops`, `warmup`, `sequence`, `recovery`, `effort`, `cooldown`) + termes ; lit `Plan`, ne le modifie pas |
+| `LearningPaths.practice(id, activities)`, `.stage(p, advanced, now)`, `.scene(sheet, p, advanced, now, chosen = null)` | experience-2027 | étape de présentation, jamais une décision |
+| `ExercisePedagogy2027(e, pack, hasFullGuide, step = null, activities = [], now = now)` | app-ui | point d'entrée écran de la fiche |
+| `SessionGuide2027(g)`, `GlossaryTerms2027(terms, title, tag)` | app-ui | explication de séance, mots sur place |
+| `ExerciseDetailScreen(…, pack = null, sessionStep = null, activities = [], onBack)` | app-ui | nouveaux paramètres **avec valeurs par défaut** : appels existants inchangés |
+| `TrainingPreview2027(…, route = null, guide = null)` | app-ui | sans `guide`, l'aperçu est identique à avant |
+
+Interactions : `experience-2027` → `anatomy-v2` (déjà en `api`), `domain-model` (`Pack`, `Plan`, `Step`, `Activity`,
+`GlossaryTerm`) ; `app-ui` → `content` (`ContentPack.load()` en repli si l'hôte ne passe pas le pack).
+
 ## 3. Tests
 
 | Exécuté ici | Résultat |
@@ -47,6 +66,18 @@ commits récents. Aucune APK, Release, fusion, signature, secret ou modification
 | `compose-check.sh journeys` (banc desktop) | **45/45** dont `Pedagogy2027JourneyTest` 7 (360 dp, police 200 % incluse) |
 | `RENDER_MAIN=demo2027.PedagogyRenderKt compose-check.sh render` clair, sombre, 360 dp × 200 % | 3/3 captures chacun, relues |
 | `tools/build_pack.py` régénéré, comparé au pack versionné | seul le lexique change, par ajout ; empreinte `base-fr.sha256` mise à jour |
+
+Vérifications par niveau (HEAD de ce commit) :
+
+| Niveau | Quoi | Résultat |
+| --- | --- | --- |
+| Exécuté et réussi | JVM `experience-2027` 158/158 ; banc desktop : `types`, `types-host`, 45 parcours dont 7 famille 12 ; 3 rendus × 3 configurations | OK |
+| Vérification statique | `tools/check_*.py` (13 contrôles) | aucun signalement dans les fichiers de la famille 12 ; les 4 signalements restants sont antérieurs et hors périmètre (`OfflineMapDrawing.kt` de Work, deux littéraux de test, une archive) |
+| Vérification statique partielle | `ExerciseDetails.kt` compilé au banc (`compose-check.sh types` + ce fichier) | l'appel `ExercisePedagogy2027(…)` et ses paramètres se résolvent ; les erreurs restantes sont des dépendances absentes du banc (`ContentPack` du module `content`, `ExplorerGuides`, `Panel`, composants Android) — pas une compilation Android |
+| Relecture seule | hunk `MainActivity.kt` (5 lignes) | types relus (`Plan?`, `List<Step>`, `List<Activity>`, `Pack`) ; non compilé |
+| Écrits et compilés au banc, non exécutés sous Android | `Pedagogy2027JourneyTest` (Robolectric) | exécuté au banc desktop seulement |
+| Impossible ici | Gradle Android, Robolectric Android, ART, émulateur | pas d'outillage dans cet environnement |
+| À faire sur Galaxy | voir §4.6 | rien n'est validé sur appareil |
 
 **Non exécuté ici** (pas de Gradle Android ni d'émulateur dans cet environnement) : compilation Android de `app-ui`
 (`ExerciseDetails.kt`, `MainActivity.kt` ne compilent qu'en Android), Robolectric Android de
@@ -81,6 +112,30 @@ taille d'affichage maximale**. Rien n'est validé sur Galaxy.
 6. **Galaxy à vérifier** : fiche ouverte depuis une séance en cours (dose, lexique sur place sans quitter la séance),
    police et taille d'affichage maximales (puces d'étape et de lexique), TalkBack (titres, « Définition de … », état
    ouverte/fermée des puces), thème sombre.
+
+## 4 bis. Conflits connus avec les autres agents
+
+**Work et Cursor** (Cursor est désormais basé sur Work) : `ExerciseDetails.kt`, `TrainingPages2027.kt`, `Glossary.kt`,
+le pack et `tools/glossary.py` sont **identiques** chez eux à ma base `023b590` : report direct. `MainActivity.kt` et
+`Training2027Host.kt` divergent : appliquer les hunks à la main ; dans leur `MainActivity.kt`, la variable
+`liveVisible` s'appelle **`liveOpen`** (ligne `tempo = state.live?.takeIf { liveOpen && … }`), le hunk devient
+`sessionStep = (chosenPlan ?: state.live?.takeIf { liveOpen }?.plan)?.steps?.firstOrNull { it.exercise == exercise.id }`.
+Dans leur `Training2027Host.kt`, `PlanPreviews.of(plan, …)` puis `TrainingPreview2027(…, route)` existent : ajouter le
+`guide` après la scène et le passer en dernier argument.
+
+**Mistral Sport (lab, `paulhug/programme-sport-lab`, famille 12 « moteur de connaissances »)** — lu, non modifié :
+
+1. **Compteurs verrouillés** : `TeachingEngineTest` affirme `assertEquals(109, pack.glossary.size)` et
+   `assertEquals(202, pack.exercises.size)`. Avec ce pack : 118 termes (échec du premier) et 201 exercices (le second
+   échoue déjà sur ce dépôt). Proposition : vérifier la présence d'identifiants plutôt qu'un compte exact. Propriétaire :
+   Mistral Sport ; arbitrage : Mistral Audit / Cursor.
+2. **Règle « poids du corps » divergente** : `SessionBriefing.exerciseSheet` pose `bodyweight = ex.equipment.isEmpty()`.
+   33 exercices du catalogue (tractions, dips, anneaux, box, équilibres au mur, suspension…) n'ont qu'un support et y
+   seraient classés « avec matériel » ; `ExerciseFactsBuilder.resistance` les classe « poids du corps » d'après
+   `Equipment.kind`. Une seule règle doit survivre à la convergence (proposition : celle fondée sur `Equipment.kind`).
+3. **Recouvrement fonctionnel** : `SessionBriefing.brief` (données moteur) et `SessionGuides` (présentation Experience)
+   expliquent tous deux la séance depuis `Plan`. Ils ne se contredisent pas sur les doses (même source) ; à la
+   convergence, l'écran peut lire `Briefing` comme source de données sans dupliquer de texte. Aucun des deux ne décide.
 
 ## 5. Limites
 

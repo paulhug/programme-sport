@@ -36,6 +36,9 @@ class Family12Test {
         assertEquals(Resistance.BODYWEIGHT, r("pushup"))
         assertEquals(Resistance.BODYWEIGHT, r("pullup"))
         assertEquals(Resistance.ENDURANCE, r("run"))
+        assertEquals("cordes ondulatoires : cadence, pas poids du corps", Resistance.ENDURANCE, r("battle_rope"))
+        // Un support (barre de traction, barres parallèles, anneaux, banc, box, mur) ne fait pas une charge.
+        listOf("chinup", "dips", "ring_row", "step_up", "dead_hang", "handstand").forEach { assertEquals(it, Resistance.BODYWEIGHT, r(it)) }
         // Tout le catalogue reçoit une résistance cohérente avec son matériel.
         pack.exercises.forEach { e ->
             val kinds = e.equipment.mapNotNull { id -> pack.equipment.firstOrNull { it.id == id }?.kind }
