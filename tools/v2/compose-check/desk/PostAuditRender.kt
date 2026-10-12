@@ -92,6 +92,12 @@ fun main(args: Array<String>) {
                                 Receipt2027("Sauvegarde restaurée", undo = null, whereFr = "Réglages · Sauvegarde", tag = "receipt-final")
                                 Button({}, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Action principale") }
                             }
+                            "rows" -> Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                // CL-12 : les sous-titres des rendus R10 / R12 assemblés, entiers (aucun « … »).
+                                ListRow("·", "Annecy", "commune · Haute-Savoie, France · Même nom ailleurs", icon = SportIcons.Routes) {}
+                                ListRow("·", "Annecy", "commune · Nouvelle-Écosse, Canada · Même nom ailleurs", icon = SportIcons.Routes) {}
+                                ListRow("·", "Vercors", "Préparation interrompue : l’ancien fond, s’il existe, est conservé · 12 Mo", icon = SportIcons.Archive) {}
+                            }
                             else -> Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp)) {
                                 ExercisePedagogy2027(bench, catalogue, hasFullGuide = false, anatomy = figure)
                             }
@@ -104,5 +110,6 @@ fun main(args: Array<String>) {
         mode = "off"; frames(); shot("p02-outing-off-route")
         mode = "receipts"; frames(); shot("p03-receipts")
         mode = "sheet"; frames(); onNodeWithTag("exercise-anatomy").performScrollTo(); frames(); shot("p04-sheet-anatomy")
+        mode = "rows"; frames(); shot("p05-list-rows")
     }
 }

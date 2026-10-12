@@ -217,6 +217,28 @@ Cursor : hunks des fichiers ci-dessus.
 **À vérifier par Cursor sur Android** : Robolectric `Training2027JourneyTest` ; Galaxy : séance de course et séance
 de musculation au poids du corps (pompes, tractions : « Poids du corps » reste dit).
 
+## CL-12 — `ListRow` ne cache plus un fait derrière « … »
+
+Trouvé à la revue esthétique des écrans R10–R12 assemblés (`b51a5998`, écart RV-14) : le composant du kit `ListRow`
+(`DesignSystem.kt`) limitait titre et sous-titre à deux lignes avec « … ». À 360 dp × 200 %, R10 perdait « Même nom
+ailleurs » et « Canada » (ce qui distingue deux homonymes) ; R12 perdait « l'ancien fond, s'il existe, est conservé »
+(ce qui reste vrai après un échec). Le défaut est dans le composant de Claude, pas dans les écrans de Grok.
+
+**Fichiers** : `app-ui/…/adaptive/DesignSystem.kt` (`ListRow` : plus de `maxLines` ni d'ellipse ; import
+`TextOverflow` retiré) ; test `app-ui/src/test/…/DesignSystemJourneyTest.kt` (nouveau, ajouté au banc) ; rendu
+`PostAuditRenderKt` capture `p05-list-rows`.
+
+**Effet** : les 43 appels de `ListRow` gardent leur signature ; une ligne dont le texte dépasse grandit au lieu de
+tronquer. Aucun écran de Grok ou de Mistral Lab n'est à modifier pour cet écart.
+
+**Raccord Cursor** : reporter le hunk de `ListRow` dans `DesignSystem.kt` ; puis refaire les captures R10 et R12
+(360 dp × 200 %, clair et sombre).
+
+**Tests** : `DesignSystemJourneyTest.aListRowNeverHidesItsFactsAtLargeText` exécuté **contre l'ancien composant :
+échec** (« commune · Haute-Savoie, France · Même nom ailleurs » se termine par « … »), puis contre le nouveau : parcours
+**59 / 59** ; `types`, `types-host` OK ; rendu `p05-list-rows` (360 dp × 200 %) relu, les trois lignes entières. Non
+exécuté : Robolectric Android, Galaxy.
+
 ## Écarts connus, non traités dans ces lots
 
-Aucun écart auto-déclaré ouvert sur les composants Claude à ce jour.
+Aucun écart auto-déclaré ouvert sur les composants Claude à ce jour (CL-11 et CL-12 corrigés après la révision d'audit).

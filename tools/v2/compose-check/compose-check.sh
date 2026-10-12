@@ -55,8 +55,8 @@ case "$1" in
     EXTRA="$H/desk"; MAIN=${RENDER_MAIN:-demo2027.RenderKt}
     if [ "$1" = journeys ]; then
       T=$SRC/app-ui/src/test/kotlin/com/programmesport/adaptive
-      FILES="$T/HealthHistory2027JourneyTest.kt $T/GlobalSearch2027JourneyTest.kt $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $T/Training2027JourneyTest.kt $T/Progress2027JourneyTest.kt $T/ExerciseSheet2027JourneyTest.kt $T/OutdoorRoute2027JourneyTest.kt $T/HealthSync2027JourneyTest.kt $T/Movement3D2027JourneyTest.kt $T/SessionScore2027JourneyTest.kt $T/ProgressRhythm2027JourneyTest.kt $T/Pedagogy2027JourneyTest.kt $T/States2027JourneyTest.kt"
-      DEFAULT="Health2027JourneyTest Training2027JourneyTest Progress2027JourneyTest ExerciseSheet2027JourneyTest OutdoorRoute2027JourneyTest Pedagogy2027JourneyTest States2027JourneyTest"
+      FILES="$T/HealthHistory2027JourneyTest.kt $T/GlobalSearch2027JourneyTest.kt $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $T/Training2027JourneyTest.kt $T/Progress2027JourneyTest.kt $T/ExerciseSheet2027JourneyTest.kt $T/OutdoorRoute2027JourneyTest.kt $T/HealthSync2027JourneyTest.kt $T/Movement3D2027JourneyTest.kt $T/SessionScore2027JourneyTest.kt $T/ProgressRhythm2027JourneyTest.kt $T/Pedagogy2027JourneyTest.kt $T/States2027JourneyTest.kt $T/DesignSystemJourneyTest.kt"
+      DEFAULT="Health2027JourneyTest Training2027JourneyTest Progress2027JourneyTest ExerciseSheet2027JourneyTest OutdoorRoute2027JourneyTest Pedagogy2027JourneyTest States2027JourneyTest DesignSystemJourneyTest"
       # Un parcours qui charge le vrai pack ou les guides Android (cas Robolectric ajoutés sur la base d'intégration) ne
       # tourne pas au banc : il est écarté et nommé, jamais compté comme exécuté.
       EXTRA="$H/tstubs"; SKIPPED=""
