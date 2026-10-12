@@ -200,4 +200,33 @@ class OutdoorRoute2027JourneyTest {
         }
     }
 
+    @Test fun aMissingLocalPackageIsSaid() {
+        show(OutdoorInputs(route, offline = OfflineCoverage.NONE))
+        assertUnder("outdoor-status-offline", "Pas de paquet hors ligne")
+    }
+
+    @Test fun aReadyLocalPackageIsNotADownload() {
+        show(OutdoorInputs(route, offline = OfflineCoverage.CURRENT))
+        assertUnder("outdoor-status-offline", "Disponible hors ligne pour ce tracé.")
+    }
+
+    @Test fun anInterruptedLocalDownloadKeepsTheOldPackage() {
+        show(OutdoorInputs(route, offline = OfflineCoverage.FAILED))
+        assertUnder("outdoor-status-offline", "ancien paquet")
+    }
+
+    @Test fun withoutACalculatedRouteNothingIsDrawn() {
+        show(OutdoorInputs(null))
+        compose.onNodeWithText("Choisissez votre horizon.").assertExists()
+        compose.onNodeWithText("0 km").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-profile").assertDoesNotExist()
+    }
+
+    @Test fun anImportedFileIsNotRecalculatedWhileTheCalculationRuns() {
+        show(OutdoorInputs(route.copy(imported = true), computing = true, stale = true))
+        assertUnder("outdoor-status-imported", "GPX")
+        assertUnder("outdoor-status-computing", "en cours")
+        compose.onNodeWithTag("outdoor-status-stale").assertDoesNotExist()
+    }
+
 }
