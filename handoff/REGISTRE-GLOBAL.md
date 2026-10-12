@@ -2,7 +2,7 @@
 
 Photographie du 12 octobre 2026, après fetch des trois dépôts. Les SHA sont ceux des branches distantes ce jour-là. Un SHA non audité n'hérite pas du verdict d'un ancêtre.
 
-Aucun lot n'est **Validé Android** ni **Validé Galaxy**. Aucun lot n'est actuellement **Prêt à intégrer** : le seul lot que l'audit a qualifié intégrable sans réserve bloquante (L-GK-03) est déjà assemblé.
+Aucun lot n'est **Validé Android** ni **Validé Galaxy**. Le cycle 5 (`58418e3` dans `mistral-audit/registre-2027`, pointeur de branche `846c556`) qualifie trois SHA sous conditions. Leurs écrans Android ne sont pas qualifiés par ces phrases.
 
 Légende des dépôts : `app` = `paulhug/programme-sport`, `lab` = `paulhug/programme-sport-lab`, `ed` = `paulhug/programme-sport-editorial-collecte`.
 
@@ -14,31 +14,32 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | --- | --- | --- | --- | --- |
 | L-WK-01 | `66f0d047` | `66f0d047` | passation, aucune action (cycle 2) | oui, base de la branche Cursor |
 | L-CU-01 | `58b196c5` | aucune | non audité | oui |
-| L-CU-02 | `1fe7fde2` | `395d849` et `5f205d2` | conforme avec réserves ; moteur conforme | oui, écran inchangé. `5df238e3` non intégré |
+| L-CU-02 | `1fe7fde2` | `395d849`, `5f205d2`, et catalogue `5df238e3` | catalogue PRÊT À INTÉGRER (cycle 5, MA-09-4 ouvert) ; moteur conforme (cycle 2) | règles d'admission sur la branche Cursor. Corpus non recopié. `DailySelector` inchangé |
 | L-CU-03 | `cd806d6f` | `c4415e1` | EN ATTENTE DE PREUVES (lu, non exécuté) | oui, depuis `c469764d` |
 | L-CU-04 | `b51a5998` | `c25aff04` | PRÊT À INTÉGRER (cycle 4), puis assemblé | oui. Pas Validé Android. Revue esthétique : corrections demandées (L-CL-08) |
 | L-ML-01 | `881530f` | `881530f` | BLOQUÉ (SPORT-S-01, SPORT-S-02) | aucune |
 | L-ML-02 | `ee64333` | `ee64333` | BLOQUÉ | aucune |
 | L-ML-03 | `91d7f06` | `325a322` | BLOQUÉ | aucune |
-| L-ML-04 | `2e6cba8a` | aucune | non audité. Ne clôt pas SPORT-S-01 ni SPORT-S-02 | aucune |
+| L-ML-04 | `2e6cba8a` | `2e6cba8a` | PRÊT À INTÉGRER, sous conditions (cycle 5). SPORT-S-01 et SPORT-S-02 clôturés sur ce SHA. MA-08 avant toute fusion lab. Écrans Compose non vérifiés | aucune dans l'application. Le tip lab `c7371bf` est postérieur et n'hérite pas |
 | L-GK-01 | `0a588e9` | `0a588e9` | BLOQUÉ (GEO-S-01, localisation rouge) | aucune |
-| L-GK-02 | `bb26a071` | `31be421` | CORRECTIONS DEMANDÉES (MA4-01) | aucune |
+| L-GK-02 | `bb26a071` | `50c70cfc` | PRÊT À INTÉGRER, sous conditions (cycle 5). MA4-01, MA4-03 et GEO-S-01 clôturés. Localisation instrumentée encore ouverte | aucune dans l'application. Le tip lab `19558d5` est postérieur et n'hérite pas |
 | L-GK-03 | `c25aff04` | `c25aff04` | PRÊT À INTÉGRER | oui, via L-CU-04 |
 | L-GK-04 | `49b50bb` | `49b50bb` | BLOQUÉ, remplacé | aucune |
-| L-GK-05 | `5df238e3` | `395d849` | CORRECTIONS DEMANDÉES (MA-09) | seule l'admission de `395d849` |
+| L-GK-05 | `5df238e3` | `5df238e3` | PRÊT À INTÉGRER (cycle 5). MA-09 points 1 à 3 clôturés. MA-09-4 ouvert, P3 | règles d'admission seulement. Corpus non recopié |
 | L-GK-06 | `5f205d2` | `5f205d2` | PRÊT À INTÉGRER (moteur intégrable, cycle 2) | port à côté de l'écran seulement |
 | L-GK-07 | `198a8e72` | aucune | non audité | aucune |
-| L-GK-08 | `50c70cfc` | aucune | non audité. Ne clôt pas GEO-S-01 | aucune |
+| L-GK-08 | `50c70cfc` | `50c70cfc` | couvert par le verdict L-GK-02. GEO-S-01 clôturé sur ce SHA | aucune dans l'application. `StoreLock` n'est pas une classe du produit |
 | L-GK-09 | fiche sans code nouveau | aucune | non audité. Ne ferme aucune demande | aucune |
 | L-CL-01 | `023b590` | aucune sur ce protocole | déjà dans la base Work | oui |
 | L-CL-02 | `c469764d` | `c4415e1` | EN ATTENTE DE PREUVES | oui, via L-CU-03 |
 | L-CL-03 | `637c6d55` | `637c6d55` | conforme (cycle 3) | oui, comme kit. Passage esthétique 1 : pas Validé Galaxy |
-| L-CL-04 | `d254d001` | aucune | non audité | aucune |
-| L-CL-05 | `f7f97200` | aucune | non audité | aucune |
-| L-CL-06 | `1118c20d` | aucune | non audité | aucune |
-| L-CL-07 | `2dbbe2a0` | aucune | non audité | aucune. Le report dans l'application attend une qualification |
-| L-CL-08 | `cf031a07` | aucune | revue esthétique, hors qualification technique | aucune. R10–R12 non validés esthétiquement |
-| L-AU-01 | `409077c7` | — | documents, pas un lot de code. Pas de cycle après le 4 | — |
+| L-CL-04 | `d254d001` | `d254d001` | EN ATTENTE DE PREUVES (cycle 5, avec L-CL-05 à L-CL-08) | aucune |
+| L-CL-05 | `f7f97200` | `f7f97200` | EN ATTENTE DE PREUVES. Compilation Android demandée à Cursor, hors produit | aucune |
+| L-CL-06 | `1118c20d` | `1118c20d` | EN ATTENTE DE PREUVES | aucune |
+| L-CL-07 | `2dbbe2a0` | `2dbbe2a0` | EN ATTENTE DE PREUVES. Conformité objective de `ListRow` validée. Pas PRÊT À INTÉGRER | aucune |
+| L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES. R10–R12 non validés esthétiquement | aucune |
+| L-GK-10 | `5720ba9b` | aucune sur ce SHA. Ancêtre `c25aff04` qualifié | non audité. RV-13, RV-15, RV-16 livrés, pas intégrés | aucune |
+| L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`) | — |
 
 Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `handoff/grok/livrables/` et `handoff/claude/livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`. Aucune nouvelle phrase PRÊT À INTÉGRER n'est arrivée avec ces fiches.
 
@@ -63,7 +64,26 @@ La file **Prêt à intégrer** sur un SHA encore absent de `cursor/android-conve
 
 `claude/youthful-faraday-jfif52` est à `9d3c8940d9aa53042019775b7a774b061539c5a9`. Parent : `cf031a070d5d091da49ee58b0f315f51781f2ea2` (L-CL-08). Le commit ajoute seize lignes à `HANDOFF.md` et renvoie vers cette branche. Aucun identifiant nouveau. L-CL-08 reste livré à `cf031a07`. Rien de ce pointeur n'entre dans l'application.
 
-Tips relus en même temps, déjà couverts par la table des trois versions : lab `mistral/sport-hardening-2027` `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` (L-ML-04), lab `grok/outdoor-finalisation-2027` `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` (L-GK-08), app `grok/ui-2027-outdoor-cursor` `c25aff043400d45114fa038cbccb8932fb9f67bb`. Les phrases « HEAD actuel » du tableau du matin (`1dcf7cdc` pour L-ML-03, `d254d001` pour L-CL-04, `bb26a071` pour L-GK-02) décrivent cette photographie-là. La table des trois versions reste la lecture courante : L-ML-03 livré à `91d7f064c9f80378f4b948da772625ddb4a13ceb`, le tip de branche étant L-ML-04.
+Tips de la lecture du 12 octobre au soir, dépassés par le cycle 5 pour les SHA nommés ci-dessous. L-ML-03 reste livré à `91d7f064c9f80378f4b948da772625ddb4a13ceb`.
+
+## Cycle 5 — PR #18 et #19
+
+12 octobre 2026, après fetch. Les deux PR partent de `e89d1999` et ne se chevauchent pas.
+
+| PR | Fusion | Dossier | Recevable |
+| --- | --- | --- | --- |
+| [#19](https://github.com/paulhug/programme-sport/pull/19) | `27a82c77` | `handoff/audit/validations/` L-ML-04, L-GK-02, L-GK-05, L-CL-04-08 | oui. Quatre mots d'audit, SHA complets, aucun code |
+| [#18](https://github.com/paulhug/programme-sport/pull/18) | `879d48f1` | `handoff/grok/livrables/L-GK-10.md` | oui. Un fichier, SHA `5720ba9bb1d18e797b0c277a9ee7f1fec4cc4244` présent sur `grok/ui-2027-outdoor-cursor`. La fiche dit elle-même non audité |
+
+Écart de forme de la PR #19 : le premier commit regroupe trois verdicts. Le contenu reste dans `handoff/audit/`.
+
+Limites recopiées des verdicts, pour l'assemblage :
+
+- L-ML-04 `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` : PRÊT À INTÉGRER. SPORT-S-01 et SPORT-S-02 clôturés (DigestCollisionsTest 4/4 par l'audit). Banc d'audit 1 566/0. Condition MA-08 : la fixture `run52-public-trek` avant toute fusion du laboratoire. Les écrans Compose de ce SHA ne sont pas vérifiés. Le tip `c7371bf079572bc7f142c78d94f2ba317d0f1cd7` est documentaire et n'hérite pas.
+- L-GK-02 jusqu'à `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` : PRÊT À INTÉGRER. MA4-01, MA4-03, GEO-S-01 clôturés. La localisation instrumentée (0 position) reste ouverte. Le tip `19558d5659f9dc6b6f4de66e760749836d8b7b10` n'hérite pas.
+- L-GK-05 `5df238e3dae1212c1a82f6513faa7bad6c990864` : PRÊT À INTÉGRER. MA-09-4 reste ouvert. Le corpus n'est pas recopié dans l'application.
+- L-CL-04 à L-CL-08 : EN ATTENTE DE PREUVES. `ListRow` (`2dbbe2a0`) a une conformité objective validée et n'est pas PRÊT À INTÉGRER.
+- L-GK-10 : livré, non audité. RV-13, RV-15 et RV-16 ne sont pas reportés.
 
 ## Tableau
 
