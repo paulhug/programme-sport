@@ -20,6 +20,7 @@ import com.programmesport.experience.outdoor.StageKind
 import com.programmesport.experience.outdoor.ZoneInput
 import com.programmesport.experience.outdoor.ZoneState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,5 +83,48 @@ class OutdoorPlanning2027JourneyTest {
         compose.onNodeWithText("Pas de fond pour cette zone", substring = true).assertExists()
         compose.onNodeWithText("0 o", substring = true).assertDoesNotExist()
         compose.onNodeWithText("0 Mo", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun onePlaceIsNamedAndNotChosenForThePerson() {
+        page { PlaceSearch2027(OutdoorPlanning.places("Lyon", PlanningPhase.READY, listOf(PlaceHit("lyon", "Lyon", "Rhône", "commune")), null), {}, {}) }
+        compose.onNodeWithTag("outdoor-places-title").assertExists()
+        compose.onNodeWithTag("outdoor-place-lyon").assertExists()
+        compose.onNodeWithText("Choisi").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-places-unavailable-retry").assertDoesNotExist()
+    }
+
+    @Test fun aReadingSearchShowsTheWaitAndNoRetry() {
+        page { PlaceSearch2027(OutdoorPlanning.places("Gap", PlanningPhase.READING, emptyList(), null), {}, {}) }
+        compose.onNodeWithText("Recherche en cours").assertExists()
+        compose.onNodeWithTag("outdoor-places-reading").assertExists()
+        compose.onNodeWithTag("outdoor-places-unavailable-retry").assertDoesNotExist()
+    }
+
+    @Test fun anEmptyRouteDoesNotInventADistance() {
+        page { LongRoutes2027(OutdoorPlanning.route(emptyList()), {}, {}) }
+        compose.onNodeWithText("Itinéraire à composer").assertExists()
+        compose.onNodeWithText("Aucune distance", substring = true).assertExists()
+        compose.onNodeWithTag("outdoor-long-route-total").assertDoesNotExist()
+    }
+
+    @Test fun aSinglePartUsesTheSingularAndCannotMove() {
+        page { LongRoutes2027(OutdoorPlanning.route(listOf(RouteStageInput("1", "Liaison", StageKind.LINK, 1, 1_500.0))), {}, {}) }
+        compose.onNodeWithText("Itinéraire en 1 partie").assertExists()
+        compose.onNodeWithTag("outdoor-long-route-total").assertExists()
+        compose.onNodeWithText("1,5 km").assertExists()
+        compose.onNodeWithTag("outdoor-stage-up-1").assertIsNotEnabled()
+        compose.onNodeWithTag("outdoor-stage-down-1").assertIsNotEnabled()
+    }
+
+    @Test fun aBadDistanceBlocksTheTotalAndTheEndsCannotPassEachOther() {
+        page { LongRoutes2027(OutdoorPlanning.route(listOf(
+            RouteStageInput("1", "Montée", StageKind.LINK, 1, Double.NaN),
+            RouteStageInput("2", "Descente", StageKind.LINK, 1, -20.0),
+        )), {}, {}) }
+        compose.onNodeWithTag("outdoor-long-route-total").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-stage-up-1").assertIsNotEnabled()
+        compose.onNodeWithTag("outdoor-stage-down-1").assertIsEnabled()
+        compose.onNodeWithTag("outdoor-stage-down-2").assertIsNotEnabled()
+        assertFalse(OutdoorPlanning.route(listOf(RouteStageInput("1", "Montée", StageKind.LINK, 1, Double.NaN))).lines.single().subtitleFr.contains("NaN"))
     }
 }
