@@ -1,11 +1,26 @@
 # HANDOFF Claude → Cursor — lots postérieurs à la révision d'audit
 
 Révision d'audit (figée, examinée par Mistral Audit) : `936ed4d3defa03ab4842c8cc1e94452191944396` (kit v1.2). Les lots
-ci-dessous sont **postérieurs** : ils ne modifient pas cette révision et chacun porte son SHA. Branche
+ci-dessous sont **postérieurs** (R17 `65e3489`, D1 `eeac62d`, kit v1.3 `d254d00`, D6 / D3 / R22 `f7f9720`, CL-11 `1118c20`) : ils ne modifient pas cette révision et chacun porte son SHA. Branche
 `claude/youthful-faraday-jfif52`. Preuves : banc desktop et JVM ; **rien n'est exécuté sur Android** (Gradle,
 Robolectric, ART, Galaxy, TalkBack réel restent à Cursor).
 
 Pour chaque lot : fichiers, raccord, contrats, tests exécutés, vérifications Android demandées.
+
+## Report sur la base Cursor `1d77615` (simulation, rien n'est poussé chez Cursor)
+
+Fusion à trois voies simulée (`git merge-file`, base = révision d'audit `936ed4d`, côté Cursor = `1d77615`, côté
+Claude = HEAD de cette branche) sur les fichiers communs aux lots post-audit :
+
+| Fichier | Résultat |
+| --- | --- |
+| `Training2027.kt`, `TrainingPages2027.kt`, `Pedagogy2027.kt`, `States2027.kt`, `ExerciseDetails.kt`, `TrainingPrescription.kt` | sans conflit |
+| `OutdoorRoute2027JourneyTest.kt` | sans conflit (tests R10–R12 de Grok en fin de classe, tests D3 de Claude avant `passagesClimbsAndPreparationLeadToTheSamePoint`) |
+| `OutdoorRoute2027.kt` | un conflit **trivial** en fin de fichier : ligne vide ajoutée côté Cursor, nouvelles fonctions D3 côté Claude — garder les deux |
+
+Les fichiers nouveaux (`ChainedSession.kt`, `OutdoorGuidance.kt`, `ExerciseAnatomyFigure2027.kt`, tests, banc) n'existent
+pas sur la base Cursor. Pour `docs/design/`, la référence est **cette branche** (kit v1.4) : la copie de la base
+Cursor (reprise de branches Grok) n'est pas à fusionner ligne à ligne, mais à remplacer par la référence.
 
 ## R17 — séance à une main (décision D4)
 
