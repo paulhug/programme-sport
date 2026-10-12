@@ -159,6 +159,7 @@ fun NativeRouteMap(
     onInspectPoint: (GeoPoint)->Unit = {},
     location: OutdoorLocationState = OutdoorLocationState(),
     locationEnabled: Boolean = false,
+    diagnosticsEnabled: Boolean = false,
     privateViewport: Boolean = false,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
@@ -177,8 +178,8 @@ fun NativeRouteMap(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {lifecycleOwner.lifecycle.removeObserver(observer);positionProbe.capture=null}
     }
-    LaunchedEffect(locationEnabled) {if(!locationEnabled)positionDiagnostic=false}
-    if(positionDiagnostic && locationEnabled)OutdoorPositionDiagnostic(location,origin,positionProbe,acquisitionProbe) {positionDiagnostic=false}
+    LaunchedEffect(locationEnabled, diagnosticsEnabled) { if (!locationEnabled || !diagnosticsEnabled) positionDiagnostic = false }
+    if (positionDiagnostic && locationEnabled && diagnosticsEnabled) OutdoorPositionDiagnostic(location, origin, positionProbe, acquisitionProbe) { positionDiagnostic = false }
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
     val inspectCallback = rememberUpdatedState(onInspectPoint)
@@ -608,7 +609,7 @@ fun NativeRouteMap(
         }
         if (!compact) {
         if(locationEnabled) {
-            TextButton({positionDiagnostic=true},Modifier.testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
+            if (diagnosticsEnabled) TextButton({positionDiagnostic=true},Modifier.testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
             Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}

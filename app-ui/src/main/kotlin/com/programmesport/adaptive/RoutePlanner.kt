@@ -268,7 +268,7 @@ internal fun RoutePlannerScreen(
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
-                    location=location.state,locationEnabled=location.requested,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
+                    location=location.state,locationEnabled=location.requested,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
                     acquisitionProbe=location.acquisitionProbe,
                 )
     }
