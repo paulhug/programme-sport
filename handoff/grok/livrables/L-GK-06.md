@@ -41,6 +41,26 @@ Niveau : Python. Le port Kotlin cité par L-CU-02 n'est pas une exécution Galax
 - Le catalogue `5df238e3` n'est pas celui qui a été qualifié avec ce moteur.
 - Pas d'APK.
 
+## Fonctionnalités
+
+- Implémentées : tirage aléatoire sans contexte sportif, mémoire de cycle.
+- Absentes ou partielles : l'écran Aujourd'hui ne l'appelle pas. Le catalogue `5df238e3` n'est pas l'entrée auditée avec ce moteur.
+
+## Trois versions
+
+- Dernière livrée : 5f205d2408a639fa964b34a66aa8badb21af0daf
+- Dernière auditée : 5f205d2408a639fa964b34a66aa8badb21af0daf
+- Intégrée : port à côté de l'écran, lot L-CU-02. L'écran ne tire pas le moteur.
+
+## Statut d'audit
+
+La validation dit « conforme ». Le registre range le moteur comme intégrable. Le mot PRÊT À INTÉGRER n'est pas dans `handoff/audit/validations/`. Grok ne le pose pas. Pas Validé Android.
+
+## Prochaine action
+
+- Action : ne pas brancher l'écran Aujourd'hui dans cette fiche.
+- Responsable : Cursor, seulement après un mot d'audit s'il veut changer l'écran.
+
 ## Instruction d'intégration
 
 Le port est déjà à côté de l'écran. Ne pas brancher l'écran Aujourd'hui sur ce moteur dans cette fiche. Ne pas prendre le catalogue `5df238e3` comme entrée tant qu'il n'est pas réaudité.
