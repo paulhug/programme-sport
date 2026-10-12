@@ -24,9 +24,9 @@ Captures du passage 3 : `docs/cursor/revue-outdoor-r10-r12/passage3/`. Revue : `
 
 | ID | SHA | Pourquoi il reste dehors |
 | --- | --- | --- |
-| L-ML-05 | `de188529` | fiche reçue. Fixture MA-08 annoncée. Pas de verdict. `git diff 2e6cba8 de188529 -- '*.kt'` est vide |
-| L-ML-06 | `3d87993` | fiche reçue. `SportLoop` demande une qualification. Aucun consommateur Android n'est autorisé |
-| L-GK-11 | `715d2cc` | fiche reçue. `LocationIntake` et sonde de premier plan. Le cycle 5 ne couvre pas ce SHA. Aucune permission produit ajoutée |
+| L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. `git diff 2e6cba8 de188529 -- '*.kt'` est vide : rien à recopier. `3d87993` n'est pas couvert |
+| L-ML-06 | `3d87993` | fiche reçue, non auditée. `SportLoop` non copié |
+| L-GK-11 | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER sous conditions. `LocationIntake` dépend des types du laboratoire. L'application ne l'appelle pas. La sonde est hors produit. La campagne instrumentée attend un hôte où Android démarre |
 
 Le détail d'exécution est `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 

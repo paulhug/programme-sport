@@ -28,7 +28,9 @@ Le report R10–R12 est le commit `49fba88238bc07b25a084788bc42124a36737a1c`. Pr
 
 L'empreinte `SportInputDigest` reste le commit `86ca44006d19924878d814db6b180fc6931abf1d`. `DailySelector`, le journal, les sauvegardes, Samsung Health et Health Connect ne sont pas réécrits par ce report.
 
-Hors application : `StoreLock` ; `de188529` (L-ML-05) ; `3d87993` (L-ML-06, `SportLoop`) ; `715d2cc` (L-GK-11, `LocationIntake`). Ces SHA sont livrés et non audités. Le verdict de `2e6cba8` reste sur ce SHA.
+Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun fichier Kotlin de plus que `2e6cba8`. `3d87993` (L-ML-06, `SportLoop`) reste hors verdict.
+
+`715d2cc` (L-GK-11) est PRÊT À INTÉGRER sous conditions. `LocationIntake` n'a pas de consommateur dans l'application. La sonde de premier plan reste hors produit. La campagne instrumentée n'est pas lancée. `StoreLock` reste hors application.
 
 ## En attente d'intégration
 
@@ -41,9 +43,9 @@ Hors application : `StoreLock` ; `de188529` (L-ML-05) ; `3d87993` (L-ML-06, `Spo
 | L-CL-07 | `2dbbe2a0` | PRÊT À INTÉGRER autonome. `ListRow` et son test à `49fba882`. Les lots frères restent en attente |
 | L-CL-04, L-CL-05, L-CL-06, L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. L-CL-08 : la validation esthétique du passage 3 reste à Claude |
 | L-CL-05 | `f7f97200` | compilation Android isolée en échec : `MainActivity.kt:532`, pas `ExerciseAnatomyFigure2027.kt`. Non corrigé |
-| L-ML-05 | `de188529` | livré, non audité. Ne clôt pas MA-08. Non copié |
+| L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` à recopier |
 | L-ML-06 | `3d87993` | livré, non audité. `SportLoop` non copié |
-| L-GK-11 | `715d2cc` | livré, non audité. N'hérite pas du cycle 5. Permissions produit inchangées |
+| L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions. Non copié : pas de consommateur produit. Sonde hors produit. Campagne non lancée |
 
 ## Bloqué
 
