@@ -14,6 +14,6 @@ Cursor maintient cette branche et la branche d'assemblage `cursor/android-conver
 6. Distinguer compilation, JVM, Robolectric, instrumentation, émulateur, Galaxy.
 7. Mettre à jour `ETAT-ASSEMBLAGE-2027.md`, puis le statut dans le registre global.
 
-Au 12 octobre 2026, après les PR #12 à #17, cette liste était vide. Le cycle 5 a ensuite qualifié trois SHA. Le 12 octobre au soir, Cursor a raccordé l'empreinte de L-ML-04 (`2e6cba8`) à `86ca4400`. `de188529` reste hors verdict. L-GK-10 et L-CL-07 ne sont pas reportés.
+Au 12 octobre 2026, après les PR #12 à #17, cette liste était vide. Le cycle 5 a ensuite qualifié trois SHA. Le 12 octobre au soir, Cursor a raccordé l'empreinte de L-ML-04 (`2e6cba8`) à `86ca4400`. `de188529` reste hors verdict. Le cycle 6 a qualifié L-GK-10 (`5720ba9`) et L-CL-07 (`2dbbe2a0`). Ces deux lots sont reportés à `49fba882`. L-ML-05, L-ML-06 et L-GK-11 sont des fiches, pas des intégrations.
 
 Manifestes des lots déjà assemblés par Cursor, sans redéveloppement : `livrables/`. Les dossiers `mistral-lab/`, `grok/`, `claude/` et `audit/` attendent les fiches de leurs propriétaires. La photographie du matin n'est pas remplacée à leur place.

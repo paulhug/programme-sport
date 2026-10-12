@@ -2,7 +2,7 @@
 
 Photographie du 12 octobre 2026, après fetch des trois dépôts. Les SHA sont ceux des branches distantes ce jour-là. Un SHA non audité n'hérite pas du verdict d'un ancêtre.
 
-Aucun lot n'est **Validé Android** ni **Validé Galaxy**. Le cycle 5 (`58418e3` dans `mistral-audit/registre-2027`, pointeur de branche `846c556`) qualifie trois SHA sous conditions. Leurs écrans Android ne sont pas qualifiés par ces phrases.
+Aucun lot n'est **Validé Android** ni **Validé Galaxy**. Le cycle 5 (`58418e3` dans `mistral-audit/registre-2027`, pointeur de branche `846c556`) qualifie trois SHA sous conditions. Le cycle 6, publié par la PR #22, en ajoute deux : L-GK-10 `5720ba9` et L-CL-07 `2dbbe2a0`. Les horodatages sont du 12 octobre 2026 (`handoff/audit/validations/NOTE-DATES.md`). Cinq lots portent PRÊT À INTÉGRER. Leurs écrans Android ne sont pas Validé Android par ces phrases.
 
 Légende des dépôts : `app` = `paulhug/programme-sport`, `lab` = `paulhug/programme-sport-lab`, `ed` = `paulhug/programme-sport-editorial-collecte`.
 
@@ -36,9 +36,12 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-CL-04 | `d254d001` | `d254d001` | EN ATTENTE DE PREUVES (cycle 5, avec L-CL-05 à L-CL-08) | aucune |
 | L-CL-05 | `f7f97200` | `f7f97200` | EN ATTENTE DE PREUVES. Compilation Android demandée à Cursor, hors produit | aucune |
 | L-CL-06 | `1118c20d` | `1118c20d` | EN ATTENTE DE PREUVES | aucune |
-| L-CL-07 | `2dbbe2a0` | `2dbbe2a0` | EN ATTENTE DE PREUVES. Conformité objective de `ListRow` validée. Pas PRÊT À INTÉGRER | aucune |
-| L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES. R10–R12 non validés esthétiquement | aucune |
-| L-GK-10 | `5720ba9b` | aucune sur ce SHA. Ancêtre `c25aff04` qualifié | non audité. RV-13, RV-15, RV-16 livrés, pas intégrés | aucune |
+| L-CL-07 | `2dbbe2a0` | `2dbbe2a0` | PRÊT À INTÉGRER, autonome (cycle 6). L-CL-04, L-CL-05, L-CL-06 et L-CL-08 restent EN ATTENTE DE PREUVES | `49fba882` : `ListRow` et `DesignSystemJourneyTest.kt` seulement |
+| L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES. Le passage 3 est transmis. R10–R12 ne sont pas validés esthétiquement | aucune |
+| L-GK-10 | `5720ba9b` | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). JVM et Robolectric. Pas Validé Android | `49fba882` : cinq fichiers |
+| L-GK-11 | `715d2cc` | aucune | non audité. Le verdict du cycle 5 reste sur `50c70cfc` | aucune |
+| L-ML-05 | `de188529` | aucune | non audité. Ne couvre pas L-ML-04. MA-08 non clos | aucune |
+| L-ML-06 | `3d87993` | aucune | non audité. `SportLoop` demande une qualification | aucune |
 | L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`) | — |
 
 Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `handoff/grok/livrables/` et `handoff/claude/livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`. Aucune nouvelle phrase PRÊT À INTÉGRER n'est arrivée avec ces fiches.
@@ -82,9 +85,33 @@ Limites recopiées des verdicts, pour l'assemblage :
 - L-ML-04 `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` : PRÊT À INTÉGRER. SPORT-S-01 et SPORT-S-02 clôturés (DigestCollisionsTest 4/4 par l'audit). Banc d'audit 1 566/0. Condition MA-08 : la fixture `run52-public-trek` avant toute fusion du laboratoire. Les écrans Compose de ce SHA ne sont pas vérifiés. Le tip `c7371bf079572bc7f142c78d94f2ba317d0f1cd7` est documentaire et n'hérite pas. Le tip suivant `de18852964b4a91d584811d20f1db32f64c089b1` non plus.
 - L-GK-02 jusqu'à `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` : PRÊT À INTÉGRER. MA4-01, MA4-03, GEO-S-01 clôturés. La localisation instrumentée (0 position) reste ouverte. Le tip `19558d5659f9dc6b6f4de66e760749836d8b7b10` n'hérite pas.
 - L-GK-05 `5df238e3dae1212c1a82f6513faa7bad6c990864` : PRÊT À INTÉGRER. MA-09-4 reste ouvert. Le corpus n'est pas recopié dans l'application.
-- L-CL-04 à L-CL-08 : EN ATTENTE DE PREUVES. `ListRow` (`2dbbe2a0`) a une conformité objective validée et n'est pas PRÊT À INTÉGRER.
-- L-GK-10 : livré, non audité. RV-13, RV-15 et RV-16 ne sont pas reportés.
+- Lecture du cycle 5, conservée : L-CL-04 à L-CL-08 étaient EN ATTENTE DE PREUVES. Le cycle 6 a nommé L-CL-07 seul, `2dbbe2a0`, PRÊT À INTÉGRER autonome. Les quatre autres restent EN ATTENTE DE PREUVES.
+- Lecture du cycle 5, conservée : L-GK-10 était alors non audité. Le cycle 6 a nommé `5720ba9`.
 - Raccord du 12 octobre au soir, assemblage `86ca44006d19924878d814db6b180fc6931abf1d` : seule `inputsDigest` est dans l'application. Preuve : `handoff/cursor/preuves/RACCORD-DIGEST-20261012.md`.
+
+## Cycle 6 — PR #20, #21, #22 et #23
+
+12 octobre 2026, après fetch. Chaque PR ne dépose qu'un dossier d'auteur ou `handoff/audit/`. Aucun code produit.
+
+| PR | Fusion | Dossier | Recevable |
+| --- | --- | --- | --- |
+| [#22](https://github.com/paulhug/programme-sport/pull/22) | `762b5a21` | `handoff/audit/validations/` L-GK-10, L-CL-07, NOTE-DATES | oui. PRÊT À INTÉGRER nommé sur `5720ba9` et `2dbbe2a0`. Cinq lots, contrôles du 12 octobre |
+| [#20](https://github.com/paulhug/programme-sport/pull/20) | `815ec1c8` | `handoff/mistral-lab/livrables/L-ML-05.md` | oui. Demande un audit de `de188529`. Ne se qualifie pas |
+| [#21](https://github.com/paulhug/programme-sport/pull/21) | `ac56d925` | `handoff/grok/livrables/L-GK-11.md` | oui. Dit non audité. Ne transporte pas le verdict de `50c70cfc` |
+| [#23](https://github.com/paulhug/programme-sport/pull/23) | `7e98c2ec` | `handoff/mistral-lab/livrables/L-ML-06.md` | oui. Demande un audit de `3d87993`. Ne se qualifie pas |
+
+Report dans l'application, commit `49fba88238bc07b25a084788bc42124a36737a1c` :
+
+- L-GK-10 : cinq fichiers. `ActionPair`, espaces insécables, `SportIcons.Routes`.
+- L-CL-07 : `ListRow` et son test. Chemin fichier par fichier. Branche Claude non rebasée.
+- JVM : `OutdoorPlanningTest` 12/12, `OutdoorPlanningBindingTest` 5/5.
+- Robolectric : `OutdoorPlanning2027JourneyTest` 12/12, `DesignSystemJourneyTest` 1/1.
+- `:app-ui:compileDebugKotlin` : BUILD SUCCESSFUL. Ce n'est pas une exécution instrumentée.
+- Émulateur : KVM utilisable (`KVM_CREATE_VM` et `emulator -accel-check`). Dernière tentative, image `android-34/google_apis/x86_64`, AVD `outdoor34-gapis`, GPU logiciel, sans instantané, arrêt à 240 s. ADB sans appareil. Les 10 instrumentés ne sont pas lancés. Plus de redémarrage sur cet hôte.
+- Captures passage 3 : `docs/cursor/revue-outdoor-r10-r12/passage3/` sur la branche Cursor. Revue : `docs/cursor/REVUE-PASSAGE3-R10-R12.md`.
+- `SportLoop`, `LocationIntake` et la fixture `de188529` ne sont pas copiés.
+
+Preuve : `handoff/cursor/preuves/R10-R12-20261012.md`.
 
 ## Raccord empreinte — 12 octobre 2026, soir
 
