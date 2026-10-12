@@ -234,3 +234,7 @@ HEAD lab relus ensuite : durcissement `c3a1217` (les quatre erreurs de compilati
 PR #10, HEAD `c25aff043400d45114fa038cbccb8932fb9f67bb`, qualifiée conforme et intégrable au cycle 4. Avance rapide sur cette branche, puis raccord dans `RoutePlanner` et `OutdoorPlanningBinding`. PR #9 fermée sans fusion. Le laboratoire n'est pas repris. GEO-S-01 reste dans `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md`.
 
 Revue pour Claude : `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`. Rendus : `docs/cursor/revue-outdoor-r10-r12/`. JVM `OutdoorPlanningTest` 12/12 et `OutdoorPlanningBindingTest` 5/5. Les 10 tests instrumentés compilent et ne sont pas lancés. Statut : intégrés techniquement, validation esthétique en attente.
+
+## Point de livraison commun
+
+Branche `handoff/experience-2027`, commit `70eb1c902e159904cadb452edeb364560d7a280b`, partie de `main` `b468ff3e`. Elle ne contient pas cet assemblage. L'état de reprise est `docs/cursor/ETAT-ASSEMBLAGE-2027.md`. Aucune intégration nouvelle n'accompagne ce pointeur.
