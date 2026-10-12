@@ -7,6 +7,18 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, coût des archives Santé
+
+Audit canonique toujours `9e59a79`. Tip lab `mistral/sport-hardening-2027` : `cc71eb7` (note documentaire au-dessus du code L-ML-10 `525746d`). Les deux disent « qualification indépendante en attente ». Ni l'un ni l'autre n'est copié. Les contre-tests Android que L-ML-10 laisse à Cursor ne sont pas commencés. `SessionReducer` du produit n'est pas modifié.
+
+Cause des 33 264 requêtes : une fenêtre fine par jour occupé et par source cardiaque, pas une explosion des blocs (376 lectures de blocs seulement). L'agrégation lit maintenant des plages avec le `current()` existant, coupe la plage si la vue de 2 Mio ou de 2 000 enregistrements est dépassée, et range les points dans les mêmes jours. La fenêtre de 25 h de l'écran ne change pas. L'index du résumé, une page par commit, n'est pas fusionné.
+
+Même corpus, `HealthLongArchive2027Test` 2/2, JDK 17, vérification stricte, Robolectric SDK 34, SQLite du framework. Navigation FC cinq ans : 2 863 ms et 33 264 requêtes → 542 ms et 717 requêtes (338 blocs encore lus). Mois 2024 : 6 709 → 123 requêtes. Janvier 2024 : 591 → 35. Ouverture froide inchangée : 1 784 requêtes, 337 blocs. Retour et filtre inchangés : 99 requêtes, 0 bloc. Détail : `docs/cursor/CONTRAT-SANTE-LONGUE-20261012.md`.
+
+Aussi exécutés, 0 échec : `HealthHistoryPlatform2027Test` 7/7 (sources, jour absent, correction pendant l'agrégation, annulation), `HealthPlatformPerformanceTest` 5/5, `HealthFineSessionPerformanceTest` 3/3, `HealthDenseHistory2027Test` 3/3. SQLCipher Android 4.19.0 n'est pas chargé ici : l'AAR ne fournit que des `.so` Android (`liblog.so`). Aucun temps SQLCipher. L'émulateur n'est pas relancé.
+
+Inventaire de ce qui est déjà admissible pour une bêta, sans nouvelle campagne : `docs/cursor/INVENTAIRE-BETA-20261012.md`. G46-AI-01 reste ouvert. Le protocole Galaxy n'est pas recommencé. Aucune APK.
+
 ## Checkpoint — 12 octobre 2026, archives Santé longues
 
 HEAD de départ vérifié : `6c8f2c0be213986ae7874e54a2fa078c9313a680`, égal au distant. Audit canonique toujours `9e59a79`. Tip lab `mistral/sport-hardening-2027` : `321195f` (L-ML-09). Non copié. La qualification indépendante est en attente. `SessionReducer` du produit n'est pas modifié.

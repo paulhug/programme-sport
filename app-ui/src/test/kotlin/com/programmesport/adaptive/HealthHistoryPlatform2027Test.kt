@@ -148,4 +148,68 @@ class HealthHistoryPlatform2027Test {
             assertEquals(records.toSet(),data.current(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()).records.map {it.raw}.toSet())
         } finally {db.close()}
     }
+    @Test fun aggregationSpansKeepEachSourceAndDoNotFillAMissingDay()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase)
+            val first=LocalDate.of(2024,1,1);val missing=LocalDate.of(2024,1,2);val third=LocalDate.of(2024,1,3)
+            val raw=heart("SYNTHETIC-a",first,listOf(80,90));val later=heart("SYNTHETIC-c",third,listOf(70))
+            val other=heart("SYNTHETIC-b",first,listOf(200),"OTHER")
+            put(data,listOf(raw,later,other))
+            val selected=key(raw);val otherKey=key(other)
+            val range=HealthMetricRange(first.atStartOfDay(zone).toInstant(),third.plusDays(1).atStartOfDay(zone).toInstant())
+            val mine=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone)
+            assertFalse(mine.limited)
+            assertEquals(listOf(first,third),mine.days.map {it.day})
+            assertEquals(3L,mine.days.sumOf {it.count})
+            val second=readHealthMetricAggregation(data,"heart_rate","bpm",otherKey.sourceKey,range,zone)
+            assertFalse(second.limited)
+            assertEquals(listOf(first),second.days.map {it.day})
+            assertEquals(1L,second.days.sumOf {it.count})
+            assertTrue(mine.days.none {it.day==missing} && second.days.none {it.day==missing})
+            val history=(readHealthHistory2027(data,selected,first,third,HistoryResolution.DAY,zone) as HistoryRead.Ready).buckets
+            assertTrue(history.none {it.from==missing})
+            assertEquals(3L,history.filter {it.series==selected}.sumOf {it.count})
+            assertEquals(1L,history.filter {it.series==otherKey}.sumOf {it.count})
+        } finally {db.close()}
+    }
+    @Test fun correctionDuringAggregationRefusesTheWholePassAndLeavesTheOriginal()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase)
+            val day=LocalDate.of(2024,2,1);val next=day.plusDays(1)
+            val raw=heart("SYNTHETIC-change",day,listOf(60,61));val later=heart("SYNTHETIC-next",next,listOf(62))
+            put(data,listOf(raw,later))
+            val selected=key(raw)
+            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),next.plusDays(1).atStartOfDay(zone).toInstant())
+            var changed=false
+            val refused=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone) {
+                if(!changed) {
+                    changed=true
+                    data.correct(HealthCorrection.exclude(HealthEpisodes.points(VersionedHealthRecord("synthetic",raw)).first()))
+                }
+            }
+            assertTrue(changed);assertTrue(refused.limited)
+            val after=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone)
+            assertFalse(after.limited)
+            assertEquals(2L,after.days.sumOf {it.count})
+            assertEquals(raw,data.current(range.from,range.until).records.single {it.raw.key==raw.key}.raw)
+        } finally {db.close()}
+    }
+    @Test fun cancelledAggregationPublishesNothingAndTheNextReadStaysComplete()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase)
+            val day=LocalDate.of(2024,3,1);val next=day.plusDays(1)
+            val raw=heart("SYNTHETIC-cancel",day,listOf(60,61));val later=heart("SYNTHETIC-cancel-next",next,listOf(62))
+            put(data,listOf(raw,later))
+            val selected=key(raw)
+            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),next.plusDays(1).atStartOfDay(zone).toInstant())
+            try {
+                readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone) {throw CancellationException("SYNTHETIC-agg-cancel")}
+                fail("a cancelled aggregation cannot publish")
+            } catch(expected:CancellationException) {assertEquals("SYNTHETIC-agg-cancel",expected.message)}
+            val after=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone)
+            assertFalse(after.limited)
+            assertEquals(3L,after.days.sumOf {it.count})
+            assertEquals(raw,data.current(range.from,range.until).records.single {it.raw.key==raw.key}.raw)
+        } finally {db.close()}
+    }
 }

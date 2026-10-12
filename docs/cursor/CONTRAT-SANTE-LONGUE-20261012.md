@@ -33,22 +33,30 @@ Déjà tenu par `readHealthHistory2027` et `HistoryRead` :
 - Révision pendant la lecture, ou annulation : `HistoryRead.Refused` pour tout le résultat.
 - Unités : celles de la série. Pas de conversion silencieuse.
 
+## Cause des 33 264 requêtes, et ce qui a changé
+
+La navigation annuelle appelait `readHealthMetricWindow` une fois par jour occupé, puis une seconde fois pour l'autre source cardiaque. Chaque fenêtre relit le reçu, les têtes, l'emplacement des pages, la somme des octets, l'empreinte de page, le bloc brut si le cache de deux pages ne le tient plus, et les métadonnées de révision. 1 826 jours × 2 sources × environ 9 énoncés donnent l'ordre de 33 000 requêtes. Les 376 lectures de blocs montraient déjà que le cache de pages évitait de redécoder le même bloc à chaque jour : le coût était la répétition des métadonnées, pas une explosion des blocs.
+
+`readHealthMetricAggregation` charge maintenant une plage avec le `current()` déjà en place. Si la vue est limitée (2 000 enregistrements ou 2 Mio projetés), la plage est coupée en deux. Un seul jour encore limité retombe sur les tranches d'une heure, lues par la fenêtre de 25 h qui ne change pas. Les points, les exclusions et les totaux d'intervalle sont ensuite rangés dans le même jour qu'avant. Les deux sources cardiaques sortent de la même passe ; la seconde ligne d'historique retrouve son cache. Un reçu est pris avant les plages et un après : si l'archive ou une correction bouge, aucune source de cette passe n'est publiée ni mise en cache.
+
+L'ouverture froide du résumé n'est pas ce chemin. Ses 1 784 requêtes viennent de l'index de consultation, une page par commit pour qu'une annulation puisse reprendre. Ce découpage n'est pas fusionné.
+
 ## Mesures — cinq ans, plusieurs familles
 
 Archive synthétique du 1er janvier 2021 au 31 décembre 2025 (1 826 jours). Familles : fréquence cardiaque fine (8 échantillons par jour, plus 4 le premier de chaque mois sur une seconde source), FC au repos, SpO₂, poids, pas, fenêtre de sommeil, VFC. Le 15 juin 2023 n'a ni repos, ni pas, ni sommeil. Les totaux du test : 14 608 et 240 échantillons cardiaques, 1 825 repos, 60 poids, 1 825 pas, 261 SpO₂, 1 825 fenêtres de sommeil, 60 VFC.
 
-Les temps entourent la lecture. Pour la navigation, le bloc chronométré contient aussi les assertions de compte. Les tas sont des extrémités, pas un pic.
+Les temps entourent la lecture. Pour la navigation, le bloc chronométré contient aussi les assertions de compte. Les tas sont des extrémités, pas un pic. Le corpus, les comptes et la méthode sont les mêmes qu'avant le regroupement des plages. Les temps sont une exécution sur cet hôte ; les comptes de requêtes sont la comparaison stable.
 
-| Lecture | Temps | Requêtes | Requêtes de blocs bruts | Tas avant → après |
-| --- | ---: | ---: | ---: | --- |
-| Ouverture froide, résumé année | 1 852 ms (premier progrès 1 161 ms) | 1 784 | 337 | 117 432 832 → 207 932 872 |
-| Navigation, FC, cinq ans en années | 2 863 ms | 33 264 | 376 | 207 932 872 → 261 640 816 |
-| Navigation, FC, 2024 en mois | 525 ms | 6 709 | 78 | 262 689 680 → 127 839 184 |
-| Navigation, FC, janvier 2024 en jours | 51 ms | 591 | 8 | 127 839 184 → 149 507 136 |
-| Retour au résumé année | 712 ms | 99 | 0 | 149 507 136 → 178 834 432 |
-| Filtre « poids » | 982 ms | 99 | 0 | 178 834 432 → 189 398 576 |
+| Lecture | Avant | Après |
+| --- | --- | --- |
+| Ouverture froide, résumé année | 1 852 ms (premier progrès 1 161 ms), 1 784 requêtes, 337 blocs | 1 598 ms (premier progrès 926 ms), 1 784 requêtes, 337 blocs |
+| Navigation, FC, cinq ans en années | 2 863 ms, 33 264 requêtes, 376 blocs | 542 ms, 717 requêtes, 338 blocs |
+| Navigation, FC, 2024 en mois | 525 ms, 6 709 requêtes, 78 blocs | 157 ms, 123 requêtes, 39 blocs |
+| Navigation, FC, janvier 2024 en jours | 51 ms, 591 requêtes, 8 blocs | 17 ms, 35 requêtes, 4 blocs |
+| Retour au résumé année | 712 ms, 99 requêtes, 0 bloc | 691 ms, 99 requêtes, 0 bloc |
+| Filtre « poids » | 982 ms, 99 requêtes, 0 bloc | 1 001 ms, 99 requêtes, 0 bloc |
 
-Le retour et le filtre ne relisent pas les blocs bruts. Ils ne sont pas instantanés : 99 requêtes et plusieurs centaines de millisecondes. Le premier progrès de l'ouverture froide est un progrès d'index, pas l'apparition des valeurs utiles.
+L'ouverture froide, le retour et le filtre ont le même nombre de requêtes. Leur temps n'est pas une amélioration du lecteur. La navigation annuelle passe de 33 264 à 717 requêtes, et de 2 863 ms à 542 ms sur cette exécution. Il reste 338 lectures de blocs : les pages qui portent la fréquence cardiaque sont encore décodées, et une plage qui dépasse 2 Mio est coupée après avoir commencé à les lire. Le retour et le filtre restent à 99 requêtes et plusieurs centaines de millisecondes. Le cache ne garde que trois lectures complètes.
 
 Vérifié par le test, pas seulement décrit :
 
@@ -74,6 +82,14 @@ Rien n'est reconstruit. Les états déjà tenus :
 - Samsung direct et Health Connect restent deux canaux. Aucune promesse de flux Samsung instantané n'est ajoutée.
 
 Ce cycle a rejoué `HealthSyncTest` : 4 méthodes, 0 échec, JDK 17. Ce sont les phrases du moteur sur des faits synthétiques (à jour avec l'heure de la dernière lecture, confirmation jamais automatique, pause distincte de la déconnexion et de l'effacement, autorisation retirée). Ce n'est pas un parcours Health Connect sur un téléphone. L'absence de perte silencieuse côté archive est celle du test long : refus en bloc, original conservé après correction, rien au journal avant relecture. Elle n'est pas une mesure Galaxy.
+
+## SQLCipher
+
+Non exécuté ici. L'archive produit sur un appareil utilise SQLCipher Android 4.19.0. L'AAR ne contient que des bibliothèques JNI Android (`libsqlcipher.so`, liée à `liblog.so` et `libc.so`), pour arm64-v8a, armeabi-v7a, x86 et x86_64. Cet hôte ne peut pas les charger. Les tests unitaires ci-dessus passent par `FrameworkSQLiteOpenHelperFactory` et le SQLite du framework sous Robolectric. Les tests Android natifs qui ouvrent SQLCipher ne sont pas lancés : l'émulateur de cet hôte n'est pas relancé. Aucun temps SQLCipher ni Galaxy n'est déduit des 542 ms.
+
+## Lectures interrompues et corrections
+
+Sur le chemin d'agrégation, pas seulement sur le progrès du résumé : une correction pendant la passe refuse tout le résultat, ne le met pas en cache, laisse l'original en place, et la lecture suivante compte l'exclusion. Une annulation pendant la passe ne publie rien ; la lecture suivante est complète. Deux sources restent deux comptes. Un jour sans enregistrement ne devient pas un zéro. Ces cas sont `HealthHistoryPlatform2027Test` (7 méthodes, 0 échec), en plus du corpus de cinq ans. `HealthDenseHistory2027Test` (3/3) revérifie qu'un changement de résolution réutilise l'agrégat sans relire les blocs, qu'une correction l'invalide, et qu'une annulation pendant le balayage des jours occupés s'arrête.
 
 ## Présentation multi-années
 

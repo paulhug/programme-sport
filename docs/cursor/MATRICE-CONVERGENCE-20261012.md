@@ -16,6 +16,7 @@ Les mots de la matrice ne se remplacent pas. « Admis » veut dire qu'une phrase
 | L-ML-07 | `f6b78da` | non | non | non | — | non | non | non |
 | L-ML-08 | `68316e9` | non | non | non | — | non | non | non |
 | L-ML-09 | `321195f` | non. « qualification indépendante en attente » | non | non. Journal, migrations et sauvegardes non vérifiés pour ce lot | — | auteur : 1 586/0. Non rejoué ici | non | non |
+| L-ML-10 | code `525746d`, tip `cc71eb7` | non. « qualification indépendante en attente » | non | non. Contre-tests Android laissés par l'auteur, non commencés | — | auteur : 1 596/0. Non rejoué ici | non | non |
 | L-GK-10 / L-CL-07 | `5720ba9` / `2dbbe2a0` | cycle 6 | PRÊT À INTÉGRER | `49fba882` | oui | report déjà vert | 10 tests compilés, non lancés | non. Esthétique Claude sur banc desktop, pas Galaxy |
 | L-GK-11 | `715d2cc`, code `e13251b` | cycle 6 | PRÊT À INTÉGRER sous conditions | non. Pas de consommateur. Sonde hors produit | instrumentation lab compilée par l'audit, non lancée | audit 5/5. Non rejoué ici | non lancé | non |
 | L-GK-12 | `05a4076`, code `070a9a0` | cycle 8 | PRÊT À INTÉGRER | `OfflineMapGeometry` et `OfflineAntimeridianTest` seulement | `:app-ui:compileDebugKotlin` et `:app-ui:compileDebugAndroidTestKotlin` réussis après le port | `OfflineAntimeridianTest` 10/10, JDK 17. `OfflineMapStoreTest` 11/11, JDK 21 | compilation seulement. Les 10 instrumentés Outdoor ne sont pas lancés | non |
@@ -23,7 +24,7 @@ Les mots de la matrice ne se remplacent pas. « Admis » veut dire qu'une phrase
 | L-CL-09 | `102f8289`, code `9ac41cd5` | cycle 8 | PRÊT À INTÉGRER pour l'Experience de cette branche | non reporté. `MainActivity` de Claude n'est pas celui du produit | audit : compilation de la branche Claude. Cette base compile déjà | voir les tests journal ci-dessous | non | non |
 | L-CL-10 | `9bcd1c7e` | revue Claude, pas un verdict d'audit sur CL-13 | esthétique R10–R12 sur `49fba882` | CL-13 non copié | — | — | non | non |
 | Gemma / G46-AI-01 | diagnostic `63759c0c` | — | — | copie expurgée du test brut | oui | 70 tests JVM du cycle précédent | non | non. Protocole écrit, non exécuté |
-| Santé / Samsung | base Work | — | pas de lot nouveau admis | portes famille vers l'historique déjà monté. Pas de puce année | le test ci-dessous compile et passe | `HealthLongArchive2027Test` 2/2, JDK 17, SDK 34, SQLite framework | non | HEALTH-01 ouvert. Pas Galaxy |
+| Santé / Samsung | base Work | — | pas de lot nouveau admis | portes famille vers l'historique déjà monté. Agrégats par plages, mêmes jours | le test ci-dessous compile et passe | `HealthLongArchive2027Test` 2/2. Navigation FC : 33 264 → 717 requêtes. JDK 17, SDK 34, SQLite framework | non | HEALTH-01 ouvert. Pas SQLCipher. Pas Galaxy |
 
 ## Incompatibilités encore ouvertes
 
@@ -33,7 +34,7 @@ Outdoor et le manifeste. `areas()` rend une emprise par côté de ±180°. `Offl
 
 Experience et les parcours. Six méthodes Robolectric du 12 octobre au soir cherchent d'anciens libellés. Elles ne sont pas réécrites et ne sont pas rejouées dans ce checkpoint. L-CL-09 ne se reporte pas en bloc. Le tip Claude `ae7b4e7e` est postérieur au SHA admis.
 
-Santé. Aucun lot Santé n'est admis dans le cycle 8. La vue famille reste à trois mois. Le refus de cette vue ouvre désormais l'historique par série déjà monté, sans synthèse partielle. Le contrat et les temps mesurés sont `docs/cursor/CONTRAT-SANTE-LONGUE-20261012.md`. Samsung Health sur téléphone reste ouvert. L-ML-09 `321195f` n'est pas copié.
+Santé. Aucun lot Santé n'est admis dans le cycle 8. La vue famille reste à trois mois. Le refus de cette vue ouvre l'historique par série déjà monté, sans synthèse partielle. Les agrégats multi-jours réutilisent `current()` et gardent une statistique par jour. Le contrat et les temps avant/après sont `docs/cursor/CONTRAT-SANTE-LONGUE-20261012.md`. Samsung Health sur téléphone reste ouvert. L-ML-09 `321195f` et L-ML-10 `525746d` / `cc71eb7` ne sont pas copiés. L'inventaire de bêta est `docs/cursor/INVENTAIRE-BETA-20261012.md`.
 
 Gemma. Le fichier « installé » n'est pas une génération. Le protocole Galaxy est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`. Aucune réponse n'a été produite sur cet hôte.
 

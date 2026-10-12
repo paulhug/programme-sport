@@ -167,6 +167,9 @@ instrumentation native compilée, non exécutée. Ces comptes n’ajoutent pas l
   Quand cette lecture est refusée, les séries trouvées par le résumé existant ouvrent l’historique
   déjà monté, sans synthèse partielle et sans puce année. La présentation multi-années de Claude
   n’est pas intégrée. Les refus complets restent là où le résumé lui-même ne peut pas être établi.
+  Sur le banc Robolectric (SQLite framework, pas SQLCipher), cinq ans de fréquence cardiaque passent
+  de 33 264 à 717 requêtes. L'ouverture froide reste à 1 784 requêtes. Le coût SQLCipher natif
+  et l'année à 195,462 s sur émulateur ne sont pas rejoués.
 - G46-AI-01 : race de publication des preuves et identité fichier native corrigées ; fichier/reçu
   rejetés pour empreinte conservés. Test 12 octets synthétiques, aucune preuve d’inférence Gemma réel.
   Le protocole physique, non exécuté, est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`.

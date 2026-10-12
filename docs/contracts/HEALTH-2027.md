@@ -147,7 +147,7 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 | Famille | `readDashboard` période + ≥ 60 jours précédents (plage habituelle) | semaine, mois, 3 mois |
 | Métrique · jour | `readHealthMetricWindow` (≤ 25 h) ; si trop dense : **tranches** 6 h / 1 h / 15 min lues seules | jamais un aperçu partiel de la journée |
 | Métrique · semaine → 3 mois | `readDashboard` (période + précédente) ; mesures fines → agrégats | |
-| Métrique · année, tout | `readHealthMetricAggregation` (jours calculés en flux, extrêmes réels) | ≤ 3661 jours, sinon refus |
+| Métrique · année, tout | `readHealthMetricAggregation` (jours calculés en flux, extrêmes réels). Plusieurs jours occupés partagent un `current()` tant que la vue existante tient (2 000 enregistrements, 2 Mio projetés) ; le résultat reste une statistique par jour. Un jour trop dense retombe sur les tranches horaires. | ≤ 3661 jours, sinon refus |
 | Nuit | `readDashboard` sur deux jours + **phases** : `data.current` limité aux types sommeil, fenêtre commune des sources de la nuit | les synthèses de Work sont compactes et **ne transportent pas les phases** |
 | Recherche | `readHealthSummary(query)` sur la plage datée de la phrase (« vélo mars 2024 ») ou les bornes connues | refus en bloc si trop large ; requête gardée au retour |
 
