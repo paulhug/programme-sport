@@ -220,3 +220,11 @@ Sur `SportDecisions.inputsDigest` à `881530f` et encore à `45b4377`, la ligne 
 `g:` + id + `§` + nom + `§` + qualité + `§` + métrique + `§` + cible + `§` + unité + le reste des champs listés.
 
 Le séparateur est le caractère `§` (`U+00A7`). Deux objectifs distincts produisent la même chaîne : id `g§label` / nom `name`, et id `g` / nom `label§name`. La charge de référence d'un `ExerciseGoalSpec` n'est pas dans cette ligne : 60 kg et 65 kg donnent la même empreinte. Reproduction de la concaténation, hors moteur, le 12 octobre 2026 : les deux chaînes sont égales ; `exerciseTarget` est absent des champs canoniques. Ces défauts restent chez Mistral. Les familles 1 à 5 ne remplacent pas les moteurs de l'application.
+
+## Reprise — organisation UI et kit v1
+
+Référence exploitable : `docs/design/DESIGN-UX-HANDOFF-2027.md`, branche `claude/youthful-faraday-jfif52`, commit `0e6b4493`. `docs/design-system/` n'existe pas. Le registre des responsabilités, la matrice à six statuts et les messages aux agents sont dans `docs/cursor/REGISTRE-UI-2027.md`.
+
+Famille 12 raccordée depuis `c469764` (scènes, `Pedagogy2027`, fiche, aperçu). La `MainActivity` de Claude n'est pas reprise : le produit passe `liveOpen`. Neuf termes de lexique ajoutés au pack. Tests Cursor : `Family12Test` 10/10, `PedagogyTest` 5/5, `content` 3/3. Robolectric non exécuté. Statut : intégrée techniquement, validation esthétique en attente, pas une acceptation définitive.
+
+HEAD lab relus ensuite : durcissement `c3a1217` (les quatre erreurs de compilation restent), outdoor `31be421` (note documentaire, non audité).
