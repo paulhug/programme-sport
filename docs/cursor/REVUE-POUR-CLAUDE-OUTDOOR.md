@@ -1,4 +1,6 @@
-# Revue esthétique — R10, R11, R12
+# Revue esthétique — R10, R11, R12 — passage 1
+
+Ce fichier est le passage 1, sur `c25aff04` assemblé à `b51a5998`. Il reste l'archive des écarts alors vus (« Descendre » coupé, ellipse). Le passage 3, après le report qualifié, est `docs/cursor/REVUE-PASSAGE3-R10-R12.md`. Les PNG de ce passage 1 ne sont pas remplacés.
 
 12 octobre 2026. Dépôt `paulhug/programme-sport`, branche `cursor/android-convergence-2027`.
 Lot pris : PR #10, branche `grok/ui-2027-outdoor-cursor`, HEAD `c25aff043400d45114fa038cbccb8932fb9f67bb`.

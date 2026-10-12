@@ -1,7 +1,7 @@
 # État d'assemblage — branche Cursor
 
 Branche personnelle : `cursor/android-convergence-2027`.
-Parent déjà poussé : `b51a5998db864155b4aab536bdaf74df1363c4d8`. Le HEAD courant est le commit qui contient ce fichier.
+Code du report R10–R12 : `49fba88238bc07b25a084788bc42124a36737a1c`. L'empreinte est `86ca4400`. Le premier assemblage des écrans est `b51a5998`. Le HEAD qui contient ce fichier se lit avec `git rev-parse HEAD`.
 PR : https://github.com/paulhug/programme-sport/pull/6 , base `chatgpt/samsung-health-android-043`.
 Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main`. Le tip se lit avec `git rev-parse origin/handoff/experience-2027`. Registre : `handoff/REGISTRE-GLOBAL.md`.
 
@@ -17,17 +17,18 @@ Les paragraphes de `docs/cursor/ASSEMBLAGE-2027.md` antérieurs au 12 octobre 20
 | L-CU-01 | Carte, cache, brouillon de course, temporaire, raccourci programme | `37a4adbb` … `58b196c5` | oui | tests des lots `docs/cursor/LOT-*.md` | ne pas les réécrire |
 | L-CU-02 | Admission catalogue et port du tirage, écran inchangé | ed `5df238e3` pour le catalogue, `5f205d2` pour le moteur | règles d'admission | `ConsolidationAdmissionTest` 12/12 | corpus non recopié. `DailySelector` inchangé |
 | L-CU-03 | Famille 12 | Claude `c469764d` | `cd806d6f` | JVM 10+5+3 | Robolectric non exécuté. Passage esthétique 1 écrit par Claude dans le kit v1.1. Pas Galaxy |
-| L-CU-04 | R10, R11, R12 | Grok `c25aff04`, PR #10 | `b51a5998` | JVM 12+5. Compilation des 10 instrumentés. Rendus 360×200 et sombre | instrumentés non lancés. Revue Claude en attente |
+| L-CU-04 | R10, R11, R12 | Grok `c25aff04`, PR #10 | `b51a5998` | JVM 12+5. Compilation des 10 instrumentés. Rendus 360×200 et sombre | instrumentés non lancés. Passage 1 transmis |
+| L-CU-05 | RV-13, RV-15, RV-16, RV-14 | L-GK-10 `5720ba9`, L-CL-07 `2dbbe2a0` | `49fba882` | JVM 12+5. Robolectric 12+1. `compileDebugKotlin` | passage 3 transmis. Pas validé esthétiquement. Instrumentés non lancés |
 
 Diagnostic de position : visible seulement si la position et le mode développeur sont actifs. Cible 48 dp. Conservé depuis `c25aff04`.
 
 ## En cours d'assemblage
 
-Les fiches, le cycle 5 et le raccord d'empreinte sont sur `handoff/experience-2027` à `e8970c678ba9d1b1c1842243928ccadc5eafccb0`. L'empreinte elle-même est le commit `86ca44006d19924878d814db6b180fc6931abf1d` de cette branche.
+Le report R10–R12 est le commit `49fba88238bc07b25a084788bc42124a36737a1c`. Preuve : `docs/cursor/PREUVE-R10-R12-20261012.md`. Passage 3 : `docs/cursor/REVUE-PASSAGE3-R10-R12.md`.
 
-Entré dans l'application : la référence d'admission du catalogue qualifié `5df238e3`, puis l'empreinte `SportInputDigest` du SHA `2e6cba8`. Détail : `docs/cursor/PREUVE-RACCORD-DIGEST-20261012.md`. `DailySelector` inchangé. Écrans R10–R12 inchangés. Le reste du moteur et les écrans Compose de ce SHA ne sont pas copiés.
+L'empreinte `SportInputDigest` reste le commit `86ca44006d19924878d814db6b180fc6931abf1d`. `DailySelector`, le journal, les sauvegardes, Samsung Health et Health Connect ne sont pas réécrits par ce report.
 
-Hors application, malgré le mot PRÊT À INTÉGRER : `StoreLock` L-GK-02. Le tip lab `de188529` n'hérite pas. L-GK-10 et L-CL-07 ne sont pas reportés. Pas de nouvelles captures.
+Hors application : `StoreLock` ; `de188529` (L-ML-05) ; `3d87993` (L-ML-06, `SportLoop`) ; `715d2cc` (L-GK-11, `LocationIntake`). Ces SHA sont livrés et non audités. Le verdict de `2e6cba8` reste sur ce SHA.
 
 ## En attente d'intégration
 
@@ -36,9 +37,13 @@ Hors application, malgré le mot PRÊT À INTÉGRER : `StoreLock` L-GK-02. Le ti
 | L-ML-04 | `2e6cba8a` qualifié ; tip `de188529` non audité | empreinte `SportInputDigest` raccordée. `of` et les écrans non copiés. `de188529` n'hérite pas |
 | L-GK-02 / L-GK-08 | `50c70cfc` | PRÊT À INTÉGRER sous conditions. Non copié. Localisation instrumentée ouverte. Tip `19558d5` hors verdict |
 | L-GK-05 | `5df238e3` | PRÊT À INTÉGRER. Règles d'admission à jour. Corpus non recopié. MA-09-4 ouvert |
-| L-GK-10 | `5720ba9b` | livré, non audité. RV-13, RV-15, RV-16 |
-| L-CL-04 à L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. `ListRow` objectivement conforme, pas intégré |
-| L-CL-05 | `f7f97200` | compilation Android isolée en échec : `MainActivity.kt:532`, pas `ExerciseAnatomyFigure2027.kt` |
+| L-GK-10 | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). Cinq fichiers à `49fba882`. Pas Validé Android |
+| L-CL-07 | `2dbbe2a0` | PRÊT À INTÉGRER autonome. `ListRow` et son test à `49fba882`. Les lots frères restent en attente |
+| L-CL-04, L-CL-05, L-CL-06, L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. L-CL-08 : la validation esthétique du passage 3 reste à Claude |
+| L-CL-05 | `f7f97200` | compilation Android isolée en échec : `MainActivity.kt:532`, pas `ExerciseAnatomyFigure2027.kt`. Non corrigé |
+| L-ML-05 | `de188529` | livré, non audité. Ne clôt pas MA-08. Non copié |
+| L-ML-06 | `3d87993` | livré, non audité. `SportLoop` non copié |
+| L-GK-11 | `715d2cc` | livré, non audité. N'hérite pas du cycle 5. Permissions produit inchangées |
 
 ## Bloqué
 
@@ -52,7 +57,7 @@ Hors application, malgré le mot PRÊT À INTÉGRER : `StoreLock` L-GK-02. Le ti
 | G46-MAP-01, 02, 05 | carte et position, non clos sur Galaxy | Grok / recette |
 | AI-01 | inférence Gemma réelle non prouvée | propriétaire, puis Cursor |
 | P46-02 à P46-10 | retours bêta dans `KNOWN_ISSUES.md` | selon la ligne |
-| MA4-04 | 10 instrumentés Outdoor non lancés | Cursor, quand un émulateur démarre |
+| MA4-04 | 10 instrumentés Outdoor non lancés. Dernière tentative : image `google_apis` x86_64, 240 s, ADB sans appareil | un hôte où `adb` est `device` et `sys.boot_completed` vaut 1 |
 
 Le texte de GEO-S-01 reste une archive : `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md`. L'anomalie est clôturée sur le laboratoire à `50c70cfc`.
 
@@ -125,7 +130,7 @@ Vide. Aucun SHA nouveau ne porte le mot PRÊT À INTÉGRER.
 | RV-15, RV-16 | guillemet, loupe | Grok |
 | L-ML-03 | audit BLOQUÉ sur `325a322`. Livré ensuite à `91d7f06` | Mistral Audit |
 | SEC-O2, G46-MAP-01/02/05, AI-01, HEALTH-01, P46-02 à P46-10 | ouverts, hérités | selon `KNOWN_ISSUES.md` |
-| MA4-04 | 10 instrumentés Outdoor non lancés | Cursor, quand un émulateur démarre |
+| MA4-04 | 10 instrumentés Outdoor non lancés. Dernière tentative : image `google_apis` x86_64, 240 s, ADB sans appareil | un hôte où `adb` est `device` et `sys.boot_completed` vaut 1 |
 
 ### Tests restants
 

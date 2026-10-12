@@ -1,8 +1,6 @@
-# Raccords — cycle 5
+# Raccords
 
-12 octobre 2026. Branche d'assemblage `cursor/android-convergence-2027`. Code produit des écrans arrêté à `b51a5998db864155b4aab536bdaf74df1363c4d8`.
-
-Le cycle 5 qualifie trois SHA. Les écrans déjà assemblés restent tels quels. Les paragraphes plus bas qui disaient ces SHA non audités sont remplacés par cette lecture.
+12 octobre 2026. Branche d'assemblage `cursor/android-convergence-2027`. Le report R10–R12 est `49fba88238bc07b25a084788bc42124a36737a1c`. L'empreinte reste `86ca4400`. Les paragraphes plus bas qui décrivent L-GK-10 et L-CL-07 comme non reportés sont la préparation d'avant le cycle 6. L'état après report est la section suivante.
 
 ## Ce qui est autorisé, et ce qui est entré dans l'application
 
@@ -12,15 +10,23 @@ Le cycle 5 qualifie trois SHA. Les écrans déjà assemblés restent tels quels.
 | L-GK-02 `50c70cfc` | PRÊT À INTÉGRER, sous conditions | aucune. `StoreLock` n'est pas une classe du produit. Les verrous du produit utilisent déjà `NOFOLLOW_LINKS`. La localisation instrumentée reste ouverte |
 | L-GK-05 `5df238e3` | PRÊT À INTÉGRER, MA-09-4 ouvert | les règles d'admission citent ce SHA. Le corpus reste dans le dépôt éditorial. `DailySelector` et `screen.jsonl` ne sont pas réécrits |
 
-## Encore hors admission
+## Report du cycle 6
 
-L-GK-10 `5720ba9bb1d18e797b0c277a9ee7f1fec4cc4244` porte RV-13, RV-15 et RV-16. Non audité. `LongRoutes2027`, `PlaceSearch2027` et `OutdoorPlanning` ne sont pas repris depuis ce SHA.
+L-GK-10 `5720ba9bb1d18e797b0c277a9ee7f1fec4cc4244` : PRÊT À INTÉGRER. Cinq fichiers repris à `49fba882`. RV-13, RV-15, RV-16 sont dans l'application. La validation esthétique reste à Claude.
 
-L-CL-07 `2dbbe2a0` : conformité objective de `ListRow` validée, verdict du lot EN ATTENTE DE PREUVES. `DesignSystem.kt` n'est pas modifié.
+L-CL-07 `2dbbe2a0cc58757830758e837d3cfae0749085a5` : PRÊT À INTÉGRER autonome. `ListRow` et `DesignSystemJourneyTest.kt` repris à `49fba882`, fichier par fichier. La branche Claude n'est pas rebasée.
 
-L-CL-05 `f7f97200` : compilation Android isolée en échec dans `MainActivity.kt:532`, pas dans `ExerciseAnatomyFigure2027.kt`. Non intégré.
+L-CL-05 `f7f97200` : compilation Android isolée en échec dans `MainActivity.kt:532`. Non intégré, non corrigé sur la branche Claude.
 
-Les captures du passage 3 attendent un mot PRÊT À INTÉGRER sur L-GK-10 et sur L-CL-07, puis le report, puis les rendus 360×200 et 411×100, clair et sombre.
+Captures du passage 3 : `docs/cursor/revue-outdoor-r10-r12/passage3/`. Revue : `docs/cursor/REVUE-PASSAGE3-R10-R12.md`.
+
+## Livraisons lues, non copiées
+
+| ID | SHA | Pourquoi il reste dehors |
+| --- | --- | --- |
+| L-ML-05 | `de188529` | fiche reçue. Fixture MA-08 annoncée. Pas de verdict. `git diff 2e6cba8 de188529 -- '*.kt'` est vide |
+| L-ML-06 | `3d87993` | fiche reçue. `SportLoop` demande une qualification. Aucun consommateur Android n'est autorisé |
+| L-GK-11 | `715d2cc` | fiche reçue. `LocationIntake` et sonde de premier plan. Le cycle 5 ne couvre pas ce SHA. Aucune permission produit ajoutée |
 
 Le détail d'exécution est `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 
@@ -66,8 +72,8 @@ Ce commit laisse ouverte la campagne de localisation instrumentée de `0a588e9` 
 | Niveau | SHA | État |
 | --- | --- | --- |
 | Livré | `2dbbe2a0cc58757830758e837d3cfae0749085a5` sur `claude/youthful-faraday-jfif52` | auteur : le test de parcours passe sur le nouveau `ListRow`, banc desktop 59/59. Cursor ne les a pas rejoués |
-| Audité | `2dbbe2a0`, EN ATTENTE DE PREUVES | conformité objective validée. Pas le mot PRÊT À INTÉGRER |
-| Intégré | aucune | |
+| Audité | `2dbbe2a0`, PRÊT À INTÉGRER autonome (cycle 6) | les lots L-CL-04, L-CL-05, L-CL-06 et L-CL-08 restent EN ATTENTE DE PREUVES |
+| Intégré | `49fba882` | `ListRow` et `DesignSystemJourneyTest.kt` seulement |
 
 État assemblé aujourd'hui : `DesignSystem.kt`, fonction `ListRow`, titre et sous-titre en `maxLines = 2` avec `TextOverflow.Ellipsis`. C'est le défaut RV-14 vu sur les rendus de R10 et R12. `PlaceSearch2027` et `OfflineZones2027` passent leurs faits par ce composant.
 
@@ -86,12 +92,12 @@ Revue `cf031a070d5d091da49ee58b0f315f51781f2ea2`. R10, R11 et R12 ne sont pas va
 
 | ID | Où c'est assemblé | Correctif préparé | Qui l'écrit |
 | --- | --- | --- | --- |
-| RV-13 | `LongRoutes2027.kt` : deux `OutlinedButton` « Monter » et « Descendre », hauteur minimale 48 dp. À 360 dp × 200 %, « Descendre » se coupe | remplacer cette paire par `ActionPair` (`LargeText2027.kt`, déjà dans le produit) | Grok, sur sa branche. Cursor reprend le SHA une fois qualifié |
-| RV-14 | `ListRow` | L-CL-07 | Claude livré, Cursor après qualification |
-| RV-15 | lecture R10, guillemet fermant seul en fin de ligne | espaces insécables dans les guillemets | Grok |
-| RV-16 | `PlaceSearch2027.kt` passe `SportIcons.Search` en tête de chaque lieu. `SportIcons.Routes` existe déjà | l'icône de lieu devient `SportIcons.Routes` | Grok |
+| RV-13 | `LongRoutes2027.kt` | `ActionPair` | repris de `5720ba9` à `49fba882` |
+| RV-14 | `ListRow` | L-CL-07 | repris de `2dbbe2a0` à `49fba882` |
+| RV-15 | lecture R10 | espaces insécables dans les guillemets | repris de `5720ba9` à `49fba882` |
+| RV-16 | `PlaceSearch2027.kt` | `SportIcons.Routes` | repris de `5720ba9` à `49fba882` |
 
-Après un SHA Grok qualifié qui couvre RV-13, et après le report qualifié de L-CL-07, Cursor refait les quatre jeux de captures (360×200 et 411×100, clair et sombre) pour le passage 3 de Claude. RV-15 et RV-16 suivent le même SHA Grok s'il les contient. Cursor n'anticipe pas ce SHA : il n'existe pas encore.
+Les quatre jeux de captures du passage 3 sont dans `docs/cursor/revue-outdoor-r10-r12/passage3/`. Claude les juge. Ce n'est pas une acceptation.
 
 ## Kits Claude encore hors admission
 
