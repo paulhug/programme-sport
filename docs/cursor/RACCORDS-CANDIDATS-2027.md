@@ -27,6 +27,7 @@ Captures du passage 3 : `docs/cursor/revue-outdoor-r10-r12/passage3/`. Revue : `
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. `git diff 2e6cba8 de188529 -- '*.kt'` est vide : rien à recopier. `3d87993` n'est pas couvert |
 | L-ML-06 | `3d87993` | fiche reçue, non auditée. `SportLoop` non copié |
 | L-GK-11 | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER sous conditions. `LocationIntake` dépend des types du laboratoire. L'application ne l'appelle pas. La sonde est hors produit. La campagne instrumentée attend un hôte où Android démarre |
+| L-GK-12 | `05a4076` | fiche reçue, non auditée. Antiméridien non copié |
 
 Le détail d'exécution est `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 

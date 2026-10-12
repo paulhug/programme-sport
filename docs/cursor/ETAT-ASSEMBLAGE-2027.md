@@ -46,6 +46,7 @@ Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun f
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` à recopier |
 | L-ML-06 | `3d87993` | livré, non audité. `SportLoop` non copié |
 | L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions. Non copié : pas de consommateur produit. Sonde hors produit. Campagne non lancée |
+| L-GK-12 | `05a4076` | livré, non audité. Antiméridien non copié |
 
 ## Bloqué
 
