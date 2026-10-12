@@ -1,0 +1,192 @@
+# Registre global des livraisons
+
+Photographie du 12 octobre 2026, après fetch des trois dépôts. Les SHA sont ceux des branches distantes ce jour-là. Un SHA non audité n'hérite pas du verdict d'un ancêtre.
+
+Aucun lot n'est **Validé Android** ni **Validé Galaxy**. Aucun lot n'est actuellement **Prêt à intégrer** : le seul lot que l'audit a qualifié intégrable sans réserve bloquante (L-GK-03) est déjà assemblé.
+
+Légende des dépôts : `app` = `paulhug/programme-sport`, `lab` = `paulhug/programme-sport-lab`, `ed` = `paulhug/programme-sport-editorial-collecte`.
+
+## Tableau
+
+| ID | Famille | Sujet | Agent | Source | SHA | PR | Statut | Prochaine action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| L-WK-01 | produit | Passation Work, base Android | Work, repris par Cursor | app `chatgpt/samsung-health-android-043` | `66f0d047` | — | Intégré, tests Android en attente | Cursor conserve la base. Pas de rejeu complet dans cette mission |
+| L-CU-01 | 16 | Cinq correctifs Cursor déjà sur la branche d'assemblage | Cursor | app `cursor/android-convergence-2027` | `58b196c5` et parents | [#6](https://github.com/paulhug/programme-sport/pull/6) | Intégré, tests Android en attente | Ne pas les réécrire |
+| L-CU-02 | 14 | Admission du catalogue à côté de l'écran | Cursor, source Grok | app, même branche | `1fe7fde2` | #6 | Intégré, tests Android en attente | L'écran Aujourd'hui reste `DailySelector` |
+| L-CU-03 | 12 | Raccord famille 12 | Cursor, source Claude | app, même branche | `cd806d6f` | #6 | Intégré, tests Android en attente | Robolectric famille 12 non exécuté par Cursor |
+| L-CU-04 | 06 | Assemblage R10–R12 | Cursor, source Grok | app, même branche | `b51a5998` | #6, lot #10 | Intégré, tests Android en attente | Claude : revue des rendus. Cursor : 10 instrumentés quand un émulateur démarre |
+| L-ML-01 | 01–05 | Moteurs familles 1 à 5 | Mistral Lab | lab `mistral/sport-2027` | `881530f1` | [lab #4](https://github.com/paulhug/programme-sport-lab/pull/4) | Bloqué | Mistral Lab retire SPORT-S-01 et SPORT-S-02 du digest. Puis Mistral Audit |
+| L-ML-02 | 07, 09, 10, 13 | Extension moteurs | Mistral Lab | lab `mistral/sport-extended-2027` | `ee643336` | [lab #5](https://github.com/paulhug/programme-sport-lab/pull/5) | Bloqué | Le durcissement L-ML-03 a pris la suite. Ne pas intégrer cet SHA seul |
+| L-ML-03 | 01–13, UI | Durcissement et écrans UI | Mistral Lab | lab `mistral/sport-hardening-2027` | `1dcf7cdc` | [lab #6](https://github.com/paulhug/programme-sport-lab/pull/6) | Livré, non audité | Mistral Audit reprend après `325a322` (bloqué au cycle 3). Le HEAD a bougé |
+| L-GK-01 | 06 | Moteur Outdoor jalons 1–4 | Grok | lab `grok/outdoor-2027` | `0a588e9d` | [lab #3](https://github.com/paulhug/programme-sport-lab/pull/3) | Bloqué | GEO-S-01 et localisation instrumentée rouge restent ouverts |
+| L-GK-02 | 06 | Sorties, GPS volontaire, SEC-01 | Grok | lab `grok/outdoor-finalisation-2027` | `bb26a071` | [lab #7](https://github.com/paulhug/programme-sport-lab/pull/7) | Livré, non audité | L'audit a vu `31be421`, pas ce HEAD. Mistral Audit réaudit |
+| L-GK-03 | 06 | Écrans R10, R11, R12 | Grok | app `grok/ui-2027-outdoor-cursor` | `c25aff04` | [#10](https://github.com/paulhug/programme-sport/pull/10) | Intégré, tests Android en attente | Voir L-CU-04. PR #10 fusionnée dans la branche Cursor, pas dans `main` |
+| L-GK-04 | 06 | Premier lot d'écrans, mauvaise base | Grok | app `grok/ui-2027-outdoor` | `49b50bb7` | [#9](https://github.com/paulhug/programme-sport/pull/9) fermée | Bloqué | Aucune. Remplacé par L-GK-03. Ne pas rouvrir |
+| L-GK-05 | 14 | Catalogue éditorial | Grok | ed `grok/consolidation-editoriale-2027` | `5df238e3` | — | Livré, non audité | L'audit porte sur `395d849`. Ce HEAD est un delta MA-09 non réaudité |
+| L-GK-06 | 14 | Moteur de citations | Grok | ed `grok/citation-engine-2027` | `5f205d24` | [ed #3](https://github.com/paulhug/programme-sport-editorial-collecte/pull/3) | Intégré, tests Android en attente | Porté à côté de l'écran au lot L-CU-02. L'écran ne tire pas encore ce moteur |
+| L-GK-07 | — | Proposition de rôles Grok Bot | Grok Bot | app `grokbot/android-integration-pilot-2027` | `198a8e72` | — | Livré, non audité | Document de rôles. Pas un lot à intégrer |
+| L-CL-01 | 11 | Experience, base sélective | Claude | app `claude/v2-specialized-systems` | `023b5908` | — | Intégré, tests Android en attente | Déjà dans la base Work reprise par Cursor. Pas de Galaxy |
+| L-CL-02 | 12 | Famille 12, fiche, lexique, séance, parcours | Claude | app `claude/youthful-faraday-jfif52` | `c469764d` | [#8](https://github.com/paulhug/programme-sport/pull/8) | Intégré, tests Android en attente | Assemblé en L-CU-03. L'audit cycle 2 a lu `c4415e1` sans l'exécuter |
+| L-CL-03 | design | Kit v1.1 | Claude | même branche | `637c6d55` | #8 | Intégré, tests Android en attente | Cycle 3 : conforme. Présent dans L-CU-04 via le lot Grok. Ce n'est pas une validation Galaxy |
+| L-CL-04 | design, 02, 09, 06 | Kit v1.2, v1.3, R17, séances enchaînées, D1–D7 | Claude | même branche, HEAD | `d254d001` | #8, brouillon | Livré, non audité | Mistral Audit. Cursor n'assemble pas ce HEAD dans cette mission |
+| L-AU-01 | audit | Registre et cycles 1 à 4 | Mistral Audit | ed `mistral-audit/registre-2027` | `409077c7` | — | — | Les verdicts sont des documents, pas du code. Détail : [audit/validations](audit/validations/VALIDATIONS-2026-10-12.md) |
+
+## Fiches
+
+### L-WK-01 — Passation Work
+
+- Famille : produit entier déjà dans l'application.
+- Agent : Work, mandat clos. Propriétaire de la suite : Cursor.
+- Dépôt, branche, SHA : app, `chatgpt/samsung-health-android-043`, `66f0d0470b212795522112c041a5aea145eff28d` (12 octobre 2026, 03:25 +0200).
+- PR : aucune nouvelle. La branche est la base de la PR #6.
+- Date de constat : 12 octobre 2026.
+- Statut technique : présent dans `cursor/android-convergence-2027`.
+- Statut d'audit : passation vérifiée au cycle 2, aucune action demandée sur cet SHA.
+- Statut d'intégration : Intégré, tests Android en attente. Cursor n'a pas rejoué la campagne Work.
+- Dépendances : aucune pour conserver la base.
+- Preuve : `docs/WORK-FINAL-HANDOFF-CURSOR-20261012.md` sur la branche Cursor.
+- Prochaine action : ne pas remplacer cette base. Responsable : Cursor.
+
+### L-CU-01 — Cinq correctifs déjà assemblés
+
+Commits sur `cursor/android-convergence-2027`, avant la passation documentaire : retour de l'onglet Carte (`37a4adbb`), voisins du cache carte (`e44c3048`), durée de course sans unité refusée (`97a1c45f`), temporaire de cache abandonné ignoré (`f12f0880`), raccourci programme de course si le premier clic est perdu (`58b196c5`).
+
+- Statut d'intégration : Intégré, tests Android en attente.
+- Dépendances : base Work.
+- Prochaine action : les conserver tels quels. Responsable : Cursor.
+- Fiches locales : `docs/cursor/LOT-1-RETOUR-CARTE.md` à `LOT-5-PROGRAMME-COURSE.md` sur la branche Cursor.
+
+### L-CU-02 — Admission éditoriale
+
+- SHA d'assemblage : `1fe7fde2`. Source auditée : L-GK-05 au SHA `395d8499`, et moteur L-GK-06.
+- L'écran Aujourd'hui n'a pas été changé. `DailySelector` reste en place.
+- Tests du lot précédent, cités par le registre UI : 14 tests Python du catalogue, port Kotlin, admission exécutée. Ce n'est pas une exécution Galaxy.
+- Statut : Intégré, tests Android en attente.
+- Le HEAD éditorial actuel `5df238e3` n'est pas ce qui a été admis.
+
+### L-CU-03 — Famille 12
+
+- Source : `c469764d`. Assemblage : `cd806d6f`. HANDOFF : `docs/cursor/HANDOFF-CLAUDE-FAMILLE-12.md`.
+- Le produit passe `liveOpen`. La `MainActivity` de la branche Claude n'a pas été reprise.
+- Tests Cursor : `Family12Test` 10/10, `PedagogyTest` 5/5, `content` 3/3, JVM, Gradle 9.6.0, vérification stricte. Robolectric non exécuté par Cursor.
+- Le kit v1.1 (`637c6d55`) marque la famille 12 validée esthétiquement au passage 1. Ce n'est pas Validé Galaxy.
+- L'audit cycle 2 a lu `c4415e1` en statique, sans exécution.
+- Statut : Intégré, tests Android en attente.
+
+### L-CU-04 — R10, R11, R12
+
+- Source : L-GK-03 `c25aff043400d45114fa038cbccb8932fb9f67bb`. Assemblage : `b51a5998db864155b4aab536bdaf74df1363c4d8`.
+- Raccord : `RoutePlanner.kt`, `OutdoorPlanningBinding.kt`. Les écrans ne géocodent pas, ne tracent pas et ne téléchargent pas.
+- JVM : `OutdoorPlanningTest` 12/12, `OutdoorPlanningBindingTest` 5/5. Distance déjà comptée, non multipliée.
+- Instrumentation : `compileDebugAndroidTestKotlin` réussi. `OutdoorPlanning2027InstrumentedTest` (9) et `OutdoorPositionDiagnosticInstrumentedTest` (1) compilés, non lancés. Émulateur `emulator-5554` hors ligne.
+- Rendus : `docs/cursor/revue-outdoor-r10-r12/` sur la branche Cursor. Revue : `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`.
+- Écarts signalés à Claude, non corrigés : bouton « Descendre » coupé ; sous-titres de lieux ellipsés.
+- Statut : Intégré, tests Android en attente.
+- Prochaine action : revue esthétique Claude, puis exécution des 10 instrumentés. Responsables : Claude, puis Cursor.
+
+### L-ML-01 — Familles 1 à 5
+
+- SHA : `881530f13a49f7563c0cc949b82688b51b01a980`. PR lab #4, brouillon, non fusionnée.
+- Cycle 2 : acceptables, avec SPORT-S-01 et SPORT-S-02 encore dans `inputsDigest`.
+- Cursor ne les a pas adoptés. Le séparateur `§` collisionne id et nom. La charge d'un `ExerciseGoalSpec` n'entre pas dans la ligne canonique.
+- Statut : Bloqué.
+- Prochaine action : correction du digest. Responsable : Mistral Lab, puis Mistral Audit.
+
+### L-ML-02 — Extension
+
+- SHA : `ee64333617a3a7906de90ecb462cbb717a8fb1b1`. PR lab #5, brouillon.
+- Cycle 2 : incompilable, échecs réels, avec le durcissement d'alors.
+- Le HEAD n'a pas bougé depuis. La suite des corrections est L-ML-03.
+- Statut : Bloqué. Ne pas intégrer seul.
+
+### L-ML-03 — Durcissement et UI
+
+- SHA audité au cycle 3 : `325a322` (12 octobre 2026, 08:41 UTC). Verdict : **bloqué**. 18 erreurs de compilation annoncées, puis 30 échecs après correctifs locaux de l'audit. Couverture de fichiers 11/11. Kit v1.1 jugé suivi.
+- HEAD actuel : `1dcf7cdc697fcf9cac2d6cd8402e1fa5049a5ffe` (12 octobre 2026, 10:53 UTC). Commits après l'audit : correctifs de compilation annoncés par l'auteur, renommages du registre, D1/D2/D5, compte rendu qui dit l'exécution non possible dans son environnement.
+- Ces commits ne sont pas dans le cycle 3 ni le cycle 4. Ils ne sont pas prêts à intégrer.
+- Statut du HEAD : Livré, non audité.
+- Prochaine action : réaudit. Responsable : Mistral Audit. Les écrans sont dans le laboratoire, pas dans l'application.
+
+### L-GK-01 — Moteur Outdoor
+
+- SHA : `0a588e9df14ab3cabaedb0c4d843ce137796f4f9`. PR lab #3, brouillon.
+- Cycle 2 : conforme sous réserve. GEO-S-01 ouvert. Campagne de localisation instrumentée rouge (0 position reçue). Cursor ne l'a pas rejouée et ne l'a pas adoptée.
+- Statut : Bloqué.
+- Texte de GEO-S-01, retrouvé sur la branche Cursor, pas sur `main` : `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md`. Il n'est pas retiré.
+
+### L-GK-02 — Finalisation Outdoor
+
+- SHA audité au cycle 4 : `31be421`. Verdict : conforme avec réserves. `OutingTest` 15/15, banc `osm-topology-lab` 263/1 (`MapStyleTest`), engine-core 1 067/0, sonde Robolectric 24/24. SEC-01 vérifié dans le code. Intégrable seulement après verrouillage de MA4-01.
+- HEAD actuel : `bb26a0716a1f987a8c41f5cfddb6d3a90fb73c04`. Un commit au-dessus : « MA4-01 et MA4-03 : test de style déterministe, note de kit à jour ». Non réaudité.
+- Statut du HEAD : Livré, non audité.
+- Prochaine action : Mistral Audit confirme ou non MA4-01 sur `bb26a071`. Responsable : Mistral Audit.
+
+### L-GK-03 — Écrans R10–R12
+
+- SHA : `c25aff043400d45114fa038cbccb8932fb9f67bb`. PR #10. GitHub la marque fusionnée le 12 octobre 2026 à 12:21 UTC **dans** `cursor/android-convergence-2027`, parce que cette branche contient déjà le commit. Elle n'est pas fusionnée dans `main`.
+- Cycle 4 : conforme, intégrable. 37/37 scènes, 110/110 Robolectric, compilation des tests Android, rejoués par l'audit.
+- Réserves d'alors : 10 instrumentés non lancés (MA4-04), rendus absents (MA4-05). Les rendus ont été produits ensuite par Cursor (L-CU-04). Les instrumentés restent non lancés.
+- Statut : Intégré, tests Android en attente. Voir L-CU-04.
+
+### L-GK-04 — PR #9
+
+- SHA : `49b50bb7a7258ff9f72186c6b06199694d116bf3`. PR #9 fermée, `mergedAt` vide.
+- Mauvaise base (kit, pas le produit). Remplacée par L-GK-03.
+- Statut : Bloqué, au sens « ne pas prendre ». Prochaine action : aucune.
+
+### L-GK-05 — Catalogue
+
+- SHA audité : `395d849958ed8fce0f00975088afda19a9215563`. Conforme avec réserves (cycle 1). Anomalies MA-09 ouvertes à cette date.
+- Admission partielle : L-CU-02, écran inchangé.
+- HEAD actuel : `5df238e3dae1212c1a82f6513faa7bad6c990864`, message « Delta MA-09 : Hooper, le personnage de The Wire, sources locales ». Non réaudité.
+- Statut du HEAD : Livré, non audité.
+- Prochaine action : Mistral Audit sur `5df238e3`. Responsable : Mistral Audit.
+
+### L-GK-06 — Citations
+
+- SHA : `5f205d2408a639fa964b34a66aa8badb21af0daf`. PR éditoriale #3, brouillon.
+- Cycle 2 : conforme, 14/14 et intégration réelle côté audit.
+- Porté à côté de l'écran (L-CU-02). L'écran ne l'appelle pas.
+- Statut : Intégré, tests Android en attente, pour le port seulement.
+
+### L-GK-07 — Grok Bot
+
+- SHA : `198a8e72c04aa8435fb106e0d55f45552ca96356`. Proposition de répartition. Cycle 4 : inchangé, pas un lot d'intégration.
+- Statut : Livré, non audité.
+
+### L-CL-01 — Experience
+
+- SHA : `023b59080614570f4e13e55ec57191ec62b5cd80`.
+- Raccord sélectif déjà fait par Work, donc présent dans L-WK-01 et dans la branche Cursor.
+- Statut : Intégré, tests Android en attente. Pas de réaudit Experience dans les cycles 2 à 4.
+
+### L-CL-02 — Famille 12
+
+Voir L-CU-03. Le fichier source reste sur la branche Claude. La PR #8 est toujours ouverte en brouillon et son HEAD a avancé jusqu'à L-CL-04. Ne pas prendre la PR #8 entière.
+
+### L-CL-03 — Kit v1.1
+
+- SHA : `637c6d5525b2cc230eaf034fb9dd51d9bc5309f0`. Chemin : `docs/design/`. `docs/design-system/README.md` est absent de ce HEAD (vérifié le 12 octobre 2026).
+- Cycle 3 : conforme.
+- Présent dans la branche Cursor parce que le lot Grok l'a recopié, puis L-CU-04.
+- Statut : Intégré, tests Android en attente. Un kit n'est pas une preuve Galaxy.
+
+### L-CL-04 — Suite Claude non auditée
+
+HEAD `d254d00158521675c182d8ea2705a6f0b398d608` (12 octobre 2026, 11:57 UTC). Au-dessus du kit v1.1 :
+
+| Commit | Sujet |
+| --- | --- |
+| `936ed4d3` | Kit v1.2, arbitrages D1, D2, D4, D5 |
+| `fb9efaa8` | Note de révision d'audit sur `936ed4d` |
+| `65e3489e` | R17, séance à une main (D4) |
+| `eeac62d8` | D1, séances enchaînées |
+| `d254d001` | Kit v1.3, D3, D6, D7, grille de revue |
+
+Le registre d'audit `409077c7` ne qualifie pas ces SHA. Le commit v1.2 parle d'une révision d'audit ; elle n'est pas une entrée du registre d'audit lu ici. Statut : Livré, non audité.
+
+Prochaine action : Mistral Audit. Cursor n'assemble pas R17, D1, D3, D6 ni D7 dans la mission d'organisation.
+
+### L-AU-01 — Audits
+
+Documenté dans [audit/validations/VALIDATIONS-2026-10-12.md](audit/validations/VALIDATIONS-2026-10-12.md). Ce ne sont pas des lots de code.
