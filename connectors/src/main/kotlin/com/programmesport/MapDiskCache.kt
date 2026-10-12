@@ -19,6 +19,18 @@ class MapDiskCache(
         var temporary: File? = null
         return try {
             if (!directory.isDirectory && !directory.mkdirs()) return false
+            // A killed write leaves cache-*.tmp. It is not a tile. Counting it
+            // evicts a neighbour on the next replacement. Callers serialize one
+            // directory; this class does not share a write with another thread.
+            directory.listFiles()?.forEach { leftover ->
+                if (
+                    leftover.isFile &&
+                        leftover != file &&
+                        leftover.name.startsWith("cache-") &&
+                        leftover.name.endsWith(".tmp")
+                )
+                    leftover.delete()
+            }
             val files = directory.listFiles()?.filter { it.isFile } ?: return false
             val existing = files.firstOrNull { it == file }
             val replacedBytes = existing?.length() ?: 0L

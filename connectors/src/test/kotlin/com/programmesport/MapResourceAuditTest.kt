@@ -182,6 +182,28 @@ class MapResourceAuditTest {
     }
 
     @Test
+    fun anAbandonedTemporaryFileDoesNotEvictANeighbour() {
+        val folder = Files.createTempDirectory("map-audit-tmp-").toFile()
+        try {
+            val cache = MapDiskCache(folder, 10000, 3)
+            assertTrue(cache.write(File(folder, "a"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "b"), ByteArray(10)))
+            assertTrue(cache.write(File(folder, "c"), ByteArray(10)))
+            val orphan = File(folder, "cache-orphan.tmp")
+            orphan.writeBytes(ByteArray(10))
+            orphan.setLastModified(9_000)
+            File(folder, "a").setLastModified(1_000)
+            File(folder, "b").setLastModified(2_000)
+            File(folder, "c").setLastModified(3_000)
+            assertTrue(cache.write(File(folder, "a"), ByteArray(12)))
+            assertEquals(setOf("a", "b", "c"), folder.listFiles()!!.map { it.name }.toSet())
+            assertEquals(12, File(folder, "a").length())
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
     fun cacheEntryCountIsBoundedEvenForTinyResponses() {
         val folder = Files.createTempDirectory("map-audit-count-").toFile()
         try {
