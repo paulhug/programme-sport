@@ -38,5 +38,5 @@ Exécuté : `OutdoorPlanningTest`, 7 tests JVM, 0 échec.
 Exécuté : `tools/v2/compose-check/compose-check.sh types` — TYPES OK, Compose desktop 1.7.3. Ce n'est pas une compilation Android.
 Exécuté aussi : `OutdoorPlanning2027JourneyTest`, 4 tests Robolectric, SDK de compilation 37, écran 360 dp, police 200 %, 0 échec. Ce n'est pas un test instrumenté : aucun appareil n'était branché.
 Non exécuté : `connectedAndroidTest`, émulateur, téléphone.
-RV-06 est corrigé : le diagnostic n'apparaît que si `developerDiagnosticsEnabled` est vrai. `OutdoorPositionDiagnosticGateTest` 1/1 et `OutdoorPlanning2027JourneyTest` 4/4, Robolectric SDK 34. `OutdoorMapLocationTest` n'a pas été exécuté : sa configuration demande aussi le SDK 36, qui exige Java 21, et cette machine a Java 17.
+RV-06 est corrigé : le diagnostic n'apparaît que si `developerDiagnosticsEnabled` est vrai. Exécuté ensuite avec Java 21 : `OutdoorMapLocationTest` 8/8 (SDK 34 et 36), `OutdoorPositionDiagnosticGateTest` 1/1 et `OutdoorPlanning2027JourneyTest` 4/4. Aucun appareil, donc pas de test instrumenté.
 Aucun P0 ou P1 Mistral Audit nouveau n'était publié. R26 et R13 ne sont pas commencés.
