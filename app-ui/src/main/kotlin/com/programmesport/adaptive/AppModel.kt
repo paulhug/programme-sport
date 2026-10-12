@@ -105,7 +105,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
     fun input(pack: Pack) =
         Input(
-            activities.filter { it.state == ActivityState.COMPLETED },
+            activities.filter { ActivityFacts.isObserved(it) },
             GoalPrograms.trainingGoals(goalPrograms,goals),
             pain,
             pack.equipment.map { e -> equipment.find { it.id == e.id } ?: e },

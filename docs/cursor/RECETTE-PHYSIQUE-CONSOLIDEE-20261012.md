@@ -31,11 +31,16 @@ L'émulateur de l'hôte d'assemblage ne sert pas de preuve : il a été diagnost
 
 ## Journal, corrections, sauvegarde
 
-Succès : une séance partielle et une séance arrêtée ne sont pas présentées comme la même chose que le produit sait déjà en dire aujourd'hui. Une correction survit à la réouverture. Une sauvegarde chiffrée se restaure sans doublon de volume. Les textes de Santé, d'Assistant et les notes ne sont pas copiés dans le compte rendu.
+Le moteur consolidé `525746d` est dans l'application. Sur Robolectric, SQLite de framework, une séance finie, une séance interrompue avec ses séries, un abandon vide, une correction, une activité ancienne et un import Santé tardif survivent à la fermeture du fichier. Cela ne remplace pas le téléphone.
 
-## Ce qui reste pour une seule APK Preview
+Succès sur Galaxy : une séance terminée se relit `réalisée`. Une séance arrêtée après des séries se relit `partiellement réalisée`, et ces séries sont encore là. Un abandon sans série se relit `abandonnée` et ne devient pas la base de la sortie suivante. Une correction de répétitions survit à la fermeture de l'application, sur la même activité. Une activité enregistrée avant ce champ `corrected` se restaure une fois. Un import Santé tardif lié à une séance partielle ne double pas les séries. La proposition suivante d'une sortie 21 km cite une durée déjà faite, au plus 150 min. Un test de suspension valide donne une prescription de grip ; un essai qui n'est pas celui du test n'en donne pas. Les textes de Santé, d'Assistant et les notes ne sont pas copiés dans le compte rendu.
 
-1. Verdicts de L-ML-08, L-ML-09 et L-ML-10, puis une seule adoption du moteur si l'audit nomme ce SHA. Pas avant.
-2. Autorisation du propriétaire : construire l'APK Preview, pas une Release, clé historique, pas de clé nouvelle.
-3. Noter le SHA source, le versionCode, le certificat et le SHA-256 du binaire avant installation.
-4. Exécuter les quatre blocs ci-dessus sur l'appareil. Aucun bloc Robolectric ne les remplace.
+## Périmètre de la prochaine APK Preview unique
+
+À construire seulement après autorisation du propriétaire. Pas dans ce cycle.
+
+- Source : le HEAD d'assemblage qui contient ce raccord, branche `cursor/android-convergence-2027`. Version affichée encore 0.46.0 tant qu'aucune décision de code de version n'est prise. Pas de nouveau `versionCode` inventé ici.
+- Signature : clé Preview historique, même applicationId. Si Android refuse la mise à jour, on s'arrête. Pas de désinstallation pour contourner. Pas de clé nouvelle. Pas de Release. Pas de fusion vers `main`.
+- Le binaire inclut le journal consolidé, la chaîne de lieu L-GK-13, CL-13, le diagnostic Gemma sans textes personnels, les portes Santé et l'agrégation déjà mesurée à 717 requêtes. Il n'inclut pas L-GK-14/15/16 ni L-GK-17, ni l'écran L-CL-12, ni la mémoire L-CL-11.
+- Avant installation : noter le SHA source, le versionCode réel du manifeste, le certificat et le SHA-256 du binaire.
+- Sur le Galaxy déjà utilisé : les quatre blocs ci-dessus, plus la phrase Gemma réellement générée. Le candidat installé `eaa99df1` ne contient pas ce journal. Robolectric ne le remplace pas. SQLCipher sur l'appareil reste une mesure distincte des 6 parcours fichier.

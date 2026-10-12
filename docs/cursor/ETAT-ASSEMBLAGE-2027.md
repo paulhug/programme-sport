@@ -7,6 +7,16 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, moteur sportif consolidé
+
+HEAD de départ vérifié : `31d98f6886052ec1f36163bc7c0012e7e8d8c670`, égal au distant, arbre propre. CL-13 et la chaîne de lieu L-GK-13 restent en place. Le SHA sportif adopté est `525746d286df6ce9e21462ed87dfc2e57f9972c1` (cycle 10, PR #37). Il couvre L-ML-08 `68316e9`, L-ML-09 `321195f` et L-ML-10. `f6b78da` n'est pas recopié seul. La branche laboratoire n'est pas importée. `SportLoop` reste absent du produit.
+
+Le flux réel est `Training2027`, `SessionReducer.activity` et `LocalStore`. Une séance `ABORTED` avec des séries devient `PARTIAL` ; sans série, `ABANDONED`. `COMPLETED`, `PARTIAL`, `ABANDONED` et `CANCELLED` restent quatre états. Une correction après enregistrement garde l'identifiant, pose `corrected` et ne reclasse pas l'état. `Snapshot.input` ne transmet au coach que les activités observées (`COMPLETED` et `PARTIAL`). Une sortie de 21 km ou plus prend pour base la plus longue durée facile démontrée sur 28 jours, plafond 150 min. Le grip `dead_hang` entre dans `Coach.build` à partir d'un test valide. Les JSON anciens sans `corrected` se relisent. Preuve : `docs/cursor/PREUVE-SPORT-CONSOLIDE-20261012.md`.
+
+Anomalie laissée à Mistral Sport : `RunningPrograms.easyPlan` ne lit pas l'état. Une course continue `ABANDONED` qui a encore durée, RPE facile, séries vides et cibles vides compte si on la lui passe directement. L'application l'écarte avant l'appel. Le moteur n'est pas forké.
+
+Après ce raccord, `HealthHistoryHost2027` envoie `summary.limited` et `read.limited` vers `HistoryRead.TooDense`, et garde `Refused` pour un reçu absent ou changé. L'agrégation de `c987cbbc` n'est pas retouchée. L'écran L-CL-12 n'est pas importé : le diff du Host attend une relecture d'audit. L-CL-11 (`ae7b4e7`) est qualifié sous conditions et n'est pas branché. L-GK-14/15/16 (`1adc3c2`) sont qualifiés et non repris : L-GK-17 (PR #40, `73820a5`, non audité) changerait encore le routage. Aucune APK.
+
 ## Checkpoint — 12 octobre 2026, lots qualifiés du cycle 9
 
 HEAD de départ vérifié : `c987cbbcab430ac501ebab7d93d8c067bf797948`, égal au distant, arbre propre. Les fiches de la PR #36 sont sur `handoff/experience-2027` à `fbe9f8e3`. Quatre fichiers, uniquement `handoff/audit/`. Les SHA cités existent.

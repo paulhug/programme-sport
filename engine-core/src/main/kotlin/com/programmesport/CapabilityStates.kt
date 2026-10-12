@@ -102,7 +102,7 @@ object CapabilityStates {
     }
 
     fun build(sources: AthleteSources, now: Long, zone: ZoneId = ZoneId.systemDefault()): List<CapabilityState> {
-        val done = sources.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        val done = sources.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
         return listOfNotNull(
             strength(CapabilityDomain.PUSH, "push", sources.exercises, done, now, zone),
             strength(CapabilityDomain.PULL, "pull", sources.exercises, done, now, zone),

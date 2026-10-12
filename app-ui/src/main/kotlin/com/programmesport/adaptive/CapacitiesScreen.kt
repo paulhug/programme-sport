@@ -36,7 +36,7 @@ internal fun capacityFacts(state: Snapshot, pack: Pack, now: Long): CapacityFact
             "${number(item.value)} ${item.unit}", item.at,
             "${item.source.name} · ${capacityOrigin(item.source.origin)}", item.context)
     }.sortedByDescending { it.at }
-    val completed = state.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+    val completed = state.activities.filter { ActivityFacts.setsAreFacts(it) && it.at <= now }
         .distinctBy { it.id }
     fun source(activity: Activity) = activity.sources.map { it.name }.distinct().joinToString(" · ")
         .ifBlank { "Source non précisée" }

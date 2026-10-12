@@ -322,6 +322,13 @@ object SessionReducer {
                 if (s.plan.steps.any { it.adjustment?.kind == "return" }) "return"
                 else if (s.plan.calibration) "calibration" else "normal",
             notes = if (s.stage == Stage.ABORTED) "Arrêtée : seul le réalisé est compté." else null,
+            state =
+                when {
+                    s.stage == Stage.ABORTED && s.actual.isNotEmpty() -> ActivityState.PARTIAL
+                    s.stage == Stage.ABORTED -> ActivityState.ABANDONED
+                    else -> ActivityState.COMPLETED
+                },
+            corrected = s.corrections.isNotEmpty(),
             targets = s.plan.steps,
         )
     }

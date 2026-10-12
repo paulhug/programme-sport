@@ -169,7 +169,7 @@ object PainTriage {
         }
 
         // --- 3. La charge récente ----------------------------------------------------------
-        val runs = activities.filter { it.sport == "run" && it.state == ActivityState.COMPLETED && it.at <= now }
+        val runs = activities.filter { it.sport == "run" && ActivityFacts.isObserved(it) && it.at <= now }
         val recent = runs.filter { now - it.at <= 14 * DAY }.sumOf { it.distanceM ?: 0.0 } / 1000
         val before = runs.filter { now - it.at in (14 * DAY + 1)..(56 * DAY) }.sumOf { it.distanceM ?: 0.0 } / 1000 / 3
         if (recent > 0 && before > 0) {

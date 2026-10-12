@@ -16,6 +16,7 @@ Le HEAD de cette note se lit avec `git rev-parse HEAD`. Le cycle 9 est dans la P
 | Diagnostic Gemma expurgé | pas un verdict d'audit | `63759c0` | Le bouton « Copier le diagnostic sans les textes » existe sur cette branche | G46-AI-01 ouvert. Le candidat 0.46.0 `eaa99df1` a la rangée de test brut et n'a pas ce bouton. Aucune génération exécutée |
 | ListRow à 200 % | CL-13 `89524b4d`, PRÊT À INTÉGRER | `DesignSystem.kt` et son test seulement | L'icône et le chevron restent à hauteur du titre | Ni Validé Android ni Validé Galaxy. Les écrans Journal et Sources du lab ne sont pas assemblés |
 | Recherche de lieu jusqu'à l'étape | L-GK-13 `2e4f60e`, code `e1ab2ac`, PRÊT À INTÉGRER | écran de parcours du produit, géocodeur IGN déjà en place | Choix, confirmation, refus d'un lac, annulation | Le toucher de carte MapLibre n'est pas rejoué sur cet hôte. Pas de second moteur |
+| Journal sportif consolidé | L-ML-08/09/10 via `525746d`, PRÊT À INTÉGRER | `SessionReducer`, `LocalStore`, `Coach.build`, `ActivityFacts` | Sept états, séries gardées, sortie 21–42 km, grip sur test valide, import tardif, ancienne activité | JVM 7/7 et Robolectric 6/6 sur SQLite de framework. SQLCipher et Galaxy non exécutés. `easyPlan` ignore l'état si on l'appelle directement |
 
 ## Admis, et volontairement pas dans l'application
 
@@ -24,18 +25,17 @@ Le HEAD de cette note se lit avec `git rev-parse HEAD`. Le cycle 9 est dans la P
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER, rien à copier | Aucun fichier à porter |
 | L-ML-06 | `1a3c230` | PRÊT À INTÉGRER comme banc | `SportLoop.run` n'est pas appelé. La séance reste `Training2027` et `SessionReducer` |
 | L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions | Le contrôleur GPS du produit couvre déjà session, révocation, absence, péremption, approximation et 50 m. Rien à recopier. La sonde reste hors produit |
-| L-ML-07 | `f6b78da` | PRÊT À INTÉGRER | Pas copié : L-ML-08 change la frontière de 30 km, L-ML-09 et L-ML-10 ne sont pas qualifiés. Une seule version après leurs verdicts |
+| L-ML-07 | `f6b78da` | PRÊT À INTÉGRER | Couvert par l'adoption de `525746d`, frontière 21 km comprise. Le commit `f6b78da` n'est pas recopié seul |
 | L-CL-09 | `102f8289` | PRÊT À INTÉGRER pour l'Experience de sa branche | `MainActivity` de Claude n'est pas celui du produit. Les fichiers ne sont pas reportés |
+| L-CL-11 | `ae7b4e7` | PRÊT À INTÉGRER sous conditions (cycle 11) | Mémoire des indications fermées non branchée. `PreferencesFirstUseMemory` reste un candidat |
+| L-GK-14/15/16 | `1adc3c2` | PRÊT À INTÉGRER (cycle 12) | Reportés : L-GK-17 (`73820a5`, PR #40) est non audité et change encore le routage |
 
 ## Pas admissible — ne pas intégrer
 
 | Lot | Tip lu | État |
 | --- | --- | --- |
-| L-ML-08 | `68316e9` | pas de verdict sur ce SHA. Ne pas le mélanger avec `f6b78da` |
-| L-ML-09 | `321195f` | l'auteur écrit « qualification indépendante en attente ». Le journal d'une séance abandonnée n'est pas recopié. `SessionReducer` du produit n'est pas modifié |
-| L-ML-10 | code `525746d`, tip documentaire `cc71eb7` | même attente. Les contre-tests Android que l'auteur laisse à Cursor ne sont pas commencés |
-| L-GK-13 au-delà de l'écran | commits après `2e4f60e` (`5bafb27`, `5510c2d`, `1adc3c2`) | pas de verdict. Le réseau, le rayon et le suivi ne sont pas repris |
-| L-CL-11 | `ae7b4e7e`, PR #31 | première utilisation, pas l'écran Santé multi-années |
+| L-CL-12 | code `6284765`, fiche `d13e573` | CORRECTION DEMANDÉE. Le Host distingue `TooDense` et `Refused`. L'écran Claude n'entre pas avant relecture de ce diff. L'agrégation 717 requêtes / 542 ms n'est pas retouchée |
+| L-GK-17 | fiche `73820a5`, PR #40 `8c79cb88` | non audité. Préférence `importance=6`. Ne pas l'adopter avec L-GK-14 |
 
 ## Ce qui manque avant d'appeler ça une bêta
 

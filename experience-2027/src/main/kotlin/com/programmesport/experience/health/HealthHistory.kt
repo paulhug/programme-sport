@@ -47,8 +47,10 @@ sealed interface HistoryRead {
     /** Lecture en cours : enregistrements parcourus (la plateforme ne connaît pas le total à l'avance). */
     data class Reading(val scanned: Long) : HistoryRead
     data class Ready(val buckets: List<HistoryBucket>) : HistoryRead
-    /** Lecture abandonnée par la plateforme (archive modifiée pendant la lecture, ou budget dépassé). */
+    /** Lecture abandonnée : l'archive a changé pendant la lecture, ou le reçu est absent. */
     data object Refused : HistoryRead
+    /** Période trop dense à cette échelle. Ce n'est pas un refus de reçu. */
+    data object TooDense : HistoryRead
 }
 
 data class HistoryInputs(
@@ -174,8 +176,8 @@ object HealthHistory {
             status, retry, null, null, listOfNotNull(spec.shortFr, status).joinToString(". "))
         val buckets = when (val read = input.read) {
             is HistoryRead.Reading -> return empty("Lecture de l'archive : ${grouped(read.scanned)} enregistrements parcourus…")
-            HistoryRead.Refused -> return empty("Lecture interrompue : l'archive a changé pendant la lecture, ou cette période est trop dense à cette échelle. " +
-                "Réessayez, ou choisissez une échelle plus large.", retry = true)
+            HistoryRead.Refused -> return empty("Lecture interrompue : l'archive a changé pendant la lecture. Réessayez.", retry = true)
+            HistoryRead.TooDense -> return empty("Cette période est trop dense à cette échelle. Réessayez, ou choisissez une échelle plus large.", retry = true)
             is HistoryRead.Ready -> read.buckets.filter { it.series.metric == input.metric && it.series.unit == input.unit }
         }
         if (buckets.isEmpty()) return empty("Aucune mesure de cette donnée sur la période. Ce n'est pas une valeur nulle : rien n'a été reçu.")

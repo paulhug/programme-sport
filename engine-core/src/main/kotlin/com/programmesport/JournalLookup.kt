@@ -128,7 +128,7 @@ object JournalLookup {
     }
 
     private fun done(world: AssistantWorld, from: Long) =
-        world.activities.filter { it.state == ActivityState.COMPLETED && it.at in from..world.now }
+        world.activities.filter { ActivityFacts.isObserved(it) && it.at in from..world.now }
 
     private fun runs(world: AssistantWorld, from: Long, days: Int?): List<String> {
         val runs = done(world, from).filter { it.sport == "run" && (it.distanceM ?: 0.0) > 0 }.sortedBy { it.at }
@@ -191,7 +191,7 @@ object JournalLookup {
                 (a.distanceM?.takeIf { it > 0 }?.let { " · ${number(Math.round(it / 100) / 10.0)} km" }.orEmpty()) +
                 (a.rpe?.let { " · effort ${number(it)}/10" }.orEmpty()) +
                 (if (a.sets.isNotEmpty()) " · ${a.sets.size} série(s)" else "") +
-                (if (a.state == ActivityState.CANCELLED) " · annulée" else if (a.state == ActivityState.PLANNED) " · prévue" else "")
+                (if (a.state == ActivityState.COMPLETED) "" else " · ${ActivityFacts.sentenceFr(a.state)}")
         }
 
     private fun date(at: Long, zone: ZoneId) = Instant.ofEpochMilli(at).atZone(zone).toLocalDate().let { "%02d/%02d/%d".format(it.dayOfMonth, it.monthValue, it.year) }

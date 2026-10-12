@@ -173,7 +173,7 @@ internal fun Today2027(
 
     val names = remember(vm.pack) { vm.pack.exercises.associate { it.id to it.fr } }
     val activities = remember(state.activities, zone) {
-        state.activities.filter { it.state == ActivityState.COMPLETED }.map { a ->
+        state.activities.filter { ActivityFacts.isObserved(it) }.map { a ->
             DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport)
         }
     }

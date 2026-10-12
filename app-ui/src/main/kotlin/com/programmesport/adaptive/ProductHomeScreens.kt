@@ -21,18 +21,26 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.serialization.encodeToString
 
+private fun weekHeadline(week: List<Activity>): String {
+    val completed = week.count { ActivityFacts.isCompleted(it) }
+    if (completed == week.size) return "${week.size} activités réalisées"
+    val partial = week.size - completed
+    return if (completed == 0) "$partial partielle${if (partial > 1) "s" else ""}"
+    else "$completed réalisée${if (completed > 1) "s" else ""} · $partial partielle${if (partial > 1) "s" else ""}"
+}
+
 @Composable internal fun ActivityWeekSummary(activities: List<Activity>, open: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     val week = remember(activities, today) {
-        activities.filter { it.state == ActivityState.COMPLETED &&
+        activities.filter { ActivityFacts.isObserved(it) &&
             Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() in today.minusDays(6)..today }
     }
     val verified = week.filterNot(::activityNeedsReview)
     val known = verified.mapNotNull { it.duration }
     val toReview = week.size - verified.size
-    ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else "${week.size} activités réalisées") {
+        ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else weekHeadline(week)) {
         val activeDays=week.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
         if(week.isNotEmpty()) SignatureWeekMetrics(known.takeIf { it.isNotEmpty() }?.sum()?.div(60), activeDays, expanded)
         else Text("Vos activités enregistrées apparaîtront ici.",style=MaterialTheme.typography.bodyMedium)
@@ -59,7 +67,7 @@ import kotlinx.serialization.encodeToString
 }
 
 @Composable internal fun TodayContext(state: Snapshot, navigate: (String) -> Unit, assistant: (String) -> Unit) {
-    val latest = state.activities.filter { it.state == ActivityState.COMPLETED }.maxByOrNull { it.at }
+    val latest = state.activities.filter { ActivityFacts.isObserved(it) }.maxByOrNull { it.at }
     if ("recent" in state.settings.homeSections && latest != null) {
         SectionHeader("Dernière activité")
         val duration = if (activityNeedsReview(latest)) "données à relire" else

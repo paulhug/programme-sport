@@ -4,6 +4,8 @@ Branche d'assemblage : `cursor/android-convergence-2027`. Le HEAD de cette note 
 
 Sources lues avant d'écrire : HEAD local et distant identiques au départ (`63759c0c`) ; registre `handoff/experience-2027` à `5a68ce6e` ; audit canonique `mistral-audit/registre-2027` à `9e59a79` (cycle 8) ; PR #30, trois fichiers, non fusionnée au moment de la lecture. Les tips non audités `68316e9` (L-ML-08) et `ae7b4e7e` (R21) ne sont pas copiés.
 
+Photographie du cycle 8, conservée. Le sport consolidé est ensuite dans `docs/cursor/PREUVE-SPORT-CONSOLIDE-20261012.md`.
+
 Les mots de la matrice ne se remplacent pas. « Admis » veut dire qu'une phrase d'audit nomme ce SHA. Un descendant n'hérite pas.
 
 ## Lots

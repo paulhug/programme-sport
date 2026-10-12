@@ -272,7 +272,7 @@ object AssistantOrchestrator {
                         require(distance == null || distance.isFinite() && distance > 0)
                         require(effort == null || effort.isFinite() && effort in 0.0..10.0)
                         val day = observedDate()
-                        val matches = activities.filter { a -> a.state == ActivityState.COMPLETED && a.sport == sport && day != null &&
+                        val matches = activities.filter { a -> ActivityFacts.isObserved(a) && a.sport == sport && day != null &&
                             java.time.Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate() == day &&
                             (distance == null || a.distanceM?.let { kotlin.math.abs(it-distance) <= distance*.05 } == true) }
                         if (matches.size > 1) questions += "Plusieurs activités correspondent : choisissez celle à compléter."

@@ -57,7 +57,7 @@ data class ExerciseExposure(
 object ExerciseProgress {
     fun exposures(activities: List<Activity>, exercise: String, now: Long): List<ExerciseExposure> =
         activities
-            .filter { it.state == ActivityState.COMPLETED && it.at <= now }
+            .filter { ActivityFacts.setsAreFacts(it) && it.at <= now }
             .distinctBy { it.id }
             .flatMap { activity ->
                 activity.sets

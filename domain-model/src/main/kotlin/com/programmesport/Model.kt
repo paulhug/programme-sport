@@ -418,6 +418,7 @@ data class Activity(
     val notes: String? = null,
     val targets: List<Step> = emptyList(),
     val state: ActivityState = ActivityState.COMPLETED,
+    val corrected: Boolean = false,
     val fieldSources: Map<String, Source> = emptyMap(),
     val rawObservationIds: Set<String> = emptySet(),
     val reviewState: ReviewState = ReviewState.VERIFIED,
@@ -425,7 +426,7 @@ data class Activity(
 )
 
 @Serializable
-enum class ActivityState { PLANNED, COMPLETED, CANCELLED }
+enum class ActivityState { PLANNED, PROPOSED, STARTED, COMPLETED, PARTIAL, ABANDONED, CANCELLED }
 
 @Serializable
 enum class ReviewState { VERIFIED, TO_REVIEW }

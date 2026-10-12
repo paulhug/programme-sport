@@ -158,7 +158,7 @@ internal fun activityNeedsReview(activity: Activity) =
     val stamp = activityDateLabel(activity)
     FormDialog("Séance et sources", dismiss) {
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
-            Overline(when(activity.state) { ActivityState.COMPLETED -> "Activité réalisée"; ActivityState.PLANNED -> "Activité prévue"; ActivityState.CANCELLED -> "Activité annulée" })
+            Overline("Activité ${ActivityFacts.sentenceFr(activity.state)}")
             Text(sports[activity.sport] ?: activity.sport, style=MaterialTheme.typography.headlineLarge)
             Text(stamp, Modifier.testTag("activity-record-time"), style=MaterialTheme.typography.titleMedium)
             Text("${contextLabel(activity.context)} · ${activity.zone}", style=MaterialTheme.typography.bodyMedium)

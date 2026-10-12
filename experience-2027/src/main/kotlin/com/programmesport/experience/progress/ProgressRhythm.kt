@@ -1,6 +1,7 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
+import com.programmesport.ActivityFacts
 import com.programmesport.ActivityState
 import com.programmesport.HumanDuration
 import com.programmesport.ReviewState
@@ -75,7 +76,7 @@ object ProgressRhythm {
         val now = input.now.toEpochMilli()
         val zone: ZoneId = input.zone
         val today = input.now.atZone(zone).toLocalDate()
-        val done = input.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        val done = input.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
         if (done.isEmpty()) return null
         val first = done.minOf { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
         val start = input.period.days?.let { today.minusDays(it - 1) } ?: first

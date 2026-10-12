@@ -31,6 +31,7 @@ Déjà tenu par `readHealthHistory2027` et `HistoryRead` :
 - Compte : observations retenues. Une exclusion le diminue. L'original reste dans l'archive.
 - Quantité par intervalle : `verifiedTotal` seulement si chaque jour du seau a des intervalles reçus qui couvrent la fenêtre, sans anomalie. Un jour partiel, un chevauchement ou un jour absent ne deviennent pas un total. L'absence n'est pas un zéro.
 - Révision pendant la lecture, ou annulation : `HistoryRead.Refused` pour tout le résultat.
+- Résumé ou jour `limited`, après un reçu encore égal à celui du début : `HistoryRead.TooDense`. Un reçu qui a changé entre-temps reste `Refused`. Le seuil de 36 600 jours et l'agrégation par plages ne bougent pas.
 - Unités : celles de la série. Pas de conversion silencieuse.
 
 ## Cause des 33 264 requêtes, et ce qui a changé
@@ -93,4 +94,4 @@ Sur le chemin d'agrégation, pas seulement sur le progrès du résumé : une cor
 
 ## Présentation multi-années
 
-L-CL-11 (`ae7b4e7e`, PR #31) est une première utilisation, pas cet écran, et n'est pas qualifié. Ne pas l'intégrer. Les états à reprendre, quand une fiche qualifiée les nommera, sont `HistoryRead`, `HealthSummaryBucket` et `FamilySeriesDoor`.
+L-CL-11 (`ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7`) est qualifié sous conditions au cycle 11. C'est une première utilisation, pas cet écran. La mémoire des indications fermées n'est pas branchée. L-CL-12 (code `6284765`, fiche `d13e573`) est en correction demandée : le Host du produit distingue `TooDense` et `Refused`, l'écran Claude n'est pas importé, et ce diff attend une relecture. Les 717 requêtes et 542 ms restent ceux de `c987cbbc`.

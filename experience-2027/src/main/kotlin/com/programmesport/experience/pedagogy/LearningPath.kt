@@ -1,6 +1,7 @@
 package com.programmesport.experience.pedagogy
 
 import com.programmesport.Activity
+import com.programmesport.ActivityFacts
 import com.programmesport.ActivityState
 
 /**
@@ -41,7 +42,7 @@ object LearningPaths {
     private val BOUNDS = intArrayOf(1, 4, 12)
 
     fun practice(exerciseId: String, activities: List<Activity>): Practice {
-        val done = activities.filter { a -> a.state == ActivityState.COMPLETED && a.sets.any { it.exercise == exerciseId } }.sortedBy { it.at }
+        val done = activities.filter { a -> ActivityFacts.setsAreFacts(a) && a.sets.any { it.exercise == exerciseId } }.sortedBy { it.at }
         val recent = done.takeLast(3).flatMap { a -> a.sets.filter { it.exercise == exerciseId } }
         return Practice(done.size, done.lastOrNull()?.at, recent.any { it.techniqueOk == false })
     }

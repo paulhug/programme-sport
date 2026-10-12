@@ -61,7 +61,7 @@ object PersonalAnalysis {
         val now = world.now
         val zone = world.zone
         val sources = world.sources
-        val done = world.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        val done = world.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
         val facts = mutableListOf<String>()
         facts += "Recherche — question : ${focus.label}. Consulté dans le journal local : séances, mesures, douleurs et tests " +
             "(${done.size} séance(s) au total, la plus ancienne ${done.minOfOrNull { it.at }?.let { CapabilityStates.ago(CapabilityStates.days(it, now, zone)) } ?: "—"})."

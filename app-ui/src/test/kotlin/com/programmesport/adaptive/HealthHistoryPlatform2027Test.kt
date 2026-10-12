@@ -100,6 +100,22 @@ class HealthHistoryPlatform2027Test {
             assertEquals(2L,overlapping.count)
         } finally {db.close()}
     }
+    @Test fun aSpanBeyondTheSummaryBudgetIsTooDenseWhileAChangedStampStaysRefused()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase)
+            val day=LocalDate.of(2024,6,1)
+            val raw=heart("SYNTHETIC-budget",day,listOf(70))
+            put(data,listOf(raw))
+            val dense=readHealthHistory2027(data,key(raw),day,day.plusDays(36601),HistoryResolution.YEAR,zone)
+            assertSame(HistoryRead.TooDense,dense)
+            var changed=false
+            val refused=readHealthHistory2027(data,key(raw),day,day,HistoryResolution.DAY,zone) {
+                if(!changed) {changed=true;put(data,listOf(heart("SYNTHETIC-budget-late",day,listOf(71))))}
+            }
+            assertTrue(changed)
+            assertSame(HistoryRead.Refused,refused)
+        } finally {db.close()}
+    }
     @Test fun revisionDuringReadRefusesWholeResultAndCancellationPropagates()=runBlocking {
         val db=database();try {
             val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2025,1,1);val raw=heart("SYNTHETIC-change",day,listOf(60))

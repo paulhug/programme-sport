@@ -44,7 +44,7 @@ object AssistantNotices {
 
     fun detect(pack: Pack, sources: AthleteSources, now: Long, zone: ZoneId): List<AssistantNotice> {
         val out = mutableListOf<AssistantNotice>()
-        val done = sources.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        val done = sources.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
 
         // --- Douleurs qui reviennent --------------------------------------------------------
         sources.pain.filter { now - it.at <= PainTriage.REPEAT_WINDOW_DAYS * DAY && it.at <= now }

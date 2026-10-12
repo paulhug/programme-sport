@@ -74,7 +74,7 @@ private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experienc
     val zone = java.time.ZoneId.systemDefault()
     val now = System.currentTimeMillis()
     val today = java.time.LocalDate.now(zone)
-    val all = state.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+    val all = state.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
     val first = all.minOfOrNull { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() } ?: today
     val start = period.days?.let { today.minusDays(it - 1) } ?: first
     val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
