@@ -237,4 +237,4 @@ Revue pour Claude : `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`. Rendus : `docs/c
 
 ## Point de livraison commun
 
-Branche `handoff/experience-2027`, créée à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main` `b468ff3e`. Protocole à trois SHA et manifestes Cursor : `e038c11752ab41941184ed35f994d3e6e9d80e7b`. Elle ne contient pas cet assemblage. L'état de reprise est `docs/cursor/ETAT-ASSEMBLAGE-2027.md`. Aucune intégration nouvelle n'accompagne ce pointeur.
+Branche `handoff/experience-2027`, créée à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main` `b468ff3e`. Fiches des propriétaires enregistrées à `06b914c38851fee76a7a322f379aadf2c1b2635d`. Elle ne contient pas cet assemblage. L'état de reprise est `docs/cursor/ETAT-ASSEMBLAGE-2027.md`. Aucune intégration nouvelle n'accompagne ce pointeur.
