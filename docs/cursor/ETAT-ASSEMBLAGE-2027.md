@@ -23,22 +23,27 @@ Diagnostic de position : visible seulement si la position et le mode développeu
 
 ## En cours d'assemblage
 
-Rien. Les fiches des propriétaires sont sur `handoff/experience-2027` à `06b914c38851fee76a7a322f379aadf2c1b2635d` (PR #12 à #17). Aucune n'est PRÊT À INTÉGRER.
+Rien dans le produit. Les raccords des candidats sont écrits dans `docs/cursor/RACCORDS-CANDIDATS-2027.md`. Ils attendent une phrase PRÊT À INTÉGRER sur le SHA nommé.
 
-L-CL-08 refuse la validation esthétique de R10, R11 et R12. RV-13 se corrige chez Grok. L-CL-07 (`ListRow`) n'est pas reporté : il n'est pas audité. L-ML-04 et L-GK-08 annoncent des correctifs de SPORT-S-01/02 et GEO-S-01. Les anomalies restent ouvertes. Aucun fichier produit n'est ouvert.
+Les fiches des propriétaires sont sur `handoff/experience-2027`. Tip après relecture : `e89d1999eeea895029a90bb6e6d6e7fa621c56e4`. Les PR #12 à #17 sont recevables et déjà fusionnées dans cette branche documentaire. La file admissible est vide.
+
+L-CL-08 (`cf031a07`) demande des corrections esthétiques sur R10, R11 et R12. RV-13, RV-15 et RV-16 se corrigent chez Grok. RV-14 se corrige par L-CL-07 (`2dbbe2a0`, `ListRow`), après qualification. L-ML-04 et L-GK-08 annoncent des correctifs. SPORT-S-01, SPORT-S-02 et GEO-S-01 restent ouverts. Le tip Claude `9d3c8940` est un renvoi documentaire.
 
 ## En attente d'intégration
 
 Liste **Prêt à intégrer** sur `handoff/experience-2027` : vide.
 
-HEAD qui existent et qui ne sont pas autorisés :
+HEAD livrés et non autorisés. Le détail et les sept niveaux sont dans le bilan plus bas.
 
-| ID | HEAD actuel | Pourquoi il attend |
+| ID | Dernière livrée | Pourquoi il attend |
 | --- | --- | --- |
-| L-ML-03 | lab `1dcf7cdc` | l'audit bloque `325a322`. Le delta n'est pas réaudité |
-| L-GK-02 | lab `bb26a071` | l'audit a vu `31be421`, avec MA4-01 à verrouiller. Le commit qui l'annonce n'est pas réaudité |
+| L-ML-03 | lab `91d7f06` | l'audit bloque `325a322`. Le tip de branche est L-ML-04 `2e6cba8a`, non audité |
+| L-ML-04 | lab `2e6cba8a` | annonce de correctif SPORT-S-01/02. Non audité |
+| L-GK-02 | lab `bb26a071` | l'audit a vu `31be421`. MA4-01 annoncé, non réaudité. Le tip de branche est L-GK-08 |
 | L-GK-05 | ed `5df238e3` | delta MA-09 après `395d849` |
-| L-CL-04 | app `d254d001` | kit v1.3, R17, D1, D3, D6, D7. Non audité |
+| L-GK-08 | lab `50c70cfc` | annonce GEO-S-01. Non audité |
+| L-CL-04 à L-CL-07 | `d254d001` … `2dbbe2a0` | kits et `ListRow`. Non audités |
+| L-CL-08 | `cf031a07` | revue esthétique. R10–R12 non validés esthétiquement |
 
 ## Bloqué
 
@@ -66,6 +71,67 @@ GEO-S-01 n'est pas retiré. Texte : `docs/evidence/resume-2027-20261011/S-CI-RES
 | Instrumentation lancée | les 10 tests Outdoor | non lancée. `emulator-5554` hors ligne, `boot_completed` absent |
 | Banc desktop | 10 PNG clairs et 10 PNG sombres, 360 dp × 200 % | produits. Ce n'est pas un téléphone |
 | Galaxy | — | aucune exécution sur cette branche |
+
+## Bilan de reprise — 12 octobre 2026
+
+Têtes lues avant cette note : assemblage `0ec7b155afbb6befcb47e7ef13f735736a602ad9` (documents ; code produit `b51a5998`), livraison `06b914c38851fee76a7a322f379aadf2c1b2635d` puis registre réconcilié à `e89d1999eeea895029a90bb6e6d6e7fa621c56e4`. Audit inchangé : `409077c7`, cycle 4.
+
+### Contenu intégré
+
+Sept niveaux, tenus séparés. « JVM exécutés » veut dire exécutés par Cursor sur la branche d'assemblage, sauf mention. La compilation Android citée est `:app-ui:compileDebugAndroidTestKotlin` avec le SDK hors dépôt. Aucune ligne n'a de test instrumenté lancé. Aucune ligne n'a de validation Galaxy.
+
+| ID | SHA livré | SHA audité et verdict | SHA intégré | JVM exécutés | Compilation Android | Instrumentés lancés | Galaxy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| L-WK-01 | `66f0d047` | `66f0d047`, passation, aucune action (cycle 2) | base de la branche | non rejoués ici | non rejouée ici | non | non |
+| L-CU-01 | `58b196c5` | aucune | `37a4adbb` … `58b196c5` | ceux des fiches `LOT-*.md` | non rejouée dans cette reprise | non | non |
+| L-CU-02 | raccord `1fe7fde2` | `395d849` conforme avec réserves ; `5f205d2` conforme, moteur intégrable | `1fe7fde2`, écran inchangé | 14 Python, port Kotlin, admission, au lot d'alors | non dans cette reprise | non | non |
+| L-CU-03 | source `c469764d` | `c4415e1` EN ATTENTE DE PREUVES (lu, non exécuté) | `cd806d6f` | `Family12Test` 10/10, `PedagogyTest` 5/5, `content` 3/3 | non dans cette reprise | non. Robolectric famille 12 non exécuté par Cursor | non. Passage esthétique 1 du kit v1.1 |
+| L-CU-04 | source `c25aff04` | `c25aff04` PRÊT À INTÉGRER (cycle 4), puis assemblé. Audit : 37/37 scènes, 110/110 Robolectric, compilation des tests Android | `b51a5998` | `OutdoorPlanningTest` 12/12, `OutdoorPlanningBindingTest` 5/5 | succès | 10 tests compilés, non lancés. `emulator-5554` hors ligne | non. L-CL-08 : corrections esthétiques demandées |
+
+`5df238e3` (delta MA-09) n'est pas le SHA intégré de L-CU-02. Le kit v1.1 `637c6d55` est dans l'application via L-CU-04. Cycle 3 : conforme. Ce kit n'est pas une validation Galaxy.
+
+### File admissible
+
+Vide. Aucun SHA nouveau ne porte le mot PRÊT À INTÉGRER.
+
+Étudiés, préparés dans `docs/cursor/RACCORDS-CANDIDATS-2027.md`, laissés sur leurs branches :
+
+| ID | SHA livré | Pourquoi il attend |
+| --- | --- | --- |
+| L-ML-04 | `2e6cba8a` | non audité. Ne clôt pas SPORT-S-01 ni SPORT-S-02 |
+| L-GK-08 | `50c70cfc` | non audité. Ne clôt pas GEO-S-01 |
+| L-CL-07 | `2dbbe2a0` | non audité. Correctif RV-14, à reporter après qualification |
+| L-CL-04, L-CL-05, L-CL-06 | `d254d001`, `f7f97200`, `1118c20d` | kits et correctifs non audités |
+| L-CL-08 | `cf031a07` | revue esthétique. Rien à intégrer. R10–R12 non validés esthétiquement |
+| L-GK-09 | fiche sans code nouveau | ne ferme aucune demande |
+
+### Blocages
+
+| ID | Sujet | Responsable |
+| --- | --- | --- |
+| SPORT-S-01, SPORT-S-02 | digest, encore ouverts sur le SHA audité `881530f` | Mistral Lab, puis Mistral Audit sur `2e6cba8a` s'il le nomme |
+| GEO-S-01 | `.lock` lien. Texte conservé | Grok, puis Mistral Audit sur `50c70cfc` s'il le nomme |
+| Localisation Outdoor | campagne instrumentée rouge, 0 position, lab `0a588e9` | Grok |
+| MA4-01 | `MapStyleTest` au SHA audité `31be421`. Annonce à `bb26a071` non réaudité | Mistral Audit |
+| MA-09 | catalogue audité à `395d849`. Delta `5df238e3` non réaudité | Mistral Audit |
+| RV-13 | « Descendre » coupé. `ActionPair` chez Grok | Grok, puis audit, puis Cursor |
+| RV-14 | ellipse de `ListRow` | audit de L-CL-07, puis Cursor |
+| RV-15, RV-16 | guillemet, loupe | Grok |
+| L-ML-03 | audit BLOQUÉ sur `325a322`. Livré ensuite à `91d7f06` | Mistral Audit |
+| SEC-O2, G46-MAP-01/02/05, AI-01, HEALTH-01, P46-02 à P46-10 | ouverts, hérités | selon `KNOWN_ISSUES.md` |
+| MA4-04 | 10 instrumentés Outdoor non lancés | Cursor, quand un émulateur démarre |
+
+### Tests restants
+
+| Niveau | Reste à faire |
+| --- | --- |
+| JVM | rejouer, sur cette branche, les suites des SHA le jour où ils sont qualifiés. Les 1 514 JVM de L-ML-04 et les 5 JVM de L-GK-08 sont des déclarations d'auteur |
+| Compilation Android | déjà verte pour les 10 instrumentés Outdoor. À refaire après chaque report |
+| Instrumentés | `OutdoorPlanning2027InstrumentedTest` (9) et `OutdoorPositionDiagnosticInstrumentedTest` (1), compilés, non lancés |
+| Robolectric | famille 12, non exécuté par Cursor. Outdoor `c25aff04` : 110/110 par l'audit, non rejoués ici |
+| Rendus | passage 3 après RV-13 et L-CL-07 : 360×200 et 411×100, clair et sombre |
+| Galaxy | aucune session A à J de `docs/RECETTE-GALAXY-EXPERIENCE-2027.md` |
+| TalkBack | non exécuté |
 
 ## Reprise après interruption
 
