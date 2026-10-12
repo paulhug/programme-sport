@@ -5,6 +5,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import com.programmesport.*
 import com.programmesport.experience.training.*
 import java.time.ZoneId
@@ -74,7 +76,11 @@ class Training2027JourneyTest {
         val timers = TimerReader { t -> t.frozen?.let { it * 1000L } ?: (t.seconds * 1000L - (mono - t.mono)).coerceAtLeast(0) }
     }
 
-    private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null) = compose.setContent {
+    private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null,
+        fontScale: Float = 1f, frame: androidx.compose.ui.unit.DpSize? = null) = compose.setContent {
+        val d = androidx.compose.ui.platform.LocalDensity.current
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fontScale)) {
+        androidx.compose.foundation.layout.Box(frame?.let { androidx.compose.ui.Modifier.size(it) } ?: androidx.compose.ui.Modifier) {
         MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
             val s = store.session
             if (s.finished == null) TrainingLive2027(
@@ -85,6 +91,8 @@ class Training2027JourneyTest {
             else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
                 onClose = {}, openExercise = {}, send = store::send,
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
+        }
+        }
         }
     }
 
@@ -228,6 +236,44 @@ class Training2027JourneyTest {
         compose.onNodeWithTag("training-finish-body").assertTextEquals(
             "Seule la série validée sera comptée. 3 étapes non faites ne seront pas déclarées réalisées.")
         assertEquals(Stage.WORK, store.session.stage)
+    }
+
+    /**
+     * D4 (R17) : la boucle série / repos se joue au pouce, dans le tiers inférieur, sans mode à activer — minuteur d'une
+     * série minutée, − / + de la valeur la plus probable, « +30 s », pause et action principale. La pause n'est plus en haut.
+     */
+    @Test fun theSetAndRestLoopIsPlayedWithTheThumbAtTheBottom() {
+        val store = Store(); show(store)
+        val height = compose.onRoot().getBoundsInRoot().bottom
+        fun inThumbZone(tag: String) = assertTrue("$tag dans le tiers inférieur",
+            compose.onNodeWithTag(tag).getBoundsInRoot().top >= height * 2 / 3)
+        listOf("training-timer-start", "training-pause", "training-validate").forEach(::inThumbZone)
+        throughWarmup(store)
+        listOf("training-thumb-minus", "training-thumb-plus", "training-pause", "training-validate").forEach(::inThumbZone)
+        compose.onAllNodesWithTag("training-pause").assertCountEquals(1)
+        compose.onNodeWithTag("training-thumb-minus").performClick()
+        assertEquals("Le pas du pouce règle la même série que la carte", "7", text("training-reps-value"))
+        compose.onNodeWithTag("training-validate").assertTextContains("Valider · 7 rép.", substring = true)
+        bottom("training-validate")
+        listOf("training-extend", "training-pause", "training-ready").forEach(::inThumbZone)
+        compose.onNodeWithTag("training-extend").performClick()
+        assertTrue(store.sent.any { it is TrainingCommand.Act && it.kind == ActionKind.EXTEND })
+        compose.onNodeWithTag("training-pause").performClick()
+        compose.onNodeWithTag("training-paused").assertExists()
+        inThumbZone("training-resume")
+    }
+
+    /** Petit écran (360 × 640 dp) et police 200 % : la rangée du pouce tient sur une ligne, entière, dans la moitié basse. */
+    @Test fun onASmallScreenWithLargeTextTheThumbRowStaysOneLineAndReachable() {
+        val store = Store(); show(store, fontScale = 2f, frame = androidx.compose.ui.unit.DpSize(360.dp, 640.dp))
+        throughWarmup(store)
+        val row = compose.onNodeWithTag("training-thumb-row").getBoundsInRoot()
+        assertTrue("une seule ligne (${row.bottom - row.top})", row.bottom - row.top <= 64.dp)
+        assertTrue("dans la moitié basse", row.top >= 320.dp)
+        assertTrue("entière dans l'écran", compose.onNodeWithTag("training-validate").getBoundsInRoot().bottom <= 640.dp)
+        compose.onNodeWithContentDescription("Mettre la séance en pause").assertExists()
+        compose.onNodeWithTag("training-thumb-plus").performClick()
+        assertEquals("9", text("training-reps-value"))
     }
 
     @Test fun thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap() {

@@ -141,24 +141,31 @@ Suspendre » au centre.
 
 1. **Pas de « mode » à activer** : la séance vivante adopte la **zone du pouce pour tout le monde**. Un réglage caché
    ne serait jamais découvert ; la disposition une main ne retire rien aux deux mains.
-2. **Bas de l'écran (tiers inférieur) = agir** : action principale pleine largeur ≥ 56 dp (Valider la série / Passer
-   le repos / Reprendre) ; au-dessus, une rangée secondaire ≥ 56 dp : pas − / + de la valeur la plus probable à
-   corriger (répétitions, sinon secondes, sinon charge), « Pause », et pendant le repos « +30 s ». Les autres
-   réglages restent dans la carte de série.
-3. **Haut de l'écran = lire** : exercice, série n sur N, prescription, anneau de temps. Les commandes de l'en-tête
-   restent (doublon accepté pour la pause), sans y être nécessaires.
+2. **Bas de l'écran (tiers inférieur) = agir** : action principale pleine largeur ≥ 56 dp (Valider la série / Je suis
+   prêt / Reprendre) ; au-dessus, la **rangée du pouce** ≥ 56 dp : pendant une série, − / + de la valeur la plus
+   probable à corriger (répétitions, sinon durée, sinon distance, sinon charge) — ou, pour une série minutée,
+   « Démarrer / Reprendre / Suspendre le minuteur » ; pendant le repos, « +30 s » ; partout où elle est permise,
+   « Pause ». Les autres réglages restent dans la carte de série (le pas du pouce règle la même série).
+3. **Haut de l'écran = lire** : exercice, série n sur N, prescription, anneau de temps. La pause **quitte** l'en-tête
+   (pas de doublon) ; « Remettre au départ » le minuteur, plus rare, reste près de l'anneau.
 4. **Gestes** : aucune validation par glissement ni appui long ; un toucher explicite valide (grille des gestes :
    « S prochaine étape si sans validation tacite »). Haptique sur la validation et la fin du repos, comme aujourd'hui.
-5. **Grand texte** : la rangée secondaire passe sur deux lignes au plus ; au-delà, « Plus » ouvre la feuille d'outils
-   existante. La barre d'action ne masque jamais le focus (le contenu défile au-dessus).
+5. **Grand texte** : la rangée du pouce reste **sur une ligne** — la valeur seule (« 7 rép. », son nom reste dit à
+   TalkBack) et la pause en icône (« Mettre la séance en pause ») ; la barre d'action ne masque jamais le focus (le
+   contenu défile au-dessus).
 6. **R18 vocal** : hors de cette décision ; faisabilité à établir par Cursor, rien à promettre à l'écran.
 
 **Répartition.** `Training2027.kt` est un composant Claude : **Claude implémente R17** (pas de modification concurrente).
 Livraison sur une révision postérieure à la référence d'audit. Mistral Lab : rien à faire pour R17. Cursor : aucun nouvel argument d'hôte ; mesure d'atteinte au pouce sur Galaxy
 (une main, police maximale) lors de sa recette.
 
-**Critères propres.** Toutes les actions de la boucle série / repos accessibles dans le tiers inférieur à
-360 × 640 dp ; cibles ≥ 56 dp ; TalkBack : ordre de lecture haut → bas puis actions ; mouvement réduit respecté.
+**Critères propres.** Toutes les actions de la boucle série / repos dans le tiers inférieur (texte normal) ; à
+360 × 640 dp et police 200 %, rangée du pouce sur une ligne, dans la moitié basse, barre entière à l'écran ; cibles
+≥ 56 dp ; TalkBack : ordre de lecture haut → bas puis actions ; mouvement réduit respecté.
+
+**Livré** (révision postérieure à l'audit, voir `docs/cursor/HANDOFF-CLAUDE-POST-AUDIT.md` §R17) : `ThumbRow`,
+`ThumbStepper`, `ThumbTimer` dans `Training2027.kt` ; parcours `Training2027JourneyTest` :
+`theSetAndRestLoopIsPlayedWithTheThumbAtTheBottom`, `onASmallScreenWithLargeTextTheThumbRowStaysOneLineAndReachable`.
 
 ---
 

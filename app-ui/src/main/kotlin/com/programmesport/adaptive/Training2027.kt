@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -194,7 +195,7 @@ internal fun TrainingLive2027(
             }
             }
         }
-        BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
+        BottomAction(scene, draft, { draft = it }, inventory, timers, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
     }
     if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
@@ -245,11 +246,8 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                     maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             }
         }
-        // La pause garde ses mots ; si elle ne laisse plus de place au titre, elle passe dessous.
-        if (scene.actions.pause) LabelAndTrailing(Modifier.weight(1f), labelShare = .35f, stackedGap = 6.dp, label = title) {
-            FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE)) }, enabled = !busy,
-                contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.testTag("training-pause")) { Text("Mettre en pause") }
-        } else Box(Modifier.weight(1f)) { title() }
+        // La pause est dans la zone du pouce (D4) : l'en-tête ne sert qu'à lire.
+        Box(Modifier.weight(1f)) { title() }
         IconButton(openTools, Modifier.testTag("training-tools")) {
             Icon(SportIcons.More, "Outils de séance : adapter, signaler, terminer", Modifier.size(22.dp))
         }
@@ -523,9 +521,9 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
 }
 
 @Composable
-private fun RoundButton(text: String, description: String, enabled: Boolean, tag: String, onClick: () -> Unit) {
+private fun RoundButton(text: String, description: String, enabled: Boolean, tag: String, size: Dp = 52.dp, onClick: () -> Unit) {
     FilledTonalButton(onClick, enabled = enabled, shape = CircleShape, contentPadding = PaddingValues(0.dp),
-        modifier = Modifier.size(52.dp).semantics { contentDescription = description }.testTag(tag)) {
+        modifier = Modifier.size(size).semantics { contentDescription = description }.testTag(tag)) {
         Text(text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -621,13 +619,8 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
     TimerEndCue(f.workTimer, if (f.workTimer == null) null else remaining, rest = false)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TimeRing(remaining, f.workTimer?.seconds ?: target, if (f.step.perSide) "un côté" else "durée prévue", "training-work-timer")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (scene.actions.startTimer) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.START_TIMER)) }, enabled = !busy,
-                modifier = Modifier.testTag("training-timer-start")) { Text(if (f.workTimer == null) "Démarrer" else "Reprendre") }
-            if (scene.actions.pauseTimer && (remaining ?: 0) > 0) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE_TIMER)) }, enabled = !busy,
-                modifier = Modifier.testTag("training-timer-pause")) { Text("Suspendre") }
-            if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy) { Text("Remettre au départ") }
-        }
+        // Démarrer et suspendre sont dans la zone du pouce (D4) ; remettre au départ, plus rare, reste ici.
+        if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy) { Text("Remettre au départ") }
         Text(when {
             remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remettez-le au départ si besoin."
             remaining == 0L -> "Temps prévu écoulé. Indiquez ce que vous avez fait, puis validez."
@@ -652,8 +645,6 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
             remaining == 0L -> "Repos prévu terminé. Reprenez quand vous êtes prêt."
             else -> "Rien n'avance tout seul : la suite attend votre signal."
         }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("training-rest-state"))
-        if (scene.actions.extend) OutlinedButton({ send(TrainingCommand.Act(ActionKind.EXTEND)) }, enabled = !busy,
-            modifier = Modifier.testTag("training-extend")) { Text("+30 s") }
         LastSetRow(scene, busy, send)
         f.next?.let { NextCard(it, openExercise) }
     }
@@ -821,10 +812,13 @@ private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () ->
     }
 }
 
-/** L'action principale du moment, toujours à la même place, sous le pouce. */
+/**
+ * L'action principale du moment, toujours à la même place, sous le pouce ; au-dessus, la rangée du pouce (D4) : ce
+ * qu'on touche pendant la boucle série / repos sans aller chercher le haut de l'écran. Aucun mode à activer.
+ */
 @Composable
-private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
-    send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
+private fun BottomAction(scene: LiveScene, draft: SetDraft?, change: (SetDraft) -> Unit, inventory: List<Equipment>, timers: TimerReader,
+    confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit, send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
     Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (confirmFinish) {
@@ -841,6 +835,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                 }
                 return@Column
             }
+            ThumbRow(scene, draft, change, inventory, timers, busy, send, now)
             when (val f = scene.focus) {
                 is Focus.Work -> {
                     val d = draft ?: f.draft
@@ -870,5 +865,98 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                 is Focus.Closed -> Unit
             }
         }
+    }
+}
+
+/** Une valeur réglable au pouce : la plus probable à corriger pour cette série. */
+private class ThumbValue(val labelFr: String, val valueFr: String, val minus: (() -> Unit)?, val plus: (() -> Unit)?)
+
+/** Répétitions, sinon durée, sinon distance, sinon charge : ce qui change le plus souvent d'une série à l'autre. */
+private fun thumbValue(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>): ThumbValue? {
+    d.reps?.let { r ->
+        return ThumbValue("Répétitions${if (d.perSide) " par côté" else ""}", "$r rép.", if (r > 1) ({ change(d.stepReps(-1)) }) else null, { change(d.stepReps(1)) })
+    }
+    d.seconds?.let { sec ->
+        return ThumbValue("Durée${if (d.perSide) " par côté" else ""}", com.programmesport.HumanDuration.seconds(sec.toLong(), com.programmesport.HumanDuration.Precision.SECONDS),
+            if (sec > 5) ({ change(d.stepSeconds(-5)) }) else null, { change(d.stepSeconds(5)) })
+    }
+    d.distanceM?.let { m ->
+        return ThumbValue("Distance", Prescriptions.distanceFr(m), if (m > 50) ({ change(d.withDistance(m - 50)) }) else null, { change(d.withDistance(m + 50)) })
+    }
+    if (!d.loadAdjustable) return null
+    val down = LoadSteps.next(d.load, inventory, up = false)
+    val up = LoadSteps.next(d.load, inventory, up = true)
+    return ThumbValue("Charge", Prescriptions.loadParts(d.load).first, down?.let { { change(d.withLoad(it)) } }, up?.let { { change(d.withLoad(it)) } })
+}
+
+/**
+ * La rangée du pouce (D4) : pendant la série, − / + de la valeur la plus probable (ou le minuteur d'une série minutée) ;
+ * pendant le repos, « +30 s » ; partout où elle est permise, la pause. Cibles de 56 dp ; au grand texte, la valeur
+ * seule (son nom reste dit à TalkBack) et la pause en icône, pour tenir sur une ligne.
+ */
+@Composable
+private fun ThumbRow(scene: LiveScene, draft: SetDraft?, change: (SetDraft) -> Unit, inventory: List<Equipment>, timers: TimerReader,
+    busy: Boolean, send: (TrainingCommand) -> Unit, now: () -> Long) {
+    val f = scene.focus
+    val large = largeText()
+    val lead: (@Composable RowScope.() -> Unit)? = when (f) {
+        is Focus.Work -> {
+            val d = draft ?: f.draft
+            if (f.step.timed && d.targetSeconds != null) ({ ThumbTimer(scene, f, timers, busy, send, now) })
+            else thumbValue(d, change, inventory)?.let { v -> { ThumbStepper(v, large) } }
+        }
+        is Focus.Rest -> if (scene.actions.extend) ({
+            OutlinedButton({ send(TrainingCommand.Act(ActionKind.EXTEND)) }, enabled = !busy,
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("training-extend")) { Text("+30 s") }
+        }) else null
+        else -> null
+    }
+    if (lead == null && !scene.actions.pause) return
+    Row(Modifier.fillMaxWidth().testTag("training-thumb-row"), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lead != null) lead() else Spacer(Modifier.weight(1f))
+        if (scene.actions.pause) {
+            val pause = { send(TrainingCommand.Act(ActionKind.PAUSE)) }
+            if (large) FilledTonalButton(pause, enabled = !busy, shape = CircleShape, contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(56.dp).semantics { contentDescription = "Mettre la séance en pause" }.testTag("training-pause")) {
+                Icon(SportIcons.Pause, null, Modifier.size(30.dp))
+            } else FilledTonalButton(pause, enabled = !busy, modifier = Modifier.heightIn(min = 56.dp)
+                .semantics { contentDescription = "Mettre la séance en pause" }.testTag("training-pause")) { Text("Pause") }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.ThumbStepper(v: ThumbValue, large: Boolean) {
+    Row(Modifier.weight(1f).semantics(mergeDescendants = true) {
+        contentDescription = "${v.labelFr} : ${v.valueFr}"
+        customActions = listOfNotNull(
+            v.minus?.let { CustomAccessibilityAction("Diminuer") { it(); true } },
+            v.plus?.let { CustomAccessibilityAction("Augmenter") { it(); true } },
+        )
+    }.testTag("training-thumb"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RoundButton("−", "Diminuer : ${v.labelFr.lowercase()}", v.minus != null, "training-thumb-minus", 56.dp) { v.minus?.invoke() }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (!large) Text(v.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FitText(v.valueFr, MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("training-thumb-value"))
+        }
+        RoundButton("+", "Augmenter : ${v.labelFr.lowercase()}", v.plus != null, "training-thumb-plus", 56.dp) { v.plus?.invoke() }
+    }
+}
+
+/** Démarrer, reprendre ou suspendre le minuteur d'une série minutée, sous le pouce ; il ne remplit ni ne valide la série. */
+@Composable
+private fun RowScope.ThumbTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy: Boolean, send: (TrainingCommand) -> Unit, now: () -> Long) {
+    val tick = rememberTick(now = now)
+    val remaining = f.workTimer?.let { t -> tick.let { timers.remainingMillis(t) } }
+    when {
+        scene.actions.startTimer -> FilledTonalButton({ send(TrainingCommand.Act(ActionKind.START_TIMER)) }, enabled = !busy,
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("training-timer-start")) {
+            Text(if (f.workTimer == null) "Démarrer le minuteur" else "Reprendre le minuteur", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        scene.actions.pauseTimer && (remaining ?: 0) > 0 -> FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE_TIMER)) }, enabled = !busy,
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("training-timer-pause")) { Text("Suspendre le minuteur", textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        else -> Spacer(Modifier.weight(1f))
     }
 }
