@@ -97,6 +97,29 @@ corrige RV-13 et que l'audit a qualifié, le report de CL-12 par Cursor, de nouv
 clair et sombre) et 411 dp × 100 %. RV-15 et RV-16 ne bloquent pas. Ce verdict esthétique n'est ni Validé Android ni
 Validé Galaxy.
 
+## Passage 3 — préparation (2026-10-13), verdict non rendu
+
+**Pas de verdict.** Le passage 3 se rend sur l'assemblage Cursor qui contient à la fois le correctif Grok et le
+`ListRow` de L-CL-07. Au 2026-10-13, l'assemblage `b51a5998` contient encore `c25aff04` (avant correctif) et
+L-CL-07 n'est pas reporté. Ce qui suit est une lecture de code, pas une revue de rendu.
+
+**Pré-lecture de `grok/ui-2027-outdoor-cursor` `5720ba9b` (L-GK-10, non audité)**, diff contre `c25aff04` :
+
+| Écart | Remède demandé au passage 2 | Lu dans le code | Reste à voir sur le rendu assemblé |
+| --- | --- | --- | --- |
+| RV-13 | « Monter » / « Descendre » dans `ActionPair` | `LongRoutes2027.kt` : `Row` remplacé par `ActionPair(start, end)`, cibles 48 dp et étiquettes inchangées | « Descendre » entier à 360 dp × 200 %, empilement propre, aucun bouton plus haut que l'autre sans raison |
+| RV-15 | guillemets français insécables | `OutdoorPlanning.kt` : `« … »` pour la recherche en cours et le vide | « Recherche de « Annecy » » sans guillemet orphelin en fin de ligne |
+| RV-16 | icône de l'univers Outdoor pour un lieu | `PlaceSearch2027.kt` : `SportIcons.Routes` | même icône et même couleur que les autres lignes Outdoor |
+| RV-14 | `ListRow` sans troncature (Claude, L-CL-07 `2dbbe2a0`) | non concerné par ce SHA | sous-titres entiers dans R10 et R12, hauteur de ligne accrue voulue (kit v1.5 §3) |
+
+Les remèdes sont ceux du passage 2, sans écart de méthode. Aucun écart nouveau n'est lu dans ce diff.
+
+**Matière attendue de Cursor pour rendre le verdict** : SHA assemblé contenant `5720ba9b` (ou un descendant audité)
+et L-CL-07 ; captures Robolectric ou appareil de R10, R11, R12, clair et sombre, 360 dp × 200 % et 411 dp × 100 % ;
+pour R11, une étape au milieu de la liste (les deux boutons actifs) et la première (« Monter » inactif). Vigilance
+signalée par l'audit (P3) : les écrans Journal et Sources de Mistral Lab emploient aussi `ListRow` ; leurs captures
+après report de L-CL-07 entrent dans le même passage.
+
 ## Protocole des passages suivants (à partir de la v1.2 du kit)
 
 **Ordre.** (1) Mistral Audit contrôle techniquement un lot ; (2) le développeur corrige les anomalies confirmées ;
