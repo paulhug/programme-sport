@@ -23,7 +23,7 @@ Diagnostic de position : visible seulement si la position et le mode développeu
 
 ## En cours d'assemblage
 
-Les fiches et le cycle 5 sont sur `handoff/experience-2027` à `a521edc098598b81a61f5cce2e6b01d38b90ee99`.
+Les fiches, le cycle 5 et le raccord d'empreinte sont sur `handoff/experience-2027` à `e8970c678ba9d1b1c1842243928ccadc5eafccb0`. L'empreinte elle-même est le commit `86ca44006d19924878d814db6b180fc6931abf1d` de cette branche.
 
 Entré dans l'application : la référence d'admission du catalogue qualifié `5df238e3`, puis l'empreinte `SportInputDigest` du SHA `2e6cba8`. Détail : `docs/cursor/PREUVE-RACCORD-DIGEST-20261012.md`. `DailySelector` inchangé. Écrans R10–R12 inchangés. Le reste du moteur et les écrans Compose de ce SHA ne sont pas copiés.
 
