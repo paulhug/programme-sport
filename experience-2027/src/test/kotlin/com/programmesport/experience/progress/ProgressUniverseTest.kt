@@ -1,6 +1,7 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
+import com.programmesport.ActivityState
 import com.programmesport.Block
 import com.programmesport.Load
 import com.programmesport.LoadKind
@@ -39,6 +40,10 @@ class ProgressUniverseTest {
         val home = ProgressUniverse.home(inputs(activities, listOf(TestResult("t1", "pullup_max", 7.0, now - 50 * day, true, true),
             TestResult("t2", "pullup_max", 9.0, now - 5 * day, true, true))))
         assertEquals("6 activités réalisées", home.facts.activitiesFr)
+        val partial = bench("partial", 1, listOf(6), 60.0).copy(state = ActivityState.PARTIAL)
+        val abandoned = run("left", 1, 3.0, 900).copy(state = ActivityState.ABANDONED, sets = emptyList())
+        val mixed = ProgressUniverse.home(inputs(activities + partial + abandoned))
+        assertEquals("6 activités réalisées · 1 partielle", mixed.facts.activitiesFr)
         assertEquals(listOf("Course", "Force et exercices", "Tests"), home.groups.map { it.titleFr })
         val runLine = home.groups[0].lines.single()
         assertEquals("5 km à 5:12 /km", runLine.latestFr)

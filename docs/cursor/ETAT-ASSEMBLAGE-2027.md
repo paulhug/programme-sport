@@ -7,6 +7,14 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, santé longitudinale et journal fidèle
+
+HEAD de départ vérifié : `466d4844d8f00e5d2d73351a096dcc96aedc2798`, égal au distant, arbre propre. L-GK-17 et L-CL-11 restent en place. Le cycle 15 (PR #44, `54769444`) autorise le raccord de L-CL-12 et juge L-CL-13 conforme. Le défaut statistique M1 du laboratoire n'est pas celui des compteurs du produit à `7568295`. L-ML-11 `8701049` n'est pas appliqué.
+
+Santé : `HealthHistory` et `HealthHistory2027` viennent de `6284765bf6384c76d0d0189c83305c305daa930e`. Année, mois et jour ; périodes incomplètes ; trop dense, archive modifiée, annulation déjà portée par le Host. `Health2027.kt` et l'agrégation 717 requêtes ne sont pas repris. Journal : `ActivityOutcome` de `b688db1502e2d6af5def7ebe5c1f6b3510b8a7b2` sur l'accueil Entraînement, le bilan, Aujourd'hui, Progrès et l'historique. Une partielle n'est pas présentée comme terminée. Le parcours Robolectric relit Room puis compose `HistoryScreen`.
+
+Preuve : `docs/cursor/PREUVE-EXPERIENCE-RACCORD-20261012.md`. Comparaison L-ML-11 : `docs/cursor/COMPARAISON-L-ML-11-8701049.md`. Recette privée : `docs/cursor/RECETTE-GALAXY-PRIVEE-20261012.md`. G46-AI-01 reste ouvert. Aucune APK.
+
 ## Checkpoint — 12 octobre 2026, routage montagne et première utilisation
 
 HEAD de départ vérifié : `7568295a8b657197f9234216c693b1120e20bc6f`, égal au distant, arbre propre. Le journal de `525746d` reste en place. `SportHistory` et `JournalScenes` ne sont pas dans le produit et ne sont pas corrigés ici. L-ML-11 est le correctif dédié. Les compteurs ne sont pas présentés comme validés pour la bêta.

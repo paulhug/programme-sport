@@ -6,6 +6,7 @@ import com.programmesport.Step
 import com.programmesport.anatomy.AnatomyV2
 import com.programmesport.anatomy.HighlightRole
 import com.programmesport.editorial.EditorialCorpus
+import com.programmesport.experience.journal.ActivityOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -136,6 +137,12 @@ class TodayComposerTest {
         val yesterday = scene.pages[1] as DayPage.Past
         assertEquals("3 activités · 45 min vérifiées · 1 à relire", yesterday.summaryFr)
         assertEquals(listOf("45 min", "durée non renseignée", "données à relire"), yesterday.activities.map { it.detailFr })
+        val faithful = composer.compose(input(
+            DayActivity("p", today.minusDays(1), "Musculation", 1200, outcome = ActivityOutcome.PARTIAL),
+            DayActivity("c", today.minusDays(1), "Course", 1800, corrected = true),
+        ))
+        val lines = (faithful.pages[1] as DayPage.Past).activities.map { it.detailFr }
+        assertEquals(listOf("partiellement réalisée · 20 min", "30 min · corrigée"), lines)
         assertEquals("nemo-swimming", yesterday.epigraph!!.line.entryId) // la phrase réellement montrée ce jour-là
         assertNull((scene.pages[0] as DayPage.Past).epigraph) // pas d'historique : pas de phrase inventée
         val next = scene.pages[3] as DayPage.Next

@@ -6,6 +6,7 @@ import com.programmesport.experience.training.SessionScores
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.training.*
 
 /** Destinations de l'univers Entraînement (mêmes clés que la navigation de l'application). */
@@ -124,10 +126,11 @@ internal fun TrainingHome2027(
         scene.recent.forEach { r ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { openRecap(r.sessionId) }.padding(vertical = 8.dp)
                 .semantics(mergeDescendants = true) { }.testTag("training-home-recent-${r.sessionId}"),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(if (r.complete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline))
+                verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val titleLine = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.titleMedium.lineHeight.toDp() }
+                Box(Modifier.heightIn(min = titleLine), contentAlignment = Alignment.Center) { OutcomeDot(r.outcome) }
                 Column(Modifier.weight(1f)) {
-                    Text(r.nameFr, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.nameFr, style = MaterialTheme.typography.titleMedium)
                     Text("${r.dayFr} · ${r.outcomeFr} · ${r.setsFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -169,6 +172,17 @@ private fun MiniFrieze(blocks: List<PreviewBlock>) {
         val gap = 3.dp.toPx()
         blocks.forEachIndexed { i, b ->
             drawRoundRect(colors[i], Offset(size.width * b.start, 0f), Size((size.width * (b.end - b.start) - gap).coerceAtLeast(2f), size.height), CornerRadius(5f))
+        }
+    }
+}
+
+@Composable
+internal fun OutcomeDot(outcome: ActivityOutcome, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Box(modifier.size(10.dp).clip(CircleShape).border(1.5.dp, if (outcome.setsAreFacts) c.primary else c.outline, CircleShape)) {
+        when {
+            outcome.countsAsSession -> Box(Modifier.matchParentSize().background(c.primary))
+            outcome.setsAreFacts -> Box(Modifier.fillMaxHeight().fillMaxWidth(.5f).background(c.primary))
         }
     }
 }

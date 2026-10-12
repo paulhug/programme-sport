@@ -78,6 +78,7 @@ import com.programmesport.editorial.EditorialCorpus
 import com.programmesport.editorial.EditorialEntry
 import com.programmesport.editorial.QuoteSheet
 import com.programmesport.experience.discovery.FirstUseFacts
+import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
 import com.programmesport.experience.training.LivePresence
@@ -175,8 +176,9 @@ internal fun Today2027(
 
     val names = remember(vm.pack) { vm.pack.exercises.associate { it.id to it.fr } }
     val activities = remember(state.activities, zone) {
-        state.activities.filter { ActivityFacts.isObserved(it) }.map { a ->
-            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport)
+        state.activities.filter { ActivityFacts.isObserved(it) }.mapNotNull { a ->
+            val outcome = ActivityOutcome.of(a.state.name) ?: return@mapNotNull null
+            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome, a.corrected)
         }
     }
     val sessions = calculation.value?.second?.sessions.orEmpty()

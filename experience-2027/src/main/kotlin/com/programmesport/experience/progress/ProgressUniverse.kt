@@ -15,6 +15,7 @@ import com.programmesport.HumanDuration
 import com.programmesport.ReviewState
 import com.programmesport.TestProtocol
 import com.programmesport.TestResult
+import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.programs.ProgramsHub
 import com.programmesport.experience.training.Prescriptions
 import com.programmesport.number
@@ -103,6 +104,18 @@ object ProgressUniverse {
     private fun needsReview(a: Activity) = a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()
     fun paceFr(secondsPerKm: Double): String = Math.round(secondsPerKm).toInt().let { "%d:%02d /km".format(it / 60, it % 60) }
 
+    /** « 3 activités réalisées · 1 partielle » : une partielle n'est jamais comptée réalisée. */
+    private fun activitiesFr(activities: List<Activity>): String {
+        val done = activities.count { ActivityFacts.isCompleted(it) }
+        val partial = activities.count { ActivityOutcome.of(it.state.name) == ActivityOutcome.PARTIAL }
+        val head = when (done) {
+            0 -> if (partial == 0) "Aucune activité" else "Aucune activité réalisée entièrement"
+            1 -> "1 activité réalisée"
+            else -> "$done activités réalisées"
+        }
+        return head + if (partial > 0) " · $partial partielle${if (partial > 1) "s" else ""}" else ""
+    }
+
     fun home(input: ProgressInputs): ProgressHomeScene {
         val now = input.now.toEpochMilli()
         val today = input.now.atZone(input.zone).toLocalDate()
@@ -111,14 +124,13 @@ object ProgressUniverse {
         val start: LocalDate = input.period.days?.let { today.minusDays(it - 1) } ?: firstDay
         val from = start.atStartOfDay(input.zone).toInstant().toEpochMilli()
         val inPeriod = observed.filter { it.at >= from }
-        val completedInPeriod = inPeriod.count { ActivityFacts.isCompleted(it) }
         val known = inPeriod.filterNot(::needsReview).mapNotNull { it.duration }
         val missing = inPeriod.count { !needsReview(it) && it.duration == null }
         val review = inPeriod.count(::needsReview)
         val days = inPeriod.map { Instant.ofEpochMilli(it.at).atZone(input.zone).toLocalDate() }.distinct().size
         val facts = ProgressFacts(
             "${DATE.format(start)} → ${DATE.format(today)}",
-            when (completedInPeriod) { 0 -> if (inPeriod.isEmpty()) "Aucune activité" else "Aucune séance entièrement réalisée"; 1 -> "1 activité réalisée"; else -> "$completedInPeriod activités réalisées" },
+            activitiesFr(inPeriod),
             when (days) { 0 -> "aucun jour actif"; 1 -> "1 jour actif"; else -> "$days jours actifs" },
             known.takeIf { it.isNotEmpty() }?.let { HumanDuration.seconds(it.sum()) },
             listOfNotNull(

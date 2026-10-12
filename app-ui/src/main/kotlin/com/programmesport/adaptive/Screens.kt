@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.Clock
 import java.util.UUID
 
@@ -168,7 +169,14 @@ fun HistoryScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(SportIcons.Today, null, tint = MaterialTheme.colorScheme.primary)
                         Text(sports[a.sport] ?: a.sport, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        Text(ActivityFacts.shortFr(a.state), style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            listOfNotNull(
+                                ActivityOutcome.of(a.state.name)?.titleFr ?: ActivityFacts.shortFr(a.state),
+                                ActivityOutcome.CORRECTED_FR.takeIf { a.corrected },
+                            ).joinToString(" · "),
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.testTag("activity-history-state-${a.id}"),
+                        )
                     }
                     Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(

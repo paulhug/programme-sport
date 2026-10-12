@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.programmesport.*
+import com.programmesport.experience.journal.ActivityOutcome
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -158,7 +159,8 @@ internal fun activityNeedsReview(activity: Activity) =
     val stamp = activityDateLabel(activity)
     FormDialog("Séance et sources", dismiss) {
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
-            Overline("Activité ${ActivityFacts.sentenceFr(activity.state)}")
+            Overline("Activité " + (ActivityOutcome.of(activity.state.name)?.labelFr ?: ActivityFacts.sentenceFr(activity.state)))
+            if (activity.corrected) Text("Corrigée après enregistrement", Modifier.testTag("activity-record-corrected"), style = MaterialTheme.typography.labelLarge)
             Text(sports[activity.sport] ?: activity.sport, style=MaterialTheme.typography.headlineLarge)
             Text(stamp, Modifier.testTag("activity-record-time"), style=MaterialTheme.typography.titleMedium)
             Text("${contextLabel(activity.context)} · ${activity.zone}", style=MaterialTheme.typography.bodyMedium)

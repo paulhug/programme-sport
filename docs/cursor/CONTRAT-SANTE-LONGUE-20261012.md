@@ -94,4 +94,4 @@ Sur le chemin d'agrégation, pas seulement sur le progrès du résumé : une cor
 
 ## Présentation multi-années
 
-L-CL-11 (`ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7`) est qualifié sous conditions au cycle 11. C'est une première utilisation, pas cet écran. La mémoire des indications fermées n'est pas branchée. L-CL-12 (code `6284765`, fiche `d13e573`) est en correction demandée : le Host du produit distingue `TooDense` et `Refused`, l'écran Claude n'est pas importé, et ce diff attend une relecture. Les 717 requêtes et 542 ms restent ceux de `c987cbbc`.
+L-CL-11 (`ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7`) est sur Aujourd'hui. L-CL-12 (code `6284765`, fiche `d13e573`) est raccordé après le cycle 15 : moteur `HealthHistory` et écran `HealthHistory2027`. Le Host distinguait déjà `TooDense` et `Refused`. `Health2027.kt` n'est pas remplacé. Les 717 requêtes et 542 ms restent ceux de `c987cbbc`.

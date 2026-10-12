@@ -4,6 +4,7 @@ import com.programmesport.Block
 import com.programmesport.HumanDuration
 import com.programmesport.anatomy.ExerciseAnatomyCatalog
 import com.programmesport.editorial.EditorialEntry
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.Duration
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -128,11 +129,13 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     }
 
     private fun lines(acts: List<DayActivity>) = acts.map { a ->
-        ActivityLine(a.id, a.sportFr, when {
+        val state = if (a.outcome == ActivityOutcome.COMPLETED) null else a.outcome.labelFr
+        val facts = when {
             a.needsReview -> "données à relire"
             a.seconds != null -> HumanDuration.seconds(a.seconds)
             else -> "durée non renseignée"
-        }, a.needsReview)
+        }
+        ActivityLine(a.id, a.sportFr, listOfNotNull(state, facts, ActivityOutcome.CORRECTED_FR.takeIf { a.corrected }).joinToString(" · "), a.needsReview)
     }
 
     // ------------------------------------------------------------------ Rythme
