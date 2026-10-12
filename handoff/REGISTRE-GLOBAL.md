@@ -43,13 +43,19 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-GK-12 | `05a4076`, code `070a9a0` | `05a4076` | PRÊT À INTÉGRER (cycle 8) | géométrie sur l'assemblage. Manifeste inchangé. Pas Galaxy |
 | L-ML-05 | `de188529` | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` de plus que `2e6cba8` | aucune copie. La référence lab est ce SHA. `3d87993` n'est pas ce verdict |
 | L-ML-06 | `1a3c230` | `1a3c230` | PRÊT À INTÉGRER comme banc (cycle 8). Usage production interdit | aucune. `SportLoop` n'est pas appelé |
-| L-ML-07 | `f6b78da` | `f6b78daf0f7cb355d9cfb83495ef60e00afbcd03` | PRÊT À INTÉGRER (cycle 9). JVM. Plafond 150 min et grip sans attempt | aucune. Pas copié : L-ML-08 change la frontière, L-ML-09 et L-ML-10 n'ont pas de verdict |
-| L-ML-08 | `68316e9` | aucune | non audité. Hors verdict du cycle 8 | aucune |
-| L-ML-09 | `321195f` | aucune | non audité. L'auteur écrit « qualification indépendante en attente ». Le journal d'une séance abandonnée n'est pas recopié | aucune. `SessionReducer` du produit n'est pas modifié |
-| L-ML-10 | `525746d`, tip `cc71eb7` | aucune | non audité. L'auteur écrit « qualification indépendante en attente » | aucune. Les contre-tests Android ne sont pas commencés |
+| L-ML-07 | `f6b78da` | `f6b78daf0f7cb355d9cfb83495ef60e00afbcd03` | PRÊT À INTÉGRER (cycle 9). JVM. Plafond 150 min et grip sans attempt | couvert par `7568295a` via `525746d`. Le commit `f6b78da` n'est pas recopié seul |
+| L-ML-08 | `68316e9` | `68316e9f1c147e9d95aaaf0fdf4f8a72c1b7f216` | PRÊT À INTÉGRER (cycle 10), couvert par `525746d` | `7568295a` : frontière 21 km, plus longue sortie démontrée |
+| L-ML-09 | `321195f` | `321195fcea3d24340c053bd007963ee7bc28f8b9` | PRÊT À INTÉGRER (cycle 10), couvert par `525746d` | `7568295a` : sept états, `PARTIAL`, `ABANDONED`, `corrected` |
+| L-ML-10 | `525746d`, tip `cc71eb7` | `525746d286df6ce9e21462ed87dfc2e57f9972c1` | PRÊT À INTÉGRER (cycle 10). SHA sportif unique. 78 tests JVM du lab, pas une validation Android | `7568295a`. JVM produit 7/7. Robolectric 6/6, SQLite de framework |
 | L-CL-09 | `102f8289`, code `9ac41cd5` | `102f8289` | PRÊT À INTÉGRER pour l'Experience de cette branche (cycle 8). Le `MainActivity` du produit n'est pas celui-là | aucune. Report fichier par fichier non fait |
 | L-CL-10 | `9bcd1c7e`, code CL-13 `89524b4d` | `89524b4de2f4e0e11f4c477661a76807c9239ea7` pour CL-13 | CL-13 PRÊT À INTÉGRER (cycle 9). Revue passage 3 vérifiée, pas Validé Android ni Validé Galaxy | `31d98f68` : `ListRow` et `DesignSystemJourneyTest` seulement |
-| L-GK-13 | `2e4f60e`, code `e1ab2ac` | `2e4f60edff0f950d26ded804cb05a2b41eb4dd26` | PRÊT À INTÉGRER (cycle 9). JVM 82/82. Lac = étendue non confirmable | `31d98f68` : chaîne sur l'écran de parcours du produit. Géocodeur IGN existant. Pas le lab entier. Commits après `2e4f60e` non repris |
+| L-GK-13 | `2e4f60e`, code `e1ab2ac` | `2e4f60edff0f950d26ded804cb05a2b41eb4dd26` | PRÊT À INTÉGRER (cycle 9). JVM 82/82. Lac = étendue non confirmable | `31d98f68`, toujours dans `7568295a` : chaîne sur l'écran de parcours du produit. Géocodeur IGN existant. Pas le lab entier |
+| L-CL-11 | `ae7b4e7` | `ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7` | PRÊT À INTÉGRER sous conditions (cycle 11). La mémoire réelle est à Cursor | aucune. `PreferencesFirstUseMemory` n'est pas branché |
+| L-CL-12 | fiche `d13e573`, code `6284765` | code `6284765bf6384c76d0d0189c83305c305daa930e`, fiche `d13e5734323cbbaebb5e1b1244d38e46e531f0ca` | CORRECTION DEMANDÉE (cycle 11). Le Host doit distinguer `TooDense` | Host préparé dans `7568295a`. Écran Claude non importé. Relecture d'audit en attente |
+| L-GK-14 | `5bafb27` | `1adc3c2aa96b3f04214f045880395d229e101b98` | PRÊT À INTÉGRER (cycle 12), avec L-GK-15 et L-GK-16 | aucune. Reporté : L-GK-17 non audité change encore le routage |
+| L-GK-15 | `5510c2d` | `1adc3c2aa96b3f04214f045880395d229e101b98` | PRÊT À INTÉGRER (cycle 12) | aucune. Même report |
+| L-GK-16 | `1adc3c2`, tip `6c0b0a2` | `1adc3c2aa96b3f04214f045880395d229e101b98` | PRÊT À INTÉGRER (cycle 12). Le tip `6c0b0a227ca40b06f7fcc95a29dbe7c665142ffc` ne change pas de Kotlin | aucune. Même report |
+| L-GK-17 | `73820a5`, fiche handoff `8c79cb88` | aucune | non audité. PR #40 ouverte, non fusionnée. Code dépendant `15d8b15ecab08b74e5a512d438eb3be7996a05d4` | aucune |
 | L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`). Cycle 7 lu à `2b5051f`, dépôt éditorial | — |
 
 Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `handoff/grok/livrables/` et `handoff/claude/livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`. Aucune nouvelle phrase PRÊT À INTÉGRER n'est arrivée avec ces fiches.
@@ -59,6 +65,20 @@ Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `hando
 PR #36, fast-forward de `handoff/experience-2027` vers `fbe9f8e3`. Quatre fichiers dans `handoff/audit/` seulement. SHA vérifiés : L-ML-07 `f6b78daf0f7cb355d9cfb83495ef60e00afbcd03`, L-GK-13 `2e4f60edff0f950d26ded804cb05a2b41eb4dd26` (code `e1ab2accc566605290271c686446b7a14a5996b5`), CL-13 `89524b4de2f4e0e11f4c477661a76807c9239ea7`. L'audit écrit aussi 21/21 sur les tests journal/sécurité à `63759c0`, assertions de purge conservées.
 
 Assemblage `31d98f6886052ec1f36163bc7c0012e7e8d8c670` : CL-13 reporté (deux fichiers). L-GK-13 raccordé à l'écran de parcours et au géocodeur IGN, pas au module lab. L-ML-07 n'est pas copié. L-GK-11 n'ajoute pas de code. `SportLoop` n'est pas appelé. `SessionReducer` n'est pas modifié. Aucune APK.
+
+## Cycles 10 à 12
+
+PR #37, #38 et #39, fusions documentaires dans cet ordre. Chaque fusion n'ajoute que des fichiers dans `handoff/audit/validations/`. Aucun code produit. PR #40 (L-GK-17) n'est pas fusionnée.
+
+| Cycle | Fusion | Fichiers |
+| --- | --- | --- |
+| 10 | `00ddb21d8a18473e44e483f8312aff263a2534f0` | `L-ML-08.md`, `L-ML-09.md`, `L-ML-10.md` |
+| 11 | `6bf90f404e50954f4c8d700d8e361ecb91019dbf` | `L-CL-11.md`, `L-CL-12.md` |
+| 12 | `835b7118ecdfb8c35558c26a3c51d1f33088f6d9` | `L-GK-14-15-16.md` |
+
+SHA vérifiés présents : sport `525746d286df6ce9e21462ed87dfc2e57f9972c1`, ancêtres `68316e9f1c147e9d95aaaf0fdf4f8a72c1b7f216` et `321195fcea3d24340c053bd007963ee7bc28f8b9` ; L-CL-11 `ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7` ; L-CL-12 code `6284765bf6384c76d0d0189c83305c305daa930e`, fiche `d13e5734323cbbaebb5e1b1244d38e46e531f0ca` ; Outdoor `1adc3c2aa96b3f04214f045880395d229e101b98`. Le tip `6c0b0a227ca40b06f7fcc95a29dbe7c665142ffc` ajoute deux documents, pas de Kotlin. L-GK-17 `73820a5cdb052669fedb4fa4831c632126c580b1` existe et n'a pas de verdict.
+
+Assemblage `7568295a8b657197f9234216c693b1120e20bc6f` : le journal de `525746d` passe par `Training2027`, `SessionReducer` et `LocalStore`. `SportLoop` n'est pas appelé. JVM `SportConsolidationTest` 7/7. Robolectric `SportJournalJourneyTest` 6/6, SQLite de framework, fichier fermé puis rouvert. SQLCipher, tests instrumentés et Galaxy ne sont pas exécutés. `easyPlan` ignore l'état si une course abandonnée lui est passée directement : anomalie pour Mistral Sport, pas un second moteur. Le Host envoie `limited` vers `TooDense` et un reçu changé vers `Refused`. L'écran L-CL-12 n'est pas importé. L-CL-11 n'est pas branché. L-GK-14/15/16 ne sont pas repris. Aucune APK. Preuve : `docs/cursor/PREUVE-SPORT-CONSOLIDE-20261012.md` sur la branche d'assemblage.
 
 ## Relecture des PR #12 à #17
 
