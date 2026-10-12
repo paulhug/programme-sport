@@ -26,8 +26,10 @@ Preuve produit : `docs/cursor/PREUVE-SPORT-CONSOLIDE-20261012.md`. JVM `SportCon
 
 L'application ne la passe pas : `Snapshot.input` garde `ActivityFacts.isObserved` (`COMPLETED` et `PARTIAL`). Un abandon guidé a les cibles du plan et pas de RPE, donc il est déjà hors filtre. Aucun second moteur n'est écrit pour compenser.
 
+## Réserve sur les compteurs
+
+L-CL-13 (`b688db1`, PR #42) a confirmé un défaut dans le moteur de laboratoire adopté : `SportHistory.volume()` et `weeklyVolumes()` peuvent compter une `PARTIAL` comme une séance terminée, et `JournalScenes.journal()` peut présenter une partielle comme réalisée. Ces trois classes ne sont pas dans l'assemblage. Aucun correctif parallèle n'est écrit dans `ActivityFacts` ni ailleurs. L-ML-11 est le lot dédié. Tant qu'il n'est pas qualifié puis appliqué en différentiel, les statistiques ne sont pas validées pour la bêta. L'intégration de `525746d` reste acquise.
+
 ## Outdoor et première utilisation
 
-L-GK-14/15/16 sont **PRÊTS À INTÉGRER** au SHA `1adc3c2` (cycle 12). Ils ne sont pas repris dans ce commit. L-GK-17, fiche `73820a5cdb052669fedb4fa4831c632126c580b1`, PR documentaire #40, est non audité et change encore la préférence de routage (`importance=6` à la place d'un `prefer nature=sentier` refusé par le service). Deux intégrations successives du routage sont évitées.
-
-L-CL-11 `ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7` est **PRÊT À INTÉGRER sous conditions**. La mémoire d'indications fermées n'est pas branchée. L-CL-12 reste **CORRECTION DEMANDÉE** pour l'écran : le Host distingue maintenant `TooDense` et `Refused`, et ce diff attend une relecture. L'écran Claude n'est pas importé.
+Le cycle 13 (PR #41) remplace `1adc3c2` par `15d8b15ecab08b74e5a512d438eb3be7996a05d4`. C'est la référence raccordée. Le détail est `docs/cursor/PREUVE-OUTDOOR-PREMIERE-FOIS-20261012.md`. L-CL-11 est branché sur Aujourd'hui, mémoire locale hors journal. L-CL-12 reste **CORRECTION DEMANDÉE** pour l'écran : le Host distingue `TooDense` et `Refused`, et ce diff attend une relecture. L'écran Claude n'est pas importé. L-CL-13 n'est pas intégré.

@@ -16,7 +16,9 @@ Le HEAD de cette note se lit avec `git rev-parse HEAD`. Le cycle 9 est dans la P
 | Diagnostic Gemma expurgé | pas un verdict d'audit | `63759c0` | Le bouton « Copier le diagnostic sans les textes » existe sur cette branche | G46-AI-01 ouvert. Le candidat 0.46.0 `eaa99df1` a la rangée de test brut et n'a pas ce bouton. Aucune génération exécutée |
 | ListRow à 200 % | CL-13 `89524b4d`, PRÊT À INTÉGRER | `DesignSystem.kt` et son test seulement | L'icône et le chevron restent à hauteur du titre | Ni Validé Android ni Validé Galaxy. Les écrans Journal et Sources du lab ne sont pas assemblés |
 | Recherche de lieu jusqu'à l'étape | L-GK-13 `2e4f60e`, code `e1ab2ac`, PRÊT À INTÉGRER | écran de parcours du produit, géocodeur IGN déjà en place | Choix, confirmation, refus d'un lac, annulation | Le toucher de carte MapLibre n'est pas rejoué sur cet hôte. Pas de second moteur |
-| Journal sportif consolidé | L-ML-08/09/10 via `525746d`, PRÊT À INTÉGRER | `SessionReducer`, `LocalStore`, `Coach.build`, `ActivityFacts` | Sept états, séries gardées, sortie 21–42 km, grip sur test valide, import tardif, ancienne activité | JVM 7/7 et Robolectric 6/6 sur SQLite de framework. SQLCipher et Galaxy non exécutés. `easyPlan` ignore l'état si on l'appelle directement |
+| Journal sportif consolidé | L-ML-08/09/10 via `525746d`, PRÊT À INTÉGRER | `SessionReducer`, `LocalStore`, `Coach.build`, `ActivityFacts` | Sept états, séries gardées, sortie 21–42 km, grip sur test valide, import tardif, ancienne activité | Les compteurs ne sont pas validés pour la bêta. L-CL-13 a montré que `SportHistory.volume` et `JournalScenes` du lab comptent une partielle comme terminée. Ces classes ne sont pas dans le produit. L-ML-11 est le correctif. Pas de correctif parallèle |
+| Routage marche et trail | L-GK-17 `15d8b15`, cycle 13, PRÊT À INTÉGRER | `RouteMath.routeUrl`, écran de parcours | `prefer importance=6` part vers IGN pour la marche et le trail. Route, course facile et vélo restent distincts | Préférence, pas une garantie de sentier ni de sécurité. Le service peut renvoyer la même géométrie. Pas de GPS réel |
+| Indication de première fois | L-CL-11 `ae7b4e7`, sous conditions | Aujourd'hui, préférences `first-use-2027` | Une ligne fermable, retenue hors journal, absente en séance | Visible seulement si la proposition est une prise de repères et qu'aucune activité n'est terminée. Pas de parcours Galaxy |
 
 ## Admis, et volontairement pas dans l'application
 
@@ -27,18 +29,17 @@ Le HEAD de cette note se lit avec `git rev-parse HEAD`. Le cycle 9 est dans la P
 | L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions | Le contrôleur GPS du produit couvre déjà session, révocation, absence, péremption, approximation et 50 m. Rien à recopier. La sonde reste hors produit |
 | L-ML-07 | `f6b78da` | PRÊT À INTÉGRER | Couvert par l'adoption de `525746d`, frontière 21 km comprise. Le commit `f6b78da` n'est pas recopié seul |
 | L-CL-09 | `102f8289` | PRÊT À INTÉGRER pour l'Experience de sa branche | `MainActivity` de Claude n'est pas celui du produit. Les fichiers ne sont pas reportés |
-| L-CL-11 | `ae7b4e7` | PRÊT À INTÉGRER sous conditions (cycle 11) | Mémoire des indications fermées non branchée. `PreferencesFirstUseMemory` reste un candidat |
-| L-GK-14/15/16 | `1adc3c2` | PRÊT À INTÉGRER (cycle 12) | Reportés : L-GK-17 (`73820a5`, PR #40) est non audité et change encore le routage |
 
 ## Pas admissible — ne pas intégrer
 
 | Lot | Tip lu | État |
 | --- | --- | --- |
 | L-CL-12 | code `6284765`, fiche `d13e573` | CORRECTION DEMANDÉE. Le Host distingue `TooDense` et `Refused`. L'écran Claude n'entre pas avant relecture de ce diff. L'agrégation 717 requêtes / 542 ms n'est pas retouchée |
-| L-GK-17 | fiche `73820a5`, PR #40 `8c79cb88` | non audité. Préférence `importance=6`. Ne pas l'adopter avec L-GK-14 |
+| L-CL-13 | `b688db1`, PR #42 | livré, non qualifié. Compteurs du lab. Ne pas l'intégrer avant L-ML-11 et son audit |
 
 ## Ce qui manque avant d'appeler ça une bêta
 
+- Fidélité des statistiques sportives : réserve bloquante. L-ML-11 doit être qualifié, puis appliqué en différentiel, puis les compteurs relus de bout en bout.
 - Sessions Galaxy A à J : préparées dans `docs/RECETTE-GALAXY-EXPERIENCE-2027.md`, non exécutées. P46-01 partiellement confirmé. P46-02 à P46-10 ouverts. La prochaine sortie groupée est `docs/cursor/RECETTE-PHYSIQUE-CONSOLIDEE-20261012.md`. Elle ne construit pas d'APK.
 - G46-AI-01 ouvert. Le protocole physique est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`. Il n'est pas recommencé ici. Le modèle déjà installé reste en place.
 - SQLCipher, archive réelle, Health Connect sur téléphone : non mesurés sur cet hôte.

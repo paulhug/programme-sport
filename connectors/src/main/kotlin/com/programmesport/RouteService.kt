@@ -314,7 +314,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 if (result.none { similar(it, route) }) {
                     result += route
                     currentCoroutineContext().ensureActive()
-                    onRoutes(sorted(result, request.mode, target))
+                    onRoutes(present(result, request, target))
                     onAttempt(RouteAttempt(variant, RouteAttemptStatus.FOUND))
                 } else {
                     onAttempt(
@@ -392,10 +392,24 @@ class RouteService(private val get: suspend (String) -> String) {
                 "$detail par le service vélo. Les parcours valides sont conservés ; vous pouvez réessayer les mêmes paramètres."
             )
         }
-        return sorted(result, request.mode, target).also {
+        return present(result, request, target).also {
             currentCoroutineContext().ensureActive()
             onRoutes(it)
         }
+    }
+
+    /** Présente une variante déjà reçue plus à pied devant, sans en retirer ni en fabriquer. */
+    private fun present(result: List<RunningRoute>, request: RouteRequest, target: Double): List<RunningRoute> {
+        val base = sorted(result, request.mode, target)
+        val practice = RouteNetworkRank.practice(request.travel, request.mode)
+        if (base.size < 2 || (practice != RouteNetworkRank.Practice.HIKE && practice != RouteNetworkRank.Practice.TRAIL_RUN))
+            return base
+        val named = base.map { RouteNetworkRank.Named(it.id, it) }
+        val report = RouteNetworkRank.rank(named, request.travel, request.mode)
+        if (report.case != RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST || report.substitutes) return base
+        val byId = base.associateBy { it.id }
+        val ordered = report.order.mapNotNull { byId[it] }
+        return if (ordered.size == base.size) ordered else base
     }
 
     private fun sorted(

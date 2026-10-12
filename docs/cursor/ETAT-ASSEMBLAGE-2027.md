@@ -7,6 +7,18 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, routage montagne et première utilisation
+
+HEAD de départ vérifié : `7568295a8b657197f9234216c693b1120e20bc6f`, égal au distant, arbre propre. Le journal de `525746d` reste en place. `SportHistory` et `JournalScenes` ne sont pas dans le produit et ne sont pas corrigés ici. L-ML-11 est le correctif dédié. Les compteurs ne sont pas présentés comme validés pour la bêta.
+
+Référence géospatiale unique : `15d8b15ecab08b74e5a512d438eb3be7996a05d4` (cycle 13, PR #41). `1adc3c2` n'est pas réintégré à part. Marche et trail demandent `prefer importance=6`. La course sur route continue d'exclure sentier, chemin et escalier. Le vélo reste sur BRouter. La route empierrée n'est plus comptée comme un sentier. L'écran de parcours appelle déjà `RouteService`, qui appelle `RouteMath.routeUrl`. Les notes du tracé sont affichées sur cet écran. Ce n'est pas une garantie de sentier ni de sécurité.
+
+Fidélité de position : le diagnostic Outdoor dit déjà que le rayon Android n'est pas une position réelle. Il dit maintenant aussi qu'une précision absente n'est pas un écart nul, et si l'écart du marqueur dépasse le rayon annoncé. `TrackAlignment` n'est pas recopié. `OutdoorProgress`, déjà appelé pendant le suivi, refuse un passage ambigu sur une boucle et ne compte pas une jonction inventée. JVM `OutdoorProgressTest` 22/22.
+
+Première utilisation : `ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7`. La règle et le bloc en ligne sont sur Aujourd'hui. Les identifiants fermés restent dans les préférences privées `first-use-2027`, hors journal et hors sauvegarde. L'indication disparaît en séance, après une activité terminée, ou si la proposition n'est pas une prise de repères. Pas de données de démonstration.
+
+L-CL-12 et L-CL-13 ne sont pas intégrés. G46-AI-01 reste ouvert. L'émulateur n'est pas relancé. Aucune APK. Preuve : `docs/cursor/PREUVE-OUTDOOR-PREMIERE-FOIS-20261012.md`.
+
 ## Checkpoint — 12 octobre 2026, moteur sportif consolidé
 
 HEAD de départ vérifié : `31d98f6886052ec1f36163bc7c0012e7e8d8c670`, égal au distant, arbre propre. CL-13 et la chaîne de lieu L-GK-13 restent en place. Le SHA sportif adopté est `525746d286df6ce9e21462ed87dfc2e57f9972c1` (cycle 10, PR #37). Il couvre L-ML-08 `68316e9`, L-ML-09 `321195f` et L-ML-10. `f6b78da` n'est pas recopié seul. La branche laboratoire n'est pas importée. `SportLoop` reste absent du produit.

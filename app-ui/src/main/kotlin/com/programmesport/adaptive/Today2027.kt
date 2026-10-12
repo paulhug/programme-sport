@@ -77,6 +77,8 @@ import com.programmesport.anatomy.Highlight
 import com.programmesport.editorial.EditorialCorpus
 import com.programmesport.editorial.EditorialEntry
 import com.programmesport.editorial.QuoteSheet
+import com.programmesport.experience.discovery.FirstUseFacts
+import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
 import com.programmesport.experience.training.LivePresence
 import com.programmesport.healtharchive.HealthDataFiles
@@ -273,6 +275,15 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
+            val (firstHint, closeFirstHint) = rememberFirstUseHint(
+                FirstUseScreen.TODAY,
+                FirstUseFacts(
+                    activitiesRecorded = state.activities.count { ActivityFacts.isCompleted(it) },
+                    liveSession = state.live != null || state.liveBenchmark != null,
+                    firstSessionIsCalibration = firstPlan?.calibration == true,
+                ),
+            )
+            FirstUseHint2027(firstHint, closeFirstHint)
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
