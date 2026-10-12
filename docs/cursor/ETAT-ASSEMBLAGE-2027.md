@@ -15,7 +15,7 @@ Les paragraphes de `docs/cursor/ASSEMBLAGE-2027.md` antérieurs au 12 octobre 20
 | --- | --- | --- | --- | --- | --- |
 | L-WK-01 | Base Work | `66f0d047` | contenue | non rejouée dans cette session | pas de Galaxy, pas de Gemma réel |
 | L-CU-01 | Carte, cache, brouillon de course, temporaire, raccourci programme | `37a4adbb` … `58b196c5` | oui | tests des lots `docs/cursor/LOT-*.md` | ne pas les réécrire |
-| L-CU-02 | Admission catalogue et port du tirage, écran inchangé | ed `395d849` et `5f205d2` | `1fe7fde2` | 14 Python, port Kotlin, admission, au lot d'alors | le HEAD éditorial `5df238e3` n'est pas admis |
+| L-CU-02 | Admission catalogue et port du tirage, écran inchangé | ed `5df238e3` pour le catalogue, `5f205d2` pour le moteur | règles d'admission | `ConsolidationAdmissionTest` 12/12 | corpus non recopié. `DailySelector` inchangé |
 | L-CU-03 | Famille 12 | Claude `c469764d` | `cd806d6f` | JVM 10+5+3 | Robolectric non exécuté. Passage esthétique 1 écrit par Claude dans le kit v1.1. Pas Galaxy |
 | L-CU-04 | R10, R11, R12 | Grok `c25aff04`, PR #10 | `b51a5998` | JVM 12+5. Compilation des 10 instrumentés. Rendus 360×200 et sombre | instrumentés non lancés. Revue Claude en attente |
 
@@ -23,35 +23,30 @@ Diagnostic de position : visible seulement si la position et le mode développeu
 
 ## En cours d'assemblage
 
-Rien dans le produit. Les raccords des candidats sont écrits dans `docs/cursor/RACCORDS-CANDIDATS-2027.md`. Ils attendent une phrase PRÊT À INTÉGRER sur le SHA nommé.
+Le cycle 5 est lu. PR #19 et #18 sont recevables et fusionnées dans `handoff/experience-2027`. Preuve d'exécution : `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 
-Les fiches des propriétaires sont sur `handoff/experience-2027`. Tip après relecture : `e89d1999eeea895029a90bb6e6d6e7fa621c56e4`. Les PR #12 à #17 sont recevables et déjà fusionnées dans cette branche documentaire. La file admissible est vide.
+Entré dans l'application : la référence d'admission du catalogue qualifié `5df238e3`. `ConsolidationAdmissionTest` 12/12. `DailySelector` inchangé. Écrans R10–R12 inchangés.
 
-L-CL-08 (`cf031a07`) demande des corrections esthétiques sur R10, R11 et R12. RV-13, RV-15 et RV-16 se corrigent chez Grok. RV-14 se corrige par L-CL-07 (`2dbbe2a0`, `ListRow`), après qualification. L-ML-04 et L-GK-08 annoncent des correctifs. SPORT-S-01, SPORT-S-02 et GEO-S-01 restent ouverts. Le tip Claude `9d3c8940` est un renvoi documentaire.
+Hors application, malgré le mot PRÊT À INTÉGRER : le moteur L-ML-04 (écrans non qualifiés, fixture absente du dépôt lab) et `StoreLock` L-GK-02 (classe absente du produit). L-GK-10 et L-CL-07 ne sont pas reportés. Pas de nouvelles captures.
 
 ## En attente d'intégration
 
-Liste **Prêt à intégrer** sur `handoff/experience-2027` : vide.
-
-HEAD livrés et non autorisés. Le détail et les sept niveaux sont dans le bilan plus bas.
-
-| ID | Dernière livrée | Pourquoi il attend |
+| ID | SHA | Statut |
 | --- | --- | --- |
-| L-ML-03 | lab `91d7f06` | l'audit bloque `325a322`. Le tip de branche est L-ML-04 `2e6cba8a`, non audité |
-| L-ML-04 | lab `2e6cba8a` | annonce de correctif SPORT-S-01/02. Non audité |
-| L-GK-02 | lab `bb26a071` | l'audit a vu `31be421`. MA4-01 annoncé, non réaudité. Le tip de branche est L-GK-08 |
-| L-GK-05 | ed `5df238e3` | delta MA-09 après `395d849` |
-| L-GK-08 | lab `50c70cfc` | annonce GEO-S-01. Non audité |
-| L-CL-04 à L-CL-07 | `d254d001` … `2dbbe2a0` | kits et `ListRow`. Non audités |
-| L-CL-08 | `cf031a07` | revue esthétique. R10–R12 non validés esthétiquement |
+| L-ML-04 | `2e6cba8a` | PRÊT À INTÉGRER sous conditions. Moteur non copié. Écrans non admissibles. Tip lab `c7371bf` hors verdict |
+| L-GK-02 / L-GK-08 | `50c70cfc` | PRÊT À INTÉGRER sous conditions. Non copié. Localisation instrumentée ouverte. Tip `19558d5` hors verdict |
+| L-GK-05 | `5df238e3` | PRÊT À INTÉGRER. Règles d'admission à jour. Corpus non recopié. MA-09-4 ouvert |
+| L-GK-10 | `5720ba9b` | livré, non audité. RV-13, RV-15, RV-16 |
+| L-CL-04 à L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. `ListRow` objectivement conforme, pas intégré |
+| L-CL-05 | `f7f97200` | compilation Android isolée en échec : `MainActivity.kt:532`, pas `ExerciseAnatomyFigure2027.kt` |
 
 ## Bloqué
 
 | ID | Sujet | Responsable |
 | --- | --- | --- |
-| L-ML-01 | SPORT-S-01, SPORT-S-02 dans le digest | Mistral Lab |
+| L-ML-01 | digest SPORT-S-01/02 clôturé sur `2e6cba8a`, moteur non adopté | Mistral Audit a levé le digest. L'adoption du moteur attend une fusion qui ne remplace pas le produit |
 | L-ML-02 | extension `ee643336`, suite prise par le durcissement | Mistral Lab |
-| L-GK-01 | GEO-S-01 et localisation instrumentée rouge, `0a588e9` | Grok |
+| L-GK-01 | localisation instrumentée rouge, `0a588e9`. GEO-S-01 clôturé sur `50c70cfc` | Grok pour le rejeu avec service de premier plan |
 | L-GK-04 | PR #9 fermée, mauvaise base | personne. Ne pas rouvrir |
 | SEC-O2 | purge contre résurrection par export | propriétaire |
 | G46-MAP-01, 02, 05 | carte et position, non clos sur Galaxy | Grok / recette |
@@ -59,7 +54,18 @@ HEAD livrés et non autorisés. Le détail et les sept niveaux sont dans le bila
 | P46-02 à P46-10 | retours bêta dans `KNOWN_ISSUES.md` | selon la ligne |
 | MA4-04 | 10 instrumentés Outdoor non lancés | Cursor, quand un émulateur démarre |
 
-GEO-S-01 n'est pas retiré. Texte : `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md`.
+Le texte de GEO-S-01 reste une archive : `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md`. L'anomalie est clôturée sur le laboratoire à `50c70cfc`.
+
+## Ce qui a été testé au cycle 5
+
+Détail : `docs/cursor/PREUVE-CYCLE5-20261012.md`.
+
+| Niveau | Quoi | Résultat |
+| --- | --- | --- |
+| JVM lab isolé, SHA `2e6cba8` | DigestCollisionsTest 4, map-v2 15, route-export 12, route-safety 8 | 39/39, 0 échec. Fixture du produit visible. JDK 17, Gradle 9.6.0, vérification stricte |
+| JVM produit | `ConsolidationAdmissionTest` | 12/12, 0 échec |
+| Compilation Android isolée, SHA `f7f97200` | `:app-ui:compileDebugKotlin` | échec. Seule erreur : `MainActivity.kt:532`. Aucun diagnostic sur `ExerciseAnatomyFigure2027.kt` |
+| Instrumentés Outdoor | 10 tests | non lancés. Émulateur 37.2.12, AVD `outdoor34`, adb `emulator-5554` hors ligne. Le journal s'arrête sur le streamer Bluetooth. Deux démarrages, le premier resté 3 h 39 à 0,1 % CPU |
 
 ## Ce qui a été testé
 

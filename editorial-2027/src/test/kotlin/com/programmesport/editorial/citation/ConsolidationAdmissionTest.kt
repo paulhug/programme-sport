@@ -57,6 +57,41 @@ class ConsolidationAdmissionTest {
     }
 
     @Test
+    fun qualifiedHooperCardStaysUnauthenticated() {
+        val admission = admit(
+            record(
+                id = "cons-grok_bot-w2-1e37b9ba36c95ff564ed8193",
+                grade = "D",
+                personal = "RIGHTS_UNCERTAIN",
+                author = null,
+                character = "Hooper",
+            ),
+            openContestation = false,
+        )
+        assertTrue(admission.inPersonalCatalogue)
+        assertTrue(admission.unauthenticated)
+        assertTrue(admission.rightsUncertain)
+        assertFalse(admission.presentedAsVerified)
+    }
+
+    @Test
+    fun qualifiedWireSpeakerIsNotBadgedVerified() {
+        val admission = admit(
+            record(
+                id = "cons-grok_classique-w2-c846f226776774621c612757",
+                grade = "B",
+                personal = "PRIVATE_USE_REVIEWED",
+                author = null,
+                character = "Man On Stoop",
+            ),
+            openContestation = false,
+        )
+        assertTrue(admission.inPersonalCatalogue)
+        assertFalse(admission.presentedAsVerified)
+        assertFalse(admission.unauthenticated)
+    }
+
+    @Test
     fun gradesDAndEStayVisibleButUnauthenticated() {
         for (grade in listOf("D", "E")) {
             val admission = admit(

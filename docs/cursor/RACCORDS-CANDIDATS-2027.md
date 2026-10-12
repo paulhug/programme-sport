@@ -1,27 +1,45 @@
-# Raccords préparés — candidats non admis
+# Raccords — cycle 5
 
-12 octobre 2026. Branche d'assemblage `cursor/android-convergence-2027`. Code produit arrêté à `b51a5998db864155b4aab536bdaf74df1363c4d8`.
+12 octobre 2026. Branche d'assemblage `cursor/android-convergence-2027`. Code produit des écrans arrêté à `b51a5998db864155b4aab536bdaf74df1363c4d8`.
 
-Ce fichier décrit les branchements à faire le jour où Mistral Audit écrit PRÊT À INTÉGRER sur le SHA nommé. Aucun de ces branchements n'est appliqué. Les écrans déjà assemblés (`PlaceSearch2027`, `LongRoutes2027`, `OfflineZones2027`, `RoutePlanner`, `OutdoorPlanningBinding`, `NativeMap`) restent tels quels.
+Le cycle 5 qualifie trois SHA. Les écrans déjà assemblés restent tels quels. Les paragraphes plus bas qui disaient ces SHA non audités sont remplacés par cette lecture.
 
-Registre : `handoff/experience-2027` à `e89d1999eeea895029a90bb6e6d6e7fa621c56e4`. Audit : `409077c7910f905223c0c64a58d31d1742af07ff`, cycle 4.
+## Ce qui est autorisé, et ce qui est entré dans l'application
+
+| SHA | Verdict | Entrée dans l'application |
+| --- | --- | --- |
+| L-ML-04 `2e6cba8a` | PRÊT À INTÉGRER, sous conditions | aucune. MA-08 est levé quand la fixture du produit est visible (preuve : map-v2 15/15). Le dépôt lab ne contient toujours pas la fixture. Les écrans Compose de ce SHA ne sont pas qualifiés. Le produit n'a pas la fonction `inputsDigest` du laboratoire : le contrat `experience-2027/.../SportDecisions.kt` n'est pas remplacé |
+| L-GK-02 `50c70cfc` | PRÊT À INTÉGRER, sous conditions | aucune. `StoreLock` n'est pas une classe du produit. Les verrous du produit utilisent déjà `NOFOLLOW_LINKS`. La localisation instrumentée reste ouverte |
+| L-GK-05 `5df238e3` | PRÊT À INTÉGRER, MA-09-4 ouvert | les règles d'admission citent ce SHA. Le corpus reste dans le dépôt éditorial. `DailySelector` et `screen.jsonl` ne sont pas réécrits |
+
+## Encore hors admission
+
+L-GK-10 `5720ba9bb1d18e797b0c277a9ee7f1fec4cc4244` porte RV-13, RV-15 et RV-16. Non audité. `LongRoutes2027`, `PlaceSearch2027` et `OutdoorPlanning` ne sont pas repris depuis ce SHA.
+
+L-CL-07 `2dbbe2a0` : conformité objective de `ListRow` validée, verdict du lot EN ATTENTE DE PREUVES. `DesignSystem.kt` n'est pas modifié.
+
+L-CL-05 `f7f97200` : compilation Android isolée en échec dans `MainActivity.kt:532`, pas dans `ExerciseAnatomyFigure2027.kt`. Non intégré.
+
+Les captures du passage 3 attendent un mot PRÊT À INTÉGRER sur L-GK-10 et sur L-CL-07, puis le report, puis les rendus 360×200 et 411×100, clair et sombre.
+
+Le détail d'exécution est `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 
 ## L-ML-04 — digest, lab `2e6cba8a`
 
 | Niveau | SHA | État |
 | --- | --- | --- |
-| Livré | `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` sur `mistral/sport-hardening-2027` | fiche du propriétaire. JVM annoncés par l'auteur : `DigestCollisionsTest` 4/4, suite 1 514/1 514. Cursor ne les a pas rejoués |
-| Audité | aucune sur ce SHA. Ancêtre audité `325a32273bbad1860f88338d0b3156eec456730e` : BLOQUÉ | SPORT-S-01 et SPORT-S-02 restent ouverts |
-| Intégré | aucune | |
+| Livré | `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` sur `mistral/sport-hardening-2027` | audit : DigestCollisionsTest 4/4 et 1 566/0. Cursor : DigestCollisionsTest 4/4, map-v2 15/15, route-export 12/12, route-safety 8/8, avec la fixture du produit |
+| Audité | `2e6cba8a`, PRÊT À INTÉGRER sous conditions | SPORT-S-01 et SPORT-S-02 clôturés sur ce SHA. Écrans non vérifiés. Tip `c7371bf` non couvert |
+| Intégré | aucune dans l'application | |
 
-Fichiers en jeu, le jour d'une phrase d'audit qui nomme ce SHA :
+La phrase du cycle 5 nomme ce SHA. Fichiers concernés, non copiés :
 
 - Laboratoire : `engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt` (`inputsDigest`, encodage longueur-préfixe, ligne `g-target:`) et `engine-core/src/test/kotlin/com/programmesport/DigestCollisionsTest.kt`.
 - Produit : `experience-2027/src/main/kotlin/com/programmesport/experience/engines/SportDecisions.kt` est le contrat d'explication. Il porte un champ `inputsDigest` nullable. Ce n'est pas la fonction de digest du laboratoire. On ne le remplace pas par le fichier du lab.
 - L'explicateur produit (`DecisionExplainer`, `TrajectoryExplainer`) traite déjà un digest différent comme une décision périmée. L'auteur dit que le changement d'empreinte expire les décisions stockées. Ce comportement se conserve.
 - Les copies sous `tools/lab-compatibility/candidates/sport/` sont des instantanés antérieurs (`881530f` et autres). Elles ne deviennent pas la source.
 
-Une phrase PRÊT À INTÉGRER sur le digest n'emporte pas les écrans UI du même tip. L'auteur présente `2e6cba8a` comme candidat unique des familles 1 à 13 et de leur UI. L'audit devra dire, SHA nommé, si la phrase couvre le digest seul ou aussi ces écrans. En attendant, le laboratoire reste dans le laboratoire.
+La phrase du cycle 5 couvre le digest et le banc JVM/Robolectric. Elle dit que les écrans Compose de ce SHA n'ont pas été vérifiés. Ces écrans restent dans le laboratoire.
 
 Parent utile déjà livré et toujours non audité : L-ML-03 `91d7f064c9f80378f4b948da772625ddb4a13ceb`. Le tip de branche a ensuite été `1dcf7cdc697fcf9cac2d6cd8402e1fa5049a5ffe`, puis `91d7f06`, puis `2e6cba8a`.
 
@@ -29,9 +47,9 @@ Parent utile déjà livré et toujours non audité : L-ML-03 `91d7f064c9f80378f4
 
 | Niveau | SHA | État |
 | --- | --- | --- |
-| Livré | `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` sur `grok/outdoor-finalisation-2027` | fiche : `StoreLockSymlinkTest` 2/2 JVM, `ArchiveAndLockQualifTest` 3/3 JVM, par Grok. Cursor ne les a pas rejoués |
-| Audité | aucune. Cycle 4 vu `31be421d049dd0f527a3abfaf40bff9ddabfff41` : CORRECTIONS DEMANDÉES (MA4-01) | GEO-S-01 reste ouvert |
-| Intégré | aucune | |
+| Livré | `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` sur `grok/outdoor-finalisation-2027` | audit : MapStyleTest 4/4, StoreLockSymlinkTest 2/2 |
+| Audité | `bb26a071` puis `50c70cfc`, PRÊT À INTÉGRER sous conditions | GEO-S-01, MA4-01, MA4-03 clôturés. Localisation instrumentée ouverte. Tip `19558d5` non couvert |
+| Intégré | aucune dans l'application | |
 
 Fichiers du jour d'admission :
 
@@ -40,19 +58,19 @@ Fichiers du jour d'admission :
 
 Le produit n'a pas de `StoreLock` vivant. Une copie de candidat existe sous `tools/lab-compatibility/candidates/place/`. On ne la promeut pas. Le texte de GEO-S-01 reste dans `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md` : un `.lock` qui est un lien crée sa cible extérieure ; un remplacement du verrou par un fichier neuf à chaque appel casserait l'exclusion, qui a besoin du même inode.
 
-Ce commit laisse ouverts : la campagne de localisation instrumentée rouge de `0a588e9` (0 position), MA4-01 sur `bb26a071` (non réaudité), R13 et R26.
+Ce commit laisse ouverte la campagne de localisation instrumentée de `0a588e9` (0 position). MA4-01 est clôturé sur `50c70cfc`. R13 et R26 ne sont pas commencés.
 
 ## L-CL-07 — `ListRow`, app `2dbbe2a0` — réponse à RV-14
 
 | Niveau | SHA | État |
 | --- | --- | --- |
 | Livré | `2dbbe2a0cc58757830758e837d3cfae0749085a5` sur `claude/youthful-faraday-jfif52` | auteur : le test de parcours passe sur le nouveau `ListRow`, banc desktop 59/59. Cursor ne les a pas rejoués |
-| Audité | aucune | |
+| Audité | `2dbbe2a0`, EN ATTENTE DE PREUVES | conformité objective validée. Pas le mot PRÊT À INTÉGRER |
 | Intégré | aucune | |
 
 État assemblé aujourd'hui : `DesignSystem.kt`, fonction `ListRow`, titre et sous-titre en `maxLines = 2` avec `TextOverflow.Ellipsis`. C'est le défaut RV-14 vu sur les rendus de R10 et R12. `PlaceSearch2027` et `OfflineZones2027` passent leurs faits par ce composant.
 
-Le jour où l'audit nomme `2dbbe2a0` :
+Le jour où le verdict de `2dbbe2a0` devient PRÊT À INTÉGRER :
 
 1. Reporter le hunk de `ListRow` dans `app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt`. La signature reste. Les appels existants restent.
 2. Reporter `DesignSystemJourneyTest.kt`.
