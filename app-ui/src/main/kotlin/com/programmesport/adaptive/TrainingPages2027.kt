@@ -40,8 +40,11 @@ internal fun TrainingPreview2027(
     onDismiss: () -> Unit,
     openExercise: (String) -> Unit,
     route: (() -> Unit)? = null,
+    /** Comprendre la séance (famille 12) : fermé par défaut, ouvert sur place. */
+    guide: com.programmesport.experience.pedagogy.SessionGuideScene? = null,
 ) {
     var why by rememberSaveable(scene.planId) { mutableStateOf(false) }
+    var understand by rememberSaveable(scene.planId) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("training-preview")) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = Spacing.pageMargin, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onDismiss, Modifier.testTag("training-preview-close")) { Text("Fermer") }
@@ -69,6 +72,12 @@ internal fun TrainingPreview2027(
             if (scene.reasonsFr.isNotEmpty()) {
                 TextButton({ why = !why }, Modifier.testTag("training-preview-why")) { Text(if (why) "Masquer les raisons" else "Pourquoi cette séance ?") }
                 if (why) scene.reasonsFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+            }
+            guide?.let { g ->
+                TextButton({ understand = !understand }, Modifier.testTag("training-preview-understand")) {
+                    Text(if (understand) "Refermer l'explication" else "Comprendre cette séance")
+                }
+                if (understand) SessionGuide2027(g)
             }
             scene.blocks.forEach { block ->
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -89,6 +89,8 @@ class Family12Test {
         listOf("serie", "rir", "tempo", "allure", "d-d").forEach { assertTrue("$it dans $found", it in found) }
         val none = GlossaryLinks.find(listOf("La boxe et le partenaire demandent de la tenue."), pack.glossary).map { it.id }
         assertFalse("« Box » n'est pas dans « boxe »", "box" in none)
+        val prose = GlossaryLinks.find(listOf("Du général au spécifique, du corps entier au geste du jour."), pack.glossary).map { it.id }
+        assertFalse("« du » n'est pas le sigle DU (double under) : $prose", prose.any { it.startsWith("du-") })
         val linked = GlossaryLinks.find(emptyList(), pack.glossary, GlossaryLinks.linkedTo("squat", pack.glossary))
         assertTrue("les termes rattachés à l'exercice passent devant", linked.isNotEmpty() && linked.all { "squat" in it.exercises })
     }

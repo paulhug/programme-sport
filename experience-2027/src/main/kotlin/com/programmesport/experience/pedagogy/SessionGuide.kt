@@ -100,7 +100,7 @@ object SessionGuides {
             else "RIR $r : arrêter la série quand il resterait $r répétition${if (r > 1) "s" else ""} propre${if (r > 1) "s" else ""}."
         }
         if (plan.steps.any { it.rir != null }) lines += "À chaque série, vous pouvez noter la marge réellement gardée (facultatif) ; elle est enregistrée avec la série."
-        plan.steps.mapNotNull { s -> Prescriptions.of(s, exercises[s.exercise]).tempo }.distinctBy { it.raw }.forEach { lines += "Tempo ${it.shortFr} : ${it.textFr}" }
+        plan.steps.mapNotNull { s -> Prescriptions.of(s, exercises[s.exercise]).tempo }.distinctBy { it.raw }.forEach { lines += it.textFr }
         plan.steps.filter { exercises[it.exercise]?.type == "run" }.forEach { s ->
             val p = Prescriptions.of(s, exercises[s.exercise])
             lines += p.paceFr?.let { "${exercises[s.exercise]?.fr ?: s.exercise} (${LiveSessions.blockFr(s.block).lowercase()}) : allure $it. Restez dans la plage ; si la conversation devient difficile, ralentissez : la plage est une cible, pas une obligation au prix d'un effort inhabituel." }

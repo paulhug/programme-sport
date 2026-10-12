@@ -85,7 +85,8 @@ object ExerciseFactsBuilder {
 
     fun dose(step: Step, e: Exercise): SessionDose {
         val p = Prescriptions.of(step, e)
-        return SessionDose(p.doseFr, p.loadFr, p.paceFr, p.restFr, p.tempo?.textFr, p.rirFr, p.issues.map { it.messageFr })
+        // Le libellé « Tempo » est déjà celui de la ligne : « 3-1-1 : retour 3 s · pause 1 s · effort 1 s ».
+        return SessionDose(p.doseFr, p.loadFr, p.paceFr, p.restFr, p.tempo?.textFr?.removePrefix("Tempo "), p.rirFr, p.issues.map { it.messageFr })
     }
 
     fun of(e: Exercise, pack: Pack, step: Step? = null): ExerciseFacts {

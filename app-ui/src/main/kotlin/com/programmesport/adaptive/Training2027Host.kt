@@ -137,9 +137,13 @@ internal fun TrainingPreviewHost(
         val dates = vm.state.value.activities.associate { it.id to it.at }
         PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }
     }
+    // Comprendre la séance (famille 12) : tiré de la prescription et du catalogue, aucune décision changée.
+    val guide = remember(plan) {
+        com.programmesport.experience.pedagogy.SessionGuides.of(plan, exercises, vm.pack.qualities.associate { it.id to it.name }, vm.pack.glossary)
+    }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
-            TrainingPreview2027(scene, busy, error, onStart, onDismiss, { id -> exercises[id]?.let(exercise) }, route)
+            TrainingPreview2027(scene, busy, error, onStart, onDismiss, { id -> exercises[id]?.let(exercise) }, route, guide)
         }
     }
 }
