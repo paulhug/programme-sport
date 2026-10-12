@@ -1,9 +1,9 @@
-# Arbitrages UX 2027 — décisions D1, D2, D4, D5 (et réponses aux questions de Mistral Lab)
+# Arbitrages UX 2027 — décisions D1 à D7 (et réponses aux questions de Mistral Lab)
 
 Autorité : **Claude** (direction artistique et UX). Ces décisions complètent le kit
 [DESIGN-UX-HANDOFF-2027](DESIGN-UX-HANDOFF-2027.md) §14.2 ; elles ne retirent rien aux règles existantes. Elles
-lèvent le blocage des tâches R8, R9, R14, R17 et R19. D3 (guidage Outdoor), D6 (annuler / rétablir, découverte) et
-D7 (simulation d'objectif) restent ouvertes : aucune tâche commencée n'en dépend.
+lèvent le blocage des tâches R8, R9, R14, R17 et R19 (v1.2), puis R13, R20, R21 et R3 (D3, D6, D7, tranchées après
+la révision d'audit). Plus aucune décision esthétique n'est ouverte.
 
 Sources lues pour trancher : registre UI de Cursor (`docs/cursor/REGISTRE-UI-2027.md`, `cd806d6`) ; matrice Mistral Lab
 (`programme-sport-lab`, `mistral/sport-hardening-2027` `325a322`, `docs/evidence/mistral-sport/FINALISATION-UI-2027-MATRICE.md`) ;
@@ -31,19 +31,23 @@ séance vivante `TrainingLive2027` (rail, focus, barre d'action), formateur `Pre
 
 1. **Aucun écran de séance nouveau.** HYROX et multisport passent par l'aperçu, la séance vivante et la partition
    existants, étendus d'un **niveau « phase »**. Une séance enchaînée n'est pas un autre produit.
-2. **Partition par phases.** Chaque phase est une bande continue de la partition, surmontée de son nom et de son icône
-   (`SportIcons`) : « Course 1 · 1 km », « Station · Wall ball ». Deux phases voisines alternent deux tons de la
-   couleur de bloc « Travail » (plein / 70 %) ; **pas une teinte par discipline** (une palette arc-en-ciel ne dit rien et
-   casse « une seule couleur d'accent »). La discipline se lit par le mot et l'icône.
+2. **Partition par phases.** Chaque phase est une bande continue de la partition, ouverte par un repère sur toute la
+   hauteur ; deux phases voisines alternent deux tons de la couleur de bloc « Travail » (plein / 70 %) ; **pas une
+   teinte par discipline** (une palette arc-en-ciel ne dit rien et casse « une seule couleur d'accent »). Les phases sont
+   **nommées sous la partition** par des puces (« 3 · Course 2 ») qui y ramènent d'un toucher — elles passent à la
+   ligne au grand texte, ce qu'un libellé dessiné au-dessus ne ferait pas ; l'instant lu dit aussi sa phase
+   (« Phase 3 sur 4 · Course 2 »).
 3. **Transition = un temps à part**, ni travail ni repos : hachures fines, libellé « Transition ». Durée fondée :
    largeur proportionnelle et mention de la base (« 2 min · objectif explicite »). Durée **inconnue** : encoche de
    largeur fixe, **hors échelle de temps**, libellé « durée inconnue » — jamais une durée dessinée inventée.
 4. **Métrique par discipline, jamais mélangée** : course en min/km, natation en min/100 m, vélo en km/h ou W, stations
    en répétitions / distance / charge avec sa convention. Aucune allure moyenne de séance, aucune conversion entre
    disciplines.
-5. **Pendant** : le rail de la séance vivante groupe les étapes sous un en-tête de phase ; le changement de phase
-   passe par un focus « Transition » qui montre la phase suivante et le chrono de séance (mesuré, `SessionTime`) ; une
-   durée de transition fondée est un **repère**, jamais un compte à rebours qui presse. La validation reste explicite.
+5. **Pendant** : chaque carte du rail porte sa phase (« 3 · Course 2 ») ; la série en cours dit « Phase n sur N » et
+   **sa** métrique ; le changement de phase passe par le focus « Transition » qui dit la transition
+   (« Transition Course 1 → Station · Wall ball · 30 s (objectif explicite) » ou « … · durée inconnue ») ; une durée
+   fondée est un **repère**, jamais un compte à rebours qui presse (le chrono de séance continue). La validation reste
+   explicite.
 6. **Après** : le bilan liste les phases dans l'ordre, chacune avec sa propre métrique réalisée, puis les transitions
    (mesurée / inconnue). Temps de travail cumulé = phases seules. Une phase non réalisée est dite « non réalisée »,
    jamais 0.
@@ -73,8 +77,12 @@ l'extension des composants sur une révision postérieure à la référence d'au
 | Cursor | raccord des hôtes (`TrainingPreviewHost`, `TrainingLiveHost`) ; capacité « durée de transition réalisée » si le journal doit la garder (demande de capacité, pas de décision produit) |
 
 **Critères propres.** Aucune durée de transition dessinée sans base ; aucune métrique convertie ; partition lisible
-à 360 dp × 200 % (en-têtes de phase en `FitText`, bandes ≥ 4 dp) ; TalkBack lit « Phase 2 sur 4, vélo, 40 km/h
-prescrits » puis « Transition vélo → course, durée inconnue ».
+à 360 dp × 200 % (puces de phase qui passent à la ligne) ; TalkBack : action « Phase suivante » sur la partition,
+« Phase 2 sur 4 · Vélo » sur l'instant lu, transition dite en entier.
+
+**Livré** (post-audit, `docs/cursor/HANDOFF-CLAUDE-POST-AUDIT.md` §D1) : `ChainedSession.kt`, `SessionScore`
+(`BeatKind.TRANSITION`, `ScorePhase`), `SessionScore2027` (encoche hors échelle, hachures, tons, puces),
+`TrainingPreview2027(chain)`, `TrainingLive2027(chain)`. Reste à Mistral Lab : adaptateurs et `ChainedSummary2027`.
 
 ---
 
@@ -211,6 +219,153 @@ raisons), `CalendarWeek`, `CalendarChange` expliqué, `replanMissed` ; un inconn
 
 **Critères propres.** Aucune marque de séance manquée ; aucune heure inventée ; semaine lisible à 360 dp × 200 % ;
 TalkBack : « Mardi 14, une séance prévue : Haut du corps, 45 min, proposée par le moteur ».
+
+---
+
+## D3 — Guidage et alertes Outdoor (R13)
+
+**Besoin.** Suivre un parcours prévu en courant ou en marchant, téléphone en poche ou écran éteint : savoir où l'on en
+est, être prévenu d'un changement de direction, d'une sortie du tracé, d'une étape atteinte — sans bruit inutile et
+sans fausse précision.
+
+**Existant.** Sortie plein écran `OutdoorOuting2027` (carte, profil-ruban, progression, métriques, réserves —
+OUTDOOR-2027 §6) ; moteur de guidage de Grok `LiveGuidance` (lab `grok/outdoor-finalisation-2027` `31be421`,
+`osm-topology-lab/…/nav/LiveGuidance.kt`) : états `WAITING_START` / `ON_ROUTE` / `OFF_ROUTE` / `PAUSED` / `FINISHED`,
+manœuvres **géométriques** (`SLIGHT_LEFT` … `U_TURN`, `WAYPOINT`, `LEG_GAP`, `FINISH`), alertes, ETA avec sa source
+(`MEASURED`, `PLANNED_SPEED`) ou `etaWhyNotFr`, retour au départ ; moteur de suivi Claude `navigation-v2` (candidat).
+Politique de localisation de Grok : service de premier plan seulement pendant `RECORDING` / `GUIDANCE`.
+
+**Décision.**
+
+1. **Guidage = suivre un tracé, pas une navigation routière.** Une manœuvre se dit par sa géométrie et sa distance
+   (« Dans 120 m : à gauche », « Demi-tour », « Étape : Ceillac », « Raccord non prouvé dans 300 m ») ; **jamais**
+   un nom de rue ou une consigne que le moteur ne donne pas. Les virages légers se voient sur la carte et le profil,
+   ils ne s'annoncent pas.
+2. **Écran** : en tête du panneau de sortie, une **ligne de guidage** — prochaine manœuvre et distance (`titleMedium`),
+   puis restant et ETA avec sa source (« ≈ 38 min d'après votre allure mesurée ») ou la raison de son absence. Le
+   reste du panneau est inchangé.
+3. **Hors tracé** : bandeau `tertiaryContainer` (prudence — ce n'est pas une erreur), écart en mètres, direction **à vol
+   d'oiseau** vers le tracé avec la mention « aucun chemin n'est proposé », et l'option « Revenir au départ » avec la
+   recommandation du moteur. Retour sur le tracé : le bandeau disparaît, une annonce brève le dit.
+4. **Politique d'alerte** (par défaut ; réglable dans les réglages de la sortie, jamais pendant l'effort) :
+
+   | Événement | Vibration | Son | Voix (si activée) | Répétition |
+   | --- | --- | --- | --- | --- |
+   | Manœuvre franche (gauche, droite, serrée, demi-tour), raccord, étape | courte, ~50 m avant | non | « Dans 50 m, à gauche » | une fois |
+   | Hors tracé (confirmé par le moteur) | double longue | oui si le son est autorisé | « Hors tracé, à 90 m » | rappel à 2 min, puis à 5 min, puis plus rien |
+   | Retour sur le tracé | courte | non | « Sur le tracé » | une fois |
+   | Signal perdu plus de 60 s | une douce | non | non | une fois ; le retour est seulement affiché |
+   | Arrivée | longue | non | « Arrivée, 12,4 km » | une fois |
+   | Positions écartées (précision, horloge) | non | non | non | dites à l'écran (diagnostic), jamais vibrées |
+
+   Le **son** est désactivé par défaut et respecte le mode silencieux et « Ne pas déranger » ; la **voix** est une
+   option ; la **vibration** est active par défaut. Aucune alerte de guidage pendant un appel.
+5. **Écran verrouillé** : notification permanente du service de premier plan — prochaine manœuvre et distance, restant,
+   état (« Hors tracé », « En pause ») ; actions « Pause / Reprendre » et « Ouvrir ». Pas de carte sur l'écran
+   verrouillé ; les alertes du tableau passent par cette notification.
+6. **Accessibilité** : manœuvres et retours annoncés en région polie ; hors tracé en annonce assertive (une fois par
+   entrée) ; mouvement réduit : caméra sans animation.
+
+**Contrat de présentation** (pur, à placer dans `experience-2027/…/outdoor/`) :
+
+```kotlin
+data class GuidanceLine(val nextFr: String?, val toNextFr: String?, val remainingFr: String?, val etaFr: String?,
+                        val etaWhyNotFr: String?, val offRoute: OffRouteLine?)
+data class OffRouteLine(val offsetFr: String, val directionFr: String?, val returnToStartFr: String?)
+```
+
+**Répartition.**
+
+| Qui | Quoi |
+| --- | --- |
+| Grok | adaptateur pur `LiveGuidance.Update` → `GuidanceLine` (+ tests JVM) ; textes de manœuvre géométriques |
+| Claude | emplacement `guidance: GuidanceLine? = null` dans `OutdoorOuting2027` (ligne de guidage, bandeau hors tracé), revue |
+| Cursor | service de premier plan, notification d'écran verrouillé, vibration / son / voix selon le tableau, réglages, respect du mode silencieux |
+
+**Critères propres.** Aucune consigne nommée que le moteur ne fournit pas ; ETA toujours avec sa source ou sa raison
+d'absence ; hors tracé jamais en rouge d'erreur ; au plus trois rappels hors tracé ; Galaxy : manœuvre annoncée avant le
+virage sur un parcours réel (critère de Grok), écran éteint.
+
+---
+
+## D6 — Annuler / rétablir et mode découverte (R20, R21)
+
+**Besoin.** Revenir sur une action faite trop vite sans crainte ; découvrir l'application sans données ni tutoriel
+imposé.
+
+**Existant.** Annulations contextuelles déjà en code : dernière série (`UNDO_LAST`), modification de séance
+(`undoLiveEdit`), corrections qui gardent l'identité et l'instant d'une série, étapes Outdoor (suppression
+annulable), « Déplacer » de D5 annulable. États vides 2027 (`Reading2027`, phrases d'absence) dans chaque univers.
+Données de démonstration : réservées aux bancs (tests, rendus), jamais au produit.
+
+**Décision — annuler / rétablir (R20).**
+
+1. **Pas de pile globale « annuler / rétablir ».** Les écritures de l'application sont des faits datés (journal,
+   corrections) de natures différentes ; une pile globale mélangerait des séries, des objectifs et des réglages et
+   rendrait faux le récit de la journée.
+2. **Chaque écriture réversible offre « Annuler » sur son reçu**, là où elle a été faite : reçu après effet
+   (« Séance déplacée à jeudi »), bouton « Annuler » pendant **10 s** ou jusqu'à la prochaine action ; TalkBack lit le
+   reçu et l'action. Annuler écrit une correction (l'historique garde les deux), jamais un effacement silencieux.
+3. **Une écriture irréversible** (effacement de données, restauration qui remplace) se **confirme avant**, dit ce
+   qu'elle efface, et n'offre pas d'annulation trompeuse. Jamais confirmation **et** annulation pour la même petite
+   action.
+4. **Rétablir** n'existe pas comme commande : on refait l'action. Exception déjà en code : la correction d'une série
+   (elle garde l'identité).
+5. **Composant** : un reçu partagé `Receipt2027(textFr, undo: (() -> Unit)?)` dans `States2027.kt` (Claude), même
+   place pour tous (au-dessus de la barre d'action, ou en bas de page sans barre).
+
+**Décision — mode découverte (R21).**
+
+6. **Aucune donnée inventée dans le produit**, pas même « pour voir ». Pas de mode démo, pas de profil fictif.
+7. **La découverte passe par les états vides** : chaque univers vide dit en une phrase ce qui apparaîtra et propose
+   **une** première action réelle (« Importer vos données Samsung Health », « Créer une première séance »). Ces états
+   sont déjà la règle §7 du kit ; R21 consiste à les compléter là où ils manquent.
+8. **Une indication de première fois au plus par écran**, en ligne (pas de surcouche, pas de bulle qui masque),
+   fermable, retenue une fois fermée ; jamais pendant une séance en cours.
+9. **Les exemples pédagogiques** (fiches, guides, lexique) restent ce qu'ils sont : du contenu de référence, pas des
+   données personnelles.
+
+**Répartition.** Claude : `Receipt2027` et la grille des états vides par univers (revue). Mistral Lab et Grok :
+leurs écrans emploient `Receipt2027` et les états vides du kit. Cursor : capacité d'annulation par écriture (correction
+au journal), mémorisation des indications fermées.
+
+**Critères propres.** Toute écriture réversible a son « Annuler » sur le reçu ; aucune irréversible sans confirmation
+préalable ; aucune donnée de démonstration atteignable dans l'application ; une indication de première fois au plus
+par écran.
+
+---
+
+## D7 — Simulation d'objectif (R3)
+
+**Besoin.** Répondre à « et si… ? » (moins de disponibilités, une autre priorité, une échéance plus proche) sans que la
+réponse passe pour une prévision ni modifie quoi que ce soit.
+
+**Existant.** Moteur du lab `ScenarioSimulation` (`mistral/sport-hardening-2027`) : trajectoire avant / après, écart en
+nombres (séances, minutes, objectifs servis, avis), projection prudente reprise de `GoalProgress` (sinon « aucune
+projection »), inconnus dits ; scénarios `reducedAvailability`, `priorityChange`, `deadlineFeasibility`. Pur, sans
+écriture. Écrans : détail d'objectif (Progrès, « Gérer cet objectif »), Trajectoire (R1).
+
+**Décision.**
+
+1. **Entrée** : « Et si… ? » sur le détail d'un objectif et sur la Trajectoire ; choix d'**une** hypothèse à la fois
+   (moins de temps par semaine, autre priorité, échéance avancée), réglée par puces ou pas ± — jamais un formulaire long.
+2. **Présentation côte à côte, toujours étiquetée** : « Aujourd'hui » (réel) puis « Si… » (hypothèse), mêmes lignes
+   (séances prévues, minutes, objectifs servis), écarts en nombres signés (« −2 séances sur 4 semaines »). Le bloc
+   « Si… » porte le surtitre **HYPOTHÈSE — RIEN N'EST MODIFIÉ** et la teinte `tertiaryContainer`.
+3. **Projection** : affichée seulement si le moteur la donne, avec ses incertitudes en mots ; sinon « Aucune projection :
+   pas assez de mesures comparables ». Sur un graphe, l'hypothèse est **en pointillé**, le réel en trait plein, et
+   aucune courbe ne dépasse l'horizon du moteur.
+4. **Inconnus** : listés tels que le moteur les dit, sous le résultat.
+5. **Rien n'est écrit** : la simulation se ferme sans trace. « Appliquer » n'existe que si l'hypothèse correspond à une
+   action réelle (changer la priorité, l'échéance, les disponibilités) et passe par le formulaire existant (R2) avec
+   son reçu.
+
+**Répartition.** Mistral Lab : scène pure `GoalSimulationScene` depuis `ScenarioSimulation` (+ tests) et écran
+`GoalSimulation2027.kt` (`LabelAndTrailing`, `FilterChip`, `Metric`, `Reading2027`). Cursor : entrées depuis le détail
+d'objectif et la Trajectoire. Claude : revue.
+
+**Critères propres.** L'hypothèse n'est jamais présentée sans son étiquette ; aucune projection sans le moteur ; aucune
+écriture sans « Appliquer » explicite et son reçu.
 
 ---
 

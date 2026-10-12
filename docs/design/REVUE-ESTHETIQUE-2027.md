@@ -92,7 +92,7 @@ traité comme un arbitrage.
 Les composants conformes un par un peuvent être incohérents une fois réunis : ce passage examine **le produit
 assemblé** et la continuité entre écrans.
 
-**Matière demandée à Cursor** (le banc desktop ne remplace pas le rendu Android) : captures Robolectric ou appareil de
+**Matière demandée à Cursor** — liste détaillée par famille : [GRILLE-REVUE-2027 §4](GRILLE-REVUE-2027.md) (le banc desktop ne remplace pas le rendu Android) : captures Robolectric ou appareil de
 chaque écran ci-dessous, en clair et en sombre, à 360 dp et police 200 %, avec le SHA assemblé ; une courte vidéo des
 passages (ouvrir / revenir) pour les transitions.
 

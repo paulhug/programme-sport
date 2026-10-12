@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.2 (2026-10-12)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.3 (2026-10-12)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v1.2 (journal §18). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v1.3 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -265,7 +265,7 @@ Critères : §15 (génériques) + critères propres ci-dessous.
 | 03 | Musculation | I : séance vivante (charge, RIR, tempo, repos), fiches 201 exercices | **R6** records / meilleures séries ; **R7** matériel et charges disponibles (refonte 2027) | `Metric`, `ListRow`, `LabelAndTrailing`, `Field` | `SetResult`, `Equipment`, `Prescriptions` | correction d'une série depuis le bilan | charge en kg + convention ou « poids du corps » |
 | 04 | HYROX | — | **R8** séance course ↔ stations, transitions chronométrées, simulation | partition `SessionScore2027` | moteur Mistral | enchaînement sans perdre le chrono | D1 tranché : [ARBITRAGES §D1](ARBITRAGES-UX-2027.md) — transition inconnue jamais dessinée en durée |
 | 05 | Multisport | — | **R9** séances enchaînées multi-sports, métriques par sport, transitions | `SessionScore2027`, `Metric` | `MultisportContract` (lab Mistral) | — | D1 tranché : [ARBITRAGES §D1](ARBITRAGES-UX-2027.md) — transition inconnue jamais dessinée en durée |
-| 06 | Outdoor | C+I : parcours, profil-instrument, praticabilité, préparation, sortie | **R10** recherche de lieux mondiale et désambiguïsation ; **R11** itinéraires longs / boucles multiples ; **R12** zones hors ligne ; **R13** guidage et alertes | profil `OutdoorRoute2027`, `ListRow`, `Reading2027` | contrats GEO (Grok), `OUTDOOR-2027` | carte : le parent ne vole pas le pincement ; étapes réordonnables avec alternative boutons | R13 : **décision Claude** (D3, politique son/vibration) |
+| 06 | Outdoor | C+I : parcours, profil-instrument, praticabilité, préparation, sortie | **R10** recherche de lieux mondiale et désambiguïsation ; **R11** itinéraires longs / boucles multiples ; **R12** zones hors ligne ; **R13** guidage et alertes | profil `OutdoorRoute2027`, `ListRow`, `Reading2027` | contrats GEO (Grok), `OUTDOOR-2027` | carte : le parent ne vole pas le pincement ; étapes réordonnables avec alternative boutons | R13 : D3 tranché ([§D3](ARBITRAGES-UX-2027.md)) |
 | 07 | Récupération | I : Santé (VFC, sommeil, FC repos), reprise expliquée dans l'aperçu | **R14** carte des douleurs 2027 | `AnatomyRenderer2027` (anatomy-v2), `FilterChip` | `BodyLocation`, restrictions du moteur | jamais de diagnostic ; mesure ≠ estimation | D2 tranché : [§D2](ARBITRAGES-UX-2027.md) — urgence d'abord, intensité jamais présélectionnée |
 | 08 | Santé connectée | C+I : univers Santé complet | **R15** sources / consentements / montres (écrans de réglage 2027) ; **R16** rapprochement prévu / réalisé dans le bilan | `Page`, `ListRow`, états §7 | `HEALTH-2027`, `MultisourceActivities` (lab) | consentement explicite et révocable | provenance et fuseau toujours dits |
 | 09 | Séance en direct | C+I : séance vivante, barre de reprise, partition | **R17** mode une main ; **R18** vocal (si faisable) | `Training2027` | `TrainingSession` | pause/reprise immédiates | D4 tranché : [§D4](ARBITRAGES-UX-2027.md), Claude implémente ; vocal : faisabilité Cursor |
@@ -296,6 +296,10 @@ Critères : §15 (génériques) + critères propres ci-dessous.
 | R14 Saisie de douleur (depuis v1.2) | Mistral Lab | `PainEntryScene` + `PainEntry2027` sur `BodyMap` ([D2](ARBITRAGES-UX-2027.md)) |
 | R19 Calendrier (depuis v1.2) | Mistral Lab | `CalendarScenes` + `TrainingCalendar2027` ([D5](ARBITRAGES-UX-2027.md)) |
 | R4 chrono (précision v1.2) | Mistral Lab | fichier `RunningTest2027.kt`, anneau `TimeRing` (`Training2027.kt:572`, désormais `internal`) — `Training2027.kt` non modifié ([A3](ARBITRAGES-UX-2027.md)) |
+| R13 Guidage Outdoor (depuis D3) | Grok | adaptateur pur `LiveGuidance.Update` → `GuidanceLine` ; emplacement d'écran : Claude ([D3](ARBITRAGES-UX-2027.md)) |
+| R20 Annuler (depuis D6) | Mistral Lab, Grok | chaque écriture réversible de leurs écrans affiche `Receipt2027(texte, annuler)` ([D6](ARBITRAGES-UX-2027.md)) |
+| R21 Découverte (depuis D6) | Mistral Lab, Grok | état vide de chaque écran livré : une phrase + une première action réelle ([GRILLE-REVUE-2027 §4](GRILLE-REVUE-2027.md)) |
+| R3 Simulation (depuis D7) | Mistral Lab | `GoalSimulationScene` + `GoalSimulation2027` sur `ScenarioSimulation` ([D7](ARBITRAGES-UX-2027.md)) |
 
 ### 14.2 Décisions esthétiques Claude
 
@@ -303,11 +307,11 @@ Critères : §15 (génériques) + critères propres ci-dessous.
 | --- | --- | --- | --- |
 | D1 | Séances enchaînées HYROX / multisport (R8, R9) | **tranché (v1.2)** — partition par phases, transitions hors échelle si inconnues ; Claude étend la partition et la séance, Mistral Lab écrit les adaptateurs et le bilan `ChainedSummary2027` | [ARBITRAGES-UX-2027 §D1](ARBITRAGES-UX-2027.md) |
 | D2 | Saisie de douleur (R14) | **tranché (v1.2)** — urgence d'abord, `BodyMap` par zone, intensité 0–10 sans présélection ; Mistral Lab écrit `PainEntry2027` | [§D2](ARBITRAGES-UX-2027.md) |
-| D3 | Guidage et alertes Outdoor (R13) | ouvert — aucune tâche commencée n'en dépend | — |
+| D3 | Guidage et alertes Outdoor (R13) | **tranché (post-audit)** — suivre un tracé, manœuvres géométriques, hors tracé en prudence, politique d'alerte (vibration oui, son non par défaut, voix en option, trois rappels au plus) ; Grok : adaptateur `GuidanceLine` ; Claude : emplacement dans la sortie ; Cursor : service, notification, alertes | [§D3](ARBITRAGES-UX-2027.md) |
 | D4 | Séance à une main (R17) | **tranché (v1.2)** — pas de mode : zone du pouce pour tous ; **Claude implémente** (`Training2027.kt` est un composant Claude) | [§D4](ARBITRAGES-UX-2027.md) |
 | D5 | Calendrier jour / semaine / mois (R19) | **tranché (v1.2)** — semaine principale, mois en points, aucune dette ; Mistral Lab écrit `TrainingCalendar2027` | [§D5](ARBITRAGES-UX-2027.md) |
-| D6 | Annuler / rétablir, mode découverte (R20, R21) | ouvert | — |
-| D7 | Simulation d'objectif (R3) | ouvert | — |
+| D6 | Annuler / rétablir, mode découverte (R20, R21) | **tranché (post-audit)** — pas de pile globale : « Annuler » sur le reçu de chaque écriture réversible (`Receipt2027`), confirmation avant toute irréversible ; découverte par les états vides, aucune donnée inventée | [§D6](ARBITRAGES-UX-2027.md) |
+| D7 | Simulation d'objectif (R3) | **tranché (post-audit)** — « Aujourd'hui » contre « Si… », hypothèse toujours étiquetée, rien n'est écrit ; Mistral Lab : `GoalSimulation2027` sur `ScenarioSimulation` | [§D7](ARBITRAGES-UX-2027.md) |
 
 ## 15. Critères d'acceptation UX (relecture Claude)
 
@@ -410,3 +414,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v1 | 2026-10-12 | première publication (`0e6b449`, sous `docs/design/`) |
 | v1.1 | 2026-10-12 | point d'entrée `README.md` ; chemin **`docs/design/`** confirmé (celui que Cursor a repris en `cd806d6`) ; base des branches d'écran = `cursor/android-convergence-2027` + banc `tools/v2` de la référence, mis à niveau pour compiler cette base ; registre UI de Cursor repris pour les noms de fichiers ; frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)) ; revue passage 1 ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)), famille 12 assemblée validée esthétiquement ; correctifs Galaxy de Work sur Aujourd'hui (`cba8d41`) adoptés |
 | v1.2 | 2026-10-12 | **Décisions** D1, D2, D4, D5 tranchées ([ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md)) et réponses A1 à A3 aux questions de Mistral Lab ; **dossier d'audit** des contributions Claude ([AUDIT-CLAUDE-2027](AUDIT-CLAUDE-2027.md)) ; protocole de revue et plan de l'audit esthétique final ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)). **Obligatoire** : une seule palette de blocs (`blockColor`, §2 ; CL-01) — `primary` n'est plus une couleur de bloc ; R4 sans modifier `Training2027.kt` (A3). **Clarifications** (aucune livraison invalidée) : élévation (§4), tailles d'instrument (§3), teintes `Dawn` / `familyColor` (§2), références `fichier:ligne`. **Recommandé** : A1 (badge sous le titre), A2 (ordre du Journal). **Impacts** : écrans déjà livrés par Mistral Lab et Grok inchangés ; Cursor reporte deux hunks (`blockColor` dans `Training2027.kt`, suppression du doublon dans `Today2027.kt`) — les couleurs de bloc de l'aperçu, de la partition et de la séance passent de l'accent violet aux teintes de domaine |
+| v1.3 | 2026-10-12 | Post-audit (la révision d'audit `936ed4d` reste figée). **Décisions** D3 (guidage Outdoor), D6 (annuler / découverte), D7 (simulation) tranchées : plus aucune décision ouverte ; D1 et D4 précisées sur ce qui est livré (R17 `65e3489`, D1 `eeac62d`). **Nouveau** : [GRILLE-REVUE-2027](GRILLE-REVUE-2027.md) (axes jugés, continuité, états vides, captures Cursor), seuils de contraste écrits (texte ≥ 4,5:1, éléments d'information ≥ 3:1). **Délégable** : R13 (Grok), R20 / R21 (Mistral Lab, Grok), R3 (Mistral Lab). **Impacts** : aucune livraison existante invalidée ; R4 inchangé ; Cursor reporte R17 et D1 (CW-DESIGN-008) |
