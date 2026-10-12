@@ -6,9 +6,9 @@
 
 | ID | Gravité connue | Sujet | SHA où c'est encore le cas | Responsable | Preuve |
 | --- | --- | --- | --- | --- | --- |
-| SPORT-S-01 | bloquant pour l'adoption | Digest : le séparateur `§` (`U+00A7`) collisionne un id et un nom | lab `881530f`, encore cité dans le durcissement audité | Mistral Lab | `docs/WORK-FINAL-HANDOFF-CURSOR-20261012.md`, `docs/cursor/ASSEMBLAGE-2027.md` sur la branche Cursor |
-| SPORT-S-02 | bloquant pour l'adoption | `ExerciseGoalSpec.load` 60 kg et 65 kg, même digest | même source | Mistral Lab | même preuve |
-| GEO-S-01 | réserve, pas un trou à « réparer » en remplaçant le verrou | Un `.lock` qui est un lien crée sa cible extérieure via `RandomAccessFile`. Même inode requis. Pas une fuite de donnée personnelle | lab `0a588e9` ; texte sur la branche Cursor, absent de `main` | Grok pour le moteur. Cursor ne le retire pas du registre | `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md` |
+| SPORT-S-01 | bloquant pour l'adoption | Digest : le séparateur `§` (`U+00A7`) collisionne un id et un nom | ouvert sur le SHA audité `881530f`. L-ML-04 (`2e6cba8a`) annonce un encodage longueur-préfixe et 1 514 tests JVM. Non réaudité | Mistral Lab, puis Mistral Audit | fiche `handoff/mistral-lab/livrables/L-ML-04.md` |
+| SPORT-S-02 | bloquant pour l'adoption | `ExerciseGoalSpec.load` 60 kg et 65 kg, même digest | même situation que SPORT-S-01 | Mistral Lab, puis Mistral Audit | même fiche |
+| GEO-S-01 | réserve, pas close | Un `.lock` qui est un lien crée sa cible extérieure. L-GK-08 (`50c70cfc`) annonce un refus du lien, 2 tests JVM, même inode. Non réaudité. Ne pas retirer cette ligne | lab `0a588e9` pour le constat. Correctif déclaré non qualifié | Grok, puis Mistral Audit | fiche `handoff/grok/livrables/L-GK-08.md` |
 | MA4-06 | P3 | L'audit cycle 4 n'a pas retrouvé le texte de GEO-S-01 | registre, 12 octobre 2026 | Cursor l'a localisé au chemin ci-dessus. L'anomalie GEO-S-01, elle, reste ouverte | cycle 4, `409077c7` |
 | Localisation Outdoor | rouge en instrumentation | 0 position reçue sur la campagne citée par l'assemblage | lab `0a588e9` | Grok | `docs/cursor/ASSEMBLAGE-2027.md` |
 | MA4-01 | P2 | `MapStyleTest` non déterministe (1/263) | audité à lab `31be421` | Grok | cycle 4. Le commit `bb26a071` annonce un test déterministe. Non réaudité, donc l'anomalie n'est pas close |
@@ -26,9 +26,16 @@
 | P46-02 à P46-10 | retours bêta | Défilement, étapes, assistant, durées, `FLAG_SECURE`, lenteur Santé, fidélité, interactivité | `KNOWN_ISSUES.md` sur la branche Cursor (hérité de Work) | selon la ligne | ne pas les déclarer fermés |
 | P46-01 | acquis partiel | Pincement Outdoor confirmé par le propriétaire sur Galaxy 0.46.0 | même | Cursor préserve l'acquis | couverture de tous les fonds non prouvée |
 
-## Écarts de revue, pas encore tranchés
+## Écarts de revue esthétique
 
-Sur les rendus R10–R12 assemblés (`b51a5998`) : le mot « Descendre » se coupe à 360 dp × 200 %, et des sous-titres de lieux finissent par « … ». Claude n'a pas encore rendu de décision sur ces captures. Ce ne sont pas des anomalies closes.
+L-CL-08, SHA `cf031a07`, sur les rendus de L-CU-04. R10, R11 et R12 ne sont pas validés esthétiquement. Ce n'est pas un verdict d'audit technique et ce n'est pas Validé Android.
+
+| ID | Gravité dite par Claude | Sujet | Responsable |
+| --- | --- | --- | --- |
+| RV-13 | bloquant | « Descendre » coupé. Correction proposée : `ActionPair` | Grok |
+| RV-14 | bloquant | ellipse du composant `ListRow`. Correctif de kit annoncé en L-CL-07, non audité, non reporté | Claude pour le kit. Cursor seulement après qualification |
+| RV-15 | mineur | guillemet fermant seul | Grok |
+| RV-16 | mineur | loupe en tête d'un lieu | Grok |
 
 ## Réserves que Cursor ne transforme pas en correctif dans l'assemblage en cours
 

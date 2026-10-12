@@ -8,7 +8,7 @@ Légende des dépôts : `app` = `paulhug/programme-sport`, `lab` = `paulhug/prog
 
 ## Trois versions
 
-Lecture du 12 octobre 2026, après-midi. La colonne Verdict reprend la décision déjà écrite sur le SHA audité. Elle n'est pas un nouveau contrôle. Le mot PRÊT À INTÉGRER n'est posé que là où l'audit a dit le lot intégrable. Les autres formules (« conforme », « conforme avec réserves ») restent telles quelles quand les réserves empêchaient l'adoption.
+Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17). La colonne Verdict reprend la décision déjà écrite sur le SHA audité. Elle n'est pas un nouveau contrôle. Le mot PRÊT À INTÉGRER n'est posé que là où l'audit a dit le lot intégrable. Une correction annoncée par l'auteur ne lève pas un BLOQUÉ.
 
 | ID | Dernière livrée | Dernière auditée | Verdict sur le SHA audité | Intégrée |
 | --- | --- | --- | --- | --- |
@@ -16,10 +16,11 @@ Lecture du 12 octobre 2026, après-midi. La colonne Verdict reprend la décision
 | L-CU-01 | `58b196c5` | aucune | non audité | oui |
 | L-CU-02 | `1fe7fde2` | `395d849` et `5f205d2` | conforme avec réserves ; moteur conforme | oui, écran inchangé. `5df238e3` non intégré |
 | L-CU-03 | `cd806d6f` | `c4415e1` | EN ATTENTE DE PREUVES (lu, non exécuté) | oui, depuis `c469764d` |
-| L-CU-04 | `b51a5998` | `c25aff04` | PRÊT À INTÉGRER (cycle 4), puis assemblé | oui. Pas Validé Android |
+| L-CU-04 | `b51a5998` | `c25aff04` | PRÊT À INTÉGRER (cycle 4), puis assemblé | oui. Pas Validé Android. Revue esthétique : corrections demandées (L-CL-08) |
 | L-ML-01 | `881530f` | `881530f` | BLOQUÉ (SPORT-S-01, SPORT-S-02) | aucune |
 | L-ML-02 | `ee64333` | `ee64333` | BLOQUÉ | aucune |
-| L-ML-03 | `1dcf7cdc` | `325a322` | BLOQUÉ | aucune. Le HEAD livré est postérieur |
+| L-ML-03 | `91d7f06` | `325a322` | BLOQUÉ | aucune |
+| L-ML-04 | `2e6cba8a` | aucune | non audité. Ne clôt pas SPORT-S-01 ni SPORT-S-02 | aucune |
 | L-GK-01 | `0a588e9` | `0a588e9` | BLOQUÉ (GEO-S-01, localisation rouge) | aucune |
 | L-GK-02 | `bb26a071` | `31be421` | CORRECTIONS DEMANDÉES (MA4-01) | aucune |
 | L-GK-03 | `c25aff04` | `c25aff04` | PRÊT À INTÉGRER | oui, via L-CU-04 |
@@ -27,15 +28,23 @@ Lecture du 12 octobre 2026, après-midi. La colonne Verdict reprend la décision
 | L-GK-05 | `5df238e3` | `395d849` | CORRECTIONS DEMANDÉES (MA-09) | seule l'admission de `395d849` |
 | L-GK-06 | `5f205d2` | `5f205d2` | PRÊT À INTÉGRER (moteur intégrable, cycle 2) | port à côté de l'écran seulement |
 | L-GK-07 | `198a8e72` | aucune | non audité | aucune |
+| L-GK-08 | `50c70cfc` | aucune | non audité. Ne clôt pas GEO-S-01 | aucune |
+| L-GK-09 | fiche sans code nouveau | aucune | non audité. Ne ferme aucune demande | aucune |
 | L-CL-01 | `023b590` | aucune sur ce protocole | déjà dans la base Work | oui |
-| L-CL-02 | branche avancée à `d254d001` | `c4415e1` | EN ATTENTE DE PREUVES | `c469764d` seulement |
-| L-CL-03 | `637c6d55` | `637c6d55` | conforme (cycle 3) | oui, comme kit |
+| L-CL-02 | `c469764d` | `c4415e1` | EN ATTENTE DE PREUVES | oui, via L-CU-03 |
+| L-CL-03 | `637c6d55` | `637c6d55` | conforme (cycle 3) | oui, comme kit. Passage esthétique 1 : pas Validé Galaxy |
 | L-CL-04 | `d254d001` | aucune | non audité | aucune |
-| L-AU-01 | `409077c7` | — | documents, pas un lot de code | — |
+| L-CL-05 | `f7f97200` | aucune | non audité | aucune |
+| L-CL-06 | `1118c20d` | aucune | non audité | aucune |
+| L-CL-07 | `2dbbe2a0` | aucune | non audité | aucune. Le report dans l'application attend une qualification |
+| L-CL-08 | `cf031a07` | aucune | revue esthétique, hors qualification technique | aucune. R10–R12 non validés esthétiquement |
+| L-AU-01 | `409077c7` | — | documents, pas un lot de code. Pas de cycle après le 4 | — |
 
-Les fiches des propriétaires ne sont pas encore dans leurs dossiers `livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`.
+Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `handoff/grok/livrables/` et `handoff/claude/livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`. Aucune nouvelle phrase PRÊT À INTÉGRER n'est arrivée avec ces fiches.
 
 ## Tableau
+
+La colonne SHA de ce tableau est celle de la photographie du matin. Si elle diffère de « Dernière livrée » ci-dessus, la table des trois versions gagne. Les statuts techniques du matin ne sont pas relevés par les fiches de l'après-midi.
 
 | ID | Famille | Sujet | Agent | Source | SHA | PR | Statut | Prochaine action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
