@@ -48,6 +48,26 @@ Niveau : JVM et Robolectric exécutés. Instrumentation compilée seulement. Pas
 - R13 et R26 ne sont pas dans ce lot.
 - Ce n'est pas Validé Android au sens Galaxy, ni Validé Galaxy.
 
+## Fonctionnalités
+
+- Implémentées : R10 recherche de lieu, R11 itinéraire composé, R12 zones hors ligne, diagnostic de position seulement si la position et le mode développeur sont actifs.
+- Absentes ou partielles : pas de géocodeur, pas de tracé, pas de téléchargement. Dix tests instrumentés compilés et non lancés. Pas de Galaxy. R13 et R26 absents.
+
+## Trois versions
+
+- Dernière livrée : c25aff043400d45114fa038cbccb8932fb9f67bb
+- Dernière auditée : c25aff043400d45114fa038cbccb8932fb9f67bb
+- Intégrée : b51a5998db864155b4aab536bdaf74df1363c4d8 sur `cursor/android-convergence-2027`, lot L-CU-04. Pas Validé Android.
+
+## Statut d'audit
+
+La validation dit « conforme, intégrable ». Le registre écrit PRÊT À INTÉGRER, puis assemblé. Le fichier `handoff/audit/validations/` ne contient pas encore le mot exact PRÊT À INTÉGRER. Grok ne le réécrit pas comme un nouveau verdict. Ce n'est pas Validé Galaxy.
+
+## Prochaine action
+
+- Action : revue esthétique Claude, puis lancement des 10 tests instrumentés. Ne pas réassembler.
+- Responsable : Claude, puis Cursor.
+
 ## Instruction d'intégration
 
 Déjà intégré sur `cursor/android-convergence-2027`. Prochaine action du registre : revue esthétique Claude, puis lancement des 10 instrumentés par Cursor. Grok ne refait pas ces écrans.
