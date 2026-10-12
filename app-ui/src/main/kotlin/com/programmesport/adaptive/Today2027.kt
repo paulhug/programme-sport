@@ -27,6 +27,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -530,7 +532,7 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
     if (hero.withoutEquipment) Chip("Sans matériel · séance recalculée", d)
     SessionStructure(hero.timeline, ui.segmentFocus, d, dispatch)
     hero.focus?.let { focus -> MuscleFocusRow(focus, anatomy, d) }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button({ dispatch(TodayEvent.TapHero) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
             modifier = Modifier.testTag("today-open-session")) { Text(if (hero.live != null) "Reprendre la séance" else "Voir la séance complète") }
         TextButton({ dispatch(TodayEvent.ToggleWhy) }, Modifier.testTag("today-why")) {
@@ -670,7 +672,7 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
     var copied by remember(entry) { mutableStateOf(false) }
     val day = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
     ModalBottomSheet(onDismissRequest = dismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("today-quote-sheet"),
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("today-quote-sheet"),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
             entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }

@@ -137,6 +137,10 @@ Dans leur `Training2027Host.kt`, `PlanPreviews.of(plan, …)` puis `TrainingPrev
    expliquent tous deux la séance depuis `Plan`. Ils ne se contredisent pas sur les doses (même source) ; à la
    convergence, l'écran peut lire `Briefing` comme source de données sans dupliquer de texte. Aucun des deux ne décide.
 
+Proposition de frontière (audit MA-2026-10-12-06) : `docs/contracts/PEDAGOGY-2027.md` §12 — moteur = données,
+Experience = présentation, un seul formateur (`Prescriptions`), une seule règle « poids du corps », lexique à source
+unique ; les écrans s'intègrent sans `TeachingEngine`, un adaptateur `Briefing` → `SessionGuideScene` viendra ensuite.
+
 ## 5. Limites
 
 - Contenus **non relus par un professionnel** (dit sur chaque fiche) ; décision du propriétaire.

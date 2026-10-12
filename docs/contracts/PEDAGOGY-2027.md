@@ -164,3 +164,21 @@ consultable (bibliothèque, recherche globale).
 Preuves : `Family12Test` (10, JVM), `Pedagogy2027JourneyTest` (7, banc desktop, dont 360 dp / police 200 %),
 rendus `tools/v2/compose-check/desk/PedagogyRender.kt` clair, sombre et 200 % relus. Pas de Galaxy.
 
+
+## 12. Frontière moteur / présentation (MA-06, proposition Claude)
+
+Constat d'audit MA-2026-10-12-06 (P2) : `TeachingEngine` (lab Mistral Sport) et ce contrat couvrent tous deux la
+famille 12. Proposition, à arbitrer par Cursor avec Mistral Audit — **Claude ne modifie pas le lab** :
+
+| Sujet | Propriétaire | Règle |
+| --- | --- | --- |
+| Données d'enseignement (concepts × niveaux, `Briefing` d'une séance) | Moteur Mistral `TeachingEngine` | données seulement, aucune phrase d'écran figée |
+| Écrans et formulation (`SessionGuides`, `ExerciseFactsBuilder`, `LearningPaths`, `GlossaryLinks`, `Pedagogy2027.kt`) | Experience (Claude) | présentation seulement, aucune règle sportive nouvelle |
+| Formatage des prescriptions (allure min/km, charge, séries, repos, tempo, RIR) | `Prescriptions` (`experience/training/TrainingPrescription.kt`) | **un seul formateur**, lu par les deux côtés |
+| « Poids du corps » | une seule règle, fondée sur `Equipment.kind` (`ExerciseFactsBuilder.resistance`) | `equipment.isEmpty()` classe à tort 33 exercices à support |
+| Lexique | source unique `tools/glossary.py` → pack (empreinte vérifiée) | ajout seulement ; les tests vérifient des identifiants, pas un compte (`109`, `202`) |
+
+Ordre d'intégration proposé : les écrans de la PR #8 s'intègrent d'abord, **sans dépendance** à `TeachingEngine`
+(ils lisent `Plan`, `Exercise`, le pack et le journal). Quand le moteur arrive dans l'app, un adaptateur de quelques
+lignes alimente `SessionGuideScene` depuis `Briefing` au lieu de `Plan` ; l'écran ne change pas. Aucun des deux ne
+décide la séance.

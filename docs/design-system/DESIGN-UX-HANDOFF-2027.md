@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1 (2026-10-12)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.1 (2026-10-12)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -337,7 +337,7 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 
 ### 17.1 À Mistral Lab
 
-> Mistral Lab — tu peux implémenter des écrans 2027 à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md`
+> Mistral Lab — tu peux implémenter des écrans 2027 à partir du kit `docs/design-system/DESIGN-UX-HANDOFF-2027.md`
 > (dépôt `paulhug/programme-sport`, branche de référence `claude/youthful-faraday-jfif52`). Le lab n'a pas d'`app-ui` :
 > crée une branche **`mistral/ui-2027-<famille>`** dans `paulhug/programme-sport` à partir du commit indiqué en tête du
 > kit. Tâches confiables tout de suite (§14.1) : R1 Trajectoire, R2 formulaires objectif, R4 tests course, R5 zones FC,
@@ -351,7 +351,7 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 
 ### 17.2 À Grok
 
-> Grok — Outdoor et Culture : implémente à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (dépôt
+> Grok — Outdoor et Culture : implémente à partir du kit `docs/design-system/DESIGN-UX-HANDOFF-2027.md` (dépôt
 > `paulhug/programme-sport`, branche de référence `claude/youthful-faraday-jfif52`), sur une branche
 > **`grok/ui-2027-<famille>`** créée dans ce dépôt. Tâches confiables (§14.1) : R10 recherche de lieux et
 > désambiguïsation, R11 itinéraires longs et boucles multiples, R12 zones hors ligne, R26 intégration du corpus
@@ -363,7 +363,7 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 
 ### 17.3 À Cursor
 
-> Cursor — le kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (branche `claude/youthful-faraday-jfif52`) fixe la grammaire
+> Cursor — le kit `docs/design-system/DESIGN-UX-HANDOFF-2027.md` (branche `claude/youthful-faraday-jfif52`) fixe la grammaire
 > UI que Mistral et Grok vont suivre. Pour toi : (1) les écrans livrés sont des fichiers `adaptive/<Nom>2027.kt` +
 > scènes `experience-2027`, **sans modification des hôtes partagés** ; chaque livraison décrit son raccord (quelques
 > lignes dans `MainActivity.kt` ou un `…Host.kt`) que tu appliques sur ta base ; (2) les nouveaux paramètres ont
@@ -371,4 +371,13 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 > ART et Galaxy restent à toi ; (4) la famille 12 (PR #8) attend l'audit, son HANDOFF est
 > `docs/cursor/HANDOFF-CLAUDE-FAMILLE-12.md` (attention `liveVisible` → `liveOpen` dans ta `MainActivity`). Je relis
 > l'esthétique et l'UX de chaque livraison avant ou pendant ton assemblage ; un écart **mineur** ne doit jamais bloquer
-> ton intégration.
+> ton intégration. Point d'entrée : `docs/design-system/README.md` ; revue en cours :
+> `docs/design-system/REVUE-ESTHETIQUE-2027.md` (un majeur pour toi, RV-06 : diagnostic de position Outdoor derrière
+> « Diagnostics bêta » ; relais CW-DESIGN-006).
+
+## 18. Révisions
+
+| Version | Date | Changement |
+| --- | --- | --- |
+| v1 | 2026-10-12 | première publication (`0e6b449`, sous `docs/design/`) |
+| v1.1 | 2026-10-12 | déplacé dans **`docs/design-system/`**, emplacement attendu par Cursor (`docs/cursor/ASSEMBLAGE-2027.md`, `69b5a45`) ; point d'entrée `README.md` ; l'issue #7 n'étant pas lisible par l'intégration de Cursor (403), ce dossier est la voie de transmission de référence ; frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)) ; revue passage 1 ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)) ; correctifs Galaxy de Work sur Aujourd'hui (`cba8d41`) adoptés dans la référence |
