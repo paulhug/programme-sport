@@ -22,7 +22,7 @@ Verdicts dans `handoff/audit/validations/`, 13 octobre 2026 au calendrier des fi
 | MA-08 | clos | Fixture lab reproductible. map-v2 15/15, route-export 12/12, route-safety 8/8 par l'audit | `de18852964b4a91d584811d20f1db32f64c089b1` | — | verdict L-ML-05. Aucun `.kt` nouveau. `3d87993` hors verdict |
 | Localisation Outdoor | rouge en instrumentation | 0 position reçue. Rejeu avec service de premier plan | lab `0a588e9` | Grok | verdict L-GK-02 |
 | MA4-02 | P3 | Mémoire multi-années et charge concurrente du journal non mesurées | lab `31be421` | recette, propriétaire | cycle 4 |
-| MA4-04 | P2 | 10 tests instrumentés Outdoor. Tentative bornée du 12 octobre : AVD `outdoor34-gapis`, image `google_apis` x86_64, GPU logiciel, sans instantané, 240 s. ADB sans appareil. `boot_completed` non lu. Les essais répétés sur cet hôte s'arrêtent | app `49fba882` | un hôte où ADB est `device` et `sys.boot_completed` vaut 1 | journal `/tmp` non versionné ; preuve Cursor |
+| MA4-04 | P2 | 10 tests instrumentés Outdoor compilés, non lancés. Tentative du 12 octobre : AVD `outdoor34-gapis`, image `google_apis` x86_64, GPU logiciel, sans instantané, arrêt vers 4 min. ADB sans appareil. `boot_completed` non lu. L'émulateur de cet hôte ne redémarre pas. Prochaine campagne : un hôte où `adb` est `device` et `sys.boot_completed` vaut 1, ou les sessions A à J sur Galaxy. Pas d'APK pour contourner | app `49fba882` | recette, hôte compatible ou appareil | `docs/cursor/PREUVE-PARCOURS-SPORT-20261012.md` |
 | MA4-06 | P3 | Le cycle 4 n'avait pas retrouvé le texte de GEO-S-01 | résolu comme recherche. GEO-S-01 est clôturé au cycle 5 | — | `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md` |
 | MA-09-4 | P3 | Registre de contestation au libellé générique | ed `5df238e3` | Grok | verdict L-GK-05 |
 | MA3, lab UI | hors qualification d'écran | Les écrans du SHA `2e6cba8` ne sont pas vérifiés en Compose | lab `2e6cba8` | Mistral Audit si une phrase les nomme | verdict L-ML-04, dépendance kit |
@@ -34,10 +34,10 @@ Verdicts dans `handoff/audit/validations/`, 13 octobre 2026 au calendrier des fi
 | AI-01 | ouvert | Inférence Gemma réelle non prouvée | voir le registre des demandes | propriétaire du modèle, puis Cursor pour le raccord | `KNOWN_ISSUES.md`, handoff Work |
 | P46-02 à P46-10 | retours bêta | Défilement, étapes, assistant, durées, `FLAG_SECURE`, lenteur Santé, fidélité, interactivité | `KNOWN_ISSUES.md` sur la branche Cursor | selon la ligne | ne pas les déclarer fermés |
 | P46-01 | acquis partiel | Pincement Outdoor confirmé par le propriétaire sur Galaxy 0.46.0 | même | Cursor préserve l'acquis | couverture de tous les fonds non prouvée |
-| RV-13 | bloquant esthétique, correctif technique reporté | « Descendre » : `ActionPair` dans l'application à `49fba882`. Hauteur mesurée par Robolectric, verte. Validation esthétique du passage 3 encore à Claude | app `49fba882` | Claude | `REVUE-PASSAGE3-R10-R12.md` |
-| RV-14 | bloquant esthétique, correctif technique reporté | `ListRow` sans ellipse à `49fba882`. `DesignSystemJourneyTest` 1/1. Les lignes 360 dp × 200 % passent à la ligne. Claude juge | app `49fba882` | Claude | même revue |
-| RV-15 | mineur, correctif technique reporté | espaces insécables dans les guillemets, à `49fba882` | app `49fba882` | Claude | même revue |
-| RV-16 | mineur, correctif technique reporté | `SportIcons.Routes` à `49fba882` | app `49fba882` | Claude | même revue |
+| RV-13 | levé esthétiquement | « Monter » et « Descendre » : Claude, fiche L-CL-10, sur les 40 captures de `49fba882`. Ni Validé Android ni Validé Galaxy | app `49fba882` | — | `handoff/claude/livrables/L-CL-10.md` |
+| RV-14 | levé esthétiquement | `ListRow` de `2dbbe2a0` relu par Claude sur le même passage. CL-13 (`89524b4d`) est un écart mineur du kit, non copié, non audité | app `49fba882` | Mistral Audit pour CL-13, puis Cursor | même fiche |
+| RV-15 | levé esthétiquement | espaces insécables, même passage | app `49fba882` | — | même fiche |
+| RV-16 | levé esthétiquement | `SportIcons.Routes`, même passage | app `49fba882` | — | même fiche |
 ## Réserves conservées dans l'assemblage
 
-Le produit ne contient pas `StoreLock`. Le correctif qualifié reste sur le laboratoire. Les phrases de `screen.jsonl` qui ne sont pas les fiches MA-09 ne sont pas réattribuées. RV-13 à RV-16 sont dans l'application au sens technique. Ils ne sont pas clos esthétiquement. L-ML-05, L-ML-06 et L-GK-11 sont des fiches, pas des intégrations.
+Le produit ne contient pas `StoreLock`. Le correctif qualifié reste sur le laboratoire. Les phrases de `screen.jsonl` qui ne sont pas les fiches MA-09 ne sont pas réattribuées. RV-13 à RV-16 sont levés esthétiquement par Claude sur le banc desktop. CL-13 n'est pas dans l'application. L-ML-05 et L-GK-11 sont qualifiés et non copiés. L-ML-06-rev1, L-ML-07, L-CL-09, L-GK-12 et L-GK-13 sont des fiches, pas des intégrations. `SportLoop` n'est pas appelé.
