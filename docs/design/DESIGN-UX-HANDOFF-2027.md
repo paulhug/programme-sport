@@ -344,7 +344,7 @@ une famille** : il est noté et corrigé au passage suivant.
 | Pédagogie / 3D | explorateur `a635464`, guides `98708d2`, 3D `62e1cd6`, fautes `b804c87`, muscles `b9b6189` |
 | Famille 12 | `29ae8ab`, `ad5d423`, `c4415e1`, `c469764` (PR #8, brouillon) |
 | Famille 12 assemblée | Cursor `cd806d6` (`cursor/android-convergence-2027`), validée esthétiquement (revue passage 1) |
-| Kit design / UX | v1 `0e6b449` ; v1.1 `637c6d5` ; v1.2 = révision d'audit (SHA dans `README.md`), même chemin `docs/design/` |
+| Kit design / UX | v1 `0e6b449` ; v1.1 `637c6d5` ; v1.2 `936ed4d` (révision d'audit), même chemin `docs/design/` |
 
 Autres branches (lecture seule pour Claude) : Work `chatgpt/samsung-health-android-043`, Cursor
 `cursor/android-convergence-2027` (PR #6), lab Mistral `paulhug/programme-sport-lab` `mistral/sport-hardening-2027`,

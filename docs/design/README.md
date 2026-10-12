@@ -56,7 +56,8 @@ Prêts à transmettre : kit §17.1 (Mistral Lab), §17.2 (Grok), §17.3 (Cursor)
 | --- | --- | --- |
 | v1 | `0e6b449` | première publication (reprise telle quelle par Cursor en `cd806d6`) |
 | v1.1 | `637c6d5` | point d'entrée, base de branche = Cursor + banc de la référence, frontière pédagogie MA-06, revue passage 1 |
-| **v1.2** | **révision d'audit** (SHA ci-dessous) | décisions D1 / D2 / D4 / D5, palette de blocs unique, règles clarifiées, dossier d'audit |
+| **v1.2** | **`936ed4d`** (révision d'audit) | décisions D1 / D2 / D4 / D5, palette de blocs unique, règles clarifiées, dossier d'audit |
 
-**Référence officielle actuelle : v1.2.** Révision d'audit des contributions Claude : *inscrite au commit suivant la
-publication* (le SHA ne peut pas figurer dans le commit qui le produit). Le chemin `docs/design/` ne change plus.
+**Référence officielle actuelle : v1.2, `936ed4d3defa03ab4842c8cc1e94452191944396`.** C'est aussi la **révision d'audit** des contributions
+Claude : elle n'est plus modifiée ; les commits suivants n'ajoutent que de la documentation ou des corrections citant un
+identifiant d'audit. Le chemin `docs/design/` ne change plus.

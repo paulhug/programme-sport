@@ -7,7 +7,7 @@ soumise à l'audit (§2).
 ## 1. Référence figée
 
 - Dépôt `paulhug/programme-sport`, branche `claude/youthful-faraday-jfif52`.
-- **Révision d'audit : la révision qui introduit ce fichier** (son SHA est inscrit dans [README](README.md) et sur
+- **Révision d'audit : `936ed4d3defa03ab4842c8cc1e94452191944396`** (la révision qui introduit ce fichier ; aussi inscrite dans [README](README.md) et sur
   l'issue #7). Claude ne la modifie pas : toute correction ou suite arrive sur une révision postérieure, avec
   l'identifiant de l'écart qu'elle traite.
 - Kit de référence à cette révision : **v1.2** ([DESIGN-UX-HANDOFF-2027](DESIGN-UX-HANDOFF-2027.md), §18).
