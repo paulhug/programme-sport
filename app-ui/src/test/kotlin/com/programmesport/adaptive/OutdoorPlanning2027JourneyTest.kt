@@ -7,9 +7,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.programmesport.experience.outdoor.OfflineZonesScene
 import com.programmesport.experience.outdoor.OutdoorPlanning
@@ -21,6 +26,7 @@ import com.programmesport.experience.outdoor.ZoneInput
 import com.programmesport.experience.outdoor.ZoneState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +102,7 @@ class OutdoorPlanning2027JourneyTest {
     @Test fun aReadingSearchShowsTheWaitAndNoRetry() {
         page { PlaceSearch2027(OutdoorPlanning.places("Gap", PlanningPhase.READING, emptyList(), null), {}, {}) }
         compose.onNodeWithText("Recherche en cours").assertExists()
+        compose.onNodeWithText("Recherche de «\u00A0Gap\u00A0».", substring = true).assertExists()
         compose.onNodeWithTag("outdoor-places-reading").assertExists()
         compose.onNodeWithTag("outdoor-places-unavailable-retry").assertDoesNotExist()
     }
@@ -126,5 +133,45 @@ class OutdoorPlanning2027JourneyTest {
         compose.onNodeWithTag("outdoor-stage-down-1").assertIsEnabled()
         compose.onNodeWithTag("outdoor-stage-down-2").assertIsNotEnabled()
         assertFalse(OutdoorPlanning.route(listOf(RouteStageInput("1", "Montée", StageKind.LINK, 1, Double.NaN))).lines.single().subtitleFr.contains("NaN"))
+    }
+
+    @Test fun descendreIsNotTallerThanMonterAtLargeText() {
+        page { LongRoutes2027(OutdoorPlanning.route(listOf(
+            RouteStageInput("1", "Vers le lac", StageKind.LINK, 1, 4_200.0),
+            RouteStageInput("2", "Retour", StageKind.LINK, 1, 4_200.0),
+        )), {}, {}) }
+        val up = compose.onAllNodesWithText("Monter")[0].fetchSemanticsNode().boundsInRoot.height
+        val down = compose.onAllNodesWithText("Descendre")[0].fetchSemanticsNode().boundsInRoot.height
+        assertTrue("Descendre est coupé : $down px contre Monter $up px", down <= up * 1.25f)
+    }
+
+    @Test fun reviewFramesLight() {
+        shoot("r10-r11-clair.png", false)
+    }
+
+    @Test fun reviewFramesDark() {
+        shoot("r10-r11-sombre.png", true)
+    }
+
+    private fun shoot(name: String, dark: Boolean) {
+        val places = OutdoorPlanning.places("Annecy", PlanningPhase.READING, listOf(
+            PlaceHit("a", "Annecy", "Haute-Savoie, France", "commune"),
+        ), null)
+        val route = OutdoorPlanning.route(listOf(
+            RouteStageInput("1", "Vers le lac", StageKind.LINK, 1, 4_200.0),
+            RouteStageInput("2", "Retour", StageKind.LINK, 1, 3_000.0),
+        ))
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    PlaceSearch2027(places, {}, {})
+                    LongRoutes2027(route, {}, {})
+                }
+            }
+        }
+        java.io.File("/tmp/outdoor-renders").mkdirs()
+        java.io.File("/tmp/outdoor-renders", name).outputStream().use {
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 }

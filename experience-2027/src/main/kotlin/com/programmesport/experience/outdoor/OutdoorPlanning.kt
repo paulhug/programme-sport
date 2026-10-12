@@ -73,10 +73,10 @@ object OutdoorPlanning {
             else -> "Plusieurs lieux correspondent"
         }
         val detail = when {
-            phase == PlanningPhase.READING -> if (asked.isEmpty()) "Recherche des lieux." else "Recherche de « $asked »."
+            phase == PlanningPhase.READING -> if (asked.isEmpty()) "Recherche des lieux." else "Recherche de «\u00A0$asked\u00A0»."
             phase == PlanningPhase.FAILED -> "La recherche n’a pas abouti. Les lieux déjà affichés, s’il y en a, restent. Rien n’est choisi à votre place."
             asked.isEmpty() -> "Écrivez un nom. S’il existe à plusieurs endroits, vous choisirez."
-            lines.isEmpty() -> "Rien n’est proposé pour « $asked ». Essayez un autre nom."
+            lines.isEmpty() -> "Rien n’est proposé pour «\u00A0$asked\u00A0». Essayez un autre nom."
             lines.size > 1 && lines.any { "Même nom ailleurs" in it.subtitleFr } -> "Choisissez l’endroit. Le premier de la liste n’est pas retenu tout seul."
             lines.size > 1 -> "Choisissez le lieu. Aucun n’est retenu sans votre geste."
             else -> "Un seul lieu reçu pour cette recherche."

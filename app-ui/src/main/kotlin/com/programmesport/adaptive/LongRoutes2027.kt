@@ -2,7 +2,6 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
@@ -30,10 +29,14 @@ internal fun LongRoutes2027(scene: LongRouteScene, onMoveUp: (String) -> Unit, o
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(line.titleFr, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("outdoor-stage-${line.id}"))
                 Text(line.subtitleFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ onMoveUp(line.id) }, Modifier.heightIn(min = 48.dp).testTag("outdoor-stage-up-${line.id}"), line.canMoveUp) { Text("Monter") }
-                    OutlinedButton({ onMoveDown(line.id) }, Modifier.heightIn(min = 48.dp).testTag("outdoor-stage-down-${line.id}"), line.canMoveDown) { Text("Descendre") }
-                }
+                ActionPair(
+                    start = {
+                        OutlinedButton({ onMoveUp(line.id) }, Modifier.heightIn(min = 48.dp).testTag("outdoor-stage-up-${line.id}"), line.canMoveUp) { Text("Monter") }
+                    },
+                    end = {
+                        OutlinedButton({ onMoveDown(line.id) }, Modifier.heightIn(min = 48.dp).testTag("outdoor-stage-down-${line.id}"), line.canMoveDown) { Text("Descendre") }
+                    },
+                )
             }
         }
     }
