@@ -39,20 +39,26 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-CL-07 | `2dbbe2a0` | `2dbbe2a0` | PRÊT À INTÉGRER, autonome (cycle 6). L-CL-04, L-CL-05, L-CL-06 et L-CL-08 restent EN ATTENTE DE PREUVES | `49fba882` : `ListRow` et `DesignSystemJourneyTest.kt` seulement |
 | L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES pour ce SHA. Le passage 3 est ensuite validé esthétiquement par L-CL-10, pas par celui-ci | aucune |
 | L-GK-10 | `5720ba9b` | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). JVM et Robolectric. Pas Validé Android | `49fba882` : cinq fichiers |
-| L-GK-11 | `715d2cc` | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER, sous conditions. JVM 5/5. Instrumentation compilée, non lancée. Pas de position réelle | aucune. La sonde reste hors produit |
+| L-GK-11 | `715d2cc` | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER, sous conditions. JVM 5/5. Instrumentation compilée, non lancée. Pas de position réelle | aucune. Le contrôleur GPS du produit couvre déjà session, révocation, absence, péremption, approximation et 50 m. Sonde hors produit |
 | L-GK-12 | `05a4076`, code `070a9a0` | `05a4076` | PRÊT À INTÉGRER (cycle 8) | géométrie sur l'assemblage. Manifeste inchangé. Pas Galaxy |
 | L-ML-05 | `de188529` | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` de plus que `2e6cba8` | aucune copie. La référence lab est ce SHA. `3d87993` n'est pas ce verdict |
 | L-ML-06 | `1a3c230` | `1a3c230` | PRÊT À INTÉGRER comme banc (cycle 8). Usage production interdit | aucune. `SportLoop` n'est pas appelé |
-| L-ML-07 | `f6b78da` | aucune | non audité. N'hérite ni de `2e6cba8` ni de `1a3c230`. Moteurs non copiés | aucune |
+| L-ML-07 | `f6b78da` | `f6b78daf0f7cb355d9cfb83495ef60e00afbcd03` | PRÊT À INTÉGRER (cycle 9). JVM. Plafond 150 min et grip sans attempt | aucune. Pas copié : L-ML-08 change la frontière, L-ML-09 et L-ML-10 n'ont pas de verdict |
 | L-ML-08 | `68316e9` | aucune | non audité. Hors verdict du cycle 8 | aucune |
 | L-ML-09 | `321195f` | aucune | non audité. L'auteur écrit « qualification indépendante en attente ». Le journal d'une séance abandonnée n'est pas recopié | aucune. `SessionReducer` du produit n'est pas modifié |
 | L-ML-10 | `525746d`, tip `cc71eb7` | aucune | non audité. L'auteur écrit « qualification indépendante en attente » | aucune. Les contre-tests Android ne sont pas commencés |
 | L-CL-09 | `102f8289`, code `9ac41cd5` | `102f8289` | PRÊT À INTÉGRER pour l'Experience de cette branche (cycle 8). Le `MainActivity` du produit n'est pas celui-là | aucune. Report fichier par fichier non fait |
-| L-CL-10 | `9bcd1c7e`, code CL-13 `89524b4d` | aucune pour le code | non audité. Claude : R10–R12 validés esthétiquement sur l'assemblage `49fba882`. CL-13 non copié. Ni Validé Android ni Validé Galaxy | aucune pour CL-13. Les écrans restent `49fba882` |
-| L-GK-13 | `2e4f60e`, code `e1ab2ac` | `50c70cfc` pour un ancêtre seulement | non audité. N'hérite pas du cycle 5 | aucune |
+| L-CL-10 | `9bcd1c7e`, code CL-13 `89524b4d` | `89524b4de2f4e0e11f4c477661a76807c9239ea7` pour CL-13 | CL-13 PRÊT À INTÉGRER (cycle 9). Revue passage 3 vérifiée, pas Validé Android ni Validé Galaxy | `31d98f68` : `ListRow` et `DesignSystemJourneyTest` seulement |
+| L-GK-13 | `2e4f60e`, code `e1ab2ac` | `2e4f60edff0f950d26ded804cb05a2b41eb4dd26` | PRÊT À INTÉGRER (cycle 9). JVM 82/82. Lac = étendue non confirmable | `31d98f68` : chaîne sur l'écran de parcours du produit. Géocodeur IGN existant. Pas le lab entier. Commits après `2e4f60e` non repris |
 | L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`). Cycle 7 lu à `2b5051f`, dépôt éditorial | — |
 
 Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `handoff/grok/livrables/` et `handoff/claude/livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`. Aucune nouvelle phrase PRÊT À INTÉGRER n'est arrivée avec ces fiches.
+
+## Cycle 9
+
+PR #36, fast-forward de `handoff/experience-2027` vers `fbe9f8e3`. Quatre fichiers dans `handoff/audit/` seulement. SHA vérifiés : L-ML-07 `f6b78daf0f7cb355d9cfb83495ef60e00afbcd03`, L-GK-13 `2e4f60edff0f950d26ded804cb05a2b41eb4dd26` (code `e1ab2accc566605290271c686446b7a14a5996b5`), CL-13 `89524b4de2f4e0e11f4c477661a76807c9239ea7`. L'audit écrit aussi 21/21 sur les tests journal/sécurité à `63759c0`, assertions de purge conservées.
+
+Assemblage `31d98f6886052ec1f36163bc7c0012e7e8d8c670` : CL-13 reporté (deux fichiers). L-GK-13 raccordé à l'écran de parcours et au géocodeur IGN, pas au module lab. L-ML-07 n'est pas copié. L-GK-11 n'ajoute pas de code. `SportLoop` n'est pas appelé. `SessionReducer` n'est pas modifié. Aucune APK.
 
 ## Relecture des PR #12 à #17
 
