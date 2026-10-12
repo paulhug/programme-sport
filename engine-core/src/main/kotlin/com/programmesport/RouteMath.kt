@@ -287,6 +287,12 @@ object RouteMath {
                         point,
                         textValue("city"),
                         props.str("_type"),
+                        categories = when (val value = props["category"]) {
+                            is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.take(80)?.takeIf { name -> name.isNotEmpty() } }.take(12)
+                            is JsonPrimitive -> listOfNotNull(value.contentOrNull?.trim()?.take(80)?.takeIf { it.isNotEmpty() })
+                            else -> emptyList()
+                        },
+                        ignType = textValue("type"),
                     )
                 }
                     .getOrNull()

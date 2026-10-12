@@ -7,6 +7,16 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, lots qualifiés du cycle 9
+
+HEAD de départ vérifié : `c987cbbcab430ac501ebab7d93d8c067bf797948`, égal au distant, arbre propre. Les fiches de la PR #36 sont sur `handoff/experience-2027` à `fbe9f8e3`. Quatre fichiers, uniquement `handoff/audit/`. Les SHA cités existent.
+
+CL-13 `89524b4de2f4e0e11f4c477661a76807c9239ea7` : `ListRow` et `DesignSystemJourneyTest` seulement. La branche Claude n'est pas importée. L-GK-13 `2e4f60edff0f950d26ded804cb05a2b41eb4dd26` (code `e1ab2ac`) : la chaîne recherche → choix → confirmation → étape est sur l'écran de parcours déjà en place, avec le géocodeur IGN du produit. Pas de second moteur. Un lac ou un cours d'eau classé par la catégorie reçue ne devient pas une position exacte. L'annulation ne crée pas d'étape. L-GK-11 n'ajoute rien : le contrôleur GPS du produit couvre déjà session, révocation, absence, péremption, approximation et précision. La sonde reste hors produit. L'émulateur n'est pas relancé.
+
+L-ML-07 `f6b78da` est PRÊT À INTÉGRER et n'est pas copié. L-ML-08 `68316e9`, L-ML-09 `321195f` et L-ML-10 `525746d` n'ont pas de verdict. Les adopter ensemble plus tard évite deux versions du plafond de sortie longue et un journal d'abandon écrit deux fois. `SessionReducer` n'est pas modifié. `SportLoop` n'est pas appelé. Comparaison : `docs/cursor/COMPARAISON-MOTEUR-SPORT-20261012.md`. Recette physique, sans APK : `docs/cursor/RECETTE-PHYSIQUE-CONSOLIDEE-20261012.md`.
+
+Le coût Santé du cycle précédent n'est pas repris. Aucune APK, aucune Release, aucune clé nouvelle.
+
 ## Checkpoint — 12 octobre 2026, coût des archives Santé
 
 Audit canonique toujours `9e59a79`. Tip lab `mistral/sport-hardening-2027` : `cc71eb7` (note documentaire au-dessus du code L-ML-10 `525746d`). Les deux disent « qualification indépendante en attente ». Ni l'un ni l'autre n'est copié. Les contre-tests Android que L-ML-10 laisse à Cursor ne sont pas commencés. `SessionReducer` du produit n'est pas modifié.

@@ -99,6 +99,7 @@ internal fun RoutePlannerScreen(
     }
     var query by rememberSaveable { mutableStateOf("") }
     var placeLookup by rememberSaveable { mutableStateOf(false) }
+    var pendingIndex by rememberSaveable { mutableIntStateOf(-1) }
     var lat by rememberSaveable {
         mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
     }
@@ -227,10 +228,12 @@ internal fun RoutePlannerScreen(
             lat = point.lat.toString(); lon = point.lon.toString(); startLabel = label
         }
         pickOnMap = false
+        pendingIndex = -1
     }
     LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
         if(suggestions && query.trim().length in 3..200) {
             kotlinx.coroutines.delay(600)
+            pendingIndex = -1
             placeLookup = true
             controller.search(query,searchingVenue,if(searchAround)origin else null,autocomplete=true)
         }
@@ -274,9 +277,10 @@ internal fun RoutePlannerScreen(
                     outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
                     if (pickOnMap && !compact)
                         { point ->
+                            val pending = state.places.getOrNull(pendingIndex)
                             choose(
                                 point,
-                                if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
+                                pending?.label ?: if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
                                 else "Départ choisi sur la carte",
                             )
                         }
@@ -552,6 +556,7 @@ internal fun RoutePlannerScreen(
                     searchingStop=null;editingStopId=null;pickOnMap=false
                     searchingVenue = false
                     query = ""
+                    pendingIndex = -1
                     controller.cancel()
                 }
                 Field(
@@ -576,11 +581,28 @@ internal fun RoutePlannerScreen(
                     !state.loading,
                 ) {
                     localError = null
-                    placeLookup = true
-                    controller.search(query, searchingVenue,if(searchAround)origin else null)
+                    pendingIndex = -1
+                    if (query.isBlank()) {
+                        placeLookup = false
+                        localError = "Recherche vide : aucun lieu n’est proposé."
+                    } else {
+                        placeLookup = true
+                        controller.search(query, searchingVenue,if(searchAround)origin else null)
+                    }
                 }
                 if ((!special || !searchingVenue) && (placeLookup || state.places.isNotEmpty())) {
-                    PlannerPlaceResults(query, placePhase, state.places, if (editingStopId != null) stops.firstOrNull { it.id == editingStopId }?.label ?: startLabel else startLabel, { choose(it.point, it.label) }, controller::retry)
+                    PlannerPlaceResults(
+                        query, placePhase, state.places, pendingIndex,
+                        { pendingIndex = state.places.indexOf(it) },
+                        { choose(it.point, it.label) },
+                        {
+                            pickOnMap = true
+                            online = true
+                            uiScope.launch { pageScroll.animateScrollTo(0) }
+                        },
+                        { pendingIndex = -1 },
+                        controller::retry,
+                    )
                 }
                 var coordinates by rememberSaveable { mutableStateOf(false) }
                 TextButton({ coordinates = !coordinates }) {
@@ -776,11 +798,22 @@ internal fun RoutePlannerScreen(
                     }
                     Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à votre demande.")
                     if (searchingVenue && (placeLookup || state.places.isNotEmpty())) {
-                        PlannerPlaceResults(query, placePhase, state.places, venueLabel, {
-                            choose(it.point, it.label)
-                            searchingVenue = false
-                            query = ""
-                        }, controller::retry)
+                        PlannerPlaceResults(
+                            query, placePhase, state.places, pendingIndex,
+                            { pendingIndex = state.places.indexOf(it) },
+                            {
+                                choose(it.point, it.label)
+                                searchingVenue = false
+                                query = ""
+                            },
+                            {
+                                pickOnMap = true
+                                online = true
+                                uiScope.launch { pageScroll.animateScrollTo(0) }
+                            },
+                            { pendingIndex = -1 },
+                            controller::retry,
+                        )
                     }
                     Secondary("Chercher un terrain par son nom") {
                         searchingVenue = true
@@ -905,20 +938,63 @@ private fun PlannerPlaceResults(
     query: String,
     phase: com.programmesport.experience.outdoor.PlanningPhase,
     places: List<PlaceResult>,
-    chosenLabel: String,
-    onChoose: (PlaceResult) -> Unit,
+    pendingIndex: Int,
+    onSelect: (PlaceResult) -> Unit,
+    onConfirm: (PlaceResult) -> Unit,
+    onPlaceOnMap: () -> Unit,
+    onCancel: () -> Unit,
     onRetry: () -> Unit,
 ) {
     val hits = com.programmesport.experience.outdoor.OutdoorPlanningBinding.placeHits(places)
-    val chosen = hits.filter { it.name == chosenLabel }.singleOrNull()?.id
+    val pending = places.getOrNull(pendingIndex)
+    val chosen = pending?.let { hits.getOrNull(pendingIndex)?.id }
     PlaceSearch2027(
         com.programmesport.experience.outdoor.OutdoorPlanning.places(query, phase, hits, chosen),
         onChoose = { id ->
             val index = id.removePrefix("place-").toIntOrNull() ?: return@PlaceSearch2027
-            places.getOrNull(index)?.let(onChoose)
+            places.getOrNull(index)?.let(onSelect)
         },
         onRetry = onRetry,
     )
+    if (com.programmesport.experience.outdoor.PlaceAdmission.sharesAName(places)) {
+        Text(
+            "Plusieurs lieux portent exactement ce nom : choisissez une ligne. Aucune n’est retenue.",
+            modifier = Modifier.testTag("place-homonyms"),
+        )
+    }
+    if (pending != null) PlaceConfirmation(pending, onConfirm, onPlaceOnMap, onCancel)
+}
+
+@Composable
+private fun PlaceConfirmation(
+    place: PlaceResult,
+    onConfirm: (PlaceResult) -> Unit,
+    onPlaceOnMap: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val admission = com.programmesport.experience.outdoor.PlaceAdmission
+    val confirmable = admission.providerPointConfirmable(place)
+    Text(
+        when {
+            confirmable -> "Confirmez ce point pour l’utiliser. Un simple choix ne crée pas d’étape."
+            admission.waterExtent(place) ->
+                "Ce lieu est un lac, un étang ou un cours d’eau. Le point reçu n’est pas une position exacte."
+            else -> "Ce résultat est imprécis. Il n’est pas retenu comme position exacte."
+        },
+        modifier = Modifier.testTag("place-admission"),
+    )
+    if (confirmable) {
+        Button(onClick = { onConfirm(place) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("place-confirm")) {
+            Text("Confirmer ce point")
+        }
+    } else {
+        Button(onClick = onPlaceOnMap, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("place-on-map")) {
+            Text("Placer le point sur la carte")
+        }
+    }
+    TextButton(onClick = onCancel, modifier = Modifier.testTag("place-cancel")) {
+        Text("Annuler sans créer d’étape")
+    }
 }
 
 @Composable

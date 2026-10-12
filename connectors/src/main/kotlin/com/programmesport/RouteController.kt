@@ -204,6 +204,21 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     }
 
     fun search(query: String, venue: Boolean,around:GeoPoint?=null,autocomplete:Boolean=false) {
+        if (query.isBlank()) {
+            synchronized(publicationBoundary) {
+                stop()
+                retryAction = null
+                mutableState.value = mutableState.value.copy(
+                    loading = false,
+                    places = emptyList(),
+                    error = "Recherche vide : aucun lieu n'est proposé.",
+                    progress = null,
+                    notice = null,
+                    canRetry = false,
+                )
+            }
+            return
+        }
         retryAction = { search(query, venue,around,autocomplete) }
         execute { token ->
             update(token) { it.copy(places = emptyList(), progress = "Recherche du lieu…") }

@@ -2,7 +2,7 @@
 
 Ce n'est pas une campagne de corrections. La liste dit ce qui est déjà admissible et déjà dans l'assemblage `cursor/android-convergence-2027`, et ce qui empêche encore d'appeler cette branche une bêta Galaxy. Aucune APK n'est produite. Aucune Release. Aucune clé nouvelle. Aucune fusion vers `main`.
 
-Le HEAD de cette note se lit avec `git rev-parse HEAD`. L'audit canonique reste `mistral-audit/registre-2027` à `9e59a79` (cycle 8). Un SHA postérieur n'hérite pas d'un verdict.
+Le HEAD de cette note se lit avec `git rev-parse HEAD`. Le cycle 9 est dans la PR #36, fiches sur `handoff/experience-2027` à `fbe9f8e3`. Un SHA postérieur n'hérite pas d'un verdict.
 
 ## Déjà admissible et déjà dans l'assemblage
 
@@ -14,6 +14,8 @@ Le HEAD de cette note se lit avec `git rev-parse HEAD`. L'audit canonique reste 
 | Portes Santé vers l'historique | travail Cursor, pas un lot audité | `6fc4c8d1` | Une famille refusée ouvre l'historique déjà monté, source par source | La présentation multi-années de Claude n'est pas intégrée. Pas de puce année |
 | Agrégats Santé sur plusieurs années | même lecteur, coût réduit dans ce checkpoint | `readHealthMetricAggregation` | Cinq ans de fréquence cardiaque : 33 264 requêtes ramenées à 717 sur le banc Robolectric | SQLite du framework, pas SQLCipher. L'ouverture froide reste à 1 784 requêtes |
 | Diagnostic Gemma expurgé | pas un verdict d'audit | `63759c0` | Le bouton « Copier le diagnostic sans les textes » existe sur cette branche | G46-AI-01 ouvert. Le candidat 0.46.0 `eaa99df1` a la rangée de test brut et n'a pas ce bouton. Aucune génération exécutée |
+| ListRow à 200 % | CL-13 `89524b4d`, PRÊT À INTÉGRER | `DesignSystem.kt` et son test seulement | L'icône et le chevron restent à hauteur du titre | Ni Validé Android ni Validé Galaxy. Les écrans Journal et Sources du lab ne sont pas assemblés |
+| Recherche de lieu jusqu'à l'étape | L-GK-13 `2e4f60e`, code `e1ab2ac`, PRÊT À INTÉGRER | écran de parcours du produit, géocodeur IGN déjà en place | Choix, confirmation, refus d'un lac, annulation | Le toucher de carte MapLibre n'est pas rejoué sur cet hôte. Pas de second moteur |
 
 ## Admis, et volontairement pas dans l'application
 
@@ -21,23 +23,23 @@ Le HEAD de cette note se lit avec `git rev-parse HEAD`. L'audit canonique reste 
 | --- | --- | --- | --- |
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER, rien à copier | Aucun fichier à porter |
 | L-ML-06 | `1a3c230` | PRÊT À INTÉGRER comme banc | `SportLoop.run` n'est pas appelé. La séance reste `Training2027` et `SessionReducer` |
-| L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions | Aucun écran produit ne consomme ces types. La sonde reste hors produit |
+| L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions | Le contrôleur GPS du produit couvre déjà session, révocation, absence, péremption, approximation et 50 m. Rien à recopier. La sonde reste hors produit |
+| L-ML-07 | `f6b78da` | PRÊT À INTÉGRER | Pas copié : L-ML-08 change la frontière de 30 km, L-ML-09 et L-ML-10 ne sont pas qualifiés. Une seule version après leurs verdicts |
 | L-CL-09 | `102f8289` | PRÊT À INTÉGRER pour l'Experience de sa branche | `MainActivity` de Claude n'est pas celui du produit. Les fichiers ne sont pas reportés |
 
 ## Pas admissible — ne pas intégrer
 
 | Lot | Tip lu | État |
 | --- | --- | --- |
-| L-ML-07 | `f6b78da` | non audité |
-| L-ML-08 | `68316e9` | non audité |
+| L-ML-08 | `68316e9` | pas de verdict sur ce SHA. Ne pas le mélanger avec `f6b78da` |
 | L-ML-09 | `321195f` | l'auteur écrit « qualification indépendante en attente ». Le journal d'une séance abandonnée n'est pas recopié. `SessionReducer` du produit n'est pas modifié |
 | L-ML-10 | code `525746d`, tip documentaire `cc71eb7` | même attente. Les contre-tests Android que l'auteur laisse à Cursor ne sont pas commencés |
-| L-GK-13 | `2e4f60e` | n'hérite pas de `50c70cfc` |
+| L-GK-13 au-delà de l'écran | commits après `2e4f60e` (`5bafb27`, `5510c2d`, `1adc3c2`) | pas de verdict. Le réseau, le rayon et le suivi ne sont pas repris |
 | L-CL-11 | `ae7b4e7e`, PR #31 | première utilisation, pas l'écran Santé multi-années |
 
 ## Ce qui manque avant d'appeler ça une bêta
 
-- Sessions Galaxy A à J : préparées dans `docs/RECETTE-GALAXY-EXPERIENCE-2027.md`, non exécutées. P46-01 partiellement confirmé. P46-02 à P46-10 ouverts.
+- Sessions Galaxy A à J : préparées dans `docs/RECETTE-GALAXY-EXPERIENCE-2027.md`, non exécutées. P46-01 partiellement confirmé. P46-02 à P46-10 ouverts. La prochaine sortie groupée est `docs/cursor/RECETTE-PHYSIQUE-CONSOLIDEE-20261012.md`. Elle ne construit pas d'APK.
 - G46-AI-01 ouvert. Le protocole physique est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`. Il n'est pas recommencé ici. Le modèle déjà installé reste en place.
 - SQLCipher, archive réelle, Health Connect sur téléphone : non mesurés sur cet hôte.
 - Dix tests instrumentés Outdoor : compilés, non lancés. L'émulateur n'est pas relancé.
