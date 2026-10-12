@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -83,13 +84,20 @@ data class TrainingTools(
     val more: (@Composable () -> Unit)? = null,
 )
 
+/**
+ * Couleur d'un bloc de séance, **la même partout** (Aujourd'hui, aperçu, partition, rail, séance) : teintes de domaine
+ * du kit (§2), distinctes de l'accent `primary` réservé à l'action principale. Remplissages, bordures et points
+ * seulement — jamais une couleur de texte. Clair : contraste ≥ 3:1 sur le fond de page ; sombre : ≥ 6:1.
+ */
 @Composable
-internal fun blockColor(block: Block): Color = when (block) {
-    Block.WARMUP -> MaterialTheme.colorScheme.tertiary
-    Block.MAIN -> MaterialTheme.colorScheme.primary
-    Block.CORE -> MaterialTheme.colorScheme.secondary
-    Block.MOBILITY -> MaterialTheme.colorScheme.secondary.copy(alpha = .6f)
-    Block.COOLDOWN -> MaterialTheme.colorScheme.onSurfaceVariant
+internal fun blockColor(block: Block): Color = blockColor(block, MaterialTheme.colorScheme.background.luminance() < .2f)
+
+internal fun blockColor(block: Block, dark: Boolean): Color = when (block) {
+    Block.WARMUP -> if (dark) Color(0xFFF2A862) else Color(0xFFC26A1A)
+    Block.MAIN -> if (dark) Color(0xFF8EA0FF) else Color(0xFF2F4FE8)
+    Block.CORE -> if (dark) Color(0xFF45C9AD) else Color(0xFF179E86)
+    Block.MOBILITY -> if (dark) Color(0xFFB996F2) else Color(0xFF9A6BE0)
+    Block.COOLDOWN -> if (dark) Color(0xFF9FB1C4) else Color(0xFF6F8399)
 }
 
 /** Horloge d'affichage : avance seulement quand l'écran est visible, sans rien écrire. */
@@ -561,7 +569,7 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit) {
 
 /** Un anneau de temps : il se vide, il ne décide rien. */
 @Composable
-private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String) {
+internal fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String) {
     val color = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.outlineVariant
     val seconds = remainingMs?.let { ((it + 999) / 1000).toInt() }

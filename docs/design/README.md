@@ -7,8 +7,10 @@ il est lisible par tous les agents, y compris ceux qui ne lisent pas l'issue #7.
 
 | Fichier | Rôle |
 | --- | --- |
-| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v1.1) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
-| [REVUE-ESTHETIQUE-2027.md](REVUE-ESTHETIQUE-2027.md) | relectures design / UX des livraisons des autres agents, écarts par gravité, validations esthétiques |
+| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v1.2) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
+| [ARBITRAGES-UX-2027.md](ARBITRAGES-UX-2027.md) | décisions D1 (séances enchaînées), D2 (douleur), D4 (une main), D5 (calendrier) ; réponses A1 à A3 |
+| [REVUE-ESTHETIQUE-2027.md](REVUE-ESTHETIQUE-2027.md) | relectures design / UX des livraisons des autres agents, écarts par gravité, validations esthétiques, protocole et audit final |
+| [AUDIT-CLAUDE-2027.md](AUDIT-CLAUDE-2027.md) | dossier pour Mistral Audit : référence figée, périmètre, preuves, écarts auto-déclarés, classement des remarques |
 | `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor) | **noms des fichiers d'écran** à créer par tâche, hôtes réservés à Cursor, statuts (développé → audité → intégrable → intégré → testé Android → validé esthétiquement) |
 
 Le système lui-même est **dans le code** ; le kit le décrit et le référence, il ne le recrée pas :
@@ -50,6 +52,11 @@ Prêts à transmettre : kit §17.1 (Mistral Lab), §17.2 (Grok), §17.3 (Cursor)
 
 ## Versions
 
-v1 `0e6b449` (repris tel quel par Cursor en `cd806d6`) · v1.1 : point d'entrée, base de branche = Cursor + banc de
-la référence, frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)), revue passage 1. Le
-commit qui contient ce fichier est la version publiée ; le chemin ne change plus.
+| Version | Révision | Contenu |
+| --- | --- | --- |
+| v1 | `0e6b449` | première publication (reprise telle quelle par Cursor en `cd806d6`) |
+| v1.1 | `637c6d5` | point d'entrée, base de branche = Cursor + banc de la référence, frontière pédagogie MA-06, revue passage 1 |
+| **v1.2** | **révision d'audit** (SHA ci-dessous) | décisions D1 / D2 / D4 / D5, palette de blocs unique, règles clarifiées, dossier d'audit |
+
+**Référence officielle actuelle : v1.2.** Révision d'audit des contributions Claude : *inscrite au commit suivant la
+publication* (le SHA ne peut pas figurer dans le commit qui le produit). Le chemin `docs/design/` ne change plus.

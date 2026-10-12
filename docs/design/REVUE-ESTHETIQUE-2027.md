@@ -44,7 +44,7 @@ Relus fichier par fichier (`app-ui/src/main/kotlin/com/programmesport/adaptive/`
 | RV-03 | `Training2027.kt` | fin de minuteur annoncée à TalkBack (région « polie ») ; signal seulement si l'écran était visible | conforme | TalkBack réel : Cursor |
 | RV-04 | `Screens.kt` (catalogue) | « n résultat(s) masqué(s) par la famille … » + « Voir toutes les familles » | conforme (un vide dit pourquoi) | aucune |
 | RV-05 | `OutdoorLocationControls.kt` | « Rayon estimé par Android : … ; la position réelle peut être en dehors. » | conforme (vérité avant décoration) | aucune |
-| RV-06 | `NativeMap.kt:611`, `OutdoorPositionDiagnostic.kt` | bouton « Diagnostic de position local » visible sur la carte Outdoor dès que la position est active ; le panneau parle de « renderer », GPU, âge monotone en ms, pixels de projection | **Majeur** | n'afficher le bouton que si `settings.developerDiagnosticsEnabled` (interrupteur « Diagnostics bêta » existant) ; outil conservé tel quel pour la recette — **CW-DESIGN-006** |
+| RV-06 | `NativeMap.kt:611`, `OutdoorPositionDiagnostic.kt` | bouton « Diagnostic de position local » visible sur la carte Outdoor dès que la position est active ; le panneau parle de « renderer », GPU, âge monotone en ms, pixels de projection | **Majeur** | n'afficher le bouton que si `settings.developerDiagnosticsEnabled` (interrupteur « Diagnostics bêta » existant) ; outil conservé tel quel pour la recette — **CW-DESIGN-006**. Correction proposée par Grok (`grok/ui-2027-outdoor-cursor` `60e1e7b`, « masque le diagnostic hors du mode développeur ») : à auditer, puis à intégrer par Cursor |
 | RV-07 | `RunningProgramsScreen.kt` | attente = barre de progression nue ; échec = phrase générique sans bouton | Mineur | à l'occasion de R4 : `Reading2027("Calcul du programme…")` et `Unavailable2027(…, retry)` (§7) |
 | RV-08 | `Training2027Host.kt` (`trainingRestrictions`) | le texte vient désormais de `SessionActionSafety` : « passer cette étape ou terminer la séance » (infinitif) là où l'app s'adresse à la personne (« passez ») | Mineur | propriétaire du moteur, au passage suivant ; la règle unique est la bonne décision |
 | RV-09 | `Training2027Host.kt` | durée écoulée « … mesurées depuis le début », sinon formulation d'origine inconnue | conforme (mesure ≠ estimation) | aucune |
@@ -62,3 +62,49 @@ d'habillage laissés à Claude » = D1 du kit (§14.2).
 **Bilan du passage 1** : famille 12 assemblée **validée esthétiquement** ; aucun écart bloquant ; deux majeurs
 transmis à Cursor (RV-06 produit, RV-11 outillage, déjà résolu côté référence) ; deux mineurs notés. Prochain passage :
 à la première PR d'écran Mistral Lab ou Grok, ou à un nouveau HEAD Cursor touchant `adaptive/`.
+
+## Protocole des passages suivants (à partir de la v1.2 du kit)
+
+**Ordre.** (1) Mistral Audit contrôle techniquement un lot ; (2) le développeur corrige les anomalies confirmées ;
+(3) Claude fait la revue esthétique du lot **stabilisé** (SHA cité par l'audit). Un lot non audité peut recevoir une
+réponse à une question précise (comme A1 à A3), pas une revue complète.
+
+**En attente d'audit au 2026-10-12** (non revus ici, conformément à l'ordre) :
+- Mistral Lab : onze tâches R en patchs isolés dans `programme-sport-lab`, `mistral/sport-hardening-2027` `325a322`
+  (`docs/ui-deliverables/`), scènes et tests dans le lab ;
+- Grok : `grok/ui-2027-outdoor-cursor` `60e1e7b` (R10 à R12 sur la base Cursor, fiche RV-06) et
+  `grok/ui-2027-outdoor` `49b50bb`.
+
+**Grille d'examen** (chaque point noté conforme / écart) : fidélité à Experience 2027 (un objet principal, profondeur à
+un geste, vérité) ; composants du kit réutilisés ; typographie (§3) ; espacements (§4) ; hiérarchie visuelle (overline
+→ titre → résumé → sections) ; navigation (retour au même endroit, une action principale) ; ergonomie (cibles, zone du
+pouce en séance) ; accessibilité visuelle (contraste, couleur jamais seule) ; lisibilité à 360 dp × 200 % ; thème
+sombre ; transitions et interactions (§10, mouvement réduit) ; **harmonie entre familles** (mêmes couleurs de bloc,
+mêmes états, mêmes en-têtes, mêmes reçus).
+
+**Format d'un écart transmis** : identifiant `RV-nn`, fichier et ligne sur le SHA revu, constat, gravité, **instruction
+de correction précise** (ce qu'il faut voir à la fin, le composant ou le jeton à utiliser), responsable. Claude ne
+modifie pas la branche du développeur. Un écart purement technique repéré en revue est transmis à Mistral Audit, pas
+traité comme un arbitrage.
+
+## Audit esthétique final après assemblage (Cursor)
+
+Les composants conformes un par un peuvent être incohérents une fois réunis : ce passage examine **le produit
+assemblé** et la continuité entre écrans.
+
+**Matière demandée à Cursor** (le banc desktop ne remplace pas le rendu Android) : captures Robolectric ou appareil de
+chaque écran ci-dessous, en clair et en sombre, à 360 dp et police 200 %, avec le SHA assemblé ; une courte vidéo des
+passages (ouvrir / revenir) pour les transitions.
+
+**Écrans** : Aujourd'hui · navigation globale (cinq destinations, barre de reprise) · Programmes et objectifs · aperçu,
+séance vivante, bilan · fiche exercice et pédagogie · Outdoor (carte, parcours, profil, sortie, hors ligne) · Santé
+(accueil, métrique, historique, synchronisation) · Progrès / statistiques · Journal · citations et bibliothèque ·
+réglages, sauvegarde, consentements · douleur · calendrier · séances enchaînées.
+
+**Continuité vérifiée** : une même donnée garde sa couleur, son unité et son mot d'un écran à l'autre (blocs, familles,
+provenance) ; le retour ramène au même endroit ; un état d'attente, d'échec ou d'absence se dit partout de la même
+façon ; une seule action principale par écran ; les reçus arrivent après l'effet ; aucune rupture de rythme entre un
+écran Claude et un écran Mistral Lab ou Grok voisin.
+
+**Sortie** : un passage « final » dans ce fichier, écarts par responsable (Claude, Mistral Lab, Grok, Cursor) ; Mistral
+Audit vérifie ensuite les régressions techniques des corrections.

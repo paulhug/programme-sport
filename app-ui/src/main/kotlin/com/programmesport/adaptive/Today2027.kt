@@ -554,14 +554,6 @@ private fun Chip(text: String, d: Dawn) {
         modifier = Modifier.background(d.ink.copy(alpha = .08f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp))
 }
 
-private fun blockColor(block: Block, dark: Boolean): Color = when (block) {
-    Block.WARMUP -> if (dark) Color(0xFFF2A862) else Color(0xFFE8913F)
-    Block.MAIN -> if (dark) Color(0xFF8EA0FF) else Color(0xFF2F4FE8)
-    Block.CORE -> if (dark) Color(0xFF45C9AD) else Color(0xFF179E86)
-    Block.MOBILITY -> if (dark) Color(0xFFB996F2) else Color(0xFF9A6BE0)
-    Block.COOLDOWN -> if (dark) Color(0xFF9FB1C4) else Color(0xFF7F93A8)
-}
-
 /** Structure de la séance : un segment par exercice, largeur = part des séries prescrites. Toucher ou glisser pour lire. */
 @Composable
 internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, dispatch: (TodayEvent) -> Unit) {
