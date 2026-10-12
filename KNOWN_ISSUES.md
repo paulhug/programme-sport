@@ -346,3 +346,15 @@ P38171253209 rouge avant compilation au secondDISK_CHECK ; aucun Robolectric/ART
 ## Résultats Q/R/S —12 octobre2026
 
 Q : service sousART fermé àce niveau ; JNI sanspoids, recréation/app-ui lecteur aprèsforce-stop etSanté dense verts. Deuxcartes rouges, correctifT en qualification. FroidSanté38,567s, cachevalidé0,872s, corrigé41,082s : exactitudequalifiée maisdetteperformance conservée. R :25Robolectric verts (21méthodes), CW-STATES-001/A11Y compléments raccordés. S :38anciensSPORT verts et23JUnit verts,2nouveauxdigests rouges (Mistral) ;GEO24JUnit/4invariants/2temporaires verts, créationextérieure par.lock rouge(Grok). Candidats toujoursbloqués. [PreuvesQ](docs/evidence/resume-2027-20261011/Q-NATIVE-RESULTS.md), [R](docs/evidence/resume-2027-20261011/R-CI-RESULTS.md), [S](docs/evidence/resume-2027-20261011/S-CI-RESULTS.md). Aucune fermetureGalaxy/TalkBack/Gemma/GPU.
+
+## U — fermeture ciblée sous ART
+
+Les deux cartes rouges Q sont qualifiées U sur source cb3cb912 : raster46,217s, position/reprise39,106s.
+Transport de révocation corrigé et pixels réels synthétiques observés ; fixes des trois fournisseurs Android
+de test cohérents, pas GPS satellite. Les six frontières Q/U sont maintenant acquises au niveau émulateur ;
+ne pas annoncer un gate unique ni fermer le GPS/GPU Galaxy, les tuiles IGN réelles ou le routage métier.
+[Reçus U](docs/evidence/resume-2027-20261011/U-CI-RESULTS.md).
+
+Disque : userdata d'origine800Mio mesurée,2Gio configurés, boots réussis ; variation résiduelle d'espace après
+nettoyage ART non attribuée. Les tests complets réussis restent acquis ; pas de répétition sans nouveau défaut.
+SPORT-S-01/02 etGEO-S-01 restent ouverts, retours6115140265/6115140375 publiés.

@@ -73,6 +73,14 @@
       "bytes": 85512,
       "sha256": "1a779e629d3a0f12291a13c3bde4278327b6bf07336d45c1e1f341bcb0aa3fff",
       "files": 7
+    },
+    {
+      "campaign": "U",
+      "runId": 38186049124,
+      "artifactId": 11719628160,
+      "bytes": 89020,
+      "sha256": "edcb92b467038187f1941bf129b2cbf9be2a4a0a79621d88519880c76a2cf8af",
+      "files": 15
     }
   ],
   "entries": [
@@ -427,6 +435,66 @@
     {
       "path": "docs/evidence/resume-2027-20261011/native-T/host/sources.json",
       "sha256": "45bdf5048dbfb1edf7f9d6e3af1585b31769161302eb39a97fe858168bac6716"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/checkout.json",
+      "sha256": "1238767aac20bc5e1d56c2140746c59a0dd8408c97bc9a3cd37d0a162ab1d9ab"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/disk-space.json",
+      "sha256": "1cb4e54e5f17d966690cac6ee4ccf6686e02c2a4784131e2ff707ed99b5b0fbd"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/accelerated.json",
+      "sha256": "4781a37e24abed9818fc904aeac7edc46a76fb1e977409e739fba87f424c7f3f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/repository-history.json",
+      "sha256": "e3277f7ee45680cb8b01f109df57a7db57202d8fa80dafa5d4590f6a630860d8"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/instrumentation.txt",
+      "sha256": "3de2997364ca08da17d273f0587f4fde65baf482c90acac932910816a69df5b0"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/results.json",
+      "sha256": "4efb96566678266de21b1d1f10d7a086d4eaeb73d7e978593b8d8acab67263cd"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/map-lifecycle/progress.json",
+      "sha256": "1a5a15d3e935290e79d60bcede096450398de638e755254002a9a6e856fc7f36"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/preflight/accelerated.json",
+      "sha256": "802cf2c1bec89d1bd3f4fbd3ecda9c1e162d20398ed0c3f53ed721657cb09e58"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/instrumentation.txt",
+      "sha256": "9f7382ed226cf693f18af86a497b0fc604a7e8427b16adaa5b8a125d6f381505"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/environment.json",
+      "sha256": "0abbe421b7ac1b17af48529750b8cfab49bcd0ed6ade6fc764f8dddadbc4cc90"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/results.json",
+      "sha256": "68c644137f73d23bb8a1c715cac670005cf2bd145e5d879c3196f9b12327f102"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/raster/progress.json",
+      "sha256": "ccd85a4328e63130f8fa3ea08e5c7b8f62ce8795e25c30580f74b6eeb8ed2a6f"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/host/results.json",
+      "sha256": "ce624a854d933a8b98983397054e9562a122a7aabdc4c83d97a5edc54e003962"
+    },
+    {
+      "path": "docs/evidence/resume-2027-20261011/native-U/host/sources.json",
+      "sha256": "3cdc2460037d5c3776b5fa19f70fca08b6a7a25628dd4d8ffa7687be624920c4"
     }
   ]
 }

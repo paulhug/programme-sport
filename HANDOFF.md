@@ -33,9 +33,11 @@ six JVM transport verts et fixtures compilées. Zéro ART T : boot refusé pour 
 
 U configure userdata à 2 Gio, chemin et TMPDIR possédés, seuil de 6 Gio conservé ;
 21 Python et trois gardes CI verts. [Justification U](docs/evidence/resume-2027-20261011/U-AVD-DATA.md).
-Run [38186049124](https://github.com/paulhug/programme-sport/actions/runs/38186049124) en cours :
-compilation des fixtures puis les deux seules cartes `pending-Q`.
-Aucun résultat U instrumenté annoncé avant reçu. Pas de replay des six JVM T ou cas Q verts.
+Run [38186049124](https://github.com/paulhug/programme-sport/actions/runs/38186049124) **terminé vert** :
+compilation stricte et les deux cartes ART réussies (46,217 s / 39,106 s),
+[reçus U](docs/evidence/resume-2027-20261011/U-CI-RESULTS.md). Aucun replay des six JVM T ou cas Q verts.
+Les six frontières restantes sont qualifiées sur Q/U, pas un gate unique du dernier HEAD ni du Galaxy.
+La consommation disque résiduelle après ART reste non attribuée.
 
 ## Laboratoires
 
@@ -49,7 +51,8 @@ Claude `023b590` revérifié ; Grok `0a588e9` ajoute des preuves/documentation s
 
 ## Limites et prochaine action
 
-Lire U réel, corriger le défaut transversal restant, conserver les réussites et vérifier les correctifs propriétaires.
+U est lu et archivé. Conserver les réussites, vérifier les trois correctifs propriétaires S puis intégrer sélectivement.
+Pas de fusion de drafts ni nouveau build utilisateur. Work ne remplace pas les propriétaires des moteurs.
 Santé froide 38,567 s, cache validé 0,872 s, corrigée 41,082 s : exactitude éprouvée, performance encore à améliorer.
 GPS satellite, GPU/Galaxy/One UI, archives privées, vraie inférence Gemma, TalkBack et SEC-O2 restent ouverts.
 Aucune nouvelle rétention GPS ou extension de consentement.

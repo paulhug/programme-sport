@@ -135,3 +135,15 @@ Claude 023b590 et Mistral 881530f revérifiés. Aucune PR fusionnée ni moteur a
 [R](evidence/resume-2027-20261011/R-CI-RESULTS.md),
 [S](evidence/resume-2027-20261011/S-CI-RESULTS.md),
 [T](evidence/resume-2027-20261011/T-MAP-BOUNDARY.md).
+
+## U — clôture du lot de stabilisation natif
+
+U38186049124 vert, sourcecb3cb912 : compilation stricte, deux cartes ART vertes.
+WORK-NATIVE-MAP/Raster sont fermés au niveau émulateur sur les scénarios synthétiques.
+Les six cas restants Q/U et lecteur Q sont conservés, sans gate unique fictif.
+R (25 exécutions), T (6 JVM) restent acquis séparément.
+Disque résiduel non attribué ; pas de répétition des tests réussis.
+
+Claude023b590, Mistral881530f, Grok0a588e9 revérifiés au checkpoint final.
+Les trois défauts S et les validations physiques/données privées restent ouverts ;
+aucun moteur adopté. [Preuve U](evidence/resume-2027-20261011/U-CI-RESULTS.md).
