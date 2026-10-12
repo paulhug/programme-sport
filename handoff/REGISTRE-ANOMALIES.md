@@ -1,6 +1,6 @@
 # Registre des anomalies ouvertes
 
-12 octobre 2026. Une anomalie citée ici reste ouverte. Ce document n'en clôt aucune. « L'auteur annonce un correctif » n'est pas une clôture.
+12 octobre 2026. Une anomalie citée ici reste ouverte. Ce document n'en clôt aucune. « L'auteur annonce un correctif » n'est pas une clôture. Une clôture demande un verdict d'audit sur le SHA corrigé, dans `handoff/audit/validations/`.
 
 ## Produit et laboratoire
 

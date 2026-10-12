@@ -44,9 +44,42 @@ Cursor ajoute ou révise la ligne du lot. Il ne réécrit pas l'historique des s
 
 Un SHA livré après le SHA audité redevient **Livré, non audité**, même si le SHA précédent était qualifié.
 
-## Passage à Prêt à intégrer
+## Verdict d'audit
 
-Mistral Audit écrit la décision dans `handoff/audit/validations/<ID>.md` : SHA exact, « prêt à intégrer » ou « bloqué », réserves, dépendances, tests qu'il a exécutés. Cursor recopie cette décision dans le registre. Sans cette phrase, Cursor n'intègre pas.
+Mistral Audit écrit dans `handoff/audit/validations/<ID>.md` un seul de ces quatre mots, sur un SHA complet, avec les réserves, les dépendances et les tests qu'il a exécutés lui-même :
+
+| Mot | Sens |
+| --- | --- |
+| BLOQUÉ | un défaut empêche l'intégration |
+| CORRECTIONS DEMANDÉES | des modifications sont nécessaires |
+| EN ATTENTE DE PREUVES | les éléments disponibles ne permettent pas de conclure |
+| PRÊT À INTÉGRER | le lot est qualifié, les dépendances sont nommées, les conditions d'intégration sont écrites |
+
+Un compte rendu du développeur ne suffit pas à écrire PRÊT À INTÉGRER. Un lot déjà décrit comme terminé et encore bloqué par l'audit reste BLOQUÉ jusqu'à un nouveau contrôle du SHA corrigé. Une correction se republie avec un SHA nouveau. L'ancien SHA reste dans l'historique du registre. On ne l'efface pas.
+
+Cursor recopie le mot dans `REGISTRE-GLOBAL.md`. Sans le mot PRÊT À INTÉGRER sur ce SHA, Cursor n'intègre pas. Intégrer n'est pas Validé Android. Validé Android n'est pas Validé Galaxy.
+
+## Trois versions
+
+Pour chaque lot, le registre distingue trois SHA, qui peuvent différer :
+
+| Colonne | Contenu |
+| --- | --- |
+| Dernière livrée | le HEAD déclaré par le propriétaire |
+| Dernière auditée | le dernier SHA sur lequel Mistral Audit a écrit un verdict |
+| Intégrée | le SHA présent sur `cursor/android-convergence-2027`, ou « aucune » |
+
+Un descendant d'un SHA audité n'hérite pas du verdict.
+
+## Travaux déjà réalisés
+
+Chaque propriétaire publie d'abord les lots qu'il a déjà faits, sans les réécrire pour les déposer ici. Un lot partiel, non compilable ou non vérifié est déclaré ainsi. La photographie du 12 octobre 2026 écrite par Cursor dans les `HANDOFF.md` n'est pas la fiche du propriétaire. Elle reste jusqu'à la fiche. Cursor n'écrit pas dans le dossier d'un autre.
+
+Les demandes qui ne tombent pas dans les 16 familles restent dans [REGISTRE-DEMANDES.md](REGISTRE-DEMANDES.md). On ne les retire pas parce que le découpage ne les nomme pas.
+
+## Ce que cette branche ne décide pas
+
+Les agents ne modifient pas `cursor/android-convergence-2027`. Une revue de maquettes ou de composants isolés n'est pas une validation de l'application assemblée. L'existence d'un moteur ou d'un écran n'est pas un fonctionnement sur Galaxy. Aucune fusion vers `main`, aucune Release, aucun APK sans autorisation explicite du propriétaire.
 
 ## Après intégration Android
 

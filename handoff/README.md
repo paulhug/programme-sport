@@ -22,7 +22,9 @@ Elle n'est pas une branche d'intégration Android. Elle ne reçoit pas `main` en
 5. [PROTOCOLE-LIVRAISON.md](PROTOCOLE-LIVRAISON.md) — comment publier sans écraser un autre agent.
 6. [MODELE-LIVRAISON.md](MODELE-LIVRAISON.md) — fiche à copier dans son dossier.
 
-Le registre global fait foi pour le statut. Les fichiers `HANDOFF.md` des agents décrivent la méthode. Une photographie datée du 12 octobre 2026 y figure ; si elle diverge du registre, le registre gagne.
+Le registre global fait foi pour le statut. Il sépare la dernière version livrée, la dernière version auditée et la version intégrée. Les fichiers `HANDOFF.md` décrivent la méthode. La photographie du 12 octobre 2026 qui s'y trouve a été écrite par Cursor. Chaque propriétaire la remplace par ses propres fiches dans `livrables/`. Cursor ne les écrit pas à leur place.
+
+Complément du 12 octobre 2026, après-midi : les verdicts d'audit sont BLOQUÉ, CORRECTIONS DEMANDÉES, EN ATTENTE DE PREUVES, PRÊT À INTÉGRER. Le détail est dans le protocole. Aucun lot n'a changé de qualification technique depuis la photographie du matin.
 
 ## Dossiers
 
@@ -45,7 +47,8 @@ handoff/
 ├── audit/rapports/MANIFESTE.md
 ├── audit/validations/VALIDATIONS-2026-10-12.md
 ├── cursor/HANDOFF.md
-└── cursor/integrations/POINTEUR.md
+├── cursor/integrations/POINTEUR.md
+└── cursor/livrables/L-CU-01.md … L-CU-04.md, L-WK-01.md
 ```
 
 ## Règle d'intégration

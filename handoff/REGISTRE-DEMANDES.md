@@ -2,6 +2,8 @@
 
 12 octobre 2026. Points de contrôle demandés pour le suivi, plus ce qui est écrit dans `KNOWN_ISSUES.md` et le handoff Work. Quand la preuve ne dit pas l'état, l'état est « non établi ».
 
+Une demande qui ne porte pas le nom d'une des 16 familles reste ici. La publier dans une fiche de lot ne la retire pas tant que son état n'est pas clos par une preuve nommée.
+
 | ID | Demande | Code retrouvé | Tests retrouvés | Validation | Reste | Responsable |
 | --- | --- | --- | --- | --- | --- | --- |
 | D-AI-01 | Assistant local Gemma utilisable | États fichier / moteur / chargement existent. Le handoff Work et `KNOWN_ISSUES.md` disent qu'aucune inférence réelle n'est prouvée. Le lot 4 écrivait « aucun poids disponible » dans le banc d'alors. Le mandat du 12 octobre 2026 parle d'un modèle installé mais inutilisable : cette phrase est la demande, pas une mesure nouvelle | JNI sans poids, reprises IPC. Ce ne sont pas des conversations | aucune validation Galaxy, aucune conversation réelle inscrite | Prouver chargement, mémoire, réponse généraliste, reprise. Ne pas confondre fichier présent et inférence | Propriétaire pour le poids réel. Cursor pour le raccord quand une preuve existe |

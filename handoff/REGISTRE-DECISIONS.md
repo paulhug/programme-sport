@@ -17,3 +17,4 @@
 | DEC-11 | D1, D2, D4, D5 écrits au kit v1.2 `936ed4d3`. D3, D6, D7 écrits au kit v1.3 `d254d001`. R17 `65e3489e`. Séances enchaînées `eeac62d8` | branche Claude | Livré, non audité. Pas une autorisation d'assemblage |
 | DEC-12 | Revue esthétique famille 12, passage 1, écrite par Claude dans le kit v1.1 | `637c6d55`, cycle 3 conforme sur ce kit | N'équivaut pas à Validé Galaxy |
 | DEC-13 | Issue #7 illisible (403) | tentatives Cursor des 12 octobre 2026 | La coordination passe par cette branche et par les PR, pas par cette issue |
+| DEC-14 | Verdicts d'audit à quatre mots. Trois SHA par lot. Les fiches des autres agents ne sont pas écrites par Cursor | protocole, complément du 12 octobre 2026 après-midi | Aucune intégration nouvelle |

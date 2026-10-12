@@ -32,14 +32,36 @@ Aucun de ces fichiers n'est recopié ici, sauf l'extrait indiqué plus bas.
 
 Niveau : JVM, Robolectric, instrumentation, émulateur, Galaxy. Ne pas les confondre.
 
+## Fonctionnalités
+
+- Implémentées : <liste>
+- Absentes ou partielles : <liste>
+
 ## Limites
 
 - <ce que le lot ne fait pas>
-- <anomalies encore ouvertes, avec leur identifiant>
+- Anomalies ouvertes : <identifiants>
+
+## Trois versions
+
+- Dernière livrée : <SHA>
+- Dernière auditée : <SHA ou « aucune »>
+- Intégrée : <SHA sur la branche Cursor, ou « aucune »>
+
+## Statut d'audit
+
+<BLOQUÉ | CORRECTIONS DEMANDÉES | EN ATTENTE DE PREUVES | PRÊT À INTÉGRER | non audité>
+
+Le mot PRÊT À INTÉGRER ne s'écrit que s'il figure dans `handoff/audit/validations/`.
+
+## Prochaine action
+
+- Action : <une phrase>
+- Responsable : <nom>
 
 ## Instruction d'intégration
 
-<ce que Cursor doit brancher, sur quels faits déjà calculés, et ce qu'il ne doit pas inventer>
+<ce que Cursor doit brancher, sur quels faits déjà calculés, et ce qu'il ne doit pas inventer. « aucune » si le lot n'est pas prêt>
 
 ## Extrait éventuel
 
