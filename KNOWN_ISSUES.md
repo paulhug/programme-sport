@@ -163,8 +163,10 @@ instrumentation native compilée, non exécutée. Ces comptes n’ajoutent pas l
 - G46-MAP-05 : cache/validators/429/503 transmis au SDK, fraîcheur arbitraire native retirée,
   bitmap de validation libéré, callbacks de style périmés rejetés. Blancs et cache GPU restent ouverts.
 - G46-HEALTH-01 : recherche ciblée complète dans une archive dense corrigée ; pagination streaming
-  et synthèse multirésolution multi-familles préparées. **Non raccordées à la présentation globale**
-  avant adoption Claude ; les anciens refus restent là où l’exhaustivité ne peut être établie.
+  et synthèse multirésolution multi-familles préparées. La vue famille reste semaine, mois et 3 mois.
+  Quand cette lecture est refusée, les séries trouvées par le résumé existant ouvrent l’historique
+  déjà monté, sans synthèse partielle et sans puce année. La présentation multi-années de Claude
+  n’est pas intégrée. Les refus complets restent là où le résumé lui-même ne peut pas être établi.
 - G46-AI-01 : race de publication des preuves et identité fichier native corrigées ; fichier/reçu
   rejetés pour empreinte conservés. Test 12 octets synthétiques, aucune preuve d’inférence Gemma réel.
   Le protocole physique, non exécuté, est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`.

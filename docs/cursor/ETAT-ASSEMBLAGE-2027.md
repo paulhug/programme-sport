@@ -7,6 +7,20 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, archives Santé longues
+
+HEAD de départ vérifié : `6c8f2c0be213986ae7874e54a2fa078c9313a680`, égal au distant. Audit canonique toujours `9e59a79`. Tip lab `mistral/sport-hardening-2027` : `321195f` (L-ML-09). Non copié. La qualification indépendante est en attente. `SessionReducer` du produit n'est pas modifié.
+
+Les vues famille restent à la semaine, au mois et à trois mois parce que leur compositeur lit les mesures brutes. Quand `readDashboard` refuse la fenêtre, les séries trouvées par `readHealthSummary` ouvrent l'historique déjà monté. Aucune puce année, aucune scène de famille composée depuis des seaux, aucune somme présentée comme un total.
+
+Mesure exécutée : `HealthLongArchive2027Test`, 2 méthodes, 0 échec. JDK 17, vérification stricte, Robolectric SDK 34, SQLite du framework. Cinq ans, 1 826 jours, sept séries. Ouverture froide du résumé année : 1 852 ms, 1 784 requêtes, 337 lectures de blocs. Navigation FC en années : 2 863 ms. Mois de 2024 : 525 ms. Jours de janvier 2024 : 51 ms. Retour au résumé : 712 ms, 99 requêtes, 0 bloc brut. Filtre « poids » : 982 ms, seulement le poids. Le détail, les limites et les états pour Claude sont `docs/cursor/CONTRAT-SANTE-LONGUE-20261012.md`. Pas SQLCipher. Pas Galaxy.
+
+La synchronisation Health Connect n'est pas reconstruite. Les phrases ON/OFF, dernière lecture, reprise, erreur et relance volontaire sont déjà dans `HealthAutoStatus`, `SyncHubScreen` et l'import par fenêtres de 28 jours. Rien n'entre au journal avant relecture. `HealthSyncTest` : 4/4 sur des faits synthétiques. Pas de téléphone.
+
+G46-AI-01 reste ouvert. Aucune génération. La rangée « Test brut du modèle · diagnostic isolé » est dans `SettingsScreen` au candidat 0.46.0 `eaa99df1` (versionCode 56), hors mode développeur. Le bouton « Copier le diagnostic sans les textes » n'y est pas : il commence à `63759c0`. Si le téléphone installé n'a pas la rangée, s'arrêter. Le plan d'APK privée, non exécuté : cette branche, signature Preview historique, aucune clé nouvelle, aucune Release, modèle déjà installé conservé. L'autorisation du propriétaire est requise avant toute construction.
+
+L-ML-09 n'est pas intégré. L'émulateur n'est pas relancé. Aucune APK.
+
 ## Checkpoint — 12 octobre 2026, cycle 8
 
 Matrice : `docs/cursor/MATRICE-CONVERGENCE-20261012.md`. Audit canonique : dépôt éditorial `mistral-audit/registre-2027` à `9e59a79`, cycle 8. PR documentaire #30 lue, pas encore dans le registre au moment de cette note.

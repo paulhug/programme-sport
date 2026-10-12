@@ -893,9 +893,7 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
             { env.swap(place.copy(period = period, through = period.move(through, 1).takeIf { it < env.today })) })
         when (state) {
             is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de la période…")
-            SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
-                "Aucune synthèse partielle n'est affichée. Choisissez une semaine, ou ouvrez une mesure : ses longues périodes sont calculées jour par jour.",
-                if (period != HealthPeriod.WEEK) "Voir une semaine" else "Toutes mes données") {
+            SanteLoad.TooDense -> SanteFamilyDense(env, place.family, from, through, period) {
                 if (period != HealthPeriod.WEEK) env.swap(place.copy(period = HealthPeriod.WEEK)) else env.archive()
             }
             SanteLoad.Unavailable -> SanteFailure(env)
@@ -918,6 +916,59 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Le tableau de bord de la famille est refusé. Les séries trouvées par le résumé existant
+ * ouvrent l'historique déjà monté. Aucune scène de famille n'est composée à partir d'agrégats.
+ */
+@Composable
+private fun SanteFamilyDense(env: SanteEnv, family: HealthFamily, from: LocalDate, through: LocalDate,
+                             period: HealthPeriod, shorten: () -> Unit) {
+    val key = "family-doors|$family|$from|$through|${env.refresh}"
+    val doors = rememberSanteRead<List<FamilySeriesDoor>>(env.reads, key) {
+        HealthReading2027.familySeriesDoors(env.data, family, from, through, env.zone)
+    }
+    val shortenLabel = if (period != HealthPeriod.WEEK) "Voir une semaine" else "Toutes mes données"
+    when (doors) {
+        is SanteLoad.Pending -> SanteLoading(doors.progressFr ?: "Recherche des séries de cette famille…")
+        SanteLoad.Unavailable -> SanteFailure(env)
+        SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
+            "Aucune synthèse partielle n'est affichée. Le résumé de la période est refusé en bloc. Vos mesures restent intactes.",
+            shortenLabel, shorten)
+        is SanteLoad.Done -> {
+            val list = doors.value
+            if (list.isEmpty()) EmptyState(SportIcons.Archive, "Aucune série de cette famille dans cette période",
+                "La lecture commune a été refusée. Le résumé n'a trouvé aucune série ici. Rien n'est remplacé par zéro.",
+                shortenLabel, shorten)
+            else {
+                EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse de famille",
+                    "Le graphique demanderait toutes les mesures. Aucune synthèse partielle n'est affichée. Chaque série s'ouvre dans l'historique déjà calculé, source par source.")
+                Column(Modifier.fillMaxWidth()) {
+                    list.forEachIndexed { index, door ->
+                        val spec = HealthCatalog.spec(door.key.metric)
+                        val subtitle = if (door.scalarCount == null) {
+                            "${door.sourceFr} · échantillons fins. L'historique les résume ; aucun total n'est calculé ici."
+                        } else {
+                            val excluded = door.excluded?.takeIf { it > 0 }?.let { n ->
+                                " · $n exclue${if (n > 1) "s" else ""} par vous"
+                            }.orEmpty()
+                            val whenFr = door.latestAt?.let { " · dernière le ${SANTE_DAY.format(it.atZone(env.zone))}" }.orEmpty()
+                            "${door.scalarCount} mesure${if (door.scalarCount > 1) "s" else ""} reçue${if (door.scalarCount > 1) "s" else ""}$whenFr · ${door.sourceFr}$excluded"
+                        }
+                        val value = if (door.latestValue != null && door.latestUnit != null)
+                            HealthCatalog.format(door.latestValue, door.latestUnit, spec) else null
+                        SanteRow(spec.shortFr, subtitle, value, "health-family-door-$index", "Ouvrir l'historique de ${spec.shortFr}") {
+                            val history = env.history
+                            if (history != null && env.boundsKnown && env.bounds != null) history(door.key)
+                            else env.go(HealthNav.Place.Metric(door.key, HealthPeriod.YEAR, through))
+                        }
+                    }
+                }
+                TextButton(shorten, Modifier.testTag("health-family-shorter")) { Text(shortenLabel) }
             }
         }
     }

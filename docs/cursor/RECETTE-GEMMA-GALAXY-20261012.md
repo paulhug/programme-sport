@@ -16,7 +16,7 @@ La taille 2,41 Go coïncide avec la fiche catalogue Gemma 4 E2B (`gemma4-e2b`, 2
 
 ## Entrée
 
-Icône Paramètres, puis la rangée « Test brut du modèle · diagnostic isolé ». Elle est visible sans le mode développeur.
+Icône Paramètres, puis la rangée « Test brut du modèle · diagnostic isolé ». Elle est visible sans le mode développeur. Cette rangée est présente dans le candidat 0.46.0, `eaa99df1`, versionCode 56. Le bouton « Copier le diagnostic sans les textes » n'y est pas : il est sur cette branche depuis `63759c0`. Un téléphone resté sur ce candidat a donc l'entrée de test brut, et seulement le bouton « Copier le résultat », qui contient l'invite et la réponse. Avec les invites préparées de cet écran, ce texte n'est pas un message personnel. Ne pas utiliser l'invite personnalisée.
 
 La même entrée existe dans les réglages de l'Assistant, derrière le mode développeur. Ne pas l'utiliser pour le premier essai : rester sur Paramètres, pour ne pas ouvrir le fil.
 

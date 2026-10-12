@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import com.programmesport.experience.health.ActivityEventInput
 import com.programmesport.experience.health.FineMetricInput
+import com.programmesport.experience.health.HealthCatalog
+import com.programmesport.experience.health.HealthFamily
 import com.programmesport.experience.health.HealthPeriod
 import com.programmesport.experience.health.SeriesKey
 import com.programmesport.experience.health.SleepNightInput
@@ -248,6 +250,30 @@ internal object HealthReading2027 {
 
     fun latestBefore(values: List<HealthDashboardValue>, metric: String, at: Instant): HealthDashboardValue? =
         values.filter { it.metric == metric && it.at <= at }.maxByOrNull { it.at }
+
+    /**
+     * Séries d'une famille quand le tableau de bord refuse la fenêtre. Le résumé existant
+     * (`readHealthSummary`) fournit les comptes d'observations et la dernière valeur originale.
+     * Une identité d'échantillons fins n'a ni compte ni total. `null` : le résumé est refusé en bloc.
+     */
+    suspend fun familySeriesDoors(data: HealthDataStore, family: HealthFamily, from: LocalDate, through: LocalDate,
+                                   zone: ZoneId): List<FamilySeriesDoor>? {
+        val range = HealthMetricRange(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
+        val summary = readHealthSummary(data, range, zone, HealthSummaryResolution.MONTH)
+        if (summary.limited) return null
+        fun belongs(metric: String, familyName: String) = HealthCatalog.spec(metric, familyName).family == family
+        val scalar = summary.buckets.filter { belongs(it.series.metric, it.family) }.groupBy { it.series }.map { (id, buckets) ->
+            val latest = buckets.maxBy { it.latest.at }.latest
+            val excluded = summary.exclusions.series.firstOrNull { it.series == id }?.excluded
+            FamilySeriesDoor(SeriesKey(id.metric, id.unit, id.sourceKey), latest.source,
+                buckets.sumOf { it.count }, latest.at, latest.value, latest.unit,
+                if (summary.exclusions.complete) excluded ?: 0 else null)
+        }
+        val seen = scalar.map { it.key }.toSet()
+        val fine = summary.descriptors.filter { belongs(it.metric, it.family) && SeriesKey(it.metric, it.unit, it.sourceKey) !in seen }
+            .map { FamilySeriesDoor(SeriesKey(it.metric, it.unit, it.sourceKey), it.source, null, null, null, null, null) }
+        return (scalar + fine).sortedWith(compareBy({ HealthCatalog.spec(it.key.metric).shortFr }, { it.sourceFr }, { it.key.sourceKey }))
+    }
 }
 
 /** Exact search projection; counts are observations, never quantities or physiological totals. */
@@ -257,4 +283,10 @@ internal data class HealthSearchSeries(val key:SeriesKey,val count:Long,val firs
 internal data class HealthSearchRead(val series:List<HealthSearchSeries>,val descriptors:List<HealthMetricDescriptor>,
     val episodes:List<HealthEpisode>,val limited:Boolean,val excludedScalarHeaders:Long?=null) {
     override fun toString()="HealthSearchRead(REDACTED)"
+}
+
+/** Porte vers l'historique déjà monté. `scalarCount` nul : identité d'échantillons fins, pas un total. */
+internal data class FamilySeriesDoor(val key: SeriesKey, val sourceFr: String, val scalarCount: Long?,
+    val latestAt: Instant?, val latestValue: BigDecimal?, val latestUnit: String?, val excluded: Int?) {
+    override fun toString() = "FamilySeriesDoor(REDACTED)"
 }
