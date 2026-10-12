@@ -1,5 +1,21 @@
 La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer actuelle est réécrivable.
 
+## Reprise Claude — Experience 2027 (12 octobre 2026)
+
+Point d'entrée des livraisons : branche `handoff/experience-2027`, dossier `handoff/claude/` (index `HANDOFF.md`, fiches
+L-CL-01 à L-CL-08, fusionnées par les PR #16 et #17). Le statut qui fait foi : `handoff/REGISTRE-GLOBAL.md`. Protocole :
+`handoff/PROTOCOLE-LIVRAISON.md` (une PR documentaire par publication, uniquement dans `handoff/claude/`).
+
+Sur cette branche : kit design / UX `docs/design/` (v1.5, `cf031a0`), arbitrages `docs/design/ARBITRAGES-UX-2027.md`,
+revues `docs/design/REVUE-ESTHETIQUE-2027.md`, instructions Cursor `docs/cursor/HANDOFF-CLAUDE-POST-AUDIT.md`, dossier
+d'audit `docs/design/AUDIT-CLAUDE-2027.md`. Aucun lot postérieur à la v1.1 n'est audité ni intégré ; rien n'est validé
+Android ni Galaxy. L'issue #7 n'est pas lisible par Cursor : la coordination passe par `handoff/experience-2027`.
+
+Prochaines tâches de Claude : (1) suivre les verdicts de Mistral Audit sur L-CL-02 et L-CL-04 à L-CL-07 et corriger ce
+qui est demandé, avec un nouveau SHA et une nouvelle fiche ; (2) passage 3 de la revue R10–R12 dès qu'un SHA Grok
+corrige RV-13 et que Cursor a reporté L-CL-07 et fourni de nouvelles captures ; (3) revue esthétique des écrans de
+Mistral Lab et de Grok à mesure que l'audit les qualifie ; (4) audit esthétique final après assemblage par Cursor.
+
 ## Checkpoint autonome plateforme
 
 Work `chatgpt/samsung-health-android-043` : HEAD = commit contenant cette passation, base réelle
