@@ -23,7 +23,9 @@ Diagnostic de position : visible seulement si la position et le mode développeu
 
 ## En cours d'assemblage
 
-Rien. Le complément de protocole du 12 octobre 2026 après-midi est documentaire. Commit de la branche commune : `e038c11752ab41941184ed35f994d3e6e9d80e7b`. Manifestes Cursor : `handoff/cursor/livrables/`. Les dossiers Mistral Lab, Grok, Claude et Mistral Audit n'ont pas reçu de fiche écrite par Cursor. Aucun fichier produit n'est ouvert. Aucun lot n'est passé à Prêt à intégrer.
+Rien. Les fiches des propriétaires sont sur `handoff/experience-2027` à `06b914c38851fee76a7a322f379aadf2c1b2635d` (PR #12 à #17). Aucune n'est PRÊT À INTÉGRER.
+
+L-CL-08 refuse la validation esthétique de R10, R11 et R12. RV-13 se corrige chez Grok. L-CL-07 (`ListRow`) n'est pas reporté : il n'est pas audité. L-ML-04 et L-GK-08 annoncent des correctifs de SPORT-S-01/02 et GEO-S-01. Les anomalies restent ouvertes. Aucun fichier produit n'est ouvert.
 
 ## En attente d'intégration
 
