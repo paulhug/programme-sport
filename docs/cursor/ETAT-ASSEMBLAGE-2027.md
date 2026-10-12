@@ -3,7 +3,7 @@
 Branche personnelle : `cursor/android-convergence-2027`.
 Parent déjà poussé : `b51a5998db864155b4aab536bdaf74df1363c4d8`. Le HEAD courant est le commit qui contient ce fichier.
 PR : https://github.com/paulhug/programme-sport/pull/6 , base `chatgpt/samsung-health-android-043`.
-Point de livraison des agents : `handoff/experience-2027`, commit `70eb1c902e159904cadb452edeb364560d7a280b`. Registre : `handoff/REGISTRE-GLOBAL.md`.
+Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main`. Le tip se lit avec `git rev-parse origin/handoff/experience-2027`. Registre : `handoff/REGISTRE-GLOBAL.md`.
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 

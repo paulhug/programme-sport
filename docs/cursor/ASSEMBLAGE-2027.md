@@ -237,4 +237,4 @@ Revue pour Claude : `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`. Rendus : `docs/c
 
 ## Point de livraison commun
 
-Branche `handoff/experience-2027`, commit `70eb1c902e159904cadb452edeb364560d7a280b`, partie de `main` `b468ff3e`. Elle ne contient pas cet assemblage. L'état de reprise est `docs/cursor/ETAT-ASSEMBLAGE-2027.md`. Aucune intégration nouvelle n'accompagne ce pointeur.
+Branche `handoff/experience-2027`, créée à `70eb1c902e159904cadb452edeb364560d7a280b` depuis `main` `b468ff3e`. Elle ne contient pas cet assemblage. L'état de reprise est `docs/cursor/ETAT-ASSEMBLAGE-2027.md`. Aucune intégration nouvelle n'accompagne ce pointeur.
