@@ -20,4 +20,6 @@ Le même soir, G46-AI-01 reste ouvert. Le protocole Galaxy est sur la branche d'
 
 Le cycle 8 admet L-ML-06 comme banc, L-GK-12, et L-CL-09 pour la branche Claude. La matrice est `docs/cursor/MATRICE-CONVERGENCE-20261012.md` sur l'assemblage. `SportLoop` n'est pas appelé. Les quatre tests journal ne sont pas filtrés : ils passent sans retirer d'assertion.
 
+Le 12 octobre, les archives Santé longues utilisent les lecteurs déjà en place. Le refus d'une famille ouvre l'historique par série. Les temps sont sur l'assemblage, `docs/cursor/CONTRAT-SANTE-LONGUE-20261012.md`. L-ML-09 `321195f` n'est pas copié. La rangée de test brut est dans le candidat 0.46.0. Le bouton sans textes personnels ne l'est pas. Aucune APK.
+
 Manifestes des lots déjà assemblés par Cursor, sans redéveloppement : `livrables/`. Les dossiers `mistral-lab/`, `grok/`, `claude/` et `audit/` attendent les fiches de leurs propriétaires. La photographie du matin n'est pas remplacée à leur place.

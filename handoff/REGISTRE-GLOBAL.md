@@ -44,6 +44,8 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-ML-05 | `de188529` | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` de plus que `2e6cba8` | aucune copie. La référence lab est ce SHA. `3d87993` n'est pas ce verdict |
 | L-ML-06 | `1a3c230` | `1a3c230` | PRÊT À INTÉGRER comme banc (cycle 8). Usage production interdit | aucune. `SportLoop` n'est pas appelé |
 | L-ML-07 | `f6b78da` | aucune | non audité. N'hérite ni de `2e6cba8` ni de `1a3c230`. Moteurs non copiés | aucune |
+| L-ML-08 | `68316e9` | aucune | non audité. Hors verdict du cycle 8 | aucune |
+| L-ML-09 | `321195f` | aucune | non audité. L'auteur écrit « qualification indépendante en attente ». Le journal d'une séance abandonnée n'est pas recopié | aucune. `SessionReducer` du produit n'est pas modifié |
 | L-CL-09 | `102f8289`, code `9ac41cd5` | `102f8289` | PRÊT À INTÉGRER pour l'Experience de cette branche (cycle 8). Le `MainActivity` du produit n'est pas celui-là | aucune. Report fichier par fichier non fait |
 | L-CL-10 | `9bcd1c7e`, code CL-13 `89524b4d` | aucune pour le code | non audité. Claude : R10–R12 validés esthétiquement sur l'assemblage `49fba882`. CL-13 non copié. Ni Validé Android ni Validé Galaxy | aucune pour CL-13. Les écrans restent `49fba882` |
 | L-GK-13 | `2e4f60e`, code `e1ab2ac` | `50c70cfc` pour un ancêtre seulement | non audité. N'hérite pas du cycle 5 | aucune |
@@ -153,7 +155,15 @@ Audit canonique : dépôt éditorial `mistral-audit/registre-2027` à `9e59a79`.
 
 L-ML-06 `1a3c230` : banc. Non appelé dans l'application. L-GK-12 `070a9a0` : géométrie portée sur `cursor/android-convergence-2027`. Le téléchargement reste une emprise. L-CL-09 `102f8289` : non reporté. Les quatre tests journal nommés par l'audit passent sur l'assemblage sans filtre. `DiagnosticsJourneyTest` échoue avant la comparaison de journal. Aucune assertion de sécurité n'est retirée. Ce constat attend la relecture de l'audit.
 
-L-ML-08 `68316e9` et le tip Claude `ae7b4e7e` ne sont pas dans ce verdict.
+L-ML-08 `68316e9` et le tip Claude `ae7b4e7e` ne sont pas dans ce verdict. L-ML-09 `321195f`, tip de `mistral/sport-hardening-2027`, non plus : il n'est pas copié.
+
+## Archives Santé — 12 octobre 2026
+
+Sur `cursor/android-convergence-2027`. Les vues famille restent semaine, mois et 3 mois. Quand le tableau de bord refuse la fenêtre, les séries trouvées par le résumé existant ouvrent l'historique déjà monté. Aucune puce année. Aucune synthèse partielle. Contrat et temps : `docs/cursor/CONTRAT-SANTE-LONGUE-20261012.md` sur l'assemblage. Preuve locale : [cursor/preuves/SANTE-LONGUE-20261012.md](cursor/preuves/SANTE-LONGUE-20261012.md).
+
+`HealthLongArchive2027Test` : 2/2. JDK 17, Robolectric SDK 34, SQLite du framework. Cinq ans, plusieurs familles. Ouverture froide 1 852 ms. Navigation annuelle de la fréquence cardiaque 2 863 ms. Retour 712 ms, 0 lecture de bloc brut. Pas SQLCipher. Pas Galaxy. `HealthSyncTest` 4/4, phrases du moteur seulement.
+
+Le candidat 0.46.0 `eaa99df1` a la rangée « Test brut du modèle · diagnostic isolé ». Il n'a pas le bouton de copie sans les textes, ajouté à `63759c0`. Aucune APK. L'émulateur n'est pas relancé.
 
 ## Gemma — 12 octobre 2026, soir
 
