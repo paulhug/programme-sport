@@ -78,6 +78,9 @@ class OutdoorPlanningTest {
     @Test fun aReadingSearchDoesNotInventARetry() {
         val scene = OutdoorPlanning.places("Gap", PlanningPhase.READING, emptyList(), null)
         assertEquals("Recherche en cours", scene.headlineFr)
+        assertEquals("Recherche de «\u00A0Gap\u00A0».", scene.detailFr)
+        assertFalse(scene.detailFr.contains("« "))
+        assertFalse(scene.detailFr.contains(" »"))
         assertFalse(scene.retryable)
         assertTrue(scene.lines.isEmpty())
     }

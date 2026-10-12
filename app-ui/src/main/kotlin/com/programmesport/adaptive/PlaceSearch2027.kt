@@ -23,7 +23,7 @@ internal fun PlaceSearch2027(scene: PlaceSearchScene, onChoose: (String) -> Unit
         if (scene.phase == PlanningPhase.READING) Reading2027("Recherche des lieux.", tag = "outdoor-places-reading")
         if (scene.phase == PlanningPhase.FAILED) Unavailable2027(scene.detailFr, onRetry, tag = "outdoor-places-unavailable")
         scene.lines.forEach { line ->
-            ListRow("·", line.titleFr, line.subtitleFr, Modifier.testTag("outdoor-place-${line.id}"), SportIcons.Search) { onChoose(line.id) }
+            ListRow("·", line.titleFr, line.subtitleFr, Modifier.testTag("outdoor-place-${line.id}"), SportIcons.Routes) { onChoose(line.id) }
         }
     }
 }
