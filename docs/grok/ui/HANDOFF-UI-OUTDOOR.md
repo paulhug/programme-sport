@@ -36,5 +36,7 @@ L'hôte apporte les faits. L'écran ne géocode pas, ne trace pas et ne téléch
 
 Exécuté : `OutdoorPlanningTest`, 7 tests JVM, 0 échec.
 Exécuté : `tools/v2/compose-check/compose-check.sh types` — TYPES OK, Compose desktop 1.7.3. Ce n'est pas une compilation Android.
-Non exécuté : parcours d'écran, rendus 360 dp et thème sombre, Robolectric, téléphone.
+Exécuté aussi : `OutdoorPlanning2027JourneyTest`, 4 tests Robolectric, SDK de compilation 37, écran 360 dp, police 200 %, 0 échec. Ce n'est pas un test instrumenté : aucun appareil n'était branché.
+Non exécuté : `connectedAndroidTest`, émulateur, téléphone.
+RV-06 n'est pas corrigé : `NativeMap.kt` ligne 611 affiche toujours le diagnostic dès que la position est active.
 Aucun P0 ou P1 Mistral Audit nouveau n'était publié. R26 et R13 ne sont pas commencés.
