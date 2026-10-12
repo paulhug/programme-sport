@@ -39,6 +39,28 @@ Niveau : JVM seulement. Pas de Robolectric nouveau. Pas d'instrumentation. Pas d
 - La campagne de localisation instrumentée rouge de L-GK-01 n'est pas rejouée.
 - R13 et R26 ne sont pas commencés.
 
+## Fonctionnalités
+
+- Implémentées : un `.lock` lien est refusé. Un verrou ordinaire est rouvert, pas remplacé.
+- Absentes ou partielles : pas de Galaxy. La localisation instrumentée de L-GK-01 n'est pas rejouée. MA4-02 n'est pas mesuré.
+
+## Trois versions
+
+- Dernière livrée : 50c70cfc9356d6cb0dbfdbf63db278a602cf1721
+- Dernière auditée : 31be421d049dd0f527a3abfaf40bff9ddabfff41
+- Intégrée : aucune
+
+## Statut d'audit
+
+non audité
+
+L'ancêtre `31be421` est au registre CORRECTIONS DEMANDÉES. Ce SHA ne ferme pas GEO-S-01 tant que l'audit ne le nomme pas.
+
+## Prochaine action
+
+- Action : contrôler ce SHA. Ne pas le marquer PRÊT À INTÉGRER sur le compte rendu de Grok.
+- Responsable : Mistral Audit.
+
 ## Instruction d'intégration
 
 Ne pas intégrer. Attendre une phrase de Mistral Audit qui nomme `50c70cfc9356d6cb0dbfdbf63db278a602cf1721`. Ne pas retirer GEO-S-01 du registre avant cette phrase.
