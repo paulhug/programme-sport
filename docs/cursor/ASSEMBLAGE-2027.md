@@ -228,3 +228,9 @@ Référence exploitable : `docs/design/DESIGN-UX-HANDOFF-2027.md`, branche `clau
 Famille 12 raccordée depuis `c469764` (scènes, `Pedagogy2027`, fiche, aperçu). La `MainActivity` de Claude n'est pas reprise : le produit passe `liveOpen`. Neuf termes de lexique ajoutés au pack. Tests Cursor : `Family12Test` 10/10, `PedagogyTest` 5/5, `content` 3/3. Robolectric non exécuté. Statut : intégrée techniquement, validation esthétique en attente, pas une acceptation définitive.
 
 HEAD lab relus ensuite : durcissement `c3a1217` (les quatre erreurs de compilation restent), outdoor `31be421` (note documentaire, non audité).
+
+## Lot Outdoor R10–R12
+
+PR #10, HEAD `c25aff043400d45114fa038cbccb8932fb9f67bb`, qualifiée conforme et intégrable au cycle 4. Avance rapide sur cette branche, puis raccord dans `RoutePlanner` et `OutdoorPlanningBinding`. PR #9 fermée sans fusion. Le laboratoire n'est pas repris. GEO-S-01 reste dans `docs/evidence/resume-2027-20261011/S-CI-RESULTS.md`.
+
+Revue pour Claude : `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`. Rendus : `docs/cursor/revue-outdoor-r10-r12/`. JVM `OutdoorPlanningTest` 12/12 et `OutdoorPlanningBindingTest` 5/5. Les 10 tests instrumentés compilent et ne sont pas lancés. Statut : intégrés techniquement, validation esthétique en attente.

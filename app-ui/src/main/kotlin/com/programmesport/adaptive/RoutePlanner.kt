@@ -98,6 +98,7 @@ internal fun RoutePlannerScreen(
         }
     }
     var query by rememberSaveable { mutableStateOf("") }
+    var placeLookup by rememberSaveable { mutableStateOf(false) }
     var lat by rememberSaveable {
         mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
     }
@@ -201,6 +202,16 @@ internal fun RoutePlannerScreen(
         searchingStop = null; editingStopId = null
         invalidate()
     }
+    fun moveStage(id: String, delta: Int) {
+        val index = if (id.startsWith("leg-")) {
+            if (state.segments.size != stops.size) return
+            id.removePrefix("leg-").toIntOrNull() ?: return
+        } else stops.indexOfFirst { it.id == id }
+        val stop = stops.getOrNull(index) ?: return
+        val to = index + delta
+        if (to !in stops.indices) return
+        commitStops(RouteWaypointEdits.move(stops, stop.id, to))
+    }
     fun choose(point: GeoPoint, label: String) {
         if (searchingStop != null) {
             val change = editingStopId?.let { RouteWaypointEdits.replace(stops, it, label.take(240), point) }
@@ -220,8 +231,16 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
         if(suggestions && query.trim().length in 3..200) {
             kotlinx.coroutines.delay(600)
+            placeLookup = true
             controller.search(query,searchingVenue,if(searchAround)origin else null,autocomplete=true)
         }
+    }
+    val placePhase = when {
+        placeLookup && state.loading && state.progress?.startsWith("Recherche") == true ->
+            com.programmesport.experience.outdoor.PlanningPhase.READING
+        placeLookup && !state.loading && state.error != null ->
+            com.programmesport.experience.outdoor.PlanningPhase.FAILED
+        else -> com.programmesport.experience.outdoor.PlanningPhase.READY
     }
     val importer =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -382,6 +401,29 @@ internal fun RoutePlannerScreen(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
             )
             RouteOfflineCapabilities()
+            OfflineZones2027(
+                com.programmesport.experience.outdoor.OutdoorPlanning.zones(
+                    when {
+                        offline.busy && offline.estimate == null && offline.progress == null ->
+                            com.programmesport.experience.outdoor.PlanningPhase.READING
+                        offline.error != null && offline.estimate == null && offline.summaries.isEmpty() && offline.manifest == null ->
+                            com.programmesport.experience.outdoor.PlanningPhase.FAILED
+                        else -> com.programmesport.experience.outdoor.PlanningPhase.READY
+                    },
+                    com.programmesport.experience.outdoor.OutdoorPlanningBinding.zones(
+                        offline.summaries, offline.route?.id, offline.outdated, offline.error != null,
+                    ),
+                ),
+                onOpen = { id ->
+                    offlineController.openSaved(id) { route ->
+                        lat=route.origin.lat.toString();lon=route.origin.lon.toString()
+                        shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
+                        mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
+                        controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
+                    }
+                },
+                onRetry = { offlineController.refresh() },
+            )
             OfflineMapPanel(offline,offlineController) { route->
                 lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                 shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
@@ -490,6 +532,15 @@ internal fun RoutePlannerScreen(
                         stopsJson=Codec.json.encodeToString(reversed);searchingStop=null;invalidate()
                     }
                 })
+            if (!special && (stops.isNotEmpty() || state.segments.isNotEmpty())) {
+                val routeShape = runCatching { RouteShape.valueOf(shape) }.getOrDefault(RouteShape.ORDERED)
+                val stages = com.programmesport.experience.outdoor.OutdoorPlanningBinding.stages(routeShape, stops, state.segments)
+                LongRoutes2027(
+                    com.programmesport.experience.outdoor.OutdoorPlanning.route(stages),
+                    onMoveUp = { moveStage(it, -1) },
+                    onMoveDown = { moveStage(it, 1) },
+                )
+            }
             val searchingArrival=shape in setOf("ORDERED","POINT_TO_POINT") && searchingStop!=null && stops.isEmpty()
             Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
                 Text(
@@ -525,10 +576,11 @@ internal fun RoutePlannerScreen(
                     !state.loading,
                 ) {
                     localError = null
+                    placeLookup = true
                     controller.search(query, searchingVenue,if(searchAround)origin else null)
                 }
-                if (!special || !searchingVenue) state.places.forEach { place ->
-                    FeatureTile(place.label,place.kind.orEmpty()) { choose(place.point, place.label) }
+                if ((!special || !searchingVenue) && (placeLookup || state.places.isNotEmpty())) {
+                    PlannerPlaceResults(query, placePhase, state.places, if (editingStopId != null) stops.firstOrNull { it.id == editingStopId }?.label ?: startLabel else startLabel, { choose(it.point, it.label) }, controller::retry)
                 }
                 var coordinates by rememberSaveable { mutableStateOf(false) }
                 TextButton({ coordinates = !coordinates }) {
@@ -719,16 +771,16 @@ internal fun RoutePlannerScreen(
                         searchingVenue = true
                         pickOnMap = false
                         localError = null
+                        placeLookup = true
                         controller.nearbyVenues(origin!!)
                     }
                     Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à votre demande.")
-                    if (searchingVenue) state.places.forEach { place ->
-                        FeatureTile(place.label,
-                            listOfNotNull(place.city, origin?.let { "${number(RouteMath.distance(it, place.point) / 1000)} km à vol d’oiseau" }).joinToString(" · ")) {
-                            choose(place.point, place.label)
+                    if (searchingVenue && (placeLookup || state.places.isNotEmpty())) {
+                        PlannerPlaceResults(query, placePhase, state.places, venueLabel, {
+                            choose(it.point, it.label)
                             searchingVenue = false
                             query = ""
-                        }
+                        }, controller::retry)
                     }
                     Secondary("Chercher un terrain par son nom") {
                         searchingVenue = true
@@ -812,6 +864,7 @@ internal fun RoutePlannerScreen(
                     }
                     localError = null
                     online = true
+                    placeLookup = false
                     controller.calculate(request)
                     seed++
                 } catch (e: Exception) {
@@ -845,6 +898,27 @@ internal fun RoutePlannerScreen(
             }
         }
     }
+}
+
+@Composable
+private fun PlannerPlaceResults(
+    query: String,
+    phase: com.programmesport.experience.outdoor.PlanningPhase,
+    places: List<PlaceResult>,
+    chosenLabel: String,
+    onChoose: (PlaceResult) -> Unit,
+    onRetry: () -> Unit,
+) {
+    val hits = com.programmesport.experience.outdoor.OutdoorPlanningBinding.placeHits(places)
+    val chosen = hits.filter { it.name == chosenLabel }.singleOrNull()?.id
+    PlaceSearch2027(
+        com.programmesport.experience.outdoor.OutdoorPlanning.places(query, phase, hits, chosen),
+        onChoose = { id ->
+            val index = id.removePrefix("place-").toIntOrNull() ?: return@PlaceSearch2027
+            places.getOrNull(index)?.let(onChoose)
+        },
+        onRetry = onRetry,
+    )
 }
 
 @Composable
