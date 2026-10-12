@@ -2,95 +2,80 @@ La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer 
 
 ## Reprise Claude — Experience 2027 (12 octobre 2026)
 
+Chaîne officielle : développeurs (Claude, Mistral Sport, Grok) → Mistral Audit → Cursor → recette finale. Cursor est
+l'unique responsable de la convergence Android, des raccords et des tests d'intégration. Work a terminé sa mission ; toute
+mention plus ancienne lui attribuant Android est historique et ne fait pas foi.
+
 Point d'entrée des livraisons : branche `handoff/experience-2027`, dossier `handoff/claude/` (index `HANDOFF.md`, fiches
 L-CL-01 à L-CL-08, fusionnées par les PR #16 et #17). Le statut qui fait foi : `handoff/REGISTRE-GLOBAL.md`. Protocole :
-`handoff/PROTOCOLE-LIVRAISON.md` (une PR documentaire par publication, uniquement dans `handoff/claude/`).
+`handoff/PROTOCOLE-LIVRAISON.md` (une PR documentaire par publication, uniquement dans `handoff/claude/`). L'issue #7
+n'est pas lisible par Cursor : la coordination passe par `handoff/experience-2027`.
 
-Sur cette branche : kit design / UX `docs/design/` (v1.5, `cf031a0`), arbitrages `docs/design/ARBITRAGES-UX-2027.md`,
-revues `docs/design/REVUE-ESTHETIQUE-2027.md`, instructions Cursor `docs/cursor/HANDOFF-CLAUDE-POST-AUDIT.md`, dossier
-d'audit `docs/design/AUDIT-CLAUDE-2027.md`. Aucun lot postérieur à la v1.1 n'est audité ni intégré ; rien n'est validé
-Android ni Galaxy. L'issue #7 n'est pas lisible par Cursor : la coordination passe par `handoff/experience-2027`.
+## Kit et contrats UX actifs (cette branche)
 
-Prochaines tâches de Claude : (1) suivre les verdicts de Mistral Audit sur L-CL-02 et L-CL-04 à L-CL-07 et corriger ce
-qui est demandé, avec un nouveau SHA et une nouvelle fiche ; (2) passage 3 de la revue R10–R12 dès qu'un SHA Grok
-corrige RV-13 et que Cursor a reporté L-CL-07 et fourni de nouvelles captures ; (3) revue esthétique des écrans de
-Mistral Lab et de Grok à mesure que l'audit les qualifie ; (4) audit esthétique final après assemblage par Cursor.
+- Kit design / UX `docs/design/` : **v1.5** (`cf031a0`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+  l'audit, sans verdict.
+- Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
+  Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.
+- Instructions Cursor : `docs/cursor/HANDOFF-CLAUDE-POST-AUDIT.md`, `docs/cursor/HANDOFF-CLAUDE-FAMILLE-12.md`.
+- Contrats Experience : `docs/contracts/` (notamment `PEDAGOGY-2027.md`, `ASSISTANT-2027.md`, `EXERCISE-VISUALS-2027.md`).
+- Arbitrages Claude toujours actifs sur les préparations plateforme (détail et mesures :
+  [EXPLORER-HOST](docs/PLATFORM-2027-EXPLORER-HOST.md)) : Host 7c90 **REJETÉ / SUPERSEDED comme écran** ; Saver sans
+  scène, validation worker, Editorial durable/binding et dessin natif **ADOPTÉS PAR CLAUDE** ; runtime Explorer et patch
+  Today **ADAPTÉS PAR CLAUDE** ; bridge accessible, selection policy et compensation viewport **REJETÉS / SUPERSEDED**,
+  remplacés par SelectTarget et le cadre stable de Claude. Toute préparation externe reste candidate et non normative
+  jusqu'à adoption explicite par Claude, sans considération du coût engagé.
 
-## Checkpoint autonome plateforme
+## Lots non audités ou non intégrés
 
-Work `chatgpt/samsung-health-android-043` : HEAD = commit contenant cette passation, base réelle
-**7c90ff3e15325485e60062190c5f2f9ce7b5d2cd**. Fetch natif tenté en premier, auth Git absente ;
-refs/objets vérifiés via connexion GitHub. Workspace initial propre, aucune modification perdue.
-Claude début/avant code **125f1e0c970a0e7105e26ba723cdece47fa11ed1** ; dernière vérification
-avant publication **e867ff28b1cb0e542cc848509cf9465ed451b741**. Deux merges Work et deux commits
-Experience nouveaux lus, contrats relus ; aucun chevauchement des cinq sources plateforme de ce lot.
-Aucune surface Experience touchée pendant son activité, aucun nouveau snapshot Android prétendu validé.
-[Rapport/preuves](docs/PLATFORM-2027-AUTONOMOUS.md), [persistance](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md).
+| Lot | Dernière livrée | Audit | Intégration |
+| --- | --- | --- | --- |
+| L-CL-02 Famille 12 | `c469764` | `c4415e1` EN ATTENTE DE PREUVES (rejeu non fait) | assemblé par Cursor (L-CU-03), Robolectric non exécuté |
+| L-CL-04 Kit v1.2–v1.3, R17, D1 | `d254d00` | aucun | aucune |
+| L-CL-05 D6, D3, R22, kit v1.4 | `f7f9720` | aucun | aucune ; fichier R22 non compilé Android |
+| L-CL-06 CL-11 « Poids du corps » | `1118c20` | aucun | aucune |
+| L-CL-07 CL-12 `ListRow` | `2dbbe2a` | aucun | aucune (report attendu de Cursor) |
+| L-CL-08 Revue R10–R12, kit v1.5 | `cf031a0` | revue, hors qualification | aucune |
 
-Santé : session de pages limitée à une agrégation, deux pages/2 MiB encodés (pas une borne heap),
-fermée en finally/effacement ; heads/manifeste relus. Jointure par clé + révision utilise l’index
-existant, sans migration. Nouvelle fixture 6 000 heads/5 000 points, quatre fenêtres : médiane
-**87,0→42,0 ms**, chunks **4→1**, octets relus **1 795 764→448 941**, résultats exacts.
-40 queries heads seules : **183,2→2,0 ms**, cas typé sélectif ; aucun gain universel promis.
-Ancien benchmark lot2 non refait ; projection/contextualisation fine reste coûteuse.
+Un descendant n'hérite d'aucun verdict.
 
-MapLibre : fin d’un ancien Job ne désinscrit plus sa remplaçante ; révocation l’annule bien.
-MapView/AndroidView et lifecycle partagent Context/owner ; aucune vue détruite réutilisée,
-callbacks tardifs/mémoire après destruction ignorés. Gestes/design/autorisations inchangés.
+## Dépendances
 
-**27 exécutions locales ciblées vertes**, compilation Android/Compose réelle, pas de gate/CI/APK.
-Rollback après writes réels, dépôts fichier neufs, backup AEAD/base indépendante, Santé portable
-révisions/correction/tombstone, XML viewport hors cache prefs, propriétaires FLAG_SECURE vérifiés.
-Editorial catégorie = tombstones/audit conservé ; reset global = journal vide après réouverture ;
-conversation = toutes versions retirées. Pas de nouvelle politique d’effacement ni de schéma.
-Brouillon/undo/viewport temporaires inchangés. Auto Backup désactivé, restore explicite seulement.
-Planner Work par domaines disponible, mesure fine opt-in, sans exécution automatique.
-Framework SQLite/Java AEAD/recréation simulée ≠ SQLCipher JNI, mort OS/power-loss ou Galaxy.
-MapLibre JNI/GPU/mémoire physique, captures FLAG_SECURE et Keystore restent à valider sur appareil.
+- **Mistral Audit** : verdicts sur L-CL-02 (exécution) et L-CL-04 à L-CL-08.
+- **Grok** : RV-13 « Descendre » coupé (bloquant) ; RV-15, RV-16 (mineurs) ; adaptateur `LiveGuidance.Update` →
+  `GuidanceLine` (D3).
+- **Mistral Lab** : adaptateurs `HyroxPrograms` / `MultisportSession` → `ChainedPlan` (D1) ; écrans R2, R3 (D7), R5, R14,
+  R19 employant le kit.
+- **Cursor** : report des lots qualifiés (dont RV-14 / L-CL-07) ; compilation Android R22 ; service de guidage,
+  notification écran verrouillé, alertes (D3) ; « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ;
+  Robolectric et Galaxy.
 
-## Règle canonique permanente
+## Tâches de reprise
 
-**Toute préparation Work destinée à Claude est candidate et non normative jusqu’à adoption explicite
-par Claude. Claude peut l’utiliser, la modifier ou la rejeter sans considération du coût déjà engagé.**
-Primitives/interfaces/adaptateurs paramétrables tant que la solution est ouverte ; ne jamais figer
-une hypothèse ni invoquer tests verts, finition, performances ou heures investies pour imposer adoption.
-Statuts : CANDIDAT — NON INTÉGRÉ ; PRÉPARATION PLATEFORME — NON NORMATIVE ; VALIDÉ TECHNIQUEMENT —
-DÉCISION PRODUIT OUVERTE ; ADOPTÉ PAR CLAUDE ; ADAPTÉ PAR CLAUDE ; REJETÉ / SUPERSEDED.
+1. Suivre les verdicts de Mistral Audit et corriger ce qui est demandé, avec nouveau SHA et nouvelle fiche.
+2. Passage 3 de la revue R10–R12 dès qu'un SHA Grok corrige RV-13 et que Cursor a reporté L-CL-07 et fourni de nouvelles
+   captures assemblées.
+3. Revue esthétique des écrans Mistral Lab et Grok à mesure que l'audit les qualifie.
+4. Audit esthétique final des 16 familles après assemblage par Cursor.
 
-> Les éléments Work préparés pendant ta pause sont des capacités candidates et non des décisions déjà prises. Audite-les avant utilisation. Tu es libre de les adopter, adapter ou rejeter entièrement. Leur existence ne constitue pas une contrainte d’architecture.
+## Validations Android / Galaxy manquantes
 
-À la reprise Claude : lire le nouveau HEAD Work, identifier les préparations, vérifier correspondance
-à son architecture actuelle et absence d’hypothèse ouverte figée, accepter/adapter/rejeter librement,
-documenter l’arbitrage. Aucun composant de ce lot n’est réputé adopté par sa seule présence.
-
-## Arbitrage Claude observé à e867ff2, sans intégration Work
-
-[Host 7c90](docs/PLATFORM-2027-EXPLORER-HOST.md) : **REJETÉ / SUPERSEDED comme écran**, mesures
-historiques conservées. Saver sans scène et validation worker, Editorial durable/binding et dessin
-natif : **ADOPTÉ PAR CLAUDE**. Runtime Explorer et patch Today : **ADAPTÉ PAR CLAUDE**. Bridge accessible,
-selection policy et compensation viewport candidats : **REJETÉ / SUPERSEDED**, remplacés par ses
-propres SelectTarget/cadre stable. Ce sont ses décisions explicites, pas une adoption Work du cycle.
-Aucun module Claude fusionné dans Work ; aucun ancien écran remplacé dans Work.
-Nouveaux relais Assistant : contexte temporel, retour à lecture et règle de journée ON_RESUME.
-À préparer dans un lot explicitement consacré au nouveau contrat ; aucun seuil UX changé ici.
-Nouveau Compose Claude à compiler/tester sur snapshot exact lors du prochain lot de frontière,
-typographie/TalkBack/Galaxy encore ouverts. Contrat Exercise §10 : phrase finale Saver reconstruisant
-une scène périmée ; code e867 et corps du contrat adoptent bien le decode sans scène.
-[Pause 1e10499](docs/PLATFORM-2027-CLAUDE-PAUSE.md) : diagnostic workflow/attentes Today acquis.
-[Lot3](docs/PLATFORM-2027-LOT3-VALIDATION.md) et [lot2](docs/PLATFORM-2027-LOT2-VALIDATION.md) acquis,
-leurs benchmarks non recommencés. Les [P46-01…10](KNOWN_ISSUES.md) restent ouverts physiquement.
-
-## Reprise suivante
-
-Lot arrêté après un checkpoint cohérent poussé. Fetch et deux refs réelles, préserver local,
-lire les nouveaux deltas avant code. Claude garde Experience/produit/visuels/pédagogie/éditorial,
-Work Android/données/sécurité/performance. Ne pas travailler sur ses surfaces tant qu’il avance,
-sauf relais nouveau explicite. Réévaluer tout candidat sans sunk cost ; tests des seules frontières
-modifiées. Pas de candidate/Release/CI complète lancée par ce checkpoint.
+Aucun lot Claude n'est validé Android ni Galaxy. Ouvert : Robolectric `Pedagogy2027JourneyTest` ; compilation et rendu
+Compose Android du nouveau code Experience ; typographie, TalkBack réel, GPU sur Galaxy ; captures appareil de la
+grille §4. Les retours physiques P46-01 à P46-10 restent ouverts ([KNOWN_ISSUES](KNOWN_ISSUES.md)). Un rendu desktop ne
+vaut pas validation Android.
 
 ## Dernière APK réelle
 
 0.46.0/code56, `Programme-Sport-0.46.0-Samsung-recette.apk`, produit
 `a5616c75f26888676e8d61477f66e70edfdee46c`, Run57 `37698230808` vert (2 015 tests),
 SHA-256 `5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3`.
-[Preuves](docs/GATE-V2-RUN53.md). Ce checkpoint n’y figure pas. Version/signature inchangées.
+[Preuves](docs/GATE-V2-RUN53.md). Version/signature inchangées.
+
+## Preuves historiques Work
+
+Benchmarks, journal de passation et mesures plateforme restent dans leurs documents d'origine —
+[autonome](docs/PLATFORM-2027-AUTONOMOUS.md), [persistance](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md),
+[pause](docs/PLATFORM-2027-CLAUDE-PAUSE.md), [lot2](docs/PLATFORM-2027-LOT2-VALIDATION.md),
+[lot3](docs/PLATFORM-2027-LOT3-VALIDATION.md), [validation](docs/PLATFORM-2027-VALIDATION.md) — et dans la version
+précédente de ce fichier (`git show 9d3c894:HANDOFF.md`).
