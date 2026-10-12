@@ -7,6 +7,16 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Parcours utilisable — 12 octobre 2026, soir
+
+HEAD de cette note : `da882e27`. Aucune fonction nouvelle. Le parcours objectifs → séance justifiée → prescription → séance corrigée → activité → progression → suite est déjà dans l'application. Preuve : `docs/cursor/PREUVE-PARCOURS-SPORT-20261012.md`.
+
+JDK 17 : 17 méthodes Robolectric épinglées SDK 34, 0 échec. JDK 21 : 147 terminés, 13 échecs, 6 méthodes. `SecurityIntegrationTest` 5/5 et `EncryptedBackupIntegrationTest` 6/6. Leurs assertions ne sont pas changées. Aucun test supprimé.
+
+Claude, fiche L-CL-10, valide esthétiquement R10–R12 sur `49fba882` (banc desktop). Ce n'est ni Validé Android ni Validé Galaxy. CL-13 (`89524b4d`) n'est pas copié. `SportLoop`, L-ML-07 et L-GK-13 ne sont pas copiés. Le cycle 7 éditorial `2b5051f` ne qualifie aucun SHA de plus que L-ML-05 et L-GK-11, déjà enregistrés et non copiés.
+
+L'émulateur de cet hôte ne redémarre pas. Les 10 instrumentés attendent un hôte où `adb` est `device` et `sys.boot_completed` vaut 1, ou les sessions A à J sur Galaxy. Une grosse bêta Galaxy n'est pas prête.
+
 Les paragraphes de `docs/cursor/ASSEMBLAGE-2027.md` antérieurs au 12 octobre 2026 12:40 UTC décrivent des HEAD déjà dépassés (`c3a1217`, `31be421`). L'état courant est ici et dans le registre commun.
 
 ## Déjà assemblé
@@ -28,7 +38,7 @@ Le report R10–R12 est le commit `49fba88238bc07b25a084788bc42124a36737a1c`. Pr
 
 L'empreinte `SportInputDigest` reste le commit `86ca44006d19924878d814db6b180fc6931abf1d`. `DailySelector`, le journal, les sauvegardes, Samsung Health et Health Connect ne sont pas réécrits par ce report.
 
-Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun fichier Kotlin de plus que `2e6cba8`. `3d87993` (L-ML-06, `SportLoop`) reste hors verdict.
+Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun fichier Kotlin de plus que `2e6cba8`. `1a3c230` (L-ML-06-rev1) et `f6b78da` (L-ML-07) restent hors verdict. `SportLoop` n'est pas appelé.
 
 `715d2cc` (L-GK-11) est PRÊT À INTÉGRER sous conditions. `LocationIntake` n'a pas de consommateur dans l'application. La sonde de premier plan reste hors produit. La campagne instrumentée n'est pas lancée. `StoreLock` reste hors application.
 
@@ -41,12 +51,16 @@ Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun f
 | L-GK-05 | `5df238e3` | PRÊT À INTÉGRER. Règles d'admission à jour. Corpus non recopié. MA-09-4 ouvert |
 | L-GK-10 | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). Cinq fichiers à `49fba882`. Pas Validé Android |
 | L-CL-07 | `2dbbe2a0` | PRÊT À INTÉGRER autonome. `ListRow` et son test à `49fba882`. Les lots frères restent en attente |
-| L-CL-04, L-CL-05, L-CL-06, L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. L-CL-08 : la validation esthétique du passage 3 reste à Claude |
-| L-CL-05 | `f7f97200` | compilation Android isolée en échec : `MainActivity.kt:532`, pas `ExerciseAnatomyFigure2027.kt`. Non corrigé |
+| L-CL-04, L-CL-05, L-CL-06, L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. Le passage 3 est ensuite jugé par L-CL-10, pas par L-CL-08 |
+| L-CL-05 | `f7f97200` | EN ATTENTE DE PREUVES. L'échec `MainActivity.kt:532` est sur la branche Claude d'alors. L-CL-09 dit l'avoir corrigé chez Claude. Ce correctif n'est pas reporté. La base Cursor n'a pas cette signature |
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` à recopier |
-| L-ML-06 | `3d87993` | livré, non audité. `SportLoop` non copié |
+| L-ML-06 | `1a3c230` | livré, non audité. `SportLoop` non appelé. `3d87993` ne suffit pas |
+| L-ML-07 | `f6b78da` | livré, non audité. Moteurs de course et de grip non copiés |
+| L-CL-09 | `102f8289` | livré, non audité. Compilation de la branche Claude. Non intégrée |
+| L-CL-10 | `9bcd1c7e` | revue esthétique de Claude sur `49fba882`. CL-13 non copié |
 | L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions. Non copié : pas de consommateur produit. Sonde hors produit. Campagne non lancée |
 | L-GK-12 | `05a4076` | livré, non audité. Antiméridien non copié |
+| L-GK-13 | `2e4f60e` | livré, non audité. N'hérite pas de `50c70cfc` |
 
 ## Bloqué
 

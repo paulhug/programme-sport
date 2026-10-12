@@ -25,9 +25,13 @@ Captures du passage 3 : `docs/cursor/revue-outdoor-r10-r12/passage3/`. Revue : `
 | ID | SHA | Pourquoi il reste dehors |
 | --- | --- | --- |
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. `git diff 2e6cba8 de188529 -- '*.kt'` est vide : rien à recopier. `3d87993` n'est pas couvert |
-| L-ML-06 | `3d87993` | fiche reçue, non auditée. `SportLoop` non copié |
+| L-ML-06 | `1a3c230` | fiche reçue, non auditée. `SportLoop` non appelé. La séance reste `Training2027` et `SessionReducer` |
+| L-ML-07 | `f6b78da` | fiche reçue, non auditée. Plafonds de course et grip non copiés |
+| L-CL-09 | `102f8289` | fiche reçue, non auditée. Les 59 échecs sont ceux de Claude |
+| L-CL-10 | `9bcd1c7e` | Claude valide esthétiquement R10–R12. CL-13 `89524b4d` non copié |
 | L-GK-11 | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER sous conditions. `LocationIntake` dépend des types du laboratoire. L'application ne l'appelle pas. La sonde est hors produit. La campagne instrumentée attend un hôte où Android démarre |
 | L-GK-12 | `05a4076` | fiche reçue, non auditée. Antiméridien non copié |
+| L-GK-13 | `2e4f60e` | fiche reçue, non auditée. Ne pas confirmer un lac, une commune ou le centre de carte tant que l'audit n'a pas nommé ce SHA |
 
 Le détail d'exécution est `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 
