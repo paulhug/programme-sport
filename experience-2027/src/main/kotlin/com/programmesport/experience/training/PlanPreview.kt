@@ -40,6 +40,8 @@ data class PlanPreviewScene(
     val reasonsFr: List<String>,
     val calibrationFr: String?,
     val run: Boolean,
+    /** Phrase de [com.programmesport.experience.engines.DecisionExplainer] si l'empreinte des entrées a changé. */
+    val staleFr: String? = null,
 )
 
 object PlanPreviews {

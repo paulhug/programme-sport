@@ -56,6 +56,10 @@ internal fun TrainingPreview2027(
                 FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                 Text("${scene.estimatedFr} · ${scene.stepsFr}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-summary"))
+                scene.staleFr?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag("training-preview-stale"))
+                }
             }
             val score = remember(scene.planId, scene.blocks) { com.programmesport.experience.training.SessionScores.of(scene.blocks) }
             if (score != null) {

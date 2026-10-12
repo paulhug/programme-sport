@@ -49,7 +49,9 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=System.currentTimeMillis() } }
     val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
     val input=remember(state.entries) { state.input(vm.pack) }
-    val calculation=computed(state.entries,withoutEquipment,tick/60000) { Coach.build(vm.pack,input,state.tests,tick,withoutEquipment) }
+    val calculation=computed(state.entries,withoutEquipment,tick/60000) {
+        Coach.build(vm.pack,input,state.tests,tick,withoutEquipment).also { vm.noteProposal(it, input, state.tests, tick) }
+    }
     val report=calculation.value
     val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
     val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {

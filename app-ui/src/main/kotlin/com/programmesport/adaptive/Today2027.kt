@@ -138,8 +138,9 @@ internal fun Today2027(
     val tick = remember(state.entries, refreshTick, retryCalculation) { System.currentTimeMillis() }
     val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, retryCalculation) {
         val input = state.input(vm.pack).copy(declined = declined)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to
-            Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
+        val trajectory = Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
+        vm.noteProposal(trajectory, input, state.tests, tick)
+        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to trajectory
     }
     val today = remember(tick) { Instant.ofEpochMilli(tick).atZone(zone).toLocalDate() }
 

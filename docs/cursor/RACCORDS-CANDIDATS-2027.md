@@ -8,7 +8,7 @@ Le cycle 5 qualifie trois SHA. Les écrans déjà assemblés restent tels quels.
 
 | SHA | Verdict | Entrée dans l'application |
 | --- | --- | --- |
-| L-ML-04 `2e6cba8a` | PRÊT À INTÉGRER, sous conditions | aucune. MA-08 est levé quand la fixture du produit est visible (preuve : map-v2 15/15). Le dépôt lab ne contient toujours pas la fixture. Les écrans Compose de ce SHA ne sont pas qualifiés. Le produit n'a pas la fonction `inputsDigest` du laboratoire : le contrat `experience-2027/.../SportDecisions.kt` n'est pas remplacé |
+| L-ML-04 `2e6cba8a` | PRÊT À INTÉGRER, sous conditions | l'empreinte seule : `SportInputDigest.inputsDigest`, retenue par Aujourd'hui, l'accueil Entraînement et le Coach, lue par l'aperçu. Pas `SportDecisions.of`. Pas les écrans. Le tip `de188529` n'hérite pas |
 | L-GK-02 `50c70cfc` | PRÊT À INTÉGRER, sous conditions | aucune. `StoreLock` n'est pas une classe du produit. Les verrous du produit utilisent déjà `NOFOLLOW_LINKS`. La localisation instrumentée reste ouverte |
 | L-GK-05 `5df238e3` | PRÊT À INTÉGRER, MA-09-4 ouvert | les règles d'admission citent ce SHA. Le corpus reste dans le dépôt éditorial. `DailySelector` et `screen.jsonl` ne sont pas réécrits |
 
@@ -29,15 +29,16 @@ Le détail d'exécution est `docs/cursor/PREUVE-CYCLE5-20261012.md`.
 | Niveau | SHA | État |
 | --- | --- | --- |
 | Livré | `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` sur `mistral/sport-hardening-2027` | audit : DigestCollisionsTest 4/4 et 1 566/0. Cursor : DigestCollisionsTest 4/4, map-v2 15/15, route-export 12/12, route-safety 8/8, avec la fixture du produit |
-| Audité | `2e6cba8a`, PRÊT À INTÉGRER sous conditions | SPORT-S-01 et SPORT-S-02 clôturés sur ce SHA. Écrans non vérifiés. Tip `c7371bf` non couvert |
-| Intégré | aucune dans l'application | |
+| Audité | `2e6cba8a`, PRÊT À INTÉGRER sous conditions | SPORT-S-01 et SPORT-S-02 clôturés sur ce SHA. Écrans non vérifiés. Tip `de188529` non couvert |
+| Intégré | empreinte seulement | `SportInputDigest.kt` et l'aperçu. Preuve : `docs/cursor/PREUVE-RACCORD-DIGEST-20261012.md`. Le contrat Experience n'est pas remplacé |
 
-La phrase du cycle 5 nomme ce SHA. Fichiers concernés, non copiés :
+La phrase du cycle 5 nomme ce SHA. Fichiers repris en partie :
 
-- Laboratoire : `engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt` (`inputsDigest`, encodage longueur-préfixe, ligne `g-target:`) et `engine-core/src/test/kotlin/com/programmesport/DigestCollisionsTest.kt`.
-- Produit : `experience-2027/src/main/kotlin/com/programmesport/experience/engines/SportDecisions.kt` est le contrat d'explication. Il porte un champ `inputsDigest` nullable. Ce n'est pas la fonction de digest du laboratoire. On ne le remplace pas par le fichier du lab.
-- L'explicateur produit (`DecisionExplainer`, `TrajectoryExplainer`) traite déjà un digest différent comme une décision périmée. L'auteur dit que le changement d'empreinte expire les décisions stockées. Ce comportement se conserve.
-- Les copies sous `tools/lab-compatibility/candidates/sport/` sont des instantanés antérieurs (`881530f` et autres). Elles ne deviennent pas la source.
+- Laboratoire : `engine-core/src/main/kotlin/com/programmesport/SportDecisions.kt`, fonction `inputsDigest` seulement, et `DigestCollisionsTest.kt`.
+- Produit : `engine-core/src/main/kotlin/com/programmesport/SportInputDigest.kt`. Le contrat `experience-2027/.../engines/SportDecisions.kt` n'est pas remplacé par le fichier du lab.
+- L'explicateur produit traite déjà un digest différent comme une décision périmée. L'aperçu lui passe l'empreinte recalculée au même instant.
+- `of`, `ofMultisport` et les écrans restent dans le laboratoire.
+- Les copies sous `tools/lab-compatibility/candidates/sport/` restent des instantanés antérieurs. Elles ne deviennent pas la source.
 
 La phrase du cycle 5 couvre le digest et le banc JVM/Robolectric. Elle dit que les écrans Compose de ce SHA n'ont pas été vérifiés. Ces écrans restent dans le laboratoire.
 

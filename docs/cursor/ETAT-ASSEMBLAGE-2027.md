@@ -25,15 +25,15 @@ Diagnostic de position : visible seulement si la position et le mode développeu
 
 Les fiches et le cycle 5 sont sur `handoff/experience-2027` à `a521edc098598b81a61f5cce2e6b01d38b90ee99`.
 
-Entré dans l'application : la référence d'admission du catalogue qualifié `5df238e3`. `ConsolidationAdmissionTest` 12/12. `DailySelector` inchangé. Écrans R10–R12 inchangés.
+Entré dans l'application : la référence d'admission du catalogue qualifié `5df238e3`, puis l'empreinte `SportInputDigest` du SHA `2e6cba8`. Détail : `docs/cursor/PREUVE-RACCORD-DIGEST-20261012.md`. `DailySelector` inchangé. Écrans R10–R12 inchangés. Le reste du moteur et les écrans Compose de ce SHA ne sont pas copiés.
 
-Hors application, malgré le mot PRÊT À INTÉGRER : le moteur L-ML-04 (écrans non qualifiés, fixture absente du dépôt lab) et `StoreLock` L-GK-02 (classe absente du produit). L-GK-10 et L-CL-07 ne sont pas reportés. Pas de nouvelles captures.
+Hors application, malgré le mot PRÊT À INTÉGRER : `StoreLock` L-GK-02. Le tip lab `de188529` n'hérite pas. L-GK-10 et L-CL-07 ne sont pas reportés. Pas de nouvelles captures.
 
 ## En attente d'intégration
 
 | ID | SHA | Statut |
 | --- | --- | --- |
-| L-ML-04 | `2e6cba8a` | PRÊT À INTÉGRER sous conditions. Moteur non copié. Écrans non admissibles. Tip lab `c7371bf` hors verdict |
+| L-ML-04 | `2e6cba8a` qualifié ; tip `de188529` non audité | empreinte `SportInputDigest` raccordée. `of` et les écrans non copiés. `de188529` n'hérite pas |
 | L-GK-02 / L-GK-08 | `50c70cfc` | PRÊT À INTÉGRER sous conditions. Non copié. Localisation instrumentée ouverte. Tip `19558d5` hors verdict |
 | L-GK-05 | `5df238e3` | PRÊT À INTÉGRER. Règles d'admission à jour. Corpus non recopié. MA-09-4 ouvert |
 | L-GK-10 | `5720ba9b` | livré, non audité. RV-13, RV-15, RV-16 |
@@ -44,7 +44,7 @@ Hors application, malgré le mot PRÊT À INTÉGRER : le moteur L-ML-04 (écrans
 
 | ID | Sujet | Responsable |
 | --- | --- | --- |
-| L-ML-01 | digest SPORT-S-01/02 clôturé sur `2e6cba8a`, moteur non adopté | Mistral Audit a levé le digest. L'adoption du moteur attend une fusion qui ne remplace pas le produit |
+| L-ML-01 | digest SPORT-S-01/02 clôturé sur `2e6cba8a` | l'empreinte est dans l'application. Le reste du moteur de `881530f` n'est pas adopté |
 | L-ML-02 | extension `ee643336`, suite prise par le durcissement | Mistral Lab |
 | L-GK-01 | localisation instrumentée rouge, `0a588e9`. GEO-S-01 clôturé sur `50c70cfc` | Grok pour le rejeu avec service de premier plan |
 | L-GK-04 | PR #9 fermée, mauvaise base | personne. Ne pas rouvrir |

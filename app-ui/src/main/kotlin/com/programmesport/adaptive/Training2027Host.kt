@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
 import com.programmesport.experience.training.*
 import java.time.ZoneId
@@ -146,10 +147,27 @@ internal fun TrainingPreviewHost(
     route: () -> Unit,
 ) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+    val journal by vm.state.collectAsStateWithLifecycle()
+    // Empreinte capturée avec la proposition. Une relecture utilise le même instant, pas l'horloge de l'écran.
+    val proposal = remember(plan.id) { vm.proposalStamp?.takeIf { plan.id in it.planIds } }
+    val staleFr = remember(proposal, journal.entries, journal.loaded) {
+        val captured = proposal
+        if (captured == null || !journal.loaded) null
+        else {
+            val current = SportInputDigest.inputsDigest(vm.pack, journal.input(vm.pack), journal.tests, captured.decidedAt)
+            com.programmesport.experience.engines.DecisionExplainer.of(
+                com.programmesport.experience.engines.SessionDecision(
+                    planId = plan.id, engine = plan.engine, engineVersion = plan.parameters,
+                    decidedAt = captured.decidedAt, inputsDigest = captured.inputsDigest, doses = emptyList(),
+                ),
+                { it }, java.time.ZoneId.systemDefault(), currentDigest = current,
+            ).staleFr
+        }
+    }
     // La date d'une référence de reprise vient du journal (activité d'ancrage) ; inconnue, elle n'est pas inventée.
-    val scene = remember(plan) {
-        val dates = vm.state.value.activities.associate { it.id to it.at }
-        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }
+    val scene = remember(plan, staleFr, journal.entries) {
+        val dates = journal.activities.associate { it.id to it.at }
+        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }.copy(staleFr = staleFr)
     }
     // Comprendre la séance (famille 12) : tiré de la prescription et du catalogue, aucune décision changée.
     val guide = remember(plan) {
@@ -202,7 +220,10 @@ internal fun TrainingHomeHost(
 ) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick = System.currentTimeMillis() } }
-    val calculation = computed(state.entries, tick / 60_000) { Coach.build(vm.pack, state.input(vm.pack), state.tests, tick, false) }
+    val calculation = computed(state.entries, tick / 60_000) {
+        val input = state.input(vm.pack)
+        Coach.build(vm.pack, input, state.tests, tick, false).also { vm.noteProposal(it, input, state.tests, tick) }
+    }
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val zone = remember { ZoneId.systemDefault() }
     val sessions = calculation.value?.sessions.orEmpty()
