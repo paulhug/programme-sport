@@ -935,8 +935,8 @@ private fun SanteFamilyDense(env: SanteEnv, family: HealthFamily, from: LocalDat
     val shortenLabel = if (period != HealthPeriod.WEEK) "Voir une semaine" else "Toutes mes données"
     when (doors) {
         is SanteLoad.Pending -> SanteLoading(doors.progressFr ?: "Recherche des séries de cette famille…")
-        SanteLoad.Unavailable -> SanteFailure(env)
-        SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
+        is SanteLoad.Unavailable -> SanteFailure(env)
+        is SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
             "Aucune synthèse partielle n'est affichée. Le résumé de la période est refusé en bloc. Vos mesures restent intactes.",
             shortenLabel, shorten)
         is SanteLoad.Done -> {
