@@ -40,6 +40,7 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES. Le passage 3 est transmis. R10–R12 ne sont pas validés esthétiquement | aucune |
 | L-GK-10 | `5720ba9b` | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). JVM et Robolectric. Pas Validé Android | `49fba882` : cinq fichiers |
 | L-GK-11 | `715d2cc` | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER, sous conditions. JVM 5/5. Instrumentation compilée, non lancée. Pas de position réelle | aucune. La sonde reste hors produit |
+| L-GK-12 | `05a4076` | aucune | non audité. N'hérite ni de L-GK-11 ni du cycle 5 | aucune |
 | L-ML-05 | `de188529` | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` de plus que `2e6cba8` | aucune copie. La référence lab est ce SHA. `3d87993` n'est pas ce verdict |
 | L-ML-06 | `3d87993` | aucune | non audité. `SportLoop` demande une qualification | aucune |
 | L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`) | — |
@@ -104,6 +105,8 @@ Le second commit de la PR #22, `174b6d29`, fusionné à `8a94822e`, nomme deux v
 
 - L-ML-05 `de18852964b4a91d584811d20f1db32f64c089b1` : PRÊT À INTÉGRER. MA-08 clos. map-v2 15/15, route-export 12/12, route-safety 8/8, rejoués par l'audit sans copie manuelle. Le moteur Kotlin est inchangé depuis `2e6cba8`. Rien à recopier dans l'application. `3d87993` (L-ML-06) reste hors de cette phrase.
 - L-GK-11 `715d2cc1edf459b238c733d576a7c454c16447c6`, code `e13251bece83f581194561bd9e08662f4961be92` : PRÊT À INTÉGRER sous conditions. `LocationIntakeTest` 5/5. La sonde de premier plan est hors produit. L'application n'a pas de consommateur de ces types. La campagne instrumentée n'est pas lancée : l'émulateur de cet hôte ne démarre pas.
+
+PR #24, fiche `handoff/grok/livrables/L-GK-12.md`, SHA `05a4076878de90fd593db8544e9dbc719cba5302` : recevable, non auditée. L'antiméridien n'entre pas dans l'application.
 
 Report dans l'application, commit `49fba88238bc07b25a084788bc42124a36737a1c` :
 
