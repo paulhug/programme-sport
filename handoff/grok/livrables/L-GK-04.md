@@ -32,6 +32,28 @@ Aucun fichier n'est recopié ici.
 - La base n'était pas `cursor/android-convergence-2027`.
 - Ne pas rouvrir. Ne pas cherry-picker.
 
+## Fonctionnalités
+
+- Implémentées : une première version des trois écrans, sur la mauvaise base.
+- Absentes ou partielles : non fusionnée. Remplacée par L-GK-03.
+
+## Trois versions
+
+- Dernière livrée : 49b50bb7a7258ff9f72186c6b06199694d116bf3
+- Dernière auditée : 49b50bb7a7258ff9f72186c6b06199694d116bf3
+- Intégrée : aucune
+
+## Statut d'audit
+
+BLOQUÉ
+
+La validation dit « à fermer sans fusion ». La PR #9 est fermée.
+
+## Prochaine action
+
+- Action : aucune. Ne pas rouvrir.
+- Responsable : aucun.
+
 ## Instruction d'intégration
 
 Aucune. Le lot à lire est L-GK-03.
