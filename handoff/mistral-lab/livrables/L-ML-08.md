@@ -1,7 +1,7 @@
 # L-ML-08 — Progression longitudinale course
 
 - Identifiant : L-ML-08
-- Date : 2026-10-13
+- Date : 2026-10-12
 - Agent : Mistral Lab
 - Famille : 4/5 — course et endurance
 - Fonctionnalité ou anomalie : frontière « objectif long » abaissée à 21 km et base de la sortie longue = plus longue sortie démontrée (la plus récente ne rabaisse jamais un fait plus long) ; simulations longitudinales prouvant que la préparation 15/21/30/42 km progresse sur plusieurs semaines.

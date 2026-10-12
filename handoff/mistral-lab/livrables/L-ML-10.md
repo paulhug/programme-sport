@@ -1,7 +1,7 @@
 # L-ML-10 — Réception Android L-ML-09 + parcours hebdomadaire multi-objectifs
 
 - Identifiant : L-ML-10
-- Date : 2026-10-13
+- Date : 2026-10-12
 - Agent : Mistral Lab
 - Famille : 8/9 — journal, statistiques et arbitrage multi-objectifs
 - Fonctionnalité ou anomalie : contre-tests de compatibilité du journal pour la réception Android de L-ML-09 (sauvegarde chiffrée, imports tardifs, records, prescription suivante, statistiques) et non-régression du parcours hebdomadaire multi-objectifs réel.
@@ -23,13 +23,17 @@ Aucun fichier source recopié ici.
 
 ## Tests
 
-| Test | Écrit | Exécuté | Résultat |
+| Test | SHA de rattachement | Écrit | Exécuté | Résultat |
+| --- | --- | --- | --- | --- |
 | --- | --- | --- | --- |
-| `./gradlew :domain-model:test :engine-core:test :content:test :map-v2:test :route-safety-v2:test :route-export-v2:test --rerun-tasks` | oui | oui | 1 596 tests, 0 échec, 0 erreur (10 nouveaux) |
-| JournalReceptionLml09Test | oui | oui | 6/6 |
-| WeeklyMultiGoalJourneyTest | oui | oui | 4/4 |
+| `./gradlew :domain-model:test :engine-core:test :content:test :map-v2:test :route-safety-v2:test :route-export-v2:test --rerun-tasks` | `525746d` | oui | oui | 1 596 tests, 0 échec, 0 erreur (10 nouveaux) |
+| JournalReceptionLml09Test (6 contre-tests : sauvegarde chiffrée, import tardif sur PARTIAL, états jamais fusionnés, records, prescription suivante, statistiques) | `525746d` | oui | oui | 6/6 |
+| WeeklyMultiGoalJourneyTest (4 tests parcours hebdo : sortie longue démontrée, dose grip testée, aucun objectif ignoré, indisponibilité force) | `525746d` | oui | oui | 4/4 |
 
-Niveau : JVM uniquement. Contre-tests Android (Robolectric/instrumenté/Galaxy) : non exécutés — à la charge de Cursor, matériel requis.
+Niveau de preuve — trois niveaux distingués sans ambiguïté :
+- **Preuve JVM (exécutée)** : les 10 tests ci-dessus couvrent la logique que Cursor raccordera (sérialisation, fusion, records, prescription, statistiques, parcours multi-objectifs) — sur les 6 modules JVM du dépôt lab.
+- **Compatibilité Android (démontrée côté modèle, pas exécutée sur Android)** : ce que les contre-tests JVM prouvent du comportement attendu d'Android (aucune migration, états préservés par fusion/backup) — comportement attendu, pas constaté sur appareil.
+- **Validation Android réelle (NON effectuée)** : Robolectric, instrumentation, émulateur, Galaxy — non exécutés, à la charge de Cursor sur matériel.
 
 ## Fonctionnalités
 

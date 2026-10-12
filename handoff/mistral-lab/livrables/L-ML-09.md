@@ -1,7 +1,7 @@
 # L-ML-09 — Traçabilité des activités (7 états + corrections)
 
 - Identifiant : L-ML-09
-- Date : 2026-10-13
+- Date : 2026-10-12
 - Agent : Mistral Lab
 - Famille : 8/9 — journal et statistiques
 - Fonctionnalité ou anomalie : défaut corrigé — une séance abandonnée était journalisée `COMPLETED` et comptée comme réalisée partout ; sémantique unique des 7 états d'activité (prévu, proposé, commencé, réalisé, partiellement réalisé, abandonné, annulé) + traçabilité des corrections.
@@ -27,12 +27,16 @@ Aucun de ces fichiers n'est recopié ici.
 
 ## Tests
 
-| Test | Écrit | Exécuté | Résultat |
+| Test | SHA de rattachement | Écrit | Exécuté | Résultat |
+| --- | --- | --- | --- | --- |
 | --- | --- | --- | --- |
-| `./gradlew :domain-model:test :engine-core:test :content:test :map-v2:test :route-safety-v2:test :route-export-v2:test --rerun-tasks` | oui | oui | 1 586 tests, 0 échec, 0 erreur (7 nouveaux) |
-| ActivityTraceabilityTest | oui | oui | 7/7 (états, volumes vs compteurs, journal, sérialisation JSON legacy rétro-compatible) |
+| `./gradlew :domain-model:test :engine-core:test :content:test :map-v2:test :route-safety-v2:test :route-export-v2:test --rerun-tasks` | `321195f` | oui | oui | 1 586 tests, 0 échec, 0 erreur (7 nouveaux) |
+| ActivityTraceabilityTest (7 tests : COMPLETED, PARTIAL séries comptées/séance non réussie, ABANDONED rien, corrected, volumes vs compteurs, libellés journal, sérialisation legacy) | `321195f` | oui | oui | 7/7 |
 
-Niveau : JVM uniquement. Robolectric, instrumentation, émulateur, Galaxy : non exécutés (SDK Android absent de l'environnement auteur).
+Niveau de preuve — trois niveaux distingués sans ambiguïté :
+- **Preuve JVM (exécutée)** : les tests ci-dessus, sur les 6 modules JVM du dépôt lab.
+- **Compatibilité Android (démontrée côté modèle, pas exécutée sur Android)** : sérialisation JSON rétro-compatible prouvée en JVM (décodage du JSON legacy sans les nouveaux champs) ; aucune migration de stockage requise (`corrected` a un défaut, les nouveaux états ne viennent que du producteur).
+- **Validation Android réelle (NON effectuée)** : Robolectric, instrumentation, émulateur, Galaxy — non exécutés (SDK Android absent de l'environnement auteur) ; à la charge de Cursor après qualification.
 
 ## Fonctionnalités
 
