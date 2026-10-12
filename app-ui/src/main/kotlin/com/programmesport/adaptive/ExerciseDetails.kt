@@ -81,8 +81,11 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
 }
 
 @Composable
-fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null, onBack: () -> Unit) {
+fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null,
+                         /** Famille 12 : catalogue, étape de la séance d'où l'on vient (sa dose) et journal (étape d'apprentissage). */
+                         pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(), onBack: () -> Unit) {
     val uri = LocalUriHandler.current
+    val catalogue = pack ?: remember { ContentPack.load() }
     Column(Modifier.fillMaxSize()) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise")) {
@@ -103,14 +106,9 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
             if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
-            ExerciseVocabulary(e)
-            // Pédagogie 2027 (PEDAGOGY-2027) : même fiche pour tout le catalogue, meilleur contenu disponible
-            // (fiche essentielle, sinon technique du catalogue), niveau et provenance dits.
-            val sheet = remember(e.id) {
-                com.programmesport.experience.pedagogy.ExerciseSheets.of(e,
-                    runCatching { com.programmesport.experience.pedagogy.EssentialGuides.of(e.id) }.getOrNull(), ExplorerGuides.has(e.id))
-            }
-            ExerciseSheet2027(sheet)
+            // Pédagogie 2027 (PEDAGOGY-2027 §8 à §10) : dose de la séance, ce que l'exercice demande, étape d'apprentissage,
+            // même fiche pour tout le catalogue (niveau et provenance dits) et mots du lexique ouverts sur place.
+            ExercisePedagogy2027(e, catalogue, ExplorerGuides.has(e.id), sessionStep, activities)
             if (e.technique.sources.isNotEmpty())
                 Panel("Références du geste") {
                     Text("Les illustrations et consignes de cette fiche restent disponibles hors ligne.", style = MaterialTheme.typography.bodyMedium)

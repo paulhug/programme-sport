@@ -4,6 +4,7 @@ import com.programmesport.Block
 import com.programmesport.Plan
 import com.programmesport.anatomy.Highlight
 import com.programmesport.editorial.EditorialEntry
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -40,6 +41,10 @@ data class DayActivity(
     val needsReview: Boolean = false,
     /** Clé de sport du journal (`run`, `strength`…) : famille et couleur dans la semaine. */
     val sportKey: String = "",
+    /** État du journal. Une séance partielle n'est jamais présentée comme réalisée. */
+    val outcome: ActivityOutcome = ActivityOutcome.COMPLETED,
+    /** Corrigée après enregistrement : dit à côté de l'état, sans le changer. */
+    val corrected: Boolean = false,
 )
 
 /** Familles de sport de la semaine : une couleur chacune, jamais un score. */

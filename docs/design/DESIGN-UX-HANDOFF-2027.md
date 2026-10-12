@@ -1,0 +1,392 @@
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.1 (2026-10-12)
+
+Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
+recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
+fichiers cités.
+
+- **Dépôt de référence** : `paulhug/programme-sport`. **Branche de référence UI** : `claude/youthful-faraday-jfif52`.
+  **Base des branches d'écran** : `cursor/android-convergence-2027` (le produit assemblé) + le banc `tools/v2` de la
+  référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
+  d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
+  par nom.
+- **Commit de base du kit** : `c469764` (famille 12 incluse). Le commit qui contient ce fichier en est la version publiée.
+- **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
+  exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
+- **Fichiers sources** du système : `app-ui/src/main/kotlin/com/programmesport/adaptive/` (abrégé `adaptive/`) et
+  `experience-2027/src/main/kotlin/com/programmesport/experience/` (abrégé `experience/`).
+- **Doctrine** (à lire une fois) : [EXPERIENCE-2027](../EXPERIENCE-2027.md), [VISUAL-DIRECTION-2027](../VISUAL-DIRECTION-2027.md)
+  (grille des gestes, grand texte, états d'attente), [DATAVIZ-TRUTH-2027](../contracts/DATAVIZ-TRUTH-2027.md).
+
+---
+
+## 1. Principes (non négociables)
+
+1. **Simple en surface, profond en dessous** : en quelques secondes, quoi faire aujourd'hui, pourquoi, où j'en suis ;
+   le détail expert reste à un geste, jamais supprimé.
+2. **Les chiffres sont le sujet** : allure, durée, charge s'écrivent en `SportType.metric`, unité rétrogradée à côté.
+3. **Vérité avant décoration** : absence ≠ zéro, estimation dite « estimation », lacune ≠ pente, aucune valeur
+   inventée (charge, allure, durée, score). Un manque se **dit** (« Charge non prescrite… »).
+4. **Prescriptions complètes** : allures en **min/km** chiffrées, charge en kg avec sa convention ou « Poids du corps »,
+   séries, répétitions, repos, tempo, RIR — formatés par `Prescriptions` (`experience/training/TrainingPrescription.kt`),
+   jamais réécrits à la main.
+5. **Une seule couleur d'accent par écran**, dépensée sur l'action principale ; le reste est surface et typographie.
+6. **L'écran ne décide rien** : il présente une scène calculée ailleurs (moteur, scène Experience). Aucune règle
+   sportive dans un composable.
+7. **Action volontaire** : rien ne démarre, n'enregistre ni n'efface sans geste explicite ; succès affiché seulement
+   après effet réel (reçu).
+8. **Un rythme** : grille de 4 dp (`Spacing`), une échelle typographique (`SportTypography`), une échelle de rayons
+   (`SportShapes`).
+9. **Le mouvement dit quelque chose** (profondeur, état, conséquence) ; mouvement réduit = rien ne bouge, même
+   information.
+10. **Accessible par construction** : 360 dp et police 200 %, TalkBack, thème sombre, cibles ≥ 48 dp.
+
+## 2. Couleurs et usages sémantiques
+
+Jetons : `sportColors(dark)` — `adaptive/SportColors.kt`. Toujours via `MaterialTheme.colorScheme.*`, jamais en dur.
+
+| Rôle | Clair | Sombre | Usage |
+| --- | --- | --- | --- |
+| `primary` / `onPrimary` | `#6750B7` / blanc | `#C3B2FF` / `#271850` | **l'action principale** de l'écran, liens d'action, sélection active |
+| `primaryContainer` | `#EAE2FF` | `#353050` | encart de contexte fort (dose de la séance, objet en cours) |
+| `secondary` / `secondaryContainer` | `#276B5F` / `#D9F3EB` | `#84DCCA` / `#173E3A` | positif, réussi, élément choisi (puces `FilterChip` sélectionnées), définition ouverte |
+| `tertiary` / `tertiaryContainer` | `#915139` / `#FFE5D7` | `#FFBB9E` / `#4A3230` | **prudence** : « À apprendre accompagné », « Quand s'arrêter », attention non bloquante |
+| `error` / `errorContainer` | thème M3 | thème M3 | **blocage réel ou saisie invalide uniquement** — jamais pour une attente échouée (`Unavailable2027`) |
+| `background` = `surface` | `#F7F7FC` | `#0A0D16` | fond de page |
+| `surfaceContainerLow` … `Highest` | blanc → `#E2E1ED` | `#141824` → `#30364B` | paliers de surfaces ; `surfaceVariant.copy(alpha = .45–.5)` pour un bloc teinté |
+| `onSurfaceVariant` | `#646577` | `#B7BED0` | texte secondaire, légendes, provenance |
+| `outline` / `outlineVariant` | `#77788C` / `#DADAE7` | `#858DA4` / `#353D54` | bordures de puces, grilles de graphes |
+
+Teintes de domaine (seules exceptions autorisées aux jetons, déjà en code) :
+
+- Familles Santé `HealthHues` (`adaptive/HealthCharts2027.kt:46`) : Sommeil `#5558C4`/`#A2A5F6`, Cardio `#B8436A`/`#EE7C9F`,
+  Activité `#3B7F55`/`#74C28F`, Corps `#2A7480`/`#63C4CF`, Récupération `#9A6A12`/`#E3B45C`, Nutrition `#6F6430`/`#C9BB7C`.
+- Blocs de séance `blockColor` (`adaptive/Today2027.kt:555`) : Échauffement orange, Travail bleu, Gainage vert d'eau,
+  Mobilité violet, Retour au calme gris-bleu (valeurs clair/sombre dans le fichier).
+- Rôles anatomiques (principal / secondaire / stabilisateur) : `anatomy-v2/…/AnatomyRenderer2027.kt:96`.
+
+Règles : la couleur n'est **jamais seule** (forme, texte, hachure, icône disent aussi l'état) ; contraste vérifié dans les
+deux thèmes ; un nouveau domaine coloré passe par Claude.
+
+## 3. Typographie et hiérarchie
+
+`SportTypography` et `SportType` — `adaptive/DesignSystem.kt:95` à `:155`. Police système (pas de police embarquée).
+
+| Style | Taille / interligne | Graisse | Usage |
+| --- | --- | --- | --- |
+| `headlineMedium` | 24 / 30 sp | Bold | **titre de page** (via `Page`, `FitText`) |
+| `headlineSmall` | 20 / 26 | SemiBold | titre d'un grand objet dans la page |
+| `titleLarge` | 19 / 25 | SemiBold | titre de bloc (« Avec charge », étape d'apprentissage) |
+| `titleMedium` | 16 / 22 | SemiBold | titre de section, nom d'exercice, ligne importante |
+| `bodyLarge` / `bodyMedium` | 16 / 24 · 14 / 21 | Normal | lecture courante (`bodyMedium` par défaut) |
+| `bodySmall` | 13 / 19 | Normal | légende, provenance, note |
+| `labelLarge` | 14 / 18 | SemiBold | libellé de champ ou de fait, puce, bouton |
+| `SportType.metric` + `metricUnit` | 34 / 38 + 14 / 18 | Bold + Medium | **le chiffre** et son unité (`Metric`, `DesignSystem.kt:185`) |
+| `SportType.overline` | 11 / 14, interlettrage 1 sp | SemiBold | surtitre structurel en CAPITALES (`Overline`, `DesignSystem.kt:171`) |
+
+Hiérarchie type d'un écran : `Overline` (contexte) → titre (`FitText`) → résumé `bodyMedium` `onSurfaceVariant` → sections
+(`titleMedium` + `heading()`). Un titre ne coupe **jamais** un mot : `FitText` (`LargeText2027.kt:80`).
+
+## 4. Espacements, dimensions, rayons, élévations
+
+`Spacing` — `adaptive/DesignSystem.kt:66` ; `SportShapes` — même fichier.
+
+| Jeton | Valeur | Usage |
+| --- | --- | --- |
+| `Spacing.unit` | 4 dp | tout est multiple de 4 |
+| `pageMargin` | 16 dp | marge latérale de page |
+| `pageGap` | 24 dp | entre groupes d'une page |
+| `headingGap` | 8 dp | entre un titre de section et son contenu |
+| `rowGap` | 2 dp | entre lignes d'une même liste |
+| `panelPadding` / `panelGap` / `panelCorner` | 20 / 12 / 26 dp | `Panel` |
+| Écarts courants 2027 | 6 · 8 · 12 · 18 · 28 dp | titre→résumé 6 ; puces 8 ; blocs d'une fiche 28 |
+| Formes | 6 · 10 · 14 · 26 · 32 dp | `extraSmall` … `extraLarge` ; encarts 2027 : `RoundedCornerShape(16–22.dp)` |
+| Cible tactile | **≥ 48 dp** | `heightIn(min = 48.dp)` sur toute puce ou bouton texte |
+| Élévation | à plat par défaut | seule la **barre d'action fixe** porte `tonalElevation = 3.dp, shadowElevation = 6.dp` (`TrainingPages2027.kt`) ; la profondeur se dit par la teinte de surface, pas par des ombres empilées |
+
+## 5. Composants réutilisables (à utiliser, pas à recréer)
+
+| Composant | Fichier:ligne | Rôle | Règle |
+| --- | --- | --- | --- |
+| `Page(title, subtitle, scrollState) { }` | `MainActivity.kt:231` | page défilante, titre `FitText` + `heading()`, fondu d'entrée 240 ms | une page = un `Page` |
+| `Panel` | `MainActivity.kt:185` | groupe plat | ne pas empiler panneaux et ombres |
+| `SignatureSurface(tone)` / `SignatureTone` | `SignatureV2.kt:98` / `:73` | surface expressive (AURORA, WARM, CALM) | réservée aux résumés expressifs, pas à l'analyse |
+| `SectionHeader(title, trailing)` | `DesignSystem.kt:220` | titre de section + action | passe en pile à grand texte (`LabelAndTrailing`) |
+| `Overline` · `Metric` · `ListRow` · `EmptyState` · `GroupDivider` | `DesignSystem.kt:171` · `:185` · `:234` · `:281` · `:301` | surtitre, chiffre, ligne de liste, vide, séparation | — |
+| `Field` · `Choose` · `FormDialog` | `Forms.kt:29` · `:79` · `:117` | champ, choix, dialogue de formulaire | clavier adapté (contrôle `tools/check_field_keyboards.py`) |
+| `WideButton` · `Empty` | `MainActivity.kt:258` · `:268` | bouton pleine largeur, note vide | — |
+| `SignatureNavigation` | `SignatureV2.kt:132` | barre de navigation principale | 5 destinations, ne pas en ajouter sans Claude |
+| `SportIcons` | `SportIcons.kt:36` | icônes de l'app | une icône a toujours un texte ou une description |
+| `LabelAndTrailing` · `ActionPair` · `FitText` · `largeText()` | `LargeText2027.kt:39` · `:72` · `:80` · `:29` | **grand texte** : côte à côte ou empilé, paire d'actions, titre sans coupure | jamais de `SubcomposeLayout` dans `LabelAndTrailing` |
+| `Reading2027` · `Unavailable2027` · `depthTransition` | `States2027.kt:41` · `:53` · `:65` | lecture en cours, échec + « Réessayer », passage de lieu | voir §7 et §10 |
+| `GlossaryTerms2027` · `SessionGuide2027` · `ExercisePedagogy2027` | `Pedagogy2027.kt:166` · `:198` · `:63` | mots du lexique sur place, explication de séance, fiche complète | famille 12 |
+| `SessionScore2027` · `BlockFrieze` | `SessionScore2027.kt:41` · `TrainingPages2027.kt:143` | partition / frise d'une séance | couleurs `blockColor` |
+| `LiveSessionBar` | `LiveSessionBar2027.kt:40` | barre de reprise de séance (hors écran de séance) | jamais plein écran confisqué |
+| `HealthSeriesChart` · `HealthDaysChart` (+ hypnogramme, régularité, tension, semaines) | `HealthCharts2027.kt:121` · `:194` | **graphes-instruments** : toucher/glisser = observation réelle, actions TalkBack | marges mesurées (`chartPx`), dates sans chevauchement (`drawXLabel`) |
+| Profil Outdoor, courbes Progrès | `OutdoorRoute2027.kt`, `Progress2027.kt`, `ProgressRhythm2027.kt` | profil-instrument, lignes comparables, régularité | même grammaire |
+| `ExerciseExplorer2027` · `Movement3DEntry2027` | `ExerciseExplorer2027.kt:99` · `Movement3D2027.kt:126` | explorateur 2D, 3D des guides | ne pas reconstruire le moteur anatomique |
+| `GlobalSearch2027` | `GlobalSearch2027.kt:47` | recherche globale | — |
+| Mouvement / haptique | `rememberSportMotion()` `SignatureV2.kt:59`, `rememberForegroundMotion()` `ForegroundAnimation.kt:8`, `LocalSportHaptics` `AssistantContextPicker.kt:26` | interrupteurs uniques | tout composant animé les lit |
+
+Onglets, menus, puces : Material 3 (`FilterChip` pour un choix exclusif ou un mot à ouvrir, `TextButton` pour une
+action secondaire, `OutlinedButton` pour une action réversible, `Button` pour l'unique action principale). Pas de menu
+« ⋮ » pour une action fréquente : elle est visible.
+
+## 6. Navigation et interaction
+
+- **Univers** (Aujourd'hui, Entraînement, Santé, Progrès, Outdoor, Assistant…) : chacun garde **sa pile de lieux**.
+  Modèle : `AnimatedContent` + `depthTransition(motion, deeper)` + `rememberSaveableStateHolder` (Santé
+  `Health2027.kt`, Progrès `Programs2027Host.kt` → `Progress2027Host`). Plus précis = entre par la droite ; retour =
+  par la gauche ; **au retour, la position de défilement est retrouvée**.
+- **Retour système** : `BackHandler` ferme d'abord le lieu le plus profond, jamais une donnée.
+- **Une action principale par écran** ; en page d'action longue, elle vit dans une **barre fixe en bas**
+  (`TrainingPreview2027`).
+- **Gestes** : grille par élément de [VISUAL-DIRECTION-2027 §Grille](../VISUAL-DIRECTION-2027.md#grille-de-manipulation-par-élément)
+  — toucher ouvre l'objet réel ; glisser parcourt sans inventer ; pincer seulement si l'échelle le justifie ; le
+  défilement parent ne vole pas un geste de graphe ou de carte.
+- **Toute manipulation a son alternative accessible** : `customActions` (« Mesure précédente / suivante »), boutons.
+- **Haptique** : `HapticFeedbackType.TextHandleMove` en parcours de graphe, si `LocalSportHaptics.current` ; jamais
+  pour décorer.
+- **Séance en cours** : ne confisque jamais l'app ; réduite en `LiveSessionBar`, reprise d'un toucher.
+- **Contenu pédagogique** : s'ouvre **sur place** (définition sous les mots, explication repliable), sans quitter une
+  séance.
+
+## 7. États
+
+| État | Composant / règle | Exemple |
+| --- | --- | --- |
+| Chargement | `Reading2027(textFr, tag, announce)` : barre + phrase de ce qui se lit ; une figure garde sa place | « Lecture du journal et des tests… » |
+| Échec d'un calcul | `Unavailable2027(UNAVAILABLE_FR, retry)` : ce qui reste vrai + « Réessayer » qui relance vraiment ; pas de couleur d'erreur | Programmes, Progrès |
+| Vide | `EmptyState(icon, titre, phrase d'action)` ou phrase d'absence | « Aucune séance avec ce geste dans votre journal. » |
+| Absence de donnée | dite en mots, jamais 0 ; « non prescrit » / « non reçu » / « inconnu » | « Allure non prescrite : renseignez… » |
+| Hors connexion | l'app est locale : on dit **ce qui manque** (fond de carte, modèle, synchronisation) et ce qui reste disponible ; jamais un écran bloqué | Outdoor (fond hors ligne), Santé (synchronisation) |
+| Succès | **après effet réel** : reçu sobre (objet + où le retrouver), pas de célébration sans fait | fin de séance, enregistrement |
+| Prudence | encart `tertiaryContainer` | « Quand s'arrêter », « À apprendre accompagné » |
+| Blocage | `error` / `errorContainer`, cause + action | prescription manquante empêchant un démarrage |
+
+## 8. Accessibilité (critères vérifiés au banc)
+
+- **360 dp × police 200 %** : aucun mot coupé (`FitText`), aucune étiquette réduite à une colonne de lettres
+  (`LabelAndTrailing`, `ActionPair`), toute action atteignable en défilant ; `largeText()` (≥ 130 %) peut simplifier une
+  disposition. Règles : [VISUAL-DIRECTION §Grand texte](../VISUAL-DIRECTION-2027.md#grand-texte-et-petit-écran-banc-360-dp-police-200-).
+- **TalkBack** : titres `semantics { heading() }` ; ligne fait+valeur `mergeDescendants` ; icône ou graphe avec
+  `contentDescription` qui dit la donnée ; puce `stateDescription` (« ouverte / fermée ») ; attente `liveRegion = Polite`
+  (pas d'annonce à chaque pas d'avancement) ; graphe avec `customActions`.
+- **Cibles ≥ 48 dp** ; contraste des deux thèmes ; couleur jamais seule ; mouvement réduit respecté.
+- **Langue** : français clair, phrases courtes, unités françaises (`5:30 /km`, `57,5 kg`, `1 h 05 min` via
+  `HumanDuration`), espaces insécables entre nombre et unité (` `).
+
+## 9. Modèles d'écrans (à copier)
+
+| Modèle | Référence | Variantes |
+| --- | --- | --- |
+| **Page de lecture** | `Page` + sections ; ex. `Programs2027.kt`, `Progress2027.kt` | avec `SignatureSurface` en tête (Aujourd'hui) |
+| **Univers à lieux** | `Health2027.kt` (accueil → famille → métrique → nuit) ; Progrès accueil → détail | retour = même position |
+| **Page d'action plein écran** | `TrainingPreview2027` (`TrainingPages2027.kt:35`) : contenu défilant + barre fixe | bouton secondaire au-dessus du principal |
+| **Séance vivante** | `Training2027.kt` + `LiveSessionBar2027.kt` | grand texte : en-tête et rail défilent, action fixe |
+| **Graphe-instrument** | `HealthCharts2027.kt`, profil `OutdoorRoute2027.kt` | toucher/glisser + lecture exacte sous le graphe |
+| **Fiche d'objet** | `ExercisePedagogy2027` (dose → faits → étape → fiche → mots) | avec explorateur/3D pour les 5 guides |
+| **Recherche** | `GlobalSearch2027.kt` | résultats par nature, alias |
+| **Formulaire / dialogue** | `FormDialog` (`Forms.kt:117`) | brouillon conservé, validation explicite |
+
+## 10. Animations et transitions (seulement si elles disent quelque chose)
+
+| Mouvement | Durée | Sens | Où |
+| --- | --- | --- | --- |
+| Entrée de page (fondu) | 240 ms | une nouvelle page | `Page` |
+| Passage de lieu (`depthTransition`) | glissement 1/10 de largeur 240 ms + fondu 200 ms ; sortie 200 / 140 ms | profondeur | Santé, Progrès |
+| Révélation de graphe | 520 ms, une fois | la donnée arrive | `HealthCharts2027` (`reveal`) |
+| Expansion d'un objet | fondu 180 / 120 ms + ressort (amortissement .88) | même objet, plus de détail | `SignatureWeekMetrics` |
+| Repliement d'explication | instantané | lecture sur place | `Pedagogy2027`, aperçu |
+
+Toutes passent par `rememberSportMotion()` / `rememberForegroundMotion()` : **mouvement réduit ou hors premier plan =
+`EnterTransition.None`, état final immédiat**. Pas de parallaxe, de flou ni de boucle autonome.
+
+## 11. Écrans déjà conçus — spécifications de référence
+
+| Univers / écran | Contrat (spécification) | Code | Banc de rendu | Parcours | Aperçus |
+| --- | --- | --- | --- | --- | --- |
+| Aujourd'hui | [TODAY-2027](../contracts/TODAY-2027.md) | `Today2027.kt`, `TodayModules2027.kt` ; scène `experience/today` | `desk/TodayRender.kt` | (Robolectric Work) | — |
+| Entraînement (accueil, aperçu, séance, bilan) | [TRAINING-2027](../contracts/TRAINING-2027.md) | `Training2027.kt`, `TrainingHome2027.kt`, `TrainingPages2027.kt`, `SessionScore2027.kt`, `LiveSessionBar2027.kt` | `desk/TrainingRender.kt` | `Training2027JourneyTest`, `SessionScore2027JourneyTest` | — |
+| Programmes / objectifs / tests | [PROGRAMS-2027](../contracts/PROGRAMS-2027.md) | `Programs2027.kt`, `Programs2027Host.kt` | — | — | — |
+| Progrès | [PROGRESS-2027](../contracts/PROGRESS-2027.md) | `Progress2027.kt`, `ProgressRhythm2027.kt` | `desk/Render.kt` | `Progress2027JourneyTest`, `ProgressRhythm2027JourneyTest` | `previews/progress-rhythm-*.png` |
+| Santé (accueil, familles, métriques, nuits, historique, synchronisation, brief) | [HEALTH-2027](../contracts/HEALTH-2027.md) | `Health2027.kt`, `HealthCharts2027.kt`, `HealthHistory2027.kt`, `HealthSync2027.kt`, `HealthBrief2027.kt` | `desk/Render.kt`, `HistoryRender.kt`, `SanteSyncRender.kt` | `Health2027JourneyTest` (samsungTest), `HealthHistory2027JourneyTest`, `HealthSync2027JourneyTest` | — |
+| Outdoor (parcours, profil, praticabilité, préparation, sortie) | [OUTDOOR-2027](../contracts/OUTDOOR-2027.md) | `OutdoorRoute2027.kt`, `OutdoorReadings2027.kt` | `desk/OutdoorRender.kt` | `OutdoorRoute2027JourneyTest` | — |
+| Assistant (états, conversation) | [ASSISTANT-2027](../contracts/ASSISTANT-2027.md) | `AssistantReadiness2027.kt` | `desk/AssistantRender.kt` | — | — |
+| Recherche globale | [SEARCH-2027](../contracts/SEARCH-2027.md) | `GlobalSearch2027.kt` | `desk/SearchRender.kt` | `GlobalSearch2027JourneyTest` | — |
+| Pédagogie (fiche, explorateur, 3D, lexique, explication de séance, parcours) | [PEDAGOGY-2027](../contracts/PEDAGOGY-2027.md), [EXERCISE-VISUALS-2027](../contracts/EXERCISE-VISUALS-2027.md) | `Pedagogy2027.kt`, `ExerciseSheet2027.kt`, `ExerciseExplorer2027.kt`, `Movement3D2027.kt` | `desk/PedagogyRender.kt`, `Movement3DRender.kt` | `Pedagogy2027JourneyTest`, `ExerciseSheet2027JourneyTest`, `Movement3D2027JourneyTest` | `previews/exercise-*`, `movement3d-*`, `rig3d-*` |
+| Anatomie | [ANATOMY-VISUAL-2027](../contracts/ANATOMY-VISUAL-2027.md) | `anatomy-v2` (`AnatomyRenderer2027`), focus dans `Today2027.kt:342` | — | — | `previews/anatomy-2027-*` |
+| Éditorial (citations, « Mes phrases ») | [EDITORIAL-2027](../contracts/EDITORIAL-2027.md) | `EditorialLibrary2027.kt` | — | — | — |
+| Dataviz (vérité) | [DATAVIZ-TRUTH-2027](../contracts/DATAVIZ-TRUTH-2027.md) | tous les graphes | — | — | — |
+
+## 12. Conventions de code et contrats UI
+
+1. **Trois couches**, toujours :
+   - **Scène pure** dans `experience-2027` (`com.programmesport.experience.<univers>`) : `data class …Scene` avec
+     chaînes françaises déjà écrites (suffixe `Fr`), nombres et unités formatés, manques explicites ; **tests JVM**.
+   - **Écran Compose** dans `app-ui/…/adaptive/<Nom>2027.kt` : `internal fun …2027(scene, callbacks…)`, aucun accès à
+     `AppModel`, aucune règle métier, jetons uniquement.
+   - **Hôte** (`…Host.kt` ou `MainActivity.kt`) : branche `AppModel` ↔ scène ↔ écran. **Les agents ne modifient pas
+     les hôtes partagés** ; ils décrivent le raccord (quelques lignes) dans leur HANDOFF : **Cursor** l'applique.
+2. **Nouveaux paramètres** d'un composable existant : toujours **avec valeur par défaut** (appels existants valides).
+3. **`testTag`** en kebab-case préfixé par l'univers (`training-preview-understand`, `glossary-term-<id>`).
+4. **Formatage** : `Prescriptions` (doses), `HumanDuration` (durées), `Prescriptions.paceFr` (min/km),
+   `Prescriptions.loadFr` (charges) ; jamais de formatage maison d'une prescription.
+5. **Pas de dépendance nouvelle**, pas de couleur en dur hors des tables §2, pas de `SubcomposeLayout` dans
+   `LabelAndTrailing`.
+6. **Preuves au banc** (sans Android) :
+   - `ONLY=experience-2027 tools/v2/harness.sh test` (scènes, JVM) ;
+   - `tools/v2/compose-check/compose-check.sh types` / `types-host` (ajouter le fichier aux listes `SANTE` / `TRAINING`) ;
+   - `compose-check.sh journeys` (parcours `app-ui/src/test/…/*2027JourneyTest.kt`, ajoutés à `FILES` et `DEFAULT` ; un parcours écarté par le banc est nommé, jamais compté) ;
+   - `RENDER_MAIN=demo2027.<X>RenderKt compose-check.sh render <dir> [dark]`, avec et sans
+     `DESK_WIDTH_DP=360 DESK_FONT_SCALE=2` (banc `tools/v2/compose-check/desk/`).
+   Le banc desktop **n'est pas Android** : le dire. Robolectric/ART/Galaxy : Cursor.
+7. **Ne jamais lancer** `harness.sh` et `compose-check.sh` en même temps (sorties partagées `tools/v2/.out`).
+
+---
+
+## 13. Inventaire des interfaces des 16 familles
+
+Légende : **C** conçu (contrat), **I** implémenté (code 2027), **R** restant. Données : contrats existants à consommer.
+Critères : §15 (génériques) + critères propres ci-dessous.
+
+| # | Famille | C / I | R (restant) | Composants | Données | Interactions / états propres | Critères propres |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 01 | Coach | C+I : Programmes 2027, aperçu « pourquoi cette dose », accueil Entraînement (stabilité du créneau), Assistant | **R1** écran « Trajectoire » (séances à venir, objectifs liés, attentes) ; **R2** formulaires objectif 2027 (exercice, course) ; **R3** simulation d'objectif | `Page`, `ListRow`, `SectionHeader`, `Field`/`Choose`/`FormDialog`, `Reading2027` | `TrajectoryExplainer` / `TrajectoryScene` (`experience/engines/TrajectoryExplainer.kt`), `SportDecisions`, `RunningGoalForm`/`ExerciseGoalForm` (legacy) | créneau « piste, pas un rendez-vous » ; objectif en attente d'un repère = **pas une erreur** | jamais d'heure inventée ; la priorité de programmation ≠ effort |
+| 02 | Course | I : allures min/km en séance et aperçu ; tests guidés (legacy `BenchmarkScreens`) | **R4** tests course 2027 (Luc Léger, Cooper, distances) : protocole → chrono → résultat ; **R5** zones FC en séance | séance vivante, `Metric`, graphes-instruments | `TestProtocol`, `RunningPrograms`, moteur Mistral | chrono plein écran, pause/reprise | allure toujours chiffrée ; absence dite |
+| 03 | Musculation | I : séance vivante (charge, RIR, tempo, repos), fiches 201 exercices | **R6** records / meilleures séries ; **R7** matériel et charges disponibles (refonte 2027) | `Metric`, `ListRow`, `LabelAndTrailing`, `Field` | `SetResult`, `Equipment`, `Prescriptions` | correction d'une série depuis le bilan | charge en kg + convention ou « poids du corps » |
+| 04 | HYROX | — | **R8** séance course ↔ stations, transitions chronométrées, simulation | partition `SessionScore2027` | moteur Mistral | enchaînement sans perdre le chrono | **décision Claude d'abord** (D1) |
+| 05 | Multisport | — | **R9** séances enchaînées multi-sports, métriques par sport, transitions | `SessionScore2027`, `Metric` | `MultisportContract` (lab Mistral) | — | **décision Claude d'abord** (D1) |
+| 06 | Outdoor | C+I : parcours, profil-instrument, praticabilité, préparation, sortie | **R10** recherche de lieux mondiale et désambiguïsation ; **R11** itinéraires longs / boucles multiples ; **R12** zones hors ligne ; **R13** guidage et alertes | profil `OutdoorRoute2027`, `ListRow`, `Reading2027` | contrats GEO (Grok), `OUTDOOR-2027` | carte : le parent ne vole pas le pincement ; étapes réordonnables avec alternative boutons | R13 : **décision Claude** (D3, politique son/vibration) |
+| 07 | Récupération | I : Santé (VFC, sommeil, FC repos), reprise expliquée dans l'aperçu | **R14** carte des douleurs 2027 | `AnatomyRenderer2027` (anatomy-v2), `FilterChip` | `BodyLocation`, restrictions du moteur | jamais de diagnostic ; mesure ≠ estimation | **décision Claude** (D2, flux de saisie) |
+| 08 | Santé connectée | C+I : univers Santé complet | **R15** sources / consentements / montres (écrans de réglage 2027) ; **R16** rapprochement prévu / réalisé dans le bilan | `Page`, `ListRow`, états §7 | `HEALTH-2027`, `MultisourceActivities` (lab) | consentement explicite et révocable | provenance et fuseau toujours dits |
+| 09 | Séance en direct | C+I : séance vivante, barre de reprise, partition | **R17** mode une main ; **R18** vocal (si faisable) | `Training2027` | `TrainingSession` | pause/reprise immédiates | **décision Claude** (D4) ; vocal : faisabilité Cursor |
+| 10 | Calendrier | — (régularité Progrès, semaine d'Aujourd'hui) | **R19** vues jour / semaine / mois, replanification | `ProgressRhythm2027` (grille) | moteur Mistral (disponibilités) | aucune dette de séance, aucune semaine imposée | **décision Claude d'abord** (D5) |
+| 11 | Experience | C+I : Aujourd'hui, navigation, anatomie, grand texte, recherche | **R20** annuler / rétablir global ; **R21** mode découverte | — | — | — | **Claude** |
+| 12 | Pédagogie | C+I : livrée (PR #8) | **R22** carte anatomique 2D dans la fiche | `AnatomyRenderer2027`, focus `Today2027.kt:625` | `ExerciseAnatomyCatalogV2` | — | délégable après audit de la PR #8 |
+| 13 | Analyse | C+I : Progrès, graphes Santé | **R23** journal / historique des activités 2027 ; **R24** exports (interface) ; **R25** badges prévu / observé / inféré / confirmé | `ListRow`, `Metric`, graphes, `FilterChip` | `Activity`, provenance | inspection = observation réelle | lacune ≠ pente, zéro compté ≠ absence |
+| 14 | Culture | C+I : bibliothèque éditoriale, citation d'Aujourd'hui | **R26** intégration du corpus Grok (attribution, témoins, traductions étiquetées) | `EditorialLibrary2027`, `ListRow` | `EDITORIAL-2027` | — | traduction de travail **toujours étiquetée** ; source vérifiée ≠ trouvée |
+| 15 | Sécurité | legacy (`DataManagementScreen`, sauvegarde, verrou) | **R27** sauvegarde / restauration / effacement 2027 ; **R28** consentements centralisés | `Page`, `FormDialog`, états §7 | `DataGuard` (lab), garanties PROJECT-LAWS | confirmation explicite, reçu après effet | aucune perte silencieuse ; effacement dit ce qu'il efface |
+| 16 | Intégration | — | diagnostics seulement | — | — | — | **Cursor** |
+
+## 14. Délégation
+
+### 14.1 Confiable immédiatement (spécification suffisante ici)
+
+| Tâche | Agent proposé | Spécification de départ |
+| --- | --- | --- |
+| R1 Trajectoire | Mistral Lab | `TrajectoryScene` → modèle « Page de lecture » ; une ligne par `SessionCard` (`header.priorityFr` / `intensityFr` / `stabilityFr` + `decision`) ; attentes = `PendingGoal` (`titleFr`, `stepsFr`, une action `actionFr` au plus, que l'hôte ouvre) ; `recoveryFr`, `engineNotesFr` attribuées au moteur, `staleFr` si périmé |
+| R2 Formulaires objectif | Mistral Lab | `FormDialog` + `Field`/`Choose` ; brouillon conservé ; reçu après enregistrement |
+| R4 Tests course 2027 | Mistral Lab | modèle « Séance vivante » réduit : protocole (fiche) → chrono plein écran → résultat (`Metric`) ; conditions du test dites |
+| R5 Zones FC en séance | Mistral Lab | teinte Cardio `HealthHues` ; zone = plage chiffrée + mot ; jamais seule couleur |
+| R6 Records, R23 Journal, R25 badges | Mistral Lab | modèle Progrès (`Progress2027`) ; badges = `FilterChip` non interactifs avec texte |
+| R7 Matériel, R15 Sources, R27 Sauvegarde, R28 Consentements | Mistral Lab | « Page de lecture » + `ListRow` + `FormDialog` + états §7 |
+| R10 Lieux, R11 Itinéraires, R12 Hors ligne | Grok | OUTDOOR-2027 + grille des gestes ; listes `ListRow` ; attente `Reading2027` ; échec `Unavailable2027` |
+| R26 Corpus éditorial | Grok | `EditorialLibrary2027` ; attribution et étiquette de traduction visibles sur chaque entrée |
+| R22 Carte 2D dans la fiche | Mistral Lab ou Grok (après audit PR #8) | réutiliser le focus anatomique d'Aujourd'hui ; rôles colorés + liste existante |
+
+### 14.2 Décision esthétique Claude d'abord (spécification à venir, ne bloque pas le reste)
+
+| ID | Sujet | Pourquoi |
+| --- | --- | --- |
+| D1 | Partition course / stations / multisport (R8, R9) | nouveau modèle de séance enchaînée ; extension de `SessionScore2027` à arbitrer |
+| D2 | Flux de saisie de douleur (R14) | sensible santé, sélection anatomique, restrictions |
+| D3 | Guidage et alertes Outdoor (R13) | politique son / vibration / écran verrouillé |
+| D4 | Mode une main (R17) | variante ergonomique de la séance vivante |
+| D5 | Calendrier jour / semaine / mois (R19) | modèle de navigation temporelle commun |
+| D6 | Annuler / rétablir, mode découverte (R20, R21) | comportement transversal de l'app |
+| D7 | Simulation d'objectif (R3) | présentation d'hypothèses sans les confondre avec des prévisions |
+
+## 15. Critères d'acceptation UX (relecture Claude)
+
+Une livraison d'écran est **acceptable** si :
+
+1. Scène pure + tests JVM ; l'écran ne contient aucune règle sportive.
+2. Jetons uniquement (§2 à §4) ; composants du §5 réutilisés au lieu d'équivalents recréés.
+3. Vérité : aucune valeur inventée ; absence dite ; allure min/km ; charge explicite ou « poids du corps ».
+4. 360 dp × 200 % : aucun mot coupé, toute action atteignable — **capture du banc fournie**.
+5. Thème sombre : capture fournie, contraste lisible.
+6. TalkBack : titres, descriptions, lignes fusionnées, actions alternatives aux gestes.
+7. Cibles ≥ 48 dp ; mouvement réduit respecté.
+8. États §7 tous traités (chargement, vide, échec, absence, hors connexion si pertinent, succès après effet).
+9. Navigation : retour au même endroit ; une action principale.
+10. Livraison : branche, SHA, PR brouillon, tests exécutés vs non exécutés, raccord d'hôte décrit pour Cursor.
+
+Gravité des écarts signalés : **Bloquant** (vérité, donnée, accessibilité, action inaccessible) · **Majeur** (grammaire
+incohérente, composant recréé, état manquant) · **Mineur** (détail esthétique) — **un écart mineur ne bloque jamais
+une famille** : il est noté et corrigé au passage suivant.
+
+## 16. Références Git exactes
+
+| Jalon | Commit (branche `claude/youthful-faraday-jfif52`, héritée de `claude/v2-specialized-systems`) |
+| --- | --- |
+| Aujourd'hui 2027 | `125f1e0`, bas de page `e9d3f7e` |
+| Entraînement 2027 | moteur `a560f9f`, accueil `4ff8ec2`, séance réductible `ab2b029`, partition `ad1175d` |
+| Santé 2027 | moteur `de6cbfb`, écrans `cc9b399`, profondeur `8d07cdc`, historique `b85782c`, synchronisation `2443be6` |
+| Progrès 2027 | `0330601`, régularité `01445b8`, profondeur et position `023b590` |
+| Outdoor 2027 | `063766d` |
+| Assistant 2027 | `15d9cd4` |
+| Recherche globale | `50e9d71` |
+| Grand texte (tous univers) | `3154a33`, graphes Santé `ff7987e`, profil Outdoor `f6d5d7b` |
+| États d'attente partagés | `9b66820` |
+| Pédagogie / 3D | explorateur `a635464`, guides `98708d2`, 3D `62e1cd6`, fautes `b804c87`, muscles `b9b6189` |
+| Famille 12 | `29ae8ab`, `ad5d423`, `c4415e1`, `c469764` (PR #8, brouillon) |
+| Famille 12 assemblée | Cursor `cd806d6` (`cursor/android-convergence-2027`), validée esthétiquement (revue passage 1) |
+| Kit design / UX | v1 `0e6b449` ; v1.1 = le commit qui contient ce fichier, même chemin `docs/design/` |
+
+Autres branches (lecture seule pour Claude) : Work `chatgpt/samsung-health-android-043`, Cursor
+`cursor/android-convergence-2027` (PR #6), lab Mistral `paulhug/programme-sport-lab` `mistral/sport-hardening-2027`,
+Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
+
+---
+
+## 17. Messages prêts à transmettre
+
+### 17.1 À Mistral Lab
+
+> Mistral Lab — tu peux implémenter des écrans 2027 à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (dépôt
+> `paulhug/programme-sport`, branche `claude/youthful-faraday-jfif52`, point d'entrée `docs/design/README.md`). Crée
+> **`mistral/ui-2027-<famille>`** dans ce dépôt **depuis `cursor/android-convergence-2027`**, puis récupère le banc de
+> la référence : `git checkout origin/claude/youthful-faraday-jfif52 -- tools/v2 docs/design`. Tâches confiables tout
+> de suite (§14.1) : R1 Trajectoire, R2 formulaires objectif, R4 tests course, R5 zones FC, R6 records, R7 matériel,
+> R15 sources, R23 journal, R25 badges, R27 sauvegarde, R28 consentements — un fichier neuf par tâche, au nom fixé par
+> `docs/cursor/REGISTRE-UI-2027.md`. Méthode (§12) : scène pure + tests JVM dans `experience-2027`, écran
+> `adaptive/<Nom>2027.kt` qui n'utilise que les jetons et composants du §2 à §5, aucun hôte modifié (raccord décrit
+> pour Cursor), preuves au banc (JVM, `types`, parcours, rendus 360 dp × 200 % et sombre). Critères : §15. Livraison :
+> PR brouillon + rapport sur l'issue #7 → Mistral Audit → Cursor. Ne commence pas R3, R8, R9, R14, R17, R19 : elles
+> attendent une décision de Claude (§14.2). Tes moteurs restent la source des données ; l'écran ne décide rien.
+> Pédagogie : frontière proposée dans `docs/contracts/PEDAGOGY-2027.md` §12 (MA-06) — règle « poids du corps » unique
+> fondée sur `Equipment.kind`, tests du lexique par identifiants et non par compte (`109`, `202`).
+
+### 17.2 À Grok
+
+> Grok — Outdoor et Culture : implémente à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (dépôt
+> `paulhug/programme-sport`, point d'entrée `docs/design/README.md`), sur une branche **`grok/ui-2027-<famille>`**
+> créée **depuis `cursor/android-convergence-2027`**, avec le banc de la référence (`git checkout
+> origin/claude/youthful-faraday-jfif52 -- tools/v2 docs/design`). Tâches confiables (§14.1) : R10 recherche de lieux
+> et désambiguïsation, R11 itinéraires longs et boucles multiples, R12 zones hors ligne, R26 intégration du corpus
+> éditorial (attribution, témoins, traductions étiquetées) — fichiers neufs nommés par `docs/cursor/REGISTRE-UI-2027.md`.
+> Spécifications : `docs/contracts/OUTDOOR-2027.md`, grille des gestes de `docs/VISUAL-DIRECTION-2027.md` (le
+> défilement parent ne vole jamais le pincement de la carte, réordonner a une alternative boutons),
+> `docs/contracts/EDITORIAL-2027.md`. Réutilise le profil-instrument et les états `Reading2027` / `Unavailable2027`.
+> R13 guidage et alertes attend une décision de Claude (D3). Méthode §12, critères §15, livraison PR brouillon +
+> rapport issue #7 → Mistral Audit → Cursor. Aucune modification de `OutdoorMapHost`, `NativeMap*`, `DailySelector`.
+
+### 17.3 À Cursor
+
+> Cursor — le kit reste à `docs/design/` (ton chemin) ; v1.1 et le point d'entrée `docs/design/README.md` sont sur
+> `claude/youthful-faraday-jfif52`. Ton registre `docs/cursor/REGISTRE-UI-2027.md` est repris par le kit pour les noms
+> de fichiers, les hôtes réservés et les statuts. (1) **Famille 12 assemblée (`cd806d6`) : validée esthétiquement** —
+> fichiers identiques à `c469764`, raccords conformes, banc desktop sur ta base : `types` OK, pédagogie 7/7, rendus
+> clair / sombre / 360 dp × 200 % relus ; Robolectric, ART, Galaxy, TalkBack restent à toi. (2) Un majeur produit,
+> RV-06 : n'afficher « Diagnostic de position local » d'Outdoor que si `developerDiagnosticsEnabled`. (3) Un majeur
+> d'outillage, RV-11 : ta branche porte un banc desktop ancien ; reprends `tools/v2` de la référence (outillage
+> seulement, compile ta base : stubs Work U, cas Robolectric écartés et nommés). Relais CW-DESIGN-006. (4) Les
+> nouveaux paramètres ont toujours une valeur par défaut ; les livraisons d'écran décrivent leur raccord. Un écart
+> **mineur** ne doit jamais bloquer ton intégration ; revue : `docs/design/REVUE-ESTHETIQUE-2027.md`.
+
+## 18. Révisions
+
+| Version | Date | Changement |
+| --- | --- | --- |
+| v1 | 2026-10-12 | première publication (`0e6b449`, sous `docs/design/`) |
+| v1.1 | 2026-10-12 | point d'entrée `README.md` ; chemin **`docs/design/`** confirmé (celui que Cursor a repris en `cd806d6`) ; base des branches d'écran = `cursor/android-convergence-2027` + banc `tools/v2` de la référence, mis à niveau pour compiler cette base ; registre UI de Cursor repris pour les noms de fichiers ; frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)) ; revue passage 1 ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)), famille 12 assemblée validée esthétiquement ; correctifs Galaxy de Work sur Aujourd'hui (`cba8d41`) adoptés |

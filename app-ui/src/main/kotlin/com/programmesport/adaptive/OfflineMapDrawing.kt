@@ -50,7 +50,7 @@ internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,posi
         if(label!=null && labels<labelBudget) {
             val at=position(if(f.geometry.contains("Point"))f.paths.first().first() else GeoPoint((f.bounds.south+f.bounds.north)/2,(f.bounds.west+f.bounds.east)/2))
             if(at.x in 0f..size.width && at.y in 0f..size.height) {
-                labels++;drawContext.canvas.nativeCanvas.apply {drawText(label.take(48),at.x+5*density,at.y-5*density,halo);drawText(label.take(48),at.x+5*density,at.y-5*density,text)}
+                labels++;drawContext.canvas.nativeCanvas.apply {this.drawText(label.take(48),at.x+5*density,at.y-5*density,halo);this.drawText(label.take(48),at.x+5*density,at.y-5*density,text)}
             }
         }
     }

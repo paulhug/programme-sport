@@ -1336,6 +1336,129 @@
       "exercises": [
         "hip_stretch"
       ]
+    },
+    {
+      "id": "repos-entre-les-series",
+      "term": "Repos entre les séries",
+      "category": "Contractions et charge",
+      "definition": "Pause prescrite entre deux séries, comptée de la fin d’une série au début de la suivante. Il est souvent long quand la qualité de chaque répétition prime (force, vitesse), plus court quand la séance vise l’endurance musculaire ou le rythme.",
+      "example": "« Repos 2 min » : reprendre deux minutes après avoir reposé la barre, même en se sentant prêt plus tôt.",
+      "aliases": [
+        "repos",
+        "recuperation entre les series",
+        "rest"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "progression-et-regression",
+      "term": "Progression et régression",
+      "category": "Contractions et charge",
+      "definition": "Variante plus difficile (progression) ou plus facile (régression) du même geste, pour garder une difficulté adaptée : levier, amplitude, appui, charge ou vitesse changent, le mouvement reste reconnaissable.",
+      "example": "Pompes au mur, puis au sol : la seconde est une progression de la première, la première une régression de la seconde.",
+      "aliases": [
+        "progression",
+        "regression",
+        "variante"
+      ],
+      "exercises": [
+        "wall_pushup",
+        "pushup"
+      ]
+    },
+    {
+      "id": "volume",
+      "term": "Volume",
+      "category": "Mesures et intensité",
+      "definition": "Quantité de travail réalisée : séries et répétitions (et charges) en musculation, durée ou distance en endurance, sur une séance ou une semaine. Il se distingue de l’intensité, qui dit à quel point chaque effort est dur.",
+      "example": "4 séries de 8 répétitions font 32 répétitions ; ajouter une série augmente le volume sans changer l’intensité de chacune.",
+      "aliases": [
+        "volume d'entrainement",
+        "quantite de travail"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "intensite",
+      "term": "Intensité",
+      "category": "Mesures et intensité",
+      "definition": "Difficulté d’un effort à un moment donné : charge par rapport à votre maximum ou marge gardée (RIR) en musculation ; allure, zone cardiaque ou effort ressenti (RPE) en endurance. Volume et intensité se règlent ensemble : quand l’un monte, l’autre baisse souvent.",
+      "example": "5 km à l’allure du seuil sont plus intenses que 10 km en endurance fondamentale, pour un volume moindre.",
+      "aliases": [
+        "intensite",
+        "effort relatif"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "charge-dentrainement",
+      "term": "Charge d’entraînement",
+      "category": "Mesures et intensité",
+      "definition": "Ce qu’une séance ou une période demande à l’organisme, en combinant volume et intensité. Ses calculs (durée multipliée par l’effort ressenti, impulsion cardiaque…) sont des estimations propres à chaque méthode, utiles pour comparer vos séances entre elles.",
+      "example": "45 minutes à un effort ressenti de 6 sur 10 valent 270 unités avec la méthode durée × RPE : un repère pour comparer, pas une mesure de fatigue.",
+      "aliases": [
+        "training load",
+        "charge interne",
+        "charge externe"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "vo2max",
+      "term": "VO2max",
+      "category": "Mesures et intensité",
+      "definition": "Consommation maximale d’oxygène : le plus grand débit d’oxygène que l’organisme peut prélever et utiliser pendant un effort, exprimé en millilitres par minute et par kilo de masse corporelle (ml/min/kg). Elle se mesure en laboratoire ; montres et tests de terrain n’en donnent qu’une estimation.",
+      "example": "La VMA est la vitesse de course à laquelle la VO2max est atteinte. Une montre qui affiche « VO2max 48 » donne une estimation, pas une mesure.",
+      "aliases": [
+        "vo2 max",
+        "consommation maximale d'oxygene",
+        "vo2"
+      ],
+      "exercises": [
+        "run"
+      ]
+    },
+    {
+      "id": "fc-max",
+      "term": "FC max",
+      "category": "Mesures et intensité",
+      "definition": "Fréquence cardiaque la plus élevée atteinte lors d’un effort maximal. Les formules fondées sur l’âge (comme 220 moins l’âge) se trompent souvent de dix battements par minute ou plus ; une valeur relevée lors d’un effort maximal récent est plus fiable.",
+      "example": "Des zones calculées sur une FC max estimée par formule restent des repères approximatifs.",
+      "aliases": [
+        "fcmax",
+        "frequence cardiaque maximale",
+        "hr max"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "fc-de-repos",
+      "term": "FC de repos",
+      "category": "Mesures et intensité",
+      "definition": "Fréquence cardiaque au calme complet, mesurée de préférence au réveil, allongé. Sa tendance sur plusieurs jours renseigne mieux qu’une valeur isolée ; une hausse inhabituelle peut accompagner fatigue, maladie, chaleur ou manque de sommeil, sans en désigner la cause.",
+      "example": "Une FC de repos qui passe de 58 à 66 bpm plusieurs matins de suite invite à alléger, pas à conclure.",
+      "aliases": [
+        "fc repos",
+        "frequence cardiaque de repos",
+        "resting heart rate"
+      ],
+      "exercises": []
+    },
+    {
+      "id": "zone-cardiaque",
+      "term": "Zone cardiaque",
+      "category": "Mesures et intensité",
+      "definition": "Plage de fréquence cardiaque servant à régler l’intensité, bornée en pourcentage de la FC max ou de la réserve cardiaque (FC max moins FC de repos). Le nombre de zones et leurs bornes dépendent de la méthode ; elles ne valent que si elles reposent sur vos propres repères.",
+      "example": "En endurance fondamentale, rester dans les zones basses ; la fréquence cardiaque monte avec la chaleur, la fatigue ou une côte, même à allure égale.",
+      "aliases": [
+        "zones cardiaques",
+        "zone fc",
+        "zones de frequence cardiaque",
+        "heart rate zone"
+      ],
+      "exercises": [
+        "run"
+      ]
     }
   ],
   "exercises": [

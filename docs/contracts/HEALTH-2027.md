@@ -147,9 +147,17 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 | Famille | `readDashboard` période + ≥ 60 jours précédents (plage habituelle) | semaine, mois, 3 mois |
 | Métrique · jour | `readHealthMetricWindow` (≤ 25 h) ; si trop dense : **tranches** 6 h / 1 h / 15 min lues seules | jamais un aperçu partiel de la journée |
 | Métrique · semaine → 3 mois | `readDashboard` (période + précédente) ; mesures fines → agrégats | |
-| Métrique · année, tout | `readHealthMetricAggregation` (jours calculés en flux, extrêmes réels) | ≤ 3661 jours, sinon refus |
+| Métrique · année, tout | `readHealthMetricAggregation` (jours calculés en flux, extrêmes réels). Plusieurs jours occupés partagent un `current()` tant que la vue existante tient (2 000 enregistrements, 2 Mio projetés) ; le résultat reste une statistique par jour. Un jour trop dense retombe sur les tranches horaires. | ≤ 3661 jours, sinon refus |
 | Nuit | `readDashboard` sur deux jours + **phases** : `data.current` limité aux types sommeil, fenêtre commune des sources de la nuit | les synthèses de Work sont compactes et **ne transportent pas les phases** |
-| Recherche | `readDashboard(query)` sur la plage datée de la phrase (« vélo mars 2024 ») ou tout l'historique | refus en bloc si trop large ; requête gardée au retour |
+| Recherche | `readHealthSummary(query)` sur la plage datée de la phrase (« vélo mars 2024 ») ou les bornes connues | refus en bloc si trop large ; requête gardée au retour |
+
+Quand `readDashboard` refuse une famille, l'écran ne compose pas de scène partielle et n'ajoute pas
+de puce année. Il interroge `readHealthSummary` (résolution mois, fenêtre affichée seulement).
+Chaque série scalaire trouvée montre son nombre d'observations et sa dernière valeur originale,
+source par source. Une série connue seulement comme échantillons fins n'affiche ni compte ni total.
+Le geste ouvre l'historique déjà monté (`HealthHistoryHost2027`) si les bornes de l'archive sont
+connues, sinon la métrique à l'échelle année, qui utilise déjà l'agrégation journalière. Si le résumé
+est lui aussi refusé, l'écran reste sur le refus complet. La somme d'un seau n'est pas un total.
 
 ## 7. Écran Compose (`Health2027.kt`, `HealthCharts2027.kt`)
 

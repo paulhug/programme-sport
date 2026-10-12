@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import com.programmesport.ActivityFacts
 import com.programmesport.HumanDuration
 
 import android.database.ContentObserver
@@ -169,7 +170,7 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     val recent = remember(state.activities, today) { state.activities.filter {
-        it.state == ActivityState.COMPLETED && Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() in today.minusDays(6)..today
+        ActivityFacts.isObserved(it) && Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() in today.minusDays(6)..today
     } }
     val activeDays = recent.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
     val motion = rememberSportMotion()

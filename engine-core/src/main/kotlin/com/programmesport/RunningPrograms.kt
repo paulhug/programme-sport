@@ -87,12 +87,26 @@ object RunningPrograms {
     )
 
     private fun easyPlan(pack: Pack, goal: Goal, protocol: TestProtocol, input: Input, easy: Int, now: Long, recovery: GoalRecovery): Plan {
-        val recent = input.activities.filter { it.sport=="run" && it.at in (now-28*DAY+1)..now && it.context=="normal" && it.rpe?.let { r -> r in 1.0..6.0 }==true &&
+        val eligible = input.activities.filter { it.sport=="run" && it.at in (now-28*DAY+1)..now && it.context=="normal" && it.rpe?.let { r -> r in 1.0..6.0 }==true &&
             it.carriedKg == null && it.sets.isEmpty() && it.targets.isEmpty() && it.duration?.let { d -> d in 60..86400 } == true }
-            .maxWithOrNull(compareBy<Activity>{it.at}.thenBy{it.id})
+        val recent = eligible.maxWithOrNull(compareBy<Activity>{it.at}.thenBy{it.id})
         // A recorded continuous run includes all of its running time. Do not add the
         // jogging warmup/cooldown on top, nor round a short tolerated run up to 20 min.
-        val normal = (recent?.duration ?: 1200L).coerceAtMost(3600L).toInt()
+        //
+        // Plafond (progression longitudinale, 12/10/2026, SHA 525746d) : un objectif LONG
+        // (protocole RUN_TIME >= 21 km — semi-marathon et au-delà) exige des sorties longues
+        // réelles. Le réalisé retenu est alors la PLUS LONGUE durée démontrée dans la fenêtre
+        // (l'intention « sortie la plus longue démontrée », pas la plus récente courte),
+        // cap dur 150 min (2 h 30), JAMAIS extrapolé. Sous 21 km, le plafond reste 60 min
+        // et le réalisé retenu reste le dernier footing exploitable.
+        // Sans réalisé long, aucune sortie longue inventée : le réalisé seul plafonne.
+        val longGoal = protocol.guided?.mode == BenchmarkMode.RUN_TIME &&
+            (protocol.guided?.distanceM ?: 0.0) >= 21_000.0
+        val cap = if (longGoal) 9_000L else 3_600L
+        val basis = if (longGoal) eligible.maxByOrNull { it.duration!! } ?: recent else recent
+        val basisMin = basis?.duration?.let { Math.round(it / 60.0) }
+        val recentMin = recent?.duration?.let { Math.round(it / 60.0) }
+        val normal = (basis?.duration ?: 1200L).coerceAtMost(cap).toInt()
         val near = goal.deadline?.let { GoalDates.days(it,now) in 0..3 } == true
         val returnPercent = recovery.volumePercent ?: 100
         val returned = (normal * returnPercent / 100).coerceAtLeast(300)
@@ -105,7 +119,9 @@ object RunningPrograms {
             commonPrefix(id,easy).map { if (it.exercise == "run") it.copy(seconds=warmup) else it }+
                 Step("$id-main","run",Block.MAIN,1,seconds=main,rest=0,paceLow=easy,paceHigh=easy+20,instruction="Rester à l’allure facile actuelle ; ralentir si la conversation devient difficile.",purpose="Consolider le volume toléré sans accélération imposée.")+
                 commonSuffix(id,easy).map { if (it.exercise == "run") it.copy(seconds=cooldown) else it },
-            listOf(if(near) "Échéance dans trois jours ou moins : durée totale de course réduite de moitié." else if(recent==null) "Proposition de 20 minutes de course au total, échauffement couru et retour au calme inclus ; aucun réalisé facile récent exploitable. Ce n’est pas une capacité mesurée." else "Durée totale de course limitée au dernier footing facile exploitable du ${dayLabel(recent.at)} (plafond 60 min), échauffement couru et retour au calme inclus.","${recovery.stage} : ${if(returnPercent<100) "volume initial plafonné à $returnPercent % du dernier footing facile exploitable" else "aucune réduction supplémentaire appliquée"}.","La marche, le tronc et la mobilité s’ajoutent au temps de course indiqué.","Aucune séance manquée à rattraper."),engine=Versions.ENGINE,parameters=pack.policy.version,pack=pack.version)
+            listOf(if(near) "Échéance dans trois jours ou moins : durée totale de course réduite de moitié." else if(basis==null) "Proposition de 20 minutes de course au total, échauffement couru et retour au calme inclus ; aucun réalisé facile récent exploitable. Ce n’est pas une capacité mesurée." else if (longGoal && recent != null && basis !== recent && basisMin != null && recentMin != null)
+                "Objectif longue distance : durée totale de course limitée à la plus longue sortie facile DÉMONTRÉE dans les 28 jours ($basisMin min le ${dayLabel(basis.at)}, plafond ${cap / 60} min) — la plus récente ($recentMin min le ${dayLabel(recent.at)}) ne rabaisse jamais un fait plus long."
+            else "Durée totale de course limitée au dernier footing facile exploitable du ${dayLabel(basis!!.at)} (plafond ${cap / 60} min), échauffement couru et retour au calme inclus.","${recovery.stage} : ${if(returnPercent<100) "volume initial plafonné à $returnPercent % du dernier footing facile exploitable" else "aucune réduction supplémentaire appliquée"}.","La marche, le tronc et la mobilité s’ajoutent au temps de course indiqué.","Aucune séance manquée à rattraper."),engine=Versions.ENGINE,parameters=pack.policy.version,pack=pack.version)
     }
 
     private fun supportPlan(goal: Goal, protocol: TestProtocol): Plan {

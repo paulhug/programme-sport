@@ -27,7 +27,14 @@ class HealthDataStore(initial: List<VersionedHealthRecord> = emptyList(), privat
         window(from, until, types, limit) { it.copy(raw = HealthBrowseProjection.compact(it.raw), navigationSummary = true) }
     fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>? = null, detailWindow: Boolean = false,
                 fineReadSession: HealthFineReadSession? = null): HealthRecordWindow = window(from, until, types, limit) { it }
-    fun observationDays(from: Instant, until: Instant, zone: ZoneId, types: Set<String> = HealthBrowseProjection.dashboardTypes): List<LocalDate>? = null
+    fun observationDays(from: Instant, until: Instant, zone: ZoneId, types: Set<String> = HealthBrowseProjection.dashboardTypes,
+                        checkActive: () -> Unit = {}): List<LocalDate>? = null
+    /** Reçus de projection de la base Work U (lecteurs Santé de la branche d'intégration) : changent avec l'archive. */
+    fun projectionStamp(from: Instant, until: Instant, types: Set<String>, limit: Int = 20_000): String? = stamp()
+    fun streamingProjectionStamp(from: Instant, until: Instant, types: Set<String>, checkActive: () -> Unit): String? { checkActive(); return stamp() }
+    /** Lecture brute réservée aux ajouts de la base d'intégration (stubs-integration), même module au banc. */
+    internal fun benchRecords(): List<VersionedHealthRecord> = records
+    private fun stamp() = "banc:${records.size}:${records.hashCode()}:${corr.history.size}"
     fun links(parents: Set<RecordKey>? = null): List<HealthSourceLink> = emptyList()
     fun fineReadSession(): HealthFineReadSession = HealthFineReadSession()
     private fun start(r: VersionedHealthRecord) = Instant.parse(r.raw.time.start)

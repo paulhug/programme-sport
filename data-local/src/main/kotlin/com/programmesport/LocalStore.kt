@@ -580,7 +580,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     is RawActivityObservation -> {
                         append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
                         val matches = dao.currentKinds(listOf("activity")).asSequence().map {Codec.json.decodeFromString<Activity>(it.payload)}
-                            .filter {it.state==ActivityState.COMPLETED}
+                            .filter { it.state == value.activity.state }
                             .filter {value.activity.id !in boundActivityIds || it.id == value.activity.id}
                             .map {it to RawActivityObservation("canonical:${it.id}",it,receivedAt=it.at)}
                             .filter {ActivityFusion.compatible(it.second,value)}
@@ -1478,6 +1478,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         if (session.finished != null && previousActivity != null)
                             previousActivity.copy(
                                 sets = next.actual,
+                                corrected = true,
                                 notes =
                                     listOfNotNull(
                                             previousActivity.notes,

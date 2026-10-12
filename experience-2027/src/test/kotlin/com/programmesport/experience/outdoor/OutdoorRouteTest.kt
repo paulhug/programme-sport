@@ -16,6 +16,7 @@ import com.programmesport.RunningRoute
 import com.programmesport.TravelMode
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -99,5 +100,36 @@ class OutdoorRouteTest {
         assertEquals("445 m · 1040 m · tronçon 1", OutdoorScenes.readingFr(atKm, multiLeg = true))
         assertEquals(p.samples.last(), OutdoorScenes.step(p, null, -1))
         assertNotNull(OutdoorScenes.step(p, atKm, 1))
+    }
+
+    @Test fun aLocalPackageIsNamedReadyMissingOrInterrupted() {
+        val a = line(0.0, 4, 1000.0, 1.0); val b = line(3.0, 4, 1003.0, 1.0)
+        val r = route(listOf(a, b), listOf(a, b))
+        fun text(coverage: OfflineCoverage) = OutdoorScenes.route(OutdoorInputs(r, offline = coverage)).statuses.single { it.key == "offline" }.textFr
+        assertEquals("Disponible hors ligne pour ce tracé.", text(OfflineCoverage.CURRENT))
+        assertEquals("Téléchargement hors ligne en cours…", text(OfflineCoverage.DOWNLOADING))
+        assertEquals("Téléchargement hors ligne interrompu : l’ancien paquet, s’il existe, est conservé.", text(OfflineCoverage.FAILED))
+        assertEquals("Pas de paquet hors ligne pour ce tracé.", text(OfflineCoverage.NONE))
+    }
+
+    @Test fun noLocalRouteIsInventedAndAnImportStaysTheFile() {
+        val empty = OutdoorScenes.route(OutdoorInputs(null))
+        assertEquals("Choisissez votre horizon.", empty.titleFr)
+        assertTrue(empty.facts.isEmpty())
+        val a = line(0.0, 4, null, 0.0); val b = line(3.0, 4, null, 0.0)
+        val scene = OutdoorScenes.route(OutdoorInputs(route(listOf(a, b), emptyList()).copy(imported = true), computing = true, stale = true))
+        assertTrue(scene.statuses.any { it.key == "imported" && it.textFr.contains("GPX") })
+        assertTrue(scene.statuses.any { it.key == "computing" })
+        assertTrue(scene.statuses.none { it.key == "stale" })
+    }
+
+    @Test fun thisDeviceWithoutAFixDoesNotInventProgress() {
+        val a = line(0.0, 4, null, 0.0); val b = line(3.0, 4, null, 0.0)
+        val r = route(listOf(a, b), emptyList())
+        val missing = OutdoorScenes.live(OutdoorInputs(r, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.UNAVAILABLE)))!!
+        assertEquals("Position indisponible sur cet appareil.", missing.textFr)
+        assertFalse(missing.reliable)
+        val disabled = OutdoorScenes.live(OutdoorInputs(r, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.DISABLED)))!!
+        assertEquals("Localisation désactivée sur le téléphone.", disabled.textFr)
     }
 }

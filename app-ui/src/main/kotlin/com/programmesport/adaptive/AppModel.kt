@@ -105,7 +105,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
     fun input(pack: Pack) =
         Input(
-            activities.filter { it.state == ActivityState.COMPLETED },
+            activities.filter { ActivityFacts.isObserved(it) },
             GoalPrograms.trainingGoals(goalPrograms,goals),
             pain,
             pack.equipment.map { e -> equipment.find { it.id == e.id } ?: e },
@@ -261,6 +261,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = (app as SportApplication).sessionPack
+
+    /**
+     * Dernière proposition du coach, avec l'empreinte qualifiée de ses entrées.
+     * Mémoire du processus seulement : un journal restauré sans cette empreinte n'est pas déclaré périmé.
+     */
+    @Volatile var proposalStamp: ProposalStamp? = null
+
+    internal fun noteProposal(trajectory: CoachTrajectory, input: Input, tests: List<TestResult>, now: Long) {
+        proposalStamp = ProposalFreshness.stamp(trajectory, pack, input, tests, now)
+    }
     val repo = (app as SportApplication).repo
     internal val objectSearch by lazy { AppObjectSearch(pack, repo) }
     val activeSession = (app as SportApplication).activeSession

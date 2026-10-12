@@ -442,6 +442,28 @@ class RouteControllerTest {
         assertTrue(notices.last().contains("Recherche incomplète"))
     }
 
+    @Test fun aWalkTrailItinerarySendsTheSupportedImportanceConstraint() = runBlocking {
+        val calls = mutableListOf<String>()
+        val service = RouteService { url ->
+            calls += url
+            fixture
+        }
+        val start = GeoPoint(44.660355, 6.651146)
+        val end = GeoPoint(44.670282, 6.774186)
+        val trail = RouteRequest(
+            start, mode = RunMode.TRAIL, travel = TravelMode.WALK, shape = RouteShape.POINT_TO_POINT,
+            waypoints = listOf(RouteWaypoint("b", "Ceillac", end)),
+        )
+        runCatching { service.compute(trail) }
+        assertEquals(RouteMath.routeUrl(listOf(start, end), RunMode.TRAIL, TravelMode.WALK), calls.first())
+        assertTrue(java.net.URLDecoder.decode(calls.first(), "UTF-8").contains(""""key":"importance","operator":"=","value":6"""))
+        calls.clear()
+        runCatching { service.compute(trail.copy(mode = RunMode.ROAD, travel = TravelMode.RUN)) }
+        val road = java.net.URLDecoder.decode(calls.first(), "UTF-8")
+        assertFalse(road.contains("importance"))
+        assertTrue(road.contains("sentier"))
+    }
+
     @Test
     fun anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls() = runBlocking {
         val calls = mutableListOf<String>()

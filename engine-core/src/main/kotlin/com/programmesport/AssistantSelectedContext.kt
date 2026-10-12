@@ -37,7 +37,7 @@ object AssistantSelectedContext {
             }
             else -> {
                 val records=world.activities.filter { it.at in selection.from!!..selection.until!! }
-                val done=records.filter { it.state==ActivityState.COMPLETED }
+                val done=records.filter { ActivityFacts.isObserved(it) }
                 val durations=done.mapNotNull { it.duration }
                 Evidence("${date(selection.from!!)} → ${date(selection.until!!)}",buildList {
                     add("Contexte explicitement choisi : journal sportif du ${date(selection.from!!)} au ${date(selection.until!!)} inclus.")

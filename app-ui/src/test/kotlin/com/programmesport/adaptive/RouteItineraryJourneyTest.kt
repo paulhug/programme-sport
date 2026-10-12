@@ -43,7 +43,8 @@ class RouteItineraryJourneyTest {
                 compose.onNodeWithText(if(first) "Ajouter l’arrivée" else "Ajouter une destination ou étape").performScrollTo().performClick()
                 compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement(name)
                 compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
-                compose.onNodeWithText("$name — Ceillac, France").performScrollTo().performClick()
+                compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+                compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
             }
             add("Lac Sainte-Anne",first=true);add("Lac Miroir")
             fun ids()=compose.onAllNodes(SemanticsMatcher("waypoint IDs") {
@@ -60,7 +61,8 @@ class RouteItineraryJourneyTest {
             compose.onNodeWithContentDescription("Modifier l’étape 1").performScrollTo().performClick()
             compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement("Lac Miroir")
             compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
-            compose.onNodeWithText("Lac Miroir — Ceillac, France").performScrollTo().performClick()
+            compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+            compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             restore.emulateSavedInstanceStateRestore()
             assertEquals(originalIds,ids())

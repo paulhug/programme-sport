@@ -175,7 +175,7 @@ class TrainingEngineTest {
         d.act(stop.kind)
         assertEquals(Focus.Closed(complete = false), d.scene().focus)
         val report = TrainingReports.of(d.session, exercises, DurationView.Elapsed(26 * 60_000L), zone)
-        assertEquals("Séance arrêtée : seul le réalisé est compté", report.outcomeFr)
+        assertEquals("Séance partiellement réalisée : vos 4 séries faites comptent, la séance ne compte pas comme réalisée", report.outcomeFr)
         assertEquals("26 min du début à la fin, pauses comprises", report.durationFr)
         val bench = report.lines.first { it.stepId == "m1" }
         assertEquals(LineStatus.PARTIAL, bench.status)
@@ -278,9 +278,11 @@ class TrainingEngineTest {
             planned(run, 32).copy(stability = com.programmesport.experience.engines.SlotStability.FORECAST))), null, emptyList(), exercises, now, zone))
         assertEquals("≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée · piste, pas un rendez-vous", forecast.trajectory.single().metaFr)
         assertEquals(listOf("Aujourd'hui", "Hier"), scene.recent.map { it.dayFr })
-        assertEquals(listOf("Arrêtée", "Terminée"), scene.recent.map { it.outcomeFr })
-        assertEquals("3 séries sur 3", scene.recent[1].setsFr)
-        assertEquals("2 séances guidées cette semaine", scene.weekFr)
+        assertEquals(listOf("Partiellement réalisée", "Réalisée"), scene.recent.map { it.outcomeFr })
+        assertEquals("3 séries faites sur 3", scene.recent[1].setsFr)
+        assertEquals("1 séance guidée réalisée cette semaine · 1 partielle", scene.weekFr)
+        assertFalse(scene.recent[0].complete)
+        assertTrue(scene.recent[1].complete)
         // Sans séance proposable : on dit quoi faire, jamais une séance « en retard ».
         val empty = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(emptyList()), null, emptyList(), exercises, now, zone))
         assertEquals("Choisir mes objectifs", (empty.hero as TrainingHero.Empty).actionFr)

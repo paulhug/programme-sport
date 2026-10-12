@@ -21,7 +21,8 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
     }
     val receipt = stamp() ?: return@withContext HistoryRead.Refused
     val summary = readHealthSummary(data, range, zone, HealthSummaryResolution.valueOf(resolution.name), progress = progress)
-    if (summary.limited) return@withContext HistoryRead.Refused
+    if (receipt != stamp()) return@withContext HistoryRead.Refused
+    if (summary.limited) return@withContext HistoryRead.TooDense
     val targets = summary.buckets.filter { it.series.metric == key.metric && it.series.unit == key.unit }
     val sources = (targets.map { it.series.sourceKey } + summary.descriptors.filter {
         it.metric == key.metric && it.unit == key.unit
@@ -39,7 +40,8 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
         for (source in sources) {
             ensureActive()
             val read = readHealthMetricAggregation(data, key.metric, key.unit, source, range, zone)
-            if (read.limited) return@withContext HistoryRead.Refused
+            if (receipt != stamp()) return@withContext HistoryRead.Refused
+            if (read.limited) return@withContext HistoryRead.TooDense
             for ((period, days) in read.days.groupBy { start(it.day) }) {
                 val end = when (resolution) {
                     HistoryResolution.DAY -> period

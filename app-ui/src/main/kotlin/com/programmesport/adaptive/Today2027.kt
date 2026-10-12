@@ -77,6 +77,9 @@ import com.programmesport.anatomy.Highlight
 import com.programmesport.editorial.EditorialCorpus
 import com.programmesport.editorial.EditorialEntry
 import com.programmesport.editorial.QuoteSheet
+import com.programmesport.experience.discovery.FirstUseFacts
+import com.programmesport.experience.journal.ActivityOutcome
+import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
 import com.programmesport.experience.training.LivePresence
 import com.programmesport.healtharchive.HealthDataFiles
@@ -138,8 +141,9 @@ internal fun Today2027(
     val tick = remember(state.entries, refreshTick, retryCalculation) { System.currentTimeMillis() }
     val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, retryCalculation) {
         val input = state.input(vm.pack).copy(declined = declined)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to
-            Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
+        val trajectory = Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
+        vm.noteProposal(trajectory, input, state.tests, tick)
+        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to trajectory
     }
     val today = remember(tick) { Instant.ofEpochMilli(tick).atZone(zone).toLocalDate() }
 
@@ -172,8 +176,9 @@ internal fun Today2027(
 
     val names = remember(vm.pack) { vm.pack.exercises.associate { it.id to it.fr } }
     val activities = remember(state.activities, zone) {
-        state.activities.filter { it.state == ActivityState.COMPLETED }.map { a ->
-            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport)
+        state.activities.filter { ActivityFacts.isObserved(it) }.mapNotNull { a ->
+            val outcome = ActivityOutcome.of(a.state.name) ?: return@mapNotNull null
+            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome, a.corrected)
         }
     }
     val sessions = calculation.value?.second?.sessions.orEmpty()
@@ -272,6 +277,15 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
+            val (firstHint, closeFirstHint) = rememberFirstUseHint(
+                FirstUseScreen.TODAY,
+                FirstUseFacts(
+                    activitiesRecorded = state.activities.count { ActivityFacts.isCompleted(it) },
+                    liveSession = state.live != null || state.liveBenchmark != null,
+                    firstSessionIsCalibration = firstPlan?.calibration == true,
+                ),
+            )
+            FirstUseHint2027(firstHint, closeFirstHint)
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {

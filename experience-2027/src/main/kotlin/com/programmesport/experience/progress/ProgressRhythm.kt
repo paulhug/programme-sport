@@ -1,9 +1,11 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
+import com.programmesport.ActivityFacts
 import com.programmesport.ActivityState
 import com.programmesport.HumanDuration
 import com.programmesport.ReviewState
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -65,9 +67,11 @@ object ProgressRhythm {
 
     private fun itemFr(a: Activity): String = listOfNotNull(
         sportFr(a),
+        ActivityOutcome.of(a.state.name)?.labelFr?.takeIf { a.state != ActivityState.COMPLETED },
         a.distanceM?.takeIf { it > 0 }?.let { "%.1f km".format(Locale.FRANCE, it / 1000).replace(",0 km", " km") },
         a.duration?.let { HumanDuration.seconds(it) },
         "à relire".takeIf { a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty() },
+        ActivityOutcome.CORRECTED_FR.takeIf { a.corrected },
     ).joinToString(" · ")
 
     /** `null` sans aucune activité réalisée (l'état vide de Progrès le dit déjà). */
@@ -75,7 +79,7 @@ object ProgressRhythm {
         val now = input.now.toEpochMilli()
         val zone: ZoneId = input.zone
         val today = input.now.atZone(zone).toLocalDate()
-        val done = input.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        val done = input.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
         if (done.isEmpty()) return null
         val first = done.minOf { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
         val start = input.period.days?.let { today.minusDays(it - 1) } ?: first

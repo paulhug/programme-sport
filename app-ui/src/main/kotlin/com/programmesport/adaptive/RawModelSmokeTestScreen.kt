@@ -172,7 +172,11 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                     clipboard.setText(AnnotatedString(report))
                     copied = true
                 }
-                if (copied) Empty("Résultat copié.")
+                Secondary("Copier le diagnostic sans les textes") {
+                    clipboard.setText(AnnotatedString(RawInferenceReport.formatRedacted(metrics)))
+                    copied = true
+                }
+                if (copied) Empty("Résultat copié. Pour le transmettre, utilisez la copie sans les textes.")
             }
         }
 
@@ -194,6 +198,7 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                 )
                 SelectionContainer { Text(comparison, Modifier.testTag("raw-smoke-comparison")) }
                 Secondary("Copier le comparatif") { clipboard.setText(AnnotatedString(comparison)) }
+                Empty("Le comparatif contient des extraits de réponse. Ne le transmettez pas.")
                 TextButton({ runs.clear() }) { Text("Repartir de zéro") }
             }
         }

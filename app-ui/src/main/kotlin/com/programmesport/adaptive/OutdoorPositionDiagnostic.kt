@@ -16,6 +16,9 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import com.programmesport.*
 import java.util.Locale
 
+internal fun positionDiagnosticOffered(locationEnabled: Boolean, diagnosticsEnabled: Boolean) =
+    locationEnabled && diagnosticsEnabled
+
 /** An opt-in measurement, never an export or a saved state. References are supplied by the
  * person (known point / another app read at the same place), not fabricated by this application. */
 internal class OutdoorPositionProbe {
@@ -83,6 +86,20 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Fournisseur Android : ${m.raw.provider ?: "non fourni"} · âge monotone ${m.ageMs} ms · permission ${m.permission}")
                 Text("Coordonnées Android acceptées : ${coord(m.raw.point)}")
                 Text("Rayon Android estimé : ${metres(m.raw.accuracyM)} ; aucune garantie de position réelle.")
+                if (m.raw.accuracyM == null) Text("Aucun rayon annoncé. L'absence de précision n'est pas un écart de zéro.")
+                m.markerDistanceM?.let { gap ->
+                    val radius = m.raw.accuracyM
+                    Text(when {
+                        radius == null -> "Écart du marqueur ${metres(gap)}. Sans rayon, il n'est pas classé comme une erreur de capteur."
+                        gap <= radius -> "L'écart du marqueur tient dans le rayon annoncé. Ce rayon ne prouve pas que le terrain est là."
+                        else -> "L'écart du marqueur dépasse le rayon annoncé. Ce rayon ne l'explique pas."
+                    })
+                }
+                m.projection?.rendered?.let { shown ->
+                    val swapped = GeoPoint(shown.lon, shown.lat)
+                    if (swapped.valid() && RouteMath.distance(m.raw.point, swapped) <= 0.05 && RouteMath.distance(m.raw.point, shown) > 1000.0)
+                        Text("Latitude et longitude du marqueur semblent inversées. Aucun point de remplacement n'est calculé.")
+                }
                 Text("Marqueur transmis au renderer : ${coord(m.projection?.rendered)} · écart ${metres(m.markerDistanceM)}")
                 Text("Caméra : ${coord(m.projection?.camera)} · orientation ${m.projection?.bearing ?: "inconnue"} · zoom ${m.projection?.zoom ?: "inconnu"}")
                 Text("Projection native : pixels ${m.projection?.x ?: "?"}, ${m.projection?.y ?: "?"} · aller-retour ${metres(m.projectionRoundTripM)}")

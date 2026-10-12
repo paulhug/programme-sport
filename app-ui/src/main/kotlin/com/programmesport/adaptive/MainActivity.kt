@@ -659,6 +659,11 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                                 else "Retour aux exercices",
                                 // Depuis la séance en cours : l'explorateur suit le tempo prescrit de cet exercice.
                                 tempo = state.live?.takeIf { liveOpen && chosenPlan == null }?.plan?.steps?.firstOrNull { it.exercise == exercise.id }?.tempo,
+                                // Famille 12 : la fiche dit la dose de la séance d'où l'on vient (aperçu ou séance en cours) et
+                                // l'étape d'apprentissage tirée du journal. Le produit nomme l'état `liveOpen` (Claude : `liveVisible`).
+                                pack = vm.pack,
+                                sessionStep = (chosenPlan ?: state.live?.takeIf { liveOpen }?.plan)?.steps?.firstOrNull { it.exercise == exercise.id },
+                                activities = state.activities,
                                 onBack = returnFromDetail,
                             )
                         }

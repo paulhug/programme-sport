@@ -92,4 +92,8 @@ data class PlaceResult(
     val point: GeoPoint,
     val city: String? = null,
     val kind: String? = null,
+    /** Catégories IGN déjà reçues. Jamais déduites du nom. */
+    val categories: List<String> = emptyList(),
+    /** Champ `type` du géocodeur (`housenumber`, `municipality`, `street`, `locality`). */
+    val ignType: String? = null,
 )

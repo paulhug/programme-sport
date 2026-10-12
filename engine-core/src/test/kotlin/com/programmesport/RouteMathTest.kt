@@ -16,6 +16,17 @@ class RouteMathTest {
         assertEquals(listOf("Stade A", "Parc B"), places.map { it.label })
         assertEquals(listOf("Lille", "Lille"), places.map { it.city })
     }
+
+    @Test fun aWaterCategoryIsKeptAndNotInventedFromTheName() {
+        val places = RouteMath.parsePlaces("""{"features":[
+            {"geometry":{"type":"Point","coordinates":[6.81,44.61]},"properties":{"name":"Lac Sainte-Anne","city":"Ceillac","type":"poi","_type":"poi","category":["lac","hydrographie"]}},
+            {"geometry":{"type":"Point","coordinates":[6.78,44.66]},"properties":{"label":"12 rue de la Gare","city":"Ceillac","type":"housenumber","_type":"address"}}
+        ]}""")
+        assertEquals(listOf("lac", "hydrographie"), places[0].categories)
+        assertEquals("poi", places[0].ignType)
+        assertEquals(emptyList<String>(), places[1].categories)
+        assertEquals("housenumber", places[1].ignType)
+    }
     private val origin = GeoPoint(48.8674, 2.3637) // public Place de la République, Paris
     private val request = RouteRequest(origin, distanceM = 2500.0, paceSecondsPerKm = 360)
 

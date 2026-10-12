@@ -155,7 +155,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
     var faultName by rememberSaveable(motion.exerciseId) { mutableStateOf<String?>(null) }
     val fault = faultName?.let { n -> motion.faults.firstOrNull { it.name == n } }
     val scope = rememberCoroutineScope()
-    val turn = remember { Animatable(0f) }
+    val turn = remember(reducedMotion) { Animatable(0f) }
     // Une répétition au tempo du guide (repères, jamais une prescription) ; jamais en mouvement réduit.
     // Un guide illisible ne retire que la lecture au tempo, jamais la 3D.
     val timeline = remember(motion.exerciseId) { runCatching { Guides.of(motion.exerciseId)?.let { RepTimeline.of(it) } }.getOrNull() }
@@ -177,7 +177,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
         if (reducedMotion) { yaw = to.yawDeg; pitch = to.pitchDeg; return }
         scope.launch {
             turn.snapTo(0f)
-            turn.animateTo(1f, tween(420)) { val o = Orbit3D.between(from, to, value); yaw = o.yawDeg; pitch = o.pitchDeg }
+            if (!reducedMotion) turn.animateTo(1f, tween(420)) { val o = Orbit3D.between(from, to, value); yaw = o.yawDeg; pitch = o.pitchDeg }
         }
     }
 

@@ -115,18 +115,7 @@ object RouteMath {
         require(points.size in 2..17 && points.all { it.valid() })
         if (travel == TravelMode.BIKE) return BicycleRoutes.url(points, mode)
         fun point(p: GeoPoint) = "${p.lon},${p.lat}"
-        val constraints =
-            when (mode) {
-                RunMode.ROAD ->
-                    listOf("sentier", "chemin", "escalier").map { value ->
-                        """{"constraintType":"banned","key":"nature","operator":"=","value":"$value"}"""
-                    }
-                RunMode.TRAIL ->
-                    listOf(
-                        """{"constraintType":"prefer","key":"cpx_classement_administratif","operator":"=","value":"chemin_rural"}"""
-                    )
-                else -> emptyList()
-            }
+        val constraints = footConstraints(mode, travel)
         val params =
             linkedMapOf(
                 "resource" to "bdtopo-pgr",
@@ -145,6 +134,26 @@ object RouteMath {
             )
         if (constraints.isNotEmpty()) params["constraints"] = constraints.joinToString("|")
         return "https://data.geopf.fr/navigation/itineraire?" + query(params)
+    }
+
+    /**
+     * Contraintes acceptées par `bdtopo-pgr` (GetCapabilities lu le 12/10/2026, SHA `15d8b15`).
+     * `nature` n'accepte que `banned`. Un `prefer` sur `nature=sentier` est rejeté (HTTP 400).
+     * Marche et trail envoient `prefer` sur `importance=6` : la BD TOPO réserve cette valeur aux tronçons non carrossables.
+     * Les routes ne sont pas interdites. Le service peut garder la même géométrie.
+     * Ce n'est pas une garantie de sentier ni un avis de sécurité.
+     * Course et vélo sur route continuent d'exclure sentier, chemin et escalier. Le vélo part vers BRouter avant cet appel.
+     */
+    fun footConstraints(mode: RunMode, travel: TravelMode): List<String> {
+        if (travel == TravelMode.BIKE) return emptyList()
+        fun ban(value: String) =
+            """{"constraintType":"banned","key":"nature","operator":"=","value":"$value"}"""
+        val preferNonCarriage = """{"constraintType":"prefer","key":"importance","operator":"=","value":6}"""
+        return when {
+            mode == RunMode.ROAD -> listOf("sentier", "chemin", "escalier").map(::ban)
+            mode == RunMode.TRAIL || travel == TravelMode.WALK -> listOf(preferNonCarriage)
+            else -> emptyList()
+        }
     }
 
     private fun JsonObject.str(key: String) = this[key]?.jsonPrimitive?.contentOrNull
@@ -216,7 +225,7 @@ object RouteMath {
             if (d.isFinite() && d > 0) {
                 terrain+=RouteTerrain(nature ?: "Nature non renseignée",d,access.takeIf { it.isNotBlank() })
                 if (nature != null) known += d
-                if (nature in setOf("sentier", "chemin", "route_empierree", "route_empierrée"))
+                if (nature != null && RouteNetworkRank.wayClass(nature) == RouteNetworkRank.WayClass.FOOT)
                     trails += d
             }
         }
@@ -252,8 +261,13 @@ object RouteMath {
                         add("La distance souhaitée n’a pas été atteinte à 10 % près.")
                     if (request.mode == RunMode.TRAIL && (ratio == null || ratio < .5))
                         add("La majorité de chemins souhaitée n’est pas confirmée pour ce tracé.")
-                    val roadM = terrain.filter { it.nature.lowercase(Locale.ROOT).startsWith("route_à_") || it.nature.lowercase(Locale.ROOT).startsWith("route_a_") || it.nature.lowercase(Locale.ROOT) in setOf("bretelle", "rond-point", "rond_point") }.sumOf { it.distanceM }
+                    val roadM = terrain.filter { RouteNetworkRank.wayClass(it.nature) == RouteNetworkRank.WayClass.CARRIAGE }.sumOf { it.distanceM }
+                    val gravelM = terrain.filter { RouteNetworkRank.wayClass(it.nature) == RouteNetworkRank.WayClass.GRAVEL }.sumOf { it.distanceM }
                     if (roadM > 0) add("${number(roadM / 1000)} km de voirie routière identifiée ; trottoirs, accotements, trafic et visibilité non évalués.")
+                    if (gravelM > 0) add("${number(gravelM / 1000)} km de route empierrée : ni sentier ni chemin. Accès et revêtement non détaillés par cette ligne.")
+                    val prefersFoot = request.mode == RunMode.TRAIL || (request.travel == TravelMode.WALK && request.mode != RunMode.ROAD)
+                    if (prefersFoot)
+                        add("Préférence demandée : importance 6 (BD TOPO, tronçons non carrossables). Les routes ne sont pas exclues. Le service peut renvoyer la même route ; ce n'est pas une appréciation de sécurité.")
                     add("Difficulté technique des sentiers non évaluée par cette source ; balisage, ouverture et praticabilité ne sont pas garantis.")
                 },
         )
@@ -287,6 +301,12 @@ object RouteMath {
                         point,
                         textValue("city"),
                         props.str("_type"),
+                        categories = when (val value = props["category"]) {
+                            is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.take(80)?.takeIf { name -> name.isNotEmpty() } }.take(12)
+                            is JsonPrimitive -> listOfNotNull(value.contentOrNull?.trim()?.take(80)?.takeIf { it.isNotEmpty() })
+                            else -> emptyList()
+                        },
+                        ignType = textValue("type"),
                     )
                 }
                     .getOrNull()
