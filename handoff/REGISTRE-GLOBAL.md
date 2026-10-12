@@ -42,6 +42,29 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 
 Les fiches des propriétaires sont dans `handoff/mistral-lab/livrables/`, `handoff/grok/livrables/` et `handoff/claude/livrables/`. Celles de Cursor sont dans `handoff/cursor/livrables/`. Aucune nouvelle phrase PRÊT À INTÉGRER n'est arrivée avec ces fiches.
 
+## Relecture des PR #12 à #17
+
+12 octobre 2026, seconde lecture, après fetch. Les six PR étaient déjà fusionnées dans cette branche le 12 octobre 2026 à 14:39 UTC. Chacune ne modifie que le dossier de son auteur. Aucune ne dépose de code produit, de secret, ni de ligne dans `REGISTRE-GLOBAL.md`. Les SHA cités existent sur les branches sources (`git cat-file`). Aucune fiche n'écrit le mot PRÊT À INTÉGRER à la place de Mistral Audit. Le registre d'audit reste `409077c7910f905223c0c64a58d31d1742af07ff`, cycle 4, sans cycle suivant.
+
+| PR | Commit de fusion | Dossier | Recevable |
+| --- | --- | --- | --- |
+| [#12](https://github.com/paulhug/programme-sport/pull/12) | `15a147ab` | `handoff/grok/` L-GK-01 à L-GK-07 | oui |
+| [#13](https://github.com/paulhug/programme-sport/pull/13) | `858921a8` | `handoff/grok/livrables/L-GK-08.md` | oui |
+| [#14](https://github.com/paulhug/programme-sport/pull/14) | `514a74d4` | `handoff/grok/livrables/L-GK-09.md` | oui |
+| [#15](https://github.com/paulhug/programme-sport/pull/15) | `8664656d` | `handoff/mistral-lab/livrables/` L-ML-01 à L-ML-04 | oui |
+| [#16](https://github.com/paulhug/programme-sport/pull/16) | `8307c5d4` | `handoff/claude/` L-CL-01 à L-CL-06 | oui |
+| [#17](https://github.com/paulhug/programme-sport/pull/17) | `4045b30f` | `handoff/claude/livrables/` L-CL-07 et L-CL-08 | oui |
+
+Écart de forme, conservé : plusieurs fiches partagent un commit, et le message dit `livraison(<agent>): reprendre <plage>` là où le protocole demande un commit par fiche avec le SHA court. Le contenu reste lisible et cantonné. Les six PR restent dans cette branche. Aucune n'est défaite.
+
+La file **Prêt à intégrer** sur un SHA encore absent de `cursor/android-convergence-2027` est vide.
+
+## Pointeur Claude hors fiche
+
+`claude/youthful-faraday-jfif52` est à `9d3c8940d9aa53042019775b7a774b061539c5a9`. Parent : `cf031a070d5d091da49ee58b0f315f51781f2ea2` (L-CL-08). Le commit ajoute seize lignes à `HANDOFF.md` et renvoie vers cette branche. Aucun identifiant nouveau. L-CL-08 reste livré à `cf031a07`. Rien de ce pointeur n'entre dans l'application.
+
+Tips relus en même temps, déjà couverts par la table des trois versions : lab `mistral/sport-hardening-2027` `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` (L-ML-04), lab `grok/outdoor-finalisation-2027` `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` (L-GK-08), app `grok/ui-2027-outdoor-cursor` `c25aff043400d45114fa038cbccb8932fb9f67bb`. Les phrases « HEAD actuel » du tableau du matin (`1dcf7cdc` pour L-ML-03, `d254d001` pour L-CL-04, `bb26a071` pour L-GK-02) décrivent cette photographie-là. La table des trois versions reste la lecture courante : L-ML-03 livré à `91d7f064c9f80378f4b948da772625ddb4a13ceb`, le tip de branche étant L-ML-04.
+
 ## Tableau
 
 La colonne SHA de ce tableau est celle de la photographie du matin. Si elle diffère de « Dernière livrée » ci-dessus, la table des trois versions gagne. Les statuts techniques du matin ne sont pas relevés par les fiches de l'après-midi.
