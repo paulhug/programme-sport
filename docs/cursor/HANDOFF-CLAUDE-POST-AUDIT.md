@@ -33,3 +33,44 @@ inférieur à 411 × 891 dp) et `onASmallScreenWithLargeTextTheThumbRowStaysOneL
 **À vérifier par Cursor sur Android** : Robolectric `Training2027JourneyTest` ; Galaxy à une main (pouce droit puis
 gauche), police maximale et taille d'affichage maximale ; TalkBack : ordre haut → bas, « Diminuer / Augmenter » sur la
 rangée, « Mettre la séance en pause ».
+
+## D1 — séances enchaînées (HYROX, multisport) : partition et séance
+
+**Fichiers** :
+- `experience-2027/…/training/ChainedSession.kt` (nouveau) : `ChainedPhase`, `ChainedTransition`, `ChainedPlan`
+  (validé à la construction : phases 1 à N, chaque étape dans une seule phase, transitions entre phases successives, durée
+  seulement avec sa base), `ChainedPlans.transitionFr` ;
+- `experience-2027/…/training/SessionScore.kt` : `BeatKind.TRANSITION`, `ScoreBeat.transition`, `ScorePhase`,
+  `ScoreMoment.phaseFr`, `SessionScore.phases / chain / unknownTransitions / phaseAt`,
+  `SessionScores.of(blocks, chain = null)` ;
+- `app-ui/…/adaptive/SessionScore2027.kt` : `ScoreLayout` (encoche fixe hors échelle pour une transition inconnue),
+  hachures, tons alternés, repère de phase, puces `…-phase-<id>`, instant `…-phase`, action TalkBack « Phase suivante » ;
+- `app-ui/…/adaptive/TrainingPages2027.kt` : `TrainingPreview2027(…, chain = null)`, `PhaseHeader`
+  (`training-preview-phase-<id>`, `training-preview-transition-<id>`) ;
+- `app-ui/…/adaptive/Training2027.kt` : `TrainingLive2027(…, chain = null)` — rail par phase, `training-phase`,
+  `training-chain-transition` ;
+- banc : `tools/v2/compose-check/desk/ChainedRender.kt` (`RENDER_MAIN=demo2027.ChainedRenderKt`) ; tests
+  `SessionScoreTest` (+2), `TrainingDemo.hyrox` / `hyroxChain`, `Training2027JourneyTest` (+2).
+
+**Raccord** (quand les adaptateurs de Mistral Lab arrivent) : `TrainingPreviewHost` et `TrainingLiveHost` passent
+`chain = adaptateur(plan)` ; sans adaptateur, `null` : écrans strictement inchangés. Aucun autre hôte touché, aucune
+donnée écrite (une durée de transition **réalisée** demanderait une capacité de journal — demande, pas décision).
+
+**Contrat pour Mistral Lab** : produire `Plan` + `ChainedPlan` depuis `HyroxPrograms.Report` et
+`MultisportContract.MultisportSession` ; `plannedSeconds` seulement avec `basisFr` ; `metricFr` dans l'unité de la
+discipline ; `chainedNoteFr` depuis `isChained`. Le bilan `ChainedSummary2027` lit les mêmes phases.
+
+**Tests exécutés** : JVM `experience-2027` (dont `aChainedSessionKeepsItsPhasesAndNeverInventsATransition`,
+`aChainedPlanRefusesInventedOrIncoherentTransitions`) ; banc desktop `Training2027JourneyTest`
+(`aChainedSessionSaysItsPhasesAndNeverInventsATransition`, `thePreviewOfAChainedSessionShowsPhasesAndHonestTransitions`),
+parcours complets, `types`, `types-host` ; rendus `ChainedRenderKt` (aperçu, phase choisie, en-têtes, séance,
+transition fondée, transition inconnue). Chiffres exacts : message de commit.
+
+**À vérifier par Cursor sur Android** : Robolectric des deux parcours ; Galaxy : partition à 360 dp et police 200 %
+(puces à la ligne), TalkBack « Phase suivante ».
+
+## Écarts connus, non traités dans ces lots
+
+- **CL-11 (mineur)** : une étape de course ou de marche affiche « Poids du corps » comme charge (formateur commun
+  `Prescriptions.loadFr`), dans l'aperçu et la séance. Vrai mais inutile ; à corriger dans le formateur, avec toutes
+  les surfaces qui le lisent, sur un lot dédié.

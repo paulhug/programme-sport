@@ -131,6 +131,8 @@ internal fun TrainingLive2027(
     now: () -> Long = System::currentTimeMillis,
     /** Réduire la séance (WC-G46-TRAINING-01) : retour au reste de l'application, séance conservée et reprise par la barre. */
     minimize: (() -> Unit)? = null,
+    /** Séance enchaînée (D1) : phases au rail et au focus, transitions dites ; `null` = séance ordinaire, inchangée. */
+    chain: ChainedPlan? = null,
 ) {
     var selected by rememberSaveable(scene.sessionId) { mutableStateOf<String?>(null) }
     var toolsOpen by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
@@ -158,7 +160,7 @@ internal fun TrainingLive2027(
     val large = largeText()
     val top: @Composable () -> Unit = {
         TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, send, minimize) { toolsOpen = true }
-        TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
+        TrainingRail(scene, selected, chain) { id -> selected = if (selected == id) null else id }
     }
     Column(Modifier.fillMaxSize().testTag("training-live")) {
         if (!large) top()
@@ -179,9 +181,9 @@ internal fun TrainingLive2027(
                     transitionSpec = { if (motion) fadeIn(tween(220)) togetherWith fadeOut(tween(120)) else EnterTransition.None togetherWith ExitTransition.None }) { f ->
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         when (f) {
-                            is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, busy, send, openExercise, inventory, now)
-                            is Focus.Rest -> RestFocus(f, scene, timers, busy, send, openExercise, now)
-                            is Focus.Transition -> TransitionFocus(f, scene, busy, send, openExercise)
+                            is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, busy, send, openExercise, inventory, now, chain)
+                            is Focus.Rest -> RestFocus(f, scene, timers, busy, send, openExercise, now, chain)
+                            is Focus.Transition -> TransitionFocus(f, scene, busy, send, openExercise, chain)
                             is Focus.Paused -> PausedFocus(f, elapsedFr)
                             is Focus.AllDone -> AllDoneFocus(f, scene, busy, send)
                             is Focus.Closed -> Text(if (f.complete) "Séance terminée." else "Séance arrêtée : seul le réalisé est compté.",
@@ -283,7 +285,7 @@ private fun ProgressLine(scene: LiveScene) {
 }
 
 @Composable
-private fun TrainingRail(scene: LiveScene, selected: String?, select: (String) -> Unit) {
+private fun TrainingRail(scene: LiveScene, selected: String?, chain: ChainedPlan?, select: (String) -> Unit) {
     val scroll = rememberScrollState()
     val motion = rememberForegroundMotion()
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -317,7 +319,9 @@ private fun TrainingRail(scene: LiveScene, selected: String?, select: (String) -
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(color.copy(alpha = if (faded) .35f else 1f)))
-                    Text("${i + 1} · ${LiveSessions.blockShortFr(step.block)}", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    // Séance enchaînée : la phase remplace le bloc (« 3 · Course 2 »).
+                    Text("${i + 1} · ${chain?.phaseOf(step.id)?.titleFr ?: LiveSessions.blockShortFr(step.block)}", style = SportType.overline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(step.nameFr, style = MaterialTheme.typography.bodySmall, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -416,11 +420,19 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
 
 @Composable
 private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit, scene: LiveScene, timers: TimerReader, busy: Boolean,
-    send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long) {
+    send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long, chain: ChainedPlan? = null) {
     val step = f.step
     val color = blockColor(step.block)
     Column(Modifier.testTag("training-work"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline(listOfNotNull(f.stageFr, step.preparesFr?.let { "prépare $it" }).joinToString(" · "))
+        // Séance enchaînée (D1) : la phase et sa propre métrique, jamais une moyenne de séance.
+        chain?.phaseOf(step.id)?.let { p ->
+            Column(Modifier.semantics(mergeDescendants = true) { }.testTag("training-phase")) {
+                Text(chain.positionFr(p), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                p.metricFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
+                p.chainedNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
         Text(step.nameFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clickable { openExercise(step.exerciseId) }.semantics { heading() }.testTag("training-exercise"))
         LabelAndTrailing(Modifier.fillMaxWidth(), labelShare = 1f, label = {
@@ -631,7 +643,7 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
 
 @Composable
 private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy: Boolean, send: (TrainingCommand) -> Unit,
-    openExercise: (String) -> Unit, now: () -> Long) {
+    openExercise: (String) -> Unit, now: () -> Long, chain: ChainedPlan? = null) {
     val tick = rememberTick(now = now)
     val remaining = f.timer?.let { t -> tick.let { timers.remainingMillis(t) } }
     TimerEndCue(f.timer, remaining, rest = true)
@@ -646,7 +658,27 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
             else -> "Rien n'avance tout seul : la suite attend votre signal."
         }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("training-rest-state"))
         LastSetRow(scene, busy, send)
+        // Une phase qui finit sur un repos : la transition vers la suivante se dit déjà ici.
+        chainTransition(chain, f.next)?.let { ChainTransitionNote(chain!!, it) }
         f.next?.let { NextCard(it, openExercise) }
+    }
+}
+
+/** La transition de phase (D1) vers l'étape [next], si elle ouvre une nouvelle phase d'une séance enchaînée. */
+private fun chainTransition(chain: ChainedPlan?, next: NextUp?): ChainedTransition? {
+    val id = next?.step?.id ?: return null
+    val phase = chain?.phaseOf(id)?.takeIf { it.stepIds.first() == id && it.order > 1 } ?: return null
+    return chain.phases.firstOrNull { it.order == phase.order - 1 }?.let { chain.after(it.id) }
+}
+
+@Composable
+private fun ChainTransitionNote(chain: ChainedPlan, transition: ChainedTransition) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(ChainedPlans.transitionFr(chain, transition), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.testTag("training-chain-transition"))
+        Text(if (transition.plannedSeconds != null) "Repère, pas un compte à rebours : le chrono de séance continue."
+            else "Aucun repère de durée : prenez le temps qu'il faut, le chrono de séance continue.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -678,10 +710,15 @@ private fun NextCard(next: NextUp, openExercise: (String) -> Unit) {
 }
 
 @Composable
-private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit) {
+private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit,
+    chain: ChainedPlan? = null) {
+    // Changement de phase d'une séance enchaînée (D1) : la transition est dite, avec sa durée fondée comme simple repère,
+    // ou « durée inconnue » ; aucun compte à rebours ne presse, le chrono de séance continue.
+    val transition = chainTransition(chain, f.next)
     Column(Modifier.fillMaxWidth().testTag("training-transition"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline("Transition")
-        Text("Installez-vous. Rien n'est validé tant que vous ne le dites pas.", style = MaterialTheme.typography.bodyLarge)
+        if (chain != null && transition != null) ChainTransitionNote(chain, transition)
+        else Text("Installez-vous. Rien n'est validé tant que vous ne le dites pas.", style = MaterialTheme.typography.bodyLarge)
         LastSetRow(scene, busy, send)
         f.next?.let { next ->
             NextCard(next, openExercise)

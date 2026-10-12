@@ -39,6 +39,7 @@ class Training2027JourneyTest {
     private val exercises = listOf(
         exercise("arm_circle", "Cercles de bras", "mobility"), exercise("bench", "Développé couché"),
         exercise("db_row", "Tirage haltère"), exercise("plank", "Gainage", "core"),
+        exercise("run", "Course", "run"), exercise("wall_ball", "Lancers de wall ball"),
     ).associateBy { it.id }
     private fun step(id: String, ex: String, block: Block, sets: Int, reps: Int? = null, seconds: Int? = null,
         load: Load = Load(LoadKind.BODYWEIGHT), rest: Int, rir: Int? = null) =
@@ -50,9 +51,21 @@ class Training2027JourneyTest {
         step("p", "plank", Block.CORE, 1, seconds = 40, rest = 0),
     ))
 
+    /** Séance enchaînée de démonstration (D1) : course → station → course ; une transition fondée, une inconnue. */
+    private val chainedPlan = Plan("hyrox", "Course et stations (démonstration)", "hyrox", listOf(
+        Step("h1", "run", Block.MAIN, 1, seconds = 240, rest = 0, paceLow = 330, paceHigh = 345, instruction = "Courir.", purpose = "Démonstration"),
+        step("h2", "wall_ball", Block.MAIN, 1, reps = 15, rest = 0),
+        Step("h3", "run", Block.MAIN, 1, seconds = 240, rest = 0, paceLow = 330, paceHigh = 345, instruction = "Courir.", purpose = "Démonstration"),
+    ))
+    private val chain = ChainedPlan(listOf(
+        ChainedPhase("p1", 1, "run", "Course 1", listOf("h1"), "5:30 à 5:45 /km"),
+        ChainedPhase("p2", 2, "hyrox", "Station · Wall ball", listOf("h2")),
+        ChainedPhase("p3", 3, "run", "Course 2", listOf("h3"), "5:30 à 5:45 /km"),
+    ), listOf(ChainedTransition("p1", "p2", 30, "objectif explicite")))
+
     /** Le journal en mémoire : le vrai réducteur, une horloge de démonstration. */
-    private inner class Store {
-        var session by mutableStateOf(SessionReducer.start("s", plan, T0))
+    private inner class Store(start: Plan = plan) {
+        var session by mutableStateOf(SessionReducer.start("s", start, T0))
         var cue by mutableStateOf<Pair<Long, Cue>?>(null)
         // Horloge de démonstration lue par l'écran : la changer redessine, comme le ferait le minuteur d'affichage.
         var wall by mutableLongStateOf(T0)
@@ -77,7 +90,7 @@ class Training2027JourneyTest {
     }
 
     private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null,
-        fontScale: Float = 1f, frame: androidx.compose.ui.unit.DpSize? = null) = compose.setContent {
+        fontScale: Float = 1f, frame: androidx.compose.ui.unit.DpSize? = null, chain: ChainedPlan? = null) = compose.setContent {
         val d = androidx.compose.ui.platform.LocalDensity.current
         CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fontScale)) {
         androidx.compose.foundation.layout.Box(frame?.let { androidx.compose.ui.Modifier.size(it) } ?: androidx.compose.ui.Modifier) {
@@ -87,7 +100,7 @@ class Training2027JourneyTest {
                 LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, BOOT))),
                 store.timers, busy = false, send = store::send, openExercise = {},
                 tools = TrainingTools(pain = pain, timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }),
-                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize)
+                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize, chain = chain)
             else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
                 onClose = {}, openExercise = {}, send = store::send,
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
@@ -274,6 +287,44 @@ class Training2027JourneyTest {
         compose.onNodeWithContentDescription("Mettre la séance en pause").assertExists()
         compose.onNodeWithTag("training-thumb-plus").performClick()
         assertEquals("9", text("training-reps-value"))
+    }
+
+    /** D1 : chaque phase garde sa métrique ; une transition fondée est un repère, une inconnue le reste. */
+    @Test fun aChainedSessionSaysItsPhasesAndNeverInventsATransition() {
+        val store = Store(chainedPlan); show(store, chain = chain)
+        compose.onNodeWithTag("training-phase").assertTextContains("Phase 1 sur 3 · Course 1", substring = true)
+        compose.onNodeWithTag("training-phase").assertTextContains("5:30 à 5:45 /km", substring = true)
+        assertUnder("training-rail-h3", "3 · Course 2")
+        bottom("training-validate")
+        compose.onNodeWithTag("training-chain-transition").assertTextEquals("Transition Course 1 → Station · Wall ball · 30 s (objectif explicite)")
+        bottom("training-ready")
+        compose.onNodeWithTag("training-phase").assertTextContains("Phase 2 sur 3 · Station · Wall ball", substring = true)
+        bottom("training-validate")
+        compose.onNodeWithTag("training-chain-transition").assertTextEquals("Transition Station · Wall ball → Course 2 · durée inconnue")
+        assertTrue("Aucune durée de transition écrite dans la séance", store.session.actual.none { it.step.startsWith("p") })
+    }
+
+    /** Une phase qui finit sur un repos annonce déjà la transition vers la suivante. */
+    @Test fun aPhaseEndingOnARestAlreadySaysTheTransition() {
+        val withRest = chainedPlan.copy(steps = chainedPlan.steps.map { if (it.id == "h1") it.copy(rest = 60) else it })
+        val store = Store(withRest); show(store, chain = chain)
+        bottom("training-validate")
+        compose.onNodeWithTag("training-rest").assertExists()
+        compose.onNodeWithTag("training-chain-transition").assertTextEquals("Transition Course 1 → Station · Wall ball · 30 s (objectif explicite)")
+    }
+
+    @Test fun thePreviewOfAChainedSessionShowsPhasesAndHonestTransitions() {
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                TrainingPreview2027(PlanPreviews.of(chainedPlan, exercises), busy = false, error = null, onStart = {}, onDismiss = {}, openExercise = {}, chain = chain)
+            }
+        }
+        compose.onNodeWithTag("training-preview-phase-p2").performScrollTo().assertTextContains("Phase 2 sur 3", substring = true, ignoreCase = true)
+        compose.onNodeWithTag("training-preview-transition-p2").assertTextEquals("Transition Course 1 → Station · Wall ball · 30 s (objectif explicite)")
+        compose.onNodeWithTag("training-preview-transition-p3").assertTextContains("durée inconnue", substring = true)
+        compose.onNodeWithTag("training-preview-score-share").assertTextContains("1 transition de durée inconnue, non comptée", substring = true)
+        compose.onNodeWithTag("training-preview-score-phase-p3").performScrollTo().performClick()
+        assertEquals("Phase 3 sur 3 · Course 2", text("training-preview-score-phase"))
     }
 
     @Test fun thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap() {
