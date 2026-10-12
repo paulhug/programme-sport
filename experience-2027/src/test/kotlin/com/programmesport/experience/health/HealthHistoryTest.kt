@@ -55,7 +55,7 @@ class HealthHistoryTest {
         assertEquals(HistoryResolution.YEAR, s.resolutions.single { it.recommended }.resolution)
         val day = s.resolutions.single { it.resolution == HistoryResolution.DAY }
         assertFalse(day.enabled)
-        assertTrue(day.whyNotFr!!, day.whyNotFr!!.endsWith("jours : choisissez d'abord une période plus courte"))
+        assertEquals("2110 jours sur cette période : ouvrez un mois pour lire ses jours", day.whyNotFr)
         assertEquals(HistoryResolution.DAY, HealthHistory.recommended(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30)))
         assertEquals(HistoryResolution.MONTH, HealthHistory.recommended(LocalDate.of(2024, 1, 1), LocalDate.of(2026, 9, 30)))
         val crumbs = HealthHistory.breadcrumb(Crumb("Tout l'historique", LocalDate.of(2021, 1, 1), today, HistoryResolution.YEAR),
@@ -67,7 +67,8 @@ class HealthHistoryTest {
         assertEquals("Lecture de l'archive : 120 000 enregistrements parcourus…", HealthHistory.scene(input(HistoryRead.Reading(120_000))).statusFr)
         val refused = HealthHistory.scene(input(HistoryRead.Refused))
         assertTrue(refused.retry)
-        assertTrue(refused.statusFr!!.contains("choisissez une échelle plus large"))
+        assertTrue(refused.statusFr!!, refused.statusFr!!.startsWith("Lecture interrompue : l'archive a changé"))
+        assertFalse("une archive modifiée n'est pas une période trop dense", refused.statusFr!!.contains("dense") || refused.statusFr!!.contains("Trop de mesures"))
         assertTrue(refused.columns.isEmpty())
         val empty = HealthHistory.scene(input(HistoryRead.Ready(emptyList())))
         assertTrue(empty.statusFr!!.contains("Ce n'est pas une valeur nulle"))
@@ -86,5 +87,74 @@ class HealthHistoryTest {
         assertTrue(sep.detailFr, sep.detailFr.endsWith("9000 pas par jour en moyenne sur 30 jours vérifiés, total $total"))
         assertNull(sep.low)
         assertTrue(s.legendFr.startsWith("Moyenne par jour des totaux journaliers vérifiés"))
+    }
+
+    // ---------------------------------------------------------------- Santé longitudinale (lot L-CL-12)
+
+    /** Trop dense : jamais une demi-lecture ; on dit où lire en entier, et on y va d'un geste. */
+    @Test fun aTooDenseReadOffersWhereToReadItWhole() {
+        val months = HealthHistory.scene(input(HistoryRead.TooDense, from = LocalDate.of(2024, 1, 1), resolution = HistoryResolution.MONTH))
+        assertTrue(months.statusFr!!, months.statusFr!!.startsWith("Trop de mesures sur cette période"))
+        assertEquals("Voir par année", months.fallbackFr)
+        assertEquals(HistoryResolution.YEAR, months.fallback!!.resolution)
+        assertEquals(LocalDate.of(2024, 1, 1), months.fallback!!.from)
+        assertFalse("un geste qui marche plutôt qu'un « Réessayer » qui échouera pareil", months.retry)
+        val years = HealthHistory.scene(input(HistoryRead.TooDense))
+        assertEquals("Ouvrir 2026", years.fallbackFr)
+        assertEquals(HistoryResolution.MONTH, years.fallback!!.resolution)
+        assertEquals(LocalDate.of(2026, 1, 1) to today, years.fallback!!.from to years.fallback!!.through)
+        assertTrue(years.columns.isEmpty())
+    }
+
+    /** L'échelle montrée est celle qui est choisie, même quand le fil d'Ariane reste « Tout l'historique ». */
+    @Test fun theSelectedScaleIsTheOneShownNotTheBreadcrumbs() {
+        val s = HealthHistory.scene(input(HistoryRead.Ready(emptyList()), from = LocalDate.of(2024, 1, 1), resolution = HistoryResolution.MONTH),
+            Crumb("Tout l'historique", LocalDate.of(2021, 1, 1), today, HistoryResolution.YEAR))
+        assertEquals(listOf(HistoryResolution.MONTH), s.resolutions.filter { it.selected }.map { it.resolution })
+    }
+
+    /** L'année et le mois en cours, la première année commencée en mars : dits incomplets, jamais comparés comme entiers sans le dire. */
+    @Test fun incompletePeriodsAreSaid() {
+        val s = HealthHistory.scene(input(HistoryRead.Ready(yearly), from = LocalDate.of(2021, 3, 4)))
+        assertEquals("depuis le 4 mars 2021", s.columns.first().partialFr)
+        assertTrue(s.columns.first().detailFr, s.columns.first().detailFr.endsWith("(période incomplète : depuis le 4 mars 2021)"))
+        assertEquals("en cours", s.columns.last().partialFr)
+        assertNull(s.columns.single { it.labelFr == "2024" }.partialFr)
+        val past = HealthHistory.scene(input(HistoryRead.Ready(yearly), through = LocalDate.of(2025, 6, 30)))
+        assertEquals("jusqu'au 30 juin 2025", past.columns.last().partialFr)
+        val daily = (1..11).map { d -> LocalDate.of(2026, 10, d).let { bucket("resting_heart_rate", "bpm", "samsung", it, it, 1, 56, 56, 56) } }
+        val days = HealthHistory.scene(input(HistoryRead.Ready(daily), from = LocalDate.of(2026, 10, 1), resolution = HistoryResolution.DAY))
+        assertEquals("aujourd'hui est en cours, les jours passés sont entiers", listOf("en cours"), days.columns.mapNotNull { it.partialFr })
+        assertNull("au jour, une mesure quotidienne seule ne produit pas un avertissement par jour", days.columns.last().compareFr)
+    }
+
+    /** Écart avec la période précédente : arrondi comme les valeurs, avec les effectifs ; rien sur trop peu de mesures. */
+    @Test fun aPeriodIsComparedWithThePreviousOneWithoutInventedPrecision() {
+        val s = HealthHistory.scene(input(HistoryRead.Ready(yearly)))
+        // 2024 (57) après un vide en 2023 : comparée à 2022 (59), la précédente qui a des mesures.
+        assertEquals("Écart avec 2022 : −2 bpm de moyenne (300 et 300 mesures).", s.columns.single { it.labelFr == "2024" }.compareFr)
+        assertEquals("Écart avec 2024 : −1 bpm de moyenne (300 et 300 mesures).", s.columns.single { it.labelFr == "2025" }.compareFr)
+        assertNull("la première n'a rien avant elle", s.columns.first().compareFr)
+        assertNull("un vide ne se compare pas", s.columns.single { it.labelFr == "2023" }.compareFr)
+        val thin = HealthHistory.scene(input(HistoryRead.Ready(listOf(
+            bucket("resting_heart_rate", "bpm", "samsung", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31), 2, 60, 58, 62),
+            bucket("resting_heart_rate", "bpm", "samsung", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), 300, 55, 50, 60)))))
+        assertEquals("Trop peu de mesures pour comparer avec 2025.", thin.columns.last().compareFr)
+        val same = HealthHistory.scene(input(HistoryRead.Ready(listOf(
+            bucket("resting_heart_rate", "bpm", "samsung", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31), 10, 60, 58, 62),
+            bucket("resting_heart_rate", "bpm", "samsung", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), 10, 60, 50, 70)))))
+        assertEquals("Écart avec 2025 : aucun à l'arrondi (10 et 10 mesures).", same.columns.last().compareFr)
+    }
+
+    /** Une quantité par intervalle ne se compare que sur des totaux journaliers vérifiés. */
+    @Test fun intervalQuantitiesCompareOnlyVerifiedDailyTotals() {
+        val s = HealthHistory.scene(input(HistoryRead.Ready(listOf(
+            bucket("steps", "count", "samsung", LocalDate.of(2026, 7, 1), LocalDate.of(2026, 7, 31), 2900, 300, 0, 2000),
+            bucket("steps", "count", "samsung", LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 31), 2900, 300, 0, 2000, verifiedTotal = 248_000, verifiedDays = 31),
+            bucket("steps", "count", "samsung", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30), 2800, 300, 0, 2000, verifiedTotal = 270_000, verifiedDays = 30),
+        )), from = LocalDate.of(2026, 7, 1), resolution = HistoryResolution.MONTH, metric = "steps", unit = "count"))
+        assertNull("juillet n'a pas de total vérifié : août ne s'y compare pas", s.columns.single { it.labelFr == "août" }.compareFr)
+        val sept = s.columns.single { it.labelFr == "sept" }.compareFr!!
+        assertTrue(sept, sept.startsWith("Écart avec août 2026 : +") && sept.endsWith("(30 et 31 jours vérifiés)."))
     }
 }

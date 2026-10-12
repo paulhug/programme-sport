@@ -61,7 +61,6 @@ internal fun HealthHistory2027(
     onBack: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val current = scene.breadcrumb.lastOrNull()
     val up = scene.breadcrumb.dropLast(1).lastOrNull()
     fun open(i: Int) {
         val c = scene.columns.getOrNull(i) ?: return
@@ -87,7 +86,7 @@ internal fun HealthHistory2027(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             scene.resolutions.forEach { r ->
-                FilterChip(selected = current?.resolution == r.resolution, onClick = { onResolution(r.resolution) }, enabled = r.enabled,
+                FilterChip(selected = r.selected, onClick = { onResolution(r.resolution) }, enabled = r.enabled,
                     label = { Text(r.resolution.labelFr) }, modifier = Modifier.testTag("health-history-res-${r.resolution.name.lowercase()}"))
             }
         }
@@ -103,10 +102,9 @@ internal fun HealthHistory2027(
             Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("health-history-status"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (status.startsWith("Lecture de l'archive")) LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(status, style = MaterialTheme.typography.bodyMedium)
-                if (scene.retry) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onRetry, Modifier.testTag("health-history-retry")) { Text("Réessayer") }
-                    up?.let { u -> TextButton({ onCrumb(u) }) { Text("Échelle plus large") } }
-                }
+                // Une seule action qui aboutit : lire en entier ailleurs (trop dense), sinon réessayer (archive modifiée).
+                scene.fallback?.let { f -> Button({ onCrumb(f) }, Modifier.heightIn(min = 48.dp).testTag("health-history-fallback")) { Text(scene.fallbackFr ?: f.labelFr) } }
+                if (scene.retry) OutlinedButton(onRetry, Modifier.heightIn(min = 48.dp).testTag("health-history-retry")) { Text("Réessayer") }
             }
         }
         if (scene.columns.isNotEmpty()) {
@@ -114,15 +112,21 @@ internal fun HealthHistory2027(
             val f = focus?.let { scene.columns.getOrNull(it) } ?: scene.columns.lastOrNull { it.count > 0 }
             f?.let { c ->
                 Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceVariant.copy(alpha = .5f), modifier = Modifier.fillMaxWidth().testTag("health-history-detail")) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(c.detailFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (c.count > 0) TextButton({ open(scene.columns.indexOf(c)) }, Modifier.testTag("health-history-open")) {
+                    // Grand texte : la lecture garde toute la largeur, « Ouvrir » passe dessous (jamais un paragraphe en colonne étroite).
+                    LabelAndTrailing(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp), labelShare = .72f, stackedEnd = true, label = {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(c.detailFr, style = MaterialTheme.typography.bodyMedium)
+                            c.compareFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-compare")) }
+                        }
+                    }) {
+                        if (c.count > 0) TextButton({ open(scene.columns.indexOf(c)) }, Modifier.heightIn(min = 48.dp).testTag("health-history-open")) {
                             Text(if (c.drill != null) "Ouvrir" else "La journée")
                         }
                     }
                 }
             }
-            Text(scene.legendFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(scene.legendFr + if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "",
+                style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-legend"))
         }
         scene.coverageFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-coverage")) }
         scene.summaryFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -179,22 +183,35 @@ private fun HistoryChart(scene: HistoryScene, focus: Int?, onFocus: (Int?) -> Un
                         c.count == 0L -> drawLine(colors.outline, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 2f,
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
                         c.low != null && c.high != null -> {
+                            // Période incomplète : plus pâle, moyenne en cercle creux (elle peut encore bouger).
+                            val partial = c.partialFr != null
                             val top = h * (1 - c.high!!); val bottom = h * (1 - c.low!!)
-                            drawRoundRect(colors.primary.copy(alpha = if (focus == i) .55f else .32f), Offset(cx - bw / 2, top), Size(bw, (bottom - top).coerceAtLeast(3f)), CornerRadius(bw / 2, bw / 2))
-                            c.mid?.let { m -> drawCircle(colors.primary, (bw / 2).coerceIn(2.5f, 6f), Offset(cx, h * (1 - m))) }
+                            drawRoundRect(colors.primary.copy(alpha = (if (focus == i) .55f else .32f) * (if (partial) .5f else 1f)), Offset(cx - bw / 2, top),
+                                Size(bw, (bottom - top).coerceAtLeast(3f)), CornerRadius(bw / 2, bw / 2))
+                            c.mid?.let { m -> val r = (bw / 2).coerceIn(2.5f, 6f)
+                                if (partial) drawCircle(colors.primary, r - 1f, Offset(cx, h * (1 - m)), style = androidx.compose.ui.graphics.drawscope.Stroke(2f))
+                                else drawCircle(colors.primary, r, Offset(cx, h * (1 - m))) }
                         }
                         c.mid != null -> {
                             val top = h * (1 - c.mid!!)
-                            drawRoundRect(colors.primary.copy(alpha = if (focus == i) 1f else .75f), Offset(cx - bw / 2, top), Size(bw, h - top), CornerRadius(5f, 5f))
+                            drawRoundRect(colors.primary.copy(alpha = (if (focus == i) 1f else .75f) * (if (c.partialFr != null) .45f else 1f)),
+                                Offset(cx - bw / 2, top), Size(bw, h - top), CornerRadius(5f, 5f))
                         }
                         else -> drawLine(colors.tertiary, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 3f)
                     }
                 }
             }
             // Graduations lisibles, alignées sur les lignes.
-            scene.yTicks.forEach { t ->
+            // Au-dessus de leur ligne, jamais sous le graphique (à 200 %, « 50 » recouvrait « janv »).
+            val tickH = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
+            // Une graduation qui chevaucherait la précédente (grand texte, graduations serrées) est omise ; sa ligne reste.
+            var below = (-1).dp
+            scene.yTicks.sortedBy { it.position }.forEach { t ->
+                val y = (220.dp * t.position - tickH).coerceAtLeast(0.dp)
+                if (y < below) return@forEach
+                below = y + tickH
                 Text(t.labelFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.TopStart).padding(start = 2.dp).offset(y = (220 * t.position - 14).coerceAtLeast(0f).dp))
+                    modifier = Modifier.align(Alignment.TopStart).padding(start = 2.dp).offset(y = y).testTag("health-history-tick"))
             }
         }
         // Étiquettes de temps : au plus huit, entières, centrées sur leur colonne ; une étiquette qui chevaucherait la

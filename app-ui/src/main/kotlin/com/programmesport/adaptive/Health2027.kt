@@ -442,6 +442,17 @@ private fun SanteFailure(env: SanteEnv) {
     TextButton(env.sources) { Text("Sources et imports") }
 }
 
+/**
+ * Lecture refusée parce que trop dense pour être entière : « Réessayer » échouerait pareil. On le dit, et l'on ouvre
+ * l'archive, où chaque mesure se lit par période (historique par mois ou par années).
+ */
+@Composable
+private fun SanteDense(env: SanteEnv, whatFr: String) {
+    EmptyState(SportIcons.Archive, "$whatFr : trop de mesures pour une lecture entière",
+        "Rien de partiel n'est affiché, et rien n'a été modifié. Dans « Toutes mes données », chaque mesure se lit par période, jusqu'aux années.",
+        "Toutes mes données", env.archive)
+}
+
 @Composable
 private fun SanteTop(env: SanteEnv) {
     env.backLabel?.let { label ->
@@ -592,7 +603,8 @@ private fun SanteHome(env: SanteEnv) {
         }
         when (state) {
             is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de vos dernières semaines…")
-            SanteLoad.Unavailable, SanteLoad.TooDense -> SanteFailure(env)
+            SanteLoad.Unavailable -> SanteFailure(env)
+            SanteLoad.TooDense -> SanteDense(env, "Vos dernières semaines")
             is SanteLoad.Done -> when {
                 scene == null -> SanteLoading("Mise en forme…")
                 s == null -> SanteFailure(env)
@@ -1340,7 +1352,8 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
             { env.swap(HealthNav.Place.Night(HealthNav.ANY_NIGHT, place.wakeDay.plusDays(1))) })
         when {
             state is SanteLoad.Pending -> SanteLoading("Lecture de la nuit…")
-            state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
+            state is SanteLoad.Unavailable -> SanteFailure(env)
+            state is SanteLoad.TooDense -> SanteDense(env, "Cette nuit")
             ready != null && input == null && place.id == HealthNav.ANY_NIGHT -> EmptyState(SportIcons.Body, "Aucune nuit reçue",
                 "Aucune nuit terminée le ${SANTE_DAY.format(place.wakeDay)} n'a été reçue de vos sources. Ce n'est pas une nuit sans sommeil : rien n'a été transmis.")
             scene == null -> SanteLoading("Mise en forme…")
@@ -1444,7 +1457,8 @@ private fun SanteSession(env: SanteEnv, place: HealthNav.Place.Session) {
         SanteOverline("Séance", hue)
         when {
             state is SanteLoad.Pending -> SanteLoading("Lecture de la séance…")
-            state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
+            state is SanteLoad.Unavailable -> SanteFailure(env)
+            state is SanteLoad.TooDense -> SanteDense(env, "Cette séance")
             ready != null && input == null -> EmptyState(SportIcons.Progress, "Séance introuvable",
                 "Elle n'apparaît plus dans les données lues : elle a pu être corrigée, rapprochée d'une autre ou retirée. Les originaux restent dans Toutes mes données.",
                 "Toutes mes données", env.archive)
