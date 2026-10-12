@@ -27,3 +27,7 @@ Tu publies par PR documentaire, uniquement dans `handoff/grok/`, fiche `handoff/
 R10, R11 et R12 (`c25aff04`, PR #10) sont assemblés sur la branche Cursor. Les 10 tests instrumentés compilent et ne sont pas lancés. Les rendus sont chez Cursor pour la revue de Claude. Ne refais pas ces écrans.
 
 Le moteur `0a588e9` reste bloqué (GEO-S-01, localisation). Ton HEAD `bb26a071` annonce le verrouillage de MA4-01 : il n'est pas encore réaudité, donc il n'est pas prêt à intégrer. Même règle pour le delta éditorial `5df238e3`. La PR #9 reste fermée. Pas de fusion vers `main`, pas d'APK.
+
+## Fiches déposées
+
+Les sept fiches sont dans `livrables/`. Elles ne changent pas la photographie ci-dessus ni le registre. R13 et R26 ne sont pas commencés. Gemma, Santé et les écrans Work ne sont pas des lots Grok livrés ici.
