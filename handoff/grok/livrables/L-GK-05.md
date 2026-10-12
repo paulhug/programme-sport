@@ -45,6 +45,28 @@ Niveau : Python, hors Android. L'audit n'a pas rejoué `5df238e3`.
 - 0 domaine public confirmé. Aucune fiche n'est libre de droits.
 - L'écran Aujourd'hui ne tire pas ce catalogue.
 
+## Fonctionnalités
+
+- Implémentées : catalogue unique, delta MA-09, attributions Hooper et The Wire distinguées, chemins hors de `/tmp`.
+- Absentes ou partielles : l'écran Aujourd'hui ne tire pas ce HEAD. Aucune fiche n'est libre de droits. Pas de Galaxy.
+
+## Trois versions
+
+- Dernière livrée : 5df238e3dae1212c1a82f6513faa7bad6c990864
+- Dernière auditée : 395d849958ed8fce0f00975088afda19a9215563
+- Intégrée : seule l'admission de `395d849`, lot L-CU-02. Ce HEAD n'est pas intégré.
+
+## Statut d'audit
+
+non audité
+
+Le SHA audité est au registre CORRECTIONS DEMANDÉES, pour MA-09. La validation disait « conforme avec réserves ». Ce HEAD n'hérite pas de cette phrase.
+
+## Prochaine action
+
+- Action : réaudit de `5df238e3dae1212c1a82f6513faa7bad6c990864`. Ne pas remplacer l'admission L-CU-02 avant cette phrase.
+- Responsable : Mistral Audit.
+
 ## Instruction d'intégration
 
 Ne pas remplacer l'admission L-CU-02 par ce SHA avant une phrase de Mistral Audit qui nomme `5df238e3`. Ne pas afficher une fiche D ou E comme vérifiée. Ne pas exposer le catalogue hors de l'appareil.
