@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseAnatomyFigure2027Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-12T16:47:40.740Z" hostname="vm" time="1.246">
+  <properties/>
+  <testcase name="aKnownExerciseShowsTheRealAtlasInLightTheme" classname="com.programmesport.adaptive.ExerciseAnatomyFigure2027Test" time="0.352"/>
+  <testcase name="anExerciseWithoutKnownAnatomyKeepsItsWrittenListOnly" classname="com.programmesport.adaptive.ExerciseAnatomyFigure2027Test" time="0.678"/>
+  <testcase name="aKnownExerciseShowsTheRealAtlasInDarkThemeAtLargeFont" classname="com.programmesport.adaptive.ExerciseAnatomyFigure2027Test" time="0.205"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

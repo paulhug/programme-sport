@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthHistory2027JourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-12T16:49:34.235Z" hostname="vm" time="0.678">
+  <properties/>
+  <testcase name="aYearOpensOnItsMonthsAndTheBreadcrumbClimbsBack" classname="com.programmesport.adaptive.HealthHistory2027JourneyTest" time="0.507"/>
+  <testcase name="sourcesNeverMixAndARefusalOffersRetry" classname="com.programmesport.adaptive.HealthHistory2027JourneyTest" time="0.163"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

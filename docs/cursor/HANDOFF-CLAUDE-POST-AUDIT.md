@@ -187,6 +187,16 @@ développé couché et d'un exercice sans anatomie (pas de carte, liste seule), 
 | Rendus | `RENDER_MAIN=demo2027.PostAuditRenderKt compose-check.sh render` | sortie guidée, hors tracé, reçus, fiche avec carte des muscles (atlas réel) : clair, sombre, 360 dp × 200 % |
 | Non exécuté | Gradle Android, Robolectric, ART, Galaxy, TalkBack réel | — |
 
+**Mise à jour du 13 octobre 2026 (L-CL-09, `9ac41cd5`)** : compilation Gradle Android et Robolectric désormais
+exécutés par Claude. `:app-ui:compileDebugKotlin` réussi après deux corrections de code Claude (`MainActivity` :
+`open =` nommé pour `LiveSessionBar` ; `AssistantSession` : `commit` nullable, la lambda `suspend` par défaut faisait
+planter le backend IR). `ExerciseAnatomyFigure2027Test` (nouveau, vraie carte, clair, sombre à 200 %, exercice sans
+anatomie) 3 / 3 ; `Pedagogy2027JourneyTest` 8 / 8 ; `States2027JourneyTest` 4 / 4 ; `OutdoorRoute2027JourneyTest`
+10 / 10. Commandes, préconditions (toolchain JDK 17, images Robolectric) et échecs hors périmètre :
+[preuves L-CL-09](../evidence/claude-l-cl-09/README.md). Raccord : la correction `AssistantSession` ne concerne pas la
+base Cursor (déjà remplacée par sa frontière de commit) ; `MainActivity` non plus (Cursor passe `open` en position).
+Restent à Cursor : ART, Galaxy, TalkBack réel.
+
 ## CL-11 — « Poids du corps » retiré là où il n'apprend rien
 
 Écart auto-déclaré (mineur) : une course, une marche, un cardio, une mobilité ou une récupération au poids du corps

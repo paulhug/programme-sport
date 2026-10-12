@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-12T16:53:23.918Z" hostname="vm" time="2.475">
+  <properties/>
+  <testcase name="passagesClimbsAndPreparationLeadToTheSamePoint" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.524"/>
+  <testcase name="anUncertainOutingSaysWhyAndShowsNoProgress" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.147"/>
+  <testcase name="touchingOrDraggingTheProfileReadsTheExactPoint" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.107"/>
+  <testcase name="theGuidanceLineSaysTheNextManeuverAndTheEtaWithItsSource" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.315"/>
+  <testcase name="theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.133"/>
+  <testcase name="theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.261"/>
+  <testcase name="offRouteIsACautionThatSaysNoPathAndTheReturnIsSaid" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.236"/>
+  <testcase name="trackingGivesProgressOnlyWhenReliable" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.251"/>
+  <testcase name="theRouteSaysWhatItIsAndWhatIsMissing" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.228"/>
+  <testcase name="withoutGuidanceTheOutingIsUnchanged" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.254"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
