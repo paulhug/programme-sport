@@ -51,6 +51,30 @@ Niveau : JVM et Robolectric sur l'ancêtre audité. Le commit de verrouillage es
 - Aucun écran. R13 et R26 ne sont pas commencés.
 - Une trace GPS n'est pas qualifiée sur Galaxy.
 
+## Fonctionnalités
+
+- Implémentées : sorties composées, GPS volontaire, échange GPX, SEC-01, arrêt du test de style sans archive Andorre.
+- Absentes ou partielles : pas d'écran. Pas de Galaxy. L'archive Andorre est absente, donc les pistes ne sont pas prouvées. Le verrou lien est corrigé après ce SHA, en L-GK-08.
+
+## Trois versions
+
+- Dernière livrée : 50c70cfc9356d6cb0dbfdbf63db278a602cf1721
+- Dernière auditée : 31be421d049dd0f527a3abfaf40bff9ddabfff41
+- Intégrée : aucune
+
+Ce fichier décrit `bb26a071`. Le HEAD de la branche est le SHA livré ci-dessus, fiche L-GK-08. L'audit n'a vu ni l'un ni l'autre.
+
+## Statut d'audit
+
+non audité
+
+Le SHA audité `31be421` est au registre CORRECTIONS DEMANDÉES, pour MA4-01. La validation disait « conforme avec réserves, après verrouillage MA4-01 ». Ce HEAD n'hérite pas de cette phrase.
+
+## Prochaine action
+
+- Action : réaudit de `50c70cfc9356d6cb0dbfdbf63db278a602cf1721`. Ne pas intégrer `bb26a071` seul.
+- Responsable : Mistral Audit.
+
 ## Instruction d'intégration
 
 Ne pas intégrer ce SHA avant une phrase de Mistral Audit qui le nomme. Ne pas recopier le moteur dans l'application en attendant. Ne pas traiter le saut de `31be421` à `bb26a071` comme déjà qualifié.
