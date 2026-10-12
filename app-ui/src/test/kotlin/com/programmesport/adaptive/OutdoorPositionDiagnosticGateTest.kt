@@ -7,7 +7,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import com.programmesport.*
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +47,10 @@ class OutdoorPositionDiagnosticGateTest {
         compose.onNodeWithTag("outdoor-position-diagnostic").assertDoesNotExist()
         compose.onNodeWithTag("outdoor-recenter").performScrollTo().assertExists()
         compose.runOnIdle { diagnostics = true }
-        compose.onNodeWithTag("outdoor-position-diagnostic").performScrollTo().assertExists()
+        val diagnostic = compose.onNodeWithTag("outdoor-position-diagnostic").performScrollTo()
+        diagnostic.assertExists()
+        val bounds = diagnostic.getUnclippedBoundsInRoot()
+        assertTrue(bounds.bottom.value - bounds.top.value >= 48f)
         compose.runOnIdle { diagnostics = false }
         compose.onNodeWithTag("outdoor-position-diagnostic").assertDoesNotExist()
         compose.runOnIdle { diagnostics = true; located = false }

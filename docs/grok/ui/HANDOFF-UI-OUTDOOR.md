@@ -14,7 +14,7 @@ La PR #9 reste le premier brouillon, sur la mauvaise base et avec un fichier non
 | R11 | `adaptive/LongRoutes2027.kt` | `OutdoorPlanning.route` |
 | R12 | `adaptive/OfflineZones2027.kt` | `OutdoorPlanning.zones` |
 
-Aucun hôte modifié : `OutdoorMapHost`, `NativeMap`, `RoutePlanner`, `OfflineMapPanel`.
+Les trois écrans ne modifient aucun hôte. Exception RV-06, demandée par la revue : `NativeMap` et le raccord `RoutePlanner` passent le diagnostic par `positionDiagnosticOffered`. `OutdoorMapHost` et `OfflineMapPanel` ne sont pas modifiés.
 
 ## Raccord proposé à Cursor
 
@@ -34,9 +34,20 @@ L'hôte apporte les faits. L'écran ne géocode pas, ne trace pas et ne téléch
 
 ## Preuves
 
-Exécuté : `OutdoorPlanningTest`, 12 tests JVM, 0 échec. `OutdoorPositionDiagnosticTest`, 3 tests JVM, 0 échec, dont la table de vérité du diagnostic.
-Exécuté : `tools/v2/compose-check/compose-check.sh types` — TYPES OK, Compose desktop 1.7.3. Ce n'est pas une compilation Android.
-Exécuté aussi : `OutdoorPlanning2027JourneyTest`, 4 tests Robolectric, SDK de compilation 37, écran 360 dp, police 200 %, 0 échec. Ce n'est pas un test instrumenté : aucun appareil n'était branché.
-Non exécuté : `connectedAndroidTest`, émulateur, téléphone.
-RV-06 est corrigé : le diagnostic n'apparaît que si `developerDiagnosticsEnabled` est vrai. Exécuté ensuite avec Java 21 : `OutdoorMapLocationTest` 8/8 (SDK 34 et 36), `OutdoorPositionDiagnosticGateTest` 1/1 et `OutdoorPlanning2027JourneyTest` 4/4. Tests instrumentés ajoutés, compilés (`compileDebugAndroidTestKotlin`, BUILD SUCCESSFUL) et non exécutés : aucun appareil ni émulateur. Fichiers : `OutdoorPlanning2027InstrumentedTest` (9 tests) et `OutdoorPositionDiagnosticInstrumentedTest` (1 test). Parcours locaux exécutés : `OutdoorRouteTest` 9/9 (JVM) et `OutdoorRoute2027JourneyTest` 13/13 (Robolectric). Ils couvrent un paquet prêt, absent ou interrompu, l'absence de tracé et un GPX importé.
-Aucun P0 ou P1 Mistral Audit nouveau n'était publié. R26 et R13 ne sont pas commencés.
+Audit du lot, après correction de la cible tactile du diagnostic (48 dp) et de cette fiche.
+
+Exécuté, 0 échec :
+
+- `experience-2027` et `app-ui`, filtres `com.programmesport.experience.outdoor.*` et `com.programmesport.adaptive.Outdoor*` : 147 tests.
+- Détail : `OutdoorPlanningTest` 12, `OutdoorRouteTest` 9, `OutdoorConfidenceTest` 6, `OutdoorOutingTest` 4, `OutdoorPreparationTest` 3, `OutdoorReliefTest` 3, `OutdoorLocationControllerTest` 44, `OutdoorLocationUiTest` 24, `OutdoorMapLocationTest` 8 (SDK 34 et 36, Java 21), `OutdoorPlanning2027JourneyTest` 9, `OutdoorRoute2027JourneyTest` 13, `OutdoorPositionDiagnosticTest` 3, `OutdoorPositionDiagnosticGateTest` 1, plus les cinq autres classes Outdoor (7 tests).
+- `compileDebugAndroidTestKotlin` : réussi. Les 10 tests instrumentés ne sont pas lancés : aucun appareil, aucune image d'émulateur.
+- `tools/v2/quality/test_gate.py` : 28 tests, 4 ignorés, 0 échec.
+- `compose-check.sh types` : TYPES OK, Compose desktop 1.7.3. Ce n'est pas une compilation Android.
+
+## Limites
+
+- Le mode compact de la carte n'affiche pas le bouton de diagnostic, même en mode développeur : le bloc de commandes est réservé au format large. Ce n'est pas une fuite.
+- La distance totale d'un itinéraire n'est pas multipliée par le nombre de répétitions. L'hôte doit fournir la distance déjà comptée. Un test verrouille ce choix.
+- R13 et R26 ne sont pas commencés. `GEO-S-01` n'a pas été retrouvé. Aucun APK, aucune fusion.
+- Le banc `tools/v2` vient de Claude (RV-11). La branche Claude n'a pas été modifiée.
+
