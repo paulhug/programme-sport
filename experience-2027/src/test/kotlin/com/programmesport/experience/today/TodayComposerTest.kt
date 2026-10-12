@@ -258,4 +258,14 @@ class TodayComposerTest {
         assertEquals(listOf(TodayEffect.ResumeLive), TodayReducer.reduce(scene, TodayUi.initial(scene), TodayEvent.TapHero).second)
         assertEquals(listOf(TodayEffect.OpenPlan("p-upper")), TodayReducer.reduce(composer.compose(input()), TodayUi.initial(composer.compose(input())), TodayEvent.TapHero).second)
     }
+
+    /** Fidélité du journal : une séance partiellement réalisée et une correction se disent sur la ligne du jour. */
+    @Test
+    fun aPartialSessionAndACorrectionAreSaidOnTodaysLine() {
+        val partial = DayActivity("a1", today, "Musculation", 1500, sportKey = "strength",
+            outcome = com.programmesport.experience.journal.ActivityOutcome.PARTIAL, corrected = true)
+        val done = DayActivity("a2", today, "Course", 1800, sportKey = "run")
+        val page = composer.compose(input(partial, done)).pages.filterIsInstance<DayPage.Today>().single()
+        assertEquals(listOf("partiellement réalisée · 25 min · corrigée", "30 min"), page.doneToday.map { it.detailFr })
+    }
 }

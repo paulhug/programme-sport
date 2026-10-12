@@ -13,7 +13,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v1.8** (Santé longitudinale, CL-15 ; v1.7 R21 `ae7b4e7`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v1.9** (fidélité du journal, CL-16 ; v1.8 Santé longitudinale `d13e573`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.
@@ -40,6 +40,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-10 Revue passage 3 (R10–R12 validés esthétiquement), CL-13, kit v1.6 | `89524b4` + doc | aucun | aucune |
 | L-CL-11 R21 première utilisation (indication, Santé vide), kit v1.7 | `ae7b4e7` | aucun | aucune ; raccords [HANDOFF-CLAUDE-R21](docs/cursor/HANDOFF-CLAUDE-R21.md) |
 | L-CL-12 Santé longitudinale (historique : trop dense, incomplet, écart ; CL-15), kit v1.8 | `d13e573` | aucun | aucune ; contrat [HANDOFF-CLAUDE-SANTE-LONGITUDINALE](docs/cursor/HANDOFF-CLAUDE-SANTE-LONGITUDINALE.md) |
+| L-CL-13 Fidélité du journal (7 états, compteurs, CL-16), kit v1.9 | voir fiche | aucun | aucune ; contrat [HANDOFF-CLAUDE-JOURNAL-FIDELITE](docs/cursor/HANDOFF-CLAUDE-JOURNAL-FIDELITE.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
@@ -50,10 +51,13 @@ Un descendant n'hérite d'aucun verdict.
   de journal qui voient les `editorial_shown` ([preuves](docs/evidence/claude-l-cl-09/README.md)).
 - **Grok** : RV-13, RV-15, RV-16 levés au passage 3 (L-GK-10 `5720ba9b`, assemblé en `49fba88`) ; adaptateur `LiveGuidance.Update` →
   `GuidanceLine` (D3).
-- **Mistral Lab** : adaptateurs `HyroxPrograms` / `MultisportSession` → `ChainedPlan` (D1) ; écrans R2, R3 (D7), R5, R14,
+- **Mistral Lab** : constats M1 à M6 (compteur de séances qui inclut les partielles, écran Journal R23 qui ne compile
+  pas contre le kit et cache « corrigée ») — [HANDOFF-CLAUDE-JOURNAL-FIDELITE §4](docs/cursor/HANDOFF-CLAUDE-JOURNAL-FIDELITE.md) ;
+  adaptateurs `HyroxPrograms` / `MultisportSession` → `ChainedPlan` (D1) ; écrans R2, R3 (D7), R5, R14,
   R19 employant le kit.
 - **Cursor** : report des lots qualifiés (dont CL-13 `89524b4` après qualification) ; mémoire des indications fermées
-  (R21, contrat `FirstUseMemory`) ; `HistoryRead.TooDense` dans `readHealthHistory2027` (Santé longitudinale) ; service de guidage,
+  (R21, contrat `FirstUseMemory`) ; `HistoryRead.TooDense` dans `readHealthHistory2027` (Santé longitudinale) ; prédicats `ActivityFacts` des
+  consommateurs hôte à l'intégration de `525746d` (fidélité du journal) ; service de guidage,
   notification écran verrouillé, alertes (D3) ; « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ;
   Robolectric et Galaxy.
 

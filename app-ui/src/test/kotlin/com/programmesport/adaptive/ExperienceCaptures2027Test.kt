@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /*
- * Captures de revue (L-CL-11, L-CL-12), régénérables : les PNG ne sont pas versionnés (`docs/evidence/**/*.png`).
+ * Captures de revue (L-CL-11, L-CL-12, L-CL-13), régénérables : les PNG ne sont pas versionnés (`docs/evidence/**/*.png`).
  *   CAPTURES_DIR=/chemin ./gradlew :app-ui:testDebugUnitTest --tests '*ExperienceCaptures2027*'
  * Sans CAPTURES_DIR, ces classes sont ignorées (aucune écriture de fichier dans une exécution ordinaire).
  * Données SYNTHÉTIQUES ; Robolectric, pas un téléphone ni un Galaxy.
@@ -104,6 +104,15 @@ class ExperienceCaptures2027Test {
     @Test fun reading() = history("reading-360-200", 2f, false, 360, HistoryResolution.YEAR, all.from, HistoryRead.Reading(184_000))
     @Test fun refused() = history("refused-360-200", 2f, false, 360, HistoryResolution.MONTH, LocalDate.of(2024, 1, 1), HistoryRead.Refused)
     @Test fun dense() = history("dense-360-200", 2f, false, 360, HistoryResolution.MONTH, LocalDate.of(2024, 1, 1), HistoryRead.TooDense)
+
+    // ------------------------------------------------------------------ L-CL-13 fidélité du journal
+
+    private fun recent(name: String, dark: Boolean) {
+        page(2f, dark, 360) { TrainingHome2027(JournalFidelity2027JourneyTest.scene, {}, {}, {}, {}, {}, {}, {}, {}) }
+        compose.onNodeWithTag("capture").save(name)
+    }
+    @Test fun recentLight() = recent("training-recent-360-200", false)
+    @Test fun recentDark() = recent("dark-training-recent-360-200", true)
 
     // ------------------------------------------------------------------ L-CL-11 première utilisation
 

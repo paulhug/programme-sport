@@ -4,6 +4,7 @@ import com.programmesport.Exercise
 import com.programmesport.HumanDuration
 import com.programmesport.Session
 import com.programmesport.Stage
+import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.today.PlannedSession
 import com.programmesport.experience.today.Trajectory
 import java.time.DayOfWeek
@@ -49,7 +50,8 @@ sealed interface TrainingHero {
 
 data class TrajectoryItem(val rank: Int, val planId: String, val nameFr: String, val metaFr: String)
 
-data class RecentItem(val sessionId: String, val dayFr: String, val nameFr: String, val outcomeFr: String, val setsFr: String, val complete: Boolean)
+data class RecentItem(val sessionId: String, val dayFr: String, val nameFr: String, val outcomeFr: String, val setsFr: String, val complete: Boolean,
+    val outcome: ActivityOutcome)
 
 data class TrainingHomeScene(
     val live: LiveTeaser?,
@@ -86,17 +88,21 @@ object TrainingHome {
         val recent = done.take(3).map { s ->
             val day = Instant.ofEpochMilli(s.started).atZone(input.zone).toLocalDate()
             val planned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } + s.actual.count { it.step in s.retired }
+            // Vocabulaire du journal (ActivityOutcome) : réalisée, partiellement réalisée, abandonnée — jamais « Arrêtée »
+            // pour deux réalités différentes ; les séries faites d'une séance partielle restent dites.
+            val outcome = outcome(s)
             RecentItem(s.id,
                 when (day) { today -> "Aujourd'hui"; today.minusDays(1) -> "Hier"; else -> DAY.format(day).replaceFirstChar { it.uppercase() } },
-                s.plan.name, if (s.stage == Stage.COMPLETE) "Terminée" else "Arrêtée",
-                "${s.actual.size} série${if (s.actual.size > 1) "s" else ""} sur $planned", s.stage == Stage.COMPLETE)
+                s.plan.name, outcome.titleFr,
+                if (s.actual.isEmpty()) "aucune série faite sur $planned" else "${s.actual.size} série${if (s.actual.size > 1) "s" else ""} faite${if (s.actual.size > 1) "s" else ""} sur $planned",
+                outcome.countsAsSession, outcome)
         }
         val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val week = done.count { !Instant.ofEpochMilli(it.started).atZone(input.zone).toLocalDate().isBefore(monday) }
+        val thisWeek = done.filter { !Instant.ofEpochMilli(it.started).atZone(input.zone).toLocalDate().isBefore(monday) }.map(::outcome)
         return TrainingHomeScene(live, hero, items,
             if (items.isNotEmpty()) "L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier." else null,
             recent,
-            when (week) { 0 -> "Aucune séance guidée cette semaine"; 1 -> "1 séance guidée cette semaine"; else -> "$week séances guidées cette semaine" })
+            ActivityOutcome.countFr(thisWeek, "cette semaine", "séance guidée", "séances guidées"))
     }
 
     /** Ce que le moteur dit du créneau : une suite probable ou une piste, jamais un rendez-vous (rien si non fourni). */
@@ -114,6 +120,9 @@ object TrainingHome {
         return TrainingHero.Next(p.plan.id, p.plan.name, meta(p) + " · ${preview.stepsFr}",
             p.goalsFr.takeIf { it.isNotEmpty() }?.joinToString(", ")?.let { "Sert : $it" }, preview.blocks, preview.issuesFr, p.plan.reasons)
     }
+
+    /** L'état d'une séance guidée close, au sens du journal : terminée, ou arrêtée avec ou sans séries faites. */
+    fun outcome(s: Session): ActivityOutcome = ActivityOutcome.ofGuidedSession(s.stage == Stage.COMPLETE, s.actual.size)
 
     fun momentFr(s: Session): String = when (s.stage) {
         Stage.WARMUP -> "échauffement"; Stage.WORK -> "série en cours"; Stage.REST -> "en repos"

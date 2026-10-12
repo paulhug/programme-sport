@@ -1,9 +1,9 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
-import com.programmesport.ActivityState
 import com.programmesport.HumanDuration
 import com.programmesport.ReviewState
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -75,7 +75,8 @@ object ProgressRhythm {
         val now = input.now.toEpochMilli()
         val zone: ZoneId = input.zone
         val today = input.now.atZone(zone).toLocalDate()
-        val done = input.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        // Un jour actif est un jour de séries réelles : réalisée ou partiellement réalisée (ActivityOutcome.setsAreFacts).
+        val done = input.activities.filter { ActivityOutcome.of(it.state.name)?.setsAreFacts == true && it.at <= now }
         if (done.isEmpty()) return null
         val first = done.minOf { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
         val start = input.period.days?.let { today.minusDays(it - 1) } ?: first

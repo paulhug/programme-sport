@@ -174,8 +174,9 @@ internal fun Today2027(
 
     val names = remember(vm.pack) { vm.pack.exercises.associate { it.id to it.fr } }
     val activities = remember(state.activities, zone) {
-        state.activities.filter { it.state == ActivityState.COMPLETED }.map { a ->
-            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport)
+        // Réalisées et partiellement réalisées (leurs séries sont des faits) ; jamais une intention ni un abandon.
+        state.activities.mapNotNull { a -> com.programmesport.experience.journal.ActivityOutcome.of(a.state.name)?.takeIf { it.setsAreFacts }?.let { a to it } }.map { (a, outcome) ->
+            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome)
         }
     }
     val sessions = calculation.value?.second?.sessions.orEmpty()

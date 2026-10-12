@@ -1,7 +1,6 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
-import com.programmesport.ActivityState
 import com.programmesport.BenchmarkMode
 import com.programmesport.Block
 import com.programmesport.EnduranceProgress
@@ -14,6 +13,7 @@ import com.programmesport.HumanDuration
 import com.programmesport.ReviewState
 import com.programmesport.TestProtocol
 import com.programmesport.TestResult
+import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.programs.ProgramsHub
 import com.programmesport.experience.training.Prescriptions
 import com.programmesport.number
@@ -102,10 +102,19 @@ object ProgressUniverse {
     private fun needsReview(a: Activity) = a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()
     fun paceFr(secondsPerKm: Double): String = Math.round(secondsPerKm).toInt().let { "%d:%02d /km".format(it / 60, it % 60) }
 
+    /** « 3 activités réalisées · 1 partielle » : une partielle n'est jamais comptée réalisée, ni effacée. */
+    private fun activitiesFr(o: List<ActivityOutcome>): String {
+        val done = o.count { it.countsAsSession }
+        val partial = o.count { it == ActivityOutcome.PARTIAL }
+        val head = when (done) { 0 -> if (partial == 0) "Aucune activité" else "Aucune activité réalisée entièrement"; 1 -> "1 activité réalisée"; else -> "$done activités réalisées" }
+        return head + if (partial > 0) " · $partial partielle${if (partial > 1) "s" else ""}" else ""
+    }
+
     fun home(input: ProgressInputs): ProgressHomeScene {
         val now = input.now.toEpochMilli()
         val today = input.now.atZone(input.zone).toLocalDate()
-        val completed = input.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        // Séries réelles (réalisées et partielles) pour les jours actifs et les durées ; seules les réalisées comptent comme séances.
+        val completed = input.activities.filter { ActivityOutcome.of(it.state.name)?.setsAreFacts == true && it.at <= now }
         val firstDay = completed.minOfOrNull { Instant.ofEpochMilli(it.at).atZone(input.zone).toLocalDate() } ?: today
         val start: LocalDate = input.period.days?.let { today.minusDays(it - 1) } ?: firstDay
         val from = start.atStartOfDay(input.zone).toInstant().toEpochMilli()
@@ -116,7 +125,7 @@ object ProgressUniverse {
         val days = inPeriod.map { Instant.ofEpochMilli(it.at).atZone(input.zone).toLocalDate() }.distinct().size
         val facts = ProgressFacts(
             "${DATE.format(start)} → ${DATE.format(today)}",
-            when (inPeriod.size) { 0 -> "Aucune activité"; 1 -> "1 activité réalisée"; else -> "${inPeriod.size} activités réalisées" },
+            activitiesFr(inPeriod.map { ActivityOutcome.of(it.state.name)!! }),
             when (days) { 0 -> "aucun jour actif"; 1 -> "1 jour actif"; else -> "$days jours actifs" },
             known.takeIf { it.isNotEmpty() }?.let { HumanDuration.seconds(it.sum()) },
             listOfNotNull(
@@ -192,7 +201,7 @@ object ProgressUniverse {
 
     private fun exerciseLines(input: ProgressInputs, from: Long): List<ProgressLine> {
         val now = input.now.toEpochMilli()
-        val recent = input.activities.filter { it.state == ActivityState.COMPLETED && it.at in from..now }
+        val recent = input.activities.filter { ActivityOutcome.of(it.state.name)?.setsAreFacts == true && it.at in from..now }
             .flatMap { it.sets }.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
             .sortedByDescending { it.at }.map { it.exercise }.distinct().take(8)
         return recent.mapNotNull { id ->

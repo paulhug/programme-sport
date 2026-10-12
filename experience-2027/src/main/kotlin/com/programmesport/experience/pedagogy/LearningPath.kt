@@ -1,7 +1,7 @@
 package com.programmesport.experience.pedagogy
 
 import com.programmesport.Activity
-import com.programmesport.ActivityState
+import com.programmesport.experience.journal.ActivityOutcome
 
 /**
  * Parcours d'apprentissage d'un geste : Découverte → Apprentissage technique → Consolidation → Perfectionnement.
@@ -41,7 +41,8 @@ object LearningPaths {
     private val BOUNDS = intArrayOf(1, 4, 12)
 
     fun practice(exerciseId: String, activities: List<Activity>): Practice {
-        val done = activities.filter { a -> a.state == ActivityState.COMPLETED && a.sets.any { it.exercise == exerciseId } }.sortedBy { it.at }
+        // Pratiquer, c'est avoir fait des séries de l'exercice : une séance partielle en contient de réelles.
+        val done = activities.filter { a -> ActivityOutcome.of(a.state.name)?.setsAreFacts == true && a.sets.any { it.exercise == exerciseId } }.sortedBy { it.at }
         val recent = done.takeLast(3).flatMap { a -> a.sets.filter { it.exercise == exerciseId } }
         return Practice(done.size, done.lastOrNull()?.at, recent.any { it.techniqueOk == false })
     }

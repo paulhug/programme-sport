@@ -146,10 +146,12 @@ object TrainingReports {
         }
         val interruptions = s.interruptions.map { "${TIME.format(Instant.ofEpochMilli(it.at).atZone(zone))} · ${interruptionFr(it.kind)}" }
         val complete = s.stage == Stage.COMPLETE
-        val outcome = when {
-            !closed -> "En cours"
-            complete -> "Séance terminée"
-            else -> "Séance arrêtée : seul le réalisé est compté"
+        // Vocabulaire du journal (ActivityOutcome) : la séance arrêtée dit si ses séries comptent, et qu'elle-même ne compte pas.
+        val outcome = if (!closed) "En cours" else when (TrainingHome.outcome(s)) {
+            com.programmesport.experience.journal.ActivityOutcome.COMPLETED -> "Séance réalisée"
+            com.programmesport.experience.journal.ActivityOutcome.PARTIAL -> s.actual.size.let { n ->
+                "Séance partiellement réalisée : ${if (n > 1) "vos $n séries faites comptent" else "votre série faite compte"}, la séance ne compte pas comme réalisée" }
+            else -> "Séance abandonnée : aucune série faite, rien n'est compté ni à rattraper"
         }
         return SessionReport(s.id, s.plan.name,
             DATE.format(Instant.ofEpochMilli(s.started).atZone(zone)).replaceFirstChar { it.uppercase() },
