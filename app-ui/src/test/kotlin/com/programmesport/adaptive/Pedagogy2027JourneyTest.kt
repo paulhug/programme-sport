@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.semantics.getOrNull
@@ -62,6 +63,27 @@ class Pedagogy2027JourneyTest {
         textIn("exercise-facts", "Avec charge").assertExists()
         compose.onNodeWithTag("exercise-muscles-primary", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("learning-stage-label").assertTextEquals("Découverte")
+        compose.onAllNodesWithTag("exercise-anatomy").assertCountEquals(0)
+    }
+
+    /**
+     * R22 : la carte des muscles (préparée par l'hôte) se place sous le mouvement, avant les noms écrits ; sa légende dit
+     * chaque couleur en mots, TalkBack lit ce qu'elle montre et où sont les noms. Ici, une figure de DÉMONSTRATION.
+     */
+    @Test fun theMuscleMapSitsAboveTheWrittenNamesAndSaysItsColours() {
+        val legend = listOf(com.programmesport.anatomy.HighlightRole.PRIMARY, com.programmesport.anatomy.HighlightRole.SECONDARY).map {
+            com.programmesport.anatomy.LegendItem(it, it.labelFr, com.programmesport.anatomy.Argb.rgb(0xF2533A))
+        }
+        show { ExercisePedagogy2027(ex.getValue("bench"), pack, hasFullGuide = false,
+            anatomy = ExerciseAnatomyFigure(legend) { m -> androidx.compose.foundation.layout.Box(m.testTag("demo-figure")) }) }
+        compose.onNodeWithTag("demo-figure", useUnmergedTree = true).assertExists()
+        textIn("exercise-anatomy", "Muscle principal").assertExists()
+        textIn("exercise-anatomy", "Muscle secondaire").assertExists()
+        val said = compose.onNodeWithTag("exercise-anatomy-figure").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString()
+        org.junit.Assert.assertTrue(said, said.contains("muscle principal") && said.contains("liste qui suit"))
+        val map = compose.onNodeWithTag("exercise-anatomy").fetchSemanticsNode().boundsInRoot
+        val names = compose.onNodeWithTag("exercise-muscles-primary", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue("la carte précède les noms", map.bottom <= names.top + 0.5f)
     }
 
     @Test fun aMissingLoadIsSaidNeverInvented() {

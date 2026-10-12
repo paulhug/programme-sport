@@ -243,7 +243,9 @@ Politique de localisation de Grok : service de premier plan seulement pendant `R
    ils ne s'annoncent pas.
 2. **Écran** : en tête du panneau de sortie, une **ligne de guidage** — prochaine manœuvre et distance (`titleMedium`),
    puis restant et ETA avec sa source (« ≈ 38 min d'après votre allure mesurée ») ou la raison de son absence. Le
-   reste du panneau est inchangé.
+   reste du panneau est inchangé. Précision de livraison : le restant est déjà le titre du panneau (« Reste 4,3 km »),
+   la ligne ne le répète pas — `remainingFr` sert à la notification d'écran verrouillé ; hors tracé, le bandeau
+   **remplace** le titre (jamais deux phrases « hors tracé »).
 3. **Hors tracé** : bandeau `tertiaryContainer` (prudence — ce n'est pas une erreur), écart en mètres, direction **à vol
    d'oiseau** vers le tracé avec la mention « aucun chemin n'est proposé », et l'option « Revenir au départ » avec la
    recommandation du moteur. Retour sur le tracé : le bandeau disparaît, une annonce brève le dit.
@@ -285,6 +287,11 @@ data class OffRouteLine(val offsetFr: String, val directionFr: String?, val retu
 **Critères propres.** Aucune consigne nommée que le moteur ne fournit pas ; ETA toujours avec sa source ou sa raison
 d'absence ; hors tracé jamais en rouge d'erreur ; au plus trois rappels hors tracé ; Galaxy : manœuvre annoncée avant le
 virage sur un parcours réel (critère de Grok), écran éteint.
+
+**Livré (part Claude, post-audit).** Contrat `GuidanceLine` / `OffRouteLine` et politique d'alerte en données
+(`experience-2027/…/outdoor/OutdoorGuidance.kt`) ; emplacement `guidance` et `returnToStart` dans `OutdoorOuting2027`
+([HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md#d3--guidage-dans-la-sortie-outdoor-contrat-et-emplacement)).
+Restent : adaptateur (Grok), service, notification et alertes (Cursor).
 
 ---
 
@@ -332,6 +339,10 @@ au journal), mémorisation des indications fermées.
 **Critères propres.** Toute écriture réversible a son « Annuler » sur le reçu ; aucune irréversible sans confirmation
 préalable ; aucune donnée de démonstration atteignable dans l'application ; une indication de première fois au plus
 par écran.
+
+**Livré (part Claude, post-audit).** `Receipt2027(textFr, undo, whereFr, tag, key, closed)` dans `States2027.kt` :
+fenêtre de 10 s prolongée si le système le demande, une seule annulation, aucune pour une irréversible
+([HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md#d6--reçu--annuler--partagé-receipt2027)).
 
 ---
 

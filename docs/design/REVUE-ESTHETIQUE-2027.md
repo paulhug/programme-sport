@@ -30,7 +30,7 @@ Les interfaces produites par d'autres agents sont donc : la **famille 12 assembl
 | Rendus sur la base Cursor | fiche, définition ouverte sous les mots, « Comprendre cette séance » : clair, **sombre**, **360 dp × 200 %** relus — aucun mot coupé, actions atteignables, contraste lisible |
 | Non exécuté | Gradle Android, Robolectric, ART, Galaxy, TalkBack réel |
 
-Réserves (n'empêchent pas la validation) : R22 carte anatomique 2D dans la fiche reste à faire (délégable, §14.1) ;
+Réserves (n'empêchent pas la validation) : R22 carte anatomique 2D dans la fiche — reprise et livrée par Claude après la révision d'audit ([HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md#r22--carte-des-muscles-dans-la-fiche-dexercice-reprise-par-claude)), à assembler par Cursor ;
 frontière avec `TeachingEngine` à arbitrer (MA-06, [PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)).
 
 ### Écrans adaptés par Work (repris par Cursor)

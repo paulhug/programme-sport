@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.3 (2026-10-12)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.4 (2026-10-12)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v1.3 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v1.4 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -169,6 +169,7 @@ action secondaire, `OutlinedButton` pour une action réversible, `Button` pour l
 | Absence de donnée | dite en mots, jamais 0 ; « non prescrit » / « non reçu » / « inconnu » | « Allure non prescrite : renseignez… » |
 | Hors connexion | l'app est locale : on dit **ce qui manque** (fond de carte, modèle, synchronisation) et ce qui reste disponible ; jamais un écran bloqué | Outdoor (fond hors ligne), Santé (synchronisation) |
 | Succès | **après effet réel** : reçu sobre (objet + où le retrouver), pas de célébration sans fait | fin de séance, enregistrement |
+| Écriture réversible | `Receipt2027(textFr, undo, whereFr)` (`States2027.kt`, D6) : reçu + « Annuler » 10 s, une fois ; irréversible : `undo = null` après confirmation préalable | « Séance déplacée à jeudi » · Annuler |
 | Prudence | encart `tertiaryContainer` | « Quand s'arrêter », « À apprendre accompagné » |
 | Blocage | `error` / `errorContainer`, cause + action | prescription manquante empêchant un démarrage |
 
@@ -271,7 +272,7 @@ Critères : §15 (génériques) + critères propres ci-dessous.
 | 09 | Séance en direct | C+I : séance vivante, barre de reprise, partition | **R17** mode une main ; **R18** vocal (si faisable) | `Training2027` | `TrainingSession` | pause/reprise immédiates | D4 tranché : [§D4](ARBITRAGES-UX-2027.md), Claude implémente ; vocal : faisabilité Cursor |
 | 10 | Calendrier | — (régularité Progrès, semaine d'Aujourd'hui) | **R19** vues jour / semaine / mois, replanification | `ProgressRhythm2027` (grille) | moteur Mistral (disponibilités) | aucune dette de séance, aucune semaine imposée | D5 tranché : [§D5](ARBITRAGES-UX-2027.md) — aucune séance « manquée » |
 | 11 | Experience | C+I : Aujourd'hui, navigation, anatomie, grand texte, recherche | **R20** annuler / rétablir global ; **R21** mode découverte | — | — | — | **Claude** |
-| 12 | Pédagogie | C+I : livrée (PR #8) | **R22** carte anatomique 2D dans la fiche | `AnatomyRenderer2027`, focus `Today2027.kt:602` | `ExerciseAnatomyCatalogV2` | — | délégable après audit de la PR #8 |
+| 12 | Pédagogie | C+I : livrée (PR #8) | **R22** carte anatomique 2D dans la fiche — livrée par Claude (post-audit) | `AnatomyRenderer2027`, focus `Today2027.kt:602` | `ExerciseAnatomyCatalogV2` | — | reprise par Claude |
 | 13 | Analyse | C+I : Progrès, graphes Santé | **R23** journal / historique des activités 2027 ; **R24** exports (interface) ; **R25** badges prévu / observé / inféré / confirmé | `ListRow`, `Metric`, graphes, `FilterChip` | `Activity`, provenance | inspection = observation réelle | lacune ≠ pente, zéro compté ≠ absence |
 | 14 | Culture | C+I : bibliothèque éditoriale, citation d'Aujourd'hui | **R26** intégration du corpus Grok (attribution, témoins, traductions étiquetées) | `EditorialLibrary2027`, `ListRow` | `EDITORIAL-2027` | — | traduction de travail **toujours étiquetée** ; source vérifiée ≠ trouvée |
 | 15 | Sécurité | legacy (`DataManagementScreen`, sauvegarde, verrou) | **R27** sauvegarde / restauration / effacement 2027 ; **R28** consentements centralisés | `Page`, `FormDialog`, états §7 | `DataGuard` (lab), garanties PROJECT-LAWS | confirmation explicite, reçu après effet | aucune perte silencieuse ; effacement dit ce qu'il efface |
@@ -291,7 +292,7 @@ Critères : §15 (génériques) + critères propres ci-dessous.
 | R7 Matériel, R15 Sources, R27 Sauvegarde, R28 Consentements | Mistral Lab | « Page de lecture » + `ListRow` + `FormDialog` + états §7 |
 | R10 Lieux, R11 Itinéraires, R12 Hors ligne | Grok | OUTDOOR-2027 + grille des gestes ; listes `ListRow` ; attente `Reading2027` ; échec `Unavailable2027` |
 | R26 Corpus éditorial | Grok | `EditorialLibrary2027` ; attribution et étiquette de traduction visibles sur chaque entrée |
-| R22 Carte 2D dans la fiche | Mistral Lab ou Grok (après audit PR #8) | réutiliser le focus anatomique d'Aujourd'hui ; rôles colorés + liste existante |
+| R22 Carte 2D dans la fiche | **Claude** (repris post-audit : aucune branche ne l'avait pris, composant Claude) | livré : `ExerciseAnatomyFigure` dans la fiche, focus anatomique d'Aujourd'hui réutilisé, légende en mots + liste existante |
 | R8 / R9 Séances enchaînées (depuis v1.2) | Mistral Lab | adaptateurs `HyroxPrograms` / `MultisportSession` → `Plan` + `ChainedPlan` ; bilan `ChainedSummary2027` ; partition et séance : Claude ([D1](ARBITRAGES-UX-2027.md)) |
 | R14 Saisie de douleur (depuis v1.2) | Mistral Lab | `PainEntryScene` + `PainEntry2027` sur `BodyMap` ([D2](ARBITRAGES-UX-2027.md)) |
 | R19 Calendrier (depuis v1.2) | Mistral Lab | `CalendarScenes` + `TrainingCalendar2027` ([D5](ARBITRAGES-UX-2027.md)) |
@@ -415,3 +416,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v1.1 | 2026-10-12 | point d'entrée `README.md` ; chemin **`docs/design/`** confirmé (celui que Cursor a repris en `cd806d6`) ; base des branches d'écran = `cursor/android-convergence-2027` + banc `tools/v2` de la référence, mis à niveau pour compiler cette base ; registre UI de Cursor repris pour les noms de fichiers ; frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)) ; revue passage 1 ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)), famille 12 assemblée validée esthétiquement ; correctifs Galaxy de Work sur Aujourd'hui (`cba8d41`) adoptés |
 | v1.2 | 2026-10-12 | **Décisions** D1, D2, D4, D5 tranchées ([ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md)) et réponses A1 à A3 aux questions de Mistral Lab ; **dossier d'audit** des contributions Claude ([AUDIT-CLAUDE-2027](AUDIT-CLAUDE-2027.md)) ; protocole de revue et plan de l'audit esthétique final ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)). **Obligatoire** : une seule palette de blocs (`blockColor`, §2 ; CL-01) — `primary` n'est plus une couleur de bloc ; R4 sans modifier `Training2027.kt` (A3). **Clarifications** (aucune livraison invalidée) : élévation (§4), tailles d'instrument (§3), teintes `Dawn` / `familyColor` (§2), références `fichier:ligne`. **Recommandé** : A1 (badge sous le titre), A2 (ordre du Journal). **Impacts** : écrans déjà livrés par Mistral Lab et Grok inchangés ; Cursor reporte deux hunks (`blockColor` dans `Training2027.kt`, suppression du doublon dans `Today2027.kt`) — les couleurs de bloc de l'aperçu, de la partition et de la séance passent de l'accent violet aux teintes de domaine |
 | v1.3 | 2026-10-12 | Post-audit (la révision d'audit `936ed4d` reste figée). **Décisions** D3 (guidage Outdoor), D6 (annuler / découverte), D7 (simulation) tranchées : plus aucune décision ouverte ; D1 et D4 précisées sur ce qui est livré (R17 `65e3489`, D1 `eeac62d`). **Nouveau** : [GRILLE-REVUE-2027](GRILLE-REVUE-2027.md) (axes jugés, continuité, états vides, captures Cursor), seuils de contraste écrits (texte ≥ 4,5:1, éléments d'information ≥ 3:1). **Délégable** : R13 (Grok), R20 / R21 (Mistral Lab, Grok), R3 (Mistral Lab). **Impacts** : aucune livraison existante invalidée ; R4 inchangé ; Cursor reporte R17 et D1 (CW-DESIGN-008) |
+| v1.4 | 2026-10-12 | Post-audit, **composants livrés** (aucune signature existante changée) : `Receipt2027` (§7, D6) — **obligatoire** pour toute écriture réversible d'un nouvel écran, **recommandé** pour les écrans déjà livrés au prochain passage ; emplacement de guidage `OutdoorOuting2027(…, guidance, returnToStart)` et contrat `GuidanceLine` / `OffRouteLine` + politique d'alerte en données (D3) ; R22 carte des muscles dans la fiche (`ExerciseAnatomyFigure`), reprise par Claude. **Impacts** : écrans de Mistral Lab et Grok inchangés ; Cursor reporte les hunks du [HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md) (CW-DESIGN-009) |

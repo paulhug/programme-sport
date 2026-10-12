@@ -378,9 +378,17 @@ internal fun OutdoorOuting2027(
     onShowRoute: () -> Unit,
     /** Ruban de praticabilité sous le profil, et le prochain passage à regarder depuis une position fiable. */
     confidence: ConfidenceScene? = null,
+    /**
+     * Ligne de guidage du moteur (D3), traduite par son adaptateur : prochaine manœuvre, arrivée estimée, hors tracé.
+     * Null : pas de guidage, panneau inchangé. Elle doit venir de la même position que [scene].
+     */
+    guidance: GuidanceLine? = null,
+    /** « Revenir au départ » hors tracé, quand le moteur le recommande et que l'hôte sait le lancer. */
+    returnToStart: (() -> Unit)? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
+    val off = guidance?.offRoute
     Column(Modifier.fillMaxSize().testTag("outing")) {
         Box(Modifier.weight(1f).fillMaxWidth().testTag("outing-map")) { map(Modifier.fillMaxSize()) }
         Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
@@ -388,9 +396,19 @@ internal fun OutdoorOuting2027(
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Overline(scene.titleFr)
-                    Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
-                    scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
+                    if (off != null) OffRouteBanner(off, returnToStart)
+                    else {
+                        guidance?.let { g -> g.nextFr?.let { NextManeuver(it, g.toNextFr) } }
+                        Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
+                        scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
+                    }
+                    guidance?.let { g ->
+                        g.etaFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-eta")) }
+                        g.etaWhyNotFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("outing-eta")) }
+                    }
+                    BackOnRoute(guidance?.let { it.offRoute != null })
                 }
                 scene.doneFraction?.let { f ->
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
@@ -428,4 +446,60 @@ internal fun OutdoorOuting2027(
             }
         }
     }
+}
+
+/**
+ * Prochaine manœuvre franche, telle que le moteur la dit (géométrie et distance, jamais un nom de rue). Annoncée
+ * poliment quand elle change ; la distance qui décroît ne s'annonce pas à chaque pas.
+ */
+@Composable
+private fun NextManeuver(nextFr: String, toNextFr: String?) {
+    LabelAndTrailing(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("outing-next"), stackedEnd = false, label = {
+        Text(nextFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }) {
+        toNextFr?.let { Text("dans $it", style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), modifier = Modifier.testTag("outing-next-distance")) }
+    }
+}
+
+/**
+ * Hors tracé (D3 §3) : une prudence, pas une erreur — `tertiaryContainer`, jamais le rouge. Le titre fixe « Hors tracé »
+ * s'annonce une fois à l'entrée (région assertive) ; l'écart qui change ne s'annonce pas. La direction est à vol
+ * d'oiseau : aucun chemin n'est proposé. « Revenir au départ » reprend la recommandation du moteur.
+ */
+@Composable
+private fun OffRouteBanner(off: OffRouteLine, returnToStart: (() -> Unit)?) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("outing-off-route")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(OutdoorGuidance.OFF_ROUTE_FR, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive }.testTag("outing-off-route-title"))
+            Text(off.offsetFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("outing-off-route-offset"))
+            OutdoorGuidance.directionFr(off)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-off-route-direction")) }
+            Text(OutdoorGuidance.NO_PATH_FR, style = MaterialTheme.typography.bodySmall)
+            off.returnToStartFr?.let { r ->
+                Text(r, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-return-text"))
+                returnToStart?.let { OutlinedButton(it, Modifier.heightIn(min = 48.dp).testTag("outing-return")) { Text("Revenir au départ") } }
+            }
+        }
+    }
+}
+
+/**
+ * Retour sur le tracé après un hors-tracé : une phrase brève, annoncée, qui s'efface d'elle-même. [offRoute] null : pas
+ * de guidage, rien à dire.
+ */
+@Composable
+private fun BackOnRoute(offRoute: Boolean?) {
+    var wasOff by remember { mutableStateOf(false) }
+    var back by remember { mutableStateOf(false) }
+    LaunchedEffect(offRoute) {
+        when (offRoute) {
+            true -> { wasOff = true; back = false }
+            false -> if (wasOff) { wasOff = false; back = true; kotlinx.coroutines.delay(5_000); back = false }
+            null -> { wasOff = false; back = false }
+        }
+    }
+    if (back) Text(OutdoorGuidance.BACK_ON_ROUTE_FR, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outing-back-on-route"))
 }

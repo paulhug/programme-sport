@@ -60,6 +60,13 @@ donnée écrite (une durée de transition **réalisée** demanderait une capacit
 `MultisportContract.MultisportSession` ; `plannedSeconds` seulement avec `basisFr` ; `metricFr` dans l'unité de la
 discipline ; `chainedNoteFr` depuis `isChained`. Le bilan `ChainedSummary2027` lit les mêmes phases.
 
+**État côté Mistral Lab (lu, lab `mistral/sport-hardening-2027` `1dcf7cd`)** : `engine-core/…/ChainedPlanAdapters.kt` fournit des
+structures **équivalentes champ à champ** (`ChainedPlanAdapters.ChainedPhase / ChainedTransition / ChainedPlan`) sans
+copier celles de Claude ; `fromMultisport` et l'adaptateur HYROX. **Raccord Cursor** : convertir champ à champ dans
+l'hôte, sous `runCatching { ChainedPlan(…) }.getOrNull()` — le `ChainedPlan` de Claude refuse à la construction une
+durée sans base, une transition entre phases non successives, une étape dans deux phases ou des ordres hors 1..N ; s'il
+refuse, l'écran reste sans partition par phases (jamais une partition fausse) et l'écart remonte à Mistral Lab.
+
 **Tests exécutés** : JVM `experience-2027` (dont `aChainedSessionKeepsItsPhasesAndNeverInventsATransition`,
 `aChainedPlanRefusesInventedOrIncoherentTransitions`) ; banc desktop `Training2027JourneyTest`
 (`aChainedSessionSaysItsPhasesAndNeverInventsATransition`, `thePreviewOfAChainedSessionShowsPhasesAndHonestTransitions`),
@@ -68,6 +75,102 @@ transition fondée, transition inconnue). Chiffres exacts : message de commit.
 
 **À vérifier par Cursor sur Android** : Robolectric des deux parcours ; Galaxy : partition à 360 dp et police 200 %
 (puces à la ligne), TalkBack « Phase suivante ».
+
+## D6 — reçu « Annuler » partagé (`Receipt2027`)
+
+**Fichiers** : `app-ui/…/adaptive/States2027.kt` (`Receipt2027`, `RECEIPT_UNDO_MS`) ; test
+`app-ui/src/test/…/States2027JourneyTest.kt` (nouveau, ajouté au banc).
+
+**Ce que fait le composant** : reçu après effet réel — ce qui a été fait (`textFr`) et où le retrouver (`whereFr`) ;
+« Annuler » pendant 10 s (prolongé si le système demande plus de temps : `LocalAccessibilityManager`
+`calculateRecommendedTimeoutMillis`), une seule fois ; `undo = null` pour une écriture irréversible (elle s'est confirmée
+avant) ; un nouveau `key` rouvre la fenêtre ; `closed` prévient l'hôte quand elle se ferme sans annulation ; texte en
+région polie ; cible ≥ 48 dp ; au grand texte, « Annuler » passe sous le texte, entier (`LabelAndTrailing`).
+
+**Raccord** : aucun pour les écrans existants (nouveau composant). **Utilisateurs** : Mistral Lab (calendrier
+« Déplacer à… », objectifs, sauvegarde) et Grok (lieux, itinéraires, zones hors ligne) l'emploient pour chaque écriture
+réversible ; l'hôte retire le reçu à l'action suivante et, sur « Annuler », écrit une **correction** (capacité Cursor,
+D6 §2). Les annulations contextuelles déjà en code (dernière série, modification de séance) restent telles quelles.
+
+**À vérifier par Cursor sur Android** : Robolectric `States2027JourneyTest` ; TalkBack lit le reçu puis « Annuler » ;
+réglage Android « Délai pour agir » (accessibilité) : la fenêtre s'allonge.
+
+## D3 — guidage dans la sortie Outdoor (contrat et emplacement)
+
+**Fichiers** :
+- `experience-2027/…/outdoor/OutdoorGuidance.kt` (nouveau) : `GuidanceLine`, `OffRouteLine` (contrat D3, validé à la
+  construction : arrivée estimée **ou** sa raison d'absence, jamais les deux ni aucune ; distance seulement avec sa
+  manœuvre ; aucun texte vide) ; politique d'alerte D3 §4 en données (`GuidanceEvent`, `GuidanceVibration`,
+  `GuidanceAlertRule`, `OutdoorGuidance.rule`, `alertsDue` : hors tracé à 0, 2 et 5 min puis plus rien ;
+  `MANEUVER_LEAD_M = 50`, `SIGNAL_LOST_AFTER_S = 60`) ;
+- `app-ui/…/adaptive/OutdoorRoute2027.kt` : `OutdoorOuting2027(…, guidance: GuidanceLine? = null,
+  returnToStart: (() -> Unit)? = null, map)` ; `NextManeuver` (`outing-next`, `outing-next-distance`), arrivée
+  (`outing-eta`), `OffRouteBanner` (`outing-off-route`, `-title`, `-offset`, `-direction`, `outing-return-text`,
+  `outing-return`), `BackOnRoute` (`outing-back-on-route`, 5 s) ;
+- tests : JVM `OutdoorGuidanceTest` (5) ; banc `OutdoorRoute2027JourneyTest` (+3) ; rendu
+  `tools/v2/compose-check/desk/PostAuditRender.kt`.
+
+**Ce qui change à l'écran** (seulement si `guidance` est fourni) : en tête du panneau, la prochaine manœuvre franche et
+sa distance (annoncée poliment quand elle change ; la distance qui décroît ne s'annonce pas), le titre « Reste … »
+inchangé, puis l'arrivée estimée avec sa source ou la raison de son absence. Hors tracé : le bandeau
+`tertiaryContainer` **remplace** le titre (pas deux phrases « hors tracé ») ; « Hors tracé » est annoncé une fois
+(région assertive sur un titre fixe) ; direction à vol d'oiseau et « aucun chemin n'est proposé » ; « Revenir au
+départ » si le moteur le recommande **et** que l'hôte fournit `returnToStart`. Retour sur le tracé : « De retour sur le
+tracé. » pendant 5 s. `remainingFr` n'est pas affiché à l'écran (le titre le dit) : il sert à la notification.
+
+**Raccord** :
+1. Grok : adaptateur pur `LiveGuidance.Update` → `GuidanceLine` (+ tests JVM), textes de manœuvre géométriques ; la
+   progression `OutdoorInputs.progress` et la ligne de guidage viennent de **la même position** (sinon le titre et la
+   ligne pourraient se contredire).
+2. Cursor : l'hôte de la sortie passe `guidance = adaptateur(update)` et `returnToStart` ; service de premier plan,
+   notification d'écran verrouillé (prochaine manœuvre et distance, `remainingFr`, état ; « Pause / Reprendre »,
+   « Ouvrir »), vibration / son / voix selon `OutdoorGuidance.rule` et `alertsDue`, mode silencieux et « Ne pas
+   déranger » respectés, aucune alerte pendant un appel. Sans adaptateur : `guidance = null`, écran strictement
+   inchangé.
+
+**À vérifier par Cursor sur Android** : Robolectric des trois parcours ; TalkBack : « Hors tracé » annoncé une seule
+fois à l'entrée, l'écart qui change n'est pas relu ; Galaxy : manœuvre annoncée avant le virage sur un parcours réel,
+écran éteint (critère de Grok), notification lisible ; aucune de ces vérifications n'est faite ici.
+
+## R22 — carte des muscles dans la fiche d'exercice (reprise par Claude)
+
+R22 était délégable (kit §14) ; aucune branche Mistral Lab ou Grok ne l'a prise (lab `325a322`, `31be421` ; branches
+Grok `c25aff0`, `49b50bb`). La fiche (`Pedagogy2027.kt`) est un composant Claude : Claude le termine, sans modification
+concurrente.
+
+**Fichiers** :
+- `app-ui/…/adaptive/Pedagogy2027.kt` : `ExerciseAnatomyFigure(legend, draw)` ; `ExercisePedagogy2027(…, anatomy = null)`
+  et `ExerciseFacts2027(f, anatomy = null)` ; `MuscleMap2027` (étiquettes `exercise-anatomy`,
+  `exercise-anatomy-figure`) : carte face / dos sous « Mouvement », avant les noms écrits ; légende en mots (rôles du
+  rendu) ; description TalkBack « Carte des muscles, de face et de dos. Couleurs : … Les noms sont dans la liste qui
+  suit. » ;
+- `app-ui/…/adaptive/ExerciseAnatomyFigure2027.kt` (nouveau, **Android seulement**) :
+  `rememberExerciseAnatomyFigure(exerciseId)` — même atlas (`TodayAnatomy.shared`), même mise en page face / dos et
+  même rejeu natif (`NativeDrawOps`) que le focus d'Aujourd'hui, préparé hors fil principal ; null tant qu'elle se
+  prépare, sans anatomie connue ou atlas illisible (la fiche garde sa liste) ;
+- `app-ui/…/adaptive/ExerciseDetails.kt` : un argument, `anatomy = rememberExerciseAnatomyFigure(e.id)`.
+
+**Raccord** : les deux hunks de `ExerciseDetails.kt` (appel et commentaire) et le nouveau fichier. `Today2027.kt` n'est
+pas modifié.
+
+**Limites dites** : le fichier Android n'est **pas compilé** par le banc (il dépend de `android.graphics`) ; ses types
+sont vérifiés contre deux stubs de signatures recopiées (`NativeDrawOps`, `TodayAnatomy`) — ce n'est pas une
+compilation Android. Le rôle « Stabilisateur » clair (`#F2C66B`) est peu contrasté sur la figure : la liste écrite
+porte l'information, la pastille de légende est bordée (`outline`).
+
+**À vérifier par Cursor sur Android** : compilation Gradle ; Robolectric `Pedagogy2027JourneyTest` ; Galaxy : fiche du
+développé couché et d'un exercice sans anatomie (pas de carte, liste seule), clair et sombre, police 200 %.
+
+## Tests exécutés pour D6, D3 et R22 (banc desktop et JVM, pas Android)
+
+| Niveau | Commande | Résultat |
+| --- | --- | --- |
+| JVM | `tools/v2/harness.sh test` | **348 / 348** (dix modules V2 ; +5 `OutdoorGuidanceTest`) |
+| Types Compose desktop 1.7.3 | `compose-check.sh types`, `types-host` | OK |
+| Types du fichier Android R22 | `compose-check.sh types app-ui/…/ExerciseAnatomyFigure2027.kt tools/v2/compose-check/glue-stubs` | OK contre des stubs de signatures (`NativeDrawOps`, `TodayAnatomy`) — **pas** une compilation Android |
+| Parcours (banc desktop) | `compose-check.sh journeys` | **58 / 58** : `States2027JourneyTest` 4 (fenêtre de 10 s mesurée à l'horloge de test, une seule annulation, irréversible sans « Annuler », 360 × 640 dp à 200 %), `OutdoorRoute2027JourneyTest` +3 (manœuvre et arrivée, hors tracé en `tertiaryContainer` mesuré au pixel, région assertive, retour dit puis effacé, panneau inchangé sans guidage), `Pedagogy2027JourneyTest` +1 (carte avant les noms, légende en mots) |
+| Rendus | `RENDER_MAIN=demo2027.PostAuditRenderKt compose-check.sh render` | sortie guidée, hors tracé, reçus, fiche avec carte des muscles (atlas réel) : clair, sombre, 360 dp × 200 % |
+| Non exécuté | Gradle Android, Robolectric, ART, Galaxy, TalkBack réel | — |
 
 ## Écarts connus, non traités dans ces lots
 

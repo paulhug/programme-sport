@@ -2,13 +2,21 @@
 
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +29,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -34,6 +45,7 @@ import com.programmesport.Exercise
 import com.programmesport.GlossaryTerm
 import com.programmesport.Pack
 import com.programmesport.Step
+import com.programmesport.anatomy.LegendItem
 import com.programmesport.experience.pedagogy.EssentialGuides
 import com.programmesport.experience.pedagogy.ExerciseFacts
 import com.programmesport.experience.pedagogy.ExerciseFactsBuilder
@@ -58,10 +70,22 @@ internal fun sheetTexts(s: ExerciseSheetScene): List<String> =
     listOfNotNull(s.purposeFr, s.breathingFr, s.countingFr, s.tempoFr, s.feelFr, s.stopFr, s.easierFr, s.harderFr, s.coachedFr) +
         s.setup + s.execution + s.keyPoints + s.errors.flatMap { listOfNotNull(it.errorFr, it.fixFr) }
 
-/** La fiche complète d'un exercice ; [step] : l'étape de la séance d'où l'on vient (sa dose), si elle concerne cet exercice. */
+/**
+ * Carte des muscles d'un exercice (R22) : face et dos, rendues par l'atlas anatomique 2027 — le même rendu que le
+ * focus de séance d'Aujourd'hui. L'hôte la prépare ([draw] : Canvas natif sur Android, hors fil principal) ; la fiche la
+ * place sous le mouvement et dit ce que veut dire chaque couleur ([legend], rôles du rendu). Les noms restent dans la
+ * liste écrite : la figure n'est jamais seule à porter un rôle.
+ */
+internal class ExerciseAnatomyFigure(val legend: List<LegendItem>, val draw: @Composable (Modifier) -> Unit)
+
+/**
+ * La fiche complète d'un exercice ; [step] : l'étape de la séance d'où l'on vient (sa dose), si elle concerne cet exercice ;
+ * [anatomy] : sa carte des muscles quand l'hôte l'a préparée (null : liste écrite seule, comme avant).
+ */
 @Composable
 internal fun ExercisePedagogy2027(e: Exercise, pack: Pack, hasFullGuide: Boolean, step: Step? = null,
-                                  activities: List<Activity> = emptyList(), now: Long = System.currentTimeMillis()) {
+                                  activities: List<Activity> = emptyList(), now: Long = System.currentTimeMillis(),
+                                  anatomy: ExerciseAnatomyFigure? = null) {
     val sheet = remember(e.id, hasFullGuide) { ExerciseSheets.of(e, runCatching { EssentialGuides.of(e.id) }.getOrNull(), hasFullGuide) }
     val facts = remember(e.id, step) { ExerciseFactsBuilder.of(e, pack, step) }
     val practice = remember(e.id, activities) { LearningPaths.practice(e.id, activities) }
@@ -70,7 +94,7 @@ internal fun ExercisePedagogy2027(e: Exercise, pack: Pack, hasFullGuide: Boolean
     val terms = remember(e.id) { GlossaryLinks.find(sheetTexts(sheet), pack.glossary, GlossaryLinks.linkedTo(e.id, pack.glossary)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(28.dp)) {
         facts.dose?.let { SessionDose2027(it) }
-        ExerciseFacts2027(facts)
+        ExerciseFacts2027(facts, anatomy)
         LearningStage2027(learning) { chosen = it.name }
         ExerciseSheet2027(sheet)
         GlossaryTerms2027(terms, "Les mots de cette fiche", "exercise-glossary")
@@ -114,9 +138,9 @@ internal fun SessionDose2027(d: SessionDose) {
 
 private fun muscles(lines: List<MuscleLine>) = lines.joinToString(", ") { m -> m.commonFr?.let { "${m.nameFr} (${it.replaceFirstChar(Char::lowercase)})" } ?: m.nameFr }
 
-/** Ce que demande l'exercice : résistance, matériel, autres noms, muscles par rôle. */
+/** Ce que demande l'exercice : résistance, matériel, autres noms, muscles par rôle (et leur carte, si [anatomy]). */
 @Composable
-internal fun ExerciseFacts2027(f: ExerciseFacts) {
+internal fun ExerciseFacts2027(f: ExerciseFacts, anatomy: ExerciseAnatomyFigure? = null) {
     Block2027("CE QUE L'EXERCICE DEMANDE", f.resistance.labelFr, "exercise-facts") {
         Text(f.resistance.explainFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("exercise-resistance"))
         Fact("Matériel", f.equipmentFr.joinToString(" · ").ifEmpty { "Aucun matériel" }, "exercise-equipment")
@@ -124,6 +148,7 @@ internal fun ExerciseFacts2027(f: ExerciseFacts) {
         f.muscles?.let { m ->
             Column(Modifier.fillMaxWidth().testTag("exercise-muscles"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Fact("Mouvement", m.patternFr)
+                anatomy?.let { MuscleMap2027(it) }
                 Fact("Muscles principaux", muscles(m.primary), "exercise-muscles-primary")
                 if (m.secondary.isNotEmpty()) Fact("Muscles secondaires", muscles(m.secondary), "exercise-muscles-secondary")
                 if (m.stabilizers.isNotEmpty()) Fact("Stabilisateurs", muscles(m.stabilizers))
@@ -135,6 +160,29 @@ internal fun ExerciseFacts2027(f: ExerciseFacts) {
 }
 
 /** Où l'on en est avec ce geste ; une autre étape peut être lue (lecture, pas verrou). */
+/** La carte face / dos et ce que disent ses couleurs ; TalkBack lit la légende, les noms suivent dans la liste. */
+@Composable
+private fun MuscleMap2027(a: ExerciseAnatomyFigure) {
+    Column(Modifier.fillMaxWidth().testTag("exercise-anatomy"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f))
+            .semantics { contentDescription = "Carte des muscles, de face et de dos. Couleurs : " + a.legend.joinToString(", ") { it.labelFr.lowercase() } +
+                ". Les noms sont dans la liste qui suit." }
+            .testTag("exercise-anatomy-figure"), contentAlignment = Alignment.Center) {
+            a.draw(Modifier.fillMaxSize().padding(10.dp))
+        }
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            a.legend.forEach { item ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(12.dp).clip(CircleShape).background(Color(item.color.value.toInt()))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
+                    Text(item.labelFr, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun LearningStage2027(l: LearningStageScene, choose: (LearningStage) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().testTag("learning-stage")) {
