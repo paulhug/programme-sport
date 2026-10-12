@@ -106,7 +106,7 @@ PR #45 reste ouverte. Elle n'est pas fusionnée : son diff contre `d45df4b7` sup
 
 Verdict : L-ML-11 `870104923ea0dd592419d0613a537cbcd957c19a` est PRÊT À INTÉGRER. Contre-épreuve indépendante rouge sur `525746d` (`expected 1 but was 2`), puis verte sur `8701049` (3/3). `JournalFidelityPartialSessionsTest` 7/7. Non-régressions 38/38. `partialSessions` a la valeur par défaut 0. `ActivityFacts`, `SessionReducer` et `domain-model` sont inchangés. R23 `ActivityJournal2027` est un candidat d'interface. Le verdict ne révoque pas le cycle 15 et n'est pas un blocage produit. Preuve JVM seulement.
 
-L'assemblage ne copie pas `SportHistory`, `JournalScenes`, `AssistantSportBridges` ni `ActivityJournal2027`. Les écrans ne les appellent pas. La candidate Preview est `docs/cursor/CANDIDATE-PREVIEW-GALAXY-20261012.md` sur `cursor/android-convergence-2027`. Aucune APK. Le workflow n'est pas lancé.
+L'assemblage ne copie pas `SportHistory`, `JournalScenes`, `AssistantSportBridges` ni `ActivityJournal2027`. Les écrans ne les appellent pas. La candidate Preview est `d4be4f49e12926363e2c786162368e52b6d2c1f2` sur `cursor/android-convergence-2027`, note `docs/cursor/CANDIDATE-PREVIEW-GALAXY-20261012.md`. Aucune APK. Le workflow n'est pas lancé.
 
 ## Relecture des PR #12 à #17
 
