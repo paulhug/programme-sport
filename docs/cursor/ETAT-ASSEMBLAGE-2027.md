@@ -7,6 +7,18 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Checkpoint — 12 octobre 2026, cycle 8
+
+Matrice : `docs/cursor/MATRICE-CONVERGENCE-20261012.md`. Audit canonique : dépôt éditorial `mistral-audit/registre-2027` à `9e59a79`, cycle 8. PR documentaire #30 lue, pas encore dans le registre au moment de cette note.
+
+L-GK-12, code `070a9a0`, verdict `05a4076` : géométrie portée. `OfflineAntimeridianTest` 10/10. `OfflineMapStoreTest` 11/11. Le manifeste et le téléchargement restent une seule emprise. Un parcours à cheval sur ±180° est refusé, il n'est pas téléchargé en boîte mondiale.
+
+L-ML-06 `1a3c230` : PRÊT À INTÉGRER comme banc. `SportLoop.run` n'est pas appelé. Le flux utilisateur reste `Training2027` et `SessionReducer`.
+
+L-CL-09 `102f8289` : compilation prouvée sur la branche Claude. Les fichiers ne sont pas reportés. Les quatre comparaisons de journal nommées par l'audit passent ici sans filtre et sans retrait d'assertion. `DiagnosticsJourneyTest` échoue avant la comparaison, sur le libellé « Informations de diagnostic ». Aucun de ces tests n'est modifié. La relecture demandée porte sur cette absence de diff.
+
+`:app-ui:compileDebugAndroidTestKotlin` : BUILD SUCCESSFUL. Dix instrumentés compilés, non lancés. L'émulateur n'est pas relancé. Aucune validation Galaxy.
+
 ## Inférence Gemma — 12 octobre 2026
 
 G46-AI-01 reste ouvert. Aucune génération Gemma n'a été exécutée ici : pas de fichier modèle sur l'hôte, émulateur non relancé. Le bandeau « prêt à essayer » reste un fichier de la taille attendue, pas une réponse.
@@ -50,7 +62,7 @@ Le report R10–R12 est le commit `49fba88238bc07b25a084788bc42124a36737a1c`. Pr
 
 L'empreinte `SportInputDigest` reste le commit `86ca44006d19924878d814db6b180fc6931abf1d`. `DailySelector`, le journal, les sauvegardes, Samsung Health et Health Connect ne sont pas réécrits par ce report.
 
-Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun fichier Kotlin de plus que `2e6cba8`. `1a3c230` (L-ML-06-rev1) et `f6b78da` (L-ML-07) restent hors verdict. `SportLoop` n'est pas appelé.
+Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun fichier Kotlin de plus que `2e6cba8`. `1a3c230` (L-ML-06) est admis comme banc et n'est pas appelé. `f6b78da` (L-ML-07) et `68316e9` (L-ML-08) restent hors verdict. `SportLoop` n'est pas appelé.
 
 `715d2cc` (L-GK-11) est PRÊT À INTÉGRER sous conditions. `LocationIntake` n'a pas de consommateur dans l'application. La sonde de premier plan reste hors produit. La campagne instrumentée n'est pas lancée. `StoreLock` reste hors application.
 
@@ -66,12 +78,12 @@ Référence lab, sans copie nouvelle : `de188529` (L-ML-05, MA-08 clos). Aucun f
 | L-CL-04, L-CL-05, L-CL-06, L-CL-08 | `d254d001` … `cf031a07` | EN ATTENTE DE PREUVES. Le passage 3 est ensuite jugé par L-CL-10, pas par L-CL-08 |
 | L-CL-05 | `f7f97200` | EN ATTENTE DE PREUVES. L'échec `MainActivity.kt:532` est sur la branche Claude d'alors. L-CL-09 dit l'avoir corrigé chez Claude. Ce correctif n'est pas reporté. La base Cursor n'a pas cette signature |
 | L-ML-05 | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` à recopier |
-| L-ML-06 | `1a3c230` | livré, non audité. `SportLoop` non appelé. `3d87993` ne suffit pas |
+| L-ML-06 | `1a3c230` | PRÊT À INTÉGRER comme banc. Usage production interdit. Non appelé |
 | L-ML-07 | `f6b78da` | livré, non audité. Moteurs de course et de grip non copiés |
-| L-CL-09 | `102f8289` | livré, non audité. Compilation de la branche Claude. Non intégrée |
+| L-CL-09 | `102f8289` | PRÊT À INTÉGRER pour l'Experience de la branche Claude. Non reporté : `MainActivity` différent. Les quatre tests journal ne sont pas filtrés ici |
 | L-CL-10 | `9bcd1c7e` | revue esthétique de Claude sur `49fba882`. CL-13 non copié |
 | L-GK-11 | `715d2cc` | PRÊT À INTÉGRER sous conditions. Non copié : pas de consommateur produit. Sonde hors produit. Campagne non lancée |
-| L-GK-12 | `05a4076` | livré, non audité. Antiméridien non copié |
+| L-GK-12 | `05a4076`, code `070a9a0` | PRÊT À INTÉGRER. Géométrie portée. Manifeste inchangé |
 | L-GK-13 | `2e4f60e` | livré, non audité. N'hérite pas de `50c70cfc` |
 
 ## Bloqué
