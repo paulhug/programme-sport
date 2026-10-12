@@ -39,8 +39,8 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | L-CL-07 | `2dbbe2a0` | `2dbbe2a0` | PRÊT À INTÉGRER, autonome (cycle 6). L-CL-04, L-CL-05, L-CL-06 et L-CL-08 restent EN ATTENTE DE PREUVES | `49fba882` : `ListRow` et `DesignSystemJourneyTest.kt` seulement |
 | L-CL-08 | `cf031a07` | `cf031a07` | EN ATTENTE DE PREUVES. Le passage 3 est transmis. R10–R12 ne sont pas validés esthétiquement | aucune |
 | L-GK-10 | `5720ba9b` | `5720ba9b` | PRÊT À INTÉGRER (cycle 6). JVM et Robolectric. Pas Validé Android | `49fba882` : cinq fichiers |
-| L-GK-11 | `715d2cc` | aucune | non audité. Le verdict du cycle 5 reste sur `50c70cfc` | aucune |
-| L-ML-05 | `de188529` | aucune | non audité. Ne couvre pas L-ML-04. MA-08 non clos | aucune |
+| L-GK-11 | `715d2cc` | `715d2cc`, code `e13251b` | PRÊT À INTÉGRER, sous conditions. JVM 5/5. Instrumentation compilée, non lancée. Pas de position réelle | aucune. La sonde reste hors produit |
+| L-ML-05 | `de188529` | `de188529` | PRÊT À INTÉGRER. MA-08 clos. Aucun `.kt` de plus que `2e6cba8` | aucune copie. La référence lab est ce SHA. `3d87993` n'est pas ce verdict |
 | L-ML-06 | `3d87993` | aucune | non audité. `SportLoop` demande une qualification | aucune |
 | L-AU-01 | `846c556` | — | documents. Cycle 5 publié (`58418e3`) | — |
 
@@ -99,6 +99,11 @@ Limites recopiées des verdicts, pour l'assemblage :
 | [#20](https://github.com/paulhug/programme-sport/pull/20) | `815ec1c8` | `handoff/mistral-lab/livrables/L-ML-05.md` | oui. Demande un audit de `de188529`. Ne se qualifie pas |
 | [#21](https://github.com/paulhug/programme-sport/pull/21) | `ac56d925` | `handoff/grok/livrables/L-GK-11.md` | oui. Dit non audité. Ne transporte pas le verdict de `50c70cfc` |
 | [#23](https://github.com/paulhug/programme-sport/pull/23) | `7e98c2ec` | `handoff/mistral-lab/livrables/L-ML-06.md` | oui. Demande un audit de `3d87993`. Ne se qualifie pas |
+
+Le second commit de la PR #22, `174b6d29`, fusionné à `8a94822e`, nomme deux verdicts de plus :
+
+- L-ML-05 `de18852964b4a91d584811d20f1db32f64c089b1` : PRÊT À INTÉGRER. MA-08 clos. map-v2 15/15, route-export 12/12, route-safety 8/8, rejoués par l'audit sans copie manuelle. Le moteur Kotlin est inchangé depuis `2e6cba8`. Rien à recopier dans l'application. `3d87993` (L-ML-06) reste hors de cette phrase.
+- L-GK-11 `715d2cc1edf459b238c733d576a7c454c16447c6`, code `e13251bece83f581194561bd9e08662f4961be92` : PRÊT À INTÉGRER sous conditions. `LocationIntakeTest` 5/5. La sonde de premier plan est hors produit. L'application n'a pas de consommateur de ces types. La campagne instrumentée n'est pas lancée : l'émulateur de cet hôte ne démarre pas.
 
 Report dans l'application, commit `49fba88238bc07b25a084788bc42124a36737a1c` :
 

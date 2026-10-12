@@ -19,7 +19,7 @@ Verdicts dans `handoff/audit/validations/`, 13 octobre 2026 au calendrier des fi
 
 | ID | Gravité connue | Sujet | SHA où c'est encore le cas | Responsable | Preuve |
 | --- | --- | --- | --- | --- | --- |
-| MA-08 | P2, condition de fusion lab | Les bancs map-v2 du lab cherchent `connectors/src/test/resources/run52-public-trek` | `de188529` ajoute la fixture dans le dépôt lab. Ce SHA n'est pas audité. La preuve Cursor reste le cycle 5 sur `2e6cba8` avec la fixture du produit (39/39) | Mistral Audit s'il nomme `de188529`. Pas de push Cursor sur la branche Mistral | verdict L-ML-04 ; `de188529` ne clôt pas |
+| MA-08 | clos | Fixture lab reproductible. map-v2 15/15, route-export 12/12, route-safety 8/8 par l'audit | `de18852964b4a91d584811d20f1db32f64c089b1` | — | verdict L-ML-05. Aucun `.kt` nouveau. `3d87993` hors verdict |
 | Localisation Outdoor | rouge en instrumentation | 0 position reçue. Rejeu avec service de premier plan | lab `0a588e9` | Grok | verdict L-GK-02 |
 | MA4-02 | P3 | Mémoire multi-années et charge concurrente du journal non mesurées | lab `31be421` | recette, propriétaire | cycle 4 |
 | MA4-04 | P2 | 10 tests instrumentés Outdoor. Tentative bornée du 12 octobre : AVD `outdoor34-gapis`, image `google_apis` x86_64, GPU logiciel, sans instantané, 240 s. ADB sans appareil. `boot_completed` non lu. Les essais répétés sur cet hôte s'arrêtent | app `49fba882` | un hôte où ADB est `device` et `sys.boot_completed` vaut 1 | journal `/tmp` non versionné ; preuve Cursor |
