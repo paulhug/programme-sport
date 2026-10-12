@@ -91,13 +91,14 @@ fun main(args: Array<String>) {
     var sheetId by mutableStateOf("dead_bug")
     var outdoor by mutableStateOf(false)
     var outing by mutableStateOf(false)
+    var bars by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
-    runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
+    runSkikoComposeUiTest(DeskWindow.size(932f), DeskWindow.density) {
         mainClock.autoAdvance = false
         fun frames(n: Int = 3) = repeat(n) { mainClock.advanceTimeByFrame() }
         fun shot(name: String) {
             frames(40)
-            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(out, "${if (dark) "dark-" else ""}$name.png"))
+            ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(out, "${if (dark) "dark-" else ""}$name.png"))
             println("capture $name")
         }
         // Sous horloge manuelle, un toucher injecté peut atteindre un autre nœud pendant un défilement : on passe par l'action
@@ -110,6 +111,15 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            // Barres de reprise (recette 0.46) : séance au repos avec minuteur, puis restée ouverte depuis la veille.
+                            bars -> androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().padding(vertical = 24.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.dp)) {
+                                val rest = LivePresence.badge(s, exercises, store.wall, zone)
+                                LiveSessionBar(rest, { 74L }, {})
+                                LiveSessionBar(LivePresence.badge(s, exercises, store.wall + 26 * 3_600_000L, zone), { null }, {})
+                                val paused = SessionReducer.apply(s, Action("p", s.id, ActionKind.PAUSE, store.wall, store.mono, "1"))
+                                LiveSessionBar(LivePresence.badge(paused, exercises, store.wall + 25 * 60_000L, zone), { null }, {})
+                            }
                             outing -> {
                                 val (r, legs) = demoOutdoor()
                                 val inputs = com.programmesport.experience.outdoor.OutdoorInputs(r, legs, tracking = true,
@@ -153,7 +163,7 @@ fun main(args: Array<String>) {
                                 store.timers, false, store::send, {}, TrainingTools(adapt = {}, interruption = {}, pain = {},
                                     timeline = { TrainingReports.timeline(s, exercises, zone) }),
                                 elapsedFr = "${(store.wall - s.started) / 60_000} min depuis le début", cue = store.cue,
-                                newId = { "set-${s.actual.size + 1}" }, now = { store.wall })
+                                newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = {})
                             else -> TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), zone), {}, {},
                                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
                         }
@@ -170,6 +180,7 @@ fun main(args: Array<String>) {
         frames(10); shot("t03-set")
         click("training-validate"); store.wait(48)
         frames(10); shot("t04-rest")
+        bars = true; frames(10); shot("t04b-resume-bars"); bars = false
         store.wait(80); frames(30); shot("t05-rest-ended")
         click("training-ready"); click("training-validate"); store.wait(120); click("training-ready")
         click("training-validate"); store.wait(120); click("training-ready")
@@ -179,12 +190,15 @@ fun main(args: Array<String>) {
         shot("t07-transition-detail")
         click("training-pause"); shot("t08-paused")
         click("training-resume")
-        scrollClick("training-finish"); shot("t09-finish-confirm")
+        scrollClick("training-tools-entry"); frames(20); shot("t08b-tools")
+        click("training-finish-tool"); frames(20); shot("t09-finish-confirm")
         click("training-finish-confirm")
         frames(10); shot("t10-recap")
         home = true; frames(10); shot("t11-home")
         programs = true; frames(10); shot("t12-programs")
         progress = true; frames(10); shot("t13-progress")
+        onNodeWithTag("progress-rhythm").performScrollTo(); frames(10); shot("t13b-progress-rhythm")
+        click("progress-rhythm-previous"); frames(5); shot("t13c-progress-rhythm-previous")
         click("progress-line-run"); frames(10); shot("t14-progress-run")
         click("progress-detail-back"); scrollClick("progress-line-exercise:bench"); frames(10); shot("t15-progress-exercise")
         sheet = true; frames(10); shot("t16-sheet")

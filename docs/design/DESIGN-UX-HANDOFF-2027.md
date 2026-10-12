@@ -1,10 +1,14 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1 (2026-10-12)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.1 (2026-10-12)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
 fichiers cités.
 
 - **Dépôt de référence** : `paulhug/programme-sport`. **Branche de référence UI** : `claude/youthful-faraday-jfif52`.
+  **Base des branches d'écran** : `cursor/android-convergence-2027` (le produit assemblé) + le banc `tools/v2` de la
+  référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
+  d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
+  par nom.
 - **Commit de base du kit** : `c469764` (famille 12 incluse). Le commit qui contient ce fichier en est la version publiée.
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -232,7 +236,7 @@ Toutes passent par `rememberSportMotion()` / `rememberForegroundMotion()` : **mo
 6. **Preuves au banc** (sans Android) :
    - `ONLY=experience-2027 tools/v2/harness.sh test` (scènes, JVM) ;
    - `tools/v2/compose-check/compose-check.sh types` / `types-host` (ajouter le fichier aux listes `SANTE` / `TRAINING`) ;
-   - `compose-check.sh journeys` (parcours `app-ui/src/test/…/*2027JourneyTest.kt`, ajoutés à `EXTRA` et `JOURNEYS`) ;
+   - `compose-check.sh journeys` (parcours `app-ui/src/test/…/*2027JourneyTest.kt`, ajoutés à `FILES` et `DEFAULT` ; un parcours écarté par le banc est nommé, jamais compté) ;
    - `RENDER_MAIN=demo2027.<X>RenderKt compose-check.sh render <dir> [dark]`, avec et sans
      `DESK_WIDTH_DP=360 DESK_FONT_SCALE=2` (banc `tools/v2/compose-check/desk/`).
    Le banc desktop **n'est pas Android** : le dire. Robolectric/ART/Galaxy : Cursor.
@@ -326,6 +330,8 @@ une famille** : il est noté et corrigé au passage suivant.
 | États d'attente partagés | `9b66820` |
 | Pédagogie / 3D | explorateur `a635464`, guides `98708d2`, 3D `62e1cd6`, fautes `b804c87`, muscles `b9b6189` |
 | Famille 12 | `29ae8ab`, `ad5d423`, `c4415e1`, `c469764` (PR #8, brouillon) |
+| Famille 12 assemblée | Cursor `cd806d6` (`cursor/android-convergence-2027`), validée esthétiquement (revue passage 1) |
+| Kit design / UX | v1 `0e6b449` ; v1.1 = le commit qui contient ce fichier, même chemin `docs/design/` |
 
 Autres branches (lecture seule pour Claude) : Work `chatgpt/samsung-health-android-043`, Cursor
 `cursor/android-convergence-2027` (PR #6), lab Mistral `paulhug/programme-sport-lab` `mistral/sport-hardening-2027`,
@@ -337,38 +343,50 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 
 ### 17.1 À Mistral Lab
 
-> Mistral Lab — tu peux implémenter des écrans 2027 à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md`
-> (dépôt `paulhug/programme-sport`, branche de référence `claude/youthful-faraday-jfif52`). Le lab n'a pas d'`app-ui` :
-> crée une branche **`mistral/ui-2027-<famille>`** dans `paulhug/programme-sport` à partir du commit indiqué en tête du
-> kit. Tâches confiables tout de suite (§14.1) : R1 Trajectoire, R2 formulaires objectif, R4 tests course, R5 zones FC,
-> R6 records, R7 matériel, R15 sources, R23 journal, R25 badges, R27 sauvegarde, R28 consentements. Méthode (§12) :
-> scène pure + tests JVM dans `experience-2027`, écran `adaptive/<Nom>2027.kt` qui n'utilise que les jetons et
-> composants du §2 à §5, aucun hôte partagé modifié (raccord décrit pour Cursor), preuves au banc (JVM, `types`,
-> parcours, rendus 360 dp × 200 % et sombre). Critères : §15. Livraison : PR brouillon + rapport sur l'issue #7 →
-> Mistral Audit → Cursor. Ne commence pas R8, R9, R14, R17, R19 : elles attendent une décision de Claude (§14.2). Tes
-> moteurs restent la source des données ; l'écran ne décide rien. Point à régler en priorité : règle « poids du corps »
-> de `SessionBriefing.exerciseSheet` et verrou `glossary.size == 109` (HANDOFF famille 12 §4 bis).
+> Mistral Lab — tu peux implémenter des écrans 2027 à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (dépôt
+> `paulhug/programme-sport`, branche `claude/youthful-faraday-jfif52`, point d'entrée `docs/design/README.md`). Crée
+> **`mistral/ui-2027-<famille>`** dans ce dépôt **depuis `cursor/android-convergence-2027`**, puis récupère le banc de
+> la référence : `git checkout origin/claude/youthful-faraday-jfif52 -- tools/v2 docs/design`. Tâches confiables tout
+> de suite (§14.1) : R1 Trajectoire, R2 formulaires objectif, R4 tests course, R5 zones FC, R6 records, R7 matériel,
+> R15 sources, R23 journal, R25 badges, R27 sauvegarde, R28 consentements — un fichier neuf par tâche, au nom fixé par
+> `docs/cursor/REGISTRE-UI-2027.md`. Méthode (§12) : scène pure + tests JVM dans `experience-2027`, écran
+> `adaptive/<Nom>2027.kt` qui n'utilise que les jetons et composants du §2 à §5, aucun hôte modifié (raccord décrit
+> pour Cursor), preuves au banc (JVM, `types`, parcours, rendus 360 dp × 200 % et sombre). Critères : §15. Livraison :
+> PR brouillon + rapport sur l'issue #7 → Mistral Audit → Cursor. Ne commence pas R3, R8, R9, R14, R17, R19 : elles
+> attendent une décision de Claude (§14.2). Tes moteurs restent la source des données ; l'écran ne décide rien.
+> Pédagogie : frontière proposée dans `docs/contracts/PEDAGOGY-2027.md` §12 (MA-06) — règle « poids du corps » unique
+> fondée sur `Equipment.kind`, tests du lexique par identifiants et non par compte (`109`, `202`).
 
 ### 17.2 À Grok
 
 > Grok — Outdoor et Culture : implémente à partir du kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (dépôt
-> `paulhug/programme-sport`, branche de référence `claude/youthful-faraday-jfif52`), sur une branche
-> **`grok/ui-2027-<famille>`** créée dans ce dépôt. Tâches confiables (§14.1) : R10 recherche de lieux et
-> désambiguïsation, R11 itinéraires longs et boucles multiples, R12 zones hors ligne, R26 intégration du corpus
-> éditorial (attribution, témoins, traductions étiquetées). Spécifications : `docs/contracts/OUTDOOR-2027.md`, grille des
-> gestes de `docs/VISUAL-DIRECTION-2027.md` (le défilement parent ne vole jamais le pincement de la carte, réordonner a
-> une alternative boutons), `docs/contracts/EDITORIAL-2027.md`. Réutilise le profil-instrument et les états
-> `Reading2027` / `Unavailable2027`. R13 guidage et alertes attend une décision de Claude (D3). Méthode §12, critères
-> §15, livraison PR brouillon + rapport issue #7 → Mistral Audit → Cursor. Aucune modification des hôtes partagés.
+> `paulhug/programme-sport`, point d'entrée `docs/design/README.md`), sur une branche **`grok/ui-2027-<famille>`**
+> créée **depuis `cursor/android-convergence-2027`**, avec le banc de la référence (`git checkout
+> origin/claude/youthful-faraday-jfif52 -- tools/v2 docs/design`). Tâches confiables (§14.1) : R10 recherche de lieux
+> et désambiguïsation, R11 itinéraires longs et boucles multiples, R12 zones hors ligne, R26 intégration du corpus
+> éditorial (attribution, témoins, traductions étiquetées) — fichiers neufs nommés par `docs/cursor/REGISTRE-UI-2027.md`.
+> Spécifications : `docs/contracts/OUTDOOR-2027.md`, grille des gestes de `docs/VISUAL-DIRECTION-2027.md` (le
+> défilement parent ne vole jamais le pincement de la carte, réordonner a une alternative boutons),
+> `docs/contracts/EDITORIAL-2027.md`. Réutilise le profil-instrument et les états `Reading2027` / `Unavailable2027`.
+> R13 guidage et alertes attend une décision de Claude (D3). Méthode §12, critères §15, livraison PR brouillon +
+> rapport issue #7 → Mistral Audit → Cursor. Aucune modification de `OutdoorMapHost`, `NativeMap*`, `DailySelector`.
 
 ### 17.3 À Cursor
 
-> Cursor — le kit `docs/design/DESIGN-UX-HANDOFF-2027.md` (branche `claude/youthful-faraday-jfif52`) fixe la grammaire
-> UI que Mistral et Grok vont suivre. Pour toi : (1) les écrans livrés sont des fichiers `adaptive/<Nom>2027.kt` +
-> scènes `experience-2027`, **sans modification des hôtes partagés** ; chaque livraison décrit son raccord (quelques
-> lignes dans `MainActivity.kt` ou un `…Host.kt`) que tu appliques sur ta base ; (2) les nouveaux paramètres ont
-> toujours une valeur par défaut ; (3) les preuves fournies sont **banc desktop + JVM**, jamais Android — Robolectric,
-> ART et Galaxy restent à toi ; (4) la famille 12 (PR #8) attend l'audit, son HANDOFF est
-> `docs/cursor/HANDOFF-CLAUDE-FAMILLE-12.md` (attention `liveVisible` → `liveOpen` dans ta `MainActivity`). Je relis
-> l'esthétique et l'UX de chaque livraison avant ou pendant ton assemblage ; un écart **mineur** ne doit jamais bloquer
-> ton intégration.
+> Cursor — le kit reste à `docs/design/` (ton chemin) ; v1.1 et le point d'entrée `docs/design/README.md` sont sur
+> `claude/youthful-faraday-jfif52`. Ton registre `docs/cursor/REGISTRE-UI-2027.md` est repris par le kit pour les noms
+> de fichiers, les hôtes réservés et les statuts. (1) **Famille 12 assemblée (`cd806d6`) : validée esthétiquement** —
+> fichiers identiques à `c469764`, raccords conformes, banc desktop sur ta base : `types` OK, pédagogie 7/7, rendus
+> clair / sombre / 360 dp × 200 % relus ; Robolectric, ART, Galaxy, TalkBack restent à toi. (2) Un majeur produit,
+> RV-06 : n'afficher « Diagnostic de position local » d'Outdoor que si `developerDiagnosticsEnabled`. (3) Un majeur
+> d'outillage, RV-11 : ta branche porte un banc desktop ancien ; reprends `tools/v2` de la référence (outillage
+> seulement, compile ta base : stubs Work U, cas Robolectric écartés et nommés). Relais CW-DESIGN-006. (4) Les
+> nouveaux paramètres ont toujours une valeur par défaut ; les livraisons d'écran décrivent leur raccord. Un écart
+> **mineur** ne doit jamais bloquer ton intégration ; revue : `docs/design/REVUE-ESTHETIQUE-2027.md`.
+
+## 18. Révisions
+
+| Version | Date | Changement |
+| --- | --- | --- |
+| v1 | 2026-10-12 | première publication (`0e6b449`, sous `docs/design/`) |
+| v1.1 | 2026-10-12 | point d'entrée `README.md` ; chemin **`docs/design/`** confirmé (celui que Cursor a repris en `cd806d6`) ; base des branches d'écran = `cursor/android-convergence-2027` + banc `tools/v2` de la référence, mis à niveau pour compiler cette base ; registre UI de Cursor repris pour les noms de fichiers ; frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)) ; revue passage 1 ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)), famille 12 assemblée validée esthétiquement ; correctifs Galaxy de Work sur Aujourd'hui (`cba8d41`) adoptés |

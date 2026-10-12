@@ -4,7 +4,7 @@
   "source_roots": ["app-ui/src/main/kotlin"],
   "asset_roots": ["app-ui/src/main/res", "app-ui/src/main/assets"],
   "motion": {
-    "gate_functions": ["rememberSportMotion", "rememberForegroundMotion", "areAnimatorsEnabled"],
+    "gate_functions": ["rememberSportMotion", "areAnimatorsEnabled"],
     "parameter_pattern": "\\w*[Mm]otion\\w*"
   },
   "generations": {

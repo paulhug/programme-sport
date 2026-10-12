@@ -9,6 +9,7 @@ import com.programmesport.*
 
 class AppModel {
     val pack: Pack get() = error("stub")
+    val state: kotlinx.coroutines.flow.StateFlow<Snapshot> get() = error("stub")
     fun action(kind: ActionKind, result: SetResult? = null, target: String? = null, sessionId: String? = null, onSaved: () -> Unit = {}) {}
     fun undoLiveEdit(session: Session, onError: (String) -> Unit = {}) {}
     fun boot(): String = "0"
