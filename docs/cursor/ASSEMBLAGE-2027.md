@@ -23,14 +23,15 @@ L'issue de coordination `paulhug/programme-sport` #7 reste illisible : `gh issue
 | `main` | `b468ff3e` | — |
 | `mistral/sport-2027` | `881530f` | lab [#4](https://github.com/paulhug/programme-sport-lab/pull/4), brouillon |
 | `mistral/sport-extended-2027` | `ee64333` | lab [#5](https://github.com/paulhug/programme-sport-lab/pull/5), brouillon |
-| `mistral/sport-hardening-2027` | `a71266c` | lab [#6](https://github.com/paulhug/programme-sport-lab/pull/6), brouillon |
+| `mistral/sport-hardening-2027` | `45b4377` | lab [#6](https://github.com/paulhug/programme-sport-lab/pull/6), brouillon |
 | `grok/outdoor-2027` | `0a588e9` | lab [#3](https://github.com/paulhug/programme-sport-lab/pull/3), brouillon |
+| `grok/outdoor-finalisation-2027` | `3c06a70` | pas de PR ; non audité |
 | `grok/consolidation-editoriale-2027` | `395d849` | pas de PR |
 | `grok/citation-engine-2027` | `5f205d2` | éditorial [#3](https://github.com/paulhug/programme-sport-editorial-collecte/pull/3), brouillon pour Mistral Audit |
 | `claude/v2-specialized-systems` | `023b590` | Experience, raccord sélectif déjà fait par Work au checkpoint R |
-| `claude/youthful-faraday-jfif52` | `c4415e14` | famille 12 à l'écran, HANDOFF pour Cursor, pas de PR |
+| `claude/youthful-faraday-jfif52` | `c469764d` | famille 12, PR [#8](https://github.com/paulhug/programme-sport/pull/8) brouillon, base Experience |
 | `coordination/inventaire-experience-2027` | `433c5dbd` | référentiel des 16 familles |
-| `mistral-audit/registre-2027` | `5c819d6` | registre d'audit, dépôt éditorial |
+| `mistral-audit/registre-2027` | `44df0d2` | cycle 2, dépôt éditorial |
 
 ## Audits
 
@@ -170,3 +171,52 @@ Les 1 033 tests `engine-core` sont ceux de l'application (base Work plus le brou
 3. Le raccord de la pédagogie Claude `c4415e14` se fait par hunks sur `MainActivity.kt`, sans copier la branche.
 4. Le tirage `CitationEngine` ne remplace `DailySelector` qu'après audit du moteur.
 5. Robolectric et tests instrumentés attendent un SDK `compileSdk` 37. Ils ne sont pas déclarés exécutés.
+
+## Reprise — kit design Claude, 12 octobre 2026
+
+Consigne : avant toute nouvelle interface, chercher le HANDOFF design de Claude dans l'issue #7, puis le kit `docs/design-system/` et ses références Git.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Issue #7 | illisible. GraphQL : numéro non résolu. REST : 403 `Resource not accessible by integration` |
+| `docs/design-system/` | absent de toutes les branches distantes de `programme-sport`, y compris `claude/youthful-faraday-jfif52` `c469764d` |
+| Nouveau commit Claude `c469764d` | correction pédagogique (cordes ondulatoires en effort d'endurance) et complément du HANDOFF famille 12. Pas un kit esthétique |
+| Archives `docs/design-v2/` | références antérieures à l'Experience. Ce n'est pas le kit annoncé |
+
+Aucune interface nouvelle n'est ouverte. Les règles esthétiques ne sont pas inventées.
+
+Écrans qui attendront le kit avant intégration Android :
+
+- Fiche d'exercice `ExercisePedagogy2027` et les paramètres ajoutés à `ExerciseDetailScreen` (dose, résistance, matériel, muscles, étape).
+- « Comprendre cette séance » (`SessionGuide2027`) dans l'aperçu `TrainingPreview2027`.
+- Lexique ouvert sur place (`GlossaryTerms2027`).
+- Parcours Découverte, Technique, Consolidation, Perfectionnement.
+- Habillage des niveaux HYROX, laissé à Claude par la matrice familles 1 à 5.
+- Présentation d'une citation sur Aujourd'hui, le jour où le tirage audité remplacera `DailySelector`.
+
+Mistral et Grok peuvent coder ces écrans à partir du kit. Claude garde l'autorité esthétique. Cursor garde l'assemblage Android.
+
+## Reprise — audit cycle 2 `44df0d2`
+
+Lu : `audits/MISTRAL-AUDIT-CYCLE2-2026-10-12.md` et `audits/HANDOFF-TO-CURSOR-2026-10-12.md`.
+
+| Objet | Décision d'audit | Suite Cursor |
+| --- | --- | --- |
+| Catalogue `395d849` et moteur `5f205d2` | conforme, moteur intégrable | déjà portés à côté de l'écran ; l'écran attend le kit |
+| Familles 1 à 5, `881530f` | acceptables, qualification formelle à Cursor | non adoptées : SPORT-S-01 et SPORT-S-02 sont encore dans le source |
+| Famille 6, `0a588e9` | intégrable sous réserve | non adoptée : GEO-S-01 et localisation instrumentée rouge |
+| Familles 7, 8, 9, 10, 12 moteur, 13 | bloquées | non adoptées |
+| Famille 12 Claude `c4415e1` | conforme en méthode, non exécutée | non assemblée : audit d'écran à refaire, arbitrage MA-06, kit absent. Le HEAD a depuis avancé à `c469764d` |
+| Work `66f0d04` | mandat clos | base déjà reprise |
+
+Le cycle 2 a audité le durcissement à `48e6215`. Le HEAD actuel `45b4377` ne corrige que le décompte des séances `PLANNED`. Les quatre erreurs de compilation restent : `TrainingCalendar.kt` (parenthèse dans le modèle de chaîne), `TeachingEngine.kt:322` (`step.technique`), `TeachingEngine.kt:372` (`ex.zones` vers `List<String>`), `MultisourceActivities.kt:233` (`origin` nullable).
+
+`grok/outdoor-finalisation-2027` `3c06a70` (journal coupé, positions masquées dans `GpsSample.toString`, parcours GPS) n'est pas dans le cycle 2. Non adopté.
+
+### SPORT-S-01 et SPORT-S-02, toujours ouverts
+
+Sur `SportDecisions.inputsDigest` à `881530f` et encore à `45b4377`, la ligne d'objectif est :
+
+`g:` + id + `§` + nom + `§` + qualité + `§` + métrique + `§` + cible + `§` + unité + le reste des champs listés.
+
+Le séparateur est le caractère `§` (`U+00A7`). Deux objectifs distincts produisent la même chaîne : id `g§label` / nom `name`, et id `g` / nom `label§name`. La charge de référence d'un `ExerciseGoalSpec` n'est pas dans cette ligne : 60 kg et 65 kg donnent la même empreinte. Reproduction de la concaténation, hors moteur, le 12 octobre 2026 : les deux chaînes sont égales ; `exerciseTarget` est absent des champs canoniques. Ces défauts restent chez Mistral. Les familles 1 à 5 ne remplacent pas les moteurs de l'application.
