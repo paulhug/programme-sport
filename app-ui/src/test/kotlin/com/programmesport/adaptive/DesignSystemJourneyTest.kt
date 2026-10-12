@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +43,37 @@ class DesignSystemJourneyTest {
     )
 
     @Test fun aListRowNeverHidesItsFactsAtLargeText() {
+        show()
+        facts.forEachIndexed { i, f ->
+            val node = compose.onNode(hasText(f) and hasAnyAncestor(hasTestTag("row-$i")), useUnmergedTree = true).assertExists().fetchSemanticsNode()
+            val layout = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
+            assertFalse("« $f » ne doit pas finir par « … »", layout.first().hasVisualOverflow)
+        }
+    }
+
+    /**
+     * CL-13 (revue passage 3) : quand une ligne grandit, l'icône et le chevron restent à hauteur du titre et de la
+     * première ligne du sous-titre, au lieu de glisser au milieu d'un paragraphe de quatre ou cinq lignes.
+     */
+    @Test fun theIconAndChevronStayBesideTheTitleWhenARowGrows() {
+        show()
+        facts.indices.forEach { i ->
+            fun bounds(m: SemanticsMatcher) = compose.onNode(m and hasAnyAncestor(hasTestTag("row-$i")), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val sub = compose.onNode(hasText(facts[i]) and hasAnyAncestor(hasTestTag("row-$i")), useUnmergedTree = true).fetchSemanticsNode()
+            val layout = mutableListOf<TextLayoutResult>()
+            sub.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
+            assertTrue("le sous-titre $i est long à 200 %", layout.first().lineCount >= 3)
+            val title = bounds(hasText(if (i < 2) "Annecy" else "Vercors"))
+            val firstSubtitleLine = sub.boundsInRoot.top + layout.first().getLineBottom(0)
+            listOf("list-row-lead", "list-row-chevron").forEach { tag ->
+                val y = bounds(hasTestTag(tag)).center.y
+                assertTrue("$tag de la ligne $i à hauteur du titre : $y hors de [${title.top}, $firstSubtitleLine]", y >= title.top && y <= firstSubtitleLine + 1f)
+            }
+        }
+    }
+
+    private fun show() {
         compose.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, 2f)) {
@@ -54,12 +86,6 @@ class DesignSystemJourneyTest {
                     }
                 }
             }
-        }
-        facts.forEachIndexed { i, f ->
-            val node = compose.onNode(hasText(f) and hasAnyAncestor(hasTestTag("row-$i")), useUnmergedTree = true).assertExists().fetchSemanticsNode()
-            val layout = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
-            assertFalse("« $f » ne doit pas finir par « … »", layout.first().hasVisualOverflow)
         }
     }
 }
