@@ -8,7 +8,7 @@ Verdicts dans `handoff/audit/validations/`, 13 octobre 2026 au calendrier des fi
 
 | ID | Clôture | SHA nommé | Ce qui reste |
 | --- | --- | --- | --- |
-| SPORT-S-01 | oui | `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` | le moteur n'est pas dans l'application. MA-08 bloque la fusion lab |
+| SPORT-S-01 | oui | `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` | l'empreinte est dans l'application à `86ca4400`. Le reste du moteur non. MA-08 n'est pas clos par `de188529` |
 | SPORT-S-02 | oui | même SHA | même limite |
 | GEO-S-01 | oui | `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` | `StoreLock` absent du produit. Le texte du 11 octobre reste une archive |
 | MA4-01 | oui | `50c70cfc` (MapStyleTest 4/4) | — |
@@ -19,7 +19,7 @@ Verdicts dans `handoff/audit/validations/`, 13 octobre 2026 au calendrier des fi
 
 | ID | Gravité connue | Sujet | SHA où c'est encore le cas | Responsable | Preuve |
 | --- | --- | --- | --- | --- | --- |
-| MA-08 | P2, condition de fusion lab | Les bancs map-v2 du lab cherchent `connectors/src/test/resources/run52-public-trek` | lab `2e6cba8` sans la fixture dans le dépôt lab. La fixture est déjà sur la branche Cursor | Cursor prouve le chemin. Pas de push sur la branche Mistral | verdict L-ML-04 |
+| MA-08 | P2, condition de fusion lab | Les bancs map-v2 du lab cherchent `connectors/src/test/resources/run52-public-trek` | `de188529` ajoute la fixture dans le dépôt lab. Ce SHA n'est pas audité. La preuve Cursor reste le cycle 5 sur `2e6cba8` avec la fixture du produit (39/39) | Mistral Audit s'il nomme `de188529`. Pas de push Cursor sur la branche Mistral | verdict L-ML-04 ; `de188529` ne clôt pas |
 | Localisation Outdoor | rouge en instrumentation | 0 position reçue. Rejeu avec service de premier plan | lab `0a588e9` | Grok | verdict L-GK-02 |
 | MA4-02 | P3 | Mémoire multi-années et charge concurrente du journal non mesurées | lab `31be421` | recette, propriétaire | cycle 4 |
 | MA4-04 | P2 | 10 tests instrumentés Outdoor | app `b51a5998` | Cursor | verdict : instrumentés à Cursor |

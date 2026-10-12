@@ -14,18 +14,18 @@ Lecture du 12 octobre 2026, après les fiches des propriétaires (PR #12 à #17)
 | --- | --- | --- | --- | --- |
 | L-WK-01 | `66f0d047` | `66f0d047` | passation, aucune action (cycle 2) | oui, base de la branche Cursor |
 | L-CU-01 | `58b196c5` | aucune | non audité | oui |
-| L-CU-02 | `1fe7fde2` | `395d849`, `5f205d2`, et catalogue `5df238e3` | catalogue PRÊT À INTÉGRER (cycle 5, MA-09-4 ouvert) ; moteur conforme (cycle 2) | règles d'admission sur la branche Cursor. Corpus non recopié. `DailySelector` inchangé |
+| L-CU-02 | `1fe7fde2` | `395d849`, `5f205d2`, et catalogue `5df238e3` | catalogue PRÊT À INTÉGRER (cycle 5, MA-09-4 ouvert) ; moteur conforme (cycle 2) | règles d'admission à `42c58c61`. Corpus non recopié. `DailySelector` inchangé |
 | L-CU-03 | `cd806d6f` | `c4415e1` | EN ATTENTE DE PREUVES (lu, non exécuté) | oui, depuis `c469764d` |
 | L-CU-04 | `b51a5998` | `c25aff04` | PRÊT À INTÉGRER (cycle 4), puis assemblé | oui. Pas Validé Android. Revue esthétique : corrections demandées (L-CL-08) |
 | L-ML-01 | `881530f` | `881530f` | BLOQUÉ (SPORT-S-01, SPORT-S-02) | aucune |
 | L-ML-02 | `ee64333` | `ee64333` | BLOQUÉ | aucune |
 | L-ML-03 | `91d7f06` | `325a322` | BLOQUÉ | aucune |
-| L-ML-04 | `2e6cba8a` | `2e6cba8a` | PRÊT À INTÉGRER, sous conditions (cycle 5). SPORT-S-01 et SPORT-S-02 clôturés sur ce SHA. MA-08 avant toute fusion lab. Écrans Compose non vérifiés | aucune dans l'application. Le tip lab `c7371bf` est postérieur et n'hérite pas |
+| L-ML-04 | `de188529` | `2e6cba8a` | PRÊT À INTÉGRER, sous conditions (cycle 5), sur `2e6cba8` seulement. SPORT-S-01 et SPORT-S-02 clôturés sur ce SHA. Écrans Compose non vérifiés. `de188529` n'hérite pas | empreinte `SportInputDigest` à `86ca4400`. Pas `of`, pas les écrans, pas `de188529` |
 | L-GK-01 | `0a588e9` | `0a588e9` | BLOQUÉ (GEO-S-01, localisation rouge) | aucune |
 | L-GK-02 | `bb26a071` | `50c70cfc` | PRÊT À INTÉGRER, sous conditions (cycle 5). MA4-01, MA4-03 et GEO-S-01 clôturés. Localisation instrumentée encore ouverte | aucune dans l'application. Le tip lab `19558d5` est postérieur et n'hérite pas |
 | L-GK-03 | `c25aff04` | `c25aff04` | PRÊT À INTÉGRER | oui, via L-CU-04 |
 | L-GK-04 | `49b50bb` | `49b50bb` | BLOQUÉ, remplacé | aucune |
-| L-GK-05 | `5df238e3` | `5df238e3` | PRÊT À INTÉGRER (cycle 5). MA-09 points 1 à 3 clôturés. MA-09-4 ouvert, P3 | règles d'admission seulement. Corpus non recopié |
+| L-GK-05 | `5df238e3` | `5df238e3` | PRÊT À INTÉGRER (cycle 5). MA-09 points 1 à 3 clôturés. MA-09-4 ouvert, P3 | règles d'admission à `42c58c61`. Corpus non recopié |
 | L-GK-06 | `5f205d2` | `5f205d2` | PRÊT À INTÉGRER (moteur intégrable, cycle 2) | port à côté de l'écran seulement |
 | L-GK-07 | `198a8e72` | aucune | non audité | aucune |
 | L-GK-08 | `50c70cfc` | `50c70cfc` | couvert par le verdict L-GK-02. GEO-S-01 clôturé sur ce SHA | aucune dans l'application. `StoreLock` n'est pas une classe du produit |
@@ -79,11 +79,20 @@ Tips de la lecture du 12 octobre au soir, dépassés par le cycle 5 pour les SHA
 
 Limites recopiées des verdicts, pour l'assemblage :
 
-- L-ML-04 `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` : PRÊT À INTÉGRER. SPORT-S-01 et SPORT-S-02 clôturés (DigestCollisionsTest 4/4 par l'audit). Banc d'audit 1 566/0. Condition MA-08 : la fixture `run52-public-trek` avant toute fusion du laboratoire. Les écrans Compose de ce SHA ne sont pas vérifiés. Le tip `c7371bf079572bc7f142c78d94f2ba317d0f1cd7` est documentaire et n'hérite pas.
+- L-ML-04 `2e6cba8acc3e7fcf65b050bd691ec587835d32d7` : PRÊT À INTÉGRER. SPORT-S-01 et SPORT-S-02 clôturés (DigestCollisionsTest 4/4 par l'audit). Banc d'audit 1 566/0. Condition MA-08 : la fixture `run52-public-trek` avant toute fusion du laboratoire. Les écrans Compose de ce SHA ne sont pas vérifiés. Le tip `c7371bf079572bc7f142c78d94f2ba317d0f1cd7` est documentaire et n'hérite pas. Le tip suivant `de18852964b4a91d584811d20f1db32f64c089b1` non plus.
 - L-GK-02 jusqu'à `50c70cfc9356d6cb0dbfdbf63db278a602cf1721` : PRÊT À INTÉGRER. MA4-01, MA4-03, GEO-S-01 clôturés. La localisation instrumentée (0 position) reste ouverte. Le tip `19558d5659f9dc6b6f4de66e760749836d8b7b10` n'hérite pas.
 - L-GK-05 `5df238e3dae1212c1a82f6513faa7bad6c990864` : PRÊT À INTÉGRER. MA-09-4 reste ouvert. Le corpus n'est pas recopié dans l'application.
 - L-CL-04 à L-CL-08 : EN ATTENTE DE PREUVES. `ListRow` (`2dbbe2a0`) a une conformité objective validée et n'est pas PRÊT À INTÉGRER.
 - L-GK-10 : livré, non audité. RV-13, RV-15 et RV-16 ne sont pas reportés.
+- Raccord du 12 octobre au soir, assemblage `86ca44006d19924878d814db6b180fc6931abf1d` : seule `inputsDigest` est dans l'application. Preuve : `handoff/cursor/preuves/RACCORD-DIGEST-20261012.md`.
+
+## Raccord empreinte — 12 octobre 2026, soir
+
+`git diff --stat 2e6cba8 de188529 -- '*.kt'` est vide. `de188529` dépose la fixture et des documents. L'auteur annonce 1 549 tests. Cursor ne les a pas exécutés et ne pose pas le verdict.
+
+L'empreinte qualifiée est raccordée à `86ca4400`. Aujourd'hui, l'accueil Entraînement et le Coach retiennent l'empreinte en mémoire. L'aperçu affiche la phrase déjà écrite par `DecisionExplainer` si le journal, relu au même instant, a changé. Le journal, les sauvegardes et les décisions stockées ne gagnent pas de champ. `SportDecisions.of` et les écrans du laboratoire restent dehors.
+
+JVM sur la branche d'assemblage : `DigestCollisionsTest` 4/4, `ProposalFreshnessTest` 2/2, `DecisionExplainerTest` 3/3, `TrainingEngineTest` 10/10. `:app-ui:compileDebugKotlin` : BUILD SUCCESSFUL. Pas d'instrumenté lancé. Pas de Galaxy. Pas d'APK.
 
 ## Tableau
 
