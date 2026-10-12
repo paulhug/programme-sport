@@ -117,16 +117,30 @@ object RawInferenceReport {
         if (generationDurationMs <= 0 || estimatedTokens <= 0) null
         else estimatedTokens * 1000.0 / generationDurationMs
 
-    fun format(m: RawInferenceMetrics): String = buildString {
+    /**
+     * Même compte rendu que [format], sans l'invite ni la réponse.
+     * Un diagnostic transmis ne doit pas emporter un message personnel.
+     */
+    fun formatRedacted(m: RawInferenceMetrics): String = format(m, includeTexts = false)
+
+    fun format(m: RawInferenceMetrics, includeTexts: Boolean = true): String = buildString {
+        fun shown(value: String?): String? {
+            if (value == null || includeTexts) return value
+            var text = value
+            if (m.prompt.length >= 8) text = text.replace(m.prompt, "[invite non incluse]")
+            val answer = m.rawResponse
+            if (!answer.isNullOrBlank() && answer.length >= 8) text = text.replace(answer, "[réponse non incluse]")
+            return text
+        }
         val verdict = InferenceDiagnosis.classify(m)
         appendLine("Test brut du modèle local — isolé du moteur sportif")
         appendLine()
         appendLine("VERDICT : ${verdict.suspectLabel} (${verdict.confidenceLabel})")
-        verdict.evidence.forEach { appendLine("  · $it") }
-        appendLine("  → ${verdict.recommendation}")
+        verdict.evidence.forEach { appendLine("  · ${shown(it)}") }
+        appendLine("  → ${shown(verdict.recommendation)}")
         appendLine()
         appendLine("— Requête —")
-        appendLine("Invite : ${m.prompt}")
+        appendLine(if (includeTexts) "Invite : ${m.prompt}" else "Invite : ${m.prompt.length} caractères (texte non inclus)")
         appendLine("Nature de l'envoi : ${RawInferencePrompts.Kind.byId(m.promptKind).label}")
         if (m.contextWindowTokens > 0) {
             val entry = AssistantPromptBudget.tokensFor(m.systemCharacters + m.promptCharacters)
@@ -196,7 +210,7 @@ object RawInferenceReport {
         appendLine("Délai dépassé : ${oui(m.timedOut)}")
         appendLine("Motif exact de terminaison : ${m.terminationReason}")
         m.errorClass?.let { appendLine("Classe d'erreur : $it") }
-        m.errorMessage?.let { appendLine("Message d'erreur : $it") }
+        shown(m.errorMessage)?.let { appendLine("Message d'erreur : $it") }
         appendLine()
         appendLine("— Débit —")
         appendLine("Caractères reçus : ${m.responseCharacters}")
@@ -233,14 +247,19 @@ object RawInferenceReport {
         appendLine()
         appendLine("— Thermique —")
         appendLine("État au démarrage / à la fin : ${m.thermalStatusAtStart} / ${m.thermalStatusAtEnd}")
-        m.nativeLogTail?.takeIf { it.isNotBlank() }?.let {
+        shown(m.nativeLogTail)?.takeIf { it.isNotBlank() }?.let {
             appendLine()
             appendLine("— Journaux du processus d'inférence —")
             appendLine(it.trimEnd())
         }
         appendLine()
-        appendLine("— Réponse brute du modèle (aucune analyse, aucun filtrage) —")
-        append(m.rawResponse ?: "(aucune réponse)")
+        if (includeTexts) {
+            appendLine("— Réponse brute du modèle (aucune analyse, aucun filtrage) —")
+            append(m.rawResponse ?: "(aucune réponse)")
+        } else {
+            appendLine("— Réponse —")
+            append(if (m.rawResponse.isNullOrEmpty()) "(aucune réponse)" else "${m.responseCharacters} caractères (texte non inclus)")
+        }
     }
 
     private fun oui(value: Boolean): String = if (value) "oui" else "non"

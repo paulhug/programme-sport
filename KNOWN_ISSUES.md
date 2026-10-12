@@ -167,6 +167,8 @@ instrumentation native compilée, non exécutée. Ces comptes n’ajoutent pas l
   avant adoption Claude ; les anciens refus restent là où l’exhaustivité ne peut être établie.
 - G46-AI-01 : race de publication des preuves et identité fichier native corrigées ; fichier/reçu
   rejetés pour empreinte conservés. Test 12 octets synthétiques, aucune preuve d’inférence Gemma réel.
+  Le protocole physique, non exécuté, est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`.
+  Le modèle déjà installé ne se retélécharge pas pour ce diagnostic.
 
 Les causes hôte identifiées ne constituent pas l’attribution définitive des défauts physiques.
 [Calendrier propriétaire](docs/RELEASE-CONSTRAINT-ISSUE-2.md) : recette et améliorations connues,

@@ -7,6 +7,18 @@ Point de livraison des agents : `handoff/experience-2027`, créé à `70eb1c902e
 
 Cette branche est la source de l'application en cours d'assemblage. La branche `handoff` ne l'est pas. `main` n'a pas reçu ces commits. Aucune APK et aucune Release ne sortent de ce fichier.
 
+## Inférence Gemma — 12 octobre 2026
+
+G46-AI-01 reste ouvert. Aucune génération Gemma n'a été exécutée ici : pas de fichier modèle sur l'hôte, émulateur non relancé. Le bandeau « prêt à essayer » reste un fichier de la taille attendue, pas une réponse.
+
+La taille « environ 2,41 Go » coïncide avec la fiche Gemma 4 E2B (2 588 147 712 octets). Ce n'est pas une vérification du fichier du téléphone. Cinq hypothèses restent ouvertes, dans l'ordre du rapport brut : fichier ou format, mort du processus, délai de production partagé avec le chargement, orchestration de l'Assistant, fil natif qui ne revient pas. Aucune n'est corrigée sans un rapport Galaxy.
+
+Correction de ce cycle : le test brut peut copier un diagnostic sans l'invite ni la réponse. Le comparatif, qui contient des extraits, est marqué à ne pas transmettre. Protocole : `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`. Aucune APK. Si la rangée « Test brut du modèle » manque sur le Galaxy déjà installé, l'autorisation du propriétaire est requise avant une APK Preview.
+
+JVM, JDK 17, vérification stricte : 70 tests, 0 échec. `RawInferenceMetricsTest` 5, `InferenceDiagnosisTest` 19, `AssistantPromptBudgetTest` 6, `LocalModelsTest` 19, `AssistantTurnRunnerTest` 10, `LocalModelBenchmarkTest` 8, `AssistantReadinessTest` 3. Les six méthodes Robolectric du parcours sportif ne sont pas rejouées et ne sont pas supprimées.
+
+Prochaine bêta, inchangée : Santé et Samsung Health ; persistance, sécurité et sauvegardes ; Outdoor et géolocalisation réelle ; instrumentés et recette Galaxy, sessions A à J. Prochaine action pour Gemma : le propriétaire lance le test brut sur le modèle déjà installé et renvoie le diagnostic sans textes personnels.
+
 ## Parcours utilisable — 12 octobre 2026, soir
 
 HEAD de cette note : `da882e27`. Aucune fonction nouvelle. Le parcours objectifs → séance justifiée → prescription → séance corrigée → activité → progression → suite est déjà dans l'application. Preuve : `docs/cursor/PREUVE-PARCOURS-SPORT-20261012.md`.
