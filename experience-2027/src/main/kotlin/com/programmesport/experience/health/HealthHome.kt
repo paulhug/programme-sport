@@ -100,6 +100,8 @@ class HealthHomeComposer(private val zone: ZoneId) {
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
     private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.FRENCH)
     private val SHORT = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+    /** En fin de phrase : le mois en entier (« 8 septembre. », jamais « 8 sept.. »). */
+    private val LONG = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRENCH)
 
     fun compose(input: HealthHomeInputs): HealthHomeScene {
         val now = input.now.withZoneSameInstant(zone)
@@ -224,7 +226,8 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val latestAt = (values.map { it.at } + input.nights.map { it.end } + input.activities.map { it.end }).filter { !it.isAfter(now.toInstant()) }.maxOrNull()
         val empty = objects.isEmpty() && families.isEmpty()
         val headline = when {
-            empty -> "Aucune donnée de santé reçue depuis le ${SHORT.format(input.from)}."
+            // La fenêtre ne couvre que les dernières semaines : « depuis le … », jamais « rien n'a jamais été reçu ».
+            empty -> "Aucune mesure reçue depuis le ${LONG.format(input.from)}."
             else -> "Aujourd'hui : " + listOfNotNull(
                 objects.filterIsInstance<HomeObject.Night>().firstOrNull()?.let { n -> n.night.providedFr?.let { "$it de sommeil fournies" } ?: "une nuit reçue" },
                 resting?.takeIf { it.whenFr.startsWith("aujourd") || it.whenFr.startsWith("il y a") }?.let { "FC au repos ${it.valueFr}" },
@@ -239,7 +242,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
             if (missing.isNotEmpty()) append(" Manques : ${missing.joinToString(" ") { it.textFr }}")
         }
         return HealthHomeScene(dateFr, headline, latestAt?.let { "Dernière mesure ${age(it, now)}" }, objects, changes, missing, families,
-            if (empty) "Rien n'a encore été reçu. Connectez une source (Samsung Health, Health Connect) ou importez un fichier : vos mesures apparaîtront ici, avec leur source." else null,
+            if (empty) "Connectez une source (Samsung Health, Health Connect) ou importez un fichier : chaque mesure apparaîtra ici avec sa source. Des mesures plus anciennes, s'il y en a, restent dans « Toutes mes données »." else null,
             null, description)
     }
 

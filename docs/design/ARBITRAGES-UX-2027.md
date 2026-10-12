@@ -344,6 +344,12 @@ par écran.
 fenêtre de 10 s prolongée si le système le demande, une seule annulation, aucune pour une irréversible
 ([HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md#d6--reçu--annuler--partagé-receipt2027)).
 
+**Livré (R21, part Claude, 13 octobre 2026).** Inventaire des états vides sur installation vierge : Entraînement, Programmes,
+Progrès, Assistant et bibliothèque conformes ; Santé corrigée (phrase fausse au-delà de la fenêtre de lecture, CL-14) ;
+Aujourd'hui reçoit la seule indication justifiée (pourquoi une prise de repères). `FirstUse` (règle pure) et
+`FirstUseHint2027` (composant) ; mémoire = port `FirstUseMemory`, adaptateur candidat pour Cursor
+([HANDOFF-CLAUDE-R21](../cursor/HANDOFF-CLAUDE-R21.md)).
+
 ---
 
 ## D7 — Simulation d'objectif (R3)

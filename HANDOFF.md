@@ -13,7 +13,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v1.6** (`89524b4`, CL-13 ; v1.5 `cf031a0`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v1.7** (R21 `FirstUseHint2027`, CL-14 ; v1.6 `89524b4`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.
@@ -38,6 +38,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-08 Revue R10–R12, kit v1.5 | `cf031a0` | revue, hors qualification | aucune |
 | L-CL-09 Preuves Android L-CL-05, deux correctifs de compilation | `102f828` | aucun | aucune ; Gradle + Robolectric exécutés par Claude |
 | L-CL-10 Revue passage 3 (R10–R12 validés esthétiquement), CL-13, kit v1.6 | `89524b4` + doc | aucun | aucune |
+| L-CL-11 R21 première utilisation (indication, Santé vide), kit v1.7 | voir fiche | aucun | aucune ; raccords [HANDOFF-CLAUDE-R21](docs/cursor/HANDOFF-CLAUDE-R21.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
@@ -50,7 +51,8 @@ Un descendant n'hérite d'aucun verdict.
   `GuidanceLine` (D3).
 - **Mistral Lab** : adaptateurs `HyroxPrograms` / `MultisportSession` → `ChainedPlan` (D1) ; écrans R2, R3 (D7), R5, R14,
   R19 employant le kit.
-- **Cursor** : report des lots qualifiés (dont CL-13 `89524b4` après qualification) ; service de guidage,
+- **Cursor** : report des lots qualifiés (dont CL-13 `89524b4` après qualification) ; mémoire des indications fermées
+  (R21, contrat `FirstUseMemory`) ; service de guidage,
   notification écran verrouillé, alertes (D3) ; « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ;
   Robolectric et Galaxy.
 

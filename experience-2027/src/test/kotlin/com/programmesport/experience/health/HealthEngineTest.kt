@@ -269,7 +269,13 @@ class HealthEngineTest {
     @Test fun emptyAndLimitedHomesAreHonest() {
         val empty = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), emptyList()))
         assertNotNull(empty.emptyFr); assertTrue(empty.objects.isEmpty())
-        assertTrue(empty.headlineFr.startsWith("Aucune donnée de santé reçue"))
+        assertTrue(empty.headlineFr, empty.headlineFr.startsWith("Aucune mesure reçue depuis le "))
+        // R21 : la fenêtre ne voit que les dernières semaines ; l'absence ne se dit jamais « depuis toujours », et la
+        // date en fin de phrase n'empile pas deux points (« sept.. »).
+        assertFalse(empty.headlineFr, empty.headlineFr.contains(".."))
+        val emptyFr = requireNotNull(empty.emptyFr)
+        assertFalse(emptyFr, emptyFr.contains("encore") || emptyFr.contains("jamais"))
+        assertTrue(emptyFr, emptyFr.contains("Connectez une source") && emptyFr.contains("plus anciennes"))
         val limited = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.everything(), limited = true))
         assertTrue(limited.objects.isEmpty()); assertEquals("Lecture limitée", limited.limitedFr)
         val read = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(), readStatusFr = "Lecture partielle"))

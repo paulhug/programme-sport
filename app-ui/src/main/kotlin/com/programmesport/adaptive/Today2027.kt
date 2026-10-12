@@ -77,6 +77,8 @@ import com.programmesport.anatomy.Highlight
 import com.programmesport.editorial.EditorialCorpus
 import com.programmesport.editorial.EditorialEntry
 import com.programmesport.editorial.QuoteSheet
+import com.programmesport.experience.discovery.FirstUseFacts
+import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
 import com.programmesport.experience.training.LivePresence
 import com.programmesport.healtharchive.HealthDataFiles
@@ -201,6 +203,9 @@ internal fun Today2027(
         goals = state.goals.filter(Coach::active).map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) },
         live = live,
     )
+    // R21 : sans historique, dire pourquoi la première séance est une prise de repères ; jamais en séance (D6 §8).
+    val (firstUse, closeFirstUse) = rememberFirstUseHint(FirstUseScreen.TODAY, FirstUseFacts(activities.size, state.live != null,
+        firstPlan?.calibration == true))
     val composer = remember(anatomy, gestureFacts) { TodayComposer(anatomy?.catalog, GestureSource { gestureFacts[it] }) }
     val scene = remember(inputs, composer) { composer.compose(inputs) }
 
@@ -269,7 +274,9 @@ internal fun Today2027(
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
-                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch)
+                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) {
+                        FirstUseHint2027(firstUse, closeFirstUse)
+                    }
                     is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
                 }
@@ -400,9 +407,10 @@ private fun EpigraphView(epigraph: Epigraph, favorite: Boolean, dispatch: (Today
 
 @Composable
 private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui: TodayUi, favorites: Set<String>, anatomy: TodayAnatomy?,
-    busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
+    busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit, firstUse: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
+        firstUse()
         HeroObject(page.hero, ui, anatomy, busy, motion, dispatch)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             actions.filter { it.id in setOf(QuickAction.Id.OTHER_SPORT, QuickAction.Id.PAIN, QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }.forEach { action ->

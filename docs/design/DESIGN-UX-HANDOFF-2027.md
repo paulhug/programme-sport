@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.6 (2026-10-13)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.7 (2026-10-13)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v1.6 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v1.7 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -132,6 +132,7 @@ du titre et de la première ligne du sous-titre (v1.6, CL-13).
 | `SportIcons` | `SportIcons.kt:36` | icônes de l'app | une icône a toujours un texte ou une description |
 | `LabelAndTrailing` · `ActionPair` · `FitText` · `largeText()` | `LargeText2027.kt:39` · `:72` · `:80` · `:29` | **grand texte** : côte à côte ou empilé, paire d'actions, titre sans coupure | jamais de `SubcomposeLayout` dans `LabelAndTrailing` |
 | `Reading2027` · `Unavailable2027` · `depthTransition` | `States2027.kt:41` · `:53` · `:65` | lecture en cours, échec + « Réessayer », passage de lieu | voir §7 et §10 |
+| `FirstUseHint2027` · `rememberFirstUseHint` · `FirstUseMemory` | `FirstUse2027.kt` | indication de première fois (R21) ; mémoire des indications fermées = capacité de l'hôte | une règle par écran dans `FirstUse.rules`, jamais un second mécanisme |
 | `GlossaryTerms2027` · `SessionGuide2027` · `ExercisePedagogy2027` | `Pedagogy2027.kt:166` · `:198` · `:63` | mots du lexique sur place, explication de séance, fiche complète | famille 12 |
 | `SessionScore2027` · `BlockFrieze` | `SessionScore2027.kt:41` · `TrainingPages2027.kt:143` | partition / frise d'une séance | couleurs `blockColor` |
 | `LiveSessionBar` | `LiveSessionBar2027.kt:40` | barre de reprise de séance (hors écran de séance) | jamais plein écran confisqué |
@@ -175,6 +176,7 @@ action secondaire, `OutlinedButton` pour une action réversible, `Button` pour l
 | Hors connexion | l'app est locale : on dit **ce qui manque** (fond de carte, modèle, synchronisation) et ce qui reste disponible ; jamais un écran bloqué | Outdoor (fond hors ligne), Santé (synchronisation) |
 | Succès | **après effet réel** : reçu sobre (objet + où le retrouver), pas de célébration sans fait | fin de séance, enregistrement |
 | Écriture réversible | `Receipt2027(textFr, undo, whereFr)` (`States2027.kt`, D6) : reçu + « Annuler » 10 s, une fois ; irréversible : `undo = null` après confirmation préalable | « Séance déplacée à jeudi » · Annuler |
+| Première fois (R21, D6 §8) | `FirstUseHint2027(hint, close)` + `rememberFirstUseHint(screen, faits)` (`FirstUse2027.kt`), règle pure `experience.discovery.FirstUse` : **en complément** d'un état vide ou d'un écran que l'on ne comprend pas sans historique ; au plus une par écran, en ligne, « Compris », retenue ; jamais en séance ; elle tombe d'elle-même quand sa condition n'est plus vraie | « Pour commencer — Sans historique, la séance proposée est une prise de repères… » |
 | Prudence | encart `tertiaryContainer` | « Quand s'arrêter », « À apprendre accompagné » |
 | Blocage | `error` / `errorContainer`, cause + action | prescription manquante empêchant un démarrage |
 
@@ -424,3 +426,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v1.4 | 2026-10-12 | Post-audit, **composants livrés** (aucune signature existante changée) : `Receipt2027` (§7, D6) — **obligatoire** pour toute écriture réversible d'un nouvel écran, **recommandé** pour les écrans déjà livrés au prochain passage ; emplacement de guidage `OutdoorOuting2027(…, guidance, returnToStart)` et contrat `GuidanceLine` / `OffRouteLine` + politique d'alerte en données (D3) ; R22 carte des muscles dans la fiche (`ExerciseAnatomyFigure`), reprise par Claude. **Impacts** : écrans de Mistral Lab et Grok inchangés ; Cursor reporte les hunks du [HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md) (CW-DESIGN-009) |
 | v1.5 | 2026-10-12 | Revue passage 2 (R10–R12 assemblés, [REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)). **Correctif de composant** : `ListRow` ne tronque plus (CL-12, `2dbbe2a`) — **obligatoire** à reporter (un fait caché est bloquant), aucune signature changée. **Règle ajoutée** (§3) : espaces insécables dans les guillemets autour d'un texte dynamique — **recommandée**. **Impacts** : écrans R10 / R12 de Grok corrigés par le seul report du composant ; R11 demande une correction de Grok (RV-13, `ActionPair`) |
 | v1.6 | 2026-10-13 | Revue passage 3 (R10–R12 assemblés par Cursor `49fba88`, **validés esthétiquement**). **Correctif de composant** : `ListRow` centre icône et chevron sur la tête de la ligne (CL-13, `89524b4`) — **recommandé** (mineur), aucune signature changée. **Impacts** : aucun écran à modifier |
+| v1.7 | 2026-10-13 | R21 (D6 §6 à §9) : inventaire des états vides sur installation vierge ([HANDOFF-CLAUDE-R21](../cursor/HANDOFF-CLAUDE-R21.md)). **Composant** `FirstUseHint2027` + règle `FirstUse` (§5, §7) — à employer pour toute indication de première fois. **Correctif** Santé vide (CL-14) : phrase vraie au-delà de la fenêtre, « 8 septembre » sans double point. **Impacts** : Aujourd'hui (une indication), Santé (texte) ; aucun écran d'un autre agent |

@@ -606,7 +606,7 @@ private fun SanteHome(env: SanteEnv) {
 private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteHomeRead) {
     val u = read.universe
     fun nightDay(id: String) = u.nights.firstOrNull { it.id == id }?.end?.atZone(env.zone)?.toLocalDate()
-    scene.emptyFr?.let { EmptyState(SportIcons.Body, "Rien n'a encore été reçu", it, "Connecter une source", env.sources) }
+    scene.emptyFr?.let { EmptyState(SportIcons.Body, "Vos mesures apparaîtront ici", it, "Connecter une source", env.sources) }
     scene.limitedFr?.let { title ->
         EmptyState(SportIcons.Archive, title, scene.missing.firstOrNull()?.textFr ?: scene.headlineFr, "Toutes mes données", env.archive)
     }
