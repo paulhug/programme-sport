@@ -182,7 +182,7 @@ Audit canonique : dépôt éditorial `mistral-audit/registre-2027` à `9e59a79`.
 
 L-ML-06 `1a3c230` : banc. Non appelé dans l'application. L-GK-12 `070a9a0` : géométrie portée sur `cursor/android-convergence-2027`. Le téléchargement reste une emprise. L-CL-09 `102f8289` : non reporté. Les quatre tests journal nommés par l'audit passent sur l'assemblage sans filtre. `DiagnosticsJourneyTest` échoue avant la comparaison de journal. Aucune assertion de sécurité n'est retirée. Ce constat attend la relecture de l'audit.
 
-L-ML-08 `68316e9` et le tip Claude `ae7b4e7e` ne sont pas dans ce verdict. L-ML-09 `321195f` et L-ML-10 (`525746d`, tip documentaire `cc71eb7`) non plus : ils ne sont pas copiés.
+L-ML-08 `68316e9` et le tip Claude `ae7b4e7e` ne sont pas dans ce verdict. L-ML-09 `321195f` et L-ML-10 (`525746d`, tip documentaire `cc71eb7`) non plus : à la date de cette section, ils ne sont pas copiés. Leur adoption est dans la section Cycles 10 à 12.
 
 ## Archives Santé — 12 octobre 2026
 
