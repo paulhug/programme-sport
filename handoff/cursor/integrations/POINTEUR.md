@@ -6,7 +6,8 @@ L'application assemblée n'est pas sur cette branche.
 | --- | --- |
 | Dépôt | `paulhug/programme-sport` |
 | Branche | `cursor/android-convergence-2027` |
-| HEAD au moment de cette fiche | `b51a5998db864155b4aab536bdaf74df1363c4d8` |
+| Code assemblé | `b51a5998db864155b4aab536bdaf74df1363c4d8` |
+| Pointeur d'état, tip de la branche | `ce33de9e0eb864382b0bbed073884ff17712973e` |
 | PR | https://github.com/paulhug/programme-sport/pull/6 |
 | Base de la PR | `chatgpt/samsung-health-android-043` |
 | Registre de reprise | `docs/cursor/ETAT-ASSEMBLAGE-2027.md` |
