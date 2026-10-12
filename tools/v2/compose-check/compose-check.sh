@@ -19,6 +19,9 @@ PLUGIN=$LIBS/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar
 SANTE="$A/LargeText2027.kt $A/States2027.kt $A/DesignSystem.kt $A/SportIcons.kt $A/HealthDashboardReading.kt $A/HealthMetricReading.kt $A/HealthReading2027.kt $A/HealthCharts2027.kt $A/Health2027.kt $A/HealthMetricViews.kt"
 # Entraînement 2027 : écrans de présentation pure (l'hôte branché sur AppModel n'est pas compilé ici).
 TRAINING="$A/Training2027.kt $A/LiveSessionBar2027.kt $A/GlobalSearch2027.kt $A/TodayModules2027.kt $A/AssistantReadiness2027.kt $A/HealthHistory2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt $A/OutdoorReadings2027.kt $A/HealthSync2027.kt $A/HealthBrief2027.kt $A/Movement3D2027.kt $A/SessionScore2027.kt $A/ProgressRhythm2027.kt $A/Pedagogy2027.kt"
+# Base d'intégration (Cursor, data-local de Work U) : ses lecteurs Santé et l'hôte d'historique appelés par Health2027.kt,
+# plus quelques signatures d'archive absentes de la référence. Rien n'est ajouté sur la branche de référence.
+if [ -f $A/HealthSummaryReading.kt ]; then SANTE="$SANTE $A/HealthReadCache.kt $A/HealthSummaryReading.kt $A/HealthHistoryHost2027.kt $H/stubs-integration"; fi
 OPTS="-no-stdlib -jvm-target 17 -module-name app-ui -opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
 cp_of() { ls $LIBS/$1/*.jar | grep -v "kotlinx-coroutines-core\|annotations-23" | tr '\n' ':'; }
 kc() { java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin=$PLUGIN -Xplugin=$L/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar "$@" > $OUT/.compose-check.log 2>&1 || true
@@ -51,8 +54,18 @@ case "$1" in
     need; colors15; rm -rf $OUT/compose-desktop
     EXTRA="$H/desk"; MAIN=${RENDER_MAIN:-demo2027.RenderKt}
     if [ "$1" = journeys ]; then
-      EXTRA="$H/tstubs $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/GlobalSearch2027JourneyTest.kt $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Progress2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSync2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Movement3D2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionScore2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressRhythm2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Pedagogy2027JourneyTest.kt"
-      MAIN="org.junit.runner.JUnitCore ${JOURNEYS:-com.programmesport.adaptive.Health2027JourneyTest com.programmesport.adaptive.Training2027JourneyTest com.programmesport.adaptive.Progress2027JourneyTest com.programmesport.adaptive.ExerciseSheet2027JourneyTest com.programmesport.adaptive.OutdoorRoute2027JourneyTest com.programmesport.adaptive.Pedagogy2027JourneyTest}"
+      T=$SRC/app-ui/src/test/kotlin/com/programmesport/adaptive
+      FILES="$T/HealthHistory2027JourneyTest.kt $T/GlobalSearch2027JourneyTest.kt $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $T/Training2027JourneyTest.kt $T/Progress2027JourneyTest.kt $T/ExerciseSheet2027JourneyTest.kt $T/OutdoorRoute2027JourneyTest.kt $T/HealthSync2027JourneyTest.kt $T/Movement3D2027JourneyTest.kt $T/SessionScore2027JourneyTest.kt $T/ProgressRhythm2027JourneyTest.kt $T/Pedagogy2027JourneyTest.kt"
+      DEFAULT="Health2027JourneyTest Training2027JourneyTest Progress2027JourneyTest ExerciseSheet2027JourneyTest OutdoorRoute2027JourneyTest Pedagogy2027JourneyTest"
+      # Un parcours qui charge le vrai pack ou les guides Android (cas Robolectric ajoutés sur la base d'intégration) ne
+      # tourne pas au banc : il est écarté et nommé, jamais compté comme exécuté.
+      EXTRA="$H/tstubs"; SKIPPED=""
+      for f in $FILES; do
+        if grep -q 'com\.programmesport\.ContentPack\|ExplorerGuides' "$f"; then SKIPPED="$SKIPPED $(basename $f .kt)"; else EXTRA="$EXTRA $f"; fi
+      done
+      for c in $SKIPPED; do DEFAULT=$(echo " $DEFAULT " | sed "s/ $c / /"); done
+      [ -n "$SKIPPED" ] && echo "ÉCARTÉS DU BANC (Robolectric seulement) :$SKIPPED"
+      MAIN="org.junit.runner.JUnitCore ${JOURNEYS:-$(for c in $DEFAULT; do printf 'com.programmesport.adaptive.%s ' $c; done)}"
     fi
     CP="$DEPS$(cp_of desktop)$MODULES:$SRC/exercise-visual-2027/src/main/resources:$SRC/anatomy-v2/src/main/resources"
     # Rendus de démonstration : les fixtures synthétiques des tests Experience (HealthDemo…), si le banc les a compilées.

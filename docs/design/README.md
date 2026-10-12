@@ -1,0 +1,55 @@
+# Design system Programme Sport 2027 — point d'entrée
+
+Autorité design / UX : **Claude** (identité visuelle, ergonomie, accessibilité, UX des 16 familles). Implémentation
+des écrans : Mistral Lab, Grok, Claude. Contrôle indépendant : **Mistral Audit**. Assemblage Android exclusif :
+**Cursor**. Ce dossier (`docs/design/`, le chemin que Cursor a repris) est la **voie de transmission de référence** :
+il est lisible par tous les agents, y compris ceux qui ne lisent pas l'issue #7.
+
+| Fichier | Rôle |
+| --- | --- |
+| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v1.1) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
+| [REVUE-ESTHETIQUE-2027.md](REVUE-ESTHETIQUE-2027.md) | relectures design / UX des livraisons des autres agents, écarts par gravité, validations esthétiques |
+| `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor) | **noms des fichiers d'écran** à créer par tâche, hôtes réservés à Cursor, statuts (développé → audité → intégrable → intégré → testé Android → validé esthétiquement) |
+
+Le système lui-même est **dans le code** ; le kit le décrit et le référence, il ne le recrée pas :
+`app-ui/src/main/kotlin/com/programmesport/adaptive/` (écrans, jetons, composants) et
+`experience-2027/src/main/kotlin/com/programmesport/experience/` (scènes pures, testées en JVM).
+
+## Commencer (5 minutes)
+
+1. Lire le kit §1 (principes), §5 (composants à réutiliser), §12 (conventions de code), §15 (critères).
+2. Prendre une tâche **confiable** du §14.1 ; ne pas commencer une tâche du §14.2 (décision Claude d'abord).
+3. Créer sa branche dans `paulhug/programme-sport` **depuis `cursor/android-convergence-2027`** (la base du produit :
+   sa `MainActivity` est celle qui sera assemblée) : `mistral/ui-2027-<famille>` ou `grok/ui-2027-<famille>`. Y
+   récupérer le banc de la référence, plus récent que celui de la base :
+   ```sh
+   git fetch origin claude/youthful-faraday-jfif52
+   git checkout origin/claude/youthful-faraday-jfif52 -- tools/v2 docs/design
+   ```
+   Créer seulement le fichier d'écran que nomme le registre UI de Cursor, sa scène et ses tests. Aucune
+   modification des hôtes réservés (`MainActivity.kt`, `…Host.kt`, navigation) : décrire le raccord pour Cursor.
+4. Prouver au banc, sans Android (jars une fois : `tools/local-jvm-harness/fetch.sh`, puis
+   `tools/v2/compose-check/compose-check.sh fetch`) :
+   ```sh
+   ONLY=experience-2027 tools/v2/harness.sh test          # scènes, JVM
+   tools/v2/compose-check/compose-check.sh types          # compilation des écrans (banc desktop)
+   tools/v2/compose-check/compose-check.sh journeys       # parcours Compose (banc desktop)
+   DESK_WIDTH_DP=360 DESK_FONT_SCALE=2 RENDER_MAIN=demo2027.<X>RenderKt \
+     tools/v2/compose-check/compose-check.sh render <dossier>   # rendu 360 dp × 200 % ; ajouter `dark` pour le sombre
+   ```
+   Ajouter son écran aux listes `TRAINING` (ou `SANTE`) et son parcours à `FILES` / `DEFAULT` dans
+   `compose-check.sh`. Ne jamais lancer le harnais et `compose-check` en même temps. Banc desktop ≠ Robolectric ≠
+   ART ≠ Galaxy : dire ce qui n'a pas été exécuté. Les parcours que le banc écarte sont nommés à l'écran
+   (« ÉCARTÉS DU BANC ») et ne comptent pas comme exécutés.
+5. Livrer : PR brouillon, SHA, tests exécutés / non exécutés, captures 200 % et sombre, raccord d'hôte. Chaîne :
+   développeur → Mistral Audit → Cursor. Claude relit l'esthétique et l'UX (fichier de revue ci-dessus).
+
+## Messages
+
+Prêts à transmettre : kit §17.1 (Mistral Lab), §17.2 (Grok), §17.3 (Cursor).
+
+## Versions
+
+v1 `0e6b449` (repris tel quel par Cursor en `cd806d6`) · v1.1 : point d'entrée, base de branche = Cursor + banc de
+la référence, frontière pédagogie MA-06 ([PEDAGOGY-2027 §12](../contracts/PEDAGOGY-2027.md)), revue passage 1. Le
+commit qui contient ce fichier est la version publiée ; le chemin ne change plus.
