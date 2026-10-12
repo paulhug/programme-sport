@@ -1,7 +1,7 @@
-# Assemblage — diagnostic et premier lot
+# Assemblage — diagnostic et lots
 
 12 octobre 2026. Branche `cursor/android-convergence-2027`.
-HEAD de convergence avec Work : `32ea87b3128d07d2ac23b438faa6c49e5212bd84`.
+HEAD après reprise de la passation Work : voir le journal `git log`.
 Aucune APK, aucune Release, aucune fusion vers `main`, aucune modification des branches Mistral, Grok, Claude ou Work.
 
 ## Dépôts
@@ -12,28 +12,38 @@ Aucune APK, aucune Release, aucune fusion vers `main`, aucune modification des b
 | `paulhug/programme-sport-lab` | accessible | `gh repo view` (privé), `git ls-remote`, fichiers de livraison lus, compilation tentée |
 | `paulhug/programme-sport-editorial-collecte` | accessible | `gh repo view` (privé), `git ls-remote`, moteur et export lus, 14 tests Python rejoués |
 
-L'issue de coordination `paulhug/programme-sport` #7 n'est pas lisible avec le jeton de cet environnement (`Could not resolve` sur `gh issue view`, `Resource not accessible by integration` sur la liste des issues). Les PR le sont.
+L'issue de coordination `paulhug/programme-sport` #7 reste illisible : `gh issue view` ne résout pas le numéro, et l'API REST répond 403 `Resource not accessible by integration`. Les PR et `git ls-remote` restent lisibles.
 
 ## HEAD utiles
 
 | Branche | HEAD | PR |
 | --- | --- | --- |
-| `cursor/android-convergence-2027` | `32ea87b3` (parent publié `58b196c5`) | [#6](https://github.com/paulhug/programme-sport/pull/6), base retournée vers Work |
-| `chatgpt/samsung-health-android-043` | `c761a0f0` | checkpoint U, pas de PR d'intégration |
+| `cursor/android-convergence-2027` | passation Work cherry-pickée sur `c761a0f0`, cinq lots conservés dans l'historique `58b196c5` | [#6](https://github.com/paulhug/programme-sport/pull/6), base Work |
+| `chatgpt/samsung-health-android-043` | `66f0d047` | passation documentaire ; base technique `c761a0f0` |
 | `main` | `b468ff3e` | — |
 | `mistral/sport-2027` | `881530f` | lab [#4](https://github.com/paulhug/programme-sport-lab/pull/4), brouillon |
 | `mistral/sport-extended-2027` | `ee64333` | lab [#5](https://github.com/paulhug/programme-sport-lab/pull/5), brouillon |
-| `mistral/sport-hardening-2027` | `48e6215` | lab [#6](https://github.com/paulhug/programme-sport-lab/pull/6), brouillon |
+| `mistral/sport-hardening-2027` | `a71266c` | lab [#6](https://github.com/paulhug/programme-sport-lab/pull/6), brouillon |
 | `grok/outdoor-2027` | `0a588e9` | lab [#3](https://github.com/paulhug/programme-sport-lab/pull/3), brouillon |
 | `grok/consolidation-editoriale-2027` | `395d849` | pas de PR |
 | `grok/citation-engine-2027` | `5f205d2` | éditorial [#3](https://github.com/paulhug/programme-sport-editorial-collecte/pull/3), brouillon pour Mistral Audit |
 | `claude/v2-specialized-systems` | `023b590` | Experience, raccord sélectif déjà fait par Work au checkpoint R |
 | `claude/youthful-faraday-jfif52` | `c4415e14` | famille 12 à l'écran, HANDOFF pour Cursor, pas de PR |
 | `coordination/inventaire-experience-2027` | `433c5dbd` | référentiel des 16 familles |
+| `mistral-audit/registre-2027` | `5c819d6` | registre d'audit, dépôt éditorial |
 
 ## Audits
 
-Aucun document signé Mistral Audit, rattaché à un HEAD, avec une décision qualifiable / avec réserves / bloqué, n'est publié. Les fichiers `HANDOFF-AUDIT` sont des dossiers **destinés** à l'audit. Les commentaires de PR sont des livraisons d'auteurs ou des revues Work. Les moteurs ne sont pas adoptés dans l'application.
+Mistral Audit a publié une décision, rattachée à un HEAD, sur la consolidation éditoriale seulement.
+
+| Objet | HEAD | Décision | Conséquence pour Cursor |
+| --- | --- | --- | --- |
+| Catalogue consolidé, famille 14 | `395d849` | conforme avec réserves | consommable ; fiches contestées non présentées comme vérifiées ; anomalies 1 et 2 restent chez Grok |
+| Moteur de tirage `5f205d2` | non couvert par cette entrée | candidat | le port Kotlin n'est pas branché à l'écran |
+| Familles étendues `ee64333` et durcissement `48e6215` puis `a71266c` | citées comme nouveautés non auditées | candidat | non adoptées |
+| Familles 1–6 | audit incrémental non refait | candidat | SPORT-S-01, SPORT-S-02, GEO-S-01 restent ouverts |
+
+Les fichiers `HANDOFF-AUDIT` du laboratoire sont des dossiers destinés à l'audit, pas des décisions.
 
 Work U (`c761a0f0`) laisse ouverts, sur les candidats qu'il a qualifiés :
 
@@ -69,7 +79,7 @@ Légende : **D** code livré sur la branche indiquée, **Au** audit Mistral publ
 | 11 Experience | Claude | `023b590`, sélectif dans Work `94c155d` | — | oui | non | Robolectric Work R : 25 exécutions annoncées par Work | Cursor ne les a pas rejouées | partielle dans Work | pas de Galaxy / TalkBack physique |
 | 12 Pédagogie | Claude (écran) et Mistral (`TeachingEngine`) | Claude `c4415e14` ; Mistral `ee64333` | — / lab #5 | oui des deux côtés | non | Claude : JVM 158 et banc desktop 45, annoncés. Mistral : 8 scénarios | Mistral : **non**, `TeachingEngine.kt` ne compile pas. Android de Claude : non exécuté ici | non | deux modèles pédagogiques distincts ; le pack Claude (118 termes) et le moteur Mistral ne sont pas le même contrat |
 | 13 Analyse | Mistral | `a37f807` puis `48e6215` | lab #5, #6 | oui | non | oui | `SportHistoryTest` ne compile pas tel que publié (`duration: Long?`, argument `Int`). Après un littéral local non publié `3600L` : 3 échecs sur 13 | non | `deduplicatedImports` corrigé seulement dans `48e6215`, qui ne compile pas à cause du calendrier |
-| 14 Culture | Grok | consolidation `395d849`, moteur `5f205d2` | éditorial #3 | oui | non | 14 Python | Tx Cursor : 14/14 Python. Port Kotlin : 13/13 JVM. Le 14e (export réel) reste le test Python | non : `DailySelector` reste le tirage de l'écran et pondère encore selon l'effort | le moteur nouveau refuse le contexte sportif ; le sélecteur embarqué l'utilise (`contextBoost`) |
+| 14 Culture | Grok ; audit Mistral sur le catalogue | consolidation `395d849` auditée ; moteur `5f205d2` candidat | éditorial #3 pour le moteur | catalogue oui | catalogue : conforme avec réserves. Moteur : non | 14 Python + admission | Tx Cursor : 14/14 Python ; recomptage 8 443 fiches ; admission 10/10 ; port tirage 13/13 | politique d'admission dans le module, écran inchangé (`DailySelector`) | anomalies Jaws et The Wire chez Grok ; le tirage n'est pas audité |
 | 15 Sécurité | Mistral (`DataGuard`) ; stockage Android déjà chez Work | `ee64333` | lab #5 | oui | non | 10 scénarios annoncés | **non** : le module ne compile pas (calendrier, enseignement, multisource) | non | `DataGuard` ne remplace pas Keystore / sauvegarde chiffrée déjà présents |
 | 16 Intégration | Cursor | `cursor/android-convergence-2027` `32ea87b3` | #6 | en cours | — | correctifs cache et brouillon | ces tests n'ont pas été rejoués ici : pas de SDK `compileSdk` 37 | partielle : base Work + deux correctifs | pas d'APK tant que les 16 familles n'ont pas convergé |
 
@@ -116,9 +126,47 @@ Port Kotlin dans `editorial-2027`, package `citation`. Il reprend le contrat (é
 
 Tests du port, mêmes sources, projet JVM isolé (le module Android n'a pas été configuré : SDK `compileSdk` 37 absent) : **13 tests, 0 échec**. Le quatorzième, celui de l'export réel, reste la preuve Python.
 
-## Prochain lot autorisé
+## Lot 2 — passation Work et catalogue qualifié
 
-1. Mistral publie une correction compilable de `TrainingCalendar`, `TeachingEngine` et `MultisourceActivities`, rattachée à un HEAD, puis l'audit.
-2. Cursor rejoue alors les suites, y compris les 25 contre-tests, et ne les présente comme verts que si cette exécution l'est.
-3. Le raccord Android de la famille 12 Claude (`c4415e14`) est indépendant du moteur Mistral qui ne compile pas. Il touche `MainActivity.kt`, déjà divergé par Work : portage sélectif, pas une copie de branche.
-4. Le tirage `CitationEngine` ne remplace `DailySelector` qu'après audit, précisément parce que le sélecteur actuel dépend de l'effort du jour.
+Work `66f0d047` n'ajoute que la passation documentaire au-dessus de `c761a0f0`. Ces deux commits sont repris par cherry-pick. Aucun module produit n'est remplacé. `docs/WORK-FINAL-HANDOFF-CURSOR-20261012.md` est la source des défauts encore ouverts.
+
+Le durcissement `a71266c` ajoute `AssistantSportBridges` et 7 contre-tests. Le diff ne touche pas `TrainingCalendar.kt`, `TeachingEngine.kt` ni `MultisourceActivities.kt`. La compilation refusée au lot 1 reste donc le dernier constat sur ce module. Famille non auditée, non adoptée.
+
+### Recomptage du catalogue `395d849`
+
+Lecture de `consolidation/export/citations.jsonl` et de `citations-contestees.jsonl`, sans modification.
+
+| Annonce d'audit | Recompté |
+| --- | ---: |
+| 8 443 fiches, ids uniques | 8 443 |
+| 8 436 grappes | 8 436 |
+| A 3 161, B 4 385, C 881, D 14, E 2 | identique |
+| 7 545 usage privé, 896 incertains, 2 bloquées | identique |
+| 2 823 vérifiées (A, fragment lu, auteur ou personnage) | 2 823 |
+| 18 contestations ouvertes | 18, toutes présentes dans l'export |
+| provenance vide | 0 |
+
+Écart relevé : 16 fiches ont `consolidation_status=contested`, une contestation ouverte est `pending_audit`, une autre `duplicate_candidate`. Les 18 sont en droits incertains (16) ou bloquées (2). Une fiche de grade B est contestée : le grade seul ne suffit pas à la présenter comme vérifiée.
+
+`admit` encode cette règle. Le fichier de 8 443 fiches n'est pas copié dans l'application.
+
+### Tests JVM du produit, cette session
+
+Modules purs, SDK Android non requis pour cette sélection. JDK 17, Gradle 9.6.0, `--dependency-verification=strict`. Les modules `app-ui`, `connectors` et `data-local` n'ont pas été configurés : pas de Robolectric, pas de test instrumenté.
+
+| Module | Tests | Échecs |
+| --- | ---: | ---: |
+| `domain-model` | 96 | 0 |
+| `content` | 3 | 0 |
+| `engine-core` | 1 033 | 0 |
+| `editorial-2027` | 38 | 0 |
+
+Les 1 033 tests `engine-core` sont ceux de l'application (base Work plus le brouillon de course). Ils ne sont pas les 1 245 du laboratoire `881530f`.
+
+## Suite
+
+1. Mistral rend compilables `TrainingCalendar`, `TeachingEngine` et `MultisourceActivities`, puis l'audit examine le HEAD.
+2. Les familles 1 à 6 restent candidates tant que SPORT-S-01, SPORT-S-02 et GEO-S-01 sont ouverts.
+3. Le raccord de la pédagogie Claude `c4415e14` se fait par hunks sur `MainActivity.kt`, sans copier la branche.
+4. Le tirage `CitationEngine` ne remplace `DailySelector` qu'après audit du moteur.
+5. Robolectric et tests instrumentés attendent un SDK `compileSdk` 37. Ils ne sont pas déclarés exécutés.
