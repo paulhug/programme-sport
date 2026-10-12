@@ -44,6 +44,26 @@ Niveau : aucun nouveau test. Pas de Robolectric nouveau. Pas d'instrumentation. 
 - Hors ligne : R12 affiche un paquet déjà lu. Il ne télécharge pas. Aucune campagne hors réseau sur Galaxy.
 - Cette fiche ne ferme aucune anomalie.
 
+## Fonctionnalités
+
+- Implémentées : aucune dans cette fiche. Elle ne fait que dire l'état.
+- Absentes ou partielles : Gemma non rejoué par Grok, Santé hors lot Grok, mesures Galaxy absentes, R13 et R26 non commencés, téléchargement hors ligne absent de R12.
+
+## Trois versions
+
+- Dernière livrée : aucune. Pas de commit Grok.
+- Dernière auditée : aucune pour ces demandes.
+- Intégrée : aucune.
+
+## Statut d'audit
+
+non audité
+
+## Prochaine action
+
+- Action : ne pas intégrer. Ne pas fermer D-AI-01, D-SAN-01, D-OFF-01, D-MAP-01 ni G46-MAP-01, G46-MAP-02, G46-MAP-05.
+- Responsable : les responsables déjà nommés dans le registre des demandes.
+
 ## Instruction d'intégration
 
 Ne pas intégrer. Il n'y a pas de code nouveau. Ne pas brancher l'écran Aujourd'hui sur Gemma. Ne pas présenter un banc CI comme une validation Galaxy.
