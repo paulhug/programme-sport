@@ -147,6 +147,10 @@ Chaque PR ne dépose qu'un fichier dans le dossier de son auteur. Aucune ne se q
 
 Les 59 échecs cités par L-CL-09 sont ceux de la branche Claude. Sur `cursor/android-convergence-2027` à `da882e27`, le même soir : JDK 21, 147 tests Robolectric terminés, 13 échecs, 6 méthodes. `SecurityIntegrationTest` 5/5 et `EncryptedBackupIntegrationTest` 6/6 passent. Leurs assertions ne sont pas modifiées. Le détail est `docs/cursor/PREUVE-PARCOURS-SPORT-20261012.md` sur la branche d'assemblage.
 
+## Gemma — 12 octobre 2026, soir
+
+G46-AI-01 reste ouvert. Aucune génération n'a été exécutée sur cette branche documentaire ni sur l'hôte d'assemblage. Le protocole physique est `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md` sur `cursor/android-convergence-2027`. Le modèle déjà installé ne se retélécharge pas. Aucune APK n'est produite. Les six méthodes Robolectric du parcours sportif restent en échec et ne sont pas supprimées.
+
 ## Tableau
 
 La colonne SHA de ce tableau est celle de la photographie du matin. Si elle diffère de « Dernière livrée » ci-dessus, la table des trois versions gagne. Les statuts techniques du matin ne sont pas relevés par les fiches de l'après-midi.

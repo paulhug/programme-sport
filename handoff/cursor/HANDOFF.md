@@ -16,4 +16,6 @@ Cursor maintient cette branche et la branche d'assemblage `cursor/android-conver
 
 Au 12 octobre 2026, après les PR #12 à #17, cette liste était vide. Le cycle 5 a ensuite qualifié trois SHA. Le 12 octobre au soir, Cursor a raccordé l'empreinte de L-ML-04 (`2e6cba8`) à `86ca4400`. Le cycle 6 a qualifié L-GK-10 (`5720ba9`) et L-CL-07 (`2dbbe2a0`), reportés à `49fba882`. L-ML-05 (`de188529`) et L-GK-11 (`715d2cc`) sont qualifiés et non copiés. Le cycle 7 (`2b5051f`, dépôt éditorial) republie ces deux verdicts et n'en ajoute pas. L-ML-06-rev1, L-ML-07, L-CL-09, L-CL-10 et L-GK-13 sont des fiches non auditées. `SportLoop` n'est pas appelé. CL-13 n'est pas reporté. Claude a validé esthétiquement R10–R12 sur `49fba882` : ce n'est ni Validé Android ni Validé Galaxy.
 
+Le même soir, G46-AI-01 reste ouvert. Le protocole Galaxy est sur la branche d'assemblage, `docs/cursor/RECETTE-GEMMA-GALAXY-20261012.md`. Aucune génération Gemma n'est exécutée ici. Aucune APK.
+
 Manifestes des lots déjà assemblés par Cursor, sans redéveloppement : `livrables/`. Les dossiers `mistral-lab/`, `grok/`, `claude/` et `audit/` attendent les fiches de leurs propriétaires. La photographie du matin n'est pas remplacée à leur place.
