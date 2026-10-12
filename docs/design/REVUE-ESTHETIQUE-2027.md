@@ -63,6 +63,40 @@ d'habillage laissés à Claude » = D1 du kit (§14.2).
 transmis à Cursor (RV-06 produit, RV-11 outillage, déjà résolu côté référence) ; deux mineurs notés. Prochain passage :
 à la première PR d'écran Mistral Lab ou Grok, ou à un nouveau HEAD Cursor touchant `adaptive/`.
 
+## Passage 2 — 2026-10-12 : R10, R11, R12 assemblés
+
+**Matière revue** : écrans de Grok (lot PR #10, `c25aff043400d45114fa038cbccb8932fb9f67bb`, qualifié **PRÊT À INTÉGRER** par
+Mistral Audit au cycle 4) assemblés par Cursor (`b51a5998db864155b4aab536bdaf74df1363c4d8`). Vingt rendus du **banc
+desktop** (Compose desktop, pas Android) à 360 dp × police 200 %, clair et sombre : `docs/cursor/revue-outdoor-r10-r12/`
+sur la branche Cursor ; demande `docs/cursor/REVUE-POUR-CLAUDE-OUTDOOR.md`. Sources des trois écrans lues sur la même
+branche. Grille : [GRILLE-REVUE-2027](GRILLE-REVUE-2027.md) famille 06.
+
+**Ce que ce passage ne juge pas** : l'application Android tournant sur un appareil, TalkBack réel, Galaxy, la page hôte
+`RoutePlanner` autour des trois écrans, la largeur 411 dp à 100 % (non fournie). Une revue de rendus de composants
+raccordés n'est pas une validation de l'application assemblée.
+
+| ID | Écran | Constat | Règle citée | Nature | Gravité | Correction | Responsable |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RV-13 | R11 `LongRoutes2027` | « Descendre » coupé en « Descen / dre » dans les deux parties, clair et sombre ; « Monter » et « Descendre » sont une `Row` sans repli | kit §8 : aucun mot coupé à 360 dp × 200 % ; outil `ActionPair` | conformité objective | **Bloquant** | remplacer la `Row` par `ActionPair(start = { Monter }, end = { Descendre })` (`LargeText2027.kt`) : côte à côte si les deux mots tiennent, l'un sous l'autre sinon ; cibles 48 dp et étiquettes inchangées | Grok, puis Mistral Audit, puis Cursor |
+| RV-14 | R10 `PlaceSearch2027`, R12 `OfflineZones2027` | sous-titres coupés par « … » ; texte caché : « Même nom ailleurs » (premier Annecy), « Canada · Même nom ailleurs » (second Annecy), « l'ancien fond, s'il existe, est conservé » (Vercors en échec) | §1.3 vérité avant décoration ; §7 un échec dit ce qui reste vrai ; §8 grand texte | conformité objective | **Bloquant** | **défaut du composant du kit `ListRow`** (Claude), pas des écrans de Grok : corrigé, CL-12 `2dbbe2a` (`ListRow` ne tronque plus ; test qui échoue sur l'ancien composant). Aucun écran de Grok à modifier | Claude (fait) ; Cursor : report du hunk de `DesignSystem.kt` |
+| RV-15 | R10, lecture | « Recherche de « Annecy » » : le guillemet fermant part seul à la ligne | typographie française : règle ajoutée au kit v1.5 (§3) | décision esthétique | Mineur | espaces insécables à l'intérieur des guillemets quand le texte cité est dynamique : `"Recherche de « $query »."` | Grok, au passage suivant |
+| RV-16 | R10 | une loupe (`SportIcons.Search`) en tête de chaque résultat : elle dit « chercher », pas « un lieu » | §5 : l'icône d'une ligne dit ce qu'est la ligne | décision esthétique | Mineur | `SportIcons.Routes` (icône de l'univers Outdoor) | Grok, au passage suivant |
+
+**Conforme sur ces rendus** : titres `FitText` sans mot coupé ; états §7 (lecture `Reading2027` avec la phrase de ce qui se
+lit, échec `Unavailable2027` qui dit ce qui reste et « Réessayer », vides avec une phrase d'absence) ; thème sombre lisible ;
+cibles 48 dp ; honnêteté des faits (distance inconnue jamais remplacée par une somme, aucune zone « prête » décidée par
+l'écran, rien n'est écrit par ces écrans, donc aucun reçu D6 à prévoir) ; grammaire de liste commune (`ListRow`).
+
+**À vérifier sur l'application assemblée** (non jugeable ici) : R11 vide (« Ajoutez une liaison, une boucle ou un
+aller-retour ») n'a pas d'action dans le composant ; la première action réelle (D6 §7) doit être visible juste au-dessus,
+dans `RoutePlanner` ; retour au même endroit ; 411 dp × 100 %.
+
+**Verdict esthétique du passage 2** : R10, R11 et R12 **ne sont pas validés esthétiquement — corrections demandées**
+(RV-13 chez Grok ; RV-14 corrigé côté kit, à reporter par Cursor). Validation au passage suivant sur : un SHA Grok qui
+corrige RV-13 et que l'audit a qualifié, le report de CL-12 par Cursor, de nouvelles captures R10 et R12 (360 dp × 200 %,
+clair et sombre) et 411 dp × 100 %. RV-15 et RV-16 ne bloquent pas. Ce verdict esthétique n'est ni Validé Android ni
+Validé Galaxy.
+
 ## Protocole des passages suivants (à partir de la v1.2 du kit)
 
 **Ordre.** (1) Mistral Audit contrôle techniquement un lot ; (2) le développeur corrige les anomalies confirmées ;

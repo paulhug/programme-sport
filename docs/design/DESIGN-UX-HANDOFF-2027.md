@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.4 (2026-10-12)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v1.5 (2026-10-12)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v1.4 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v1.5 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -94,6 +94,10 @@ deux thèmes ; un nouveau domaine coloré passe par Claude.
 
 Hiérarchie type d'un écran : `Overline` (contexte) → titre (`FitText`) → résumé `bodyMedium` `onSurfaceVariant` → sections
 (`titleMedium` + `heading()`). Un titre ne coupe **jamais** un mot : `FitText` (`LargeText2027.kt:80`).
+
+Typographie française (v1.5, RV-15) : dans les guillemets « », une espace insécable (`\u00A0`) à l'intérieur quand le
+texte cité est dynamique (requête, nom saisi) — jamais un « » » seul en début de ligne. Une ligne de liste (`ListRow`) ne
+tronque jamais son titre ni son sous-titre (v1.5, CL-12) : elle grandit.
 
 ## 4. Espacements, dimensions, rayons, élévations
 
@@ -417,3 +421,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v1.2 | 2026-10-12 | **Décisions** D1, D2, D4, D5 tranchées ([ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md)) et réponses A1 à A3 aux questions de Mistral Lab ; **dossier d'audit** des contributions Claude ([AUDIT-CLAUDE-2027](AUDIT-CLAUDE-2027.md)) ; protocole de revue et plan de l'audit esthétique final ([REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)). **Obligatoire** : une seule palette de blocs (`blockColor`, §2 ; CL-01) — `primary` n'est plus une couleur de bloc ; R4 sans modifier `Training2027.kt` (A3). **Clarifications** (aucune livraison invalidée) : élévation (§4), tailles d'instrument (§3), teintes `Dawn` / `familyColor` (§2), références `fichier:ligne`. **Recommandé** : A1 (badge sous le titre), A2 (ordre du Journal). **Impacts** : écrans déjà livrés par Mistral Lab et Grok inchangés ; Cursor reporte deux hunks (`blockColor` dans `Training2027.kt`, suppression du doublon dans `Today2027.kt`) — les couleurs de bloc de l'aperçu, de la partition et de la séance passent de l'accent violet aux teintes de domaine |
 | v1.3 | 2026-10-12 | Post-audit (la révision d'audit `936ed4d` reste figée). **Décisions** D3 (guidage Outdoor), D6 (annuler / découverte), D7 (simulation) tranchées : plus aucune décision ouverte ; D1 et D4 précisées sur ce qui est livré (R17 `65e3489`, D1 `eeac62d`). **Nouveau** : [GRILLE-REVUE-2027](GRILLE-REVUE-2027.md) (axes jugés, continuité, états vides, captures Cursor), seuils de contraste écrits (texte ≥ 4,5:1, éléments d'information ≥ 3:1). **Délégable** : R13 (Grok), R20 / R21 (Mistral Lab, Grok), R3 (Mistral Lab). **Impacts** : aucune livraison existante invalidée ; R4 inchangé ; Cursor reporte R17 et D1 (CW-DESIGN-008) |
 | v1.4 | 2026-10-12 | Post-audit, **composants livrés** (aucune signature existante changée) : `Receipt2027` (§7, D6) — **obligatoire** pour toute écriture réversible d'un nouvel écran, **recommandé** pour les écrans déjà livrés au prochain passage ; emplacement de guidage `OutdoorOuting2027(…, guidance, returnToStart)` et contrat `GuidanceLine` / `OffRouteLine` + politique d'alerte en données (D3) ; R22 carte des muscles dans la fiche (`ExerciseAnatomyFigure`), reprise par Claude. **Impacts** : écrans de Mistral Lab et Grok inchangés ; Cursor reporte les hunks du [HANDOFF post-audit](../cursor/HANDOFF-CLAUDE-POST-AUDIT.md) (CW-DESIGN-009) |
+| v1.5 | 2026-10-12 | Revue passage 2 (R10–R12 assemblés, [REVUE-ESTHETIQUE-2027](REVUE-ESTHETIQUE-2027.md)). **Correctif de composant** : `ListRow` ne tronque plus (CL-12, `2dbbe2a`) — **obligatoire** à reporter (un fait caché est bloquant), aucune signature changée. **Règle ajoutée** (§3) : espaces insécables dans les guillemets autour d'un texte dynamique — **recommandée**. **Impacts** : écrans R10 / R12 de Grok corrigés par le seul report du composant ; R11 demande une correction de Grok (RV-13, `ActionPair`) |
