@@ -38,7 +38,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-08 Revue R10–R12, kit v1.5 | `cf031a0` | revue, hors qualification | aucune |
 | L-CL-09 Preuves Android L-CL-05, deux correctifs de compilation | `102f828` | aucun | aucune ; Gradle + Robolectric exécutés par Claude |
 | L-CL-10 Revue passage 3 (R10–R12 validés esthétiquement), CL-13, kit v1.6 | `89524b4` + doc | aucun | aucune |
-| L-CL-11 R21 première utilisation (indication, Santé vide), kit v1.7 | voir fiche | aucun | aucune ; raccords [HANDOFF-CLAUDE-R21](docs/cursor/HANDOFF-CLAUDE-R21.md) |
+| L-CL-11 R21 première utilisation (indication, Santé vide), kit v1.7 | `ae7b4e7` | aucun | aucune ; raccords [HANDOFF-CLAUDE-R21](docs/cursor/HANDOFF-CLAUDE-R21.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
