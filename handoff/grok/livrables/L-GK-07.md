@@ -38,6 +38,26 @@ Niveau : non établi par Grok. Le document parle d'un émulateur GitHub Actions 
 - Les écrans Santé, la recherche globale et la sauvegarde ne sont pas des lots Grok.
 - R13 guidage et R26 corpus ne sont pas commencés. D3 du kit v1.3 n'est pas audité.
 
+## Fonctionnalités
+
+- Implémentées : une note et un pilote isolé, écrits par Grok Bot.
+- Absentes ou partielles : pas une famille à assembler. Gemma, Santé, R13 et R26 ne sont pas livrés par ce SHA.
+
+## Trois versions
+
+- Dernière livrée : 198a8e72c04aa8435fb106e0d55f45552ca96356
+- Dernière auditée : aucune
+- Intégrée : aucune
+
+## Statut d'audit
+
+non audité
+
+## Prochaine action
+
+- Action : ne pas intégrer.
+- Responsable : aucun.
+
 ## Instruction d'intégration
 
 Ne pas intégrer. Ne pas copier `grokbot-pilot/` dans la branche Cursor au titre de cette fiche.
