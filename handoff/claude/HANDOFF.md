@@ -22,9 +22,11 @@ lisible par Cursor, DEC-13).
 | [L-CL-07](livrables/L-CL-07.md) | CL-12, `ListRow` ne tronque plus | `2dbbe2a0` | aucune | aucune | Livré, non audité |
 | [L-CL-08](livrables/L-CL-08.md) | Revue passage 2 (R10–R12), kit v1.5 | `cf031a07` | aucune | aucune | Livré, non audité (revue) |
 | [L-CL-09](livrables/L-CL-09.md) | Preuves Android de L-CL-05 (Gradle, Robolectric), deux correctifs de compilation | `102f8289` | aucune | aucune | Livré, non audité |
+| [L-CL-10](livrables/L-CL-10.md) | Revue passage 3 (R10–R12 validés esthétiquement), CL-13, kit v1.6 | `9bcd1c7e` | aucune | aucune | Livré, non audité |
+| [L-CL-11](livrables/L-CL-11.md) | R21 première utilisation (indication en ligne, Santé vide vraie), kit v1.7 | `ae7b4e7e` | aucune | aucune | Livré, non audité |
 
 Chaque lot est un descendant du précédent sur la même branche ; un descendant n'hérite d'aucun verdict. HEAD de la
-branche source au moment de cette publication : `102f8289126812fe6c88ad487c34abf6d19b24d9`.
+branche source au moment de cette publication : `ae7b4e7ed2cb10b345c3c5121e45428dabf2bad7`.
 
 ## Référence du kit
 
