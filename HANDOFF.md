@@ -39,7 +39,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-09 Preuves Android L-CL-05, deux correctifs de compilation | `102f828` | aucun | aucune ; Gradle + Robolectric exécutés par Claude |
 | L-CL-10 Revue passage 3 (R10–R12 validés esthétiquement), CL-13, kit v1.6 | `89524b4` + doc | aucun | aucune |
 | L-CL-11 R21 première utilisation (indication, Santé vide), kit v1.7 | `ae7b4e7` | aucun | aucune ; raccords [HANDOFF-CLAUDE-R21](docs/cursor/HANDOFF-CLAUDE-R21.md) |
-| L-CL-12 Santé longitudinale (historique : trop dense, incomplet, écart ; CL-15), kit v1.8 | voir fiche | aucun | aucune ; contrat [HANDOFF-CLAUDE-SANTE-LONGITUDINALE](docs/cursor/HANDOFF-CLAUDE-SANTE-LONGITUDINALE.md) |
+| L-CL-12 Santé longitudinale (historique : trop dense, incomplet, écart ; CL-15), kit v1.8 | `d13e573` | aucun | aucune ; contrat [HANDOFF-CLAUDE-SANTE-LONGITUDINALE](docs/cursor/HANDOFF-CLAUDE-SANTE-LONGITUDINALE.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
