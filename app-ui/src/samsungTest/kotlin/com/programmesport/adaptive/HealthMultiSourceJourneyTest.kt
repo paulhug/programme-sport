@@ -1,21 +1,24 @@
 package com.programmesport.adaptive
 
-import android.app.Activity
+import android.os.Looper
+import androidx.activity.ComponentActivity
 import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.healtharchive.*
 import java.io.File
 import java.time.*
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +31,8 @@ import org.robolectric.annotation.*
 @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HealthMultiSourceJourneyTest {
-    @get:Rule val compose=createComposeRule()
+    @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
+    private fun assertUiThread()=assertSame("Composition must apply on the Android UI thread",Looper.getMainLooper().thread,Thread.currentThread())
     private val t=EpisodeFixtures.t.plusSeconds(43200)
     private fun q(v:Int,u:String)=buildJsonObject { put("value",v);put("unit",u) }
     private fun source(id:String,type:String,app:String,fields:JsonObject)=EpisodeFixtures.record(1,type,fields).copy(
@@ -49,7 +53,7 @@ class HealthMultiSourceJourneyTest {
         val file=File("build/screenshots/health-multi-$name.png");file.parentFile!!.mkdirs()
         file.outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }
     }
-    private fun journey(label:String) {
+    private fun journey(label:String,fontScale:Float=1f) {
         val db=SyntheticHealthDatabase();val data=db.data
         val samsung=source("WATCH","ExerciseType","TEST-SAMSUNG",buildJsonObject {
             put("EXERCISE_TYPE","TREADMILL");putJsonArray("SESSIONS") { add(buildJsonObject { put("distance",q(4820,"m"));put("meanHeartRate",q(150,"bpm")) }) }
@@ -57,9 +61,17 @@ class HealthMultiSourceJourneyTest {
         data.confirm(EpisodeFixtures.put(data,listOf(samsung)).id,true)
         val machine=source("MACHINE","ExerciseSessionRecord","TEST-TECHNOGYM",buildJsonObject { put("exerciseType",57) })
         val distance=source("DISTANCE","DistanceRecord","TEST-TECHNOGYM",buildJsonObject { put("distance",q(5000,"m")) })
-        val fake=Fake(listOf(machine,distance));var life:Lifecycle?=null;var activity:Activity?=null
+        val fake=Fake(listOf(machine,distance))
         try {
-            compose.setContent { MaterialTheme { activity=LocalContext.current.healthActivity();life=LocalLifecycleOwner.current.lifecycle;HealthConnectDataEntry(data,fake) {} } }
+            compose.setContent {
+                // Scale the actual Compose hierarchy without mutating shared Android Resources.
+                val deviceDensity=LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(deviceDensity.density,fontScale)) {
+                    val renderedFontScale=LocalDensity.current.fontScale
+                    SideEffect { assertUiThread();assertEquals(fontScale,renderedFontScale,0f) }
+                    MaterialTheme { HealthConnectDataEntry(data,fake) {} }
+                }
+            }
             waitFor("Samsung et Health Connect partagent")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-02")
             compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
@@ -78,9 +90,20 @@ class HealthMultiSourceJourneyTest {
             compose.onNodeWithText("TEST-SAMSUNG · 4,82 km").performScrollTo().assertIsDisplayed()
             screenshot(label)
             compose.runOnIdle {
-                assertTrue(activity!!.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0)
-                (life as LifecycleRegistry).apply { handleLifecycleEvent(Lifecycle.Event.ON_PAUSE);handleLifecycleEvent(Lifecycle.Event.ON_STOP);handleLifecycleEvent(Lifecycle.Event.ON_START);handleLifecycleEvent(Lifecycle.Event.ON_RESUME) }
+                assertUiThread()
+                assertTrue(compose.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0)
             }
+            // Drive the Activity, not only its registry; each transition completes before return.
+            val scenario=compose.activityRule.scenario
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.onActivity { assertEquals(Lifecycle.State.CREATED,it.lifecycle.currentState) }
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.waitForIdle()
+            compose.runOnIdle {
+                assertEquals(Lifecycle.State.RESUMED,compose.activity.lifecycle.currentState)
+                assertTrue(compose.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0)
+            }
+            compose.onAllNodes(isDialog()).assertCountEquals(1)
             compose.onNodeWithText("TEST-SAMSUNG · 4,82 km").assertIsDisplayed()
             click("Sources et audit · 3 records");click("Ouvrir le record source 1");waitFor("Données techniques brutes")
             compose.onNodeWithText("Fermer").performClick();waitFor("Sources et audit · 3 records")
@@ -94,14 +117,58 @@ class HealthMultiSourceJourneyTest {
             click("Importer et conserver Health Connect");waitFor("Import conservé")
             assertEquals(3,data.current(t,t.plusSeconds(1801)).records.size)
             assertEquals(samsung,data.history(samsung.key).single().raw)
-        } finally { db.helper.close() }
+        } finally {
+            // Dispose the Activity/composition while its synthetic store is still available.
+            // ActivityScenario.close() remains visible to the rule's normal teardown.
+            try { compose.activityRule.scenario.close() } finally { db.helper.close() }
+        }
     }
     @Test fun galaxyThirtyDaysImportMergeCompareAndReturn()=journey("411x891")
     @Test @Config(qualifiers="fr-rFR-w360dp-h640dp") fun smallPhoneControlsStayReachable()=journey("360x640")
     @Test @Config(qualifiers="fr-rFR-w411dp-h891dp") fun largeFontStillAllowsSourceComparison() {
-        val configuration=org.robolectric.RuntimeEnvironment.getApplication().resources.configuration
-        configuration.fontScale=1.3f
-        org.robolectric.RuntimeEnvironment.getApplication().resources.updateConfiguration(configuration,null)
-        journey("411x891-font130")
+        journey("411x891-font130",fontScale=1.3f)
+    }
+
+    @Test fun workerCompletionThenLifecycleReturnDisposesOnTheUiThread() {
+        val started=CompletableDeferred<Unit>()
+        val release=CompletableDeferred<Unit>()
+        var disposed=false
+        try {
+            compose.setContent {
+                var ready by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    ready=withContext(Dispatchers.Default) {
+                        started.complete(Unit)
+                        release.await()
+                        true
+                    }
+                }
+                SideEffect { assertUiThread() }
+                DisposableEffect(Unit) {
+                    assertUiThread()
+                    onDispose { assertUiThread();disposed=true }
+                }
+                // Replace a subtree, exercising UiApplier.remove rather than only updating text.
+                if(ready) androidx.compose.material3.Text("SYNTHETIC ready")
+                else androidx.compose.foundation.layout.Column {
+                    androidx.compose.material3.Text("SYNTHETIC pending")
+                    androidx.compose.material3.Text("SYNTHETIC staged child")
+                }
+            }
+            compose.waitUntil(20000) { started.isCompleted }
+            compose.onNodeWithText("SYNTHETIC pending").assertIsDisplayed()
+            release.complete(Unit)
+            compose.waitUntil(20000) { compose.onAllNodesWithText("SYNTHETIC ready").fetchSemanticsNodes().size==1 }
+            compose.onNodeWithText("SYNTHETIC pending").assertDoesNotExist()
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.waitForIdle()
+            compose.runOnIdle { assertEquals(Lifecycle.State.RESUMED,compose.activity.lifecycle.currentState) }
+            compose.onNodeWithText("SYNTHETIC ready").assertIsDisplayed()
+        } finally {
+            release.complete(Unit)
+            compose.activityRule.scenario.close()
+        }
+        assertTrue("Activity close must dispose its composition before returning",disposed)
     }
 }
