@@ -2,7 +2,9 @@ package com.programmesport.adaptive
 
 import android.graphics.Bitmap
 import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -249,6 +251,13 @@ class PerformanceReviewJourneyTest {
             }
         }
 
+        // The Course control appears only after Progress2027Host finishes on Dispatchers.Default.
+        // Clicking during « Lecture du journal… » finds no node when that pool is busy.
+        compose.awaitOrDump("la comparaison Course") {
+            compose.onAllNodesWithTag("endurance-progress").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("progress-reading").assertDoesNotExist()
+        compose.onNodeWithTag("progress-unavailable").assertDoesNotExist()
         compose.onNodeWithTag("endurance-progress").performClick()
         compose.onNodeWithTag("endurance-latest").assertTextContains("4,9 km", substring = true)
         compose
@@ -282,5 +291,72 @@ class PerformanceReviewJourneyTest {
             .assertTextEquals("Comparaison indisponible")
         compose.onNodeWithText("Plus longue distance de tout l’historique : 12 km", substring = true)
             .performScrollTo().assertIsDisplayed()
+    }
+
+    @Test(timeout = 20_000)
+    fun waitForIdleReturnsWhileADelayedCalculationIsStillReading() {
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        compose.setContent {
+            MaterialTheme {
+                val result = computed(Unit) {
+                    entered.countDown()
+                    check(release.await(8, java.util.concurrent.TimeUnit.SECONDS))
+                    "pret"
+                }
+                when {
+                    result.value == null && result.error == null -> Reading2027("Lecture du journal et des tests…", tag = "progress-reading")
+                    result.error != null -> Unavailable2027(result.error!!, {}, tag = "progress-unavailable")
+                    else -> Text(result.value!!, modifier = Modifier.testTag("progress-ready"))
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(0L, entered.count)
+        compose.onNodeWithTag("progress-reading").assertIsDisplayed()
+        compose.onNodeWithTag("progress-ready").assertDoesNotExist()
+        compose.onNodeWithTag("endurance-progress").assertDoesNotExist()
+        release.countDown()
+        compose.awaitOrDump("calcul retardé terminé") {
+            compose.onAllNodesWithTag("progress-ready").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("progress-ready").assertTextEquals("pret")
+        compose.onNodeWithTag("progress-reading").assertDoesNotExist()
+        compose.onNodeWithTag("progress-unavailable").assertDoesNotExist()
+    }
+
+    @Test
+    fun aFailedCalculationStaysUnavailableAndDoesNotShowCourse() {
+        compose.setContent {
+            MaterialTheme {
+                val result = computed<String>(Unit) { error("synthetique") }
+                when {
+                    result.value == null && result.error == null -> Reading2027("Lecture du journal et des tests…", tag = "progress-reading")
+                    result.error != null -> Unavailable2027(result.error!!, {}, tag = "progress-unavailable")
+                    else -> Text(result.value!!, modifier = Modifier.testTag("endurance-progress"))
+                }
+            }
+        }
+        compose.awaitOrDump("calcul indisponible") {
+            compose.onAllNodesWithTag("progress-unavailable").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("endurance-progress").assertDoesNotExist()
+        compose.onNodeWithTag("progress-reading").assertDoesNotExist()
+    }
+
+    @Test
+    fun readyProgressWithoutARunGroupHasNoCourseControl() {
+        compose.setContent {
+            MaterialTheme {
+                Surface { ProgressScreen(Snapshot(emptyList(), true), ContentPack.load(), {}, {}, {}, {}, {}) }
+            }
+        }
+        compose.awaitOrDump("accueil Progrès sans Course") {
+            compose.onAllNodesWithTag("progress-reading").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("progress-history").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("endurance-progress").assertDoesNotExist()
+        compose.onNodeWithTag("progress-unavailable").assertDoesNotExist()
+        compose.onNodeWithTag("progress-reading").assertDoesNotExist()
     }
 }

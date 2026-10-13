@@ -23,6 +23,15 @@ class ExperienceConvergenceJourneyTest {
         return vm
     }
     private fun waitTag(tag:String)=compose.awaitOrDump(tag,20000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun assertDisplayed(tag:String) {
+        val node=compose.onNodeWithTag(tag)
+        try { node.assertIsDisplayed() }
+        catch(error:AssertionError) {
+            val item=runCatching { node.fetchSemanticsNode().boundsInRoot }.getOrNull()
+            val root=runCatching { compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot }.getOrNull()
+            throw AssertionError("$tag bounds=$item visibleRoot=$root", error)
+        }
+    }
     @Test fun todayPhraseFavoritesHistorySearchAndReturnShareTheDurableEditorialBinding() {
         val vm=ready()
         val today=java.time.LocalDate.now()
@@ -37,9 +46,16 @@ class ExperienceConvergenceJourneyTest {
         waitTag("today-epigraph")
         compose.onNodeWithTag("today-epigraph").assertIsDisplayed().performClick()
         waitTag("today-quote-sheet")
-        // Long citations can place their actions below the visible sheet viewport.
-        compose.onNodeWithTag("today-quote-favorite").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("today-quote-library").performScrollTo().assertIsDisplayed().performClick()
+        // Actions stay above the citation. The long "Montrée le" list arrives after the sheet
+        // opens; the favorite must remain displayed at 200 % once that delayed text exists.
+        assertDisplayed("today-quote-favorite")
+        compose.awaitOrDump("historique retardé de la citation", 20000) {
+            compose.onAllNodesWithText("Montrée le", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertDisplayed("today-quote-favorite")
+        compose.onNodeWithTag("today-quote-favorite").performClick()
+        assertDisplayed("today-quote-library")
+        compose.onNodeWithTag("today-quote-library").performClick()
         waitTag("editorial-library")
         println("CONVERGENCE_ROBOLECTRIC phrase_to_library_ms="+(System.nanoTime()-begin)/1_000_000)
         compose.onNodeWithTag("editorial-library-scope-favorites").performClick()

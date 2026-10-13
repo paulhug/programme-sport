@@ -5,6 +5,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -57,8 +59,11 @@ internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: M
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     DisposableEffect(runtime,lifecycle) {
         val observer=LifecycleEventObserver {_,_->runtime.lifecycle(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
-        runtime.lifecycle(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED));lifecycle.addObserver(observer)
-        onDispose {lifecycle.removeObserver(observer);runtime.lifecycle(false)}
+        val attach=ExplorerLifecycleAttach(lifecycle,observer) { resumed ->
+            runtime.lifecycle(if(resumed) lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) else false)
+        }
+        attach.start()
+        onDispose { attach.dispose() }
     }
     LaunchedEffect(runtime,reduced) {runtime.reduced(reduced)}
     val lifecycleState by lifecycle.currentStateFlow.collectAsState()
@@ -67,6 +72,36 @@ internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: M
             while(true) withFrameNanos {runtime.frame(it)}
     }
     return runtime
+}
+
+/**
+ * Binds the explorer to a lifecycle on the main looper only. A posted bind that runs after
+ * dispose must not call addObserver: the disposed flag is set at the start of dispose, before
+ * any deferred unbind. LifecycleRegistry's main-thread check stays in force.
+ */
+internal class ExplorerLifecycleAttach(
+    private val lifecycle: Lifecycle,
+    private val observer: LifecycleEventObserver,
+    private val publish: (Boolean) -> Unit,
+) {
+    private val disposed = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val main = Looper.getMainLooper()
+    fun bind() {
+        if (disposed.get()) return
+        publish(true)
+        lifecycle.addObserver(observer)
+    }
+    fun unbind() {
+        lifecycle.removeObserver(observer)
+        publish(false)
+    }
+    fun start() {
+        if (Looper.myLooper() == main) bind() else Handler(main).post { bind() }
+    }
+    fun dispose() {
+        disposed.set(true)
+        if (Looper.myLooper() == main) unbind() else Handler(main).post { unbind() }
+    }
 }
 
 /** Live Android effects only. LocalSportHaptics is supplied by Work's user setting; native feedback also respects Android. */

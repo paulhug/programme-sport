@@ -104,7 +104,7 @@ private fun ExplorerState.content() = copy(zoom = 1f, panX = 0f, panY = 0f, scru
 @Composable
 internal fun ExerciseExplorer2027(exerciseId: String, tempo: String? = null, fallback: @Composable () -> Unit) {
     val loaded by produceState<Result<ExplorerKit>?>(null, exerciseId, tempo) {
-        value = withContext(Dispatchers.Default) {
+        val built = withContext(Dispatchers.Default) {
             try {
                 val a = AnatomyV2.default
                 val guide = requireNotNull(Guides.of(exerciseId))
@@ -115,6 +115,9 @@ internal fun ExerciseExplorer2027(exerciseId: String, tempo: String? = null, fal
                 Result.success(ExplorerKit(explorer, a.taxonomy, explorer.prepareFrame(), prescribed).also { it.codec.key })
             } catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
         }
+        // A snapshot write on a worker applies composition on that worker. LifecycleRegistry then
+        // rejects addObserver. Publish on the main thread even if this producer was resumed inline.
+        withContext(Dispatchers.Main.immediate) { value = built }
     }
     when (val result = loaded) {
         null -> Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(22.dp))
@@ -142,10 +145,18 @@ private fun ExplorerHost(kit: ExplorerKit) {
             try {
                 // Après recréation : la sélection restaurée est vérifiée contre la scène exacte, hors fil
                 // principal, et retirée sans annonce si elle n'est plus visible (jamais de scène dans Saver.restore).
-                if (runtime.restorePending) runtime.acceptRestore(prepareClaudeGuide(ex, runtime.state.value, theme, kit.frame, validateRestoredSelection = true))
+                val restore = if (runtime.restorePending) prepareClaudeGuide(ex, runtime.state.value, theme, kit.frame, validateRestoredSelection = true) else null
                 val prepared = prepareClaudeGuide(ex, runtime.state.value.content(), theme)
-                frame.value = ExplorerFrame(prepared, withContext(Dispatchers.Default) { NativeLabels.compile(prepared.scene.scene.labels, kit.frame, dark) })
-            } catch (c: CancellationException) { throw c } catch (e: Exception) { failed = true }
+                val labels = withContext(Dispatchers.Default) { NativeLabels.compile(prepared.scene.scene.labels, kit.frame, dark) }
+                // snapshotFlow can resume this collector on the thread that committed the snapshot.
+                // The image is published on the main thread so the next composition stays there.
+                withContext(Dispatchers.Main.immediate) {
+                    restore?.let { runtime.acceptRestore(it) }
+                    frame.value = ExplorerFrame(prepared, labels)
+                }
+            } catch (c: CancellationException) { throw c } catch (e: Exception) {
+                withContext(Dispatchers.Main.immediate) { failed = true }
+            }
         }
     }
     fun dispatch(event: ExplorerEvent) = runtime.dispatch(event)
