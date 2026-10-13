@@ -1,4 +1,5 @@
 name: Construire la recette Samsung signée
+run-name: Samsung Galaxy — ${{ github.ref_name }} — ${{ github.sha }} — validation seule=${{ inputs.validation_only }} — diagnostic=${{ inputs.diagnostic }}
 
 on:
   workflow_dispatch:
@@ -8,6 +9,21 @@ on:
         # dispatch sans reference echoue au lieu de construire un autre arbre.
         description: Branche, tag ou commit a construire (obligatoire, aucune valeur par defaut)
         required: true
+      diagnostic:
+        description: Diagnostic isolé sans signature; none conserve le gate complet.
+        required: true
+        type: choice
+        default: none
+        options:
+          - none
+          - coach
+          - editorial
+          - both
+      validation_only:
+        description: Valider sans construire ni signer une APK (laisser true pour la première qualification CI).
+        required: true
+        type: boolean
+        default: true
       publish_release:
         description: Doit rester false ; toute publication est interdite pour cette recette Samsung.
         required: true
@@ -26,7 +42,479 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Provenance, sécurité et SDK officiel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Refuser toute release et tout autre arbre
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          DIAGNOSTIC: ${{ inputs.diagnostic }}
+          VALIDATION_ONLY: ${{ inputs.validation_only }}
+        run: |
+          set -euo pipefail
+          test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
+          case "$DIAGNOSTIC" in none|coach|editorial|both) ;; *) exit 1 ;; esac
+          if [ "$DIAGNOSTIC" != none ]; then
+            test "$VALIDATION_ONLY" = true || { echo 'Diagnostic obligatoirement sans signature.' >&2; exit 1; }
+            case "$GITHUB_REF" in
+              refs/heads/chatgpt/samsung-health-android-043|refs/heads/work/samsung-preview-prevalidation-20261013) ;;
+              *) echo 'Branche non autorisée pour ce diagnostic.' >&2; exit 1 ;;
+            esac
+          else
+            test "$GITHUB_REF" = refs/heads/chatgpt/samsung-health-android-043 || {
+              echo 'Sélectionner la branche Samsung pour le gate complet.' >&2; exit 1; }
+          fi
+          test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Identifier les sources réellement construites
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le HEAD exact de la branche du workflow.' >&2; exit 1; }
+          resolved="$(git rev-parse --verify --end-of-options "$SOURCE_REF^{commit}" 2>/dev/null ||
+            git rev-parse --verify --end-of-options "refs/remotes/origin/${SOURCE_REF#refs/heads/}^{commit}" 2>/dev/null)"
+          test "$resolved" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le SHA immuable de ce run.' >&2; exit 1; }
+          # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
+          # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
+          # mais seulement apres coup, sur un build qui a reussi.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement construites"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lier le workflow aux sources
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          test "$WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"
+          printf 'Workflow: `%s`\nWorkflow SHA: `%s`\nSource SHA: `%s`\n' "$WORKFLOW_REF" "$WORKFLOW_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier tout l’historique avant accès aux secrets de build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
+          python3 tools/check_repository.py --history --output build/beta/repository-history.json
+
+      - name: Préparer le SDK officiel privé avant tout build
+        shell: bash
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+
+      - name: Contrôles statiques locaux (app-ui)
+        shell: bash
+        run: |
+          python3 tools/check_compose_imports.py
+          python3 tools/check_sealed_when.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/check_destinations.py
+          python3 tools/check_modal_routes.py
+          python3 tools/check_gradle_scripts.py
+          python3 tools/check_internal_exposure.py
+          python3 tools/check_duplicate_types.py
+          python3 tools/check_journal_kinds.py
+          python3 tools/check_cloud_activation.py
+          python3 tools/check_field_keyboards.py
+          python3 tools/v2/quality/gate.py --strict
+          python3 tools/v2/quality/test_gate.py
+          python3 -m unittest discover -s tools -p test_samsung_ci.py
+          python3 -m unittest discover -s tools -p test_recipe_resources.py
+          python3 -m unittest discover -s tools -p test_check_repository.py
+          python3 -m unittest discover -s tools -p 'test_ci_*.py'
+
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
+
+  lint:
+    name: Android Lint Preview
+    needs: preflight
+    if: ${{ inputs.diagnostic == 'none' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Identifier les sources réellement construites
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le HEAD exact de la branche du workflow.' >&2; exit 1; }
+          resolved="$(git rev-parse --verify --end-of-options "$SOURCE_REF^{commit}" 2>/dev/null ||
+            git rev-parse --verify --end-of-options "refs/remotes/origin/${SOURCE_REF#refs/heads/}^{commit}" 2>/dev/null)"
+          test "$resolved" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le SHA immuable de ce run.' >&2; exit 1; }
+          # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
+          # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
+          # mais seulement apres coup, sur un build qui a reussi.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement construites"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lier le workflow aux sources
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          test "$WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"
+          printf 'Workflow: `%s`\nWorkflow SHA: `%s`\nSource SHA: `%s`\n' "$WORKFLOW_REF" "$WORKFLOW_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier tout l’historique avant accès aux secrets de build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
+          python3 tools/check_repository.py --history --output build/beta/repository-history.json
+
+      - name: Préparer le SDK officiel privé avant tout build
+        shell: bash
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
+          # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
+          cache-disabled: true
+
+      - name: Vérifier le SDK Android
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+
+      - name: Lint Preview sans signature
+        run: |
+          set -euo pipefail
+          python3 tools/ci_gradle_watch.py --mode lint --output build/reports/ci/lint -- \
+            ./gradlew :app-ui:lintPreview --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+
+      - name: Rapports lint (diagnostic uniquement)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samsung-lint-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            app-ui/build/reports/lint-results-preview.*
+            build/reports/ci/lint/**
+
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
+
+  tests:
+    name: Campagne complète Samsung (JVM et Robolectric)
+    needs: preflight
+    if: ${{ inputs.diagnostic == 'none' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    outputs:
+      report: ${{ steps.receipt.outputs.report }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Identifier les sources réellement construites
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le HEAD exact de la branche du workflow.' >&2; exit 1; }
+          resolved="$(git rev-parse --verify --end-of-options "$SOURCE_REF^{commit}" 2>/dev/null ||
+            git rev-parse --verify --end-of-options "refs/remotes/origin/${SOURCE_REF#refs/heads/}^{commit}" 2>/dev/null)"
+          test "$resolved" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le SHA immuable de ce run.' >&2; exit 1; }
+          # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
+          # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
+          # mais seulement apres coup, sur un build qui a reussi.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement construites"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lier le workflow aux sources
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          test "$WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"
+          printf 'Workflow: `%s`\nWorkflow SHA: `%s`\nSource SHA: `%s`\n' "$WORKFLOW_REF" "$WORKFLOW_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier tout l’historique avant accès aux secrets de build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
+          python3 tools/check_repository.py --history --output build/beta/repository-history.json
+
+      - name: Préparer le SDK officiel privé avant tout build
+        shell: bash
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
+          # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
+          cache-disabled: true
+
+      - name: Vérifier le SDK Android
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+
+      - name: Gate complet V2, Run52 et non-régressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci_gradle_watch.py --mode full --output build/reports/ci/full -- \
+            ./gradlew :domain-model:test :engine-core:test :content:test \
+            :experience-2027:test :exercise-visual-2027:test :editorial-2027:test \
+            :connectors:testDebugUnitTest :data-local:testDebugUnitTest \
+            :app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle \
+            --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          python3 tools/health_gate_report.py --output build/beta/test-summary.json
+
+      - name: Attester les tests du même run
+        id: receipt
+        run: python3 tools/preview_test_receipt.py export
+
+      - name: Rapports tests (diagnostic uniquement)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samsung-tests-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            build/beta/test-summary.json
+            build/reports/ci/**
+            */build/test-results/**/*.xml
+            */build/reports/tests/**
+
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
+
+  diagnostic:
+    name: Diagnostic ${{ matrix.test_class }} (sans signature)
+    needs: preflight
+    if: ${{ inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test_class: ${{ fromJSON(inputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || inputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Identifier les sources réellement construites
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le HEAD exact de la branche du workflow.' >&2; exit 1; }
+          resolved="$(git rev-parse --verify --end-of-options "$SOURCE_REF^{commit}" 2>/dev/null ||
+            git rev-parse --verify --end-of-options "refs/remotes/origin/${SOURCE_REF#refs/heads/}^{commit}" 2>/dev/null)"
+          test "$resolved" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le SHA immuable de ce run.' >&2; exit 1; }
+          # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
+          # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
+          # mais seulement apres coup, sur un build qui a reussi.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement construites"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lier le workflow aux sources
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          test "$WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"
+          printf 'Workflow: `%s`\nWorkflow SHA: `%s`\nSource SHA: `%s`\n' "$WORKFLOW_REF" "$WORKFLOW_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier tout l’historique avant accès aux secrets de build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
+          python3 tools/check_repository.py --history --output build/beta/repository-history.json
+
+      - name: Préparer le SDK officiel privé avant tout build
+        shell: bash
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
+          # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
+          cache-disabled: true
+
+      - name: Vérifier le SDK Android
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+
+      - name: Classe isolée — budget Gradle 12 min, tâche 3 min, test actif 120 s
+        env:
+          TEST_CLASS: ${{ matrix.test_class }}
+        run: |
+          set -euo pipefail
+          case "$TEST_CLASS" in CoachJourneyTest|EditorialExportRelayTest) ;; *) exit 1 ;; esac
+          python3 tools/ci_gradle_watch.py --mode diagnostic --output build/reports/ci/diagnostic -- \
+            ./gradlew :app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle \
+            --tests "com.programmesport.adaptive.$TEST_CLASS" \
+            --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+
+      - name: Conserver les preuves partielles (jamais un gate complet)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samsung-diagnostic-${{ matrix.test_class }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            build/reports/ci/**
+            app-ui/build/test-results/**/*.xml
+            app-ui/build/reports/tests/**
+            build/beta/checkout.json
+            build/beta/repository-history.json
+
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
   build-preview:
+    name: Assembler, signer et vérifier la recette
+    needs: [preflight, lint, tests]
+    if: ${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && inputs.validation_only == false && inputs.publish_release == false && inputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -77,6 +565,16 @@ jobs:
             echo "| Version du module app-ui | $version / code $code |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Lier le workflow aux sources
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          test "$WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"
+          printf 'Workflow: `%s`\nWorkflow SHA: `%s`\nSource SHA: `%s`\n' "$WORKFLOW_REF" "$WORKFLOW_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Vérifier tout l’historique avant accès aux secrets de build
         shell: bash
         run: |
@@ -84,10 +582,6 @@ jobs:
           python3 tools/check_ci_supply_chain.py
           python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
           python3 tools/check_repository.py --history --output build/beta/repository-history.json
-
-      - name: Refuser les sorties périmées
-        shell: bash
-        run: python3 tools/ci_artifact_provenance.py prepare --output build/beta/build-start.json
 
       - name: Préparer le SDK officiel privé avant tout build
         shell: bash
@@ -98,6 +592,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/prepare_samsung_ci_sdk.py
+
+      - name: Vérifier les preuves avant accès à la clé
+        env:
+          TEST_REPORT: ${{ needs.tests.outputs.report }}
+        run: python3 tools/preview_test_receipt.py import
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -110,6 +609,15 @@ jobs:
           # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
           cache-disabled: true
 
+      - name: Vérifier le SDK Android
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+
+      - name: Refuser les sorties périmées
+        shell: bash
+        run: python3 tools/ci_artifact_provenance.py prepare --output build/beta/build-start.json
+
       - name: Préparer la clé éphémère
         shell: bash
         env:
@@ -120,43 +628,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
           test -s "$RUNNER_TEMP/preview.keystore"
 
-      - name: Contrôles statiques locaux (app-ui)
-        shell: bash
-        run: |
-          python3 tools/check_compose_imports.py
-          python3 tools/check_sealed_when.py
-          python3 tools/check_workflow_refs.py
-          python3 tools/check_workflow_self_trigger.py
-          python3 tools/check_destinations.py
-          python3 tools/check_modal_routes.py
-          python3 tools/check_gradle_scripts.py
-          python3 tools/check_internal_exposure.py
-          python3 tools/check_duplicate_types.py
-          python3 tools/check_journal_kinds.py
-          python3 tools/check_cloud_activation.py
-          python3 tools/check_field_keyboards.py
-          python3 tools/v2/quality/gate.py --strict
-          python3 tools/v2/quality/test_gate.py
-          python3 -m unittest discover -s tools -p test_samsung_ci.py
-          python3 -m unittest discover -s tools -p test_recipe_resources.py
-          python3 -m unittest discover -s tools -p test_check_repository.py
-          python3 -m unittest discover -s tools -p 'test_ci_*.py'
-
-      # One substantial final gate, in the same authorized run as the only signed APK.
-      # No push trigger, no extra workflow, no publication. All UI suites including V2 and Run52.
-      # App test timeout remains 40 min; job leaves 15 min for cold setup, lint and signing.
-      - name: Gate complet V2, Run52 et non-régressions
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :domain-model:test :engine-core:test :content:test \
-            :experience-2027:test :exercise-visual-2027:test :editorial-2027:test \
-            :connectors:testDebugUnitTest :data-local:testDebugUnitTest \
-            :app-ui:testDebugUnitTest \
-            --dependency-verification=strict --no-daemon --no-build-cache
-          python3 tools/health_gate_report.py --output build/beta/test-summary.json
-
-      - name: Lint et assemblage signé
+      - name: Assembler la Preview après validation
         shell: bash
         env:
           SPORT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.keystore
@@ -165,7 +637,7 @@ jobs:
           SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:lintPreview :app-ui:assemblePreview toolingInventory \
+          ./gradlew :app-ui:assemblePreview toolingInventory \
             --dependency-verification=strict --no-daemon --no-build-cache
 
       - name: Contrôler identité, signature et contenu
@@ -237,7 +709,6 @@ jobs:
       - name: Publier les artefacts vérifiés
         id: artefact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        continue-on-error: true
         with:
           name: programme-sport-samsung-recette-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -259,13 +730,41 @@ jobs:
         shell: bash
         run: rm -f "$RUNNER_TEMP/preview.keystore" "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
 
-      - name: L'APK signé est-il réellement atteignable ?
-        if: always()
-        shell: bash
+      - name: Confirmer la livraison vérifiée
+        run: echo 'APK Samsung signé et vérifié disponible dans les artefacts privés de ce run.' >> "$GITHUB_STEP_SUMMARY"
+
+  summary:
+    name: Résultat des contrôles
+    needs: [preflight, lint, tests, diagnostic, build-preview]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Résultats réels
         env:
-          ARTIFACT_OUTCOME: ${{ steps.artefact.outcome }}
+          PREFLIGHT: ${{ needs.preflight.result }}
+          LINT: ${{ needs.lint.result }}
+          TESTS: ${{ needs.tests.result }}
+          DELIVERY: ${{ needs.build-preview.result }}
+          DIAGNOSTIC_RESULT: ${{ needs.diagnostic.result }}
+          DIAGNOSTIC_MODE: ${{ inputs.diagnostic }}
+          VALIDATION_ONLY: ${{ inputs.validation_only }}
         run: |
-          set -euo pipefail
-          test "$ARTIFACT_OUTCOME" = success || {
-            echo 'Aucun APK de recette livré : consulter le premier pas en échec et le quota des artefacts.' >&2; exit 1; }
-          echo 'APK Samsung signé livré comme artefact privé ; aucune Release publiée.' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '| Contrôle | Résultat |'
+            echo '|---|---|'
+            printf '| Provenance / sécurité / SDK | %s |\n' "$PREFLIGHT"
+            printf '| Lint Preview | %s |\n' "$LINT"
+            printf '| Tests complets | %s |\n' "$TESTS"
+            printf '| Livraison | %s |\n' "$DELIVERY"
+            printf '| Diagnostic ciblé | %s |\n' "$DIAGNOSTIC_RESULT"
+            if [ "$DIAGNOSTIC_MODE" != none ]; then
+              echo 'Diagnostic partiel uniquement : aucune preuve de gate complet, aucune APK.'
+            elif [ "$DELIVERY" = success ]; then
+              echo 'APK signé et vérifié livré dans les artefacts privés de ce run.'
+            elif [ "$VALIDATION_ONLY" = true ]; then
+              echo 'Mode validation seule : aucune APK construite ou signée. Lire les résultats ci-dessus.'
+            else
+              echo 'Aucune livraison validée. Ouvrir le premier job en échec et son étape rouge.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
