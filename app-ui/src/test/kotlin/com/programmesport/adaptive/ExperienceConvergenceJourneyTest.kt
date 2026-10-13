@@ -37,9 +37,10 @@ class ExperienceConvergenceJourneyTest {
         waitTag("today-epigraph")
         compose.onNodeWithTag("today-epigraph").assertIsDisplayed().performClick()
         waitTag("today-quote-sheet")
-        // Long citations can place their actions below the visible sheet viewport.
-        compose.onNodeWithTag("today-quote-favorite").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("today-quote-library").performScrollTo().assertIsDisplayed().performClick()
+        // Actions sit above the citation. They are not inside the sheet's scroll, so a scroll
+        // gesture is not the way to reach the favorite or the library.
+        compose.onNodeWithTag("today-quote-favorite").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("today-quote-library").assertIsDisplayed().performClick()
         waitTag("editorial-library")
         println("CONVERGENCE_ROBOLECTRIC phrase_to_library_ms="+(System.nanoTime()-begin)/1_000_000)
         compose.onNodeWithTag("editorial-library-scope-favorites").performClick()

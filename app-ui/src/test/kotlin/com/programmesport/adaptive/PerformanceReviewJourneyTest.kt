@@ -249,6 +249,11 @@ class PerformanceReviewJourneyTest {
             }
         }
 
+        // The Course control appears only after Progress2027Host finishes on Dispatchers.Default.
+        // Clicking during « Lecture du journal… » finds no node when that pool is busy.
+        compose.awaitOrDump("la comparaison Course") {
+            compose.onAllNodesWithTag("endurance-progress").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("endurance-progress").performClick()
         compose.onNodeWithTag("endurance-latest").assertTextContains("4,9 km", substring = true)
         compose

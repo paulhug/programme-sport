@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -695,26 +696,16 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
     }
     var copied by remember(entry) { mutableStateOf(false) }
     val day = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
-    ModalBottomSheet(onDismissRequest = dismiss) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("today-quote-sheet"),
+    // The sheet measures an unbounded child and only the top of that child stays inside the
+    // window (partial expansion, 200 % text, a long "Montrée le" list). Actions stay above the
+    // scrolling citation so favorite, copy, share and library remain reachable.
+    val textCap = (LocalConfiguration.current.screenHeightDp - 240).coerceAtLeast(160).dp
+    val share = sheet?.shareText ?: "« ${entry.textFr} »\n— ${entry.attributionFr}"
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("today-quote-sheet"),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
-            entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Text("— ${entry.attributionFr}", style = MaterialTheme.typography.titleSmall)
-            entry.contextFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            listOfNotNull(
-                "Nature" to entry.kind.labelFr, "Fiabilité" to entry.reliability.labelFr,
-                entry.source?.let { "Source" to it }, entry.translation?.let { "Traduction" to it }, "Usage" to entry.usage.labelFr,
-                sheet?.shownOn?.takeIf { it.isNotEmpty() }?.let { days -> "Montrée le" to days.joinToString(", ") { day.format(LocalDate.parse(it)) } },
-            ).forEach { (k, v) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(k, Modifier.width(92.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(v, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = favorite, onClick = onFavorite, label = { Text(if (favorite) "★ Favori" else "☆ Ajouter aux favoris") }, modifier = Modifier.testTag("today-quote-favorite"))
-                val share = sheet?.shareText ?: "« ${entry.textFr} »\n— ${entry.attributionFr}"
                 AssistChip(onClick = {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(ClipData.newPlainText("Phrase", share)); copied = clipboard != null
@@ -724,6 +715,23 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
                     context.startActivity(Intent.createChooser(send, "Partager la phrase"))
                 }, label = { Text("Partager") })
                 openLibrary?.let { AssistChip(onClick = it, label = { Text("Toutes mes phrases") }, modifier = Modifier.testTag("today-quote-library")) }
+            }
+            Column(Modifier.fillMaxWidth().heightIn(max = textCap).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
+                entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Text("— ${entry.attributionFr}", style = MaterialTheme.typography.titleSmall)
+                entry.contextFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                listOfNotNull(
+                    "Nature" to entry.kind.labelFr, "Fiabilité" to entry.reliability.labelFr,
+                    entry.source?.let { "Source" to it }, entry.translation?.let { "Traduction" to it }, "Usage" to entry.usage.labelFr,
+                    sheet?.shownOn?.takeIf { it.isNotEmpty() }?.let { days -> "Montrée le" to days.joinToString(", ") { day.format(LocalDate.parse(it)) } },
+                ).forEach { (k, v) ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(k, Modifier.width(92.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(v, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
     }

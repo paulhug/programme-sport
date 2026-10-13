@@ -5,6 +5,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -57,8 +59,19 @@ internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: M
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     DisposableEffect(runtime,lifecycle) {
         val observer=LifecycleEventObserver {_,_->runtime.lifecycle(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
-        runtime.lifecycle(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED));lifecycle.addObserver(observer)
-        onDispose {lifecycle.removeObserver(observer);runtime.lifecycle(false)}
+        val main=Looper.getMainLooper()
+        fun bind() {
+            runtime.lifecycle(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+            lifecycle.addObserver(observer)
+        }
+        fun unbind() {
+            lifecycle.removeObserver(observer)
+            runtime.lifecycle(false)
+        }
+        // Composition can be applied on the worker that published a snapshot. LifecycleRegistry
+        // still requires the main thread; hop there instead of skipping the check.
+        if(Looper.myLooper()==main) bind() else Handler(main).post { bind() }
+        onDispose { if(Looper.myLooper()==main) unbind() else Handler(main).post { unbind() } }
     }
     LaunchedEffect(runtime,reduced) {runtime.reduced(reduced)}
     val lifecycleState by lifecycle.currentStateFlow.collectAsState()
