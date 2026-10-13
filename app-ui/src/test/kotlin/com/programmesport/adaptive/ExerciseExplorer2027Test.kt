@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -33,6 +35,15 @@ class ExerciseExplorer2027Test {
         compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().isNotEmpty()
     }
 
+    /**
+     * La figure est préparée hors fil principal. Les actions « Voir : » n'existent que lorsque
+     * l'image correspond à l'état : c'est le signal que la couche vient d'être publiée, pas un délai.
+     */
+    private fun figureMatchesState(): Boolean =
+        compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().firstOrNull()
+            ?.config?.getOrNull(SemanticsActions.CustomActions)
+            ?.any { it.label.startsWith("Voir : ") } == true
+
     @Test
     fun guidedExerciseOpensTheExplorerWithStepsLayersAndErrors() {
         open("bench")
@@ -44,12 +55,31 @@ class ExerciseExplorer2027Test {
         val after = compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config.toString()
         assertTrue("l'étape suivante change la description lue", before != after)
 
-        compose.onNodeWithTag("exercise-explorer-layer-joints").performScrollTo().performClick()
-        compose.onNodeWithTag("exercise-explorer-error-err-bounce").performScrollTo().performClick()
-        compose.onNodeWithTag("exercise-explorer-card").assertExists()
-        compose.onNodeWithText("Fermer").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onAllNodesWithTag("exercise-explorer-card").assertCountEquals(0)
+        // Run 38436568205, API 36 : le toucher de l'erreur part pendant que la couche articulations
+        // republie la figure. performClick vise le dernier centre mesuré ; la ligne bouge, SelectError
+        // n'est pas émis, et la fiche (AnimatedVisibility de selection) est absente. L'action de la
+        // ligne est le même onClick qu'un toucher une fois la figure stabilisée.
+        compose.onNodeWithTag("exercise-explorer-layer-joints").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("exercise-explorer-layer-joints").assertIsSelected()
+        compose.awaitOrDump("la figure après la couche articulations") { figureMatchesState() }
+        compose.onNodeWithTag("exercise-explorer-error-err-bounce").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.awaitOrDump("la fiche « Rebond sur la poitrine »") {
+            compose.onAllNodesWithTag("exercise-explorer-card").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText("Rebond sur la poitrine").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Le titre est dans la liste et dans la fiche : la phrase de correction n'existe que dans la fiche.
+        compose.onNode(
+            hasTestTag("exercise-explorer-card") and
+                hasAnyDescendant(hasText("Rebond sur la poitrine")) and
+                hasAnyDescendant(hasText("Freiner les derniers centimètres", substring = true)),
+        ).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("Rebond sur la poitrine").assertCountEquals(2)
+        compose.onNodeWithText("Fermer").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.awaitOrDump("la fiche d'erreur est fermée") {
+            compose.onAllNodesWithTag("exercise-explorer-card").fetchSemanticsNodes().isEmpty()
+        }
     }
 
     @Test
