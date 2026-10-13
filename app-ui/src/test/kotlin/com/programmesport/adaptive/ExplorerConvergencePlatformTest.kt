@@ -106,4 +106,40 @@ class ExplorerConvergencePlatformTest {
         }
         println("CONVERGENCE_ROBOLECTRIC explorer_60_configurations_heap_delta_bytes="+(Runtime.getRuntime().let { it.totalMemory()-it.freeMemory() }-heapStart))
     }
+
+    @Test fun postedBindDoesNotAttachAfterDispose() {
+        val owner = RegistryOwner()
+        val calls = java.util.concurrent.atomic.AtomicInteger()
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, _ -> calls.incrementAndGet() }
+        val attach = ExplorerLifecycleAttach(owner.lifecycle, observer) { }
+        val posted = java.util.concurrent.CountDownLatch(1)
+        Thread { attach.start(); posted.countDown() }.start()
+        assertTrue(posted.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        assertEquals(0, owner.registry.observerCount)
+        attach.dispose()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals("A bind posted before dispose must not attach", 0, owner.registry.observerCount)
+        owner.registry.handleLifecycleEvent(androidx.lifecycle.Lifecycle.Event.ON_CREATE)
+        owner.registry.handleLifecycleEvent(androidx.lifecycle.Lifecycle.Event.ON_START)
+        owner.registry.handleLifecycleEvent(androidx.lifecycle.Lifecycle.Event.ON_RESUME)
+        assertEquals(0, calls.get())
+    }
+
+    @Test fun postedBindAttachesOnTheMainLooperUntilDispose() {
+        val owner = RegistryOwner()
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, _ -> }
+        val attach = ExplorerLifecycleAttach(owner.lifecycle, observer) { }
+        val posted = java.util.concurrent.CountDownLatch(1)
+        Thread { attach.start(); posted.countDown() }.start()
+        assertTrue(posted.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(1, owner.registry.observerCount)
+        attach.dispose()
+        assertEquals(0, owner.registry.observerCount)
+    }
+
+    private class RegistryOwner : androidx.lifecycle.LifecycleOwner {
+        val registry = androidx.lifecycle.LifecycleRegistry(this)
+        override val lifecycle: androidx.lifecycle.Lifecycle get() = registry
+    }
 }
