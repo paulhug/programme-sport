@@ -42,7 +42,8 @@ class MapNativeLifetimeTest {
         val firstStarted=CompletableDeferred<Unit>();val secondStarted=CompletableDeferred<Unit>()
         val letOldFinish=CompletableDeferred<Unit>();val oldBodyFinished=CompletableDeferred<Unit>()
         val oldJob=CompletableDeferred<Job>()
-        val secondCancelled=CompletableDeferred<Unit>();val calls=AtomicInteger();val replies=AtomicInteger()
+        val secondCancelled=CompletableDeferred<Unit>();val calls=AtomicInteger()
+        val successes=AtomicInteger();val denials=AtomicInteger()
         val request=GuardedTileRequest {
             if(calls.incrementAndGet()==1) {
                 firstStarted.complete(Unit)
@@ -54,8 +55,8 @@ class MapNativeLifetimeTest {
             }
         }
         val responder=object:HttpResponder {
-            override fun onResponse(code:Int,etag:String,lastModified:String,cacheControl:String,expires:String,retryAfter:String,rateLimit:String,body:ByteArray) {replies.incrementAndGet()}
-            override fun handleFailure(type:Int,message:String) {replies.incrementAndGet()}
+            override fun onResponse(code:Int,etag:String,lastModified:String,cacheControl:String,expires:String,retryAfter:String,rateLimit:String,body:ByteArray) {successes.incrementAndGet()}
+            override fun handleFailure(type:Int,message:String) {denials.incrementAndGet()}
         }
         try {
             GuardedMapResources.setOnline(true)
@@ -69,7 +70,11 @@ class MapNativeLifetimeTest {
             assertEquals(1,GuardedMapResources.activeRequests)
             GuardedMapResources.setOnline(false)
             withTimeout(5000){secondCancelled.await()}
-            assertEquals(0,GuardedMapResources.activeRequests);assertEquals(0,replies.get())
+            // Revocation must find the replacement: the active set drops to zero.
+            // The SDK still owns that resource, so the product denies it once. A tile must not arrive.
+            assertEquals(0,GuardedMapResources.activeRequests)
+            assertEquals(1,denials.get())
+            assertEquals(0,successes.get())
         } finally {letOldFinish.complete(Unit);request.cancelRequest();GuardedMapResources.setOnline(false)}
     }
 }

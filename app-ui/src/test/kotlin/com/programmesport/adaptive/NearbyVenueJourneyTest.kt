@@ -54,6 +54,7 @@ class NearbyVenueJourneyTest {
             file.parentFile!!.mkdirs()
             file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
             compose.onNodeWithText("Stade de démonstration").performClick()
+            compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
             compose.onNodeWithText("Aucun terrain choisi").assertDoesNotExist()
             compose.onNodeWithText("Stade de démonstration").assertExists()
             assertTrue(controller.state.value.places.isEmpty())

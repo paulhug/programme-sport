@@ -104,6 +104,9 @@ class PlanningJourneyTest {
             }
         }
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.awaitOrDump("l’historique Progrès calculé") {
+            compose.onAllNodesWithTag("progress-history").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("progress-history").performScrollTo().performClick()
         compose.waitUntil(10000) {
             compose
@@ -136,7 +139,8 @@ class PlanningJourneyTest {
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Suite · Force test").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onAllNodesWithText("Adapté :", substring = true).onFirst().performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("training-preview-why-bench-work").performScrollTo()
+            .assertTextContains("+2,5 kg", substring = true)
         compose
             .onAllNodesWithText("62,5 kg au total, barre comprise", substring = true).onFirst()
             .performScrollTo()
@@ -166,10 +170,12 @@ class PlanningJourneyTest {
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Suite · Force test").fetchSemanticsNodes().isNotEmpty()
         }
-        compose
-            .onNode(hasText("Reprise · étape 1/3, cible 70 %", substring = true))
-            .performScrollTo()
-            .assertIsDisplayed()
+        // Les mots du moteur (« Reprise · étape 1/3, cible 70 % ») restent sur l'ajustement.
+        // L'aperçu dit la cause Experience : étape 1 sur 3, 70 % de la dose d'avant.
+        compose.onNodeWithTag("training-preview-why-bench-work").performScrollTo()
+            .assertTextContains("Reprise après", substring = true)
+            .assertTextContains("étape 1 sur 3", substring = true)
+            .assertTextContains("70 % de la dose d'avant", substring = true)
         capture("23-reprise-progressive")
         compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
