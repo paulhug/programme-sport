@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import com.programmesport.AppDestinations
@@ -57,7 +58,16 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             awaitOrDump("l’accueil Entraînement") { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
             val place = if (id == "programs") "training-place-programmes" else null
             if (place != null) onNodeWithTag(place).performScrollTo().performClick()
-            else onNodeWithText(label).performScrollTo().performClick()
+            else if (id == "coach") {
+                // Android performClick injects a touch at the node's last bounds.
+                // The training hero is still publishing Coach.build on Default, so those
+                // bounds move under the finger and the touch never opens this row.
+                // The accessibility action is the row's own click, independent of position.
+                onNodeWithText(label).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+                awaitOrDump("la vue du Coach ouverte par l’action d’accessibilité", 10_000) {
+                    onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
+                }
+            } else onNodeWithText(label).performScrollTo().performClick()
             if (id == "programs") awaitOrDump("le hub Programmes") {
                 onAllNodesWithTag("programs-back").fetchSemanticsNodes().isNotEmpty() ||
                     onAllNodesWithTag("programs-reading").fetchSemanticsNodes().isNotEmpty() ||
