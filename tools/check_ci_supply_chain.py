@@ -80,6 +80,9 @@ def inspect(name, text, pins):
         if any(re.search(r'(?m)^\s*gradle\s', script) for script in run_scripts(text)):
             fail('gate-requires-checked-wrapper')
     if name == 'build-preview.yml':
+        from check_preview_pipeline import inspect as inspect_preview
+        for rule in inspect_preview(text):
+            fail(rule)
         if not re.search(r'concurrency:\n  group:.*\n  cancel-in-progress: false', text):
             fail('publication-must-not-be-cancelled')
         for proof in ('tools/ci_artifact_provenance.py prepare', 'tools/ci_artifact_provenance.py select',
