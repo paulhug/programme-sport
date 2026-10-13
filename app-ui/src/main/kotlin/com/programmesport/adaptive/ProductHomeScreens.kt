@@ -40,7 +40,7 @@ private fun weekHeadline(week: List<Activity>): String {
     val verified = week.filterNot(::activityNeedsReview)
     val known = verified.mapNotNull { it.duration }
     val toReview = week.size - verified.size
-        ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else weekHeadline(week)) {
+    ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else weekHeadline(week)) {
         val activeDays=week.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
         if(week.isNotEmpty()) SignatureWeekMetrics(known.takeIf { it.isNotEmpty() }?.sum()?.div(60), activeDays, expanded)
         else Text("Vos activités enregistrées apparaîtront ici.",style=MaterialTheme.typography.bodyMedium)
