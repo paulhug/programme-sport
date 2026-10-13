@@ -9,7 +9,9 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import java.io.ByteArrayOutputStream
-import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -25,6 +27,18 @@ import org.robolectric.annotation.Config
     shadows=[ShadowResetHealthArchivePurge::class,ShadowResetOfflineMapPurge::class])
 class EditorialExportRelayTest {
     @get:Rule val compose=createComposeRule()
+    /** Fixed technical labels only: no journal, preference values or exception messages. */
+    private fun <T> phase(name:String, block:()->T):T {
+        println("EDITORIAL_EXPORT_PHASE $name BEGIN")
+        try {
+            val result=block()
+            println("EDITORIAL_EXPORT_PHASE $name END")
+            return result
+        } catch (failure:Throwable) {
+            println("EDITORIAL_EXPORT_PHASE $name FAILED")
+            throw failure
+        }
+    }
     private fun idle(model:AppModel) {compose.awaitOrDump("synthetic editorial export",20000) {!model.busy.value}}
     @Test fun realEncryptedExportIncludesInterimBeforeSnapshotAndRestoreAndErasureKeepTheirContracts() {
         compose.setContent {Text("SYNTHETIC export fixture")}
@@ -44,12 +58,12 @@ class EditorialExportRelayTest {
             val plain=EncryptedBackup.decrypt(output.toByteArray(),"SYNTHETIC export passphrase".toCharArray())
             val backup=Journal.inspect(plain.toString(Charsets.UTF_8));plain.fill(0)
             assertEquals(2,backup.entries.size)
-            assertEquals(expected,runBlocking {model.repo.editorialState()});assertFalse(prefs.contains("history"))
+            assertEquals(expected,compose.repositoryFixture {model.repo.editorialState()});assertFalse(prefs.contains("history"))
             compose.runOnIdle {model.deleteCategory("editorial")};idle(model)
-            assertTrue(runBlocking {model.repo.editorialState().history.isEmpty()})
+            assertTrue(compose.repositoryFixture {model.repo.editorialState().history.isEmpty()})
             compose.runOnIdle {model.prepared.value=backup;model.restore()};idle(model)
             // A pre-erasure backup must not silently resurrect tombstoned editorial decisions.
-            assertTrue(runBlocking {model.repo.editorialState().history.isEmpty()})
+            assertTrue(compose.repositoryFixture {model.repo.editorialState().history.isEmpty()})
             assertNotNull(model.message.value)
             assertEquals(1L,model.dataEpoch.value)
             // A separately requested full reset removes the journal. Restore into that empty
@@ -59,25 +73,61 @@ class EditorialExportRelayTest {
             assertEquals(healthPurges+1,ShadowResetHealthArchivePurge.calls);assertEquals(mapPurges+1,ShadowResetOfflineMapPurge.calls)
             assertEquals(model.message.value,2L,model.dataEpoch.value)
             compose.runOnIdle {model.prepared.value=backup;model.restore()};idle(model)
-            assertEquals(expected,runBlocking {model.repo.editorialState()})
-            assertEquals(backup.entries,runBlocking {model.repo.backup().entries})
+            assertEquals(expected,compose.repositoryFixture {model.repo.editorialState()})
+            assertEquals(backup.entries,compose.repositoryFixture {model.repo.backup().entries})
             assertEquals(3L,model.dataEpoch.value)
         } finally {prefs.edit().clear().commit();owner.clear()}
     }
     @Test fun aCorruptInterimBlocksCsvExportBeforeWritingAndLeavesBothStoresIntact() {
-        compose.setContent {Text("SYNTHETIC corrupt export fixture")}
-        val context=ApplicationProvider.getApplicationContext<Application>();val model=AppModel(context)
+        phase("CONTENT") {compose.setContent {Text("SYNTHETIC corrupt export fixture")}}
+        val context=ApplicationProvider.getApplicationContext<Application>()
+        val model=phase("MODEL_CREATE") {AppModel(context)}
         val owner=ViewModelStore();owner.put("synthetic-model",model)
         val prefs=EditorialInterimMigration.preferences(context)
         val output=ByteArrayOutputStream();val uri=Uri.parse("content://SYNTHETIC-editorial/blocked.csv")
-        shadowOf(context.contentResolver).registerOutputStream(uri,output)
+        val outputOpens=AtomicInteger()
+        shadowOf(context.contentResolver).registerOutputStreamSupplier(uri) {
+            outputOpens.incrementAndGet()
+            output
+        }
         try {
-            val before=runBlocking {model.repo.backup().entries}
-            prefs.edit().clear().putString("history","{corrupt SYNTHETIC").putString("favorites","[]").commit()
-            compose.runOnIdle {model.exportCsv(uri)};idle(model)
-            assertEquals(0,output.size());assertEquals("{corrupt SYNTHETIC",prefs.getString("history",null))
-            assertEquals(before,runBlocking {model.repo.backup().entries})
-            assertNotNull(model.message.value)
-        } finally {prefs.edit().clear().commit();owner.clear()}
+            // A nonempty journal makes the no-loss assertion exercise existing durable data.
+            val shown=EditorialShown("synthetic-existing","2026-10-08",EditorialSlot.DAILY,"2026-W41")
+            val existing=EditorialUserState(listOf(shown),listOf(EditorialFavorite(shown.entryId,"2026-10-08")))
+            phase("SEED_JOURNAL") {compose.repositoryFixture {model.repo.importEditorialInterim(existing)}}
+            val before=phase("BACKUP_BEFORE") {compose.repositoryFixture {model.repo.backup().entries}}
+            assertEquals(2,before.size)
+            val corrupt="{corrupt SYNTHETIC"
+            val decodingFailure=assertThrows(SerializationException::class.java) {
+                Codec.json.decodeFromString<List<EditorialShown>>(corrupt)
+            }
+            val expectedError=requireNotNull(decodingFailure.message).take(220)
+            assertTrue(expectedError.isNotBlank())
+            phase("CORRUPT_PREFS_COMMIT") {
+                assertTrue(prefs.edit().clear().putString("history",corrupt).putString("favorites","[]").commit())
+            }
+            val preferencesBefore=prefs.all.toMap()
+            phase("EXPORT_DISPATCH") {
+                compose.runOnIdle {
+                    // An earlier/startup message cannot stand in for this export's decoding error.
+                    model.message.value="SYNTHETIC previous message"
+                    model.exportCsv(uri)
+                }
+            }
+            phase("EXPORT_WAIT") {idle(model)}
+            assertEquals("Corrupt export must not open its output stream",0,outputOpens.get())
+            assertEquals(0,output.size());assertEquals(corrupt,prefs.getString("history",null))
+            assertEquals(preferencesBefore,prefs.all.toMap())
+            assertEquals(before,phase("BACKUP_AFTER") {compose.repositoryFixture {model.repo.backup().entries}})
+            assertEquals(expectedError,model.message.value)
+        } finally {
+            // ViewModel cleanup still runs if clearing the interim preferences fails.
+            try {
+                phase("PREFS_CLEANUP") {assertTrue(prefs.edit().clear().commit())}
+            } finally {
+                phase("VIEWMODEL_CLEAR") {owner.clear()}
+            }
+        }
+        println("EDITORIAL_EXPORT_PHASE TEST_BODY END")
     }
 }
