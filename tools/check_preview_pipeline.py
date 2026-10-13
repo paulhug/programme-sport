@@ -6,7 +6,7 @@ Deliberately not a general Actions parser. YAML/schema validation is separate.
 from pathlib import Path
 import re
 
-SIGN_IF = "${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && inputs.validation_only == false && inputs.publish_release == false }}"
+SIGN_IF = "${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && inputs.validation_only == false && inputs.publish_release == false && inputs.diagnostic == 'none' }}"
 MODULE_TASKS = (':domain-model:test', ':engine-core:test', ':content:test',
                 ':experience-2027:test', ':exercise-visual-2027:test', ':editorial-2027:test',
                 ':connectors:testDebugUnitTest', ':data-local:testDebugUnitTest', ':app-ui:testDebugUnitTest')
@@ -25,7 +25,7 @@ def inspect(text):
         if not ok:
             errors.append(label)
     j = jobs(text)
-    require(set(j) == {'preflight', 'lint', 'tests', 'build-preview', 'summary'}, 'unexpected-jobs')
+    require(set(j) == {'preflight', 'lint', 'tests', 'build-preview', 'summary', 'diagnostic'}, 'unexpected-jobs')
     if errors:
         return errors
     head = text.split('\njobs:\n')[0]
@@ -33,7 +33,7 @@ def inspect(text):
     require('    if: ' + SIGN_IF + '\n' in j['build-preview'], 'signature-gate')
     require('    needs: [preflight, lint, tests]\n' in j['build-preview'], 'signature-needs')
     for name in ('lint', 'tests'):
-        require('    needs: preflight\n' in j[name] and '\n    if:' not in j[name], 'parallel-' + name)
+        require('    needs: preflight\n' in j[name] and "    if: ${{ inputs.diagnostic == 'none' }}\n" in j[name], 'parallel-' + name)
     for name, body in j.items():
         if name != 'build-preview':
             require('SPORT_PREVIEW_' not in body and 'preview.keystore' not in body, 'secret-in-' + name)
@@ -49,13 +49,24 @@ def inspect(text):
                 require(proof in body, name + ':missing-' + proof)
             require(body.find('tools/check_repository.py --history') < body.find('tools/prepare_samsung_ci_sdk.py'), name + ':sdk-before-audit')
             require('if: always()' in body and 'rm -f "$RUNNER_TEMP/' in body, name + ':cleanup')
-        if name in ('lint', 'tests', 'build-preview'):
+        if name in ('lint', 'tests', 'build-preview', 'diagnostic'):
             require('java-version: \'21\'' in body and 'cache-disabled: true' in body, name + ':toolchain')
             require('--dependency-verification=strict --no-daemon --no-build-cache' in body, name + ':dependency-verification')
     require('./gradlew :app-ui:lintPreview ' in j['lint'] and ':app-ui:lintPreview' not in j['build-preview'], 'preview-lint-isolated')
     for task in MODULE_TASKS:
         require(task in j['tests'], 'missing-task:' + task)
     require('tools/health_gate_report.py' in j['tests'] and 'tools/preview_test_receipt.py export' in j['tests'], 'test-receipt')
+    diagnostic = j['diagnostic']
+    require("inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false" in diagnostic, 'diagnostic-safe-condition')
+    require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')
+    require('fail-fast: false' in diagnostic and 'timeout-minutes: 20' in diagnostic, 'diagnostic-budget')
+    require('CoachJourneyTest' in diagnostic and 'EditorialExportRelayTest' in diagnostic, 'diagnostic-classes')
+    require('--tests' not in j['tests'], 'full-campaign-must-not-filter')
+    for name in ('tests', 'diagnostic'):
+        require('-I tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-fail-fast')
+        require('build/reports/ci/**' in j[name] and 'if: always()' in j[name], name + ':partial-evidence')
+    require('tools/ci_gradle_watch.py --mode full' in j['tests'], 'full-scope')
+    require('tools/ci_gradle_watch.py --mode diagnostic' in diagnostic, 'diagnostic-scope')
     sign = j['build-preview']
     require('tools/preview_test_receipt.py import' in sign and sign.find('tools/preview_test_receipt.py import') < sign.find('secrets.SPORT_PREVIEW_KEYSTORE_BASE64'), 'receipt-before-key')
     require('continue-on-error:' not in sign, 'delivery-must-fail')

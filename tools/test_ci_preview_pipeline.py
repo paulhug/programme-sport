@@ -25,7 +25,7 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_signature_cannot_ignore_any_gate_or_validation_only(self):
         for term in ("needs.preflight.result == 'success'", "needs.lint.result == 'success'",
                      "needs.tests.result == 'success'", 'inputs.validation_only == false',
-                     'inputs.publish_release == false'):
+                     'inputs.publish_release == false', "inputs.diagnostic == 'none'"):
             with self.subTest(term=term):
                 self.reject(term, 'true')
         self.reject(SIGN_IF, '${{ always() }}')
@@ -61,7 +61,7 @@ class PreviewPipelineTests(unittest.TestCase):
         from check_ci_supply_chain import run_scripts
         script = next(s for s in run_scripts(self.text) if 'Release interdite' in s)
         baseline = dict(os.environ, GITHUB_REF='refs/heads/chatgpt/samsung-health-android-043',
-                        SOURCE_REF='a'*40, PUBLISH_RELEASE='false')
+                        SOURCE_REF='a'*40, PUBLISH_RELEASE='false',DIAGNOSTIC='none',VALIDATION_ONLY='true')
         for changes, expected in (({},0), ({'PUBLISH_RELEASE':'true'},1),
                                   ({'GITHUB_REF':'refs/heads/chatgpt/samsung-health-integration-043'},1),
                                   ({'SOURCE_REF':''},1)):
@@ -74,7 +74,7 @@ class PreviewPipelineTests(unittest.TestCase):
         for status in ('failure','skipped','cancelled','success'):
             with tempfile.TemporaryDirectory() as d:
                 env = dict(os.environ, GITHUB_STEP_SUMMARY=d+'/summary', PREFLIGHT='success',
-                           LINT='success',TESTS='success',DELIVERY=status,VALIDATION_ONLY='false')
+                           LINT='success',TESTS='success',DELIVERY=status,VALIDATION_ONLY='false',DIAGNOSTIC_MODE='none',DIAGNOSTIC_RESULT='skipped')
                 subprocess.run(['bash','-c',script],env=env,check=True)
                 summary=Path(d+'/summary').read_text()
                 self.assertEqual(status=='success','APK signé et vérifié livré' in summary)

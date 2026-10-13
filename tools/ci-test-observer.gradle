@@ -1,0 +1,42 @@
+// CI-only test policy, loaded explicitly with -I. No product/source-set change.
+import groovy.json.JsonOutput
+import java.time.Duration
+import org.gradle.api.tasks.testing.Test
+
+def mode = System.getenv('SPORT_CI_TEST_MODE')
+if (!(mode in ['full', 'diagnostic'])) {
+    throw new GradleException('SPORT_CI_TEST_MODE must be full or diagnostic')
+}
+gradle.projectsEvaluated {
+    def eventDir = new File(gradle.rootProject.rootDir, 'build/reports/ci/events')
+    gradle.rootProject.allprojects { project ->
+        project.tasks.withType(Test).configureEach { task ->
+            failFast = true
+            ignoreFailures = false
+            if (mode == 'diagnostic') {
+                timeout.set(Duration.ofMinutes(3))
+            }
+            // Preserve the existing heap/fork policy; never alter assertions or selection.
+            testLogging { events 'started', 'passed', 'failed', 'skipped' }
+            def emit = { Map event ->
+                event.task = task.path
+                event.time = System.currentTimeMillis()
+                def line = JsonOutput.toJson(event)
+                synchronized (eventDir) {
+                    eventDir.mkdirs()
+                    new File(eventDir, task.path.replace(':', '_') + '.jsonl').append(line + '\n', 'UTF-8')
+                }
+                task.logger.lifecycle('CI_TEST_EVENT ' + line)
+            }
+            doFirst { emit([kind: 'task-start']) }
+            beforeTest { descriptor ->
+                emit([kind: 'start', test: descriptor.className + '#' + descriptor.name])
+            }
+            afterTest { descriptor, result ->
+                emit([kind: 'end', test: descriptor.className + '#' + descriptor.name,
+                      result: result.resultType.toString(),
+                      exceptions: result.exceptions.collect { it.class.name }])
+            }
+        }
+    }
+}

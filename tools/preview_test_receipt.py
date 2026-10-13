@@ -16,6 +16,8 @@ REPORT = Path('build/beta/test-summary.json')
 
 
 def validate(data, env):
+    if data.get('scope') != 'full':
+        raise ValueError('Diagnostic evidence cannot authorize signing')
     for key, variable in (('sourceCommit', 'GITHUB_SHA'), ('runId', 'GITHUB_RUN_ID'),
                           ('runAttempt', 'GITHUB_RUN_ATTEMPT')):
         if not env.get(variable) or data.get(key) != env[variable]:
@@ -37,7 +39,7 @@ def validate(data, env):
 
 def export_report(data, env):
     receipt = {k: data.get(k) for k in ('sourceCommit', 'sourceDirty', 'tests', 'evidence')}
-    receipt.update(runId=env['GITHUB_RUN_ID'], runAttempt=env['GITHUB_RUN_ATTEMPT'])
+    receipt.update(scope='full', runId=env['GITHUB_RUN_ID'], runAttempt=env['GITHUB_RUN_ATTEMPT'])
     receipt['modules'] = {name: {key: data['modules'][name][key] for key in COUNTS} for name in MODULES}
     validate(receipt, env)
     return json.dumps(receipt, ensure_ascii=True, separators=(',', ':'))
@@ -46,6 +48,13 @@ def export_report(data, env):
 def main():
     try:
         if sys.argv[1:] == ['export']:
+            observation = json.loads(Path('build/reports/ci/full/result.json').read_text())
+            if (observation.get('scope') != 'full' or observation.get('cause') != 'success' or
+                    observation.get('exitCode') != 0 or observation.get('interruption') is not None or
+                    observation.get('unfinishedTests') != [] or observation.get('firstFailure') is not None or
+                    any(observation.get(k) != os.environ.get(v) for k, v in
+                        (('sourceCommit', 'GITHUB_SHA'), ('runId', 'GITHUB_RUN_ID'), ('runAttempt', 'GITHUB_RUN_ATTEMPT')))):
+                raise ValueError('Successful full-run observation required')
             payload = export_report(json.loads(REPORT.read_text()), os.environ)
             with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
                 output.write('report=' + payload + '\n')
