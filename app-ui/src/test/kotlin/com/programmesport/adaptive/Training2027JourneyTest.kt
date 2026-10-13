@@ -184,7 +184,8 @@ class Training2027JourneyTest {
             "Seules les 2 séries validées seront comptées. 3 étapes non faites ne seront pas déclarées réalisées.")
         bottom("training-finish-confirm")
         assertEquals(Stage.ABORTED, store.session.stage)
-        compose.onNodeWithTag("training-recap-outcome").assertTextEquals("Séance arrêtée : seul le réalisé est compté")
+        compose.onNodeWithTag("training-recap-outcome").assertTextEquals(
+            "Séance partiellement réalisée : vos 2 séries faites comptent, la séance ne compte pas comme réalisée")
         assertUnder("training-recap-line-b", "Partiel · 1 sur 3")
         assertUnder("training-recap-line-b", "−2 rép. par rapport à la cible")
         assertUnder("training-recap-line-r", "Non fait")

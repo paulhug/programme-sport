@@ -113,7 +113,8 @@ class FeatureDiscoveryJourneyTest {
         compose.awaitOrDump("fonction composer canonique") {compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         field("Chercher un exercice", "course")
-        compose.onNodeWithText("Squat au poids du corps").assertDoesNotExist()
+        // The gesture-of-the-day card on Today may still name a squat. The builder dialog must not.
+        compose.onNode(hasText("Squat au poids du corps") and hasAnyAncestor(isDialog())).assertDoesNotExist()
         compose.onNodeWithText("Choisir dans les résultats").assertExists()
         capture("recherche-course")
         click("Course et tests")

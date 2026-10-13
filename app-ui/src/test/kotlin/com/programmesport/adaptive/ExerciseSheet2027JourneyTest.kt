@@ -112,7 +112,9 @@ class ExerciseSheet2027JourneyTest {
             // container to fit inside the viewport after a long guide.
             val exercise = pack.exercises.first { it.id == next }
             val sheet = ExerciseSheets.of(exercise, EssentialGuides.of(next), ExplorerGuides.has(next))
-            compose.onNodeWithText(sheet.stopFr).performScrollTo().assertIsDisplayed()
+            // The discovery stage quotes the same stop rule. Assert the sheet's own block, once.
+            compose.onNodeWithTag("exercise-sheet-stop").performScrollTo().assertIsDisplayed()
+            compose.onNode(hasAnyAncestor(hasTestTag("exercise-sheet-stop")) and hasText(sheet.stopFr)).assertIsDisplayed()
             compose.onNodeWithTag("exercise-sheet-provenance").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("return-from-exercise").performClick()
         }

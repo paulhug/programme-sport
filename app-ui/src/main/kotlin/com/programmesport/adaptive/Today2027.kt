@@ -225,9 +225,13 @@ internal fun Today2027(
 
     val pagerState = rememberPagerState(initialPage = scene.todayPage) { scene.pages.size }
     val savedKey = "today-v1-$today"
-    var checkpoint by rememberSaveable(savedKey, stateSaver = ClaudeTodayCheckpoint.saver(savedKey)) {
+    val checkpointState = rememberSaveable(savedKey, stateSaver = ClaudeTodayCheckpoint.saver(savedKey)) {
         mutableStateOf(ClaudeTodayCheckpoint.of(savedKey, scene, TodayUi.initial(scene)))
     }
+    // API 35 can restore a null into this non-null state. Rebuild the checkpoint from the scene;
+    // never invent a session, and never crash on the missing value.
+    val checkpoint = (checkpointState as MutableState<ClaudeTodayCheckpoint?>).value
+        ?: ClaudeTodayCheckpoint.of(savedKey, scene, TodayUi.initial(scene)).also { checkpointState.value = it }
     val ui = checkpoint.resolve(scene)
     val sheet = ui.sheet?.let { editorial?.corpus?.get(it) }
     val quickMenu = ui.quickActions
@@ -268,7 +272,7 @@ internal fun Today2027(
     }
     fun dispatch(event: TodayEvent) {
         val (next, effects) = TodayReducer.reduce(scene, ui, event)
-        checkpoint = ClaudeTodayCheckpoint.of(savedKey, scene, next)
+        checkpointState.value = ClaudeTodayCheckpoint.of(savedKey, scene, next)
         effects.forEach(::perform)
     }
     val selectPage = bindClaudeTodayPager(pagerState, scene, checkpoint, motion) { dispatch(TodayEvent.SettlePage(it)) }

@@ -39,6 +39,10 @@ class HealthSessionJourneyTest {
         val plan=template.copy(steps=listOf(step),sport="run")
         val session=SessionReducer.start("SYNTHETIC-session",plan,started)
         runBlocking { vm.repo.start(session,Decision("SYNTHETIC-decision",started,plan.id,emptyList())) }
+        compose.awaitOrDump("la séance ouverte", 20000) {
+            compose.onAllNodesWithTag("training-tools-entry").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("training-tools-entry").performScrollTo().performClick()
         waitFor("Noter une interruption (facultatif)")
         click("Noter une interruption (facultatif)");click("Remplir la gourde")
         // Query rendered state so Robolectric drains the main looper/Room continuations.

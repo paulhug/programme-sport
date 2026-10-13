@@ -139,7 +139,7 @@ internal fun TrainingHome2027(
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
         SectionHeader("L'univers Entraînement")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 2) {
-            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f)) { navigate(TrainingPlaces.PROGRAMS) }
+            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f).testTag("training-place-programmes")) { navigate(TrainingPlaces.PROGRAMS) }
             Place("Outdoor", "Boucle, A → B, trek", SportIcons.Routes, Modifier.weight(1f)) { navigate(TrainingPlaces.ROUTES) }
             Place("Bibliothèque d’exercices", "Technique, repères, matériel", SportIcons.Library, Modifier.weight(1f)) { navigate(TrainingPlaces.EXERCISES) }
             Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f)) { navigate(TrainingPlaces.BUILDER) }

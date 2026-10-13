@@ -93,8 +93,9 @@ class RouteServiceTest {
         assertEquals(5, calls)
         assertEquals(5, routes.size)
         assertEquals(5, routes.map { it.points }.distinct().size)
-        assertTrue(
-            routes.all { it.travel == TravelMode.WALK && it.durationEstimateSeconds!! > 1700 }
-        )
+        assertTrue(routes.all { it.travel == TravelMode.WALK })
+        // These synthetic loops carry no ascent. Naismith's rule must not invent a walking time.
+        assertTrue(routes.all { it.ascentM == null && it.durationEstimateSeconds == null })
+        assertTrue(routes.all { route -> route.notes.any { it.contains("dénivelé reste inconnu") } })
     }
 }

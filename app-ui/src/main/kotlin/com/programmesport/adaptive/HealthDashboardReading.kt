@@ -48,7 +48,17 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     val cacheKey="dashboard:$from:$through:$zone:$query:$receipt"
     (HealthReadCache.get(data,cacheKey) as? DashboardRead)?.let { cached ->
         ensureActive()
-        return@withContext if(receipt==stamp()) cached else DashboardRead(emptyList(),emptyList(),true)
+        if (receipt != stamp()) return@withContext DashboardRead(emptyList(), emptyList(), true)
+        // A warm archive is still a read. Report every requested day before delivering, so a
+        // cancellation during progress returns nothing and does not publish the cached facts.
+        var day = through
+        while (!day.isBefore(from)) {
+            ensureActive()
+            progress(day)
+            day = day.minusDays(1)
+        }
+        ensureActive()
+        return@withContext if (receipt == stamp()) cached else DashboardRead(emptyList(), emptyList(), true)
     }
     // Read corrections after the first receipt. A change before/during this read must then
     // invalidate the final receipt, rather than certifying results from older corrections.
@@ -91,6 +101,9 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
                 if(gathered.size>2000)return@withContext HealthRecordWindow(emptyList(),true)
                 cursor=page.next
             } while(cursor!=null)
+            // Pages arrive by revision id. The dashboard order remains start time, then revision,
+            // the same order as overviewRecords, so a dense fallback does not reshuffle facts.
+            gathered.sortWith(compareByDescending<VersionedHealthRecord> { Instant.parse(it.raw.time.start) }.thenBy { it.revision })
             HealthRecordWindow(gathered,false)
         }
         // A limited period has no reassuring partial total or trend. The archive remains accessible.

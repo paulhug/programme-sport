@@ -45,14 +45,24 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             // The adopted finder now reads/matches off Main; idle alone does not await it.
             awaitOrDump("le résultat canonique $id") {onAllNodesWithTag("global-search-hit-feature-$id").fetchSemanticsNodes().isNotEmpty()}
             onNodeWithTag("global-search-hit-feature-$id").performScrollTo().performClick()
+            // Resolution of the hit is a background read. Wait for the page it opens,
+            // otherwise the next gesture races the late selectFeature.
+            awaitOrDump("la page Profil") { onAllNodesWithText("Votre profil").fetchSemanticsNodes().isNotEmpty() }
         }
         else -> {
             val label=mapOf("exercises" to "Bibliothèque d’exercices","programs" to "Programmes", "routes" to "Outdoor",
                 "coach" to "Objectifs et trajectoire","tests" to "Tests physiques","body" to "Douleurs et restrictions",
                 "running-program" to "Programme de course adaptatif","equipment" to "Matériel et charges","builder" to "Composer une séance").getValue(id)
             onNodeWithTag("nav-training").performClick()
-            waitUntil(15000) { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithText(label).performScrollTo().performClick()
+            awaitOrDump("l’accueil Entraînement") { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
+            val place = if (id == "programs") "training-place-programmes" else null
+            if (place != null) onNodeWithTag(place).performScrollTo().performClick()
+            else onNodeWithText(label).performScrollTo().performClick()
+            if (id == "programs") awaitOrDump("le hub Programmes") {
+                onAllNodesWithTag("programs-back").fetchSemanticsNodes().isNotEmpty() ||
+                    onAllNodesWithTag("programs-reading").fetchSemanticsNodes().isNotEmpty() ||
+                    onAllNodesWithTag("programs-unavailable").fetchSemanticsNodes().isNotEmpty()
+            }
         }
     }
     waitForIdle()
