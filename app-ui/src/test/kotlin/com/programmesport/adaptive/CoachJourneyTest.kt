@@ -55,12 +55,17 @@ class CoachJourneyTest {
             vm.repo.put("goal","run",Codec.json.encodeToString(Goal("run","Mon 5 km","run","run_5k_seconds",1080.0,"s",1.5,now+90*86400000L,GoalStatus.ACTIVE,now,now)))
         }
         settled {vm.state.value.goals.size==1}
-        // The same preview label exists on Home. Assert Coach navigation itself before its async report.
-        // Invoke the accessibility click to avoid a coordinate race as the Home report finishes layout.
+        // Home can still be measuring the same words. The Coach page is the choice below,
+        // composed with the screen itself. "Voir la séance complète" is the later report.
         compose.waitUntil(15000) {compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty()}
         compose.openProductDestination("coach")
-        compose.waitUntil(10000) {compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()}
-        compose.waitUntil(10000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
+        compose.awaitOrDump("le sélecteur « Vue du Coach » après la navigation", 10_000) {
+            compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("choice-Vue du Coach").assertIsDisplayed()
+        compose.awaitOrDump("la séance proposée par le rapport du Coach", 10_000) {
+            compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
+        }
     }
     @Test fun ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue() {
         setup();val vm=vm();val now=System.currentTimeMillis()
