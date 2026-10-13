@@ -6,12 +6,19 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
+import com.programmesport.Entry
 import com.programmesport.TravelMode
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.android.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -20,7 +27,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowContentResolver
 
@@ -71,13 +77,39 @@ class GpxImportOwnershipTest {
         }
     }
 
+    private var phase = "setup"
+
     private fun settleUntil(diagnostic: () -> String = { "Operation did not settle" }, condition: () -> Boolean) {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
         while (!condition() && System.nanoTime() < deadline) {
-            shadowOf(android.os.Looper.getMainLooper()).idle()
-            Thread.sleep(10)
+            // Already-due tasks only, and only a bounded burst. idle() never returns
+            // while a producer keeps posting work that is already due, so this deadline
+            // would not be checked.
+            repeat(32) { if (!condition()) pumpDueMainTask() }
+            if (!condition()) Thread.sleep(10)
         }
-        assertTrue(diagnostic(), condition())
+        assertTrue("$phase: ${diagnostic()}", condition())
+    }
+
+    /**
+     * Read the journal off the test thread and pump only due main work. runBlocking on the
+     * Robolectric main thread cannot resume the session observer, which may still hold the
+     * repository lock until that resumption runs.
+     */
+    private fun currentEntries(vm: AppModel): List<Entry> {
+        phase = "repository-read"
+        val result = CompletableDeferred<Result<List<Entry>>>()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            scope.launch { result.complete(runCatching { vm.repo.current() }) }
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+            while (!result.isCompleted && System.nanoTime() < deadline) {
+                pumpDueMainTask()
+                if (!result.isCompleted) Thread.sleep(10)
+            }
+            assertTrue("$phase: the local journal read did not finish", result.isCompleted)
+            return runBlocking { result.await().getOrThrow() }
+        } finally { scope.cancel() }
     }
 
     @Test fun invalidatedPlannerNeverReceivesTheLateFileOrSuccessMessage() {
@@ -85,21 +117,27 @@ class GpxImportOwnershipTest {
         val vm = AppModel(ApplicationProvider.getApplicationContext())
         val owner = androidx.lifecycle.ViewModelStore().also { it.put("fixture", vm) }
         try {
+            phase = "provider-open"
             vm.importGpx(fixture.uri, TravelMode.WALK)
             settleUntil({ "Provider unopened: busy=${vm.busy.value}, message=${vm.message.value}" }) { fixture.opened.count == 0L }
+            phase = "invalidate"
             vm.routeController.invalidate()
             val previousMessage = vm.message.value
             fixture.release.countDown()
+            phase = "retired-publication"
             settleUntil({
                 val planner = vm.routeController.state.value
                 "opened=${fixture.opened.count} finished=${fixture.finished.count} busy=${vm.busy.value} loading=${planner.loading} routes=${planner.routes.size} error=${planner.error} message=${vm.message.value}"
             }) { fixture.finished.count == 0L && !vm.busy.value && !vm.routeController.state.value.loading }
-            repeat(10) { shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(10) }
+            repeat(10) {
+                repeat(64) { pumpDueMainTask() }
+                Thread.sleep(10)
+            }
             val planner = vm.routeController.state.value
             assertTrue("Retired file republished a route", planner.routes.isEmpty())
             assertNull("Retired file published an error", planner.error)
             assertEquals("Retired file published a success message", previousMessage, vm.message.value)
-        } finally { fixture.releaseAndJoin(); owner.clear() }
+        } finally { phase = "viewmodel-clear"; fixture.releaseAndJoin(); owner.clear() }
     }
 
     @Test fun acceptedImportKeepsTheRequestedTravelAndWritesNoCanonicalActivity() {
@@ -107,9 +145,11 @@ class GpxImportOwnershipTest {
         val vm = AppModel(ApplicationProvider.getApplicationContext())
         val owner = androidx.lifecycle.ViewModelStore().also { it.put("fixture", vm) }
         try {
+            phase = "provider-open"
             // The file is written inside openFile, before the descriptor is returned.
             fixture.release.countDown()
             vm.importGpx(fixture.uri, TravelMode.WALK)
+            phase = "import-publish"
             settleUntil({
                 val planner = vm.routeController.state.value
                 "opened=${fixture.opened.count} finished=${fixture.finished.count} busy=${vm.busy.value} loading=${planner.loading} routes=${planner.routes.size} error=${planner.error} message=${vm.message.value}"
@@ -118,12 +158,14 @@ class GpxImportOwnershipTest {
                 fixture.finished.count == 0L && !vm.busy.value && !planner.loading &&
                     (planner.routes.isNotEmpty() || planner.error != null)
             }
+            phase = "walk-and-route"
             val planner = vm.routeController.state.value
             assertNull(planner.error)
             assertTrue(planner.routes.isNotEmpty())
+            assertTrue(planner.routes.all { it.points.size >= 2 })
             assertEquals(TravelMode.WALK, planner.selected!!.travel)
             assertTrue(vm.message.value?.contains("GPX") == true)
-            assertTrue(kotlinx.coroutines.runBlocking { vm.repo.current() }.none { it.kind in setOf("route", "activity", "session") })
-        } finally { fixture.releaseAndJoin(); owner.clear() }
+            assertTrue(currentEntries(vm).none { it.kind in setOf("route", "activity", "session") })
+        } finally { phase = "viewmodel-clear"; fixture.releaseAndJoin(); owner.clear() }
     }
 }

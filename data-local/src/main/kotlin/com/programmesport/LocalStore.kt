@@ -411,22 +411,30 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     override fun observeActiveSession(): Flow<Session?> = dao.observeSessionRevisions().distinctUntilChanged()
         .map { activeSession() }.distinctUntilChanged()
 
-    suspend fun activeSession(): Session? = mutex.withLock {
-        db.withTransaction {
-            var active: Session? = null
-            var offset = 0
-            do {
-                val rows = dao.sessionPage(offset)
-                rows.forEach { row ->
-                    val session = Codec.json.decodeFromString<Session>(row.payload)
-                    if (session.finished == null) {
-                        check(active == null) { "ACTIVE_SESSION_CONFLICT" }
-                        active = session
+    /**
+     * The session observer collects this on the Android main dispatcher. Take and release the
+     * repository lock on IO. Room's withTransaction resumes on the caller dispatcher before the
+     * lock would otherwise be released, and a main thread blocked in runBlocking can never run
+     * that resumption.
+     */
+    suspend fun activeSession(): Session? = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            db.withTransaction {
+                var active: Session? = null
+                var offset = 0
+                do {
+                    val rows = dao.sessionPage(offset)
+                    rows.forEach { row ->
+                        val session = Codec.json.decodeFromString<Session>(row.payload)
+                        if (session.finished == null) {
+                            check(active == null) { "ACTIVE_SESSION_CONFLICT" }
+                            active = session
+                        }
                     }
-                }
-                offset = Math.addExact(offset, rows.size)
-            } while (rows.size == 100)
-            active
+                    offset = Math.addExact(offset, rows.size)
+                } while (rows.size == 100)
+                active
+            }
         }
     }
 
