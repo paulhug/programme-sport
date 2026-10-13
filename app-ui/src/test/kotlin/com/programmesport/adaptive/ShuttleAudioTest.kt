@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,6 +18,12 @@ import org.robolectric.shadows.ShadowMediaPlayer
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 36], application = TestSportApplication::class)
 class ShuttleAudioTest {
+    @Before fun resetPreparationHooks() {
+        ShuttlePreparationSync.beforeWave = null
+        ShuttlePreparationSync.playbackQueued = null
+        ShadowMediaPlayer.resetStaticState()
+    }
+
     private fun audioTest(block: suspend CoroutineScope.() -> Unit) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val result = scope.async(block = block)
@@ -70,22 +77,50 @@ class ShuttleAudioTest {
     @Test
     fun ClosingDuringAsynchronousPreparationCancelsItAndCannotStartLater() = audioTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(12500, 60000) }
-        val player = ShuttlePlayer(context, {}, {})
+        // The old 100 ms delay landed in prepareAsync on API 34 and inside WAV generation on API 36.
+        closeWhile(context, duringWave = true)
+        closeWhile(context, duringWave = false)
+    }
+
+    private suspend fun CoroutineScope.closeWhile(context: Context, duringWave: Boolean) {
+        ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(12500, 60_000) }
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        if (duringWave) {
+            ShuttlePreparationSync.beforeWave = {
+                entered.complete(Unit)
+                release.await()
+            }
+            ShuttlePreparationSync.playbackQueued = null
+        } else {
+            ShuttlePreparationSync.beforeWave = null
+            ShuttlePreparationSync.playbackQueued = { entered.complete(Unit) }
+        }
+        var failures = 0
+        var completions = 0
+        val player = ShuttlePlayer(context, { failures++ }, { completions++ })
         try {
             val pending = async { player.prepare(context, preview = true) }
-            delay(100)
+            entered.await()
             player.close()
+            release.complete(Unit)
             var cancelled = false
             try {
                 pending.await()
             } catch (_: CancellationException) {
                 cancelled = true
             }
-            assertTrue(cancelled)
+            assertTrue("preparation must cancel when the player closes", cancelled)
+            shadowOf(Looper.getMainLooper()).idle()
+            player.deliverLateCallbacksForTest()
+            assertEquals(0, failures)
+            assertEquals(0, completions)
             assertFalse(player.start())
             assertTrue(context.cacheDir.listFiles().orEmpty().none { it.name.startsWith("leger-") })
         } finally {
+            release.complete(Unit)
+            ShuttlePreparationSync.beforeWave = null
+            ShuttlePreparationSync.playbackQueued = null
             player.close()
             ShadowMediaPlayer.resetStaticState()
         }

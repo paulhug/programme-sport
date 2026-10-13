@@ -18,7 +18,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.*
 import java.io.File
+import java.io.OutputStream
 import kotlinx.coroutines.*
+
+/**
+ * Test seam only. Production leaves both hooks null.
+ * [beforeWave] suspends inside WAV generation; [playbackQueued] runs once
+ * [MediaPlayer.prepareAsync] has been accepted and the caller is parked.
+ */
+internal object ShuttlePreparationSync {
+    var beforeWave: (suspend () -> Unit)? = null
+    var playbackQueued: (() -> Unit)? = null
+}
 
 internal class ShuttlePlayer(
     context: Context,
@@ -34,8 +45,29 @@ internal class ShuttlePlayer(
     private val player = MediaPlayer()
     private var prepared = false
     private var focused = false
-    private var closed = false
+    @Volatile private var closed = false
     private var preparation: CancellableContinuation<Unit>? = null
+    private var generation: Job? = null
+    private val onPreparedListener =
+        MediaPlayer.OnPreparedListener {
+            if (closed) return@OnPreparedListener
+            prepared = true
+            val waiting = preparation
+            preparation = null
+            waiting?.resumeWith(Result.success(Unit))
+        }
+    private val onErrorListener =
+        MediaPlayer.OnErrorListener { _, _, _ ->
+            if (!closed) fault("Lecture sonore interrompue.")
+            true
+        }
+    private val onCompletionListener =
+        MediaPlayer.OnCompletionListener {
+            if (!closed) {
+                close()
+                completed()
+            }
+        }
     private val request =
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(attributes)
@@ -52,38 +84,47 @@ internal class ShuttlePlayer(
     init {
         player.setAudioAttributes(attributes)
         player.isLooping = false
-        player.setOnPreparedListener {
-            if (!closed) {
-                prepared = true
-                val waiting = preparation
-                preparation = null
-                waiting?.resumeWith(Result.success(Unit))
-            }
-        }
-        player.setOnErrorListener { _, _, _ ->
-            fault("Lecture sonore interrompue.")
-            true
-        }
-        player.setOnCompletionListener {
-            if (!closed) {
-                close()
-                completed()
-            }
-        }
+        player.setOnPreparedListener(onPreparedListener)
+        player.setOnErrorListener(onErrorListener)
+        player.setOnCompletionListener(onCompletionListener)
+    }
+
+    /** A queued callback after [close] must not resume, fault, or complete playback. */
+    internal fun deliverLateCallbacksForTest() {
+        onPreparedListener.onPrepared(player)
+        onErrorListener.onError(player, 1, 0)
+        onCompletionListener.onCompletion(player)
     }
 
     suspend fun prepare(context: Context, preview: Boolean = false) =
         withContext(Dispatchers.Main.immediate) {
+            if (closed) throw CancellationException("Audio preparation closed")
             val file = File.createTempFile("leger-", ".wav", context.cacheDir)
             try {
-                withContext(Dispatchers.IO) {
-                    file.outputStream().buffered().use { ShuttleWave.write(it, preview) }
+                val wave =
+                    async(Dispatchers.IO) {
+                        ShuttlePreparationSync.beforeWave?.invoke()
+                        ensureActive()
+                        if (closed) throw CancellationException("Audio preparation closed")
+                        // MediaPlayer is not thread safe. Only WAV generation uses the IO dispatcher;
+                        // preparation, playback, callbacks and release share the Android main looper.
+                        file.outputStream().buffered().use { raw ->
+                            ShuttleWave.write(raw.closingWhenReleased(), preview)
+                        }
+                    }
+                generation = wave
+                try {
+                    wave.await()
+                } finally {
+                    if (generation === wave) generation = null
                 }
-                check(!closed)
-                // MediaPlayer is not thread safe. Only WAV generation uses the IO dispatcher;
-                // preparation, playback, callbacks and release share the Android main looper.
+                if (closed) throw CancellationException("Audio preparation closed")
                 withTimeout(10_000) {
                     suspendCancellableCoroutine<Unit> { waiting ->
+                        if (closed) {
+                            waiting.cancel(CancellationException("Audio preparation closed"))
+                            return@suspendCancellableCoroutine
+                        }
                         preparation = waiting
                         waiting.invokeOnCancellation {
                             Handler(Looper.getMainLooper()).post { close() }
@@ -91,9 +132,19 @@ internal class ShuttlePlayer(
                         try {
                             file.inputStream().use { player.setDataSource(it.fd) }
                             player.prepareAsync()
+                            // Posted so the caller observes the parked player without nesting on this stack.
+                            Handler(Looper.getMainLooper()).post {
+                                ShuttlePreparationSync.playbackQueued?.invoke()
+                            }
                         } catch (e: Exception) {
                             preparation = null
-                            waiting.resumeWith(Result.failure(e))
+                            waiting.resumeWith(
+                                Result.failure(
+                                    if (closed || e is CancellationException)
+                                        CancellationException("Audio preparation closed")
+                                    else e,
+                                ),
+                            )
                             close()
                         }
                     }
@@ -101,6 +152,23 @@ internal class ShuttlePlayer(
             } finally {
                 file.delete()
             }
+        }
+
+    private fun OutputStream.closingWhenReleased(): OutputStream =
+        object : OutputStream() {
+            override fun write(byte: Int) {
+                if (closed) throw CancellationException("Audio preparation closed")
+                this@closingWhenReleased.write(byte)
+            }
+
+            override fun write(buffer: ByteArray, offset: Int, length: Int) {
+                if (closed) throw CancellationException("Audio preparation closed")
+                this@closingWhenReleased.write(buffer, offset, length)
+            }
+
+            override fun flush() = this@closingWhenReleased.flush()
+
+            override fun close() = this@closingWhenReleased.close()
         }
 
     fun start(): Boolean {
@@ -131,11 +199,26 @@ internal class ShuttlePlayer(
         prepared = false
         val waiting = preparation
         preparation = null
-        player.release()
+        val wave = generation
+        generation = null
+        // Drop listeners before release so a message already queued cannot resume or fault.
+        player.setOnPreparedListener(null)
+        player.setOnErrorListener(null)
+        player.setOnCompletionListener(null)
+        try {
+            player.release()
+        } catch (_: RuntimeException) {
+            // Already released, or Robolectric rejected a second transition.
+        }
         waiting?.cancel(CancellationException("Audio preparation closed"))
+        wave?.cancel(CancellationException("Audio preparation closed"))
         if (focused) {
             focused = false
-            audio?.abandonAudioFocusRequest(request)
+            try {
+                audio?.abandonAudioFocusRequest(request)
+            } catch (_: RuntimeException) {
+                // Focus was already abandoned with the released player.
+            }
         }
     }
 }
