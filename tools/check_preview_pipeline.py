@@ -59,8 +59,13 @@ def inspect(text):
     diagnostic = j['diagnostic']
     require("inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false" in diagnostic, 'diagnostic-safe-condition')
     require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')
-    require('fail-fast: false' in diagnostic and 'timeout-minutes: 20' in diagnostic, 'diagnostic-budget')
+    require('fail-fast: false' in diagnostic and "timeout-minutes: ${{ inputs.diagnostic == 'sweep' && 55 || 20 }}" in diagnostic, 'diagnostic-budget')
     require('CoachJourneyTest' in diagnostic and 'EditorialExportRelayTest' in diagnostic, 'diagnostic-classes')
+    require('test "$(git rev-parse HEAD^)" = "$base"' in j['preflight'] and 'git diff --name-only "$base" HEAD' in j['preflight'], 'sweep-candidate-provenance')
+    require('tools/ci_gradle_watch.py --mode sweep' in diagnostic and ' --continue' in diagnostic, 'sweep-continue')
+    require("inputs.diagnostic != 'sweep'" in diagnostic and "always() && inputs.diagnostic == 'sweep'" in diagnostic, 'sweep-isolation-and-report')
+    for task in MODULE_TASKS:
+        require(task in diagnostic, 'sweep-missing-task:' + task)
     require('--tests' not in j['tests'], 'full-campaign-must-not-filter')
     for name in ('tests', 'diagnostic'):
         require('-I tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-fail-fast')
@@ -86,3 +91,4 @@ if __name__ == '__main__':
         print('::error::' + failure)
     print('Preview pipeline: ' + ('FAIL' if failures else 'OK'))
     raise SystemExit(bool(failures))
+
