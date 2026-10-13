@@ -19,6 +19,7 @@ on:
           - coach
           - editorial
           - both
+          - sweep
       validation_only:
         description: Valider sans construire ni signer une APK (laisser true pour la première qualification CI).
         required: true
@@ -57,11 +58,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
-          case "$DIAGNOSTIC" in none|coach|editorial|both) ;; *) exit 1 ;; esac
+          case "$DIAGNOSTIC" in none|coach|editorial|both|sweep) ;; *) exit 1 ;; esac
           if [ "$DIAGNOSTIC" != none ]; then
             test "$VALIDATION_ONLY" = true || { echo 'Diagnostic obligatoirement sans signature.' >&2; exit 1; }
             case "$GITHUB_REF" in
-              refs/heads/chatgpt/samsung-health-android-043|refs/heads/work/samsung-preview-prevalidation-20261013) ;;
+              refs/heads/chatgpt/samsung-health-android-043|refs/heads/work/samsung-preview-prevalidation-20261013|refs/heads/work/samsung-diagnostic-sweep-20261013|refs/heads/work/samsung-diagnostic-sweep-candidate-20261013) ;;
               *) echo 'Branche non autorisée pour ce diagnostic.' >&2; exit 1 ;;
             esac
           else
@@ -114,6 +115,25 @@ jobs:
           test "$WORKFLOW_SHA" = "$GITHUB_SHA"
           test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"
           printf 'Workflow: `%s`\nWorkflow SHA: `%s`\nSource SHA: `%s`\n' "$WORKFLOW_REF" "$WORKFLOW_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier la candidate sweep contre Samsung
+        if: ${{ inputs.diagnostic == 'sweep' }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF" in
+            refs/heads/work/samsung-diagnostic-sweep-20261013|refs/heads/work/samsung-diagnostic-sweep-candidate-20261013) ;;
+            *) echo 'Sweep réservé aux branches Work isolées.' >&2; exit 1 ;;
+          esac
+          base="$(git rev-parse refs/remotes/origin/chatgpt/samsung-health-android-043)"
+          test "$(git rev-parse HEAD^)" = "$base" || {
+            echo 'Candidate obsolète : recréer un commit CI sur le HEAD Samsung actuel.' >&2; exit 1; }
+          while IFS= read -r path; do
+            case "$path" in
+              .github/workflows/build-preview.yml|tools/ci-test-observer.gradle|tools/ci_gradle_watch.py|tools/check_preview_pipeline.py|tools/ci_sweep_report.py|tools/test_ci_sweep.py|docs/ci/SAMSUNG-SWEEP-20261013.md) ;;
+              *) echo "Modification étrangère au sweep : $path" >&2; exit 1 ;;
+            esac
+          done < <(git diff --name-only "$base" HEAD)
+          printf 'Base Samsung exacte : `%s`; delta limité à la CI diagnostique.\n' "$base" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Vérifier tout l’historique avant accès aux secrets de build
         shell: bash
@@ -397,11 +417,11 @@ jobs:
     needs: preflight
     if: ${{ inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.diagnostic == 'sweep' && 55 || 20 }}
     strategy:
       fail-fast: false
       matrix:
-        test_class: ${{ fromJSON(inputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || inputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
+        test_class: ${{ fromJSON(inputs.diagnostic == 'sweep' && '["sweep"]' || inputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || inputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -483,6 +503,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
 
       - name: Classe isolée — budget Gradle 12 min, tâche 3 min, test actif 120 s
+        if: ${{ inputs.diagnostic != 'sweep' }}
         env:
           TEST_CLASS: ${{ matrix.test_class }}
         run: |
@@ -493,6 +514,21 @@ jobs:
             --tests "com.programmesport.adaptive.$TEST_CLASS" \
             --dependency-verification=strict --no-daemon --no-build-cache --console=plain
 
+      - name: Sweep neuf modules — 48 min maximum, test actif 300 s
+        if: ${{ inputs.diagnostic == 'sweep' }}
+        run: |
+          set -euo pipefail
+          python3 tools/ci_gradle_watch.py --mode sweep --output build/reports/ci/sweep -- \
+            ./gradlew :domain-model:test :engine-core:test :content:test \
+            :experience-2027:test :exercise-visual-2027:test :editorial-2027:test \
+            :connectors:testDebugUnitTest :data-local:testDebugUnitTest :app-ui:testDebugUnitTest \
+            -I tools/ci-test-observer.gradle --continue \
+            --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+
+      - name: Inventaire des observations, même après interruption
+        if: ${{ always() && inputs.diagnostic == 'sweep' }}
+        run: python3 tools/ci_sweep_report.py
+
       - name: Conserver les preuves partielles (jamais un gate complet)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -502,8 +538,8 @@ jobs:
           if-no-files-found: warn
           path: |
             build/reports/ci/**
-            app-ui/build/test-results/**/*.xml
-            app-ui/build/reports/tests/**
+            */build/test-results/**/*.xml
+            */build/reports/tests/**
             build/beta/checkout.json
             build/beta/repository-history.json
 
@@ -757,7 +793,7 @@ jobs:
             printf '| Lint Preview | %s |\n' "$LINT"
             printf '| Tests complets | %s |\n' "$TESTS"
             printf '| Livraison | %s |\n' "$DELIVERY"
-            printf '| Diagnostic ciblé | %s |\n' "$DIAGNOSTIC_RESULT"
+            printf '| Diagnostic (ciblé ou sweep) | %s |\n' "$DIAGNOSTIC_RESULT"
             if [ "$DIAGNOSTIC_MODE" != none ]; then
               echo 'Diagnostic partiel uniquement : aucune preuve de gate complet, aucune APK.'
             elif [ "$DELIVERY" = success ]; then
@@ -768,3 +804,4 @@ jobs:
               echo 'Aucune livraison validée. Ouvrir le premier job en échec et son étape rouge.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+

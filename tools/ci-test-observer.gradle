@@ -4,14 +4,18 @@ import java.time.Duration
 import org.gradle.api.tasks.testing.Test
 
 def mode = System.getenv('SPORT_CI_TEST_MODE')
-if (!(mode in ['full', 'diagnostic'])) {
-    throw new GradleException('SPORT_CI_TEST_MODE must be full or diagnostic')
+if (!(mode in ['full', 'diagnostic', 'sweep'])) {
+    throw new GradleException('SPORT_CI_TEST_MODE must be full, diagnostic or sweep')
 }
 gradle.projectsEvaluated {
     def eventDir = new File(gradle.rootProject.rootDir, 'build/reports/ci/events')
     gradle.rootProject.allprojects { project ->
         project.tasks.withType(Test).configureEach { task ->
             failFast = true
+            if (mode == 'sweep') {
+                failFast = false
+                timeout.set(Duration.ofMinutes(40))
+            }
             ignoreFailures = false
             if (mode == 'diagnostic') {
                 timeout.set(Duration.ofMinutes(3))
@@ -35,8 +39,12 @@ gradle.projectsEvaluated {
             afterTest { descriptor, result ->
                 emit([kind: 'end', test: descriptor.className + '#' + descriptor.name,
                       result: result.resultType.toString(),
-                      exceptions: result.exceptions.collect { it.class.name }])
+                      exceptions: result.exceptions.collect { it.class.name },
+                      details: mode == 'sweep' ? result.exceptions.collect {
+                          [type: it.class.name, message: it.message, stack: it.stackTrace.join('\n')]
+                      } : []])
             }
         }
     }
 }
+

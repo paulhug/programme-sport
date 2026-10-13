@@ -23,6 +23,7 @@ class Evidence:
         self.first_failure = None
         self.failure_at = None
         self.last_task = None
+        self.failed_tasks = []
         self.task_timeout = False
         self.task_timeout_at = None
         self.exception_types = set()
@@ -32,6 +33,11 @@ class Evidence:
         task = re.search(r'> Task (:[^\s]+)', line)
         if task:
             self.last_task = task[1]
+            if ' FAILED' in line:
+                stage = ('compilation' if any(x in task[1].lower() for x in ('compile', 'kapt', 'ksp'))
+                         else 'lint' if 'lint' in task[1].lower()
+                         else 'test' if 'test' in task[1].lower() else 'gradle/environment')
+                self.failed_tasks.append({'task': task[1], 'stage': stage})
         if 'exceeded its configured timeout' in line or 'Timeout has been exceeded' in line:
             self.task_timeout = True
             if self.task_timeout_at is None:
@@ -90,7 +96,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
     stop = None
     terminate_at = None
     interrupted = False
-    env = {**os.environ, 'SPORT_CI_TEST_MODE': 'full' if mode == 'full' else 'diagnostic'}
+    env = {**os.environ, 'SPORT_CI_TEST_MODE': mode if mode in ('full', 'sweep') else 'diagnostic'}
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                start_new_session=True, env=env)
     selector = selectors.DefaultSelector()
@@ -114,7 +120,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
                 if stop is None:
                     if interrupted:
                         stop = 'external-cancellation'
-                    elif evidence.failure_at is not None and now - evidence.failure_at >= failure_grace:
+                    elif mode != 'sweep' and evidence.failure_at is not None and now - evidence.failure_at >= failure_grace:
                         stop = 'failed-test-stop-deadline'
                     elif evidence.task_timeout_at is not None and now - evidence.task_timeout_at >= failure_grace:
                         stop = 'task-timeout-stop-deadline'
@@ -163,6 +169,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
               'elapsedSeconds': round(time.monotonic()-started, 3), 'exitCode': code,
               'cause': cause, 'interruption': stop, 'lastTask': evidence.last_task,
               'firstFailure': evidence.first_failure, 'lastEvent': evidence.last_event,
+              'failedTasks': evidence.failed_tasks,
               'unfinishedTests': [{'task':k[0], 'test':k[1]} for k in evidence.active],
               'note':'Partial observation only; existing JUnit files are not rewritten.'}
     (directory/'result.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -176,7 +183,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('full', 'diagnostic', 'lint'), required=True)
+    parser.add_argument('--mode', choices=('full', 'diagnostic', 'lint', 'sweep'), required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -190,3 +197,4 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
