@@ -69,4 +69,26 @@ class GlobalSearchIntegrationJourneyTest {
         assertFalse(vm.globalSearchContext.personal)
         assertNull(compose.repositoryFixture {vm.objectSearch.resolveGlobal(vm.pack,hit,false)})
     }
+    @Test fun backFromASavedRouteRestoresThatSearchHit() {
+        val vm=ready()
+        val a=GeoPoint(44.66,6.77)
+        val route=RunningRoute("SEARCH_ROUTE_BACK","Sentier du contre-test",a,listOf(a,RouteMath.destination(a,400.0,90.0)),400.0,null,null,mode=RunMode.TRAIL,computedAt=1,closed=false,shape=RouteShape.ORDERED)
+        compose.repositoryFixture {vm.repo.put("route",route.id,Codec.json.encodeToString(route))}
+        type("contre-test")
+        compose.onNodeWithTag("global-search-personal").performClick()
+        compose.awaitOrDump("parcours dans la recherche") {compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-route-${route.id}").performScrollTo().performClick()
+        compose.awaitOrDump("carte du parcours") {
+            vm.routeController.state.value.selected?.id==route.id &&
+                compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("outdoor-shell").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("même résultat de recherche") {
+            compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("outdoor-shell").fetchSemanticsNodes().isEmpty()
+        }
+        assertEquals("contre-test",vm.globalSearchContext.query)
+        assertTrue(vm.globalSearchContext.personal)
+    }
 }

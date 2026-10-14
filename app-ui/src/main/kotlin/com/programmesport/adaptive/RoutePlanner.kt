@@ -315,7 +315,10 @@ internal fun RoutePlannerScreen(
             map = { retainedMap(it, true, PaddingValues(0.dp)) })
     } else {
         var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
-        androidx.activity.compose.BackHandler(outdoorSheet != OutdoorSheet.PEEK) {
+        // L'Outdoor ouvert depuis son onglet replie d'abord le panneau. Un parcours ouvert
+        // depuis la recherche est une destination : le retour système la referme tout de suite.
+        val sheetConsumesBack = outdoorSheet != OutdoorSheet.PEEK && openSavedRouteId == null
+        androidx.activity.compose.BackHandler(sheetConsumesBack) {
             outdoorSheet = when (outdoorSheet) {
                 OutdoorSheet.FULL -> OutdoorSheet.HALF
                 OutdoorSheet.HALF -> OutdoorSheet.PEEK
