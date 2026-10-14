@@ -1,6 +1,7 @@
 package com.programmesport.experience.health
 
 import com.programmesport.HealthAutoStatus
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -168,11 +169,11 @@ object HealthSync {
                 "journal",
                 "Journal",
                 when {
-                    waiting -> "rien n’y entre avant votre confirmation"
-                    f.lastSuccess != null -> "inchangé par cette lecture : une lecture n’est pas une confirmation"
+                    waiting -> "les confirmations antérieures restent ; rien de nouveau n’y entre avant votre confirmation"
+                    f.lastSuccess != null -> "confirmations antérieures conservées ; cette lecture n’en ajoute pas"
                     else -> "ce que vous avez confirmé reste conservé"
                 },
-                SyncStepState.WAITING,
+                if (waiting) SyncStepState.WAITING else SyncStepState.DONE,
             ),
         )
         val facts = buildList {
@@ -235,8 +236,9 @@ object HealthSync {
 
     /**
      * Trois instants distincts. [finishedAt] est la fin des pages, [startedAt] le début de cette
-     * lecture, [anchor] le repère écrit au moment d’une confirmation automatique. Aucun n’est
-     * une validation médicale.
+     * lecture, [anchor] le réglage `auto_last` ou `hc_auto_last`. Une valeur ancienne est l’heure
+     * d’une lecture. Seul le préfixe [CONFIRMED_ANCHOR_PREFIX] date le geste de confirmation.
+     * Aucun n’est une validation médicale.
      */
     fun closureMoments(
         startedAt: String,
@@ -247,14 +249,39 @@ object HealthSync {
     ): List<String> {
         fun phrase(iso: String) = whenFr(Instant.parse(iso).toEpochMilli(), now, zone)
         val end = finishedAt ?: startedAt
+        val stored = automaticAnchor(anchor)
         return buildList {
             add("Fin des pages de la dernière lecture confirmée : ${phrase(end)}. Ce n’est pas l’heure du geste de confirmation.")
             if (finishedAt != null && finishedAt != startedAt)
                 add("Cette lecture a commencé ${phrase(startedAt)}.")
             add(
-                if (anchor == null) "Aucune confirmation automatique datée n’est enregistrée pour ce canal."
-                else "Dernière confirmation automatique enregistrée ${phrase(anchor)}."
+                when {
+                    stored.instant == null -> "Aucune confirmation automatique datée n’est enregistrée pour ce canal."
+                    stored.confirmation -> "Dernière confirmation automatique enregistrée ${phrase(stored.instant.toString())}."
+                    else -> "Repère automatique ancien ${phrase(stored.instant.toString())} : heure de lecture, pas de confirmation."
+                }
             )
         }
     }
+
+    /** Valeur écrite au moment du geste. Les anciennes chaînes ISO restent lisibles telles quelles. */
+    fun confirmedAnchor(at: Instant = Instant.now()): String = CONFIRMED_ANCHOR_PREFIX + at.toString()
+
+    fun automaticAnchor(raw: String?): AutomaticAnchor {
+        if (raw.isNullOrBlank()) return AutomaticAnchor(null, false)
+        val marked = raw.startsWith(CONFIRMED_ANCHOR_PREFIX)
+        val iso = if (marked) raw.removePrefix(CONFIRMED_ANCHOR_PREFIX) else raw
+        val instant = runCatching { Instant.parse(iso) }.getOrNull()
+        return AutomaticAnchor(instant, marked && instant != null)
+    }
+
+    /** Quinze minutes après le dernier repère, ancien ou nouveau. Une chaîne illisible ne bloque pas l’écran. */
+    fun automaticQuietPeriodActive(raw: String?, now: Instant = Instant.now()): Boolean {
+        val instant = automaticAnchor(raw).instant ?: return false
+        return Duration.between(instant, now) < Duration.ofMinutes(15)
+    }
+
+    private const val CONFIRMED_ANCHOR_PREFIX = "confirmed:"
 }
+
+data class AutomaticAnchor(val instant: Instant?, val confirmation: Boolean)

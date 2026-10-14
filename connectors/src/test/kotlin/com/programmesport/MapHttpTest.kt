@@ -143,6 +143,54 @@ class MapHttpTest {
     }
 
     @Test
+    fun status408IsRetriedOnceAndARateLimitOnTheSecondCallStopsThere() = runBlocking {
+        val cache = Files.createTempDirectory("sport-map-test-").toFile()
+        val calls = AtomicInteger()
+        val url = "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr"
+        try {
+            val http =
+                MapHttp(cache, minimumIntervalMillis = 200) {
+                    if (calls.incrementAndGet() == 1) Response(408, "late", url)
+                    else Response(429, "slow", url)
+                }
+            val error =
+                assertThrows(MapServiceUnavailable::class.java) { runBlocking { http.text(url) } }
+            assertEquals(2, calls.get())
+            assertEquals(429, error.httpStatus)
+            assertFalse(error.message!!.contains("second essai"))
+            assertTrue(cache.listFiles()!!.isEmpty())
+        } finally {
+            cache.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun theSecondAttemptUsesTheSameDeadlineAndDoesNotOpenAThirdCall() = runBlocking {
+        val cache = Files.createTempDirectory("sport-map-test-").toFile()
+        val pending = PendingResponse()
+        val calls = AtomicInteger()
+        val url = "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr"
+        try {
+            assertThrows(java.net.SocketTimeoutException::class.java) {
+                runBlocking {
+                    withTimeout(2500) {
+                        MapHttp(cache, callTimeoutMillis = 80, minimumIntervalMillis = 200) {
+                            if (calls.incrementAndGet() == 1)
+                                Response(503, "gateway", url)
+                            else pending
+                        }.text(url)
+                    }
+                }
+            }
+            assertEquals(2, calls.get())
+            assertTrue(cache.listFiles()!!.isEmpty())
+        } finally {
+            pending.release.countDown()
+            cache.deleteRecursively()
+        }
+    }
+
+    @Test
     fun oneItineraryOutageDoesNotRequestTheOtherOrientations() = runBlocking {
         val attempts = mutableMapOf<Int, RouteAttempt>()
         var calls = 0

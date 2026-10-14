@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -35,8 +36,9 @@ class HealthSyncTest {
             s.detailFr,
         )
         assertEquals(listOf("Lecture", "Aperçu", "Votre confirmation", "Journal"), s.steps.map { it.titleFr })
-        assertEquals(SyncStepState.WAITING, s.steps.last().state)
-        assertTrue(s.steps.last().factFr.contains("n’est pas une confirmation"))
+        assertEquals(SyncStepState.DONE, s.steps.last().state)
+        assertTrue(s.steps.last().factFr.contains("n’en ajoute pas"))
+        assertFalse(s.steps.last().factFr.contains("vide"))
         assertTrue(s.facts.contains("En arrière-plan" to "autorisation Android manquante"))
         assertEquals(SyncAction.READ_NOW, s.primary)
     }
@@ -47,6 +49,8 @@ class HealthSyncTest {
         assertEquals("12 éléments attendent votre confirmation.", s.headlineFr)
         assertEquals(SyncStepState.CURRENT, s.steps.single { it.key == "confirm" }.state)
         assertEquals("toujours demandée, jamais automatique", s.steps.single { it.key == "confirm" }.factFr)
+        assertEquals(SyncStepState.WAITING, s.steps.single { it.key == "journal" }.state)
+        assertTrue(s.steps.single { it.key == "journal" }.factFr.contains("antérieures restent"))
         assertEquals(SyncAction.REVIEW, s.primary)
         assertTrue(s.neverFr.first().startsWith("Aucun import n’est confirmé à votre place"))
         assertEquals("Un aperçu attend votre confirmation.", HealthSync.scene(facts(manual = true)).headlineFr)
@@ -94,7 +98,8 @@ class HealthSyncTest {
         assertTrue(stale.headlineFr.contains("lundi 5 octobre à 09:12"))
         assertTrue(stale.headlineFr.contains("Ce n’est pas une confirmation"))
         assertFalse(stale.headlineFr.contains("À jour"))
-        assertEquals(SyncStepState.WAITING, stale.steps.single { it.key == "journal" }.state)
+        assertEquals(SyncStepState.DONE, stale.steps.single { it.key == "journal" }.state)
+        assertTrue(stale.steps.single { it.key == "journal" }.factFr.contains("conservées"))
         assertTrue(stale.facts.contains("Dernière lecture aboutie" to "lundi 5 octobre à 09:12"))
         assertTrue(stale.facts.contains("Dernière tentative" to "aucune depuis l’enregistrement de ces réglages"))
         val later = HealthSync.scene(facts(lastSuccess = at("2026-10-05T09:12:00"), lastAttempt = at("2026-10-11T08:00:00")))
@@ -112,9 +117,25 @@ class HealthSyncTest {
             listOf(
                 "Fin des pages de la dernière lecture confirmée : aujourd’hui à 10:00. Ce n’est pas l’heure du geste de confirmation.",
                 "Cette lecture a commencé lundi 5 octobre à 09:12.",
-                "Dernière confirmation automatique enregistrée aujourd’hui à 10:05.",
+                "Repère automatique ancien aujourd’hui à 10:05 : heure de lecture, pas de confirmation.",
             ),
             moments,
         )
+        val marked = HealthSync.closureMoments(
+            "2026-10-05T07:12:00Z",
+            "2026-10-14T08:00:00Z",
+            "confirmed:2026-10-14T08:05:00Z",
+            at("2026-10-14T10:00:00"),
+            zone,
+        )
+        assertTrue(marked.last().startsWith("Dernière confirmation automatique enregistrée"))
+        val now = Instant.parse("2026-10-14T10:00:00Z")
+        assertTrue(HealthSync.automaticQuietPeriodActive("2026-10-14T09:50:00Z", now))
+        assertFalse(HealthSync.automaticQuietPeriodActive("2026-10-05T07:12:00Z", now))
+        assertTrue(HealthSync.automaticQuietPeriodActive("confirmed:2026-10-14T09:50:00Z", now))
+        assertFalse(HealthSync.automaticQuietPeriodActive("confirmed:2026-10-14T09:45:00Z", now))
+        assertFalse(HealthSync.automaticAnchor("2026-10-05T07:12:00Z").confirmation)
+        assertTrue(HealthSync.automaticAnchor(HealthSync.confirmedAnchor(now)).confirmation)
+        assertFalse(HealthSync.automaticQuietPeriodActive("pas-une-date", now))
     }
 }

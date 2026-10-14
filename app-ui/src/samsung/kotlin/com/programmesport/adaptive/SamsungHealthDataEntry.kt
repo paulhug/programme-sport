@@ -145,7 +145,7 @@ import kotlinx.serialization.json.*
             else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
         if(automaticConfirmation && !run.partial) {
             val receipt=importer().confirm(run.id)
-            withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last", Instant.now().toString()) }
+            withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
             refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
         }
     }
@@ -224,8 +224,9 @@ import kotlinx.serialization.json.*
             refreshPending()
             if(pendingIssue!=null || localIssue!=null || pendingState?.item!=null)return@action
             val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return@action
-            val last=withContext(Dispatchers.IO) { d.setting("auto_last") }?.let(Instant::parse)
-            if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@action
+            val stored=withContext(Dispatchers.IO) { d.setting("auto_last") }
+            if(com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored))return@action
+            val last=com.programmesport.experience.health.HealthSync.automaticAnchor(stored).instant
             val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
             val today=LocalDate.now(ZoneId.of(saved.zone))
             val recent=saved.copy(from=today.minusDays(2).toString(),until=today.plusDays(1).toString())
@@ -396,7 +397,7 @@ import kotlinx.serialization.json.*
                     withContext(Dispatchers.IO) {
                         if(saved.automatic && !run.partial) {
                             requireNotNull(data).setting("auto_choice",saved.json().toString())
-                            requireNotNull(data).setting("auto_last", Instant.now().toString())
+                            requireNotNull(data).setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
                         }
                     }
                     refreshPending();form=false

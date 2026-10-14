@@ -142,7 +142,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         run=importer().collect(id) { run=it }
         if(auto) {
             val saved=importer().confirm(id)
-            withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last", Instant.now().toString()) }
+            withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
             refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
         } else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
     }
@@ -169,8 +169,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             refreshPending()
             if(pendingIssue!=null || pendingState?.item!=null)return@action
             val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return@action
-            val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }?.let(Instant::parse)
-            if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@action
+            val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
+            if(com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(last))return@action
             val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(),encoded)
             val today=LocalDate.now(ZoneId.of(saved.zone))
             val recent=saved.copy(from=today.minusDays(2).toString(),until=today.plusDays(1).toString(),changesFrom=saved.from)
@@ -222,7 +222,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             resume={ id->action { collect(id) } },
             confirm={ pending->action {
                 val saved=HealthConnectImportChoice.decode(pending.request);importer().confirm(pending.id)
-                if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last", Instant.now().toString()) }
+                if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
                 refreshPending();form=false;completionStatus="Import conservé. Sources et événements recalculés localement.";refresh()
             } },
             cancel={ id->action {
