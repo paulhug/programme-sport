@@ -44,7 +44,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-14 Coque Outdoor (carte dominante, panneau à crans, couches, modes), kit v2.0 | `40d4f8a` | aucun | aucune ; contrat [HANDOFF-CLAUDE-OUTDOOR-SHELL](docs/cursor/HANDOFF-CLAUDE-OUTDOOR-SHELL.md) |
 | L-CL-15 Synchronisation Santé d'un coup d'œil (« à jour » périmé, CL-17), kit v2.1 | `edaed81` | aucun | aucune ; contrat [HANDOFF-CLAUDE-SANTE-SYNC](docs/cursor/HANDOFF-CLAUDE-SANTE-SYNC.md) |
 | L-CL-16 « Changer ma séance » sans assistant, kit v2.2 | `353ceab` | aucun | aucune ; contrat [HANDOFF-CLAUDE-CHANGER-SEANCE](docs/cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md) ; capacité moteur demandée à Mistral Sport |
-| L-CL-17 Illustrations : planches redessinées avec le personnage 2027 (35 exercices, CL-18), kit v2.3 | à inscrire | aucun | aucune ; méthode [HANDOFF-CLAUDE-ILLUSTRATIONS](docs/cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md) |
+| L-CL-17 Illustrations : planches redessinées avec le personnage 2027 (35 exercices, CL-18), kit v2.3 | `cdcdf59` | aucun | aucune ; méthode [HANDOFF-CLAUDE-ILLUSTRATIONS](docs/cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
