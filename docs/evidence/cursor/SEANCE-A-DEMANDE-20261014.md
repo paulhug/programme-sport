@@ -1,6 +1,7 @@
 # Séance à la demande : moteur compilé, raccord hôte, recette Full Body non qualifiée
 
 14 octobre 2026. Dépôt `paulhug/programme-sport`. Branche `cursor/session-on-demand-bf5f`.
+Commit du moteur et du raccord : `4eb4f1d5a3cf0a878598cb1561576cba2fbb3f47`.
 Samsung distant vérifié au début : `802f418132c798df0c358688d1fc136e9e803097`.
 La correction Santé déjà qualifiée est maintenant admise : Samsung `8ea55f035e3aa24d188e99b62f61f68bc4f4de77`. Elle n'est pas refaite ici.
 Source Mistral : `paulhug/programme-sport-lab` PR #4, commit `8c5f4c0bf995026b6c13b3b28d6d2e37499bab46`.
