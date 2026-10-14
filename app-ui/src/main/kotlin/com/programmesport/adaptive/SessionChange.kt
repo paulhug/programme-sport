@@ -329,9 +329,10 @@ internal fun paceBand(low: Int, high: Int?): String {
 }
 
 /**
- * Refus avant toute écriture. Rejoue la même demande sur les faits courants :
- * une douleur, un matériel ou une séance ouverte apparus depuis la consultation
- * rendent le départ impossible.
+ * Refus avant toute écriture. Rejoue la même demande sur les faits courants,
+ * à l'instant [Session.started] : une douleur, un matériel ou une séance ouverte
+ * apparus depuis la consultation, ou une restriction devenue périmée, rendent
+ * le départ impossible.
  */
 internal fun SessionChange.startRefusal(
     pack: Pack,
@@ -350,7 +351,9 @@ internal fun SessionChange.startRefusal(
         return "Le réglage sans matériel a changé depuis la consultation. Consultez à nouveau. Rien n'est écrit."
     }
     val request = view.consultation.proposal.request
-    val fresh = SessionOnDemandBridge.propose(pack, facts, request.at, request)
+    // L'instant du départ, pas l'heure de la consultation : une restriction échue
+    // ou un fait daté après la consultation doit être visible pour le moteur.
+    val fresh = SessionOnDemandBridge.propose(pack, facts, session.started, request)
     if (fresh.proposal.blockers.isNotEmpty() || fresh.proposal.plan == null) {
         val why = fresh.proposal.blockers.joinToString("\n").ifBlank { "La demande n'a plus de séance acceptable." }
         return "Le contexte a changé. $why Rien n'est écrit."

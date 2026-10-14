@@ -335,6 +335,62 @@ class SessionChangeGuardTest {
         assertTrue(source.activities.isEmpty() && source.decisions.isEmpty() && source.sessions.isEmpty())
     }
 
+    @Test fun theVisiblePreviewMatchesTheAcceptedPlan() {
+        listOf(
+            SessionChange.consult(pack, facts(), now, SessionKind.STRENGTH, 45, true),
+            SessionChange.consult(pack, loadedFacts(), now, SessionKind.STRENGTH, 45, false),
+            SessionChange.consult(pack, facts(), now, SessionKind.RUN, 30, false),
+        ).forEach { view ->
+            val preview = SessionChange.preview(pack, view)!!
+            val session = SessionChange.sessionToStart(SessionChange.accept(view, now + 1))!!
+            val offered = view.consultation.proposal.plan!!.plan.steps
+            assertEquals(offered, session.plan.steps)
+            val shown = preview.sections.flatMap { it.steps }
+            assertEquals(offered.map { it.id }, shown.map { it.id })
+            offered.zip(shown).forEach { (step, row) ->
+                assertEquals(step.exercise, row.exerciseId)
+                assertEquals(step.block, preview.sections.first { section -> section.steps.any { it.id == step.id } }.block)
+                assertEquals(step.purpose.ifBlank { "Objectif non indiqué" }, row.purposeFr)
+                assertEquals(step.instruction.ifBlank { "Consigne non indiquée" }, row.instructionFr)
+                assertTrue(row.lines.any { it == "Charge : ${step.load.label()}" })
+                assertTrue(row.lines.any { it.startsWith("${step.sets} ") && it.contains("Repos").not() })
+                assertTrue(row.lines.any { it == "Repos : ${com.programmesport.HumanDuration.seconds(step.rest.toLong(), com.programmesport.HumanDuration.Precision.SPORT_REST)}" })
+                if (step.reps != null) assertTrue(row.lines.any { it.contains("${step.reps} répétitions") })
+                if (step.seconds != null) assertTrue(row.lines.any { it.contains(com.programmesport.HumanDuration.seconds(step.seconds!!.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)) })
+                if (step.tempo != null) assertTrue(row.lines.any { it == "Tempo : ${step.tempo}" })
+                if (step.rir != null) assertTrue(row.lines.any { it == "RIR cible : ${step.rir}" })
+                if (step.paceLow != null) {
+                    assertTrue(row.paceFr!!.contains(pace(step.paceLow!!)))
+                    assertTrue(row.paceFr!!.contains("km/h"))
+                }
+            }
+        }
+    }
+
+    @Test fun aStartAMinuteLaterStillMatchesWhenTheFactsDidNotChange() {
+        val source = facts()
+        val view = SessionChange.consult(pack, source, now, SessionKind.STRENGTH, 45, false)
+        val session = SessionChange.sessionToStart(SessionChange.accept(view, now + 60_000))!!
+        var writes = 0
+        assertNull(write(OnDemandStartGate(), source, view, session, false) { writes++ })
+        assertEquals(1, writes)
+    }
+
+    @Test fun anExpiredPainIsRecheckedAtTheStartInstantAndWritesNothing() {
+        val until = now + 60_000
+        val source = facts().copy(pain = listOf(Pain("p1", "epaule", "central", 3, now, "contexte", setOf("zone"), until = until)))
+        val view = SessionChange.consult(pack, source, now, SessionKind.STRENGTH, 45, false)
+        assertTrue(view.blockers.joinToString(), view.canAccept)
+        val session = SessionChange.sessionToStart(SessionChange.accept(view, until + 60_000))!!
+        var writes = 0
+        val reason = write(OnDemandStartGate(), source, view, session, false) { writes++ }
+        assertNotNull(reason)
+        assertTrue(reason!!.contains("Rien n'est écrit"))
+        assertEquals(0, writes)
+        assertEquals(goalFacts(source), goalFacts(source))
+        assertTrue(source.decisions.isEmpty() && source.sessions.isEmpty())
+    }
+
     @Test fun aRestrictionChangeAltersTheFingerprintImmediately() {
         val source = facts()
         val base = sessionContextFingerprint(source, false)
