@@ -5,6 +5,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
@@ -47,7 +48,7 @@ data class SyncFacts(
     val confirmedAt: Long? = null,
 )
 
-enum class SyncStage { UNAVAILABLE, NOT_CONNECTED, PERMISSION_LOST, READING, AWAITING_YOU, INTERRUPTED, PAUSED, UP_TO_DATE }
+enum class SyncStage { UNAVAILABLE, NOT_CONNECTED, PERMISSION_LOST, READING, AWAITING_YOU, INTERRUPTED, PAUSED, UP_TO_DATE, STALE }
 enum class SyncStepState { DONE, CURRENT, WAITING, BLOCKED, UNSTATED }
 
 /** Mot lu par l’accessibilité. « fait » n’existe que pour [SyncStepState.DONE]. */
@@ -95,6 +96,25 @@ object HealthSync {
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
     private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
 
+    /**
+     * Un nom de catégorie dans une phrase : « Pas quotidiens » → « pas quotidiens », mais « VFC / HRV RMSSD » reste tel
+     * quel (bêta 0.46 : « Vfc / hrv rmssd »). Seule une majuscule d'attaque suivie d'une minuscule est abaissée.
+     */
+    fun inSentence(title: String): String =
+        if (title.length > 1 && title[0].isUpperCase() && title[1].isLowerCase()) title.replaceFirstChar { it.lowercase(Locale.FRANCE) } else title
+
+    /** Au-delà, une lecture automatique réussie est trop ancienne pour que la catégorie retirée en cache l'âge. */
+    const val STALE_AFTER_MS = 36L * 3_600_000
+
+    private fun daysBetween(at: Long, now: Long, zone: ZoneId) =
+        ChronoUnit.DAYS.between(Instant.ofEpochMilli(at).atZone(zone).toLocalDate(), Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
+
+    /** « 9 jours », « hier à 00:30 » : depuis quand rien n'a abouti. */
+    private fun sinceFr(at: Long, now: Long, zone: ZoneId): String {
+        val days = daysBetween(at, now, zone)
+        return if (days >= 2) "$days jours" else whenFr(at, now, zone)
+    }
+
     /** « aujourd'hui à 15:02 », « hier à 23:04 », « lundi 5 octobre à 09:12 ». */
     fun whenFr(at: Long, now: Long, zone: ZoneId): String {
         val t = Instant.ofEpochMilli(at).atZone(zone)
@@ -120,6 +140,11 @@ object HealthSync {
             granted.isEmpty() && f.lastSuccess == null && !waiting -> SyncStage.NOT_CONNECTED
             f.readingNow || f.autoStatus == HealthAutoStatus.READING -> SyncStage.READING
             waiting || f.autoStatus == HealthAutoStatus.NEEDS_REVIEW || f.autoStatus == HealthAutoStatus.PREVIEW_READY -> SyncStage.AWAITING_YOU
+            // Bêta 0.46 : une catégorie retirée masquait neuf jours sans lecture. Tant que d'autres données restent
+            // autorisées, l'ancienneté est dite en premier. Une lecture récente, ou l'absence de catégorie retirée,
+            // garde les étapes déjà admises (autorisation, ou lecture distincte d'une confirmation).
+            lost.isNotEmpty() && granted.isNotEmpty() && f.autoEnabled && f.autoStatus != HealthAutoStatus.PERMISSION_REQUIRED &&
+                (f.lastSuccess == null || f.now - f.lastSuccess > STALE_AFTER_MS) -> SyncStage.STALE
             granted.isEmpty() || (f.autoEnabled && (f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED || lost.isNotEmpty())) -> SyncStage.PERMISSION_LOST
             f.autoEnabled && f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED, HealthAutoStatus.UNAVAILABLE) -> SyncStage.INTERRUPTED
             !f.autoEnabled -> SyncStage.PAUSED
@@ -132,7 +157,8 @@ object HealthSync {
                 else "Health Connect n’est pas disponible sur ce téléphone."
             SyncStage.NOT_CONNECTED -> "Rien n’est lu : aucune donnée de santé n’est autorisée."
             SyncStage.PERMISSION_LOST -> if (granted.isEmpty()) "Autorisations retirées : plus aucune donnée n’est lue."
-                else "${lost.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
+                else "${lost.joinToString(", ") { inSentence(it.titleFr) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
+            SyncStage.STALE -> f.lastSuccess?.let { "Aucune lecture réussie depuis ${sinceFr(it, f.now, f.zone)}." } ?: "Aucune lecture n’a encore abouti."
             SyncStage.READING -> "Lecture en cours…"
             SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent votre confirmation." else "Un aperçu attend votre confirmation."
             SyncStage.INTERRUPTED -> "Dernière lecture interrompue" + (f.nextWindow?.let { " ; nouvel essai prévu ${whenFr(it, f.now, f.zone)}" } ?: "") + "."
@@ -157,6 +183,13 @@ object HealthSync {
             }
             SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
             SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans votre journal."
+            SyncStage.STALE -> buildString {
+                if (lost.isNotEmpty()) {
+                    append(lost.joinToString(", ") { inSentence(it.titleFr) }.replaceFirstChar { it.uppercase() })
+                    append(" : autorisation retirée, plus lu. ")
+                }
+                append("Les lectures automatiques sont activées, mais n’aboutissent pas. Cette ancienneté n’est pas une confirmation.")
+            }
             else -> f.error
         }
         val readFact = when {
@@ -167,7 +200,7 @@ object HealthSync {
         }
         val readState = when (stage) {
             SyncStage.READING -> SyncStepState.CURRENT
-            SyncStage.UNAVAILABLE, SyncStage.NOT_CONNECTED, SyncStage.PERMISSION_LOST -> SyncStepState.BLOCKED
+            SyncStage.UNAVAILABLE, SyncStage.NOT_CONNECTED, SyncStage.PERMISSION_LOST, SyncStage.STALE -> SyncStepState.BLOCKED
             else -> if (f.lastSuccess != null || waiting) SyncStepState.DONE else SyncStepState.WAITING
         }
         val steps = listOf(
@@ -182,8 +215,8 @@ object HealthSync {
             SyncStep("journal", "Journal", journalFact(f, waiting, lastOk), journalState(f, waiting)),
         )
         val facts = buildList {
-            add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
-            if (lost.isNotEmpty()) add("Voulues mais non autorisées" to lost.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
+            add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { inSentence(it.titleFr) })
+            if (lost.isNotEmpty()) add("Voulues mais non autorisées" to lost.joinToString(", ") { inSentence(it.titleFr) })
             add("Lectures automatiques" to if (f.autoEnabled) "activées" else "en pause")
             if (f.autoEnabled) add("En arrière-plan" to when {
                 !f.backgroundWanted -> "non demandé (seulement application ouverte)"
@@ -206,6 +239,7 @@ object HealthSync {
             SyncStage.INTERRUPTED -> SyncAction.READ_NOW to "Relire maintenant"
             SyncStage.PAUSED -> SyncAction.RESUME to "Reprendre les lectures automatiques"
             SyncStage.UP_TO_DATE -> SyncAction.READ_NOW to "Lire maintenant"
+            SyncStage.STALE -> SyncAction.READ_NOW to "Relire maintenant"
         }
         val never = listOf(
             "Aucun import n’est confirmé à votre place : chaque lecture passe par un aperçu.",

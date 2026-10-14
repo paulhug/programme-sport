@@ -207,4 +207,39 @@ class HealthSyncTest {
         assertTrue(s.facts.contains("Dernière tentative" to "aujourd’hui à 08:00"))
         assertFalse(journal.factFr.contains("vide"))
     }
+
+    /**
+     * Cas de la bêta 0.46 : VFC retirée, le reste autorisé, dernière lecture le 5 octobre, tentative du 14 non aboutie.
+     * L'âge de la lecture reste visible, les sigles ne sont pas abaissés, et le journal n'est pas dit « fait »
+     * sans confirmation enregistrée. Une lecture récente avec une catégorie retirée nomme l'autorisation.
+     */
+    @Test fun aRemovedCategoryNeverHidesNineDaysWithoutReadingAndAcronymsKeepTheirCase() {
+        val beta = listOf(
+            SyncCategory("Séances sportives", true, true),
+            SyncCategory("Pas quotidiens", true, true),
+            SyncCategory("VFC / HRV RMSSD", true, false),
+        )
+        val f = facts(categories = beta, lastSuccess = at("2026-10-05T01:19:00")).copy(
+            now = at("2026-10-14T13:40:00"),
+            lastAttempt = at("2026-10-14T13:22:00"),
+        )
+        val s = HealthSync.scene(f)
+        assertEquals(SyncStage.STALE, s.stage)
+        assertEquals("Aucune lecture réussie depuis 9 jours.", s.headlineFr)
+        assertTrue(s.detailFr!!.contains("VFC / HRV RMSSD"))
+        assertTrue(s.detailFr.contains("n’est pas une confirmation"))
+        assertTrue(s.facts.contains("Voulues mais non autorisées" to "VFC / HRV RMSSD"))
+        assertTrue(s.facts.contains("Données autorisées" to "séances sportives, pas quotidiens"))
+        assertEquals(SyncStepState.UNSTATED, s.steps.single { it.key == "journal" }.state)
+        assertFalse(s.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
+        assertEquals(SyncAction.READ_NOW, s.primary)
+        val recorded = HealthSync.scene(f.copy(confirmedAt = at("2026-10-05T01:19:00")))
+        assertEquals(SyncStepState.DONE, recorded.steps.single { it.key == "journal" }.state)
+        assertEquals(SyncStage.PERMISSION_LOST, HealthSync.scene(f.copy(categories = beta.map { it.copy(granted = false) })).stage)
+        val recent = HealthSync.scene(f.copy(lastSuccess = at("2026-10-14T08:00:00")))
+        assertEquals(SyncStage.PERMISSION_LOST, recent.stage)
+        assertEquals("VFC / HRV RMSSD : autorisation retirée, plus lu.", recent.headlineFr)
+        assertEquals("pas quotidiens", HealthSync.inSentence("Pas quotidiens"))
+        assertEquals("VFC / HRV RMSSD", HealthSync.inSentence("VFC / HRV RMSSD"))
+    }
 }

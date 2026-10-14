@@ -68,6 +68,18 @@ class TodayInteractionTest {
         assertEquals(emptyList<TodayEffect>(), run(TodayEvent.SettlePage(1), TodayEvent.LongPressHero).second.drop(2)) // pas de menu sur un jour passé
     }
 
+    /** La feuille s'ouvre par le bouton, sans promettre une séance produite par le moteur. */
+    @Test
+    fun changeMySessionOpensTheSameSheetWithoutAGesture() {
+        val (ui, fx) = run(TodayEvent.OpenQuickActions)
+        assertTrue(ui.quickActions)
+        assertTrue(fx.isEmpty())
+        assertFalse(run(TodayEvent.SettlePage(1), TodayEvent.OpenQuickActions).first.quickActions)
+        val after = run(TodayEvent.OpenQuickActions, TodayEvent.Quick(QuickAction.Id.OTHER_SPORT))
+        assertFalse(after.first.quickActions)
+        assertEquals(listOf(TodayEffect.Modal("activity")), after.second)
+    }
+
     @Test
     fun scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges() {
         val (ui, fx) = run(TodayEvent.ScrubRhythm(13), TodayEvent.ScrubRhythm(13), TodayEvent.ScrubRhythm(12), TodayEvent.ScrubRhythm(null))

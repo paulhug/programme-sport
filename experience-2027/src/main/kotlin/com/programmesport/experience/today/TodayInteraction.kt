@@ -38,6 +38,8 @@ sealed interface TodayEvent {
     data object TapHero : TodayEvent
     data object LongPressHero : TodayEvent
     data object DismissQuickActions : TodayEvent
+    /** « Changer ma séance » : la même feuille que l'appui long, ouverte par un bouton. Aucune séance de remplacement. */
+    data object OpenQuickActions : TodayEvent
     data class Quick(val id: QuickAction.Id) : TodayEvent
     data object ToggleWhy : TodayEvent
     /** Index de segment sous le doigt ; null = doigt levé. */
@@ -121,6 +123,7 @@ object TodayReducer {
             TodayEvent.LongPressHero -> if (page is DayPage.Today) ui.copy(quickActions = true) to listOf(
                 TodayEffect.Haptic(HapticKind.LONG_PRESS), TodayEffect.Announce("Actions rapides")) else ui to emptyList()
             TodayEvent.DismissQuickActions -> ui.copy(quickActions = false) to emptyList()
+            TodayEvent.OpenQuickActions -> if (page is DayPage.Today) ui.copy(quickActions = true) to emptyList() else ui to emptyList()
             is TodayEvent.Quick -> {
                 val closed = ui.copy(quickActions = false)
                 closed to when (event.id) {

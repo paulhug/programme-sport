@@ -66,10 +66,10 @@ internal fun activityNeedsReview(activity: Activity) =
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
     val color=MaterialTheme.colorScheme.primary;val empty=MaterialTheme.colorScheme.surfaceContainerHighest
-    Text("$first → $through · activités enregistrées",style=MaterialTheme.typography.labelMedium)
+    Text("${frDay(first)} → ${frDay(through)} · activités enregistrées",style=MaterialTheme.typography.labelMedium)
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceAround) { listOf("L","M","M","J","V","S","D").forEach { Text(it,style=MaterialTheme.typography.labelSmall) } }
     Canvas(Modifier.fillMaxWidth().height((rows*26).dp).testTag("progress-calendar")
-        .semantics { contentDescription="Calendrier du $first au $through. Parcourir les jours avec les boutons sous le graphique." }
+        .semantics { contentDescription="Calendrier du ${frDay(first)} au ${frDay(through)}. Parcourir les jours avec les boutons sous le graphique." }
         .pointerInput(first,through) { detectTapGestures { point->
             val column=(point.x/(size.width/7f)).toInt().coerceIn(0,6)
             val row=(point.y/(size.height/rows.toFloat())).toInt().coerceIn(0,rows-1)
@@ -87,7 +87,7 @@ internal fun activityNeedsReview(activity: Activity) =
         }
     }
     val day=LocalDate.parse(selected)
-    Text("$day · ${counts[day] ?: 0} activités enregistrées",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.testTag("calendar-exact-day"))
+    Text("${frDay(day)} · ${recorded(counts[day] ?: 0)}",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.testTag("calendar-exact-day"))
     Row {
         TextButton({selected=day.minusDays(1).toString()},enabled=day>first) { Text("Jour précédent") }
         TextButton({selected=day.plusDays(1).toString()},enabled=day<through) { Text("Jour suivant") }
@@ -95,8 +95,8 @@ internal fun activityNeedsReview(activity: Activity) =
     val dayActivities = remember(activities, selected) { activities.filter { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() == day }.sortedByDescending { it.at } }
     TextButton({ details = true }, enabled = dayActivities.isNotEmpty(), modifier = Modifier.testTag("calendar-day-details")) { Text("Explorer cette journée") }
     if(first>from)Text("Le calendrier montre les 90 derniers jours de cette période. Les totaux ci-dessus portent sur toute la période.",style=MaterialTheme.typography.bodySmall)
-    if (details) FormDialog("Activités du $day", { details = false }) {
-        Text("${dayActivities.size} activités enregistrées", style = MaterialTheme.typography.titleMedium)
+    if (details) FormDialog("Activités du ${frDay(day)}", { details = false }) {
+        Text(recorded(dayActivities.size), style = MaterialTheme.typography.titleMedium)
         dayActivities.take(detailLimit).forEach { activity ->
             Surface(onClick = { selectedActivity = activity.id }, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("calendar-activity-${activity.id}")) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -128,7 +128,7 @@ internal fun activityNeedsReview(activity: Activity) =
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(sports[sport] ?: sport, style = MaterialTheme.typography.titleMedium)
-                    Text("$count activités", style = MaterialTheme.typography.labelLarge)
+                    Text(if (count > 1) "$count activités" else "$count activité", style = MaterialTheme.typography.labelLarge)
                 }
                 LinearProgressIndicator(progress = { count.toFloat() / maximum }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
                 if (inspected == sport) {
@@ -220,3 +220,9 @@ internal fun activityNeedsReview(activity: Activity) =
         }
     }
 }
+
+private val FR_DAY = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.FRANCE)
+/** « 17 juil. 2026 », jamais « 2026-07-17 ». */
+internal fun frDay(d: LocalDate): String = FR_DAY.format(d)
+/** « aucune activité enregistrée », « 1 activité enregistrée », « 3 activités enregistrées ». */
+internal fun recorded(n: Int): String = when (n) { 0 -> "aucune activité enregistrée"; 1 -> "1 activité enregistrée"; else -> "$n activités enregistrées" }

@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -321,11 +322,19 @@ internal fun Today2027(
     }
     if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Overline("Actions rapides")
+            Text("Changer ma séance", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }.padding(bottom = 4.dp))
+            Text("Réglages d'aujourd'hui. Aucune séance de remplacement n'est proposée.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp).testTag("today-change-session-limit"))
             scene.actions.filter { it.id != QuickAction.Id.PERSONALIZE }.forEach { action ->
-                TextButton({ dispatch(TodayEvent.Quick(action.id)) }, Modifier.fillMaxWidth().testTag("today-quick-${action.id.name.lowercase()}")) {
-                    Text(action.labelFr, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
-                }
+                ListRow("", action.labelFr, null, Modifier.testTag("today-quick-${action.id.name.lowercase()}"), icon = when (action.id) {
+                    QuickAction.Id.OTHER_SPORT -> SportIcons.Routes
+                    QuickAction.Id.PAIN -> SportIcons.Body
+                    QuickAction.Id.EQUIPMENT -> SportIcons.Settings
+                    QuickAction.Id.REST -> SportIcons.Pause
+                    else -> SportIcons.Assistant
+                }) { dispatch(TodayEvent.Quick(action.id)) }
             }
         }
     }
@@ -430,9 +439,12 @@ private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui
         page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
         HeroObject(page.hero, ui, anatomy, busy, motion, dispatch)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            actions.filter { it.id in setOf(QuickAction.Id.OTHER_SPORT, QuickAction.Id.PAIN, QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }.forEach { action ->
-                FilterChip(selected = action.active, onClick = { dispatch(TodayEvent.Quick(action.id)) }, label = { Text(action.labelFr) },
-                    modifier = Modifier.testTag("today-chip-${action.id.name.lowercase()}"))
+            FilledTonalButton({ dispatch(TodayEvent.OpenQuickActions) }, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
+                Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Changer ma séance")
+            }
+            actions.filter { it.active && it.id in setOf(QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }.forEach { action ->
+                FilterChip(selected = true, onClick = { dispatch(TodayEvent.Quick(action.id)) }, label = { Text(action.labelFr) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("today-chip-${action.id.name.lowercase()}"))
             }
         }
         if (page.doneToday.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

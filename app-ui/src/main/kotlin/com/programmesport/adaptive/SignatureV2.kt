@@ -153,8 +153,9 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
                             .padding(vertical = 10.dp, horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Icon(icon, null, Modifier.size(23.dp), if (active) colors.primary else colors.onSurfaceVariant)
-                            Text(label, style = MaterialTheme.typography.labelSmall.copy(fontSize = if (columns == 5) 10.sp else 11.sp),
-                                color = if (active) colors.onSurface else colors.onSurfaceVariant, maxLines = 1)
+                            FitText(label, MaterialTheme.typography.labelSmall.copy(fontSize = if (columns == 5) 10.sp else 11.sp, letterSpacing = 0.sp),
+                                Modifier.testTag("nav-label-" + when (id) { 0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; else -> "progress" }),
+                                color = if (active) colors.onSurface else colors.onSurfaceVariant, minScale = .8f)
                         }
                     }
                     repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
