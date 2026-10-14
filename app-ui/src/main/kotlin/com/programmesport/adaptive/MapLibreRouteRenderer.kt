@@ -190,6 +190,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     liveFix: OutdoorLocationFix? = null, locationEnabled: Boolean = false,
     following: Boolean = false, onUserGesture: () -> Unit = {},
     positionProbe:OutdoorPositionProbe?=null,
+    cameraPadding: MapContentInset = MapContentInset(),
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -346,6 +347,17 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
             .target(LatLng(center.lat, center.lon)).zoom(zoom).bearing(at.bearing).tilt(at.tilt).build())
         if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
+    }
+    // Zero padding must not call the SDK: a padding array of zeros is not the same as an
+    // omitted one. Non-zero padding only shifts the focal point of the same target and zoom.
+    var paddingApplied by remember { mutableStateOf(false) }
+    LaunchedEffect(map, cameraPadding) {
+        val current = map ?: return@LaunchedEffect
+        if (cameraPadding.isZero && !paddingApplied) return@LaunchedEffect
+        current.moveCamera(CameraUpdateFactory.paddingTo(
+            cameraPadding.left.toDouble(), cameraPadding.top.toDouble(),
+            cameraPadding.right.toDouble(), cameraPadding.bottom.toDouble()))
+        paddingApplied = !cameraPadding.isZero
     }
     LaunchedEffect(map, loaded, inspected) {
         if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(inspected)))

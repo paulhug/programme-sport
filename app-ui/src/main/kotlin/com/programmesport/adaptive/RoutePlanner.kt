@@ -274,7 +274,7 @@ internal fun RoutePlannerScreen(
         if (r == null || p == null) null else com.programmesport.experience.outdoor.OutdoorRelief.scene(p) to
             com.programmesport.experience.outdoor.OutdoorConfidence.scene(r, p.totalM)
     }
-    val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact ->
+    val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
                 NativeRouteMap(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
@@ -301,6 +301,7 @@ internal fun RoutePlannerScreen(
                     onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
                         { liveTilesConsent = true; online = true }
                     } else null,
+                    contentPadding = cameraPadding,
                 )
     }
     if (outingVisible) {
@@ -311,7 +312,7 @@ internal fun RoutePlannerScreen(
             onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
-            map = { retainedMap(it, true) })
+            map = { retainedMap(it, true, PaddingValues(0.dp)) })
     } else {
         var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
         androidx.activity.compose.BackHandler(outdoorSheet != OutdoorSheet.PEEK) {
@@ -324,7 +325,7 @@ internal fun RoutePlannerScreen(
         OutdoorShell2027(
             sheet = outdoorSheet,
             onSheet = { outdoorSheet = it },
-            map = { modifier, padding -> retainedMap(modifier.padding(padding), false) },
+            map = { modifier, padding -> retainedMap(modifier, false, padding) },
             topStart = {
                 MapFab(SportIcons.Back, "Retour vers $returnLabel", onBack, Modifier.testTag("return-from-routes"))
             },

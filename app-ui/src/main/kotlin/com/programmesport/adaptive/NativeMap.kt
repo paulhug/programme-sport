@@ -17,9 +17,12 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalUriHandler
@@ -184,10 +187,20 @@ fun NativeRouteMap(
     compact: Boolean = false,
     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
     onAllowLiveTiles: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val density = LocalDensity.current.density
+    val layoutDirection = LocalLayoutDirection.current
+    val paddingPx = with(LocalDensity.current) {
+        intArrayOf(
+            contentPadding.calculateLeftPadding(layoutDirection).roundToPx(),
+            contentPadding.calculateTopPadding().roundToPx(),
+            contentPadding.calculateRightPadding(layoutDirection).roundToPx(),
+            contentPadding.calculateBottomPadding().roundToPx(),
+        )
+    }
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
     val positionProbe=remember {OutdoorPositionProbe()}
@@ -209,6 +222,9 @@ fun NativeRouteMap(
     var lon by cameraTarget::longitude
     var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
     var pixels by remember { mutableStateOf(IntSize(1, 1)) }
+    var columnInRoot by remember { mutableStateOf(Offset.Zero) }
+    var columnSize by remember { mutableStateOf(IntSize.Zero) }
+    var canvasInRoot by remember { mutableStateOf(Offset.Zero) }
     val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
     var layerName by rememberSaveable { mutableStateOf(MapLayer.IGN.name) }
     var relief by rememberSaveable { mutableStateOf(false) }
@@ -284,10 +300,19 @@ fun NativeRouteMap(
     val tileSize = (256 * density * 2.0.pow(zoom - tileZoom)).toFloat()
     val count = 1 shl tileZoom
     val scale = tileSize * count
-    val sx = wx * scale - pixels.width / 2.0
-    val sy = wy * scale - pixels.height / 2.0
+    val inset = coveredMapInset(
+        columnSize.width, columnSize.height,
+        (canvasInRoot.x - columnInRoot.x).roundToInt(),
+        (canvasInRoot.y - columnInRoot.y).roundToInt(),
+        pixels.width, pixels.height,
+        paddingPx[0], paddingPx[1], paddingPx[2], paddingPx[3],
+    )
+    val focalX = inset.focalX(pixels.width)
+    val focalY = inset.focalY(pixels.height)
+    val sx = wx * scale - focalX
+    val sy = wy * scale - focalY
     val visible =
-        remember(lat, lon, zoom, pixels, density, layers) {
+        remember(lat, lon, zoom, pixels, density, layers, inset) {
             buildList {
                 for (mapLayer in layers) {
                     val z = rasterSourceZoom(zoom, density, mapLayer.minZoom, mapLayer.maxZoom) ?: continue
@@ -312,6 +337,9 @@ fun NativeRouteMap(
         }
     fun fit(points: List<GeoPoint>) {
         if (pixels.width < 2 || pixels.height < 2) return
+        val frameW = inset.usableWidth(pixels.width)
+        val frameH = inset.usableHeight(pixels.height)
+        if (frameW < 2 || frameH < 2) return
         if (points.isNotEmpty()) {
             val minLat = points.minOf { it.lat }
             val maxLat = points.maxOf { it.lat }
@@ -325,8 +353,8 @@ fun NativeRouteMap(
             val spanY = abs(a.second - b.second)
             val fitScale =
                 min(
-                    pixels.width / ((if(native)512 else 256) * density * spanX.coerceAtLeast(1e-10)),
-                    pixels.height / ((if(native)512 else 256) * density * spanY.coerceAtLeast(1e-10)),
+                    frameW / ((if(native)512 else 256) * density * spanX.coerceAtLeast(1e-10)),
+                    frameH / ((if(native)512 else 256) * density * spanY.coerceAtLeast(1e-10)),
                 )
             zoom = if (max(spanX, spanY) > 0) log2(.78 * fitScale).coerceIn(3.0, 17.0) else 15.0
         }
@@ -349,13 +377,15 @@ fun NativeRouteMap(
         }
         pendingFit = true
     }
-    LaunchedEffect(pendingFit, pixels, frameDeparture) {
+    LaunchedEffect(pendingFit, pixels, frameDeparture, inset) {
         // Changing the host size (planner ↔ outing) preserves a manually chosen camera.
-        if (pendingFit && pixels.width > 1 && pixels.height > 1) {
-            if (frameDeparture || !following || liveFix == null) fit(framingPoints(showAll))
-            frameDeparture = false
-            pendingFit = false
-        }
+        // Once this fit is consumed, a later sheet height only moves the focal point.
+        if (!pendingFit) return@LaunchedEffect
+        if (pixels.width < 2 || pixels.height < 2) return@LaunchedEffect
+        if (inset.usableWidth(pixels.width) < 2 || inset.usableHeight(pixels.height) < 2) return@LaunchedEffect
+        if (frameDeparture || !following || liveFix == null) fit(framingPoints(showAll))
+        frameDeparture = false
+        pendingFit = false
     }
     LaunchedEffect(inspectedPoint) {
         inspectedPoint?.takeUnless { locationEnabled }?.let { point->
@@ -366,10 +396,14 @@ fun NativeRouteMap(
             }
         }
     }
-    LaunchedEffect(local,offlineManifest?.downloadedAt,lat,lon,zoom,pixels) {
+    LaunchedEffect(local,offlineManifest?.downloadedAt,lat,lon,zoom,pixels,inset) {
         if(local && !native && pixels.width>1 && pixels.height>1) {
-            val nw=geographic(sx/scale,sy/scale)
-            val se=geographic((sx+pixels.width)/scale,(sy+pixels.height)/scale)
+            val viewLeft = inset.left.toDouble()
+            val viewTop = inset.top.toDouble()
+            val viewRight = (pixels.width - inset.right).toDouble()
+            val viewBottom = (pixels.height - inset.bottom).toDouble()
+            val nw=geographic((sx+viewLeft)/scale,(sy+viewTop)/scale)
+            val se=geographic((sx+viewRight)/scale,(sy+viewBottom)/scale)
             val box=MapBounds(nw.lon,se.lat,se.lon,nw.lat)
             if(box.valid())onOfflineViewport(box)
         }
@@ -391,7 +425,10 @@ fun NativeRouteMap(
     val ink = MaterialTheme.colorScheme.primary
     val bg = MaterialTheme.colorScheme.surfaceContainer
     val outline = MaterialTheme.colorScheme.outlineVariant
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.onGloballyPositioned {
+        columnInRoot = it.positionInRoot()
+        columnSize = it.size
+    }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (!compact) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
@@ -432,7 +469,7 @@ fun NativeRouteMap(
             }
         }
         }
-        Box(Modifier.fillMaxWidth().then(if (compact) Modifier.weight(1f) else Modifier.height(if(expanded)620.dp else 380.dp)).clip(RoundedCornerShape(28.dp)).testTag("route-map")) {
+        Box(Modifier.fillMaxWidth().then(if (compact) Modifier.weight(1f) else Modifier.height(if(expanded)620.dp else 380.dp)).clip(RoundedCornerShape(28.dp)).testTag("route-map").onGloballyPositioned { canvasInRoot = it.positionInRoot() }) {
             if(native) MapLibreRouteRenderer(center,zoom,layers,online,route,alternatives,showAll,origin,venue,
                 local,offlineView,offlineManifest,inspectedPoint,
                 onCamera={at,z->
@@ -443,7 +480,8 @@ fun NativeRouteMap(
                 },
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
-                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe)
+                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
+                cameraPadding=inset)
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -455,7 +493,7 @@ fun NativeRouteMap(
                         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
                             if(locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
                     }
-                    .pointerInput(density) {
+                    .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTransformGestures(panZoomLock = true) { centroid, pan, factor, _ ->
                             freeCamera()
                             // Keep the geographic point under the fingers fixed while zooming.
@@ -464,8 +502,8 @@ fun NativeRouteMap(
                             val oldScale = 256 * density * 2.0.pow(zoom)
                             val nextZoom = (zoom + log2(factor.toDouble())).coerceIn(3.0, 18.0)
                             val newScale = 256 * density * 2.0.pow(nextZoom)
-                            val dx = centroid.x - pixels.width / 2.0
-                            val dy = centroid.y - pixels.height / 2.0
+                            val dx = centroid.x - inset.focalX(pixels.width)
+                            val dy = centroid.y - inset.focalY(pixels.height)
                             val c =
                                 geographic(
                                     w.first + dx / oldScale - (dx + pan.x) / newScale,
@@ -476,7 +514,7 @@ fun NativeRouteMap(
                             lon = c.lon
                         }
                     }
-                    .pointerInput(density) {
+                    .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTapGestures(
                             onTap = { off ->
                                 val pick=selected.value
@@ -485,8 +523,8 @@ fun NativeRouteMap(
                                     val s = 256 * density * 2.0.pow(zoom)
                                     val p =
                                         geographic(
-                                            w.first + (off.x - pixels.width / 2.0) / s,
-                                            w.second + (off.y - pixels.height / 2.0) / s,
+                                            w.first + (off.x - inset.focalX(pixels.width)) / s,
+                                            w.second + (off.y - inset.focalY(pixels.height)) / s,
                                         )
                                     if(pick!=null)pick(p) else inspect(p)
                                 }

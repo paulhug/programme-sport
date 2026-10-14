@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import android.os.Bundle
 import android.os.Parcel
 import androidx.lifecycle.ViewModelProvider
@@ -416,11 +417,11 @@ class NativePlatformDurabilityTest {
                 check(nativeMapSupported(activity)) { "NATIVE_MAP_REQUIRED_NO_FALLBACK" }
                 activity.setContent {
                     MaterialTheme {
-                        val retained = rememberRetainedOutdoorMap { modifier, compact ->
+                        val retained = rememberRetainedOutdoorMap { modifier, compact, _ ->
                             NativeRouteMap(origin, route, null, false, modifier=modifier, compact=compact)
                         }
-                        if (outing) OutdoorOuting2027(scene, { outing=false }, { outing=false }) { retained(it, true) }
-                        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { retained(Modifier.fillMaxWidth(), false) }
+                        if (outing) OutdoorOuting2027(scene, { outing=false }, { outing=false }) { retained(it, true, PaddingValues(0.dp)) }
+                        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { retained(Modifier.fillMaxWidth(), false, PaddingValues(0.dp)) }
                         SideEffect { appliedOuting.set(outing) }
                     }
                 }
