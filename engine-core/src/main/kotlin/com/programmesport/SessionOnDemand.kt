@@ -5,28 +5,37 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Séance alternative à la demande (P0 Experience 2027).
+ * Séance alternative à la demande (P0 Experience 2027) — composition adaptative.
  *
- * L'utilisateur exprime spontanément ce qu'il veut faire aujourd'hui — type de séance,
- * durée disponible, matériel, intention de ne PAS pratiquer une discipline. Le moteur
- * retourne une séance complète et cohérente, ou une impossibilité justifiée. Jamais une
- * chaîne de questions quand la demande est déjà suffisamment précise.
+ * L'utilisateur exprime spontanément ce qu'il veut faire aujourd'hui — discipline, durée
+ * disponible, matériel, disciplines exclues. Le moteur construit une séance COMPLÈTE et
+ * COHÉRENTE visant RÉELLEMENT la durée demandée, ou une impossibilité justifiée. Jamais
+ * une chaîne de questions quand la demande est déjà suffisamment précise.
+ *
+ * La durée est une INTENTION DE PLANIFICATION, pas un plafond : la composition choisit
+ * le nombre de passages des exercices principaux, ajuste les séries dans les limites
+ * prudentes des prescriptions du catalogue, proportionne compléments et retours au
+ * calme — sans jamais inventer d'exercice, gonfler l'échauffement pour occuper le
+ * temps, ni remplir avec du volume dangereux.
  *
  * Lois métier, calquées sur celles du Coach et non négociables ici :
  * - pure fonction : rien n'est écrit dans le journal, les préférences ou les objectifs ;
  *   rien n'est marqué manqué, rattrapé ou réalisé ;
- * - une séance proposée est une PROPOSITION ; l'accepter produit un point de départ de
- *   séance (contrat Work), jamais une activité réalisée ;
- * - refuser ne modifie rien du tout ;
- * - la sécurité existante (stepSafetyErrors, Validator, douleurs actives, charge
- *   anatomique, périodisation, récupération, matériel confirmé) est appliquée à
- *   l'identique : aucun contournement. Un exercice DIFFICILE n'entre dans la séance que
- *   si la règle « référence spécifique à construire » est déjà satisfaite par une
- *   exposition MAIN réelle ; sans exposition, la séance est construite sur les étapes
- *   modérées du catalogue (prise de repères), jamais sur un hard retourné ou un
+ * - une séance proposée est une PROPOSITION ; l'accepter produit un départ de séance
+ *   (contrat Work), jamais une activité réalisée ; refuser ne modifie rien du tout ;
+ * - la sécurité existante (stepSafetyErrors, Validator, douleurs, anatomie,
+ *   périodisation, récupération, matériel confirmé) est appliquée à l'identique ;
+ *   un exercice DIFFICILE n'entre que si la règle « référence spécifique à construire »
+ *   est déjà satisfaite par une exposition MAIN réelle — sans exposition, la séance est
+ *   construite sur les étapes modérées du catalogue, jamais sur un hard retourné ni un
  *   calibration=true forcé ;
- * - aucune charge n'est inventée : une charge n'est proposée que si une exposition
- *   réalisée comparable la fonde ; sinon « poids du corps » ou méthode de choix explicite ;
+ * - la récupération et la périodisation suspendent le travail difficile ÉTAPE PAR
+ *   ÉTAPE : une étape interdite reste interdite, une étape indépendante n'est pas
+ *   écartée artificiellement (Coach.serves est évalué sur l'étape, pas sur le plan) ;
+ * - aucune charge n'est inventée : fondée sur une exposition réalisée comparable, ou
+ *   « poids du corps » + méthode de choix explicite ; un niveau déclaré ne transforme
+ *   jamais une capacité inconnue en performance démontrée (contrat AthleteProfile) ;
+ * - chaque notice correspond à une décision EFFECTIVEMENT prise par le moteur ;
  * - une demande ponctuelle ne change JAMAIS la priorité sportive de fond.
  */
 data class SessionOnDemandRequest(
@@ -58,7 +67,7 @@ data class SessionOnDemandPlan(
     val plan: Plan,
     /** Durée estimée par le moteur, incluant transitions et retours au calme. */
     val estimatedMinutes: Int,
-    /** Ce qui a été adapté (retraits, réductions), dit honnêtement. */
+    /** Ce qui a été adapté (retraits, composition, réduction), dit honnêtement. */
     val adjustments: List<String>,
     val goalsServed: List<Goal>,
     val reasons: List<String>,
@@ -79,6 +88,12 @@ object SessionOnDemand {
 
     private const val DAY = 86_400_000L
     private const val REFERENCE_WINDOW_DAYS = 28
+    private const val MIN_MINUTES = 10
+    private const val MAX_MINUTES = 180
+    private const val MAX_ROUNDS = 4
+    private const val MAX_BOOST = 3
+    /** Au-delà, une séance a la place de compléments (tronc, mobilité) du catalogue. */
+    private const val SUPPLEMENT_THRESHOLD_MINUTES = 40
 
     /** Contrat minimal du bouton « Changer ma séance » : entrée courte, sortie exploitable immédiatement. */
     fun propose(
@@ -92,7 +107,7 @@ object SessionOnDemand {
         if (!request.valid()) {
             blockers += if (request.kind.sport in request.excludedSports)
                 "La demande exclut explicitement ${request.kind.label.lowercase()} aujourd'hui : aucune séance de cette discipline n'est produite."
-            else "Durée demandée invalide : le budget doit rester entre 10 et 180 minutes."
+            else "Durée demandée invalide : le budget doit rester entre $MIN_MINUTES et $MAX_MINUTES minutes."
             return SessionOnDemandProposal(request, null, blockers.distinct(), notices)
         }
         if (input.live || input.declined) {
@@ -126,52 +141,65 @@ object SessionOnDemand {
         val periodizationByGoal = goals.associateBy { it.id }.mapValues { CoachPeriodization.review(it.value, now) }
         val recoveryByGoal = goals.associateBy { it.id }.mapValues { CoachRecovery.review(pack, input, it.value, now) }
 
-        val base: Plan? = when (request.kind) {
-            SessionKind.STRENGTH, SessionKind.CALISTHENICS -> strengthTemplate(pack, input, now)
+        // 1. Squelette disciplinaire : étapes réelles du catalogue, sélection fondée sur
+        //    les expositions (un exercice difficile exige une référence réelle).
+        val skeleton: Plan? = when (request.kind) {
+            SessionKind.STRENGTH, SessionKind.CALISTHENICS -> strengthSkeleton(pack, input, now)
             SessionKind.RUN -> runTemplate(input, budget)
             SessionKind.MOBILITY -> pack.templates.firstOrNull { it.id == "mobility" }
         }
-        if (base == null) {
+        if (skeleton == null) {
             blockers += "Aucun template de référence ne permet de construire cette séance dans le pack actuel. La demande est conservée telle quelle ; rien n'est inventé."
             return SessionOnDemandProposal(request, null, blockers.distinct(), notices)
         }
 
-        // 1. Douleurs : chaque étape de CHAQUE bloc est examinée ; une étape qui recouvre
-        //    une zone douloureuse active est retirée (substitution réelle pour les MAIN
-        //    quand le catalogue en fournit une), jamais remplacée par une variante inventée.
-        val painFiltered = filterPain(pack, base, activePain, input.equipment, now, notices)
-        // 2. Matériel : sans équipement confirmé, les étapes MAIN qui en exigent sont retirées.
+        // 2. Douleurs : chaque étape de CHAQUE bloc est examinée ; retrait ou
+        //    substitution directe réelle, jamais une variante inventée.
+        val painFiltered = filterPain(pack, skeleton, activePain, input.equipment, now, notices)
+        // 3. Matériel : sans équipement confirmé, les étapes MAIN qui en exigent sont retirées.
         val equipmentFiltered = filterEquipment(pack, painFiltered, input, request, notices)
-        // 3. Récupération / périodisation : les étapes difficiles servant un objectif
-        //    suspendu sont retirées et dites ; la séance modérée reste proposée.
+        // 4. Récupération / périodisation : ÉTAPE PAR ÉTAPE — une étape difficile qui
+        //    sert un objectif suspendu est retirée ; une étape indépendante reste.
         val recoveryFiltered = filterHardWork(
             pack, equipmentFiltered, goals, periodizationByGoal, recoveryByGoal, notices,
         )
-        // 4. Budget : réduction du nombre de séries, jamais suppression d'un bloc obligatoire.
-        val capped = fitBudget(recoveryFiltered, budget, notices)
 
-        fun mandatory(block: Block) = capped.steps.filter { it.block == block }
-        if (mandatory(Block.MAIN).isEmpty()) {
+        fun steps(block: Block) = recoveryFiltered.steps.filter { it.block == block }
+        if (steps(Block.MAIN).isEmpty()) {
             blockers += "Aucun exercice principal ne survit aux restrictions du jour (matériel, douleurs, récupération). Aucune séance « de remplacement » n'est inventée : précisez le matériel disponible ou demandez une mobilité."
             return SessionOnDemandProposal(request, null, blockers.distinct(), notices)
         }
         for (block in listOf(Block.WARMUP, Block.COOLDOWN)) {
-            if (mandatory(block).isEmpty()) {
+            if (steps(block).isEmpty()) {
                 blockers += "Bloc ${block.name.lowercase()} entièrement couvert par des restrictions actives : aucune séance complète et sûre ne peut être assemblée honnêtement. Aucun équivalent approximatif n'est inventé."
                 return SessionOnDemandProposal(request, null, blockers.distinct(), notices)
             }
         }
-        if (Coach.estimateMinutes(capped) > budget) {
-            blockers += "Budget de $budget minutes insuffisant : même à dose minimale la séance complète (échauffement, travail, retour au calme) dépasserait ce budget. Une séance tronquée ne serait pas honnête ; demandez au moins ${Coach.estimateMinutes(capped)} minutes ou une mobilité courte."
+
+        // 5. Composition adaptative : la durée demandée est visée réellement — passages
+        //    des exercices principaux, séries ajustées dans les plafonds prudents du
+        //    catalogue, compléments proportionnés. Rien d'inventé, rien de gonflé.
+        // Discipline-calibrée : la course porte déjà son volume principal dans son
+        // template (calibré sur le budget), la mobilité reste le template du catalogue —
+        // seules les disciplines de force composent des passages et des séries.
+        val composed = when (request.kind) {
+            SessionKind.STRENGTH, SessionKind.CALISTHENICS ->
+                compose(pack, recoveryFiltered, budget, notices)
+            else -> recoveryFiltered
+        }
+
+        if (Coach.estimateMinutes(composed) > budget) {
+            val minPossible = minimalMinutes(pack, recoveryFiltered)
+            blockers += "Budget de $budget minutes insuffisant : même à dose minimale la séance complète (échauffement, travail, retour au calme) demande au moins $minPossible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins $minPossible minutes ou une autre discipline."
             return SessionOnDemandProposal(request, null, blockers.distinct(), notices)
         }
 
-        val candidate = capped.copy(id = "on-demand-${request.kind.name.lowercase()}-$now", reasons = emptyList())
+        val candidate = composed.copy(id = "on-demand-${request.kind.name.lowercase()}-$now", reasons = emptyList())
 
-        // 5. Charges : fondées sur les faits, sinon méthode explicite — jamais une devinette.
+        // 6. Charges : fondées sur les faits, sinon méthode explicite — jamais une devinette.
         val loaded = applyKnownLoads(pack, input, candidate, now, notices)
 
-        // 6. Sécurité Coach appliquée à l'identique — aucun contournement de la demande.
+        // 7. Sécurité Coach appliquée à l'identique — aucun contournement de la demande.
         val validator = Validator(pack)
         val errors = loaded.steps.flatMap { engine.stepSafetyErrors(it, input, loaded.calibration, rec.qualities) } +
             validator.errors(loaded, input.equipment)
@@ -194,13 +222,29 @@ object SessionOnDemand {
         }
 
         val estimated = Coach.estimateMinutes(loaded)
-        if (estimated < budget / 2) {
-            notices += "Durée estimée $estimated min, inférieure au budget de $budget min : la séance est une prise de repères prudente fondée sur le catalogue, le reliquat n'est pas comblé artificiellement."
+        // Écart honnête : la notice n'est émise QUE si l'écart existe, et dit les deux
+        // nombres. Une notice ne « satisfait » pas une demande inadaptée : elle nomme
+        // la limite réelle et l'option la plus utile.
+        if (estimated < budget) {
+            notices += "Durée estimée $estimated min pour un budget de $budget min : les prescriptions sûres du catalogue et vos restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui."
+        }
+
+        // Limitation de couverture DITE : sans étape de tirage sûre dans la séance, la
+        // proposition n'est pas présentée comme un Full Body équilibré. Le catalogue
+        // n'a aucun tirage modéré sans matériel — l'écart est nommé, pas masqué.
+        val hasPull = loaded.steps.any { s ->
+            s.block == Block.MAIN && pack.exercises.find { it.id == s.exercise }?.transfers?.get("pull").let { it != null && it > 0 }
+        }
+        if (request.kind == SessionKind.STRENGTH || request.kind == SessionKind.CALISTHENICS) {
+            if (!hasPull)
+                notices += "Couverture incomplète assumée : aucun mouvement de tirage ne peut être travaillé de façon sûre dans ce contexte (aucun tirage modéré sans matériel dans le catalogue, barre ou exposition de tractions absente). La séance reste un Full Body partiel — poussée, jambes, chaîne postérieure, mollets — et ne se présente pas comme équilibrée en tirage."
+            else
+                notices += "Couverture complète : poussée, tirage, jambes, chaîne postérieure et gainage sont tous présents dans cette séance."
         }
 
         val served = goals.filter { Coach.serves(pack, loaded, it) }
         recoveryByGoal.values.filter { it.blocksHardWork }.forEach {
-            notices += "Objectif ${it.goal.name} · ${it.stage} : le travail difficile ou spécifique reste suspendu ; les étapes difficiles ont été retirées, la séance reste d'intensité modérée et ne contourne rien."
+            notices += "Objectif ${it.goal.name} · ${it.stage} : le travail difficile ou spécifique reste suspendu jusqu'à une exposition réelle compatible."
         }
         val reasons = buildList {
             add("Séance construite sur votre demande du jour : ${request.kind.label}" + (request.minutes?.let { ", $it minutes disponibles" } ?: "") + ".")
@@ -239,13 +283,13 @@ object SessionOnDemand {
     fun decline(proposal: SessionOnDemandProposal): SessionOnDemandProposal =
         proposal.copy(state = SessionProposalState.REFUSED)
 
-    // — construction —
+    // — sélection —
 
     /**
      * Même règle de référence que `Engine.stepSafetyErrors` pour un exercice difficile :
      * une série MAIN réelle de cet exercice dans les 28 derniers jours, technique non
      * échouée, contexte ni douleur ni maladie ni allégement. Utilisée pour CHOISIR les
-     * étapes difficiles admises dans la séance ; la vérification finale reste appliquée.
+     * étapes difficiles admises ; la vérification finale reste appliquée.
      */
     internal fun hasRecentMainExposure(input: Input, exercise: String, now: Long): Boolean =
         input.activities.any { a ->
@@ -258,18 +302,19 @@ object SessionOnDemand {
         }
 
     /**
-     * Full Body à la demande, fondé sur les TEMPLATES RÉELS du pack — rien d'inventé :
-     * - socle : les MAIN modérés de `foundation` (wall_pushup, squat, bridge) + `calf`
-     *   de `legs` (modéré, sans matériel, cheville) : une prise de repères corps entier,
-     *   valable sans aucun historique ;
-     * - `pushup` (push-3, difficile) remplace wall_pushup uniquement si la règle de
-     *   référence est déjà satisfaite par une exposition réelle ;
-     * - `pullup` (pull-4, difficile) s'ajoute uniquement avec barre CONFIRMÉE et
-     *   exposition réelle comparable ; son échauffement spécifique scap_pull l'accompagne.
-     * Aucun `hard` retourné, aucun `calibration` forcé : sans historique, la séance est
-     * modérée et honnête.
+     * Squelette musculation, fondé sur les TEMPLATES RÉELS du pack — rien d'inventé :
+     * - socle modéré : wall_pushup, squat, bridge (MAIN de `foundation`) + calf (`legs`),
+     *   valable sans aucun historique (prise de repères corps entier : poussée, jambes,
+     *   chaîne postérieure, mollets) ;
+     * - `pushup` (difficile) remplace wall_pushup uniquement si la règle de référence
+     *   est déjà satisfaite par une exposition réelle ;
+     * - `pullup` (difficile) s'ajoute uniquement avec barre CONFIRMÉE et exposition
+     *   réelle ; son échauffement spécifique scap_pull l'accompagne ;
+     * - limitation DITE : sans exposition ni matériel, aucune étape de tirage n'existe au
+     *   catalogue en modéré sans équipement — la séance n'est pas présentée comme
+     *   « équilibrée en tirage », l'écart est nommé par [propose].
      */
-    internal fun strengthTemplate(pack: Pack, input: Input, now: Long): Plan? {
+    internal fun strengthSkeleton(pack: Pack, input: Input, now: Long): Plan? {
         val foundation = pack.templates.firstOrNull { it.id == "foundation" } ?: return null
         val push = pack.templates.firstOrNull { it.id == "push" }
         val pull = pack.templates.firstOrNull { it.id == "pull" }
@@ -308,8 +353,11 @@ object SessionOnDemand {
         )
     }
 
-    /** Course à la demande : allure facile des réglages (ou prudente par défaut), volume borné par le budget.
-     * Aucune allure spécifique n'est extrapolée : sans repère d'allure, la plage par défaut est dite comme telle. */
+    /**
+     * Course à la demande : l'allure facile des réglages (ou une plage prudente dite
+     * comme telle), et un volume principal proportionné au budget — la durée est visée,
+     * pas seulement plafonnée. Aucune allure spécifique n'est extrapolée.
+     */
     internal fun runTemplate(input: Input, budget: Int): Plan {
         val easy = input.settings.easyPace ?: 480
         val default = input.settings.easyPace == null
@@ -334,6 +382,8 @@ object SessionOnDemand {
             reasons = if (default) listOf("Aucune allure enregistrée : plage prudente par défaut, dite comme telle ; aucune performance supposée.") else emptyList(),
         )
     }
+
+    // — filtrage contextuel —
 
     /**
      * Douleurs : chaque étape de chaque bloc. Une zone douloureuse active qui recouvre
@@ -401,10 +451,11 @@ object SessionOnDemand {
     }
 
     /**
-     * Récupération et périodisation : les étapes DIFFICILES servant un objectif dont le
-     * travail difficile est suspendu sont retirées et dites ; la séance modérée reste
-     * proposée. Si aucun MAIN ne subsiste, l'impossibilité sera nommée en aval.
-     * Jamais un contournement : la restriction garde la main sur chaque étape difficile.
+     * Récupération et périodisation : ÉTAPE PAR ÉTAPE. Le retrait d'une étape difficile
+     * est décidé avec `Coach.serves` évalué sur UN PLAN RÉDUIT À CETTE ÉTAPE — pas sur
+     * le plan complet, qui retirerait indirectement des étapes indépendantes (ex. des
+     * pompes pour un objectif jambes suspendu). Chaque notice ne paraît que si une
+     * étape a RÉELLEMENT été retirée. Une étape interdite reste interdite.
      */
     internal fun filterHardWork(
         pack: Pack,
@@ -421,31 +472,160 @@ object SessionOnDemand {
         if (suspended.isEmpty()) return base
         var steps = base.steps
         base.steps.filter { it.hard }.forEach { step ->
-            val blocking = suspended.filter { g -> Coach.serves(pack, base, g) }.map { it.name }
+            val blocking = suspended.filter { g ->
+                Coach.serves(pack, base.copy(steps = listOf(step)), g)
+            }
             if (blocking.isEmpty()) return@forEach
             steps = steps.filterNot { it.id == step.id }
-            notices += "${step.exercise} : étape difficile retirée — ${blocking.joinToString()} suspend le travail difficile ou spécifique jusqu'à une exposition réelle compatible. Les étapes modérées sont conservées."
+            notices += "${step.exercise} : étape difficile retirée — ${blocking.map { it.name }.joinToString()} suspend le travail difficile ou spécifique jusqu'à une exposition réelle compatible. Les étapes indépendantes sont conservées."
         }
         return base.copy(steps = steps)
     }
 
-    /** Ajustement au budget : réduction du nombre de séries, jamais la suppression d'un bloc obligatoire. */
-    internal fun fitBudget(base: Plan, budget: Int, notices: MutableList<String>): Plan {
-        var plan = base
+    // — composition adaptative —
+
+    /**
+     * La durée demandée est une intention de planification. La composition cherche la
+     * séance la plus proche du budget, INFERIEURE OU ÉGALE, en jouant uniquement sur :
+     * - le nombre de PASSAGES des exercices principaux (1..[MAX_ROUNDS], identifiants
+     *   uniques par passage) ;
+     * - le nombre de SÉRIES par exercice, plafonné prudemment (+[MAX_BOOST] pour une
+     *   étape modérée, +2 pour une étape difficile — jamais de volume dangereux) ;
+     * - les COMPLÉMENTS du catalogue (tronc, mobilité) quand le budget le permet ;
+     * - la RÉDUCTION fine (séries, puis passages excédentaires) quand un candidat
+     *   dépasse — jamais la suppression d'un bloc obligatoire.
+     * L'échauffement et le retour au calme restent proportionnés : jamais gonflés pour
+     * occuper le temps. Aucun exercice n'est inventé.
+     */
+    internal fun compose(
+        pack: Pack,
+        skeleton: Plan,
+        budget: Int,
+        notices: MutableList<String>,
+    ): Plan {
+        val byBlock = skeleton.steps.groupBy { it.block }
+        val warmup = byBlock[Block.WARMUP].orEmpty()
+        val mains = byBlock[Block.MAIN].orEmpty()
+        val coreBase = byBlock[Block.CORE].orEmpty().toMutableList()
+        val mobilityBase = byBlock[Block.MOBILITY].orEmpty().toMutableList()
+        val cooldown = byBlock[Block.COOLDOWN].orEmpty()
+
+        val fixed = warmup + coreBase + mobilityBase + cooldown
+        val fixedMinutes = Coach.estimateMinutes(skeleton.copy(steps = fixed))
+
+        fun capOf(step: Step) = step.sets + (if (step.hard) 2 else MAX_BOOST)
+
+        fun candidate(rounds: Int, boost: Int, supplements: Boolean): Plan {
+            val coreSteps = coreBase.toMutableList()
+            val mobilitySteps = mobilityBase.toMutableList()
+            if (supplements) {
+                pack.templates.firstOrNull { it.id == "push" }?.steps
+                    ?.firstOrNull { it.id == "push-4" && it.block == Block.CORE }
+                    ?.let { if (coreSteps.none { s -> s.exercise == it.exercise }) coreSteps += it.copy(id = "od-supp-${it.id}") }
+                pack.templates.firstOrNull { it.id == "push" }?.steps
+                    ?.firstOrNull { it.id == "push-5" && it.block == Block.MOBILITY }
+                    ?.let { if (mobilitySteps.none { s -> s.exercise == it.exercise }) mobilitySteps += it.copy(id = "od-supp-${it.id}") }
+            }
+            val boosted = mains.map { step ->
+                if (boost > 0) step.copy(sets = (step.sets + boost).coerceAtMost(capOf(step))) else step
+            }
+            val mainSteps = (1..rounds).flatMap { round ->
+                if (round == 1) boosted
+                else boosted.map { it.copy(id = "od-r$round-${it.id}") }
+            }
+            val steps = warmup + mainSteps + coreSteps + mobilitySteps + cooldown
+            return reduceToFit(skeleton.copy(steps = steps), budget)
+        }
+
+        var best: Plan? = null
+        var bestMinutes = 0
+        var bestRounds = 0
+        var bestBoost = 0
+        var bestSupplements = false
+        for (rounds in 1..MAX_ROUNDS) {
+            for (boost in 0..MAX_BOOST) {
+                val supplements = budget >= SUPPLEMENT_THRESHOLD_MINUTES && fixedMinutes + estimateMains(mains, ::capOf) < budget
+                val plan = candidate(rounds, boost, supplements)
+                val minutes = Coach.estimateMinutes(plan)
+                if (minutes > budget) continue
+                if (minutes == budget) {
+                    describe(pack, plan, skeleton, rounds, boost, supplements, notices)
+                    return plan
+                }
+                if (minutes > bestMinutes) {
+                    best = plan; bestMinutes = minutes; bestRounds = rounds; bestBoost = boost
+                    bestSupplements = supplements
+                }
+            }
+        }
+        if (best == null) {
+            // Même à dose minimale le squelette dépasse : retour au plan minimal — le
+            // refus honnête est émis par [propose] avec le minimum calculé.
+            val minimal = candidate(1, 0, false)
+            if (Coach.estimateMinutes(minimal) > budget) return minimal
+        }
+        val chosen = best ?: candidate(1, 0, false)
+        describe(pack, chosen, skeleton, bestRounds, bestBoost, bestSupplements, notices)
+        return chosen
+    }
+
+    /** Réduction fine : séries d'abord (MAIN avant tronc, plus nombreuses d'abord), jamais un bloc obligatoire. */
+    private fun reduceToFit(plan: Plan, budget: Int): Plan {
+        var steps = plan.steps
         var guard = 0
-        while (Coach.estimateMinutes(plan) > budget && guard < 16) {
-            val mains = plan.steps.filter { it.block == Block.MAIN }.sortedByDescending { it.sets }
-            val target = mains.firstOrNull() ?: break
-            if (target.sets <= 1) break
-            plan = plan.copy(steps = plan.steps.map {
-                if (it.id == target.id) it.copy(sets = it.sets - 1) else it
-            })
+        while (Coach.estimateMinutes(plan.copy(steps = steps)) > budget && guard < 200) {
+            val laterRounds = steps.withIndex().filter { (i, s) ->
+                s.block == Block.MAIN && s.sets > 1 && s.id.startsWith("od-r")
+            }
+            val firstRound = steps.withIndex().filter { (i, s) ->
+                s.block == Block.MAIN && s.sets > 1 && !s.id.startsWith("od-r")
+            }
+            val core = steps.withIndex().filter { (i, s) ->
+                s.block == Block.CORE && s.sets > 1
+            }
+            val pool = laterRounds.ifEmpty { firstRound }.ifEmpty { core }
+            if (pool.isEmpty()) break
+            val (index, _) = pool.maxWith(compareBy({ it.value.sets }, { it.index }))
+            steps = steps.mapIndexed { i, s -> if (i == index) s.copy(sets = s.sets - 1) else s }
             guard++
         }
-        if (guard > 0)
-            notices += "Budget de $budget min : nombre de séries réduit pour tenir la durée demandée, sans supprimer échauffement, tronc, mobilité ni retour au calme."
-        return plan
+        return plan.copy(steps = steps)
     }
+
+    private fun estimateMains(mains: List<Step>, capOf: (Step) -> Int): Int =
+        Coach.estimateMinutes(Plan("probe", "Sonde", "strength", mains.map { it.copy(sets = capOf(it)) }))
+
+    /** Notice de composition : uniquement ce qui a RÉELLEMENT été fait, avec les nombres. */
+    private fun describe(
+        pack: Pack,
+        plan: Plan,
+        skeleton: Plan,
+        rounds: Int,
+        boost: Int,
+        supplements: Boolean,
+        notices: MutableList<String>,
+    ) {
+        val actions = mutableListOf<String>()
+        if (rounds > 1) actions += "$rounds passages des exercices principaux"
+        if (boost > 0) actions += "séries portées de ${skeleton.steps.filter { it.block == Block.MAIN }.map { it.sets }.distinct().joinToString("/")} vers ${plan.steps.filter { it.block == Block.MAIN && !it.id.startsWith("od-r") }.map { it.sets }.distinct().joinToString("/")}"
+        if (supplements) actions += "compléments de tronc et de mobilité ajoutés depuis le catalogue"
+        val reduced = plan.steps.filter { it.block == Block.MAIN }.sumOf { it.sets } <
+            skeleton.steps.filter { it.block == Block.MAIN }.sumOf { it.sets } * (if (rounds > 1) rounds else 1)
+        if (reduced) actions += "séries réduites pour tenir le budget sans supprimer un bloc"
+        if (actions.isNotEmpty())
+            notices += "Composition adaptée à la durée demandée : ${actions.joinToString(" ; ")}. Aucun exercice inventé, aucune charge extrapolée."
+    }
+
+    /** Durée minimale honnête du squelette : un passage à dose du catalogue, compléments exclus. */
+    private fun minimalMinutes(pack: Pack, skeleton: Plan): Int =
+        Coach.estimateMinutes(
+            skeleton.copy(
+                steps = skeleton.steps.filter { it.block in setOf(Block.WARMUP, Block.MAIN, Block.COOLDOWN) }
+                    .map { if (it.block == Block.MAIN) it.copy(sets = 1) else it },
+            ),
+        )
+
+    // — charges —
 
     /** Aucune charge n'est présumée : une charge n'est proposée que fondée sur une exposition
      * réalisée comparable ; sans donnée, « poids du corps » + méthode de choix explicite.
