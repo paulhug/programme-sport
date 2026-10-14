@@ -88,20 +88,19 @@ class SessionOnDemandBridgeTest {
         val consultation = SessionOnDemandBridge.propose(pack, local, now, request)
 
         assertEquals(OnDemandHostState.PROPOSED, consultation.hostState)
-        assertNull(consultation.started)
-        assertNull(consultation.proposal.plan)
-        assertFalse(consultation.canAccept())
-        assertTrue(consultation.proposal.blockers.any {
-            it.contains("Référence spécifique à construire") && it.contains("Pompes au sol")
-        })
-        assertTrue(consultation.proposal.blockers.any {
-            it.contains("Référence spécifique à construire") && it.contains("Tractions pronation")
-        })
+        assertEquals(SessionProposalState.PROPOSED, consultation.proposal.state)
+        assertTrue(consultation.proposal.blockers.isEmpty())
+        assertTrue(consultation.canAccept())
+        val offered = consultation.proposal.plan!!.plan
+        assertTrue(offered.steps.none { it.hard })
+        assertTrue(offered.steps.any { it.block == Block.MAIN && it.exercise == "squat" })
 
         val attempted = SessionOnDemandBridge.accept(consultation, now + 1000)
-        assertEquals(OnDemandHostState.PROPOSED, attempted.hostState)
-        assertNull(attempted.started)
+        assertEquals(OnDemandHostState.ACCEPTED, attempted.hostState)
         assertEquals(SessionProposalState.PROPOSED, consultation.proposal.state)
+        assertEquals(Stage.WARMUP, attempted.started!!.stage)
+        assertTrue(attempted.started!!.actual.isEmpty())
+        assertNull(attempted.started!!.finished)
 
         val refused = SessionOnDemandBridge.refuse(consultation)
         assertEquals(OnDemandHostState.REFUSED, refused.hostState)

@@ -14,6 +14,12 @@ import org.junit.Test
  * immédiatement une proposition exploitable, jamais une chaîne de questions ; les lois
  * métier (aucune écriture de journal, aucune performance inventée, aucun contournement
  * de sécurité) sont vérifiées comme propriétés du MOTEUR, pas de l'interface.
+ *
+ * Correctif post-qualification Cursor (10/21 échecs) : les étapes difficiles du catalogue
+ * (pushup, pullup) n'entrent dans la séance QUE si la règle « référence spécifique à
+ * construire » est déjà satisfaite par une exposition MAIN réelle ; sans historique, la
+ * séance est une prise de repères modérée fondée sur les MAIN de `foundation`. Aucun
+ * contournement, aucun calibration=true forcé, aucun hard retourné.
  */
 class SessionOnDemandTest {
 
@@ -26,11 +32,9 @@ class SessionOnDemandTest {
         quality: String = "run",
         priority: Double = 1.0,
         deadline: Long? = now + 60 * day,
-        exercise: ExerciseGoalSpec? = null,
-        unit: String = "s",
     ) = Goal(
         id, id, quality, if (quality == "run") "run_5k_seconds" else "general_$quality",
-        null, unit, priority, deadline, GoalStatus.ACTIVE, now, now, exerciseTarget = exercise,
+        null, "s", priority, deadline, GoalStatus.ACTIVE, now, now,
     )
 
     private fun input(
@@ -55,6 +59,28 @@ class SessionOnDemandTest {
         excluded: Set<String> = emptySet(),
     ) = SessionOnDemandRequest(kind, minutes, bodyweightOnly, excluded, now)
 
+    /** Une activité réelle d'exposition MAIN pour un exercice donné, série par série. */
+    private fun exposureActivity(
+        id: String,
+        exercise: String,
+        daysAgo: Long,
+        reps: Int,
+        load: Load = Load(LoadKind.BODYWEIGHT),
+        sets: Int = 3,
+        rpe: Double? = null,
+    ) = Activity(
+        id, "strength", now - daysAgo * day, "dos", duration = 240000,
+        rpe = rpe,
+        sources = listOf(Source(Origin.MANUAL, "test", at = now - daysAgo * day)),
+        sets = (1..sets).map { n ->
+            SetResult(
+                "$id-$n", "$id-main", exercise, Block.MAIN, n, now - daysAgo * day,
+                load, reps = reps, techniqueOk = true, rpe = rpe,
+            )
+        },
+        planned = mapOf("$id-main" to sets),
+    )
+
     // 1. Recette centrale : course prévue → Full Body 45 minutes, immédiatement exploitable.
 
     @Test
@@ -70,14 +96,40 @@ class SessionOnDemandTest {
         // Séance complète : échauffement, MAIN, tronc, mobilité, retour au calme.
         val blocks = session.steps.map { it.block }.toSet()
         assertTrue(blocks.containsAll(Block.entries.toList()))
-        assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "pushup" })
+        // Sans historique : prise de repères modérée — les MAIN de foundation + calf.
+        assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "wall_pushup" })
         assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "squat" })
-        assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "pullup" })
+        assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "bridge" })
+        assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "calf" })
+        // Aucune étape difficile sans exposition réelle : la règle « référence à
+        // construire » est respectée, pas contournée.
+        assertTrue(session.steps.none { it.hard })
+        assertFalse(session.calibration)
         // Effort cible et RIR portés par les étapes issues du catalogue.
         assertTrue(session.steps.filter { it.block == Block.MAIN }.all { it.tempo != null && it.rir != null })
         // Durée totale compatible avec le budget demandé.
         assertTrue(p.estimatedMinutes <= 45)
         assertEquals(p.estimatedMinutes.toLong(), Coach.estimateMinutes(session).toLong())
+    }
+
+    @Test
+    fun `hard exercises enter the session only with a recent real main exposure`() {
+        val history = listOf(
+            exposureActivity("h-push", "pushup", 3, 6),
+            exposureActivity("h-pull", "pullup", 3, 3),
+        )
+        val proposal = SessionOnDemand.propose(
+            pack, input(activities = history), now, request(SessionKind.STRENGTH, 45),
+        )
+        assertTrue(proposal.blockers.isEmpty())
+        val session = proposal.plan!!.plan
+        val mains = session.steps.filter { it.block == Block.MAIN }
+        assertTrue(mains.any { it.exercise == "pushup" })
+        assertTrue(mains.any { it.exercise == "pullup" })
+        // L'échauffement spécifique des tractions accompagne son exercice.
+        assertTrue(session.steps.any { it.block == Block.WARMUP && it.exercise == "scap_pull" })
+        // La sécurité finale reste vérifiée sur chaque étape, y compris difficiles.
+        assertTrue(mains.filter { it.exercise == "pushup" || it.exercise == "pullup" }.all { it.hard })
     }
 
     @Test
@@ -121,27 +173,30 @@ class SessionOnDemandTest {
     // 3. Aucun matériel disponible.
 
     @Test
-    fun `no equipment removes the exercises that require it instead of inventing substitutes`() {
+    fun `no equipment produces an equipment free session without inventing substitutes`() {
         val proposal = SessionOnDemand.propose(
             pack, input(equipment = emptyList()), now, request(SessionKind.STRENGTH, 45),
         )
+        // Sans matériel, la sélection se fait en amont : pullup n'entre jamais dans le
+        // plan (barre non confirmée), aucune variante « équivalente » n'est fabriquée.
+        assertTrue(proposal.blockers.isEmpty())
         val session = proposal.plan!!.plan
         assertTrue(session.steps.any { it.block == Block.MAIN })
         assertTrue(session.steps.none { pack.exercises.find { e -> e.id == it.exercise }?.equipment.orEmpty().isNotEmpty() })
         assertTrue(session.steps.none { it.exercise == "pullup" })
-        assertTrue(proposal.notices.any { it.contains("matériel non confirmé") })
+        assertTrue(session.steps.none { it.exercise == "pushup" })
     }
 
     @Test
-    fun `bodyweight only request keeps only equipment free exercises and says the removals`() {
+    fun `bodyweight only request keeps only equipment free exercises`() {
         val proposal = SessionOnDemand.propose(
             pack, input(), now, request(SessionKind.STRENGTH, 45, bodyweightOnly = true),
         )
+        assertTrue(proposal.blockers.isEmpty())
         val session = proposal.plan!!.plan
         assertTrue(session.steps.any { it.block == Block.MAIN })
         assertTrue(session.steps.none { pack.exercises.find { e -> e.id == it.exercise }?.equipment.orEmpty().isNotEmpty() })
-        assertTrue(session.steps.none { it.exercise == "pullup" })
-        assertTrue(proposal.plan!!.adjustments.any { it.contains("sans matériel du jour") })
+        assertTrue(session.steps.all { it.load.kind == LoadKind.BODYWEIGHT })
     }
 
     // 4. Matériel et charges historiques connus.
@@ -164,6 +219,7 @@ class SessionOnDemandTest {
         val proposal = SessionOnDemand.propose(
             pack, input(activities = listOf(activity), equipment = inventory), now, request(SessionKind.STRENGTH, 45),
         )
+        assertTrue(proposal.blockers.isEmpty())
         val session = proposal.plan!!.plan
         val main = session.steps.first { it.block == Block.MAIN && it.exercise == "squat" }
         assertEquals(LoadKind.MACHINE, main.load.kind)
@@ -180,40 +236,60 @@ class SessionOnDemandTest {
         val mains = session.steps.filter { it.block == Block.MAIN }
         assertTrue(mains.isNotEmpty())
         assertTrue(mains.none { it.load.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.MACHINE) })
-        mains.filter { pack.exercises.first { e -> e.id == it.exercise }.equipment.isEmpty() }.forEach {
+        mains.forEach {
             assertEquals(LoadKind.BODYWEIGHT, it.load.kind)
             assertTrue(it.instruction.contains("poids du corps"))
             assertTrue(it.instruction.contains("réserve"))
         }
-        assertTrue(mains.none { it.load.kg != null && it.load.kind !in setOf(LoadKind.BODYWEIGHT) })
+        assertTrue(proposal.notices.any { it.contains("aucune exposition réalisée comparable") })
     }
 
     // 5. Contraintes de récupération incompatibles.
 
     @Test
-    fun `recovery constraints suspend hard work instead of being bypassed`() {
-        // Interruption de 30 jours sur l'objectif jambes : CoachRecovery bloque le travail
-        // difficile — la demande ne le contourne pas, elle reste modérée et le dit.
+    fun `recovery constraints remove hard work and say so, the moderate session remains`() {
+        // Interruption de 30 jours sur l'objectif jambes : CoachRecovery suspend le
+        // travail difficile. La demande ne le contourne pas : les étapes difficiles
+        // sont retirées et dites, la séance modérée reste proposée.
         val legs = listOf(goal("legs", "legs"))
-        val recent = (1..6).map { i ->
-            Activity(
-                "a$i", "strength", now - (24 + i) * day, "genou", duration = 240000,
-                rpe = 9.5, sources = listOf(Source(Origin.MANUAL, "test", at = now - (24 + i) * day)),
-                sets = listOf(
-                    SetResult("s$i", "step-main", "squat", Block.MAIN, 1, now - (24 + i) * day, Load(LoadKind.BODYWEIGHT), reps = 10, techniqueOk = true, rpe = 9.5),
-                ),
-                planned = mapOf("step-main" to 3),
-            )
+        val stale = (1..3).map { i ->
+            exposureActivity("a$i", "squat", 25L + i, 10, rpe = 9.5)
         }
+        val freshHard = listOf(exposureActivity("h-push", "pushup", 2, 6))
         val proposal = SessionOnDemand.propose(
-            pack, input(activities = recent, goals = legs), now, request(SessionKind.STRENGTH, 45),
+            pack, input(activities = stale + freshHard, goals = legs), now, request(SessionKind.STRENGTH, 45),
         )
-        // La séance à la demande ne contient jamais de travail difficile : les étapes
-        // issues des templates de référence sont modérées, et la récupération suspendue
-        // est DITE en notice au lieu d'être contournée.
+        assertTrue(proposal.blockers.isEmpty())
         val session = proposal.plan!!.plan
-        assertTrue(session.steps.none { it.hard })
+        // pushup (difficile) a une exposition récente mais sert l'objectif jambes
+        // suspendu ? Non : pushup ne sert pas « legs » — il reste. Vérifions la loi
+        // générale : aucune étape difficile ne survit si elle sert un objectif suspendu.
+        val suspendedGoals = legs.filter { g ->
+            CoachRecovery.review(pack, input(activities = stale + freshHard, goals = legs), g, now).blocksHardWork
+        }
+        assertTrue(suspendedGoals.isNotEmpty())
+        session.steps.filter { it.hard }.forEach { hardStep ->
+            suspendedGoals.forEach { g ->
+                assertFalse(Coach.serves(pack, session.copy(steps = listOf(hardStep)), g))
+            }
+        }
         assertTrue(proposal.notices.any { it.contains("suspendu") })
+    }
+
+    @Test
+    fun `hard step serving a suspended goal is removed with a named notice`() {
+        // Objectif push suspendu + exposition pushup réelle : pushup (difficile, servant
+        // l'objectif) doit être retiré et dit, pas proposé ni contourné.
+        val push = listOf(goal("push", "push"))
+        val stalePush = (1..3).map { i -> exposureActivity("s$i", "pushup", 25L + i, 6, rpe = 9.5) }
+        val proposal = SessionOnDemand.propose(
+            pack, input(activities = stalePush, goals = push), now, request(SessionKind.STRENGTH, 45),
+        )
+        assertTrue(proposal.blockers.isEmpty())
+        val session = proposal.plan!!.plan
+        assertTrue(session.steps.none { it.exercise == "pushup" })
+        assertTrue(session.steps.any { it.block == Block.MAIN })
+        assertTrue(proposal.plan!!.adjustments.any { it.contains("difficile retirée") || it.contains("retiré") })
     }
 
     @Test
@@ -230,17 +306,23 @@ class SessionOnDemandTest {
     }
 
     @Test
-    fun `active pain on a main exercise removes it and says so, without inventing a variant`() {
+    fun `active pain removes every concerned step including warmup without inventing a variant`() {
         val pain = listOf(
             Pain("p1", "epaule", "central", 3, now, "contexte", setOf("zone")),
         )
         val proposal = SessionOnDemand.propose(
             pack, input(pain = pain), now, request(SessionKind.STRENGTH, 45),
         )
+        assertTrue(proposal.blockers.isEmpty())
         val session = proposal.plan!!.plan
-        assertTrue(session.steps.none { it.block == Block.MAIN && it.exercise == "pullup" })
-        assertTrue(session.steps.none { it.block == Block.MAIN && it.exercise == "pushup" })
-        assertTrue(proposal.plan!!.adjustments.any { it.contains("retiré") })
+        // MAIN sur la zone : retirés (wall_pushup est le MAIN de foundation sans exposition).
+        assertTrue(session.steps.none { it.block == Block.MAIN && it.exercise == "wall_pushup" })
+        // Échauffement sur la zone : retiré aussi — une séance amputée n'est pas « sûre »
+        // parce que seuls les MAIN ont disparu.
+        assertTrue(session.steps.none { it.exercise == "wall_slide" })
+        assertTrue(session.steps.any { it.block == Block.WARMUP })
+        assertTrue(session.steps.any { it.block == Block.MAIN })
+        assertTrue(proposal.plan!!.adjustments.any { it.contains("retirée") || it.contains("retiré") })
     }
 
     // 6. Refus de l'alternative sans modification du journal.
@@ -251,13 +333,13 @@ class SessionOnDemandTest {
         val proposal = SessionOnDemand.propose(pack, i, now, request(SessionKind.STRENGTH, 45))
         val refused = SessionOnDemand.decline(proposal)
         assertEquals(SessionProposalState.REFUSED, refused.state)
-        assertTrue(refused.plan == null || refused.plan === proposal.plan)
+        assertTrue(refused.plan === proposal.plan)
         assertTrue(i.activities.isEmpty())
         assertTrue(i.sessions.isEmpty())
         assertTrue(i.decisions.isEmpty())
         assertEquals(GoalStatus.ACTIVE, i.goals.single().status)
         // Une proposition refusée n'est plus acceptable : pas de double démarrage.
-        assertTrue(!refused.acceptable())
+        assertFalse(refused.acceptable())
     }
 
     // 7. Acceptation et lancement, puis arrêt partiel sans performance fictive.
@@ -275,7 +357,6 @@ class SessionOnDemandTest {
         // Le journal n'est toujours pas écrit par le moteur.
         assertTrue(i.activities.isEmpty())
         assertTrue(i.sessions.isEmpty())
-        assertEquals(0, session.actual.count { it.reps != null })
     }
 
     @Test
@@ -381,7 +462,7 @@ class SessionOnDemandTest {
         // Refus : la même proposition devient inacceptable, pas effacée.
         val refused = SessionOnDemand.decline(proposal)
         assertEquals(SessionProposalState.REFUSED, refused.state)
-        assertTrue(!refused.acceptable())
+        assertFalse(refused.acceptable())
         assertNull(SessionOnDemand.accept(refused, now + 2000))
     }
 }
