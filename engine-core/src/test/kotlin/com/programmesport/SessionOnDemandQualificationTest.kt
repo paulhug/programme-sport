@@ -126,10 +126,20 @@ class SessionOnDemandQualificationTest {
         assertFalse(session.calibration)
         val estimated = offered.estimatedMinutes
         val half = 45 / 2
-        val said = proposal.notices.any { it.contains("inférieure au budget") }
+        // « inférieure au budget » n'était pas un contrat à part : il fallait dire
+        // qu'une séance plus courte est assumée. La notice doit maintenant nommer la
+        // durée proposée, le budget de 45 min et la raison de l'écart.
+        val gap = proposal.notices.firstOrNull {
+            it.contains(estimated.toString()) && it.contains("45")
+        }
+        val said = gap != null && (
+            gap.contains("plafonnent") ||
+                gap.contains("n'est pas comblé") ||
+                gap.contains("prescriptions sûres")
+            )
         assertTrue(
-            "durée $estimated min pour un budget de 45 ; seuil entier budget/2 = $half ; notice de sous-utilisation = $said ; qualités MAIN = $qualities ; raisons = ${offered.reasons}",
-            estimated >= 45 || said,
+            "durée $estimated min pour un budget de 45 ; seuil entier budget/2 = $half ; notice (durée, budget, raison) = $said ; qualités MAIN = $qualities ; raisons = ${offered.reasons} ; notices = ${proposal.notices}",
+            estimated >= 45 || (estimated < 45 && said),
         )
     }
 }

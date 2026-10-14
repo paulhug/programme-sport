@@ -92,9 +92,21 @@ class SessionOnDemandTest {
             assertTrue("aucun hard sans exposition réelle", session.steps.none { it.hard })
             assertFalse(session.calibration)
         }
-        // Écart honnête : si la séance est plus courte que le budget, les deux nombres sont dits.
+        // Écart honnête : si la séance est plus courte, la même notice nomme la durée
+        // proposée, le budget demandé et la raison (plafond catalogue / restrictions,
+        // reliquat non comblé). La formule « inférieure au budget » seule ne suffit pas.
         if (offered.estimatedMinutes < budget) {
-            assertTrue(proposal.notices.any { it.contains(offered.estimatedMinutes.toString()) && it.contains(budget.toString()) })
+            val gap = proposal.notices.firstOrNull {
+                it.contains(offered.estimatedMinutes.toString()) && it.contains(budget.toString())
+            }
+            assertTrue(
+                "l'écart doit nommer ${offered.estimatedMinutes} min, le budget $budget et la raison. Notices : ${proposal.notices}",
+                gap != null && (
+                    gap.contains("plafonnent") ||
+                        gap.contains("n'est pas comblé") ||
+                        gap.contains("prescriptions sûres")
+                    ),
+            )
         }
         // Notices = actions réelles : aucune mention de retrait d'étapes dures sans hard dans le squelette d'origine.
         assertTrue(proposal.notices.none { it.contains("étape difficile retirée") && session.steps.any { s -> s.hard } })
@@ -166,25 +178,60 @@ class SessionOnDemandTest {
     }
 
     @Test
-    fun `ninety minute full body composes multiple rounds instead of inventing exercises`() {
+    fun `ninety minute full body without history stays at the catalog dose and says the gap`() {
+        // Volume démontré : sans exposition comparable, la capacité est inconnue et la
+        // durée demandée ne justifie JAMAIS une augmentation de volume — ni séries
+        // portées, ni passages répétés, ni exercice inventé. L'écart est DIT.
         val proposal = SessionOnDemand.propose(pack, input(), now, request(SessionKind.STRENGTH, 90))
         assertStrengthInvariant(proposal, 90, history = false)
         val session = proposal.plan!!.plan
-        // Les longues durées ajoutent des PASSAGES des exercices du catalogue, jamais
-        // des exercices inventés : la liste des exercices reste celle du squelette.
-        val base = setOf("wall_pushup", "squat", "bridge", "calf")
-        assertTrue(session.steps.filter { it.block == Block.MAIN }.all { it.exercise in base })
-        assertTrue(session.steps.any { it.block == Block.MAIN && it.id.startsWith("od-r") })
+        val mains = session.steps.filter { it.block == Block.MAIN }
+        // Un seul passage, doses EXACTES du catalogue.
+        assertTrue(mains.none { it.id.startsWith("od-r") })
+        mains.groupBy { it.exercise }.forEach { (exercise, steps) ->
+            val catalog = pack.templates.flatMap { it.steps }
+                .first { it.block == Block.MAIN && it.exercise == exercise }.sets
+            assertEquals("dose catalogue exacte pour $exercise", catalog, steps.sumOf { it.sets })
+        }
+    }
+
+    @Test
+    fun `ninety minute full body with demonstrated exposures composes justified rounds`() {
+        // Avec des expositions sur CHAQUE exercice principal, les passages sont
+        // justifiables — et les étapes difficiles restent bornées à 2 passages.
+        val history = listOf(
+            exposureActivity("h-push", "pushup", 3, 6),
+            exposureActivity("h-pull", "pullup", 3, 3),
+            exposureActivity("h-squat", "squat", 3, 8),
+            exposureActivity("h-bridge", "bridge", 3, 10),
+            exposureActivity("h-calf", "calf", 3, 8),
+        )
+        val proposal = SessionOnDemand.propose(
+            pack, input(activities = history), now, request(SessionKind.STRENGTH, 90),
+        )
+        assertStrengthInvariant(proposal, 90, history = true)
+        val session = proposal.plan!!.plan
+        val mains = session.steps.filter { it.block == Block.MAIN }
+        assertTrue(mains.any { it.id.startsWith("od-r") })
+        // Étapes difficiles bornées : jamais plus de 2 passages de hard.
+        val hardExercises = mains.filter { it.hard }.map { it.exercise }.distinct()
+        hardExercises.forEach { exercise ->
+            assertTrue(
+                "au plus 2 passages de $exercise",
+                mains.count { it.exercise == exercise } <= 2,
+            )
+        }
         assertTrue(proposal.plan!!.adjustments.any { it.contains("passages") })
     }
 
     @Test
-    fun `one hundred twenty minute full body stays honest when the maximum safe dose is reached`() {
+    fun `one hundred twenty minute full body without history refuses to fill the clock`() {
         val proposal = SessionOnDemand.propose(pack, input(), now, request(SessionKind.STRENGTH, 120))
         assertStrengthInvariant(proposal, 120, history = false)
-        // À dose maximale prudente, la notice peut dire un écart d'une minute — les
-        // deux nombres sont présents, aucun remplissage artificiel.
-        assertTrue(proposal.plan!!.estimatedMinutes >= 119)
+        // La séance reste à la dose de référence du catalogue ; l'écart avec le budget
+        // demandé est DIT avec les deux nombres — jamais comblé par du volume.
+        assertTrue(proposal.plan!!.estimatedMinutes < 120)
+        assertTrue(proposal.notices.any { it.contains(proposal.plan!!.estimatedMinutes.toString()) && it.contains("120") })
     }
 
     @Test
@@ -359,10 +406,17 @@ class SessionOnDemandTest {
         assertTrue(proposal.blockers.joinToString(" | "), proposal.blockers.isEmpty())
         val offered = proposal.plan!!
         val estimated = offered.estimatedMinutes
-        val said = proposal.notices.any { it.contains("inférieure au budget") || it.contains("pour un budget de 45") }
+        val gap = proposal.notices.firstOrNull {
+            it.contains(estimated.toString()) && it.contains("45")
+        }
+        val said = gap != null && (
+            gap.contains("plafonnent") ||
+                gap.contains("n'est pas comblé") ||
+                gap.contains("prescriptions sûres")
+            )
         assertTrue(
-            "durée $estimated min pour un budget de 45 ; notice d'écart = $said",
-            estimated >= 45 || (estimated < 45 && said && proposal.notices.any { it.contains(estimated.toString()) }),
+            "durée $estimated min pour un budget de 45 ; la notice doit nommer la durée, le budget et la raison. Notices : ${proposal.notices}",
+            estimated >= 45 || (estimated < 45 && said),
         )
     }
 
@@ -546,5 +600,126 @@ class SessionOnDemandTest {
         assertEquals(SessionProposalState.REFUSED, refused.state)
         assertFalse(refused.acceptable())
         assertNull(SessionOnDemand.accept(refused, now + 2000))
+    }
+
+    // Volume « démontré » — politique P0 (contre-épreuves Cursor volume).
+
+    @Test
+    fun `volume never exceeds the demonstrated ceiling even at one hundred eighty minutes`() {
+        // Sans historique, toute la plage 10..180 reste à la dose catalogue : la durée
+        // cible ne justifie jamais à elle seule une augmentation de volume.
+        for (minutes in listOf(20, 45, 90, 120, 180)) {
+            val proposal = SessionOnDemand.propose(pack, input(), now, request(SessionKind.STRENGTH, minutes))
+            assertTrue(proposal.blockers.joinToString(" | ") + " à $minutes", proposal.plan != null)
+            val mains = proposal.plan!!.plan.steps.filter { it.block == Block.MAIN }
+            mains.groupBy { it.exercise }.forEach { (exercise, steps) ->
+                val catalog = pack.templates.flatMap { it.steps }
+                    .first { it.block == Block.MAIN && it.exercise == exercise }.sets
+                assertTrue(
+                    "à $minutes min, $exercise : ${steps.sumOf { it.sets }} séries > catalogue $catalog",
+                    steps.sumOf { it.sets } <= catalog,
+                )
+                assertTrue("à $minutes min, $exercise répété", steps.size == 1)
+            }
+        }
+    }
+
+    @Test
+    fun `partial exposures boost only the demonstrated exercises and keep rounds at one`() {
+        // Expositions sur pompes/tractions/squat mais pas pont/mollets : seuls les
+        // exercices démontrés voient leurs séries plafonnées plus haut ; aucun passage
+        // multiple tant qu'un exercice principal reste de capacité inconnue.
+        val history = listOf(
+            exposureActivity("h-push", "pushup", 3, 6),
+            exposureActivity("h-pull", "pullup", 3, 3),
+            exposureActivity("h-squat", "squat", 3, 8),
+        )
+        val proposal = SessionOnDemand.propose(
+            pack, input(activities = history), now, request(SessionKind.STRENGTH, 90),
+        )
+        assertStrengthInvariant(proposal, 90, history = true)
+        val mains = proposal.plan!!.plan.steps.filter { it.block == Block.MAIN }
+        assertTrue(mains.none { it.id.startsWith("od-r") })
+        val squatSets = mains.filter { it.exercise == "squat" }.sumOf { it.sets }
+        val bridgeSets = mains.filter { it.exercise == "bridge" }.sumOf { it.sets }
+        assertTrue("squat démontré peut dépasser le catalogue : $squatSets", squatSets >= 2)
+        assertTrue("bridge non démontré reste au catalogue : $bridgeSets", bridgeSets == 2)
+    }
+
+    @Test
+    fun `stability between neighbouring budgets never drops a structure`() {
+        // Une minute de budget en plus ne retire jamais une structure : la prescription
+        // est monotone dans le budget (contre-épreuve du 22'→2 passages / 23'→1).
+        fun signature(budget: Int): Pair<Int, Int> {
+            val proposal = SessionOnDemand.propose(pack, input(), now, request(SessionKind.STRENGTH, budget))
+            val mains = proposal.plan?.plan?.steps?.filter { it.block == Block.MAIN } ?: return 0 to 0
+            return mains.size to mains.sumOf { it.sets }
+        }
+        var previous = signature(16)
+        for (budget in 17..60) {
+            val current = signature(budget)
+            assertTrue(
+                "à $budget min, la structure régresse : $previous -> $current",
+                current.first >= previous.first && current.second >= previous.second,
+            )
+            previous = current
+        }
+    }
+
+    @Test
+    fun `shoulder pain keeps the compatible session and filters supplements before insertion`() {
+        // Contre-épreuve Cursor : la douleur retire wall_slide/wall_pushup ; les
+        // compléments (side_plank, thoracic — zones épaule) doivent être écartés AVANT
+        // insertion, sans faire tomber squat/bridge/mollets.
+        val pain = listOf(Pain("p1", "epaule", "central", 3, now, "contexte", setOf("zone")))
+        val proposal = SessionOnDemand.propose(
+            pack, input(pain = pain), now, request(SessionKind.STRENGTH, 45),
+        )
+        assertTrue(proposal.blockers.joinToString(" | "), proposal.blockers.isEmpty())
+        val session = proposal.plan!!.plan
+        assertTrue(session.steps.any { it.block == Block.MAIN && it.exercise == "squat" })
+        session.steps.forEach { step ->
+            val zones = pack.exercises.firstOrNull { it.id == step.exercise }?.zones.orEmpty()
+            assertFalse(
+                "${step.exercise} (${step.block}) sollicite l'épaule restreinte",
+                BodyLocation.affects("epaule", zones),
+            )
+        }
+    }
+
+    @Test
+    fun `announced minimum at refusal is a budget that actually succeeds`() {
+        val refused = SessionOnDemand.propose(pack, input(), now, request(SessionKind.STRENGTH, 12))
+        assertNull(refused.plan)
+        val match = Regex("demande (\\d+) minutes").find(refused.blockers.joinToString(" "))?.groupValues?.get(1)
+        assertNotNull("le bloqueur annonce un minimum chiffré", match)
+        val announced = match!!.toInt()
+        val retry = SessionOnDemand.propose(pack, input(), now, request(SessionKind.STRENGTH, announced))
+        assertTrue(
+            "le minimum annoncé ($announced) doit réussir ; bloqueurs : ${retry.blockers}",
+            retry.plan != null,
+        )
+    }
+
+    @Test
+    fun `run without observed history keeps a prudent main volume and says the gap`() {
+        // Contre-épreuve Cursor : plus de footing de 162 min sans historique — le volume
+        // principal reste prudent, l'écart avec un budget long est DIT.
+        val proposal = SessionOnDemand.propose(pack, input(), now, request(SessionKind.RUN, 90))
+        assertTrue(proposal.blockers.isEmpty())
+        val main = proposal.plan!!.plan.steps.first { it.block == Block.MAIN && it.exercise == "run" }
+        assertTrue("volume principal sans historique : ${main.seconds}s", (main.seconds ?: 0) <= 1800)
+        assertTrue(proposal.plan!!.estimatedMinutes < 90)
+        assertTrue(proposal.notices.any { it.contains("reliquat") })
+    }
+
+    @Test
+    fun `mobility long request keeps the catalog dose instead of stretching`() {
+        // Répéter des étirements n'ajoute rien : la demande longue reçoit la dose du
+        // catalogue avec l'écart DIT.
+        val proposal = SessionOnDemand.propose(pack, input(), now, request(SessionKind.MOBILITY, 90))
+        assertTrue(proposal.blockers.isEmpty())
+        assertTrue(proposal.plan!!.estimatedMinutes < 90)
+        assertTrue(proposal.notices.any { it.contains(proposal.plan!!.estimatedMinutes.toString()) })
     }
 }
