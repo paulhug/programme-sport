@@ -13,7 +13,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v1.9** (fidélité du journal, CL-16 ; v1.8 Santé longitudinale `d13e573`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v2.0** (coque Outdoor, redressement après la bêta ; v1.9 fidélité du journal `b688db1`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.
@@ -41,6 +41,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-11 R21 première utilisation (indication, Santé vide), kit v1.7 | `ae7b4e7` | aucun | aucune ; raccords [HANDOFF-CLAUDE-R21](docs/cursor/HANDOFF-CLAUDE-R21.md) |
 | L-CL-12 Santé longitudinale (historique : trop dense, incomplet, écart ; CL-15), kit v1.8 | `d13e573` | aucun | aucune ; contrat [HANDOFF-CLAUDE-SANTE-LONGITUDINALE](docs/cursor/HANDOFF-CLAUDE-SANTE-LONGITUDINALE.md) |
 | L-CL-13 Fidélité du journal (7 états, compteurs, CL-16), kit v1.9 | `b688db1` | aucun | aucune ; contrat [HANDOFF-CLAUDE-JOURNAL-FIDELITE](docs/cursor/HANDOFF-CLAUDE-JOURNAL-FIDELITE.md) |
+| L-CL-14 Coque Outdoor (carte dominante, panneau à crans, couches, modes), kit v2.0 | à inscrire | aucun | aucune ; contrat [HANDOFF-CLAUDE-OUTDOOR-SHELL](docs/cursor/HANDOFF-CLAUDE-OUTDOOR-SHELL.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
@@ -60,6 +61,14 @@ Un descendant n'hérite d'aucun verdict.
   consommateurs hôte à l'intégration de `525746d` (fidélité du journal) ; service de guidage,
   notification écran verrouillé, alertes (D3) ; « Annuler » par correction au journal (D6) ; captures appareil (grille §4) ;
   Robolectric et Galaxy.
+
+## Redressement visuel après la bêta 0.46 (14 octobre 2026)
+
+Direction propriétaire : garder Aujourd'hui ; Outdoor à carte dominante (fait : L-CL-14) ; « Changer ma séance »
+(Sport → type → durée → proposition prête, moteur Mistral, raccord Cursor) ; cartes Santé et état de synchronisation
+lisible d'un coup d'œil ; langage d'illustration des exercices généralisé ; finition (profondeur, moins de texte
+permanent, transitions). Les images Samsung Health et AllTrails reçues sont des **références**, pas des captures de la
+bêta ; le diagnostic écran par écran attend les captures réelles.
 
 ## Tâches de reprise
 

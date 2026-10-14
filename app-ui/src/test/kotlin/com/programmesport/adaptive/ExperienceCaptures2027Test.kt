@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,7 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /*
- * Captures de revue (L-CL-11, L-CL-12, L-CL-13), régénérables : les PNG ne sont pas versionnés (`docs/evidence/**/*.png`).
+ * Captures de revue (L-CL-11 à L-CL-14), régénérables : les PNG ne sont pas versionnés (`docs/evidence/**/*.png`).
  *   CAPTURES_DIR=/chemin ./gradlew :app-ui:testDebugUnitTest --tests '*ExperienceCaptures2027*'
  * Sans CAPTURES_DIR, ces classes sont ignorées (aucune écriture de fichier dans une exécution ordinaire).
  * Données SYNTHÉTIQUES ; Robolectric, pas un téléphone ni un Galaxy.
@@ -104,6 +105,27 @@ class ExperienceCaptures2027Test {
     @Test fun reading() = history("reading-360-200", 2f, false, 360, HistoryResolution.YEAR, all.from, HistoryRead.Reading(184_000))
     @Test fun refused() = history("refused-360-200", 2f, false, 360, HistoryResolution.MONTH, LocalDate.of(2024, 1, 1), HistoryRead.Refused)
     @Test fun dense() = history("dense-360-200", 2f, false, 360, HistoryResolution.MONTH, LocalDate.of(2024, 1, 1), HistoryRead.TooDense)
+
+    // ------------------------------------------------------------------ L-CL-14 Outdoor, la coque
+
+    private fun outdoor(name: String, dark: Boolean, initial: OutdoorSheet, layers: Boolean, route: Boolean, scale: Float = 1f, width: Int = 411) {
+        compose.setContent {
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
+                MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
+                    Box(Modifier.width(width.dp).height(891.dp).testTag("capture")) { OutdoorShellDemoScreen(initial, layers, route) }
+                }
+            }
+        }
+        repeat(20) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag("capture").save(name)
+    }
+    @Test fun outdoorArrival() = outdoor("outdoor-arrival-411-100", false, OutdoorSheet.PEEK, false, false)
+    @Test fun outdoorArrivalDark() = outdoor("dark-outdoor-arrival-411-100", true, OutdoorSheet.PEEK, false, false)
+    @Test fun outdoorRoute() = outdoor("outdoor-route-411-100", false, OutdoorSheet.HALF, false, true)
+    @Test fun outdoorRouteDark() = outdoor("dark-outdoor-route-411-100", true, OutdoorSheet.HALF, false, true)
+    @Test fun outdoorRoute200() = outdoor("outdoor-route-360-200", false, OutdoorSheet.HALF, false, true, 2f, 360)
+    @Test fun outdoorLayersDark() = outdoor("dark-outdoor-layers-411-100", true, OutdoorSheet.FULL, true, false)
 
     // ------------------------------------------------------------------ L-CL-13 fidélité du journal
 

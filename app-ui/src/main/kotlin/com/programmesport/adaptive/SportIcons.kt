@@ -318,4 +318,56 @@ object SportIcons {
         moveTo(13.5f, 10f)
         lineTo(13.5f, 16.5f)
     }
+
+    // ------------------------------------------------------------------ Outdoor 2027 (carte, panneaux)
+
+    /** Couches de carte : trois feuilles superposées. */
+    val Layers: ImageVector by lazy { stroked("layers") {
+        moveTo(12f, 4f); lineTo(20f, 8.5f); lineTo(12f, 13f); lineTo(4f, 8.5f); close()
+        moveTo(4f, 12.5f); lineTo(12f, 17f); lineTo(20f, 12.5f)
+        moveTo(4f, 16.5f); lineTo(12f, 21f); lineTo(20f, 16.5f)
+    } }
+
+    /** Ma position : la flèche de navigation. */
+    val Locate: ImageVector by lazy { stroked("locate") {
+        moveTo(20f, 4f); lineTo(4f, 11f); lineTo(11f, 13f); lineTo(13f, 20f); close()
+    } }
+
+    /** Fermer. */
+    val Close: ImageVector by lazy { stroked("close") {
+        moveTo(6.5f, 6.5f); lineTo(17.5f, 17.5f); moveTo(17.5f, 6.5f); lineTo(6.5f, 17.5f)
+    } }
+
+    /** Retour. */
+    val Back: ImageVector by lazy { stroked("back") {
+        moveTo(19.5f, 12f); lineTo(5f, 12f); moveTo(11f, 6f); lineTo(5f, 12f); lineTo(11f, 18f)
+    } }
+
+    /** Télécharger pour hors ligne : une flèche dans un cercle. */
+    val Download: ImageVector by lazy { stroked("download") {
+        circle(12f, 12f, 8.5f)
+        moveTo(12f, 7.5f); lineTo(12f, 15.5f); moveTo(8.5f, 12.5f); lineTo(12f, 16f); lineTo(15.5f, 12.5f)
+    } }
+
+    /** Boucle : un tracé qui revient à son départ. */
+    val Loop: ImageVector by lazy { stroked("loop") {
+        moveTo(7f, 17f)
+        curveTo(3.5f, 14f, 4f, 6f, 11f, 5.5f)
+        curveTo(18f, 5f, 21f, 12f, 17f, 16f)
+        curveTo(14.5f, 18.5f, 10f, 19f, 7f, 17f)
+        circle(7f, 17f, 1.6f)
+    } }
+
+    /** D'un point à un autre : deux repères reliés. */
+    val PointToPoint: ImageVector by lazy { stroked("point-to-point") {
+        circle(5.5f, 18f, 1.8f)
+        circle(18.5f, 6f, 1.8f)
+        moveTo(7f, 16.8f); curveTo(11f, 15f, 9.5f, 9f, 17f, 7.2f)
+    } }
+
+    /** Par étapes : un tracé et ses points de passage. */
+    val Stages: ImageVector by lazy { stroked("stages") {
+        circle(5f, 18.5f, 1.6f); circle(12f, 12f, 1.6f); circle(19f, 5.5f, 1.6f)
+        moveTo(6.3f, 17.4f); lineTo(10.7f, 13.1f); moveTo(13.3f, 10.9f); lineTo(17.7f, 6.6f)
+    } }
 }
