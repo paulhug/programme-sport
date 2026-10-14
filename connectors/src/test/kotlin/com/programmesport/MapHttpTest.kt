@@ -12,8 +12,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MapHttpTest {
-    private open class Response(val status: Int, val body: String) :
-        HttpURLConnection(URL("https://brouter.de/brouter")) {
+    private open class Response(
+        val status: Int,
+        val body: String,
+        target: String = "https://brouter.de/brouter",
+    ) : HttpURLConnection(URL(target)) {
         var closed = false
 
         override fun connect() = Unit
@@ -87,6 +90,85 @@ class MapHttpTest {
             assertTrue(cache.listFiles()!!.isEmpty())
         } finally {
             cache.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun transientPedestrianOutageIsRetriedOnceAndTheFailureIsNotCached() = runBlocking {
+        val cache = Files.createTempDirectory("sport-map-test-").toFile()
+        val calls = AtomicInteger()
+        val url =
+            "https://data.geopf.fr/navigation/itineraire?start=2.3637,48.8674&end=2.3700,48.8720"
+        try {
+            val http =
+                MapHttp(cache, minimumIntervalMillis = 200) {
+                    if (calls.incrementAndGet() == 1) Response(503, "gateway", url)
+                    else Response(200, """{"ok":true}""", url)
+                }
+            assertEquals("""{"ok":true}""", http.text(url))
+            assertEquals(2, calls.get())
+            assertEquals(1, cache.listFiles()!!.size)
+        } finally {
+            cache.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun persistentOutageNamesThePedestrianServiceAndHidesTheRequest() = runBlocking {
+        val cache = Files.createTempDirectory("sport-map-test-").toFile()
+        val calls = AtomicInteger()
+        val url =
+            "https://data.geopf.fr/navigation/itineraire?start=2.3637,48.8674&resource=bdtopo-pgr"
+        try {
+            val http =
+                MapHttp(cache, minimumIntervalMillis = 200) {
+                    calls.incrementAndGet()
+                    Response(503, "gateway", url)
+                }
+            val error =
+                assertThrows(MapServiceUnavailable::class.java) { runBlocking { http.text(url) } }
+            assertEquals(2, calls.get())
+            assertEquals(503, error.httpStatus)
+            assertTrue(error.message!!.contains("L’itinéraire piéton (IGN Géoportail)"))
+            assertTrue(error.message!!.contains("503"))
+            assertTrue(error.message!!.contains("second essai"))
+            assertFalse(error.message!!.contains("start="))
+            assertFalse(error.message!!.contains("2.3637"))
+            assertFalse(error.message!!.contains("48.8674"))
+            assertFalse(error.message!!.contains("http"))
+            assertTrue(cache.listFiles()!!.isEmpty())
+        } finally {
+            cache.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun oneItineraryOutageDoesNotRequestTheOtherOrientations() = runBlocking {
+        val attempts = mutableMapOf<Int, RouteAttempt>()
+        var calls = 0
+        val error =
+            assertThrows(MapServiceUnavailable::class.java) {
+                runBlocking {
+                    RouteService {
+                            calls++
+                            throw MapServiceUnavailable(
+                                "L’itinéraire piéton (IGN Géoportail) a répondu 503.",
+                                503,
+                            )
+                        }
+                        .compute(
+                            RouteRequest(GeoPoint(48.8674, 2.3637), distanceM = 5000.0),
+                            onAttempt = { attempts[it.index] = it },
+                        )
+                }
+            }
+        assertEquals(1, calls)
+        assertEquals(503, error.httpStatus)
+        assertEquals(RouteAttemptStatus.INTERRUPTED, attempts.getValue(0).status)
+        assertTrue(attempts.getValue(0).detail!!.contains("503"))
+        (1..4).forEach { index ->
+            assertEquals(RouteAttemptStatus.NOT_TRIED, attempts.getValue(index).status)
+            assertTrue(attempts.getValue(index).detail!!.contains("n’a pas été demandée"))
         }
     }
 

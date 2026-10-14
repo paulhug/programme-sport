@@ -11,7 +11,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class MapServiceUnavailable(message: String) : java.io.IOException(message)
+class MapServiceUnavailable(message: String, val httpStatus: Int = 0) : java.io.IOException(message)
 
 /** One computation was aborted. Other orientations may still be usable. */
 class MapCandidateInterrupted(message: String) : java.io.IOException(message)
@@ -47,17 +47,43 @@ class MapHttp(
                 return@withContext cache.inputStream().use {
                     InputLimits.utf8(InputLimits.read(it, InputLimits.NETWORK_BYTES))
                 }
-            val pause = minimumIntervalMillis.coerceAtLeast(200) - (System.nanoTime() / 1_000_000 - lastCall)
-            if (pause > 0) delay(pause)
-            lastCall = System.nanoTime() / 1_000_000
-            val connection = open(target)
-            val text =
-                withTimeoutOrNull(callTimeoutMillis) { read(connection) }
+            suspend fun fetch(): String {
+                val pause = minimumIntervalMillis.coerceAtLeast(200) - (System.nanoTime() / 1_000_000 - lastCall)
+                if (pause > 0) delay(pause)
+                lastCall = System.nanoTime() / 1_000_000
+                val connection = open(target)
+                return withTimeoutOrNull(callTimeoutMillis) { read(connection) }
                     ?: throw SocketTimeoutException("Map request exceeded its total deadline")
+            }
+            // One extra call after 408/5xx. A transient gateway failure can still return a real
+            // itinerary. 429 is not retried. Nothing is cached unless a body is actually read.
+            val text = try {
+                fetch()
+            } catch (e: MapServiceUnavailable) {
+                if (e.httpStatus != 408 && e.httpStatus !in 500..599) throw e
+                try {
+                    fetch()
+                } catch (again: MapServiceUnavailable) {
+                    if (again.httpStatus != 408 && again.httpStatus !in 500..599) throw again
+                    throw MapServiceUnavailable(
+                        again.message.orEmpty() +
+                            " Un second essai du même service a reçu la même indisponibilité.",
+                        again.httpStatus,
+                    )
+                }
+            }
             coroutineContext.ensureActive()
             if(cacheResponse)MapDiskCache(directory, 32L * 1024 * 1024, 512).write(cache, text.toByteArray())
             text
         }
+    }
+
+    private fun mapServiceLabel(url: java.net.URL): String = when {
+        url.host == "brouter.de" -> "L’itinéraire vélo (BRouter)"
+        url.host == "data.geopf.fr" && "/navigation/" in url.path -> "L’itinéraire piéton (IGN Géoportail)"
+        url.host == "data.geopf.fr" && "/geocodage/" in url.path -> "La recherche de lieux (IGN Géoportail)"
+        url.host == "data.geopf.fr" && "/altimetrie/" in url.path -> "L’altitude (IGN Géoportail)"
+        else -> "Le service cartographique"
     }
 
     // HttpURLConnection reads are blocking. Suspending the caller separately lets cancellation
@@ -82,16 +108,20 @@ class MapHttp(
                     connection.setRequestProperty("User-Agent", USER_AGENT)
                     connection.setRequestProperty("Accept", "application/json")
                     val status = connection.responseCode
+                    val service = mapServiceLabel(connection.url)
                     when (status) {
                         200 -> Unit
                         429 ->
                             throw MapServiceUnavailable(
-                                "Le service cartographique reçoit trop de demandes. Réessayez plus tard."
+                                "$service a répondu 429 : trop de demandes. Réessayez plus tard.",
+                                429,
                             )
                         in 500..599,
                         408 ->
                             throw MapServiceUnavailable(
-                                "Le service cartographique est temporairement indisponible. Réessayez plus tard."
+                                "$service a répondu $status. Le service est temporairement indisponible. " +
+                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessayez plus tard.",
+                                status,
                             )
                         else -> {
                             // BRouter also uses HTTP 400 when its computation watchdog stops a
@@ -125,7 +155,7 @@ class MapHttp(
                                     "Le service vélo a interrompu cette tentative de calcul. Réessayez plus tard si aucune autre boucle n’aboutit."
                                 )
                             error(
-                                "Le service cartographique n’a pas pu calculer cette demande ($status)."
+                                "$service n’a pas pu calculer cette demande ($status)."
                             )
                         }
                     }
@@ -245,6 +275,12 @@ class RouteService(private val get: suspend (String) -> String) {
         var lastError: Exception? = null
         var interruptedCandidates = 0
         var serviceFailure: java.io.IOException? = null
+        fun abandonUnrequested(after: Int) {
+            val detail =
+                "Cette orientation n’a pas été demandée : la recherche s’est arrêtée après une réponse indisponible du service d’itinéraire."
+            for (index in after + 1..4)
+                onAttempt(RouteAttempt(index, RouteAttemptStatus.NOT_TRIED, detail))
+        }
         fun optionalFailure(error: Exception) {
             if (error is CancellationException) throw error
             if (error is MapCandidateInterrupted) {
@@ -325,7 +361,10 @@ class RouteService(private val get: suspend (String) -> String) {
                         )
                     )
                 }
-                if (serviceFailure != null) break
+                if (serviceFailure != null) {
+                    abandonUnrequested(variant)
+                    break
+                }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (e is MapCandidateInterrupted) {
@@ -350,10 +389,12 @@ class RouteService(private val get: suspend (String) -> String) {
                         RouteAttempt(
                             variant,
                             RouteAttemptStatus.INTERRUPTED,
-                            "Le réseau ou le service n’a pas terminé ce calcul.",
+                            (e as? MapServiceUnavailable)?.message?.take(220)
+                                ?: "Le réseau ou le service n’a pas terminé ce calcul.",
                         )
                     )
                     serviceFailure = e as? java.io.IOException ?: java.io.IOException(e.message, e)
+                    abandonUnrequested(variant)
                     break
                 }
                 lastError = e
