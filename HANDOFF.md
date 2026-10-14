@@ -13,7 +13,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v2.2** (« Changer ma séance » ; v2.1 synchronisation Santé `edaed81`, v2.0 coque Outdoor `40d4f8a`). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v2.3** (illustrations 2027 ; v2.2 « Changer ma séance » `353ceab`, v2.1 synchronisation Santé `edaed81`, v2.0 coque Outdoor `40d4f8a`). Synthèse : [REDRESSEMENT-BETA-046](docs/design/REDRESSEMENT-BETA-046.md). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.
@@ -43,7 +43,8 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-13 Fidélité du journal (7 états, compteurs, CL-16), kit v1.9 | `b688db1` | aucun | aucune ; contrat [HANDOFF-CLAUDE-JOURNAL-FIDELITE](docs/cursor/HANDOFF-CLAUDE-JOURNAL-FIDELITE.md) |
 | L-CL-14 Coque Outdoor (carte dominante, panneau à crans, couches, modes), kit v2.0 | `40d4f8a` | aucun | aucune ; contrat [HANDOFF-CLAUDE-OUTDOOR-SHELL](docs/cursor/HANDOFF-CLAUDE-OUTDOOR-SHELL.md) |
 | L-CL-15 Synchronisation Santé d'un coup d'œil (« à jour » périmé, CL-17), kit v2.1 | `edaed81` | aucun | aucune ; contrat [HANDOFF-CLAUDE-SANTE-SYNC](docs/cursor/HANDOFF-CLAUDE-SANTE-SYNC.md) |
-| L-CL-16 « Changer ma séance » sans assistant, kit v2.2 | à inscrire | aucun | aucune ; contrat [HANDOFF-CLAUDE-CHANGER-SEANCE](docs/cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md) ; capacité moteur demandée à Mistral Sport |
+| L-CL-16 « Changer ma séance » sans assistant, kit v2.2 | `353ceab` | aucun | aucune ; contrat [HANDOFF-CLAUDE-CHANGER-SEANCE](docs/cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md) ; capacité moteur demandée à Mistral Sport |
+| L-CL-17 Illustrations : planches redessinées avec le personnage 2027 (35 exercices, CL-18), kit v2.3 | à inscrire | aucun | aucune ; méthode [HANDOFF-CLAUDE-ILLUSTRATIONS](docs/cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
@@ -68,8 +69,8 @@ Un descendant n'hérite d'aucun verdict.
 
 Direction propriétaire : garder Aujourd'hui ; Outdoor à carte dominante (fait : L-CL-14) ; état de synchronisation
 Santé (fait : L-CL-15 ; la cause des lectures qui n'aboutissent pas reste à Cursor) ; « Changer ma séance »
-(fait côté écran : L-CL-16 ; moteur Mistral, raccord Cursor) ; cartes de mesures Santé ; langage d'illustration des
-exercices généralisé ; finition (profondeur, moins de texte permanent, transitions). Les images Samsung Health et AllTrails reçues sont des **références**, pas des captures de la
+(fait côté écran : L-CL-16 ; moteur Mistral, raccord Cursor) ; illustrations (premier lot : L-CL-17, 35 exercices) ;
+restent : cartes de mesures Santé, finition (profondeur, moins de texte permanent, transitions). Les images Samsung Health et AllTrails reçues sont des **références**, pas des captures de la
 bêta ; le diagnostic écran par écran attend les captures réelles.
 
 ## Tâches de reprise

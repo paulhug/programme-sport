@@ -144,4 +144,10 @@ object Equipment2027 {
     fun mat(y: Float, x0: Float, x1: Float, c: Colors, ops: MutableList<DrawOp>) {
         ops += DrawOp.FillPath(Smooth.roundRect(Vec((x0 + x1) / 2, y - 5f), x1 - x0, 10f, 5f), Fill.Solid(c.mat))
     }
+
+    /** Mur vu de profil : un pan uni du sol au haut du cadre, arête nette côté corps (planches « au mur »). */
+    fun wall(x: Float, top: Float, floorY: Float, c: Colors, ops: MutableList<DrawOp>) {
+        ops += DrawOp.FillPath(rect(x, top, x + 42f, floorY + 3f), Fill.Solid(c.mat))
+        ops += DrawOp.StrokePath(com.programmesport.anatomy.VectorPath.of(listOf(com.programmesport.anatomy.PathCommand.MoveTo(x, top), com.programmesport.anatomy.PathCommand.LineTo(x, floorY))), c.frame, 2f, 0.8f)
+    }
 }

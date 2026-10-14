@@ -103,7 +103,7 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             }
             // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
             if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
-            else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
+            else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr) }
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
             if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
             // Pédagogie 2027 (PEDAGOGY-2027 §8 à §10) : dose de la séance, ce que l'exercice demande (et sa carte des
@@ -445,7 +445,7 @@ val ExerciseSketches: Map<String, ExerciseSketch> =
     completeSketches(BaseSketches + additionalSketches(BaseSketches))
 
 @Composable
-fun SketchCard(sketch: ExerciseSketch) {
+fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: String? = null) {
     var phase by rememberSaveable { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     var enlarged by remember { mutableStateOf(false) }
@@ -461,6 +461,14 @@ fun SketchCard(sketch: ExerciseSketch) {
         }
     }
     val text = sketch.sequence[phase].text
+    // Langage 2027 (L-CL-17) : la planche redessinée avec le personnage des guides quand son décor est converti.
+    val figure2027 = exerciseId != null && SketchFigureCache.covers(exerciseId)
+    @Composable
+    fun drawing(p: Int, modifier: Modifier) {
+        if (figure2027) SketchFigure2027(exerciseId!!, nameFr ?: exerciseId, modifier, thumbnail = false,
+            focus = SketchFigureCache.focusOf(sketch, p)) { SketchDrawing(sketch, p, modifier) }
+        else SketchDrawing(sketch, p, modifier)
+    }
     @Composable
     fun controls() {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -484,14 +492,16 @@ fun SketchCard(sketch: ExerciseSketch) {
         Text("L’atelier du mouvement", style = MaterialTheme.typography.titleLarge)
         Text(sketch.view, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->
-            SketchDrawing(sketch, visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
+            drawing(visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
         }
         controls()
         if (sketch.backdrop == "scap") {
             Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
             Text("La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre.",
                 style = MaterialTheme.typography.bodySmall)
-        } else Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
+        } else if (figure2027) Text("Position de départ en transparence · muscles en couleur : principal, secondaire, stabilisateur.",
+            style = MaterialTheme.typography.labelSmall)
+        else Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
         Text("Positions clés illustrées. Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -500,7 +510,7 @@ fun SketchCard(sketch: ExerciseSketch) {
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Mouvement en grand", style = MaterialTheme.typography.titleLarge)
-                    SketchDrawing(sketch, phase, Modifier.fillMaxWidth().height(380.dp))
+                    drawing(phase, Modifier.fillMaxWidth().height(380.dp))
                     controls()
                     TextButton({ enlarged = false; playing = false }) { Text("Revenir à la fiche") }
                 }
@@ -518,6 +528,8 @@ internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modi
     if (ExplorerGuides.has(exerciseId)) GuideThumbnail2027(exerciseId, modifier) {
         if (sketch != null) SketchDrawing(sketch, 0, modifier)
     }
+    else if (sketch != null && SketchFigureCache.covers(exerciseId))
+        SketchFigure2027(exerciseId, "Illustration du geste", modifier, thumbnail = true, focus = 1) { SketchDrawing(sketch, 0, modifier) }
     else if (sketch != null) SketchDrawing(sketch, 0, modifier)
     else Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Box(contentAlignment = Alignment.Center) {
@@ -528,7 +540,7 @@ internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modi
 }
 
 @Composable
-private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier) {
+internal fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier) {
     val body = sketch.sequence[phase].pose
     val apparatus = (sketch.sequence[phase].apparatus ?: sketch.backdrop).split('|').toSet()
     val dark = MaterialTheme.colorScheme.surface.luminance() < .2f

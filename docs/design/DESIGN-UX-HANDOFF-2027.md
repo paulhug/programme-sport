@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v2.2 (2026-10-14)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v2.3 (2026-10-14)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v2.2 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v2.3 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -141,6 +141,7 @@ du titre et de la première ligne du sous-titre (v1.6, CL-13).
 | `HealthSeriesChart` · `HealthDaysChart` (+ hypnogramme, régularité, tension, semaines) | `HealthCharts2027.kt:121` · `:194` | **graphes-instruments** : toucher/glisser = observation réelle, actions TalkBack | marges mesurées (`chartPx`), dates sans chevauchement (`drawXLabel`) |
 | `OutdoorShell2027` · `MapFab` · `OutdoorSearchField2027` · `RouteModePicker2027` · `RouteSummary2027` · `OutdoorRouteActions2027` · `MapLayersSheet2027` | `OutdoorShell2027.kt` | **coque Outdoor** : carte plein écran, panneau à trois crans (aperçu, moitié, déplié), boutons ronds de carte, couches | la carte n'est jamais un bloc dans une page ; réglages rares dans les couches ou la recherche, jamais sur l'arrivée ([contrat](../cursor/HANDOFF-CLAUDE-OUTDOOR-SHELL.md)) |
 | Profil Outdoor, courbes Progrès | `OutdoorRoute2027.kt`, `Progress2027.kt`, `ProgressRhythm2027.kt` | profil-instrument, lignes comparables, régularité | même grammaire |
+| `SketchFigure2027` · `SketchRig2027` | `SketchFigure2027.kt`, `exercise-visual-2027/…/SketchRig2027.kt` | planche de poses redessinée avec le personnage 2027 (fiche et vignette) | os canoniques, contacts tenus, aucune pédagogie ajoutée ; décors convertis seulement, sinon la planche d'origine ([méthode](../cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md)) |
 | `ExerciseExplorer2027` · `Movement3DEntry2027` | `ExerciseExplorer2027.kt:99` · `Movement3D2027.kt:126` | explorateur 2D, 3D des guides | ne pas reconstruire le moteur anatomique |
 | `GlobalSearch2027` | `GlobalSearch2027.kt:47` | recherche globale | — |
 | Mouvement / haptique | `rememberSportMotion()` `SignatureV2.kt:59`, `rememberForegroundMotion()` `ForegroundAnimation.kt:8`, `LocalSportHaptics` `SignatureV2.kt:56` | interrupteurs uniques | tout composant animé les lit |
@@ -438,3 +439,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v2.0 | 2026-10-14 | Redressement visuel après la bêta 0.46 (Galaxy) — premier lot : **coque Outdoor** à carte dominante ([HANDOFF](../cursor/HANDOFF-CLAUDE-OUTDOOR-SHELL.md)), composants §5, couches à onglets, modes Boucle · A → B · Étapes, actions empilées à grand texte. **Règle** : sur une carte, l'arrivée ne montre que la recherche, les modes et les boutons de carte ; tout réglage rare est rangé (couches, recherche, détail), jamais supprimé. **Impacts** : `RoutePlannerScreen` (Cursor) devient l'hôte de la coque ; moteurs, hors ligne, gestes et caméra inchangés |
 | v2.1 | 2026-10-14 | Synchronisation Santé ([HANDOFF](../cursor/HANDOFF-CLAUDE-SANTE-SYNC.md)) : **défaut** de la bêta (« À jour » neuf jours après la dernière lecture, CL-17) corrigé par l'état `STALE` ; **composant** `HealthSyncGlance2027` (§5) et **règle** : un état de synchronisation se lit en quatre faits fixes (réussite, tentative et son résultat, attente, automatique), jamais « à jour » au-delà de 36 h. **Impacts** : accueil Santé (paramètre `syncGlance`, raccord Cursor), page de synchronisation ; lecteur et planification inchangés |
 | v2.2 | 2026-10-14 | « Changer ma séance » sans assistant ([HANDOFF](../cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md)) : **composant** `SessionSwitch2027` et scène `SessionSwitch` (§5). **Règle** : un choix guidé = une question par écran, des tuiles ≥ 72 dp, le fil des réponses toujours visible, la sortie sans rien changer toujours à un toucher, un choix indisponible dit sa raison. **Impacts** : Aujourd'hui (action à raccorder, Cursor) ; moteur : `switchCatalog` / `switchProposal` demandés à Mistral Sport |
+| v2.3 | 2026-10-14 | Langage d'illustration généralisé, premier lot ([HANDOFF](../cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md)) : **composant** `SketchFigure2027` (§5), 35 exercices redessinés avec le personnage des guides (CL-18). **Règle** : un seul langage de figure dans l'application ; une conversion qui ne dit plus le geste de sa planche est écartée, jamais montrée. Synthèse du redressement : [REDRESSEMENT-BETA-046](REDRESSEMENT-BETA-046.md). **Impacts** : fiches et vignettes d'exercice (bibliothèque, séance, Aujourd'hui) ; guides, anatomie et pédagogie inchangés |

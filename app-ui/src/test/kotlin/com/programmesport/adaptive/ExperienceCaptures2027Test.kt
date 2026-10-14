@@ -160,6 +160,40 @@ class ExperienceCaptures2027Test {
     @Test fun switchProposal() = switch("switch-proposal-411-100", false, 1f, 411, com.programmesport.experience.training.SwitchChoice("strength", "full", 45), SessionSwitchDemo.ready)
     @Test fun switchProposalDark200() = switch("dark-switch-proposal-360-200", true, 2f, 360, com.programmesport.experience.training.SwitchChoice("strength", "full", 45), SessionSwitchDemo.ready)
 
+    // ------------------------------------------------------------------ L-CL-17 planches redessinées avec le personnage 2027
+
+    /** Planche d'origine (à gauche) et figure 2027 (à droite), exercice par exercice, rendues hors fil comme dans l'app. */
+    private fun sketches(name: String, ids: List<String>, dark: Boolean) {
+        val theme = dark
+        ids.forEach { id -> SketchFigureCache.get(SketchFigureCache.Key(id, theme, false)) }
+        page(1f, dark, 411) {
+            Column(Modifier.padding(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                ids.forEach { id ->
+                    androidx.compose.material3.Text(id, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                        SketchDrawing(ExerciseSketches.getValue(id), 1, Modifier.width(196.dp).height(147.dp))
+                        SketchFigure2027(id, id, Modifier.width(196.dp).height(147.dp), false) {}
+                    }
+                }
+            }
+        }
+        repeat(10) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag("capture").save(name)
+    }
+
+    private val covered by lazy { ExerciseSketches.keys.filter(SketchFigureCache::covers).sorted() }
+    private fun sketchPage(k: Int, dark: Boolean = false) = sketches("sketch2027-$k", covered.drop(8 * k).take(8), dark)
+    @Test fun sketches0() = sketchPage(0)
+    @Test fun sketches1() = sketchPage(1)
+    @Test fun sketches2() = sketchPage(2)
+    @Test fun sketches3() = sketchPage(3)
+    @Test fun sketches4() = sketchPage(4, dark = true)
+    @Test fun sketchesCount() {
+        println("SKETCH2027 covered=${covered.size} of ${ExerciseSketches.size}: $covered")
+        println("SKETCH2027 postures=" + ExerciseSketches.keys.filter { com.programmesport.visual.SketchRig2027.settingOf(ExerciseSketches.getValue(it).backdrop) != null }
+            .groupBy { SketchFigureCache.posture(it) }.mapValues { it.value.sorted() })
+    }
+
     // ------------------------------------------------------------------ L-CL-13 fidélité du journal
 
     private fun recent(name: String, dark: Boolean) {

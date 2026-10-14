@@ -310,7 +310,11 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
 
     private fun label(id: StructureId) = taxonomy[id].let { it.commonFr ?: it.labelFr }
 
-    private fun roleOf(r: MuscleRole) = when (r) {
+    /** Muscles principaux d'un exercice, en mots du lexique (vide sans entrée d'anatomie). */
+    fun primaryNamesFr(exerciseId: String): List<String> =
+        anatomy[exerciseId]?.muscles?.filterValues { it == MuscleRole.PRIMARY }?.keys?.map { label(it) }.orEmpty()
+
+    internal fun roleOf(r: MuscleRole) = when (r) {
         MuscleRole.PRIMARY -> HighlightRole.PRIMARY
         MuscleRole.SECONDARY -> HighlightRole.SECONDARY
         MuscleRole.STABILIZER -> HighlightRole.STABILIZER
