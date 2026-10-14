@@ -2,6 +2,7 @@
 
 14 octobre 2026. Dépôt `paulhug/programme-sport`.
 Branche : `cursor/session-change-guards-bf5f`.
+Commit : `35f1b0631d8ebaf241fae46583ecd0dd29a7258c`.
 Base : `origin/chatgpt/samsung-health-android-043` à `2aab24c8d97e6ef6d046e3bfff6079130a221dd9`.
 Le raccord déjà admis est la PR #80 (`db13d62107f7b9136bd5cd28163b70fe57d5f5cf`), noté par `2aab24c8`. Ce lot ne le remplace pas : il ajoute les trois garanties qui manquaient.
 
