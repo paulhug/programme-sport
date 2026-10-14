@@ -117,6 +117,42 @@ Aucune signature ne change.
 **Raccord demandé** : `syncGlance` (L-CL-15) passé à `Health2027` (N3). Avec un aperçu en attente, la carte en tête
 dit « 49 éléments à vérifier » et mène à la vérification : c'est l'action qui débloque toutes les lectures.
 
+## 2 quater. Accueil Santé terminé (L-CL-21)
+
+**Report (CL-22, code Claude)**. Fichiers et changements :
+
+| Fichier | Changement |
+| --- | --- |
+| `experience-2027/…/health/HealthHome.kt` | Nouveaux types `SourceReadKind`, `SourceRead` ; `HealthHomeInputs.reads` (défaut vide) ; `HomeObject.Lines.trendNoteFr` (défaut nul) ; courbe du poids arrêtée à sa dernière pesée et note ; tête sans cause inventée |
+| `experience-2027/…/health/HealthCatalog.kt` | « Température cutanée minimale / maximale fournie » |
+| `experience-2027/…/health/HealthBrief.kt` | « N mesures sans nouvelles » (la note de lecture n'est plus comptée) |
+| `app-ui/…/HealthReading2027.kt` | `readStatus` rend `List<SourceRead>` ; `readKind(HealthCoverageReadState)` |
+| `app-ui/…/Health2027.kt` | `SanteGroupHeader` (« Tout voir », tag `health-family-<FAMILLE>`) ; lignes sans source ; « Autres familles » seulement pour les familles absentes ; mention médicale unique (`SANTE_BOUNDARY_FR`) ; détail : surtitre famille, source `health-metric-source` |
+| `app-ui/…/HealthBrief2027.kt` | `showBoundary` (défaut vrai), faux sur l'accueil ; filet dessiné (`drawBehind`) au lieu d'une hauteur intrinsèque, ce qui supprime la troncature à 200 % |
+| `app-ui/…/Health2027.kt` (suite) | `SanteBigValue` : hauteur de ligne libre (unité repliée à 200 %) |
+| `app-ui/src/samsungTest/…/Health2027JourneyTest.kt` | trois parcours : accueil réel, 320 dp × 200 %, accueil vide |
+
+Compatibilité :
+- `readStatusFr` (texte libre) reste accepté, mais il ne permet plus d'affirmer une cause.
+- Les tags `health-family-<FAMILLE>` gardent leur sens : un seul nœud par famille (en-tête du groupe, ou ligne « Autres familles »).
+
+**Raccords demandés à Cursor** (sans toucher aux connecteurs ni à la synchronisation) :
+1. **Autorisation retirée.**
+   - Ajouter `SourceRead(<source>, PERMISSION)` à `reads` quand `SyncFacts` signale une perte d'autorisation pour une source.
+   - La couverture ne la calcule pas ; sans ce raccord, l'accueil n'en dit rien, et ne dit rien de faux.
+2. **Si la couverture gagne un état**, le traduire dans `HealthReading2027.readKind`. Un état non traduit reste `UNKNOWN`, et donc sans cause affirmée.
+3. **`syncGlance` (N3)** reste demandé. La tête et la carte disent alors la même cause, et la carte porte l'action.
+4. **Galaxy.**
+   - Vérifier la tête sur l'état réel : aperçu Samsung à vérifier et Health Connect interrompu donnent « …un aperçu de vos sources attend votre vérification, et une autre lecture est interrompue. »
+   - Vérifier aussi la note de courbe avec les vraies pesées, « Tout voir » avec TalkBack, et l'accueil à la plus grande police.
+
+**Critères d'acceptation** :
+- « attend » n'apparaît jamais sans un aperçu `REVIEW` ;
+- aucune ligne de mesure ne répète sa source ;
+- la mention médicale apparaît une fois par page ;
+- une courbe qui s'arrête dit depuis quand et pourquoi ;
+- la valeur, la date et la source d'une ligne sont celles du détail qu'elle ouvre.
+
 ## 3. Preuves (ce lot)
 
 | Test | Niveau | Résultat |

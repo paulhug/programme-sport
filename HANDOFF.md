@@ -48,6 +48,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-18 Bêta réelle : diagnostic des captures Galaxy, correctifs P0 (CL-19), kit v2.4 | `43c204c` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) (N1 à N7) |
 | L-CL-19 Complément Santé (photos) : aperçu en attente dit, sources nommées, Forme et capacités (CL-20) | `91192f5` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 bis](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
 | L-CL-20 Accueil Santé réel : tête qui nomme l'attente, valeur la plus récente, silences en jours, manques dépliables (CL-21) | `3bacf32` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 ter](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
+| L-CL-21 Accueil Santé terminé : cause de lecture typée, source dite une fois, courbe arrêtée et dite, « Tout voir », mention unique (CL-22) | `à venir` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 quater](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
 
 Un descendant n'hérite d'aucun verdict.
 

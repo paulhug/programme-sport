@@ -143,17 +143,59 @@ Une photo de détail SpO₂.
 | H3 | **Poids 82,5 kg « le 16 sept. »** et « Poids : aucune mesure depuis 28 j », alors qu'une pesée du 3 oct. existe (Progrès › Corps la montre) | La ligne prenait la série la plus fournie (la balance), pas la mesure la plus récente | La valeur montrée est la plus récente, toutes sources confondues, avec sa source ; la série la plus fournie reste celle des tendances. Le silence part de la dernière mesure | **Corrigé** (CL-21), test sur le cas |
 | H4 | « Fréquence cardiaque détaillée — La journée d'aujourd'hui » proposée alors que rien n'est reçu depuis le 5 oct. | Libellé et cible fixes | « Dernière journée mesurée : 5 oct. », qui ouvre cette journée-là | **Corrigé** (CL-21) |
 | H5 | Valeurs en chasse fixe (« 34,4 °C », « 82 bpm »), aspect terminal | `santeMono` | Police de l'application, demi-gras, chiffres tabulaires | **Corrigé** (CL-21) |
-| H6 | Chaque ligne répète « Samsung Health · Samsung direct · +4 autres sources » | Gabarit des lignes | La date seule sous la valeur ; la source et les autres sources dans le détail (le détail SpO₂ le fait déjà) | Claude, lot suivant |
-| H7 | « Température cutanée min. (source) » | Libellé du catalogue | « Température cutanée, minimum de la nuit » ; « (source) » ne dit rien à l'utilisateur | Claude, lot suivant (catalogue) |
-| H8 | Graphe Corps du 14 sept. au 12 oct. : trois points, puis trois semaines hachurées | Fenêtre fixe de 5 semaines | L'absence hachurée reste (vérité). La fenêtre s'arrête à la dernière mesure + 7 j, avec « aucune pesée depuis le … » en légende | Claude, lot suivant |
-| H9 | « Fondé sur : séances · 13 silences dans vos sources » ; mention « pas un avis médical » **deux fois** (brief et bas de page) | Textes | « 13 mesures sans nouvelles » ; une seule mention | Claude, lot suivant |
-| H10 | « Explorer » relance les familles déjà montrées au-dessus | Composition | Explorer en pastilles horizontales sous la recherche, ou retiré quand toutes les familles sont déjà affichées | Claude, lot suivant |
-| H11 | Détail SpO₂ : surtitre « SAMSUNG HEALTH · SAMSUNG DIRECT » en rouge capitales ; pastilles de période coupées au bord | Style ; défilement horizontal | Surtitre neutre (source en gris) ; la coupure au bord indique le défilement, à garder | Claude, lot suivant (mineur) |
+| H6 | Chaque ligne répète « Samsung Health · Samsung direct · +4 autres sources » | Gabarit des lignes | La date seule sous la valeur ; la source et les autres sources dans le détail (le détail SpO₂ le fait déjà) | **Corrigé** (CL-22) |
+| H7 | « Température cutanée min. (source) » | Libellé du catalogue | « Température cutanée, minimum de la nuit » ; « (source) » ne dit rien à l'utilisateur | **Corrigé** (CL-22) |
+| H8 | Graphe Corps du 14 sept. au 12 oct. : trois points, puis trois semaines hachurées | Fenêtre fixe de 5 semaines | L'absence hachurée reste (vérité). La fenêtre s'arrête à la dernière mesure + 7 j, avec « aucune pesée depuis le … » en légende | **Corrigé** (CL-22) |
+| H9 | « Fondé sur : séances · 13 silences dans vos sources » ; mention « pas un avis médical » **deux fois** (brief et bas de page) | Textes | « 13 mesures sans nouvelles » ; une seule mention | **Corrigé** (CL-22) |
+| H10 | « Explorer » relance les familles déjà montrées au-dessus | Composition | Explorer en pastilles horizontales sous la recherche, ou retiré quand toutes les familles sont déjà affichées | **Corrigé** (CL-22) |
+| H11 | Détail SpO₂ : surtitre « SAMSUNG HEALTH · SAMSUNG DIRECT » en rouge capitales ; pastilles de période coupées au bord | Style ; défilement horizontal | Surtitre neutre (source en gris) ; la coupure au bord indique le défilement, à garder | **Corrigé** (CL-22) |
 
 **À vérifier sur Galaxy** :
 - comportement de la restauration de navigation (traité côté Android, hors de ce diagnostic) ;
 - la ligne de poids après report de CL-21 ;
 - la lecture TalkBack de la tête et de « Voir les N autres manques ».
+
+## 5 quater. Accueil Santé terminé (L-CL-21, CL-22)
+
+Ce qui a changé par rapport aux réponses écrites en §5 ter, et pourquoi c'est meilleur :
+
+| # | Réponse livrée | Écart avec §5 ter |
+| --- | --- | --- |
+| H1 (reprise) | La tête ne dit « attend » que pour un aperçu à vérifier. L'état de lecture arrive **typé** (`SourceRead`, `SourceReadKind`) et non plus en texte libre. Interrompue, annulée, échouée, partielle, en cours, autorisation retirée : chaque cas a sa phrase. Inconnu ou texte libre : « Rien de nouveau depuis le 5 octobre. », sans cause | En CL-21, tout texte d'état produisait « la lecture de vos sources attend », y compris une interruption |
+| H6 | Lignes : la date seule. La source est dite **une fois** dans l'en-tête du groupe (« 2 sources, nommées dans chaque mesure » s'il y en a plusieurs). Le détail la nomme sous le titre, avec ses autres sources | — |
+| H7 | « Température cutanée minimale fournie » / « maximale fournie » : le vocabulaire de l'Assistant et de « Durée de sommeil fournie » | « minimum de la nuit » écarté : la période du minimum n'est pas connue, la dire serait inventer |
+| H8 | La courbe suit la source de la valeur montrée si elle a deux pesées, sinon la plus fournie. Si sa dernière pesée a plus de 7 jours, la fenêtre s'arrête 3 jours après elle. La note sous la courbe dit : sa source, « Aucune pesée de cette source depuis le 16 septembre (28 jours) : la courbe s'arrête à sa dernière mesure », et d'où vient la valeur plus récente montrée dessous | La note nomme aussi la source de la courbe : sans elle, la courbe d'une balance à côté d'une valeur d'une autre source se contredisait |
+| H9 | Brief : « 13 mesures sans nouvelles, détaillées plus bas » (la note de lecture n'est plus comptée). Mention médicale **une fois**, en bas de page, avec « parlez-en à un professionnel » | — |
+| H10 | Chaque groupe porte « Tout voir » (sa famille, 48 dp, nom TalkBack). Explorer devient « Autres familles », et seulement pour les familles absentes au-dessus ; il disparaît s'il n'en reste aucune | Mieux que des pastilles : l'accès à la famille est là où on regarde le groupe |
+| H11 | Détail : surtitre = la famille dans sa couleur ; la source en gris sous le titre. Pastilles de période inchangées | — |
+
+**Trouvés à la relecture des rendus (320 dp × 200 %), corrigés dans ce lot** :
+- l'en-tête de groupe coupait les mots (« MOUVE-MENT », « Samsun-g ») : le titre et « Tout voir » passent l'un sous l'autre (`LabelAndTrailing`), et la note prend toute la largeur ;
+- le brief coupait sa dernière ligne (« sans autre… ») : le filet mesurait une hauteur intrinsèque fausse. Il est désormais dessiné ;
+- une grande valeur repliée (« 58 / bpm au / repos ») gardait la hauteur de ligne du grand nombre ;
+- « Ce qui a changé » : « : Plus haute » devient « : plus haute ».
+
+**Écart laissé (P2)** : le groupe s'appelle « Cœur » (ou « Mouvement ») sur l'accueil, mais « Cardio » (ou « Activité ») sur la page de famille et dans le surtitre du détail. Il faut choisir un seul nom par famille. Ce choix touche la page de famille et ses parcours, donc il fera l'objet d'un lot à part.
+
+**Cohérence du même fait d'un écran à l'autre** :
+
+| Fait | Accueil | Détail (ouvert depuis la ligne) | Famille | Progrès |
+| --- | --- | --- | --- | --- |
+| Valeur | la plus récente, toutes sources | même série que la ligne → même valeur (test) | une section par source, « Aussi fournie par… » | journal confirmé (`Observation`) : autre registre |
+| Date | « le 3 oct. » | instant exact de la même mesure (test) | dates de section | date de l'observation |
+| Unité | `HealthCatalog.format` | idem | idem | unité du journal |
+| Source | en-tête du groupe, note de courbe | sous le titre, autres sources listées | en-tête de section | nom d'application (`sourceAppFr`, L-CL-19) |
+| Silences | « Poids : aucune mesure depuis 12 jours (dernière le 28 sept.) », depuis la dernière mesure toutes sources | — | hachures de la série | jours absents restent absents |
+| Provenance | « Mesure originale » depuis le détail | idem | idem | provenance du journal |
+
+**Reste hors de mon code (Cursor / Work)** :
+- Progrès lit le journal confirmé, Santé l'archive reçue. Une pesée lue mais pas encore confirmée existe donc dans Santé et pas dans Progrès : c'est la règle *lue / confirmée* (S2), pas une contradiction, à condition que l'écran le dise (S2).
+- Le cas « autorisation retirée » (`PERMISSION`) existe côté accueil. La couverture ne le calcule pas : Cursor le fournit depuis les faits de synchronisation (`SyncFacts`).
+
+**À vérifier sur Galaxy** :
+- la tête, sur l'état réel de lecture de la bêta (aperçu Samsung à vérifier, Health Connect interrompu) ;
+- la note de courbe avec les vraies pesées ;
+- « Tout voir » et sa lecture TalkBack.
 
 ## 6. Lots
 
@@ -165,5 +207,6 @@ Une photo de détail SpO₂.
 | L-CL-17 | Illustrations 2027, 35 exercices | livré |
 | L-CL-18 | Correctifs P0 réels CL-19 (P0-1 à P0-5) et ce diagnostic | livré `43c204c` |
 | L-CL-19 | Complément Santé (photos), CL-20 : S1, S6, S8, S10 ; contrats S2 à S5, S7 | livré `91192f5` |
-| **L-CL-20** | Accueil Santé réel, CL-21 : H1 à H5 | ce lot |
+| L-CL-20 | Accueil Santé réel, CL-21 : H1 à H5 | livré `3bacf32` |
+| **L-CL-21** | Accueil Santé terminé, CL-22 : H6 à H11, cause de lecture typée, cohérence accueil ↔ détail | ce lot |
 | Suivants | P1-2 page Données et sources ; cartes de mesures Santé ; P1-3, P1-5, P1-8 ; illustrations A2 | à venir |

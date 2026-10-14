@@ -293,7 +293,7 @@ class HealthEngineTest {
             at = now.minusDays(11).toInstant()) }
         val rest = HealthDemo.resting(40).filter { it.at.atZone(zone).toLocalDate() < today.minusDays(9) }
         val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), scale + newest + rest,
-            readStatusFr = "Samsung direct : lecture à confirmer"))
+            reads = listOf(SourceRead("Samsung direct", SourceReadKind.REVIEW))))
         val weight = scene.objects.filterIsInstance<HomeObject.Lines>().flatMap { it.lines }.single { it.key.metric == "weight" }
         assertEquals(PHONE, weight.key.sourceKey)
         assertEquals(1, weight.otherSources)
@@ -303,7 +303,112 @@ class HealthEngineTest {
         assertTrue(fc, Regex("depuis \\d+ jours \\(dernière ").containsMatchIn(fc))
         assertFalse("une seule source : non répétée", fc.contains(HealthDemo.WATCH_FR))
         assertFalse("jamais à la minute", fc.contains(" min"))
-        assertTrue(scene.headlineFr, scene.headlineFr.startsWith("Rien de nouveau depuis le ") && scene.headlineFr.endsWith("la lecture de vos sources attend."))
+        assertTrue(scene.headlineFr, scene.headlineFr.startsWith("Rien de nouveau depuis le ") &&
+            scene.headlineFr.endsWith(" : un aperçu de vos sources attend votre vérification."))
+    }
+
+    /**
+     * L-CL-21 : « attend » n'est dit que pour un aperçu à vérifier. Une interruption, un échec, une autorisation retirée
+     * ou un état inconnu ne deviennent jamais une attente ; sans cause connue, la tête date le silence et s'arrête là.
+     */
+    @Test fun theHeadlineNamesOnlyTheReadCauseThatIsKnown() {
+        val stale = HealthDemo.resting(40).filter { it.at.atZone(zone).toLocalDate() < today.minusDays(9) }
+        fun headline(vararg reads: SourceRead, legacy: String? = null) = HealthHomeComposer(zone)
+            .compose(HealthHomeInputs(now, today.minusDays(34), stale, readStatusFr = legacy, reads = reads.toList()))
+        val samsung = "Samsung direct"; val hc = "Health Connect"
+        val cases = mapOf(
+            SourceReadKind.REVIEW to "un aperçu de vos sources attend votre vérification",
+            SourceReadKind.PAUSED to "la lecture de vos sources est interrompue",
+            SourceReadKind.CANCELLED to "la lecture de vos sources est interrompue",
+            SourceReadKind.FAILED to "la dernière lecture a échoué",
+            SourceReadKind.PARTIAL to "la dernière lecture est partielle",
+            SourceReadKind.READING to "une lecture est en cours",
+            SourceReadKind.PERMISSION to "une autorisation de lecture est retirée",
+        )
+        cases.forEach { (kind, clause) ->
+            val h = headline(SourceRead(samsung, kind)).headlineFr
+            assertTrue("$kind : $h", h.startsWith("Rien de nouveau depuis le ") && h.endsWith(" : $clause."))
+            if (kind != SourceReadKind.REVIEW) assertFalse("$kind n'est pas une attente : $h", h.contains("attend"))
+        }
+        // Inconnu, texte libre ou rien : le silence est daté, aucune cause n'est affirmée.
+        listOf(headline(SourceRead(samsung, SourceReadKind.UNKNOWN)), headline(legacy = "Lecture à confirmer"), headline()).forEach {
+            assertTrue(it.headlineFr, Regex("^Rien de nouveau depuis le \\d+\u00A0[a-zéû]+\\.$").matches(it.headlineFr))
+        }
+        // Photo de la bêta : un aperçu Samsung à vérifier et Health Connect interrompu. La plus déterminante d'abord.
+        val both = headline(SourceRead(hc, SourceReadKind.PAUSED), SourceRead(samsung, SourceReadKind.REVIEW))
+        assertTrue(both.headlineFr, both.headlineFr.endsWith(" : un aperçu de vos sources attend votre vérification, et une autre lecture est interrompue."))
+        val note = both.missing.first()
+        assertEquals(NoteKind.READ, note.kind)
+        assertTrue(note.textFr, note.textFr.startsWith("Sources : Health Connect : lecture interrompue ; Samsung direct : aperçu lu, à vérifier."))
+        assertTrue(note.textFr, note.textFr.contains("suspendues jusqu'à votre vérification"))
+        assertFalse("sans aperçu, pas de suspension annoncée", headline(SourceRead(hc, SourceReadKind.PAUSED)).missing.first().textFr.contains("suspendues"))
+        // Des mesures du jour : la tête les dit, aucune cause n'est plaquée dessus.
+        val fresh = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(40), reads = listOf(SourceRead(samsung, SourceReadKind.FAILED))))
+        assertTrue(fresh.headlineFr, fresh.headlineFr.startsWith("Aujourd'hui : FC au repos"))
+    }
+
+    /**
+     * L-CL-21 (H8) : la courbe du poids s'arrêtait trois semaines avant aujourd'hui sur un long hachuré. Elle s'arrête
+     * à sa dernière pesée (+ 3 jours) et le dit ; elle nomme sa source ; une valeur plus récente d'une autre source est
+     * dite. Aucun point n'est ajouté, aucune absence n'est tue.
+     */
+    @Test fun theWeightCurveStopsAtItsLastWeighInAndSaysSo() {
+        val scale = HealthDemo.weight().filter { it.at.atZone(zone).toLocalDate() <= today.minusDays(25) }
+        val newest = scale.last().let { it.copy(revision = it.revision + "-p", sourceKey = PHONE, source = HealthDemo.PHONE_FR, at = now.minusDays(11).toInstant()) }
+        val body = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), scale + newest))
+            .objects.filterIsInstance<HomeObject.Lines>().single { it.family == HealthFamily.BODY }
+        val trend = requireNotNull(body.trend)
+        assertEquals(scale.first().sourceKey, trend.key.sourceKey)
+        val inWindow = scale.filter { it.at.atZone(zone).toLocalDate() >= today.minusDays(34) }
+        assertEquals("aucun point ajouté", inWindow.size, trend.stats!!.count)
+        val lastDay = scale.maxOf { it.at }.atZone(zone).toLocalDate()
+        assertEquals(lastDay.plusDays(4).atStartOfDay(zone).toInstant(), trend.window.until)
+        val note = requireNotNull(body.trendNoteFr)
+        assertTrue(note, note.startsWith("Courbe : ${scale.first().source}."))
+        assertTrue(note, note.contains("Aucune pesée de cette source depuis le ") && note.contains("la courbe s'arrête à sa dernière mesure"))
+        assertTrue(note, note.contains("vient de ${HealthDemo.PHONE_FR}"))
+        assertTrue("la description lit la note", body.descriptionFr.contains("Aucune pesée de cette source"))
+        // Pesées récentes : courbe jusqu'à aujourd'hui, seule la source est dite.
+        val recent = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.weight()))
+            .objects.filterIsInstance<HomeObject.Lines>().single { it.family == HealthFamily.BODY }
+        assertEquals(today.plusDays(1).atStartOfDay(zone).toInstant(), recent.trend!!.window.until)
+        assertEquals("Courbe : ${scale.first().source}.", recent.trendNoteFr)
+        // Une seule pesée : pas de courbe.
+        val one = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), listOf(newest)))
+            .objects.filterIsInstance<HomeObject.Lines>().single { it.family == HealthFamily.BODY }
+        assertNull(one.trend); assertNull(one.trendNoteFr)
+    }
+
+    /** L-CL-21 : le même fait ne change pas d'un écran à l'autre (accueil → détail ouvert depuis la ligne). */
+    @Test fun aHomeLineAndTheDetailItOpensTellTheSameFact() {
+        val scale = HealthDemo.weight().filter { it.at.atZone(zone).toLocalDate() <= today.minusDays(25) }
+        val newest = scale.last().let { it.copy(revision = it.revision + "-p", sourceKey = PHONE, source = HealthDemo.PHONE_FR, at = now.minusDays(11).toInstant()) }
+        val values = scale + newest + HealthDemo.resting(40)
+        val home = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), values))
+        val lines = home.objects.flatMap { o -> when (o) { is HomeObject.Lines -> o.lines; is HomeObject.Heart -> listOfNotNull(o.resting) + o.others; else -> emptyList() } }
+        assertTrue(lines.isNotEmpty())
+        lines.forEach { line ->
+            // L'accueil ouvre la ligne en MOIS (mesures ponctuelles et valeurs quotidiennes) jusqu'à aujourd'hui.
+            val detail = MetricDetailComposer(zone).compose(line.key, HealthPeriod.MONTH, today, now.toInstant(), values)
+            val shown = values.single { it.id == line.evidenceId }
+            assertEquals(line.labelFr, detail.titleFr)
+            assertEquals(shown.source, detail.sourceFr)
+            assertEquals(line.sourceFr, detail.sourceFr)
+            val latest = when (val c = detail.chart) {
+                is MetricChart.Points -> c.scene.stats!!.latest.let { it.valueFr to it.at }
+                is MetricChart.Days -> (c.scene.slots.last { it is DaySlot.Present } as DaySlot.Present).let { it.valueFr to null }
+            }
+            assertEquals("${line.labelFr} : même valeur", line.valueFr, latest.first)
+            latest.second?.let { assertEquals("${line.labelFr} : même instant", shown.at, it) }
+        }
+    }
+
+    @Test fun catalogueLabelsSpeakToThePerson() {
+        listOf("skin_temperature_min_source", "skin_temperature_max_source").forEach {
+            val label = HealthCatalog.spec(it).shortFr
+            assertFalse(label, label.contains("(source)") || label.contains("min.") || label.contains("max."))
+            assertTrue(label, label.endsWith("fournie"))
+        }
     }
 
     @Test fun severalSourcesForOneMetricAreCountedNeverAveraged() {
