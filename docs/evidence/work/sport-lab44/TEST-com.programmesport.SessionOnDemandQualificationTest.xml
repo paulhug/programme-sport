@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandQualificationTest" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-10-14T15:19:51.246Z" hostname="49241bb9f5af" time="0.238">
+  <properties/>
+  <testcase name="full body 45 without history states a shorter safe session honestly" classname="com.programmesport.SessionOnDemandQualificationTest" time="0.188">
+    <failure message="java.lang.AssertionError: durée 26 min pour un budget de 45 ; seuil entier budget/2 = 22 ; notice de sous-utilisation = false ; qualités MAIN = {wall_pushup=[core, push], squat=[core, legs], bridge=[core, legs], calf=[legs, mobility]} ; raisons = [Séance construite sur votre demande du jour : Musculation, 45 minutes disponibles., Volume fondé sur vos capacités démontrées : compléments de tronc et de mobilité ajoutés depuis le catalogue, filtrés par vos restrictions ; dose de référence du catalogue conservée sur les exercices sans exposition démontrée comparable. La durée demandée ne justifie jamais à elle seule une augmentation de volume., wall_pushup : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 4) ; aucune performance supposée., squat : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 4) ; aucune performance supposée., bridge : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 4) ; aucune performance supposée., calf : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 3) ; aucune performance supposée., Durée estimée 26 min pour un budget de 45 min : les prescriptions sûres du catalogue et vos restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui., Couverture incomplète assumée : aucun mouvement de tirage ne peut être travaillé de façon sûre dans ce contexte (aucun tirage modéré sans matériel dans le catalogue, barre ou exposition de tractions absente). La séance reste un Full Body partiel — poussée, jambes, chaîne postérieure, mollets — et ne se présente pas comme équilibrée en tirage., Objectif run · Référence à construire : le travail difficile ou spécifique reste suspendu jusqu'à une exposition réelle compatible., Le programme de fond et vos objectifs restent inchangés : cette proposition n'est ni une activité réalisée, ni un changement de priorité sportive., La séance initialement prévue n'est ni enregistrée comme réalisée, ni marquée manquée : rien à rattraper.]" type="java.lang.AssertionError">java.lang.AssertionError: durée 26 min pour un budget de 45 ; seuil entier budget/2 = 22 ; notice de sous-utilisation = false ; qualités MAIN = {wall_pushup=[core, push], squat=[core, legs], bridge=[core, legs], calf=[legs, mobility]} ; raisons = [Séance construite sur votre demande du jour : Musculation, 45 minutes disponibles., Volume fondé sur vos capacités démontrées : compléments de tronc et de mobilité ajoutés depuis le catalogue, filtrés par vos restrictions ; dose de référence du catalogue conservée sur les exercices sans exposition démontrée comparable. La durée demandée ne justifie jamais à elle seule une augmentation de volume., wall_pushup : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 4) ; aucune performance supposée., squat : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 4) ; aucune performance supposée., bridge : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 4) ; aucune performance supposée., calf : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 3) ; aucune performance supposée., Durée estimée 26 min pour un budget de 45 min : les prescriptions sûres du catalogue et vos restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui., Couverture incomplète assumée : aucun mouvement de tirage ne peut être travaillé de façon sûre dans ce contexte (aucun tirage modéré sans matériel dans le catalogue, barre ou exposition de tractions absente). La séance reste un Full Body partiel — poussée, jambes, chaîne postérieure, mollets — et ne se présente pas comme équilibrée en tirage., Objectif run · Référence à construire : le travail difficile ou spécifique reste suspendu jusqu'à une exposition réelle compatible., Le programme de fond et vos objectifs restent inchangés : cette proposition n'est ni une activité réalisée, ni un changement de priorité sportive., La séance initialement prévue n'est ni enregistrée comme réalisée, ni marquée manquée : rien à rattraper.]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.SessionOnDemandQualificationTest.full body 45 without history states a shorter safe session honestly(SessionOnDemandQualificationTest.kt:130)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <testcase name="filterHardWork removes only the hard step that serves the suspended legs goal" classname="com.programmesport.SessionOnDemandQualificationTest" time="0.018"/>
+  <testcase name="a suspended legs goal keeps a recent pushup beside a moderate squat" classname="com.programmesport.SessionOnDemandQualificationTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
