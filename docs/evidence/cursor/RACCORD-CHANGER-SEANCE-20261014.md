@@ -1,5 +1,7 @@
 # Lot D — contrat de raccord « Changer ma séance »
 
+Suite, même jour : le moteur Lab 44 est qualifié et le bouton est raccordé. Lire `docs/evidence/cursor/CHANGER-SEANCE-20261014.md`. La durée libre 10..180 remplace la limite aux raccourcis 20/45/60/90, qui restent des questions. Ce document décrit le contrat d'alors ; il ne décrit plus l'état du bouton.
+
 14 octobre 2026. Dépôt `paulhug/programme-sport`. Branche `cursor/ux-session-switch-contract-bf5f`.
 Base : `4bc6892fe4fdd94bc5baca95ba0ef0552ef5649a` (lots A, B et C admis).
 Présentation Claude : `SessionSwitch` / `SessionSwitch2027` sur `claude/youthful-faraday-jfif52` (`5bc0cac4`), livraison L-CL-16.

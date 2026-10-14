@@ -836,6 +836,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onSaved()
         }
 
+    /**
+     * Écriture du journal seulement après « Commencer » sur une proposition déjà acceptée.
+     * Le programme et les objectifs ne sont pas modifiés. La consultation ne passe pas ici.
+     */
+    fun startOnDemand(session: Session, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
+        run(onError) {
+            require(onDemandStartAllowed(session)) {
+                "Cette proposition n'est pas un départ de séance à la demande encore vierge."
+            }
+            val snapshot = Snapshot(repo.current(), true)
+            val decision = Decision(
+                UUID.randomUUID().toString(),
+                session.started,
+                session.plan.id,
+                listOf("Séance à la demande commencée par une action explicite."),
+                applied = true,
+            )
+            repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
+            onSaved()
+        }
+
     fun annotateInterruption(sessionId: String,kind: SessionInterruptionKind) = run {
         try {
             repo.annotateInterruption(sessionId,SessionInterruption(UUID.randomUUID().toString(),System.currentTimeMillis(),kind))

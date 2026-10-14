@@ -137,6 +137,7 @@ internal fun Today2027(
 
     var declined by rememberSaveable { mutableStateOf(false) }
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
+    var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
     var retryCalculation by remember { mutableIntStateOf(0) }
     var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(60000); refreshTick = System.currentTimeMillis() } }
@@ -295,7 +296,7 @@ internal fun Today2027(
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
-                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch)
+                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) { sessionChangeOpen = true }
                     is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
                 }
@@ -320,11 +321,20 @@ internal fun Today2027(
     if (libraryOpen) editorial?.let { e ->
         EditorialLibraryDialog(e, favorites, toggleFavorite = { id -> perform(TodayEffect.ToggleFavorite(id)) }) { libraryOpen = false }
     }
+    if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
+        SessionChangeSheetContent(
+            pack = vm.pack,
+            facts = onDemandFacts(state, declined),
+            bodyweightOnly = withoutEquipment,
+            onClose = { sessionChangeOpen = false },
+            onStart = { session -> vm.startOnDemand(session) { sessionChangeOpen = false } },
+        )
+    }
     if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Changer ma séance", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }.padding(bottom = 4.dp))
-            Text("Réglages d'aujourd'hui. Aucune séance de remplacement n'est proposée.",
+            Text("Réglages d'aujourd'hui. Une autre séance se demande avec le bouton « Changer ma séance ».",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp).testTag("today-change-session-limit"))
             scene.actions.filter { it.id != QuickAction.Id.PERSONALIZE }.forEach { action ->
@@ -434,12 +444,12 @@ private fun EpigraphView(epigraph: Epigraph, favorite: Boolean, dispatch: (Today
 
 @Composable
 private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui: TodayUi, favorites: Set<String>, anatomy: TodayAnatomy?,
-    busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
+    busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit, openSessionChange: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
         HeroObject(page.hero, ui, anatomy, busy, motion, dispatch)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilledTonalButton({ dispatch(TodayEvent.OpenQuickActions) }, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
+            FilledTonalButton(openSessionChange, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
                 Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Changer ma séance")
             }
             actions.filter { it.active && it.id in setOf(QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }.forEach { action ->

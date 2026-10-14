@@ -38,7 +38,7 @@ sealed interface TodayEvent {
     data object TapHero : TodayEvent
     data object LongPressHero : TodayEvent
     data object DismissQuickActions : TodayEvent
-    /** « Changer ma séance » : la même feuille que l'appui long, ouverte par un bouton. Aucune séance de remplacement. */
+    /** Feuille des réglages du jour. Le bouton « Changer ma séance » ouvre le pont, pas cet événement. */
     data object OpenQuickActions : TodayEvent
     data class Quick(val id: QuickAction.Id) : TodayEvent
     data object ToggleWhy : TodayEvent
