@@ -9,6 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.healtharchive.*
@@ -511,5 +517,96 @@ class Health2027JourneyTest {
             compose.onNodeWithTag("health-history-source-$otherKey").assertIsSelected()
             assertEquals(setOf(older,current,other),data.current(Instant.parse(older.time.start),Instant.parse(other.time.end!!)).records.map {it.raw}.toSet())
         } finally {database.helper.close()}
+    }
+
+    // ——— Accueil Santé réel (bêta 0.46, L-CL-21) ———————————————————————————————————————————
+
+    /** Pesées d'une balance il y a 30, 28 et 26 jours, puis une pesée d'une autre source il y a 12 jours. Rien depuis. */
+    private fun staleWeights(data: HealthDataStore): RawHealthRecord {
+        fun weight(id: Int, daysAgo: Long, kg: Double, provider: String = "samsung_direct") =
+            EpisodeFixtures.record(id, "WeightRecord", buildJsonObject { put("weight", q(kg, "kg")) })
+                .let { it.copy(key = it.key.copy(provider = provider)) }
+                .copy(time = MeasureTime(today.minusDays(daysAgo).atTime(7, 30).atZone(zone).toInstant().toString()))
+        val newest = weight(204, 12, 80.5, "health_connect")
+        data.confirm(EpisodeFixtures.put(data, listOf(weight(201, 30, 82.0), weight(202, 28, 82.4), weight(203, 26, 82.2), newest)).id, true)
+        return newest
+    }
+    /** L'en-tête existe avant la scène (« Santé ») : on attend la phrase composée. */
+    private fun waitHome() {
+        waitTag("health-home-headline")
+        compose.awaitOrDump("la phrase de tête est composée", 20_000) { textOf("health-home-headline") != "Santé" }
+    }
+    private fun textOf(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = false).fetchSemanticsNode().config
+        .getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString(" ") { it.text }
+
+    @Test fun theRealHomeDatesItsSilenceNamesEachSourceOnceAndStopsTheCurveAtItsLastWeighIn() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        staleWeights(data)
+        try {
+            show(data)
+            waitHome()
+            // Aucun état de lecture connu ici : le silence est daté, aucune cause (« attend ») n'est inventée.
+            val headline = textOf("health-home-headline")
+            assertTrue(headline, headline.startsWith("Rien de nouveau depuis le ") && !headline.contains("attend"))
+            // Le poids montré est le plus récent, toutes sources confondues ; la ligne ne répète pas sa source.
+            compose.onNodeWithTag("health-line-weight").performScrollTo().assertTextContains("80,5 kg", substring = true)
+            val row = textOf("health-line-weight")
+            assertFalse(row, row.contains("Samsung") || row.contains("Health Connect") || row.contains("autre"))
+            // La courbe s'arrête à sa dernière pesée et le dit ; elle nomme sa source et celle de la valeur plus récente.
+            waitTag("health-home-trend-BODY")
+            val note = textOf("health-home-trend-note")
+            assertTrue(note, note.startsWith("Courbe : ") && note.contains("Aucune pesée de cette source depuis le ") && note.contains("vient de "))
+            // Une seule mention de la limite médicale, en bas de page.
+            assertEquals(1, compose.onAllNodesWithText("avis médical", substring = true).fetchSemanticsNodes().size)
+            // La famille montrée s'ouvre depuis son en-tête ; Explorer ne la répète pas.
+            assertEquals(1, compose.onAllNodesWithTag("health-family-BODY").fetchSemanticsNodes().size)
+            compose.onAllNodesWithText("Explorer").assertCountEquals(0)
+            // Le détail ouvert depuis la ligne dit la même valeur, la même source, sous un surtitre neutre.
+            tap("health-line-weight")
+            waitTag("health-metric-title")
+            compose.onNodeWithText("CORPS").assertExists()
+            val source = textOf("health-metric-source")
+            assertTrue(source, source.isNotBlank() && source != "Source inconnue")
+            tap("health-find-max"); readout().assertTextContains("80,5 kg", substring = true).assertTextContains(source, substring = true)
+            tap("health-back")
+            waitTag("health-family-BODY"); tap("health-family-BODY")
+            waitTag("health-family-title")
+        } finally { database.helper.close() }
+    }
+
+    @Test fun theHomeHoldsAt320dpAndTwiceTheFontSize() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        staleWeights(data)
+        try {
+            compose.setContent {
+                val d = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(d.density, 2f)) {
+                    MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                        Box(Modifier.width(320.dp)) { Health2027({}, {}, { _, _ -> }, data, clock = noon) }
+                    }
+                }
+            }
+            waitHome()
+            compose.onNodeWithTag("health-home-headline").assertIsDisplayed()
+            // Chaque cible reste touchable (≥ 48 dp) et atteignable par défilement, la note de courbe comprise.
+            val link = compose.onNodeWithTag("health-family-BODY").performScrollTo().assertIsDisplayed().fetchSemanticsNode()
+            assertTrue("cible ${link.size.height} px", with(compose.density) { link.size.height.toDp() } >= 48.dp)
+            compose.onNodeWithTag("health-home-trend-note").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("health-line-weight").performScrollTo().assertIsDisplayed().assertTextContains("80,5 kg", substring = true)
+            compose.onNodeWithText("avis médical", substring = true).performScrollTo().assertIsDisplayed()
+        } finally { database.helper.close() }
+    }
+
+    @Test fun anEmptyHomeInventsNothingAndOffersNoFamily() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        try {
+            show(data)
+            waitHome()
+            assertTrue(textOf("health-home-headline").startsWith("Aucune donnée de santé reçue depuis le "))
+            compose.onNodeWithText("vos mesures apparaîtront ici", substring = true).assertExists()
+            compose.onAllNodesWithText("Tout voir").assertCountEquals(0)
+            compose.onAllNodesWithText("Explorer").assertCountEquals(0)
+            compose.onAllNodesWithTag("health-home-trend-note").assertCountEquals(0)
+        } finally { database.helper.close() }
     }
 }

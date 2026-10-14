@@ -242,4 +242,31 @@ class HealthSyncTest {
         assertEquals("pas quotidiens", HealthSync.inSentence("Pas quotidiens"))
         assertEquals("VFC / HRV RMSSD", HealthSync.inSentence("VFC / HRV RMSSD"))
     }
+
+    @Test fun aWaitingPreviewAsksForVerificationAndInventsNoConfirmationDate() {
+        val waiting = HealthSync.scene(facts(status = HealthAutoStatus.NEEDS_REVIEW, pending = 49, lastSuccess = null, lastAttempt = at("2026-10-11T09:40:00")))
+        assertEquals(SyncStage.AWAITING_YOU, waiting.stage)
+        assertEquals(SyncAction.REVIEW, waiting.primary)
+        assertEquals("49 éléments à vérifier", waiting.glance.titleFr)
+        assertEquals(SyncTone.ACTION, waiting.glance.tone)
+        assertEquals("aucune", waiting.glance.facts.single { it.key == "success" }.valueFr)
+        assertTrue(waiting.glance.facts.single { it.key == "pending" }.valueFr.contains("à vérifier"))
+        assertTrue(waiting.glance.facts.single { it.key == "attempt" }.valueFr.contains("attend votre vérification"))
+        assertFalse(waiting.glance.facts.any { it.key == "confirmed" })
+        assertFalse(waiting.glance.titleFr.contains("confirm"))
+        val dated = HealthSync.scene(facts(confirmedAt = at("2026-10-09T08:00:00")))
+        assertEquals("vendredi 9 octobre à 08:00", dated.glance.facts.single { it.key == "confirmed" }.valueFr)
+    }
+
+    @Test fun permissionIsNamedOnlyWhenSyncFactsShowItWasLost() {
+        val lost = facts(categories = cats.map { if (it.titleFr == "Poids") it.copy(wanted = true, granted = false) else it })
+        assertEquals(listOf(SourceRead("Health Connect", SourceReadKind.PERMISSION)), HealthSync.permissionReads(lost))
+        val required = facts(status = HealthAutoStatus.PERMISSION_REQUIRED, categories = cats.map { it.copy(granted = false) }, lastSuccess = null)
+        assertEquals(SourceReadKind.PERMISSION, HealthSync.permissionReads(required).single().kind)
+        val never = facts(categories = cats.map { it.copy(granted = false) }, lastSuccess = null, enabled = false, status = HealthAutoStatus.DISABLED)
+        assertTrue(HealthSync.permissionReads(never).isEmpty())
+        val unknown = facts(status = HealthAutoStatus.INTERRUPTED).let { it.copy(error = "cause inconnue") }
+        assertTrue(HealthSync.permissionReads(unknown).isEmpty())
+        assertFalse(HealthSync.scene(unknown).glance.facts.any { it.key == "confirmed" })
+    }
 }

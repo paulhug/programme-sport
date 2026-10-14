@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
@@ -93,6 +95,10 @@ internal fun Health2027(
     /** Brief (WC-G46-HEALTH-01) : séances guidées récentes du journal, et la séance « Mobilité et contrôle » si l'hôte sait l'ouvrir. */
     training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
     openMobility: (() -> Unit)? = null,
+    /** Faits de synchronisation déjà lus par l'hôte. Null : l'accueil n'invente ni carte ni autorisation retirée. */
+    syncFacts: SyncFacts? = null,
+    /** Parcours de vérification d'un aperçu. Jamais une confirmation d'import. */
+    review: () -> Unit = sources,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -232,7 +238,7 @@ internal fun Health2027(
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
         assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = ::history,
-        training = training, mobility = openMobility)
+        training = training, mobility = openMobility, syncFacts = syncFacts, review = review)
 
     // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
     // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
@@ -321,6 +327,8 @@ private class SanteEnv(
     val history: ((SeriesKey) -> Unit)? = null,
     val training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
     val mobility: (() -> Unit)? = null,
+    val syncFacts: SyncFacts? = null,
+    val review: () -> Unit = sources,
 ) {
     val today: LocalDate get() = now.toLocalDate()
     fun age(at: Instant) = HealthHomeComposer(zone).age(at, now)
@@ -365,7 +373,7 @@ private class SanteReads {
     override fun toString() = "SanteReads(REDACTED)"
 }
 
-private class SanteHomeRead(val universe: HealthUniverseRead, val statusFr: String?) {
+private class SanteHomeRead(val universe: HealthUniverseRead, val reads: List<SourceRead>) {
     override fun toString() = "SanteHomeRead(REDACTED)"
 }
 
@@ -419,7 +427,8 @@ private suspend fun <T> santeSoftly(block: suspend () -> T): T? = try { block() 
 
 @Composable private fun santeTitle() = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif)
 @Composable private fun santeNumber() = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
-@Composable private fun santeMono() = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
+// Bêta 0.46 : les valeurs en chasse fixe (« 34,4 °C ») faisaient terminal. Police de l'application, chiffres tabulaires.
+@Composable private fun santeMono() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
 @Composable private fun santeMuted() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
@@ -454,7 +463,8 @@ private fun SanteBigValue(valueFr: String, captionFr: String?, modifier: Modifie
     Text(buildAnnotatedString {
         withStyle(SpanStyle(fontSize = big.fontSize, fontWeight = big.fontWeight, letterSpacing = big.letterSpacing)) { append(number) }
         if (tail.isNotEmpty()) withStyle(SpanStyle(fontSize = small.fontSize, fontWeight = FontWeight.Normal, color = muted)) { append(" $tail") }
-    }, modifier, style = big)
+    // La hauteur de ligne suit chaque ligne : à 200 %, l'unité repliée ne garde pas la hauteur du grand nombre.
+    }, modifier, style = big.copy(lineHeight = TextUnit.Unspecified))
 }
 
 @Composable
@@ -528,9 +538,34 @@ private fun SanteRow(title: String, subtitle: String?, value: String?, tag: Stri
 
 @Composable
 private fun SanteLineRow(env: SanteEnv, line: MetricLine) {
-    val more = if (line.otherSources > 0) " · +${line.otherSources} autre${if (line.otherSources > 1) "s" else ""} source${if (line.otherSources > 1) "s" else ""}" else ""
-    SanteRow(line.labelFr, "${line.whenFr} · ${line.sourceFr}$more", line.valueFr, "health-line-${line.key.metric}", "Ouvrir ${line.labelFr}") {
+    // Bêta 0.46 : chaque ligne répétait « Samsung Health · Samsung direct · +4 autres sources ». La date seule ici ; la
+    // source est dite une fois dans l'en-tête du groupe, et nommée dans le détail avec les autres sources.
+    SanteRow(line.labelFr, line.whenFr, line.valueFr, "health-line-${line.key.metric}", "Ouvrir ${line.labelFr}") {
         env.go(HealthNav.Place.Metric(line.key, santeDefaultPeriod(line.key), null))
+    }
+}
+
+/** Une source pour tout le groupe : nommée une fois ; plusieurs : comptées, chacune nommée dans son détail. */
+private fun santeSourcesFr(lines: List<MetricLine>): String? = lines.map { it.sourceFr }.distinct().let {
+    when (it.size) { 0 -> null; 1 -> it.single(); else -> "${it.size} sources, nommées dans chaque mesure" }
+}
+
+/**
+ * En-tête d'un groupe de l'accueil : la famille dans sa couleur, une note (source, séances), et « Tout voir » qui
+ * ouvre la famille. Il remplace la liste « Explorer » qui relançait les familles déjà montrées (bêta 0.46).
+ */
+@Composable
+private fun SanteGroupHeader(env: SanteEnv, family: HealthFamily, titleFr: String, noteFr: String?) {
+    val hue = HealthHues.of(family)
+    // Texte agrandi, petit écran : le titre garde ses mots entiers, « Tout voir » passe dessous ; la note prend toute la largeur.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        LabelAndTrailing(Modifier.fillMaxWidth(), spacing = 8.dp, labelShare = 1f, label = { SanteOverline(titleFr, hue) }) {
+            TextButton({ env.go(HealthNav.Place.Family(family)) },
+                Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Tout voir : ${family.titleFr}" }.testTag("health-family-${family.name}")) {
+                Text("Tout voir")
+            }
+        }
+        noteFr?.let { SanteNote(it) }
     }
 }
 
@@ -571,13 +606,17 @@ private fun SanteHome(env: SanteEnv) {
         val latest = universe.nights.maxByOrNull { it.end }?.takeIf { ChronoUnit.DAYS.between(it.end.atZone(env.zone).toLocalDate(), env.today) <= 1 }
         val group = listOfNotNull(latest) // One resolved event; probable candidates stay separate.
         val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
-        SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data) })
+        SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data) }.orEmpty())
     }
     val ready = (state as? SanteLoad.Done)?.value
-    val scene = rememberSanteScene(ready?.let { key }, env.now) {
+    val syncMark = env.syncFacts?.let { HealthSync.scene(it).let { s -> "${s.stage}|${HealthSync.permissionReads(it).joinToString { r -> r.kind.name }}" } }
+    val scene = rememberSanteScene(ready?.let { key }, env.now to syncMark) {
         val r = ready!!
+        val permission = env.syncFacts?.let { HealthSync.permissionReads(it) }.orEmpty()
         HealthHomeComposer(env.zone).compose(HealthHomeInputs(env.now, from, r.universe.values, r.universe.nights, r.universe.activities,
-            r.universe.fine, r.universe.limited, r.statusFr, r.universe.intervalObservations, r.universe.factWindow))
+            r.universe.fine, r.universe.limited,
+            intervalObservations = r.universe.intervalObservations, factWindow = r.universe.factWindow,
+            reads = (r.reads + permission).distinctBy { it.sourceFr to it.kind }))
     }
     var query by rememberSaveable { mutableStateOf("") }
     var settled by remember { mutableStateOf(query.trim()) }
@@ -592,13 +631,21 @@ private fun SanteHome(env: SanteEnv) {
                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
             s?.lastMeasureFr?.let { SanteNote(it) }
         }
+        // Synchronisation réelle : la carte dit l'état, elle ne confirme rien. Un aperçu ouvre la vérification.
+        env.syncFacts?.let { facts ->
+            val sync = HealthSync.scene(facts)
+            if (settled.isEmpty()) HealthSyncGlance2027(sync.glance, {
+                if (sync.stage == SyncStage.AWAITING_YOU) env.review() else env.sources()
+            }, compact = sync.glance.tone in setOf(SyncTone.OK, SyncTone.BUSY, SyncTone.OFF))
+        }
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
         val brief = remember(s, env.now.hour, env.training) {
             s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }
                 ?.let { b -> if (b.suggestion?.opening == com.programmesport.experience.health.BriefOpening.MOBILITY && env.mobility == null) b.copy(suggestion = null) else b }
         }
         if (settled.isEmpty()) brief?.let { b ->
-            HealthBrief2027(b) { opening ->
+            // La mention « pas un avis médical » est dite une fois, en bas de page (bêta 0.46 : deux fois).
+            HealthBrief2027(b, showBoundary = false) { opening ->
                 when (opening) {
                     com.programmesport.experience.health.BriefOpening.SLEEP -> env.go(HealthNav.Place.Family(HealthFamily.SLEEP))
                     com.programmesport.experience.health.BriefOpening.RECOVERY -> env.go(HealthNav.Place.Family(HealthFamily.RECOVERY))
@@ -637,7 +684,7 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     scene.objects.forEach { o ->
         when (o) {
             is HomeObject.Night -> SanteNightObject(env, o)
-            is HomeObject.Heart -> SanteHeartObject(env, o, u.fine.filter { it.key.metric == "heart_rate" }.maxByOrNull { it.lastAt }?.key)
+            is HomeObject.Heart -> SanteHeartObject(env, o, u.fine.filter { it.key.metric == "heart_rate" }.maxByOrNull { it.lastAt })
             is HomeObject.Movement -> SanteMovementObject(env, o)
             is HomeObject.Lines -> SanteLinesObject(env, o)
         }
@@ -660,10 +707,22 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     }
     if (scene.missing.isNotEmpty() && scene.limitedFr == null) {
         SanteSectionTitle("Ce qui manque")
-        Column(Modifier.fillMaxWidth()) { scene.missing.forEach { SanteNoteRow(env, it, "○", ::nightDay) } }
+        // Bêta 0.46 : treize lignes à la minute près. La cause (lecture) en tête, trois manques, le reste sur demande.
+        var allMissing by rememberSaveable { mutableStateOf(false) }
+        val shown = if (allMissing) scene.missing else scene.missing.take(MISSING_SHOWN)
+        Column(Modifier.fillMaxWidth()) {
+            shown.forEach { SanteNoteRow(env, it, "○", ::nightDay) }
+            if (scene.missing.size > MISSING_SHOWN) TextButton({ allMissing = !allMissing },
+                Modifier.heightIn(min = 48.dp).semantics { stateDescription = if (allMissing) "déplié" else "replié" }.testTag("health-missing-more")) {
+                Text(if (allMissing) "Afficher moins" else "Voir les ${scene.missing.size - MISSING_SHOWN} autres manques")
+            }
+        }
     }
-    SanteSectionTitle("Explorer")
-    val families = if (scene.limitedFr != null) HealthFamily.entries.filter { it != HealthFamily.OTHER }.map { FamilyEntry(it, it.intentFr) } else scene.families
+    // Les familles déjà montrées s'ouvrent par « Tout voir » ; Explorer ne garde que les autres (aucune répétition).
+    val shownFamilies = scene.objects.map { it.family }.toSet()
+    val families = if (scene.limitedFr != null) HealthFamily.entries.filter { it != HealthFamily.OTHER }.map { FamilyEntry(it, it.intentFr) }
+        else scene.families.filter { it.family !in shownFamilies }
+    if (families.isNotEmpty()) SanteSectionTitle(if (shownFamilies.isEmpty()) "Explorer" else "Autres familles")
     Column(Modifier.fillMaxWidth()) { families.forEach { f ->
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir ${f.family.titleFr}") { env.go(HealthNav.Place.Family(f.family)) }
             .padding(vertical = 12.dp).testTag("health-family-${f.family.name}"),
@@ -679,8 +738,14 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     ListRow("", "Toutes mes données", "Mesures originales, versions et corrections", icon = SportIcons.Archive, onClick = env.archive)
     HealthDataCoverageEntry(env.coverage, env.data)
     ListRow("", "Sources et imports", "Samsung Health, Health Connect, fichiers et sauvegardes", icon = SportIcons.Sync, onClick = env.sources)
-    SanteNote("Santé montre ce que vos sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : un écart décrit vos mesures, pas leur cause.")
+    SanteNote(SANTE_BOUNDARY_FR)
 }
+
+/** Dite une fois sur l'accueil (le brief ne la répète plus). */
+internal const val SANTE_BOUNDARY_FR = "Santé montre ce que vos sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : " +
+    "un écart décrit vos mesures, pas leur cause. En cas de doute sur votre santé, parlez-en à un professionnel."
+
+private const val MISSING_SHOWN = 4
 
 @Composable
 private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: String, nightDay: (String) -> LocalDate?) {
@@ -704,6 +769,7 @@ private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: String, nightDay:
 private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
     val hue = HealthHues.of(HealthFamily.SLEEP)
     val n = o.night
+    SanteGroupHeader(env, HealthFamily.SLEEP, HealthFamily.SLEEP.titleFr, null)
     Surface(onClick = { env.go(HealthNav.Place.Night(n.id, n.wakeDay)) }, color = hue.copy(alpha = .08f), shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("health-object-SLEEP").semantics(mergeDescendants = true) { contentDescription = o.descriptionFr }) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -724,18 +790,17 @@ private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
 }
 
 @Composable
-private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: SeriesKey?) {
+private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fine: FineMetricInput?) {
+    val fineHeart = fine?.key
     val hue = HealthHues.of(HealthFamily.CARDIO)
     Column(Modifier.fillMaxWidth().testTag("health-object-CARDIO"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val resting = o.resting
-        if (resting == null) SanteOverline("Cœur", hue)
-        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline("Cœur", hue) }) { SanteNote(resting.whenFr) }
+        SanteGroupHeader(env, HealthFamily.CARDIO, o.titleFr, santeSourcesFr(listOfNotNull(o.resting) + o.others))
         o.resting?.let { r ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir la fréquence cardiaque au repos") {
                 env.go(HealthNav.Place.Metric(r.key, HealthPeriod.MONTH, null))
             }) {
                 SanteBigValue(r.valueFr, "au repos")
-                SanteNote(r.sourceFr + if (r.otherSources > 0) " · +${r.otherSources} autre${if (r.otherSources > 1) "s" else ""} source${if (r.otherSources > 1) "s" else ""}" else "")
+                SanteNote(r.whenFr)
             }
         }
         o.restingDays?.let { days ->
@@ -744,8 +809,13 @@ private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: Seri
         }
         o.others.forEach { SanteLineRow(env, it) }
         if (o.fineAvailable && fineHeart != null) {
-            SanteRow("Fréquence cardiaque détaillée", "La journée d'aujourd'hui, mesure par mesure, avec ses lacunes", null, "health-home-fine-heart", "Ouvrir la journée") {
-                env.go(HealthNav.Place.Metric(fineHeart, HealthPeriod.DAY, env.today))
+            // Bêta 0.46 : « La journée d'aujourd'hui » proposé alors que rien n'était reçu depuis le 5 oct. On ouvre la
+            // dernière journée réellement mesurée, et on la nomme.
+            val lastDay = fine.lastAt.atZone(env.zone).toLocalDate()
+            SanteRow("Fréquence cardiaque détaillée",
+                if (lastDay == env.today) "Aujourd'hui, mesure par mesure, avec ses lacunes" else "Dernière journée mesurée : ${SANTE_SHORT.format(lastDay)}, mesure par mesure",
+                null, "health-home-fine-heart", "Ouvrir la journée") {
+                env.go(HealthNav.Place.Metric(fineHeart, HealthPeriod.DAY, lastDay))
             }
         }
     }
@@ -755,10 +825,8 @@ private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: Seri
 private fun SanteMovementObject(env: SanteEnv, o: HomeObject.Movement) {
     val hue = HealthHues.of(HealthFamily.ACTIVITY)
     Column(Modifier.fillMaxWidth().testTag("health-object-ACTIVITY"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (o.sessionsThisWeek == 0) SanteOverline("Mouvement", hue)
-        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { SanteOverline("Mouvement", hue) }) {
-            SanteNote("${o.sessionsThisWeek} séance${if (o.sessionsThisWeek > 1) "s" else ""} cette semaine")
-        }
+        SanteGroupHeader(env, HealthFamily.ACTIVITY, o.titleFr,
+            o.sessionsThisWeek.takeIf { it > 0 }?.let { "$it séance${if (it > 1) "s" else ""} cette semaine" })
         val stepsKey = o.steps?.key ?: o.days?.key
         o.today?.let { t ->
             SanteBigValue(t.valueFr, if (t.partial) "reçus aujourd'hui · journée en cours" else "reçus aujourd'hui",
@@ -780,10 +848,12 @@ private fun SanteMovementObject(env: SanteEnv, o: HomeObject.Movement) {
 private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
     val hue = HealthHues.of(o.family)
     Column(Modifier.fillMaxWidth().testTag("health-object-${o.family.name}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SanteOverline(o.titleFr, hue)
+        // La courbe nomme sa source dans sa note : l'en-tête ne la répète pas.
+        SanteGroupHeader(env, o.family, o.titleFr, if (o.trendNoteFr != null) null else santeSourcesFr(o.lines))
         o.trend?.let { trend ->
             HealthSeriesChart(trend, hue, null, { p -> env.go(HealthNav.Place.Metric(trend.key, HealthPeriod.MONTH, null, p.obs.id)) },
                 height = 110.dp, tag = "health-home-trend-${o.family.name}")
+            o.trendNoteFr?.let { Text(it, Modifier.testTag("health-home-trend-note"), style = MaterialTheme.typography.bodySmall, color = santeMuted()) }
         }
         o.lines.forEach { SanteLineRow(env, it) }
     }
@@ -1194,8 +1264,10 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
     Page("") {
         SanteTop(env)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SanteOverline(v?.detail?.sourceFr ?: spec.family.titleFr, hue)
+            // Bêta 0.46 : la source en surtitre rouge capitales. La famille dans sa couleur ; la source, neutre, sous le titre.
+            SanteOverline(spec.family.titleFr, hue)
             Text(v?.detail?.titleFr ?: spec.shortFr, Modifier.semantics { heading() }.testTag("health-metric-title"), style = santeTitle())
+            v?.detail?.sourceFr?.let { Text(it, Modifier.testTag("health-metric-source"), style = MaterialTheme.typography.bodyMedium, color = santeMuted()) }
             if (dayLimited) sliceWindow?.let { w ->
                 SanteNote("${SANTE_DAY.format(through)} · tranche ${SANTE_TIME.format(w.from.atZone(env.zone))} → ${SANTE_TIME.format(w.until.atZone(env.zone))} lue seule" +
                     (v?.window?.stats?.let { " · ${it.count} mesure${if (it.count > 1) "s" else ""}" } ?: ""))
@@ -1583,5 +1655,39 @@ private fun SanteSource(env: SanteEnv, revision: String) {
     else FormDialog("Mesure originale", env.back) {
         Text(if (failed) "Enregistrement introuvable ou illisible ; aucune donnée n'a été modifiée." else "Ouverture de l'enregistrement original…")
     }
+}
+
+/**
+ * Accueil Santé branché sur l'état de synchronisation déjà tenu par l'hôte.
+ * La relance est la même lecture d'état que le centre : elle ne confirme aucun import.
+ */
+@Composable
+internal fun Health2027Connected(
+    vm: AppModel,
+    sources: () -> Unit,
+    review: () -> Unit,
+    archive: () -> Unit,
+    assistant: (String, AssistantContextSelection?) -> Unit,
+    initialMetricKey: String? = null,
+    metricRequest: Long = 0,
+    training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
+    openMobility: (() -> Unit)? = null,
+) {
+    val importState by vm.health.state.collectAsState()
+    val autoState by vm.healthAuto.preferences.state.collectAsState()
+    val autoAccess by vm.healthAuto.access.collectAsState()
+    val autoError by vm.healthAuto.error.collectAsState()
+    val now = remember(importState, autoState, autoAccess, autoError) { System.currentTimeMillis() }
+    LaunchedEffect(Unit) {
+        runGuarded(vm, "l'état des lectures Santé") {
+            vm.health.refresh()
+            vm.healthAuto.refresh()
+        }
+    }
+    val facts = remember(importState, autoState, autoAccess, autoError, now) {
+        healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now)
+    }
+    Health2027(sources, archive, assistant, initialMetricKey = initialMetricKey, metricRequest = metricRequest,
+        training = training, openMobility = openMobility, syncFacts = facts, review = review)
 }
 

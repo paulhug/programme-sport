@@ -104,8 +104,10 @@ object HealthBrief {
         }
         val basis = listOfNotNull(night?.let { "nuit" }, heart?.resting?.let { "FC au repos" }, move?.today?.let { "pas" },
             (recent.isNotEmpty() || move?.lastSession != null).takeIf { it }?.let { "séances" })
+        // Bêta 0.46 : « 13 silences dans vos sources » comptait aussi la note de lecture. On compte les mesures qui se taisent.
+        val quiet = home.missing.count { it.kind == NoteKind.MISSING }
         val core = (if (basis.isEmpty()) "Fondé sur peu de données reçues" else "Fondé sur : ${basis.joinToString(", ")}") +
-            if (home.missing.isNotEmpty()) " · ${home.missing.size} silence${if (home.missing.size > 1) "s" else ""} dans vos sources, détaillé${if (home.missing.size > 1) "s" else ""} plus bas." else "."
+            if (quiet > 0) " · $quiet mesure${if (quiet > 1) "s" else ""} sans nouvelles, détaillée${if (quiet > 1) "s" else ""} plus bas." else "."
         // L'écart est dit une fois pour toutes, pas à chaque ligne.
         val basisFr = core + if (home.changes.isNotEmpty()) " Les écarts sont comparés à vos propres mesures récentes, sans autre conclusion." else ""
         return HealthBriefScene(moment, moment.titleFr, STAMP.format(at), lines, suggestion, basisFr, BOUNDARY_FR)

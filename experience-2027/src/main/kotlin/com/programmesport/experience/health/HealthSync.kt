@@ -80,6 +80,17 @@ data class StopChoice(
     val available: Boolean,
 )
 
+/** Teinte de l'état d'un coup d'œil ; toujours accompagnée de mots. */
+enum class SyncTone { OK, BUSY, ACTION, PROBLEM, OFF }
+
+data class GlanceFact(val key: String, val labelFr: String, val valueFr: String, val alert: Boolean = false)
+
+/**
+ * L'état de la synchronisation d'un coup d'œil. Les dates viennent des faits fournis :
+ * une absence reste « aucune », et une lecture n'est jamais présentée comme une confirmation.
+ */
+data class SyncGlance(val tone: SyncTone, val titleFr: String, val facts: List<GlanceFact>)
+
 data class SyncScene(
     val stage: SyncStage,
     val headlineFr: String,
@@ -90,6 +101,7 @@ data class SyncScene(
     val primaryFr: String?,
     val neverFr: List<String>,
     val stops: List<StopChoice>,
+    val glance: SyncGlance,
 )
 
 object HealthSync {
@@ -108,6 +120,18 @@ object HealthSync {
 
     private fun daysBetween(at: Long, now: Long, zone: ZoneId) =
         ChronoUnit.DAYS.between(Instant.ofEpochMilli(at).atZone(zone).toLocalDate(), Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
+
+    /** « il y a 12 min », « aujourd’hui à 08:12 », « hier à 23:04 », « il y a 9 jours (lundi 5 octobre) ». */
+    fun agoFr(at: Long, now: Long, zone: ZoneId): String {
+        val days = daysBetween(at, now, zone)
+        val minutes = (now - at) / 60_000
+        return when {
+            days == 0L && minutes in 0..0 -> "à l’instant"
+            days == 0L && minutes in 1..59 -> "il y a $minutes min"
+            days == 0L || days == 1L || days < 0L -> whenFr(at, now, zone)
+            else -> "il y a $days jours (${DAY.format(Instant.ofEpochMilli(at).atZone(zone))})"
+        }
+    }
 
     /** « 9 jours », « hier à 00:30 » : depuis quand rien n'a abouti. */
     private fun sinceFr(at: Long, now: Long, zone: ZoneId): String {
@@ -150,6 +174,7 @@ object HealthSync {
             !f.autoEnabled -> SyncStage.PAUSED
             else -> SyncStage.UP_TO_DATE
         }
+        val attemptFailed = f.lastAttempt != null && (f.lastSuccess == null || f.lastAttempt - f.lastSuccess > 60_000)
         val count = if (f.pending > 0) f.pending else 0
         fun items(n: Int) = if (n > 1) "$n éléments" else "$n élément"
         val headline = when (stage) {
@@ -270,7 +295,71 @@ object HealthSync {
                 Consequence("Health Connect et l’application source", "inchangés : leurs données restent chez elles", true),
             ), null, "Réglages → « Effacer toutes les données locales », avec confirmation. Pour retirer une seule copie importée : depuis l’aperçu, ligne par ligne.", true),
         )
-        return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops)
+        val glance = SyncGlance(
+            tone = when (stage) {
+                SyncStage.UP_TO_DATE -> SyncTone.OK
+                SyncStage.READING -> SyncTone.BUSY
+                SyncStage.AWAITING_YOU -> SyncTone.ACTION
+                SyncStage.STALE, SyncStage.INTERRUPTED, SyncStage.PERMISSION_LOST -> SyncTone.PROBLEM
+                SyncStage.PAUSED, SyncStage.NOT_CONNECTED, SyncStage.UNAVAILABLE -> SyncTone.OFF
+            },
+            titleFr = when (stage) {
+                SyncStage.UP_TO_DATE -> if (f.lastAttempt == null) "Réglages enregistrés" else "Lecture aboutie"
+                SyncStage.READING -> "Lecture en cours"
+                SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} à vérifier" else "Un aperçu à vérifier"
+                SyncStage.STALE -> f.lastSuccess?.let { "Pas de lecture réussie depuis ${sinceFr(it, f.now, f.zone)}" } ?: "Aucune lecture réussie"
+                SyncStage.INTERRUPTED -> "Dernière lecture interrompue"
+                SyncStage.PERMISSION_LOST -> "Autorisation retirée"
+                SyncStage.PAUSED -> "Lectures automatiques en pause"
+                SyncStage.NOT_CONNECTED -> "Santé non connectée"
+                SyncStage.UNAVAILABLE -> "Health Connect indisponible"
+            },
+            facts = buildList {
+                add(GlanceFact("success", "Dernière lecture réussie", f.lastSuccess?.let { agoFr(it, f.now, f.zone) } ?: "aucune",
+                    alert = stage == SyncStage.STALE || (f.autoEnabled && f.lastSuccess != null && f.now - f.lastSuccess > STALE_AFTER_MS)))
+                add(GlanceFact("attempt", "Dernière tentative", when {
+                    stage == SyncStage.READING -> "en cours"
+                    waiting && f.lastAttempt != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · attend votre vérification"
+                    f.lastAttempt == null -> "aucune"
+                    !attemptFailed -> "${agoFr(f.lastAttempt, f.now, f.zone)} · réussie"
+                    f.error != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · échouée"
+                    stage == SyncStage.INTERRUPTED -> "${agoFr(f.lastAttempt, f.now, f.zone)} · interrompue"
+                    else -> "${agoFr(f.lastAttempt, f.now, f.zone)} · non aboutie"
+                }, alert = attemptFailed && stage != SyncStage.READING && !waiting))
+                add(GlanceFact("pending", "En attente de vous", when {
+                    count > 0 -> "${items(count)} à vérifier"
+                    f.manualReview -> "un aperçu à vérifier"
+                    else -> "rien"
+                }))
+                add(GlanceFact("auto", "Lectures automatiques", when {
+                    !f.autoEnabled -> "en pause"
+                    waiting -> "suspendues jusqu’à votre vérification"
+                    f.nextWindow != null -> "activées · prochaine ${whenFr(f.nextWindow, f.now, f.zone)}"
+                    else -> "activées"
+                }))
+                if (lost.isNotEmpty() && granted.isNotEmpty()) add(GlanceFact("lost", "Autorisation retirée",
+                    lost.joinToString(", ") { inSentence(it.titleFr) } + " : plus lu", alert = true))
+                f.confirmedAt?.let { add(GlanceFact("confirmed", "Dernière confirmation", whenFr(it, f.now, f.zone))) }
+                f.error?.let { add(GlanceFact("error", "Erreur", it, alert = true)) }
+            },
+        )
+        return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops, glance)
+    }
+
+    /**
+     * Autorisation retirée, seulement quand [SyncFacts] le démontre.
+     * Un premier accès jamais accordé, une erreur seule, ou une source inconnue ne deviennent pas cette cause.
+     * Le nom est celui de Health Connect : les catégories retirées sont les siennes, pas celles de Samsung direct.
+     */
+    fun permissionReads(f: SyncFacts): List<SourceRead> {
+        if (f.availability != SyncAvailability.AVAILABLE) return emptyList()
+        val anyGranted = f.categories.any { it.granted }
+        val lost = f.categories.any { it.wanted && !it.granted }
+        val waiting = f.pending > 0 || f.manualReview
+        if (!anyGranted && f.lastSuccess == null && !waiting && f.autoStatus != HealthAutoStatus.PERMISSION_REQUIRED) return emptyList()
+        val demonstrated = f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED || lost || (!anyGranted && f.lastSuccess != null)
+        if (!demonstrated) return emptyList()
+        return listOf(SourceRead("Health Connect", SourceReadKind.PERMISSION))
     }
 
     private fun journalFact(f: SyncFacts, waiting: Boolean, lastOk: String?): String {

@@ -919,8 +919,10 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                         5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it })
-                        6 -> Health2027(
+                        6 -> Health2027Connected(
+                            vm,
                             sources = { selectFeature("sync") },
+                            review = { modal = "health-connect" },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
                             assistant = openAssistantWithContext,
                             initialMetricKey = healthMetricKey,

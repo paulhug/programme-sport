@@ -5,6 +5,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,19 +15,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.programmesport.experience.health.GlanceFact
 import com.programmesport.experience.health.StopChoice
 import com.programmesport.experience.health.StopKind
 import com.programmesport.experience.health.SyncAction
+import com.programmesport.experience.health.SyncGlance
 import com.programmesport.experience.health.SyncScene
 import com.programmesport.experience.health.SyncStepState
+import com.programmesport.experience.health.SyncTone
 import com.programmesport.experience.health.wordFr
 
 /**
@@ -152,6 +162,68 @@ private fun StopChooser(stops: List<StopChoice>, onStop: (StopKind) -> Unit) {
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Teinte d'un état ; jamais seule : le titre dit toujours l'état en mots. */
+@Composable
+private fun SyncTone.color(): Color = when (this) {
+    SyncTone.OK -> MaterialTheme.colorScheme.secondary
+    SyncTone.BUSY, SyncTone.ACTION -> MaterialTheme.colorScheme.primary
+    SyncTone.PROBLEM -> MaterialTheme.colorScheme.error
+    SyncTone.OFF -> MaterialTheme.colorScheme.outline
+}
+
+/**
+ * Carte de synchronisation de l'accueil. Un toucher ouvre le parcours indiqué par l'hôte.
+ * Elle n'écrit rien : un aperçu lu reste un aperçu.
+ */
+@Composable
+internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
+    val tone = glance.tone.color()
+    val spoken = glance.titleFr + ". " + glance.facts.joinToString(". ") { "${it.labelFr} : ${it.valueFr}" }
+    val inline = glance.facts.firstOrNull { it.key == "success" }?.takeIf { glance.tone == SyncTone.OK }?.valueFr
+    Surface(shape = RoundedCornerShape(if (compact) 16.dp else 24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+        modifier = modifier.fillMaxWidth().testTag("health-sync-glance")
+            .clearAndSetSemantics {
+                contentDescription = spoken; role = Role.Button; liveRegion = LiveRegionMode.Polite
+                onClick("Ouvrir la synchronisation") { onOpen(); true }
+            }
+            .clickable(onClickLabel = "Ouvrir la synchronisation", role = Role.Button, onClick = onOpen)) {
+        Column(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp, vertical = if (compact) 12.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+            val style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium
+            val line = with(LocalDensity.current) { (style.fontSize * 1.3f).toDp() }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.height(line), contentAlignment = Alignment.Center) { Box(Modifier.size(10.dp).background(tone, CircleShape)) }
+                Text(if (compact && inline != null) "${glance.titleFr} · $inline" else glance.titleFr, Modifier.weight(1f).testTag("health-sync-glance-title"),
+                    style = style, fontWeight = if (compact) FontWeight.Medium else FontWeight.SemiBold)
+                Box(Modifier.height(line), contentAlignment = Alignment.Center) {
+                    Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                }
+            }
+            if (!compact) GlanceFacts(glance.facts)
+        }
+    }
+}
+
+@Composable
+private fun GlanceFacts(facts: List<GlanceFact>) {
+    val columns = if (largeText()) 1 else 2
+    Column(Modifier.fillMaxWidth().testTag("health-sync-facts"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        facts.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                row.forEach { f ->
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }.testTag("health-sync-fact-${f.key}"),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(f.labelFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(f.valueFr, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
+                            color = if (f.alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                if (row.size < columns) Spacer(Modifier.weight(1f))
             }
         }
     }

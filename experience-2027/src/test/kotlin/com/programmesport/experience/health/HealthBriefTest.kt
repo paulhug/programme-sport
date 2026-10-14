@@ -55,6 +55,18 @@ class HealthBriefTest {
         assertNull("rien de reçu : pas de brief", HealthBrief.scene(HealthHomeComposer(zone).compose(HealthHomeInputs(morning, today.minusDays(34), emptyList())), emptyList(), morning, zone))
     }
 
+    /** L-CL-21 (H9) : « 13 silences dans vos sources » comptait aussi la note de lecture ; on compte les mesures qui se taisent. */
+    @Test fun theBasisCountsQuietMeasuresNotTheReadNote() {
+        val stale = HealthDemo.everything().filter { it.at.atZone(zone).toLocalDate() < today.minusDays(9) }
+        val h = HealthHomeComposer(zone).compose(HealthHomeInputs(morning, today.minusDays(34), stale,
+            reads = listOf(SourceRead("Samsung direct", SourceReadKind.REVIEW))))
+        val quiet = h.missing.count { it.kind == NoteKind.MISSING }
+        assertTrue(quiet >= 2); assertTrue(h.missing.any { it.kind == NoteKind.READ })
+        val b = HealthBrief.scene(h, emptyList(), morning, zone)!!
+        assertTrue(b.basisFr, b.basisFr.contains(" · $quiet mesures sans nouvelles, détaillées plus bas."))
+        assertTrue(b.basisFr, !b.basisFr.contains("silence"))
+    }
+
     @Test fun theMomentFollowsTheClock() {
         assertEquals(BriefMoment.MORNING, HealthBrief.moment(morning.withHour(4)))
         assertEquals(BriefMoment.AFTERNOON, HealthBrief.moment(morning.withHour(12)))

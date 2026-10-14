@@ -96,24 +96,8 @@ fun SyncHubScreen(
     val autoError by vm.healthAuto.error.collectAsState()
     LaunchedEffect(Unit) { runGuarded(vm, "l'état des lectures automatiques") { vm.healthAuto.refresh() } }
     val syncScene = remember(importState, autoState, autoAccess, autoError, now) {
-        val access = autoAccess ?: importState.access
-        val zone = java.time.ZoneId.systemDefault()
-        com.programmesport.experience.health.HealthSync.scene(com.programmesport.experience.health.SyncFacts(
-            availability = when (access?.availability) {
-                HealthAvailability.AVAILABLE -> com.programmesport.experience.health.SyncAvailability.AVAILABLE
-                HealthAvailability.UPDATE_REQUIRED -> com.programmesport.experience.health.SyncAvailability.UPDATE_REQUIRED
-                else -> com.programmesport.experience.health.SyncAvailability.UNAVAILABLE
-            },
-            categories = HealthCategory.entries.map { c ->
-                com.programmesport.experience.health.SyncCategory(c.title, c in autoState.config.categories, c in access?.granted.orEmpty())
-            },
-            autoEnabled = autoState.config.enabled, autoStatus = autoState.status,
-            backgroundWanted = autoState.config.background, backgroundAvailable = access?.backgroundAvailable == true,
-            backgroundGranted = access?.backgroundGranted == true,
-            lastAttempt = autoState.lastAttempt, lastSuccess = autoState.lastSuccess, pending = autoState.pendingCount,
-            manualReview = importState.review != null, readingNow = importState.busy,
-            nextWindow = autoState.config.windows.takeIf { autoState.config.enabled }?.map { nextHealthWindow(it, now, zone.id) }?.minOrNull(),
-            error = autoError, now = now, zone = zone))
+        com.programmesport.experience.health.HealthSync.scene(
+            healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now))
     }
 
     Page(
@@ -385,4 +369,43 @@ private fun ConnectorLine(connector: ConnectorDescriptor, usable: Boolean) {
                 else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * Les mêmes faits que le centre de synchronisation. [com.programmesport.experience.health.SyncFacts.confirmedAt]
+ * n'est pas déduit d'une lecture : une date de confirmation absente reste absente.
+ */
+internal fun healthSyncFacts(
+    access: HealthAccess?,
+    auto: HealthAutoState,
+    manualReview: Boolean,
+    readingNow: Boolean,
+    error: String?,
+    now: Long,
+): com.programmesport.experience.health.SyncFacts {
+    val zone = java.time.ZoneId.systemDefault()
+    return com.programmesport.experience.health.SyncFacts(
+        availability = when (access?.availability) {
+            HealthAvailability.AVAILABLE -> com.programmesport.experience.health.SyncAvailability.AVAILABLE
+            HealthAvailability.UPDATE_REQUIRED -> com.programmesport.experience.health.SyncAvailability.UPDATE_REQUIRED
+            else -> com.programmesport.experience.health.SyncAvailability.UNAVAILABLE
+        },
+        categories = HealthCategory.entries.map { c ->
+            com.programmesport.experience.health.SyncCategory(c.title, c in auto.config.categories, c in access?.granted.orEmpty())
+        },
+        autoEnabled = auto.config.enabled,
+        autoStatus = auto.status,
+        backgroundWanted = auto.config.background,
+        backgroundAvailable = access?.backgroundAvailable == true,
+        backgroundGranted = access?.backgroundGranted == true,
+        lastAttempt = auto.lastAttempt,
+        lastSuccess = auto.lastSuccess,
+        pending = auto.pendingCount,
+        manualReview = manualReview,
+        readingNow = readingNow,
+        nextWindow = auto.config.windows.takeIf { auto.config.enabled }?.map { nextHealthWindow(it, now, zone.id) }?.minOrNull(),
+        error = error,
+        now = now,
+        zone = zone,
+    )
 }

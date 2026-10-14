@@ -7,6 +7,8 @@ import com.programmesport.experience.health.HealthFamily
 import com.programmesport.experience.health.HealthPeriod
 import com.programmesport.experience.health.SeriesKey
 import com.programmesport.experience.health.SleepNightInput
+import com.programmesport.experience.health.SourceRead
+import com.programmesport.experience.health.SourceReadKind
 import com.programmesport.healtharchive.*
 import java.math.BigDecimal
 import java.time.Instant
@@ -162,7 +164,7 @@ internal object HealthReading2027 {
      * État de lecture des sources, exactement comme l'écran de couverture de Work le calcule ; seuls les
      * états qui peuvent expliquer une absence récente sont rapportés (jamais un faux « tout est à jour »).
      */
-    suspend fun readStatus(data: HealthDataStore): String? = withContext(Dispatchers.IO) {
+    suspend fun readStatus(data: HealthDataStore): List<SourceRead> = withContext(Dispatchers.IO) {
         val milestones = data.importMilestones()
         val problems = HealthCoverage.sources.mapNotNull { source ->
             val attempts = milestones[source].orEmpty()
@@ -174,9 +176,20 @@ internal object HealthReading2027 {
             HealthCoverage.readState(latest, confirmed, problem).takeIf {
                 it in setOf(HealthCoverageReadState.FAILED, HealthCoverageReadState.PARTIAL, HealthCoverageReadState.PAUSED,
                     HealthCoverageReadState.READING, HealthCoverageReadState.REVIEW, HealthCoverageReadState.CANCELLED)
-            }?.let { "${coverageSourceName(source)} : ${it.label.lowercase()}" }
+            }?.let { SourceRead(coverageSourceName(source), readKind(it)) }
         }
-        problems.takeIf { it.isNotEmpty() }?.joinToString(" ; ")
+        problems
+    }
+
+    /** L'état de couverture, traduit pour l'accueil : seul REVIEW y sera dit « en attente ». */
+    fun readKind(state: HealthCoverageReadState): SourceReadKind = when (state) {
+        HealthCoverageReadState.REVIEW -> SourceReadKind.REVIEW
+        HealthCoverageReadState.READING -> SourceReadKind.READING
+        HealthCoverageReadState.PAUSED -> SourceReadKind.PAUSED
+        HealthCoverageReadState.CANCELLED -> SourceReadKind.CANCELLED
+        HealthCoverageReadState.PARTIAL -> SourceReadKind.PARTIAL
+        HealthCoverageReadState.FAILED -> SourceReadKind.FAILED
+        else -> SourceReadKind.UNKNOWN
     }
 
     /** Ce qu'une vue métrique doit lire, selon la nature et la période (jamais des années de mesures fines en mémoire). */
