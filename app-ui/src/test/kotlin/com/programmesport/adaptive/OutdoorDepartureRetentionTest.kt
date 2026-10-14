@@ -68,7 +68,7 @@ class OutdoorDepartureRetentionTest {
     @Test fun aMapTapRetainsTheDepartureOnThePlanner() {
         open { "{}" }
         compose.onNodeWithText("Placer le départ").performScrollTo().performClick()
-        compose.onNodeWithTag("map-gestures").performScrollTo().performTouchInput {
+        compose.onNodeWithTag("map-gestures").performTouchInput {
             click(Offset(width * .45f, height * .5f))
         }
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ choisi sur la carte", substring = true)

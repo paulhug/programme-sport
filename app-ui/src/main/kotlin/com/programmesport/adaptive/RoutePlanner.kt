@@ -312,14 +312,39 @@ internal fun RoutePlannerScreen(
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
             map = { retainedMap(it, true) })
-    } else Column(Modifier.fillMaxSize()) {
-        TextButton(
-            onBack,
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-routes"),
-        ) {
-            Text("← $returnLabel")
+    } else {
+        var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
+        androidx.activity.compose.BackHandler(outdoorSheet != OutdoorSheet.PEEK) {
+            outdoorSheet = when (outdoorSheet) {
+                OutdoorSheet.FULL -> OutdoorSheet.HALF
+                OutdoorSheet.HALF -> OutdoorSheet.PEEK
+                OutdoorSheet.PEEK -> OutdoorSheet.PEEK
+            }
         }
-        Page("Carte et parcours", "À ciel ouvert · préparez votre prochaine sortie", scrollState = pageScroll) {
+        OutdoorShell2027(
+            sheet = outdoorSheet,
+            onSheet = { outdoorSheet = it },
+            map = { modifier, padding -> retainedMap(modifier.padding(padding), false) },
+            topStart = {
+                MapFab(SportIcons.Back, "Retour vers $returnLabel", onBack, Modifier.testTag("return-from-routes"))
+            },
+            locate = {
+                MapFab(SportIcons.Locate, "Ma position", {
+                    privateViewport = true
+                    liveTilesConsent = false
+                    location.activate()
+                }, Modifier.testTag("outdoor-locate"))
+            },
+            peek = {
+                Text(state.selected?.name ?: "Choisissez votre horizon.", style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("outdoor-peek-title"))
+                Text("Recherche, départ, fonds et parcours sont dans ce panneau. La carte affichée est celle du téléphone.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            },
+            body = {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
+            Text("Carte et parcours", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text("À ciel ouvert · préparez votre prochaine sortie", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SignatureSurface(SignatureTone.AURORA) {
                 Text("OUTDOOR",style=MaterialTheme.typography.labelLarge)
                 Text(state.selected?.name ?: "Choisissez votre horizon.",style=MaterialTheme.typography.headlineLarge)
@@ -413,7 +438,8 @@ internal fun RoutePlannerScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("retained-departure"),
                 )
-                retainedMap(Modifier.fillMaxWidth(), false)
+                Text("La carte est affichée derrière ce panneau, avec le départ, le tracé et les fonds déjà retenus.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Empty(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
@@ -944,6 +970,8 @@ internal fun RoutePlannerScreen(
                 controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
             }
         }
+            },
+        )
     }
 }
 

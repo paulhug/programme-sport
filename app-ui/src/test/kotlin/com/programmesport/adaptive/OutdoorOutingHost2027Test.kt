@@ -39,7 +39,7 @@ class OutdoorOutingHost2027Test {
                 back=androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
                 MaterialTheme { Surface { RoutePlannerScreen(vm, snapshot, null, "Retour", {}, controller) } }
             }
-            val map = compose.onNodeWithTag("map-gestures").performScrollTo()
+            val map = compose.onNodeWithTag("map-gestures")
             println("CONVERGENCE_ROBOLECTRIC planner_open_ms="+(System.nanoTime()-opened)/1_000_000)
             compose.onNodeWithText("+").performClick()
             val before = map.fetchSemanticsNode()
