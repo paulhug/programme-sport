@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v2.1 (2026-10-14)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v2.2 (2026-10-14)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v2.1 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v2.2 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -134,6 +134,7 @@ du titre et de la première ligne du sous-titre (v1.6, CL-13).
 | `Reading2027` · `Unavailable2027` · `depthTransition` | `States2027.kt:41` · `:53` · `:65` | lecture en cours, échec + « Réessayer », passage de lieu | voir §7 et §10 |
 | `FirstUseHint2027` · `rememberFirstUseHint` · `FirstUseMemory` | `FirstUse2027.kt` | indication de première fois (R21) ; mémoire des indications fermées = capacité de l'hôte | une règle par écran dans `FirstUse.rules`, jamais un second mécanisme |
 | `HealthSyncGlance2027` · `SyncGlance` | `HealthSync2027.kt`, scène `experience/health/HealthSync.kt` | état de la synchronisation d'un coup d'œil : une ligne si tout va bien, sinon titre + quatre faits fixes | jamais « à jour » au-delà de 36 h ; la dernière tentative dit son résultat ([contrat](../cursor/HANDOFF-CLAUDE-SANTE-SYNC.md)) |
+| `SessionSwitch2027` · scène `SessionSwitch` | `SessionSwitch2027.kt`, `experience/training/SessionSwitch.kt` | « Changer ma séance » : une question par écran (sport, type, durée), fil des réponses, proposition prête | trois touchers au plus ; étape à un seul choix passée et dite ; « Garder … » à chaque étape ; jamais l'Assistant ([contrat](../cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md)) |
 | `GlossaryTerms2027` · `SessionGuide2027` · `ExercisePedagogy2027` | `Pedagogy2027.kt:166` · `:198` · `:63` | mots du lexique sur place, explication de séance, fiche complète | famille 12 |
 | `SessionScore2027` · `BlockFrieze` | `SessionScore2027.kt:41` · `TrainingPages2027.kt:143` | partition / frise d'une séance | couleurs `blockColor` |
 | `LiveSessionBar` | `LiveSessionBar2027.kt:40` | barre de reprise de séance (hors écran de séance) | jamais plein écran confisqué |
@@ -436,3 +437,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v1.9 | 2026-10-13 | Fidélité du journal ([HANDOFF](../cursor/HANDOFF-CLAUDE-JOURNAL-FIDELITE.md)) : **règle** §7 « État d'une activité », `ActivityOutcome` ; compteurs sans fusion (CL-16). **Impacts** : Entraînement (compteur, dernières séances, bilan), Aujourd'hui, Progrès ; Mistral Lab : constats M1 à M6 sur `SportHistory`, `JournalScenes`, `ActivityJournal2027` |
 | v2.0 | 2026-10-14 | Redressement visuel après la bêta 0.46 (Galaxy) — premier lot : **coque Outdoor** à carte dominante ([HANDOFF](../cursor/HANDOFF-CLAUDE-OUTDOOR-SHELL.md)), composants §5, couches à onglets, modes Boucle · A → B · Étapes, actions empilées à grand texte. **Règle** : sur une carte, l'arrivée ne montre que la recherche, les modes et les boutons de carte ; tout réglage rare est rangé (couches, recherche, détail), jamais supprimé. **Impacts** : `RoutePlannerScreen` (Cursor) devient l'hôte de la coque ; moteurs, hors ligne, gestes et caméra inchangés |
 | v2.1 | 2026-10-14 | Synchronisation Santé ([HANDOFF](../cursor/HANDOFF-CLAUDE-SANTE-SYNC.md)) : **défaut** de la bêta (« À jour » neuf jours après la dernière lecture, CL-17) corrigé par l'état `STALE` ; **composant** `HealthSyncGlance2027` (§5) et **règle** : un état de synchronisation se lit en quatre faits fixes (réussite, tentative et son résultat, attente, automatique), jamais « à jour » au-delà de 36 h. **Impacts** : accueil Santé (paramètre `syncGlance`, raccord Cursor), page de synchronisation ; lecteur et planification inchangés |
+| v2.2 | 2026-10-14 | « Changer ma séance » sans assistant ([HANDOFF](../cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md)) : **composant** `SessionSwitch2027` et scène `SessionSwitch` (§5). **Règle** : un choix guidé = une question par écran, des tuiles ≥ 72 dp, le fil des réponses toujours visible, la sortie sans rien changer toujours à un toucher, un choix indisponible dit sa raison. **Impacts** : Aujourd'hui (action à raccorder, Cursor) ; moteur : `switchCatalog` / `switchProposal` demandés à Mistral Sport |

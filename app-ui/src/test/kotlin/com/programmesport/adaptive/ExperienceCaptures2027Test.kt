@@ -145,6 +145,20 @@ class ExperienceCaptures2027Test {
     @Test fun syncGlanceDark200() = sync("dark-sync-glance-360-200", true, 2f, 360, "glance")
     @Test fun syncPageStale() = sync("sync-page-stale-411-100", false, 1f, 411, "page")
 
+    // ------------------------------------------------------------------ L-CL-16 « Changer ma séance »
+
+    private fun switch(name: String, dark: Boolean, scale: Float, width: Int, choice: com.programmesport.experience.training.SwitchChoice,
+                       proposal: com.programmesport.experience.training.SwitchProposal? = null) {
+        page(scale, dark, width) { Column(Modifier.padding(16.dp)) { SessionSwitchDemoHost(choice, proposal) } }
+        repeat(10) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag("capture").save(name)
+    }
+
+    @Test fun switchSport() = switch("switch-sport-411-100", false, 1f, 411, com.programmesport.experience.training.SwitchChoice())
+    @Test fun switchTypeDark200() = switch("dark-switch-type-360-200", true, 2f, 360, com.programmesport.experience.training.SwitchChoice("strength"))
+    @Test fun switchDuration() = switch("switch-duration-411-100", false, 1f, 411, com.programmesport.experience.training.SwitchChoice("strength", "full"))
+    @Test fun switchProposal() = switch("switch-proposal-411-100", false, 1f, 411, com.programmesport.experience.training.SwitchChoice("strength", "full", 45), SessionSwitchDemo.ready)
+    @Test fun switchProposalDark200() = switch("dark-switch-proposal-360-200", true, 2f, 360, com.programmesport.experience.training.SwitchChoice("strength", "full", 45), SessionSwitchDemo.ready)
 
     // ------------------------------------------------------------------ L-CL-13 fidélité du journal
 
