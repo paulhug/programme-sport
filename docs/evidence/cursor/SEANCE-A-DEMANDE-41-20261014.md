@@ -5,6 +5,7 @@ Samsung vérifié, inchangé : `8ea55f035e3aa24d188e99b62f61f68bc4f4de77`.
 Sport Lab `mistral/sport-2027` vérifié : `b6489013e25566307c5af63d74cb13be608f321c`.
 Checkpoint Mistral : `docs/evidence/mistral-sport/CHECKPOINT-41-CORRECTION-SEANCE-DEMANDE.md`.
 Lot précédent : `docs/evidence/cursor/SEANCE-A-DEMANDE-20261014.md`, publication `cfad65d009f7c3e0dd9f57de374642f36d011672`.
+Commit de cette requalification : `05351fdd931b771e0d84c00a98d841fc7c20d096`.
 
 Ce lot n'est pas admis sur Samsung. Les 23 tests du moteur passent. Deux incohérences métier sont reproduites.
 
