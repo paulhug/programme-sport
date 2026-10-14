@@ -36,6 +36,10 @@ BUILD SUCCESSFUL en 1 min 47 s. 7 tests, 0 échec. SessionChangeTest 5 (0,187 s)
 
 `:experience-2027:test --tests com.programmesport.experience.today.TodayInteractionTest` : 7 tests, 0 échec, 0,13 s. Le réducteur des réglages n'a pas changé de comportement.
 
+## Samsung
+
+Fast-forward de `origin/chatgpt/samsung-health-android-043` : `cb42826feff17578a5e6b09bf296025abe14ecc4` → `db13d62107f7b9136bd5cd28163b70fe57d5f5cf` (PR #80). Ce paragraphe suit ce commit et est avancé de la même façon. `main` n'est pas touché.
+
 ## Limites
 
 Pas d'instrumentation Android de cette feuille. Pas de Galaxy. Pas d'APK. Pas de Release.
