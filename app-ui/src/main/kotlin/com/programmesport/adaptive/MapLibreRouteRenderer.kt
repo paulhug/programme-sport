@@ -292,10 +292,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
     }
     // The kit measured 20k-point JSON preparation at 124 ms on the JVM. Keep it off Main.
-    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest) {
+    val rasterTile = rasterStyleTileSize(density)
+    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
-            if (local) offlineManifest?.bounds else null, local)
+            if (local) offlineManifest?.bounds else null, local, rasterTile)
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
@@ -462,7 +463,8 @@ internal fun offlineFeatureJson(features: List<OfflineMapFeature>): JsonObject =
     })))
 
 internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alternatives: List<RunningRoute>,
-    origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean): String {
+    origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean,
+    tileSize: Int = 256): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null) {
@@ -483,7 +485,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         val template=if(choice==MapLayer.OSM)"https://tile.openstreetmap.org/{z}/{x}/{y}.png" else
             choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
         sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(template))),
-            "tileSize" to JsonPrimitive(256),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
+            "tileSize" to JsonPrimitive(tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
         layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).32f else 1f),
             "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
             "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(0)))
@@ -508,7 +510,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     data("waypoints",mapPointsJson(route?.waypoints?.map {it.point}.orEmpty()))
     data("origin",mapPointsJson(listOfNotNull(origin)));data("venue",mapPointsJson(listOfNotNull(venue)));data("inspection",mapPointsJson(emptyList()))
     listOf("waypoints" to "#FFFDF7","origin" to "#237E73","venue" to "#C06D45","inspection" to "#7051CA").forEach { (id,color)->
-        layer("$id-marker","circle",id,paint("circle-radius" to JsonPrimitive(if(id=="inspection")7 else 5),"circle-color" to literal(color),
+        layer("$id-marker","circle",id,paint("circle-radius" to JsonPrimitive(if(id=="inspection")7 else if(id=="origin")9 else 5),"circle-color" to literal(color),
             "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
     }
     val labels=mapLabels(route,features)

@@ -48,6 +48,16 @@ class MapLayersTest {
 
     @Test
     fun overlaysUseThePublishedMatricesAndRemainAvailableAboveTheirNativeZoom() {
+        assertEquals(256, rasterStyleTileSize(1f))
+        assertEquals(85, rasterStyleTileSize(3f))
+        assertEquals(14, rasterSourceZoom(14.0, 1f, 0, 19))
+        assertEquals(17, rasterSourceZoom(15.0, 3f, 0, 19))
+        assertEquals(19, rasterSourceZoom(18.0, 3f, 0, 19))
+        val sharp = routeMapStyle(listOf(MapLayer.IGN, MapLayer.OSM, MapLayer.PHOTO), null, emptyList(), null, null, emptyList(), null, false, rasterStyleTileSize(3f))
+        assertTrue(sharp.contains("\"tileSize\":85"))
+        assertTrue(sharp.contains("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"))
+        assertTrue(sharp.contains("ORTHOIMAGERY.ORTHOPHOTOS"))
+        assertTrue(sharp.contains("tile.openstreetmap.org"))
         assertEquals(17, MapLayer.SLOPES.nativeZoom(18.0))
         assertEquals(16, MapLayer.WINTER.nativeZoom(18.0))
         assertEquals(15, MapLayer.RELIEF.nativeZoom(18.0))
@@ -90,6 +100,21 @@ class MapLayersTest {
         assertTrue(query.contains("GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR\$GEOPORTAIL"))
         assertFalse(query.contains("apikey", ignoreCase = true))
         compose.onNodeWithTag("map-gestures").assertExists()
+        compose.onNodeWithTag("map-tiles-suspended").assertDoesNotExist()
+    }
+
+    @Test fun aPrivatePositionDoesNotLoadTilesUntilThePersonAllowsThatViewport() {
+        var allowed = 0
+        compose.setContent {
+            MaterialTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    NativeRouteMap(GeoPoint(45.96, 6.88), null, null, false, privateViewport = true, onAllowLiveTiles = { allowed++ })
+                }
+            }
+        }
+        compose.onNodeWithTag("map-tiles-suspended").assertExists()
+        compose.onNodeWithTag("map-allow-live-tiles").performScrollTo().performClick()
+        assertEquals(1, allowed)
     }
 
     @Test

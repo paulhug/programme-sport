@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -214,6 +216,7 @@ internal fun RoutePlannerScreen(
         commitStops(RouteWaypointEdits.move(stops, stop.id, to))
     }
     fun choose(point: GeoPoint, label: String) {
+        val placingDeparture = searchingStop == null && !searchingVenue
         if (searchingStop != null) {
             val change = editingStopId?.let { RouteWaypointEdits.replace(stops, it, label.take(240), point) }
                 ?: RouteWaypointEdits.insert(stops, searchingStop!!.coerceIn(0, stops.size),
@@ -227,8 +230,10 @@ internal fun RoutePlannerScreen(
             invalidate()
             lat = point.lat.toString(); lon = point.lon.toString(); startLabel = label
         }
+        placeLookup = false
         pickOnMap = false
         pendingIndex = -1
+        if (placingDeparture) uiScope.launch { pageScroll.animateScrollTo(0) }
     }
     LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
         if(suggestions && query.trim().length in 3..200) {
@@ -293,6 +298,9 @@ internal fun RoutePlannerScreen(
                     onInspectPoint = { inspectedRoutePoint=it },
                     location=location.state,locationEnabled=location.requested,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
                     acquisitionProbe=location.acquisitionProbe,
+                    onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
+                        { liveTilesConsent = true; online = true }
+                    } else null,
                 )
     }
     if (outingVisible) {
@@ -399,6 +407,12 @@ internal fun RoutePlannerScreen(
                     Text(
                         "Touchez la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
                     )
+                Text(
+                    if (origin == null) "Aucun départ retenu"
+                    else "Départ retenu · ${startLabel.ifBlank { "coordonnées saisies" }}",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("retained-departure"),
+                )
                 retainedMap(Modifier.fillMaxWidth(), false)
             }
             Empty(
@@ -962,7 +976,13 @@ private fun PlannerPlaceResults(
             modifier = Modifier.testTag("place-homonyms"),
         )
     }
-    if (pending != null) PlaceConfirmation(pending, onConfirm, onPlaceOnMap, onCancel)
+    if (pending != null) {
+        val confirmation = remember { BringIntoViewRequester() }
+        Column(Modifier.bringIntoViewRequester(confirmation)) {
+            LaunchedEffect(pending) { confirmation.bringIntoView() }
+            PlaceConfirmation(pending, onConfirm, onPlaceOnMap, onCancel)
+        }
+    }
 }
 
 @Composable

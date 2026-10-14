@@ -92,6 +92,25 @@ enum class MapLayer(
                 )
 }
 
+/**
+ * IGN and OSM rasters are 256 source pixels. A style size of 256 CSS pixels is
+ * density times larger on the glass, so a Galaxy stretches each tile. The returned
+ * size keeps one source pixel near one physical pixel. Density 1 stays at 256.
+ */
+internal fun rasterStyleTileSize(density: Float): Int {
+    val ratio = density.toDouble().takeIf { it.isFinite() && it >= 1.0 } ?: 1.0
+    return floor(256.0 / ratio).toInt().coerceIn(64, 256)
+}
+
+/** Canvas requests this matrix level so the drawn tile is not enlarged by the screen density. */
+internal fun rasterSourceZoom(cameraZoom: Double, density: Float, minZoom: Int, maxZoom: Int): Int? {
+    if (!cameraZoom.isFinite() || minZoom > maxZoom) return null
+    val ratio = density.toDouble().takeIf { it.isFinite() && it >= 1.0 } ?: 1.0
+    val requested = ceil(cameraZoom + ln(ratio) / ln(2.0) - 1e-6).toInt()
+    if (requested < minZoom) return null
+    return requested.coerceAtMost(maxZoom)
+}
+
 private data class Tile(val x: Int, val y: Int, val z: Int, val layer: MapLayer)
 
 private object TileCache {
@@ -164,6 +183,7 @@ fun NativeRouteMap(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
+    onAllowLiveTiles: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -270,7 +290,7 @@ fun NativeRouteMap(
         remember(lat, lon, zoom, pixels, density, layers) {
             buildList {
                 for (mapLayer in layers) {
-                    val z = mapLayer.nativeZoom(zoom) ?: continue
+                    val z = rasterSourceZoom(zoom, density, mapLayer.minZoom, mapLayer.maxZoom) ?: continue
                     val layerCount = 1 shl z
                     val layerTileSize = scale / layerCount
                     for (x in
@@ -315,11 +335,25 @@ fun NativeRouteMap(
         if (all && alternatives.isNotEmpty()) alternatives.flatMap { it.points }
         else route?.points ?: listOfNotNull(origin, venue)
     var pendingFit by remember { mutableStateOf(true) }
-    LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) { pendingFit = true }
-    LaunchedEffect(pendingFit, pixels) {
+    var seenOrigin by remember { mutableStateOf(origin?.lat to origin?.lon) }
+    var frameDeparture by remember { mutableStateOf(false) }
+    LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) {
+        val key = origin?.lat to origin?.lon
+        if (origin != null && key != seenOrigin) {
+            // A newly retained departure must stay on screen. Follow would keep the
+            // camera on the fix and the chosen point would look unsaved.
+            seenOrigin = key
+            following = false
+            firstCenter = false
+            frameDeparture = true
+        }
+        pendingFit = true
+    }
+    LaunchedEffect(pendingFit, pixels, frameDeparture) {
         // Changing the host size (planner ↔ outing) preserves a manually chosen camera.
         if (pendingFit && pixels.width > 1 && pixels.height > 1) {
-            if (!following || liveFix == null) fit(framingPoints(showAll))
+            if (frameDeparture || !following || liveFix == null) fit(framingPoints(showAll))
+            frameDeparture = false
             pendingFit = false
         }
     }
@@ -583,6 +617,26 @@ fun NativeRouteMap(
                     Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
                     Text("−")
+                }
+            }
+            if (privateViewport && !online && !local) {
+                Surface(
+                    Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 52.dp).fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = .96f),
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text(
+                            "Fond en ligne suspendu : aucune tuile n’est demandée tant que la position peut être révélée. L’image restante peut être agrandie.",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.testTag("map-tiles-suspended"),
+                        )
+                        if (onAllowLiveTiles != null) {
+                            TextButton(onClick = onAllowLiveTiles, modifier = Modifier.testTag("map-allow-live-tiles")) {
+                                Text("Autoriser les fonds autour de ma position")
+                            }
+                        }
+                    }
                 }
             }
             Surface(

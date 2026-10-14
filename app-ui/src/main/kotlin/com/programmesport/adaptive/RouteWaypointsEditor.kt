@@ -84,8 +84,11 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
             }
         }
         TextButton({ advanced=!advanced }) { Text(if(advanced) "Masquer les variantes" else "Circuit et aller-retour") }
+        Text(
+            "Départ · ${startLabel.ifBlank { "à choisir" }}",
+            modifier = Modifier.testTag("route-departure-line"),
+        )
         if(shape!="GENERATED_LOOP") {
-            Text("Départ · ${startLabel.ifBlank { "à choisir" }}")
             if(shape!="POINT_TO_POINT") Secondary("Ajouter une étape avant les autres") { onAdd(0,false) }
             stops.forEachIndexed { index,stop->key(stop.id) {
                 var drag by remember { mutableFloatStateOf(0f) }
