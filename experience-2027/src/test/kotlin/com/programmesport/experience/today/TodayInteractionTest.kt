@@ -68,6 +68,15 @@ class TodayInteractionTest {
         assertEquals(emptyList<TodayEffect>(), run(TodayEvent.SettlePage(1), TodayEvent.LongPressHero).second.drop(2)) // pas de menu sur un jour passé
     }
 
+    /** Bêta 0.46 : la feuille « Changer ma séance » s'ouvre par un vrai bouton, pas seulement par un appui long caché. */
+    @Test
+    fun changeMySessionOpensTheSameSheetWithoutAGesture() {
+        val (ui, fx) = run(TodayEvent.OpenQuickActions)
+        assertTrue(ui.quickActions)
+        assertTrue(fx.isEmpty())
+        assertFalse(run(TodayEvent.SettlePage(1), TodayEvent.OpenQuickActions).first.quickActions)
+    }
+
     @Test
     fun scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges() {
         val (ui, fx) = run(TodayEvent.ScrubRhythm(13), TodayEvent.ScrubRhythm(13), TodayEvent.ScrubRhythm(12), TodayEvent.ScrubRhythm(null))

@@ -1,0 +1,56 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Bêta 0.46 (Galaxy S25+) : « Entraînemen » — le libellé de la barre basse était coupé. Prouvé ici sur une barre
+ * volontairement étroite (300 dp, police 110 %) : chaque libellé tient en entier sur une ligne, sans points de
+ * suspension. La police Samsung n'est pas celle de Robolectric : la preuve Galaxy reste à faire (Cursor).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class NavigationLabels2027Test {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun everyLabelIsWholeOnANarrowBar() {
+        compose.setContent {
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, 1.1f)) {
+                MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                    Box(Modifier.width(300.dp)) {
+                        SignatureNavigation(listOf(Triple(0, "Aujourd’hui", SportIcons.Today), Triple(5, "Entraînement", SportIcons.Library),
+                            Triple(7, "Assistant", SportIcons.Assistant), Triple(6, "Santé", SportIcons.Body), Triple(1, "Progrès", SportIcons.Progress)), 5, {})
+                    }
+                }
+            }
+        }
+        listOf("today", "training", "assistant", "health", "progress").forEach { tag ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithTag("nav-label-$tag", useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val l = layouts.single()
+            assertTrue("$tag : une ligne", l.lineCount == 1)
+            assertTrue("$tag : pas de points de suspension", !l.isLineEllipsized(0))
+            assertTrue("$tag : entier (${l.getLineRight(0)} ≤ ${l.size.width})", l.getLineRight(0) <= l.size.width + 1f)
+        }
+    }
+}

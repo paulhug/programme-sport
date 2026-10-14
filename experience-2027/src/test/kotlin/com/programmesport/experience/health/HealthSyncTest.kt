@@ -133,4 +133,28 @@ class HealthSyncTest {
         assertEquals("en pause", HealthSync.scene(facts(enabled = false)).glance.facts[3].valueFr)
         assertEquals(SyncTone.OFF, HealthSync.scene(facts(enabled = false)).glance.tone)
     }
+
+    /**
+     * Le cas exact de la bêta 0.46 (capture « Données et sources ») : VFC retirée, tout le reste autorisé, dernière
+     * lecture confirmée le 5 octobre, tentative le 14 à 13:22 non aboutie. Avant : « Vfc / hrv rmssd : autorisation
+     * retirée, plus lu. » — sigles écrasés, et neuf jours sans lecture cachés derrière une catégorie retirée.
+     */
+    @Test fun aRemovedCategoryNeverHidesNineDaysWithoutReadingAndAcronymsKeepTheirCase() {
+        val beta = listOf(SyncCategory("Séances sportives", true, true), SyncCategory("Pas quotidiens", true, true),
+            SyncCategory("VFC / HRV RMSSD", true, false))
+        val f = facts(categories = beta, lastSuccess = at("2026-10-05T01:19:00")).copy(now = at("2026-10-14T13:40:00"),
+            lastAttempt = at("2026-10-14T13:22:00"))
+        val s = HealthSync.scene(f)
+        assertEquals(SyncStage.STALE, s.stage)
+        assertEquals("Aucune lecture réussie depuis 9 jours.", s.headlineFr)
+        assertTrue(s.facts.contains("Voulues mais non autorisées" to "VFC / HRV RMSSD"))
+        assertTrue(s.facts.contains("Données autorisées" to "séances sportives, pas quotidiens"))
+        assertEquals(GlanceFact("lost", "Autorisation retirée", "VFC / HRV RMSSD : plus lu", alert = true), s.glance.facts.single { it.key == "lost" })
+        // Toutes les autorisations retirées : c'est alors le vrai problème.
+        assertEquals(SyncStage.PERMISSION_LOST, HealthSync.scene(f.copy(categories = beta.map { it.copy(granted = false) })).stage)
+        // Une lecture récente et une catégorie retirée : l'autorisation est dite, sigles intacts.
+        val recent = HealthSync.scene(f.copy(lastSuccess = at("2026-10-14T08:00:00")))
+        assertEquals("VFC / HRV RMSSD : autorisation retirée, plus lu.", recent.headlineFr)
+        assertEquals("pas quotidiens", HealthSync.inSentence("Pas quotidiens"))
+    }
 }

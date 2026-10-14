@@ -7,7 +7,7 @@ il est lisible par tous les agents, y compris ceux qui ne lisent pas l'issue #7.
 
 | Fichier | Rôle |
 | --- | --- |
-| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v2.3) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
+| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v2.4) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
 | [ARBITRAGES-UX-2027.md](ARBITRAGES-UX-2027.md) | décisions D1 à D7 (séances enchaînées, douleur, guidage Outdoor, une main, calendrier, annuler / découverte, simulation) ; réponses A1 à A3 |
 | [REVUE-ESTHETIQUE-2027.md](REVUE-ESTHETIQUE-2027.md) | relectures design / UX des livraisons des autres agents, écarts par gravité, validations esthétiques, protocole et audit final |
 | [GRILLE-REVUE-2027.md](GRILLE-REVUE-2027.md) | grille de revue des 16 familles : axes jugés et règle citée, continuité entre familles, états vides, captures et parcours à fournir par Cursor |
@@ -68,8 +68,9 @@ Prêts à transmettre : kit §17.1 (Mistral Lab), §17.2 (Grok), §17.3 (Cursor)
 | v2.0 | commit « coque Outdoor » | redressement après la bêta : carte dominante, panneau à crans, couches, modes de parcours |
 | v2.1 | commit « synchronisation Santé » | état de synchronisation d'un coup d'œil, jamais « à jour » sur une lecture ancienne (CL-17) |
 | v2.2 | commit « changer ma séance » | sport → type → durée → proposition prête, sans assistant |
-| **v2.3** | commit « illustrations 2027 » | planches redessinées avec le personnage des guides (35 exercices), synthèse du redressement |
+| v2.3 | commit « illustrations 2027 » | planches redessinées avec le personnage des guides (35 exercices), synthèse du redressement |
+| **v2.4** | commit « bêta réelle » | diagnostic des captures réelles, correctifs P0 (CL-19), spécifications hôte N1 à N7 |
 
-**Référence officielle actuelle : v2.3** (dernier commit de `docs/design/` sur la branche). **Révision d'audit** des contributions
+**Référence officielle actuelle : v2.4** (dernier commit de `docs/design/` sur la branche). **Révision d'audit** des contributions
 Claude : v1.2, `936ed4d3defa03ab4842c8cc1e94452191944396` — elle n'est plus modifiée ; les commits suivants n'ajoutent que de la documentation ou des corrections citant un
 identifiant d'audit. Le chemin `docs/design/` ne change plus.

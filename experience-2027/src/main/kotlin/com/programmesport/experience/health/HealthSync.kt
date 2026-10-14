@@ -98,6 +98,13 @@ object HealthSync {
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
     private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
 
+    /**
+     * Un nom de catégorie dans une phrase : « Pas quotidiens » → « pas quotidiens », mais « VFC / HRV RMSSD » reste tel
+     * quel (bêta 0.46 : « Vfc / hrv rmssd »). Seule une majuscule d'attaque suivie d'une minuscule est abaissée.
+     */
+    fun inSentence(title: String): String =
+        if (title.length > 1 && title[0].isUpperCase() && title[1].isLowerCase()) title.replaceFirstChar { it.lowercase(Locale.FRANCE) } else title
+
     /** Au-delà, une lecture automatique réussie est trop ancienne pour dire « à jour » (une fenêtre par jour + marge). */
     const val STALE_AFTER_MS = 36L * 3_600_000
 
@@ -147,6 +154,10 @@ object HealthSync {
             granted.isEmpty() && f.lastSuccess == null && !waiting -> SyncStage.NOT_CONNECTED
             f.readingNow || f.autoStatus == HealthAutoStatus.READING -> SyncStage.READING
             waiting || f.autoStatus == HealthAutoStatus.NEEDS_REVIEW || f.autoStatus == HealthAutoStatus.PREVIEW_READY -> SyncStage.AWAITING_YOU
+            // Bêta 0.46 : une seule catégorie retirée (VFC) masquait 9 jours sans lecture réussie. Tant que des données restent
+            // autorisées, l'ancienneté de la lecture est le vrai problème ; la catégorie retirée reste dite (faits, glance).
+            granted.isNotEmpty() && f.autoEnabled && f.autoStatus != HealthAutoStatus.PERMISSION_REQUIRED &&
+                (f.lastSuccess == null || f.now - f.lastSuccess > STALE_AFTER_MS) -> SyncStage.STALE
             granted.isEmpty() || (f.autoEnabled && (f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED || lost.isNotEmpty())) -> SyncStage.PERMISSION_LOST
             f.autoEnabled && f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED, HealthAutoStatus.UNAVAILABLE) -> SyncStage.INTERRUPTED
             !f.autoEnabled -> SyncStage.PAUSED
@@ -162,7 +173,7 @@ object HealthSync {
                 else "Health Connect n’est pas disponible sur ce téléphone."
             SyncStage.NOT_CONNECTED -> "Rien n’est lu : aucune donnée de santé n’est autorisée."
             SyncStage.PERMISSION_LOST -> if (granted.isEmpty()) "Autorisations retirées : plus aucune donnée n’est lue."
-                else "${lost.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
+                else "${lost.joinToString(", ") { inSentence(it.titleFr) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
             SyncStage.READING -> "Lecture en cours…"
             SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent votre confirmation." else "Un aperçu attend votre confirmation."
             SyncStage.INTERRUPTED -> "Dernière lecture interrompue" + (f.nextWindow?.let { " ; nouvel essai prévu ${whenFr(it, f.now, f.zone)}" } ?: "") + "."
@@ -208,8 +219,8 @@ object HealthSync {
                 if (f.lastSuccess != null && !waiting && stage != SyncStage.READING) SyncStepState.DONE else SyncStepState.WAITING),
         )
         val facts = buildList {
-            add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
-            if (lost.isNotEmpty()) add("Voulues mais non autorisées" to lost.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
+            add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { inSentence(it.titleFr) })
+            if (lost.isNotEmpty()) add("Voulues mais non autorisées" to lost.joinToString(", ") { inSentence(it.titleFr) })
             if (f.autoEnabled) add("En arrière-plan" to when {
                 !f.backgroundWanted -> "non demandé (seulement application ouverte)"
                 !f.backgroundAvailable -> "indisponible sur ce téléphone"
@@ -278,7 +289,7 @@ object HealthSync {
             },
             facts = buildList {
                 add(GlanceFact("success", "Dernière lecture réussie", f.lastSuccess?.let { agoFr(it, f.now, f.zone) } ?: "aucune",
-                    alert = stage == SyncStage.STALE))
+                    alert = stage == SyncStage.STALE || (f.autoEnabled && f.lastSuccess != null && f.now - f.lastSuccess > STALE_AFTER_MS)))
                 add(GlanceFact("attempt", "Dernière tentative", when {
                     stage == SyncStage.READING -> "en cours"
                     f.lastAttempt == null -> "aucune"
@@ -297,6 +308,8 @@ object HealthSync {
                     f.nextWindow != null -> "activées · prochaine ${whenFr(f.nextWindow, f.now, f.zone)}"
                     else -> "activées"
                 }))
+                if (lost.isNotEmpty() && granted.isNotEmpty()) add(GlanceFact("lost", "Autorisation retirée",
+                    lost.joinToString(", ") { inSentence(it.titleFr) } + " : plus lu", alert = true))
                 f.error?.let { add(GlanceFact("error", "Erreur", it, alert = true)) }
             },
         )

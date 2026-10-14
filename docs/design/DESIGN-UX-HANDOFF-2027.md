@@ -1,4 +1,4 @@
-# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v2.3 (2026-10-14)
+# HANDOFF DESIGN / UX GLOBAL — Programme Sport 2027 · v2.4 (2026-10-14)
 
 Auteur et autorité : **Claude** — identité visuelle, design, ergonomie, accessibilité et UX des 16 familles. Ce kit ne
 recrée rien : il **décrit et référence** le système déjà en code. Tout ce qui est écrit ici est vérifiable dans les
@@ -9,7 +9,7 @@ fichiers cités.
   référence ; noms de fichiers et hôtes réservés : `docs/cursor/REGISTRE-UI-2027.md` (branche Cursor). Point
   d'entrée : [README](README.md). Les références `fichier:ligne` visent la référence ; sur la base Cursor, chercher
   par nom.
-- **Version** : v2.3 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
+- **Version** : v2.4 (journal §18 ; révision d'audit des contributions Claude : v1.2 `936ed4d`, figée). Le commit qui contient ce fichier en est la version publiée ; son SHA est inscrit dans
   le [README](README.md). Décisions : [ARBITRAGES-UX-2027](ARBITRAGES-UX-2027.md).
 - **Chaîne** (issue #7) : développeurs (Mistral Lab, Grok, Claude) → **Mistral Audit** → **Cursor** (assemblage Android
   exclusif) → recette finale. Claude relit l'esthétique et l'UX des livraisons et signale les écarts.
@@ -440,3 +440,4 @@ Grok `grok/outdoor-2027` (lab) et `grokbot/android-integration-pilot-2027`.
 | v2.1 | 2026-10-14 | Synchronisation Santé ([HANDOFF](../cursor/HANDOFF-CLAUDE-SANTE-SYNC.md)) : **défaut** de la bêta (« À jour » neuf jours après la dernière lecture, CL-17) corrigé par l'état `STALE` ; **composant** `HealthSyncGlance2027` (§5) et **règle** : un état de synchronisation se lit en quatre faits fixes (réussite, tentative et son résultat, attente, automatique), jamais « à jour » au-delà de 36 h. **Impacts** : accueil Santé (paramètre `syncGlance`, raccord Cursor), page de synchronisation ; lecteur et planification inchangés |
 | v2.2 | 2026-10-14 | « Changer ma séance » sans assistant ([HANDOFF](../cursor/HANDOFF-CLAUDE-CHANGER-SEANCE.md)) : **composant** `SessionSwitch2027` et scène `SessionSwitch` (§5). **Règle** : un choix guidé = une question par écran, des tuiles ≥ 72 dp, le fil des réponses toujours visible, la sortie sans rien changer toujours à un toucher, un choix indisponible dit sa raison. **Impacts** : Aujourd'hui (action à raccorder, Cursor) ; moteur : `switchCatalog` / `switchProposal` demandés à Mistral Sport |
 | v2.3 | 2026-10-14 | Langage d'illustration généralisé, premier lot ([HANDOFF](../cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md)) : **composant** `SketchFigure2027` (§5), 35 exercices redessinés avec le personnage des guides (CL-18). **Règle** : un seul langage de figure dans l'application ; une conversion qui ne dit plus le geste de sa planche est écartée, jamais montrée. Synthèse du redressement : [REDRESSEMENT-BETA-046](REDRESSEMENT-BETA-046.md). **Impacts** : fiches et vignettes d'exercice (bibliothèque, séance, Aujourd'hui) ; guides, anatomie et pédagogie inchangés |
+| v2.4 | 2026-10-14 | Captures réelles de la bêta 0.46 ([diagnostic](DIAGNOSTIC-BETA-046-REEL.md), [HANDOFF](../cursor/HANDOFF-CLAUDE-BETA-REELLE.md)) : correctifs CL-19 (barre basse jamais tronquée, sigles et ancienneté de synchronisation, « Changer ma séance » au lieu de quatre puces, « à compléter » dépliable, dates et accords). **Règles** : un libellé de navigation n'est jamais coupé ; une couleur d'alerte n'est jamais répétée sur chaque carte ; un sigle garde sa casse dans une phrase ; un retour nomme le lieu d'où l'on vient. **Impacts** : barre basse, Aujourd'hui, Programmes, Progrès, Lexique, Santé ; hôte : N1 à N7 |
