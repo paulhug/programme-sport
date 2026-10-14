@@ -40,10 +40,24 @@ data class SyncFacts(
     val error: String?,
     val now: Long,
     val zone: ZoneId,
+    /**
+     * Instant d’une confirmation réellement enregistrée par l’hôte. Null : ce fait n’a pas été
+     * fourni. Ce n’est ni une confirmation, ni la preuve que le journal est vide.
+     */
+    val confirmedAt: Long? = null,
 )
 
 enum class SyncStage { UNAVAILABLE, NOT_CONNECTED, PERMISSION_LOST, READING, AWAITING_YOU, INTERRUPTED, PAUSED, UP_TO_DATE }
-enum class SyncStepState { DONE, CURRENT, WAITING, BLOCKED }
+enum class SyncStepState { DONE, CURRENT, WAITING, BLOCKED, UNSTATED }
+
+/** Mot lu par l’accessibilité. « fait » n’existe que pour [SyncStepState.DONE]. */
+fun SyncStepState.wordFr(): String = when (this) {
+    SyncStepState.DONE -> "fait"
+    SyncStepState.CURRENT -> "à vous"
+    SyncStepState.WAITING -> "en attente"
+    SyncStepState.BLOCKED -> "bloqué"
+    SyncStepState.UNSTATED -> "non indiqué"
+}
 enum class SyncAction { OPEN_HEALTH_CONNECT, REVIEW, READ_NOW, GRANT, SET_UP, RESUME }
 enum class StopKind { PAUSE, DISCONNECT, ERASE }
 
@@ -165,16 +179,7 @@ object HealthSync {
                 else -> "rien en attente"
             }, if (waiting) SyncStepState.DONE else if (stage == SyncStage.READING) SyncStepState.WAITING else SyncStepState.WAITING),
             SyncStep("confirm", "Votre confirmation", "toujours demandée, jamais automatique", if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
-            SyncStep(
-                "journal",
-                "Journal",
-                when {
-                    waiting -> "les confirmations antérieures restent ; rien de nouveau n’y entre avant votre confirmation"
-                    f.lastSuccess != null -> "confirmations antérieures conservées ; cette lecture n’en ajoute pas"
-                    else -> "ce que vous avez confirmé reste conservé"
-                },
-                if (waiting) SyncStepState.WAITING else SyncStepState.DONE,
-            ),
+            SyncStep("journal", "Journal", journalFact(f, waiting, lastOk), journalState(f, waiting)),
         )
         val facts = buildList {
             add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
@@ -232,6 +237,31 @@ object HealthSync {
             ), null, "Réglages → « Effacer toutes les données locales », avec confirmation. Pour retirer une seule copie importée : depuis l’aperçu, ligne par ligne.", true),
         )
         return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops)
+    }
+
+    private fun journalFact(f: SyncFacts, waiting: Boolean, lastOk: String?): String {
+        val recorded = f.confirmedAt?.let { whenFr(it, f.now, f.zone) }
+        return when {
+            waiting && recorded != null ->
+                "Confirmation enregistrée $recorded. Rien de nouveau n’y entre avant votre confirmation."
+            waiting ->
+                "Rien de nouveau n’entre avant votre confirmation. Aucune confirmation antérieure n’est indiquée ici."
+            recorded != null && lastOk != null ->
+                "Confirmation enregistrée $recorded. Cette lecture n’en ajoute pas."
+            recorded != null ->
+                "Confirmation enregistrée $recorded."
+            lastOk != null ->
+                "Cette lecture n’a confirmé aucun import. Aucune confirmation n’est indiquée ici."
+            else ->
+                "Aucune confirmation n’est indiquée ici. L’état du journal n’est pas connu."
+        }
+    }
+
+    /** « fait » seulement si [SyncFacts.confirmedAt] est fourni et qu’aucun aperçu n’attend. */
+    private fun journalState(f: SyncFacts, waiting: Boolean): SyncStepState = when {
+        waiting -> SyncStepState.WAITING
+        f.confirmedAt != null -> SyncStepState.DONE
+        else -> SyncStepState.UNSTATED
     }
 
     /**

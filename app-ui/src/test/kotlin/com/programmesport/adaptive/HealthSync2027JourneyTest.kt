@@ -5,11 +5,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.HealthAutoStatus
 import com.programmesport.experience.health.*
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -34,8 +36,8 @@ class HealthSync2027JourneyTest {
     private val zone = ZoneId.of("Europe/Paris")
     private fun at(s: String) = LocalDateTime.parse(s).atZone(zone).toInstant().toEpochMilli()
     private val cats = listOf(SyncCategory("Pas quotidiens", true, true), SyncCategory("Sommeil quotidien", true, true))
-    private fun facts(status: HealthAutoStatus, pending: Int = 0, enabled: Boolean = true) = SyncFacts(SyncAvailability.AVAILABLE, cats, enabled, status,
-        true, true, true, at("2026-10-10T23:04:00"), at("2026-10-10T23:04:00"), pending, false, false, at("2026-10-11T15:00:00"), null, at("2026-10-11T10:00:00"), zone)
+    private fun facts(status: HealthAutoStatus, pending: Int = 0, enabled: Boolean = true, confirmedAt: Long? = null) = SyncFacts(SyncAvailability.AVAILABLE, cats, enabled, status,
+        true, true, true, at("2026-10-10T23:04:00"), at("2026-10-10T23:04:00"), pending, false, false, at("2026-10-11T15:00:00"), null, at("2026-10-11T10:00:00"), zone, confirmedAt)
     private val actions = mutableListOf<SyncAction>()
     private val stops = mutableListOf<StopKind>()
     private fun show(scene: SyncScene) = compose.setContent {
@@ -69,6 +71,22 @@ class HealthSync2027JourneyTest {
         compose.onNodeWithTag("health-sync-primary").performScrollTo().performClick()
         assertEquals(listOf(SyncAction.RESUME), actions)
         assertTrue(stops.isEmpty())
+    }
+
+    @Test fun aReadWithoutARecordedConfirmationIsNotAnnouncedAsDone() {
+        show(HealthSync.scene(facts(HealthAutoStatus.READY)))
+        val unknown = compose.onNodeWithTag("health-sync-step-journal").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
+        assertTrue(unknown.contains("Journal, non indiqué"))
+        assertTrue(unknown.contains("n’a confirmé aucun import"))
+        assertFalse(unknown.contains("fait"))
+    }
+
+    @Test fun aRecordedConfirmationIsAnnouncedAsDoneWithoutClaimingTheReadImportedIt() {
+        show(HealthSync.scene(facts(HealthAutoStatus.READY, confirmedAt = at("2026-10-05T09:12:00"))))
+        val recorded = compose.onNodeWithTag("health-sync-step-journal").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
+        assertTrue(recorded.contains("Journal, fait"))
+        assertTrue(recorded.contains("Confirmation enregistrée lundi 5 octobre à 09:12"))
+        assertTrue(recorded.contains("n’en ajoute pas"))
     }
 
     @Test fun theBriefIsDatedAndItsOpeningIsPassedOn() {

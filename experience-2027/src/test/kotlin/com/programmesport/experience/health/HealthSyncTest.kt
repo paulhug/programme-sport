@@ -3,6 +3,7 @@ package com.programmesport.experience.health
 import com.programmesport.HealthAutoStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,9 +21,10 @@ class HealthSyncTest {
         status: HealthAutoStatus = HealthAutoStatus.READY, enabled: Boolean = true, pending: Int = 0, categories: List<SyncCategory> = cats,
         lastSuccess: Long? = at("2026-10-10T23:04:00"), lastAttempt: Long? = lastSuccess,
         availability: SyncAvailability = SyncAvailability.AVAILABLE, manual: Boolean = false,
+        confirmedAt: Long? = null,
     ) = SyncFacts(availability, categories, enabled, status, backgroundWanted = true, backgroundAvailable = true, backgroundGranted = false,
         lastAttempt = lastAttempt, lastSuccess = lastSuccess, pending = pending, manualReview = manual, readingNow = false,
-        nextWindow = at("2026-10-11T15:00:00"), error = null, now = now, zone = zone)
+        nextWindow = at("2026-10-11T15:00:00"), error = null, now = now, zone = zone, confirmedAt = confirmedAt)
 
     @Test fun upToDateSaysWhenAndWhatComesNext() {
         val s = HealthSync.scene(facts())
@@ -36,9 +38,11 @@ class HealthSyncTest {
             s.detailFr,
         )
         assertEquals(listOf("Lecture", "Aperçu", "Votre confirmation", "Journal"), s.steps.map { it.titleFr })
-        assertEquals(SyncStepState.DONE, s.steps.last().state)
-        assertTrue(s.steps.last().factFr.contains("n’en ajoute pas"))
-        assertFalse(s.steps.last().factFr.contains("vide"))
+        val journal = s.steps.last()
+        assertEquals(SyncStepState.UNSTATED, journal.state)
+        assertEquals("non indiqué", journal.state.wordFr())
+        assertTrue(journal.factFr.contains("n’a confirmé aucun import"))
+        assertFalse(journal.factFr.contains("Confirmation enregistrée"))
         assertTrue(s.facts.contains("En arrière-plan" to "autorisation Android manquante"))
         assertEquals(SyncAction.READ_NOW, s.primary)
     }
@@ -50,7 +54,8 @@ class HealthSyncTest {
         assertEquals(SyncStepState.CURRENT, s.steps.single { it.key == "confirm" }.state)
         assertEquals("toujours demandée, jamais automatique", s.steps.single { it.key == "confirm" }.factFr)
         assertEquals(SyncStepState.WAITING, s.steps.single { it.key == "journal" }.state)
-        assertTrue(s.steps.single { it.key == "journal" }.factFr.contains("antérieures restent"))
+        assertEquals("en attente", s.steps.single { it.key == "journal" }.state.wordFr())
+        assertFalse(s.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
         assertEquals(SyncAction.REVIEW, s.primary)
         assertTrue(s.neverFr.first().startsWith("Aucun import n’est confirmé à votre place"))
         assertEquals("Un aperçu attend votre confirmation.", HealthSync.scene(facts(manual = true)).headlineFr)
@@ -98,8 +103,8 @@ class HealthSyncTest {
         assertTrue(stale.headlineFr.contains("lundi 5 octobre à 09:12"))
         assertTrue(stale.headlineFr.contains("Ce n’est pas une confirmation"))
         assertFalse(stale.headlineFr.contains("À jour"))
-        assertEquals(SyncStepState.DONE, stale.steps.single { it.key == "journal" }.state)
-        assertTrue(stale.steps.single { it.key == "journal" }.factFr.contains("conservées"))
+        assertEquals(SyncStepState.UNSTATED, stale.steps.single { it.key == "journal" }.state)
+        assertFalse(stale.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
         assertTrue(stale.facts.contains("Dernière lecture aboutie" to "lundi 5 octobre à 09:12"))
         assertTrue(stale.facts.contains("Dernière tentative" to "aucune depuis l’enregistrement de ces réglages"))
         val later = HealthSync.scene(facts(lastSuccess = at("2026-10-05T09:12:00"), lastAttempt = at("2026-10-11T08:00:00")))
@@ -137,5 +142,69 @@ class HealthSyncTest {
         assertFalse(HealthSync.automaticAnchor("2026-10-05T07:12:00Z").confirmation)
         assertTrue(HealthSync.automaticAnchor(HealthSync.confirmedAnchor(now)).confirmation)
         assertFalse(HealthSync.automaticQuietPeriodActive("pas-une-date", now))
+    }
+
+    @Test fun noKnownConfirmationStaysNeutralAndDoesNotCallTheJournalEmptyOrDone() {
+        val s = HealthSync.scene(facts(lastSuccess = null, lastAttempt = null, confirmedAt = null))
+        val journal = s.steps.single { it.key == "journal" }
+        assertEquals(SyncStepState.UNSTATED, journal.state)
+        assertEquals("non indiqué", journal.state.wordFr())
+        assertEquals("Aucune confirmation n’est indiquée ici. L’état du journal n’est pas connu.", journal.factFr)
+        assertFalse(journal.factFr.contains("vide"))
+        assertNotEquals("fait", journal.state.wordFr())
+    }
+
+    @Test fun aRecordedConfirmationIsTheOnlyReasonToCallTheJournalDone() {
+        val at = at("2026-10-10T18:40:00")
+        val s = HealthSync.scene(facts(confirmedAt = at))
+        val journal = s.steps.single { it.key == "journal" }
+        assertEquals(SyncStepState.DONE, journal.state)
+        assertEquals("fait", journal.state.wordFr())
+        assertEquals("Confirmation enregistrée hier à 18:40. Cette lecture n’en ajoute pas.", journal.factFr)
+        assertEquals(SyncStepState.DONE, s.steps.single { it.key == "read" }.state)
+    }
+
+    @Test fun aSuccessfulAutomaticReadWithoutAnImportIsNotAConfirmation() {
+        val s = HealthSync.scene(facts(status = HealthAutoStatus.NO_CHANGES, confirmedAt = null))
+        assertEquals(SyncStage.UP_TO_DATE, s.stage)
+        assertEquals(SyncStepState.DONE, s.steps.single { it.key == "read" }.state)
+        assertTrue(s.steps.single { it.key == "read" }.factFr.contains("sans confirmer l’import"))
+        val journal = s.steps.single { it.key == "journal" }
+        assertEquals(SyncStepState.UNSTATED, journal.state)
+        assertEquals("Cette lecture n’a confirmé aucun import. Aucune confirmation n’est indiquée ici.", journal.factFr)
+        assertNotEquals("fait", journal.state.wordFr())
+    }
+
+    @Test fun aPendingPreviewDoesNotFinishTheJournalEvenWhenOlderHistoryIsRecorded() {
+        val recorded = at("2026-10-05T09:12:00")
+        val waiting = HealthSync.scene(facts(status = HealthAutoStatus.NEEDS_REVIEW, pending = 3, confirmedAt = recorded))
+        val journal = waiting.steps.single { it.key == "journal" }
+        assertEquals(SyncStage.AWAITING_YOU, waiting.stage)
+        assertEquals(SyncStepState.WAITING, journal.state)
+        assertEquals("en attente", journal.state.wordFr())
+        assertEquals(
+            "Confirmation enregistrée lundi 5 octobre à 09:12. Rien de nouveau n’y entre avant votre confirmation.",
+            journal.factFr,
+        )
+        assertNotEquals(SyncStepState.DONE, journal.state)
+        val unknown = HealthSync.scene(facts(manual = true, confirmedAt = null))
+        assertEquals(SyncStepState.WAITING, unknown.steps.single { it.key == "journal" }.state)
+        assertTrue(unknown.steps.single { it.key == "journal" }.factFr.contains("Aucune confirmation antérieure n’est indiquée"))
+    }
+
+    @Test fun olderRecordedHistoryStaysDistinctFromALaterRead() {
+        val recorded = at("2026-10-05T09:12:00")
+        val s = HealthSync.scene(facts(
+            lastSuccess = recorded,
+            lastAttempt = at("2026-10-11T08:00:00"),
+            confirmedAt = recorded,
+        ))
+        val journal = s.steps.single { it.key == "journal" }
+        assertEquals(SyncStepState.DONE, journal.state)
+        assertEquals("Confirmation enregistrée lundi 5 octobre à 09:12. Cette lecture n’en ajoute pas.", journal.factFr)
+        assertTrue(s.headlineFr.contains("n’a été confirmé"))
+        assertTrue(s.facts.contains("Dernière lecture aboutie" to "lundi 5 octobre à 09:12"))
+        assertTrue(s.facts.contains("Dernière tentative" to "aujourd’hui à 08:00"))
+        assertFalse(journal.factFr.contains("vide"))
     }
 }

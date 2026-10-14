@@ -27,6 +27,7 @@ import com.programmesport.experience.health.StopKind
 import com.programmesport.experience.health.SyncAction
 import com.programmesport.experience.health.SyncScene
 import com.programmesport.experience.health.SyncStepState
+import com.programmesport.experience.health.wordFr
 
 /**
  * La synchronisation Santé lisible (WC-G46-SYNC-01) : où l'on en est — lecture, aperçu, votre
@@ -80,11 +81,11 @@ private fun StepRow(title: String, fact: String, state: SyncStepState, first: Bo
     val color = when (state) {
         SyncStepState.DONE -> MaterialTheme.colorScheme.secondary
         SyncStepState.CURRENT -> MaterialTheme.colorScheme.primary
-        SyncStepState.WAITING -> MaterialTheme.colorScheme.outline
+        SyncStepState.WAITING, SyncStepState.UNSTATED -> MaterialTheme.colorScheme.outline
         SyncStepState.BLOCKED -> MaterialTheme.colorScheme.error
     }
     val rail = MaterialTheme.colorScheme.outlineVariant
-    val word = when (state) { SyncStepState.DONE -> "fait"; SyncStepState.CURRENT -> "à vous"; SyncStepState.WAITING -> "en attente"; SyncStepState.BLOCKED -> "bloqué" }
+    val word = state.wordFr()
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) { contentDescription = "$title, $word : $fact" }.testTag(tag),
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.width(22.dp).fillMaxHeight()) {
@@ -97,7 +98,7 @@ private fun StepRow(title: String, fact: String, state: SyncStepState, first: Bo
                 when (state) {
                     SyncStepState.DONE, SyncStepState.BLOCKED -> Modifier.background(color, CircleShape)
                     SyncStepState.CURRENT -> Modifier.border(4.dp, color, CircleShape).background(MaterialTheme.colorScheme.surface, CircleShape)
-                    SyncStepState.WAITING -> Modifier.border(1.5.dp, color, CircleShape).background(MaterialTheme.colorScheme.surface, CircleShape)
+                    SyncStepState.WAITING, SyncStepState.UNSTATED -> Modifier.border(1.5.dp, color, CircleShape).background(MaterialTheme.colorScheme.surface, CircleShape)
                 }))
         }
         Column(Modifier.weight(1f).padding(bottom = if (last) 0.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
