@@ -38,7 +38,7 @@ class SessionChangeSheetTest {
                     facts = OnDemandLocalFacts(),
                     bodyweightOnly = false,
                     onClose = {},
-                    onStart = { started++ },
+                    onStart = { _, _, done -> started++; done(true, null) },
                     now = { 1_800_000_000_000L },
                 )
             }
@@ -74,7 +74,7 @@ class SessionChangeSheetTest {
                     facts = OnDemandLocalFacts(),
                     bodyweightOnly = false,
                     onClose = {},
-                    onStart = { started = true },
+                    onStart = { _, _, done -> started = true; done(false, null) },
                     now = { 1_800_000_000_000L },
                 )
             }

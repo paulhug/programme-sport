@@ -327,7 +327,13 @@ internal fun Today2027(
             facts = onDemandFacts(state, declined),
             bodyweightOnly = withoutEquipment,
             onClose = { sessionChangeOpen = false },
-            onStart = { session -> vm.startOnDemand(session) { sessionChangeOpen = false } },
+            onStart = { session, view, done ->
+                vm.startOnDemand(
+                    session, vm.pack, onDemandFacts(state, declined), view, withoutEquipment,
+                    onError = { done(false, it) },
+                    onSaved = { done(true, null); sessionChangeOpen = false },
+                )
+            },
         )
     }
     if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) }) {

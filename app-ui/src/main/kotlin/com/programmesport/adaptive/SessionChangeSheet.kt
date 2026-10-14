@@ -16,7 +16,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,7 +34,10 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.OnDemandLocalFacts
 import com.programmesport.Pack
 import com.programmesport.Session
+import com.programmesport.SessionKind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -43,19 +48,42 @@ internal fun SessionChangeSheetContent(
     facts: OnDemandLocalFacts,
     bodyweightOnly: Boolean,
     onClose: () -> Unit,
-    onStart: (Session) -> Unit,
+    onStart: (Session, SessionChangeView, (Boolean, String?) -> Unit) -> Unit,
     now: () -> Long = { System.currentTimeMillis() },
     catalog: List<SessionChangeSport> = sessionChangeSports(),
+    propose: suspend (Pack, OnDemandLocalFacts, Long, SessionKind, Int, Boolean) -> SessionChangeView = SessionChange::consult,
 ) {
     var sportId by remember { mutableStateOf<String?>(null) }
     var kindName by remember { mutableStateOf<String?>(null) }
     var minutesText by remember { mutableStateOf("") }
-    var view by remember { mutableStateOf<SessionChangeView?>(null) }
-    var consulting by remember { mutableStateOf(false) }
+    var starting by remember { mutableStateOf(false) }
+    var startedId by remember { mutableStateOf<String?>(null) }
+    val controller = remember { SessionChangeController() }
     val scope = rememberCoroutineScope()
+    var job by remember { mutableStateOf<Job?>(null) }
     val sport = catalog.firstOrNull { it.id == sportId }
     val kind = sport?.kinds?.firstOrNull { it.name == kindName }
     val minutes = minutesText.toIntOrNull()
+    val fingerprint = sessionContextFingerprint(facts, bodyweightOnly)
+    var seenContext by remember { mutableStateOf(fingerprint) }
+
+    fun dropPending() {
+        job?.cancel()
+        job = null
+        controller.invalidate()
+        starting = false
+        startedId = null
+    }
+
+    LaunchedEffect(fingerprint) {
+        if (seenContext != fingerprint) {
+            seenContext = fingerprint
+            dropPending()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { job?.cancel(); controller.invalidate() }
+    }
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp),
@@ -81,7 +109,7 @@ internal fun SessionChangeSheetContent(
                         if (!item.enabled) return@FilterChip
                         sportId = item.id
                         kindName = item.kinds.singleOrNull()?.name
-                        view = null
+                        dropPending()
                     },
                     label = { Text(item.label) },
                     enabled = item.enabled,
@@ -103,7 +131,7 @@ internal fun SessionChangeSheetContent(
                 sport.kinds.forEach { candidate ->
                     FilterChip(
                         selected = candidate.name == kindName,
-                        onClick = { kindName = candidate.name; view = null },
+                        onClick = { kindName = candidate.name; dropPending() },
                         label = { Text(candidate.label) },
                         modifier = Modifier.testTag("session-change-kind-${candidate.name}"),
                     )
@@ -120,8 +148,10 @@ internal fun SessionChangeSheetContent(
         OutlinedTextField(
             value = minutesText,
             onValueChange = { raw ->
-                minutesText = raw.filter { it.isDigit() }.take(3)
-                view = null
+                val next = raw.filter { it.isDigit() }.take(3)
+                if (next == minutesText) return@OutlinedTextField
+                minutesText = next
+                dropPending()
             },
             label = { Text("Minutes") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -132,7 +162,11 @@ internal fun SessionChangeSheetContent(
             sessionChangeShortcuts.forEach { shortcut ->
                 FilterChip(
                     selected = minutesText == shortcut.toString(),
-                    onClick = { minutesText = shortcut.toString(); view = null },
+                    onClick = {
+                        if (minutesText == shortcut.toString()) return@FilterChip
+                        minutesText = shortcut.toString()
+                        dropPending()
+                    },
                     label = { Text("$shortcut") },
                     modifier = Modifier.testTag("session-change-shortcut-$shortcut"),
                 )
@@ -141,81 +175,126 @@ internal fun SessionChangeSheetContent(
         if (bodyweightOnly) {
             Text("Réglage du jour : sans matériel.", style = MaterialTheme.typography.bodySmall)
         }
+        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, bodyweightOnly) else null
         Button(
             onClick = {
-                val selected = kind ?: return@Button
-                val budget = minutes ?: return@Button
-                consulting = true
-                view = null
-                scope.launch {
-                    val result = withContext(Dispatchers.Default) {
-                        SessionChange.consult(pack, facts, now(), selected, budget, bodyweightOnly)
+                val selected = demand ?: return@Button
+                val token = controller.begin(selected)
+                job?.cancel()
+                job = scope.launch {
+                    try {
+                        val result = withContext(Dispatchers.Default) {
+                            propose(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly)
+                        }
+                        controller.receive(token, selected, Result.success(result))
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (thrown: Exception) {
+                        controller.receive(token, selected, Result.failure(thrown))
                     }
-                    view = result
-                    consulting = false
                 }
             },
-            enabled = kind != null && minutes != null && !consulting,
+            enabled = demand != null && !controller.preparing && !starting,
             modifier = Modifier.heightIn(min = 48.dp).testTag("session-change-consult"),
-        ) { Text(if (consulting) "Préparation…" else "Voir la séance") }
+        ) { Text(if (controller.preparing) "Préparation…" else "Voir la séance") }
 
-        view?.let { proposal ->
-            ProposalBlock(pack, proposal)
-            if (proposal.canAccept) {
+        controller.error?.let { message ->
+            Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("session-change-error"))
+        }
+        val shown = controller.displayed
+        if (shown != null && demand != null && shown.matchesDemand(demand)) {
+            ProposalBlock(pack, shown)
+            if (controller.canStart(demand) && startedId == null) {
                 Button(
                     onClick = {
-                        val accepted = SessionChange.accept(proposal, now())
-                        val session = SessionChange.sessionToStart(accepted) ?: return@Button
-                        onStart(session)
+                        if (starting || startedId != null || !controller.canStart(demand)) return@Button
+                        starting = true
+                        val accepted = SessionChange.accept(shown, now())
+                        val session = SessionChange.sessionToStart(accepted)
+                        if (session == null) {
+                            starting = false
+                            controller.reportStartRefusal("Cette proposition ne peut pas démarrer. Rien n'est écrit.")
+                            return@Button
+                        }
+                        startedId = session.id
+                        onStart(session, shown) { ok, reason ->
+                            starting = false
+                            if (ok) onClose()
+                            else {
+                                startedId = null
+                                controller.reportStartRefusal(reason ?: "Le départ est refusé. Rien n'est écrit.")
+                            }
+                        }
                     },
+                    enabled = !starting,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("session-change-start"),
                 ) { Text("Commencer") }
             }
         }
         TextButton(
             onClick = {
-                view?.let { SessionChange.refuse(it) }
+                shown?.let { SessionChange.refuse(it) }
+                dropPending()
                 onClose()
             },
             modifier = Modifier.testTag("session-change-keep"),
-        ) { Text(if (view == null) "Retour" else "Garder la séance prévue") }
+        ) { Text(if (shown == null) "Retour" else "Garder la séance prévue") }
     }
 }
 
 @Composable
 private fun ProposalBlock(pack: Pack, view: SessionChangeView) {
-    val estimated = view.estimatedMinutes
-    if (view.blockers.isNotEmpty() || estimated == null) {
+    if (view.blockers.isNotEmpty()) {
         Text(
-            view.blockers.joinToString("\n\n").ifBlank { "Aucune séance n'est proposée." },
+            view.blockers.joinToString("\n\n"),
             modifier = Modifier.testTag("session-change-blockers"),
         )
-        return
     }
-    Text(
-        "$estimated min",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.testTag("session-change-estimated"),
-    )
-    if (estimated != view.requestedMinutes) {
+    val preview = SessionChange.preview(pack, view) ?: return
+    Column(Modifier.testTag("session-change-preview"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(preview.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(preview.typeFr, style = MaterialTheme.typography.bodyMedium)
         Text(
-            "Budget demandé : ${view.requestedMinutes} min. La durée ci-dessus est celle estimée par le moteur.",
+            "${preview.estimatedMinutes} min",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.testTag("session-change-estimated"),
+        )
+        if (preview.estimatedMinutes != preview.requestedMinutes) {
+            Text(
+                "Budget demandé : ${preview.requestedMinutes} min. La durée ci-dessus est celle estimée par le moteur.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("session-change-budget"),
+            )
+        }
+        preview.sections.forEach { section ->
+            Text(section.labelFr, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("session-change-block-${section.block.name}"))
+            section.steps.forEach { step ->
+                Column(Modifier.fillMaxWidth().testTag("session-change-step-${step.id}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        if (step.nameMissing) "${step.nameFr} — nom absent du catalogue" else step.nameFr,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(step.purposeFr, style = MaterialTheme.typography.bodyMedium)
+                    step.lines.forEach { line ->
+                        Text(line, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text(step.instructionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text(
+            if (preview.equipment.isEmpty()) "Aucun matériel n'est demandé par les exercices de cette proposition."
+            else "Matériel demandé : ${preview.equipment.joinToString()}.",
             style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("session-change-equipment"),
         )
-    }
-    val equipment = SessionChange.equipmentNames(pack, view)
-    Text(
-        if (equipment.isEmpty()) "Aucun matériel n'est demandé par les exercices de cette proposition."
-        else "Matériel demandé : ${equipment.joinToString()}.",
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.testTag("session-change-equipment"),
-    )
-    if (view.notices.isNotEmpty()) {
-        Text(
-            view.notices.joinToString("\n\n"),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.testTag("session-change-notices"),
-        )
+        if (preview.adjustments.isNotEmpty()) {
+            Text(preview.adjustments.joinToString("\n\n"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("session-change-adjustments"))
+        }
+        if (preview.notices.isNotEmpty()) {
+            Text(preview.notices.joinToString("\n\n"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("session-change-notices"))
+        }
     }
 }

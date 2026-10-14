@@ -836,27 +836,49 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onSaved()
         }
 
+    private val onDemandGate = OnDemandStartGate()
+
     /**
-     * Écriture du journal seulement après « Commencer » sur une proposition déjà acceptée.
-     * Le programme et les objectifs ne sont pas modifiés. La consultation ne passe pas ici.
+     * Écriture du journal seulement après « Commencer » sur une proposition encore valide.
+     * Le verrou refuse un second départ de la même proposition. La douleur, le matériel
+     * et une séance déjà ouverte sont relus avant l'écriture. Le programme et les objectifs
+     * ne sont pas modifiés.
      */
-    fun startOnDemand(session: Session, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
+    internal fun startOnDemand(
+        session: Session,
+        pack: Pack,
+        facts: OnDemandLocalFacts,
+        view: SessionChangeView,
+        bodyweightOnly: Boolean,
+        onError: (String) -> Unit = {},
+        onSaved: () -> Unit = {},
+    ) {
+        if (busy.value) {
+            val msg = "Une opération est déjà en cours."
+            message.value = msg
+            onError(msg)
+            return
+        }
         run(onError) {
-            require(onDemandStartAllowed(session)) {
-                "Cette proposition n'est pas un départ de séance à la demande encore vierge."
-            }
             val snapshot = Snapshot(repo.current(), true)
-            val decision = Decision(
-                UUID.randomUUID().toString(),
-                session.started,
-                session.plan.id,
-                listOf("Séance à la demande commencée par une action explicite."),
-                applied = true,
-            )
-            repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            val fresh = onDemandFacts(snapshot, facts.declinedToday)
+            val refusal = SessionChange.guardedWrite(
+                onDemandGate, pack, fresh, view, session, bodyweightOnly,
+            ) {
+                val decision = Decision(
+                    UUID.randomUUID().toString(),
+                    session.started,
+                    session.plan.id,
+                    listOf("Séance à la demande commencée par une action explicite."),
+                    applied = true,
+                )
+                repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            }
+            if (refusal != null) error(refusal)
             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()
         }
+    }
 
     fun annotateInterruption(sessionId: String,kind: SessionInterruptionKind) = run {
         try {
