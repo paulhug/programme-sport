@@ -7,7 +7,7 @@ il est lisible par tous les agents, y compris ceux qui ne lisent pas l'issue #7.
 
 | Fichier | Rôle |
 | --- | --- |
-| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v2.0) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
+| [DESIGN-UX-HANDOFF-2027.md](DESIGN-UX-HANDOFF-2027.md) | **le kit** (v2.1) : principes, couleurs, typographie, espacements, composants, navigation, états, accessibilité, modèles d'écrans, animations, écrans conçus, conventions de code, inventaire des 16 familles, délégation, critères d'acceptation, références Git, messages |
 | [ARBITRAGES-UX-2027.md](ARBITRAGES-UX-2027.md) | décisions D1 à D7 (séances enchaînées, douleur, guidage Outdoor, une main, calendrier, annuler / découverte, simulation) ; réponses A1 à A3 |
 | [REVUE-ESTHETIQUE-2027.md](REVUE-ESTHETIQUE-2027.md) | relectures design / UX des livraisons des autres agents, écarts par gravité, validations esthétiques, protocole et audit final |
 | [GRILLE-REVUE-2027.md](GRILLE-REVUE-2027.md) | grille de revue des 16 familles : axes jugés et règle citée, continuité entre familles, états vides, captures et parcours à fournir par Cursor |
@@ -65,8 +65,9 @@ Prêts à transmettre : kit §17.1 (Mistral Lab), §17.2 (Grok), §17.3 (Cursor)
 | v1.7 | commit « R21 première utilisation » | `FirstUseHint2027` et règle `FirstUse` (R21), Santé vide vraie (CL-14) |
 | v1.8 | commit « Santé longitudinale » | historique : trop dense → geste qui aboutit, périodes incomplètes, écart avec la période précédente, graduations (CL-15) |
 | v1.9 | commit « fidélité du journal » | `ActivityOutcome`, compteurs réalisées / partielles, abandons visibles non comptés (CL-16) |
-| **v2.0** | commit « coque Outdoor » | redressement après la bêta : carte dominante, panneau à crans, couches, modes de parcours |
+| v2.0 | commit « coque Outdoor » | redressement après la bêta : carte dominante, panneau à crans, couches, modes de parcours |
+| **v2.1** | commit « synchronisation Santé » | état de synchronisation d'un coup d'œil, jamais « à jour » sur une lecture ancienne (CL-17) |
 
-**Référence officielle actuelle : v2.0** (dernier commit de `docs/design/` sur la branche). **Révision d'audit** des contributions
+**Référence officielle actuelle : v2.1** (dernier commit de `docs/design/` sur la branche). **Révision d'audit** des contributions
 Claude : v1.2, `936ed4d3defa03ab4842c8cc1e94452191944396` — elle n'est plus modifiée ; les commits suivants n'ajoutent que de la documentation ou des corrections citant un
 identifiant d'audit. Le chemin `docs/design/` ne change plus.

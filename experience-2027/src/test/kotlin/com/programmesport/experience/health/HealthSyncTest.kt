@@ -80,4 +80,57 @@ class HealthSyncTest {
         val interrupted = HealthSync.scene(facts(status = HealthAutoStatus.RETRY))
         assertEquals("Dernière lecture interrompue ; nouvel essai prévu aujourd’hui à 15:00.", interrupted.headlineFr)
     }
+
+    /** Bêta 0.46 (Galaxy) : « À jour · dernière lecture complète lundi 5 octobre » lu un 14 octobre. */
+    @Test fun aNineDayOldReadIsNeverSaidUpToDate() {
+        val now14 = at("2026-10-14T10:00:00")
+        val f = facts(lastSuccess = at("2026-10-05T09:12:00")).copy(now = now14, lastAttempt = at("2026-10-14T08:00:00"), nextWindow = at("2026-10-14T15:00:00"))
+        val s = HealthSync.scene(f)
+        assertEquals(SyncStage.STALE, s.stage)
+        assertEquals("Aucune lecture réussie depuis 9 jours.", s.headlineFr)
+        assertEquals("Les lectures automatiques sont activées, mais n’aboutissent pas.", s.detailFr)
+        assertEquals(SyncAction.READ_NOW, s.primary)
+        assertEquals("Relire maintenant", s.primaryFr)
+        assertEquals(SyncStepState.BLOCKED, s.steps.first().state)
+        val g = s.glance
+        assertEquals(SyncTone.PROBLEM, g.tone)
+        assertEquals("Pas de lecture réussie depuis 9 jours", g.titleFr)
+        assertEquals(listOf(
+            GlanceFact("success", "Dernière lecture réussie", "il y a 9 jours (lundi 5 octobre)", alert = true),
+            GlanceFact("attempt", "Dernière tentative", "aujourd’hui à 08:00 · non aboutie", alert = true),
+            GlanceFact("pending", "En attente de vous", "rien"),
+            GlanceFact("auto", "Lectures automatiques", "activées · prochaine aujourd’hui à 15:00"),
+        ), g.facts)
+        // Sans aucune tentative depuis : on ne l'invente pas, on dit qu'Android peut retarder.
+        val quiet = HealthSync.scene(f.copy(lastAttempt = f.lastSuccess))
+        assertEquals("Les lectures automatiques sont activées, mais aucune n’a été tentée depuis : Android peut les retarder en arrière-plan.", quiet.detailFr)
+        assertEquals("il y a 9 jours (lundi 5 octobre) · réussie", quiet.glance.facts[1].valueFr)
+        // Jamais réussie : pas d'« À jour. » sans date.
+        val never = HealthSync.scene(f.copy(lastSuccess = null))
+        assertEquals(SyncStage.STALE, never.stage)
+        assertEquals("Aucune lecture n’a encore abouti.", never.headlineFr)
+        assertEquals("aucune", never.glance.facts.first().valueFr)
+    }
+
+    @Test fun theGlanceAlwaysSaysTheSameFourFactsInTheSameOrder() {
+        val ok = HealthSync.scene(facts()).glance
+        assertEquals(SyncTone.OK, ok.tone)
+        assertEquals("Synchronisation à jour", ok.titleFr)
+        assertEquals(listOf("success", "attempt", "pending", "auto"), ok.facts.map { it.key })
+        assertEquals("hier à 23:04", ok.facts[0].valueFr)
+        assertEquals("hier à 23:04 · réussie", ok.facts[1].valueFr)
+        assertFalse(ok.facts.any { it.alert })
+        val recent = HealthSync.scene(facts(lastSuccess = at("2026-10-11T09:48:00"))).glance
+        assertEquals("il y a 12 min", recent.facts[0].valueFr)
+        val waiting = HealthSync.scene(facts(status = HealthAutoStatus.NEEDS_REVIEW, pending = 12)).glance
+        assertEquals(SyncTone.ACTION, waiting.tone)
+        assertEquals("12 éléments à vérifier", waiting.titleFr)
+        assertEquals("12 éléments à vérifier", waiting.facts[2].valueFr)
+        val failed = HealthSync.scene(facts(status = HealthAutoStatus.RETRY).copy(lastAttempt = at("2026-10-11T08:00:00"), error = "Health Connect n’a pas répondu.")).glance
+        assertEquals(SyncTone.PROBLEM, failed.tone)
+        assertEquals("aujourd’hui à 08:00 · échouée", failed.facts[1].valueFr)
+        assertEquals(GlanceFact("error", "Erreur", "Health Connect n’a pas répondu.", alert = true), failed.facts.last())
+        assertEquals("en pause", HealthSync.scene(facts(enabled = false)).glance.facts[3].valueFr)
+        assertEquals(SyncTone.OFF, HealthSync.scene(facts(enabled = false)).glance.tone)
+    }
 }

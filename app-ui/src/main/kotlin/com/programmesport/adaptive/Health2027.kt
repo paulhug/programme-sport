@@ -91,6 +91,8 @@ internal fun Health2027(
     /** Brief (WC-G46-HEALTH-01) : séances guidées récentes du journal, et la séance « Mobilité et contrôle » si l'hôte sait l'ouvrir. */
     training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
     openMobility: (() -> Unit)? = null,
+    /** État de la synchronisation d'un coup d'œil (`rememberHealthSyncScene(vm, now).glance`) ; null : non montré. */
+    syncGlance: com.programmesport.experience.health.SyncGlance? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -208,7 +210,7 @@ internal fun Health2027(
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
         assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = openHistory,
-        training = training, mobility = openMobility)
+        training = training, mobility = openMobility, syncGlance = syncGlance)
 
     // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
     // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
@@ -296,6 +298,7 @@ private class SanteEnv(
     /** Historique long (années, mois, jours) : remplace « fenêtre trop dense » par une échelle plus large. */
     val history: ((SeriesKey) -> Unit)? = null,
     val training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
+    val syncGlance: com.programmesport.experience.health.SyncGlance? = null,
     val mobility: (() -> Unit)? = null,
 ) {
     val today: LocalDate get() = now.toLocalDate()
@@ -579,6 +582,10 @@ private fun SanteHome(env: SanteEnv) {
                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
             s?.lastMeasureFr?.let { SanteNote(it) }
         }
+        // Synchronisation : une ligne quand tout va bien, la carte avec ses faits quand il faut agir ou comprendre.
+        env.syncGlance?.let { g -> if (settled.isEmpty()) HealthSyncGlance2027(g, env.sources,
+            compact = g.tone in setOf(com.programmesport.experience.health.SyncTone.OK, com.programmesport.experience.health.SyncTone.BUSY,
+                com.programmesport.experience.health.SyncTone.OFF)) }
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
         val brief = remember(s, env.now.hour, env.training) {
             s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }

@@ -127,6 +127,25 @@ class ExperienceCaptures2027Test {
     @Test fun outdoorRoute200() = outdoor("outdoor-route-360-200", false, OutdoorSheet.HALF, false, true, 2f, 360)
     @Test fun outdoorLayersDark() = outdoor("dark-outdoor-layers-411-100", true, OutdoorSheet.FULL, true, false)
 
+    // ------------------------------------------------------------------ L-CL-15 synchronisation Santé d'un coup d'œil
+
+    private fun sync(name: String, dark: Boolean, scale: Float, width: Int, which: String) {
+        val stale = com.programmesport.experience.health.HealthSync.scene(HealthSyncGlance2027JourneyTest.stale)
+        val fresh = com.programmesport.experience.health.HealthSync.scene(HealthSyncGlance2027JourneyTest.fresh)
+        page(scale, dark, width) {
+            Column(Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                if (which == "glance") { HealthSyncGlance2027(stale.glance, {}); HealthSyncGlance2027(fresh.glance, {}, compact = true) }
+                else HealthSyncOverview2027(stale, {}, {})
+            }
+        }
+        compose.onNodeWithTag("capture").save(name)
+    }
+
+    @Test fun syncGlance() = sync("sync-glance-411-100", false, 1f, 411, "glance")
+    @Test fun syncGlanceDark200() = sync("dark-sync-glance-360-200", true, 2f, 360, "glance")
+    @Test fun syncPageStale() = sync("sync-page-stale-411-100", false, 1f, 411, "page")
+
+
     // ------------------------------------------------------------------ L-CL-13 fidélité du journal
 
     private fun recent(name: String, dark: Boolean) {
