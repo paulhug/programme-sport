@@ -122,19 +122,31 @@ object HealthSync {
             SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent votre confirmation." else "Un aperçu attend votre confirmation."
             SyncStage.INTERRUPTED -> "Dernière lecture interrompue" + (f.nextWindow?.let { " ; nouvel essai prévu ${whenFr(it, f.now, f.zone)}" } ?: "") + "."
             SyncStage.PAUSED -> "Lectures automatiques en pause : rien n’est relu sans vous."
-            SyncStage.UP_TO_DATE -> "À jour" + (lastOk?.let { " · dernière lecture complète $it" } ?: "") + "."
+            SyncStage.UP_TO_DATE -> when {
+                f.lastAttempt == null ->
+                    "Réglages enregistrés. Aucune lecture n’a abouti depuis." +
+                        (lastOk?.let { " Dernière lecture aboutie antérieure : $it. Ce n’est pas une confirmation." } ?: "")
+                else ->
+                    "Lecture aboutie" + (lastOk?.let { " · $it" } ?: "") +
+                        ". Aucun nouvel élément n’a été confirmé dans le journal par cette lecture."
+            }
         }
         val detail = when (stage) {
             SyncStage.AWAITING_YOU -> "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
             SyncStage.PAUSED -> if (granted.isNotEmpty()) "Les autorisations restent accordées ; vous pouvez lire à la main quand vous voulez." else null
-            SyncStage.UP_TO_DATE -> f.nextWindow?.let { "Prochaine lecture souhaitée ${whenFr(it, f.now, f.zone)} ; Android peut la retarder pour la batterie." }
+            SyncStage.UP_TO_DATE -> buildString {
+                f.nextWindow?.let {
+                    append("Prochaine lecture souhaitée ${whenFr(it, f.now, f.zone)} ; Android peut la retarder pour la batterie. ")
+                }
+                append("Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health direct, ni une confirmation d’archive.")
+            }
             SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
             SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans votre journal."
             else -> f.error
         }
         val readFact = when {
             stage == SyncStage.READING -> "en cours"
-            lastOk != null -> "dernière complète $lastOk"
+            lastOk != null -> "aboutie $lastOk, sans confirmer l’import"
             f.lastAttempt != null -> "tentée ${whenFr(f.lastAttempt, f.now, f.zone)}, pas encore aboutie"
             else -> "jamais"
         }
@@ -152,8 +164,16 @@ object HealthSync {
                 else -> "rien en attente"
             }, if (waiting) SyncStepState.DONE else if (stage == SyncStage.READING) SyncStepState.WAITING else SyncStepState.WAITING),
             SyncStep("confirm", "Votre confirmation", "toujours demandée, jamais automatique", if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
-            SyncStep("journal", "Journal", "ce que vous avez confirmé ; révisions et corrections gardées",
-                if (f.lastSuccess != null && !waiting && stage != SyncStage.READING) SyncStepState.DONE else SyncStepState.WAITING),
+            SyncStep(
+                "journal",
+                "Journal",
+                when {
+                    waiting -> "rien n’y entre avant votre confirmation"
+                    f.lastSuccess != null -> "inchangé par cette lecture : une lecture n’est pas une confirmation"
+                    else -> "ce que vous avez confirmé reste conservé"
+                },
+                SyncStepState.WAITING,
+            ),
         )
         val facts = buildList {
             add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { it.titleFr.lowercase(Locale.FRANCE) })
@@ -165,7 +185,11 @@ object HealthSync {
                 !f.backgroundGranted -> "autorisation Android manquante"
                 else -> "autorisé"
             })
-            f.lastAttempt?.let { add("Dernière tentative" to whenFr(it, f.now, f.zone)) }
+            f.lastSuccess?.let { add("Dernière lecture aboutie" to whenFr(it, f.now, f.zone)) }
+            when {
+                f.lastAttempt == null -> add("Dernière tentative" to "aucune depuis l’enregistrement de ces réglages")
+                f.lastAttempt != f.lastSuccess -> add("Dernière tentative" to whenFr(f.lastAttempt, f.now, f.zone))
+            }
         }
         val (primary, primaryFr) = when (stage) {
             SyncStage.UNAVAILABLE -> SyncAction.OPEN_HEALTH_CONNECT to if (f.availability == SyncAvailability.UPDATE_REQUIRED) "Mettre à jour Health Connect" else null
@@ -207,5 +231,30 @@ object HealthSync {
             ), null, "Réglages → « Effacer toutes les données locales », avec confirmation. Pour retirer une seule copie importée : depuis l’aperçu, ligne par ligne.", true),
         )
         return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops)
+    }
+
+    /**
+     * Trois instants distincts. [finishedAt] est la fin des pages, [startedAt] le début de cette
+     * lecture, [anchor] le repère écrit au moment d’une confirmation automatique. Aucun n’est
+     * une validation médicale.
+     */
+    fun closureMoments(
+        startedAt: String,
+        finishedAt: String?,
+        anchor: String?,
+        now: Long,
+        zone: ZoneId,
+    ): List<String> {
+        fun phrase(iso: String) = whenFr(Instant.parse(iso).toEpochMilli(), now, zone)
+        val end = finishedAt ?: startedAt
+        return buildList {
+            add("Fin des pages de la dernière lecture confirmée : ${phrase(end)}. Ce n’est pas l’heure du geste de confirmation.")
+            if (finishedAt != null && finishedAt != startedAt)
+                add("Cette lecture a commencé ${phrase(startedAt)}.")
+            add(
+                if (anchor == null) "Aucune confirmation automatique datée n’est enregistrée pour ce canal."
+                else "Dernière confirmation automatique enregistrée ${phrase(anchor)}."
+            )
+        }
     }
 }

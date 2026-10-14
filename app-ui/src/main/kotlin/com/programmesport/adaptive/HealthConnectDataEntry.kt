@@ -75,6 +75,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var pendingState by remember { mutableStateOf<HealthPendingState?>(null) }
     var pendingIssue by remember { mutableStateOf<String?>(null) }
     var autoEnabled by remember { mutableStateOf(false) }
+    var autoAnchor by remember { mutableStateOf<String?>(null) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
     var imports by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
     var inspectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -109,6 +110,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         catch(t:Exception) { if(t is CancellationException || !healthViewLimit(t))throw t;episodes=emptyList();limited=true }
         viewFrom=a.atZone(zone).toString();viewUntil=b.atZone(zone).toString()
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
+        autoAnchor=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
         imports=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT } }
     }
     fun action(block: suspend ()->Unit) {
@@ -140,7 +142,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         run=importer().collect(id) { run=it }
         if(auto) {
             val saved=importer().confirm(id)
-            withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last",requireNotNull(run).startedAt) }
+            withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last", Instant.now().toString()) }
             refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
         } else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
     }
@@ -220,7 +222,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             resume={ id->action { collect(id) } },
             confirm={ pending->action {
                 val saved=HealthConnectImportChoice.decode(pending.request);importer().confirm(pending.id)
-                if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last",pending.startedAt) }
+                if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last", Instant.now().toString()) }
                 refreshPending();form=false;completionStatus="Import conservé. Sources et événements recalculés localement.";refresh()
             } },
             cancel={ id->action {
@@ -264,6 +266,11 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             Text("Cette relecture réserve un suivi neuf, conserve les anciennes données et signale une lacune possible dans les suppressions passées. Elle ne réinitialise pas la base.",style=MaterialTheme.typography.bodySmall)
         }
         if(autoEnabled)TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",null) };automatic=false;autoEnabled=false }}) { Text("Désactiver la synchronisation automatique Health Connect") }
+        }
+        imports.filter { it.status==HealthImportStatus.CONFIRMED }.maxByOrNull { it.finishedAt ?: it.startedAt }?.let { last ->
+            com.programmesport.experience.health.HealthSync.closureMoments(
+                last.startedAt, last.finishedAt, autoAnchor, System.currentTimeMillis(), ZoneId.systemDefault(),
+            ).forEach { Text(it, style=MaterialTheme.typography.bodySmall, modifier=Modifier.testTag("hc-sync-moment")) }
         }
         SectionHeader("Vos épisodes multi-sources")
         HealthArchiveNavigation(com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),archiveBounds,busy,limited) { window->

@@ -17,18 +17,26 @@ class HealthSyncTest {
     private val cats = listOf(SyncCategory("Pas quotidiens", true, true), SyncCategory("Sommeil quotidien", true, true), SyncCategory("Poids", false, false))
     private fun facts(
         status: HealthAutoStatus = HealthAutoStatus.READY, enabled: Boolean = true, pending: Int = 0, categories: List<SyncCategory> = cats,
-        lastSuccess: Long? = at("2026-10-10T23:04:00"), availability: SyncAvailability = SyncAvailability.AVAILABLE, manual: Boolean = false,
+        lastSuccess: Long? = at("2026-10-10T23:04:00"), lastAttempt: Long? = lastSuccess,
+        availability: SyncAvailability = SyncAvailability.AVAILABLE, manual: Boolean = false,
     ) = SyncFacts(availability, categories, enabled, status, backgroundWanted = true, backgroundAvailable = true, backgroundGranted = false,
-        lastAttempt = lastSuccess, lastSuccess = lastSuccess, pending = pending, manualReview = manual, readingNow = false,
+        lastAttempt = lastAttempt, lastSuccess = lastSuccess, pending = pending, manualReview = manual, readingNow = false,
         nextWindow = at("2026-10-11T15:00:00"), error = null, now = now, zone = zone)
 
     @Test fun upToDateSaysWhenAndWhatComesNext() {
         val s = HealthSync.scene(facts())
         assertEquals(SyncStage.UP_TO_DATE, s.stage)
-        assertEquals("À jour · dernière lecture complète hier à 23:04.", s.headlineFr)
-        assertEquals("Prochaine lecture souhaitée aujourd’hui à 15:00 ; Android peut la retarder pour la batterie.", s.detailFr)
+        assertEquals(
+            "Lecture aboutie · hier à 23:04. Aucun nouvel élément n’a été confirmé dans le journal par cette lecture.",
+            s.headlineFr,
+        )
+        assertEquals(
+            "Prochaine lecture souhaitée aujourd’hui à 15:00 ; Android peut la retarder pour la batterie. Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health direct, ni une confirmation d’archive.",
+            s.detailFr,
+        )
         assertEquals(listOf("Lecture", "Aperçu", "Votre confirmation", "Journal"), s.steps.map { it.titleFr })
-        assertEquals(SyncStepState.DONE, s.steps.last().state)
+        assertEquals(SyncStepState.WAITING, s.steps.last().state)
+        assertTrue(s.steps.last().factFr.contains("n’est pas une confirmation"))
         assertTrue(s.facts.contains("En arrière-plan" to "autorisation Android manquante"))
         assertEquals(SyncAction.READ_NOW, s.primary)
     }
@@ -79,5 +87,34 @@ class HealthSyncTest {
         assertEquals("Health Connect demande une mise à jour avant toute lecture.", update.headlineFr)
         val interrupted = HealthSync.scene(facts(status = HealthAutoStatus.RETRY))
         assertEquals("Dernière lecture interrompue ; nouvel essai prévu aujourd’hui à 15:00.", interrupted.headlineFr)
+    }
+
+    @Test fun anEarlierReadIsNotPresentedAsAFreshConfirmation() {
+        val stale = HealthSync.scene(facts(lastSuccess = at("2026-10-05T09:12:00"), lastAttempt = null))
+        assertTrue(stale.headlineFr.contains("lundi 5 octobre à 09:12"))
+        assertTrue(stale.headlineFr.contains("Ce n’est pas une confirmation"))
+        assertFalse(stale.headlineFr.contains("À jour"))
+        assertEquals(SyncStepState.WAITING, stale.steps.single { it.key == "journal" }.state)
+        assertTrue(stale.facts.contains("Dernière lecture aboutie" to "lundi 5 octobre à 09:12"))
+        assertTrue(stale.facts.contains("Dernière tentative" to "aucune depuis l’enregistrement de ces réglages"))
+        val later = HealthSync.scene(facts(lastSuccess = at("2026-10-05T09:12:00"), lastAttempt = at("2026-10-11T08:00:00")))
+        assertTrue(later.headlineFr.contains("lundi 5 octobre à 09:12"))
+        assertTrue(later.headlineFr.contains("n’a été confirmé"))
+        assertTrue(later.facts.contains("Dernière tentative" to "aujourd’hui à 08:00"))
+        val moments = HealthSync.closureMoments(
+            "2026-10-05T07:12:00Z",
+            "2026-10-14T08:00:00Z",
+            "2026-10-14T08:05:00Z",
+            at("2026-10-14T10:00:00"),
+            zone,
+        )
+        assertEquals(
+            listOf(
+                "Fin des pages de la dernière lecture confirmée : aujourd’hui à 10:00. Ce n’est pas l’heure du geste de confirmation.",
+                "Cette lecture a commencé lundi 5 octobre à 09:12.",
+                "Dernière confirmation automatique enregistrée aujourd’hui à 10:05.",
+            ),
+            moments,
+        )
     }
 }

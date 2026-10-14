@@ -91,7 +91,7 @@ class HealthCoverageJourneyTest {
             compose.onNodeWithTag("coverage-read-state").assertTextEquals(if (confirmLatest) "Fenêtre demandée parcourue" else "Lecture en cours")
             compose.onNodeWithTag("coverage-request-window").performScrollTo().assertTextContains("1 mars 2024", substring = true).assertTextContains("5 mars 2024", substring = true)
             if (confirmLatest) {
-                compose.onNodeWithTag("coverage-last-confirmed").performScrollTo().assertTextEquals("Dernière lecture confirmée · ${coverageReadTime(next.finishedAt ?: next.startedAt, ZoneId.systemDefault())}")
+                compose.onNodeWithTag("coverage-last-confirmed").performScrollTo().assertTextEquals("Fin des pages confirmées · ${coverageReadTime(next.finishedAt ?: next.startedAt, ZoneId.systemDefault())}. Ce n’est pas l’heure du geste de confirmation.")
             } else {
                 compose.onNodeWithTag("coverage-latest-attempt").performScrollTo().assertTextEquals("Dernier essai commencé · ${coverageReadTime(next.startedAt, ZoneId.systemDefault())}")
             }
