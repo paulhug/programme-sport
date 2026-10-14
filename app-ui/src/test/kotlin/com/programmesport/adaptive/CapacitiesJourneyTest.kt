@@ -96,7 +96,7 @@ class CapacitiesJourneyTest {
                 }
             }
         }
-        compose.onNodeWithTag("capacities-global-unavailable").performScrollTo().assertTextEquals("Indice global non fourni")
+        compose.onNodeWithTag("capacities-global-unavailable").performScrollTo().assertTextContains("Indice global non fourni", substring = true)
         compose.onNodeWithText("82 kg").performScrollTo().assertIsDisplayed()
         val file = File("build/screenshots/v2-capacities-body-360-font130-SYNTHETIC.png")
         file.parentFile!!.mkdirs()
@@ -105,7 +105,11 @@ class CapacitiesJourneyTest {
         listOf("body", "cardio", "strength", "endurance", "mobility").forEach { axis ->
             compose.onNodeWithTag("capacity-$axis-open").performScrollTo().assertIsDisplayed().performClick()
         }
-        compose.onNodeWithTag("capacity-mobility-unavailable").performScrollTo().assertTextEquals("Amplitude non mesurée")
+        compose.onNodeWithTag("capacity-mobility-unavailable", useUnmergedTree = true).assertTextEquals("Amplitude non mesurée")
+        // Bêta 0.46 : les dimensions vides tiennent en lignes compactes, après celles qui ont des repères.
+        compose.onNodeWithTag("capacity-body").assertExists()
+        compose.onAllNodesWithTag("capacity-strength").assertCountEquals(0)
+        compose.onNodeWithTag("capacities-empty").assertExists()
         compose.onNodeWithTag("capacities-tests").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf("body", "cardio", "exercise:all", "endurance", "mobility", "tests"), opened) }
         compose.onNodeWithText("100").assertDoesNotExist()

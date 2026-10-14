@@ -143,11 +143,11 @@ class ObservationProgressJourneyTest {
         compose.onNodeWithTag("measure-style-pie").performScrollTo().performClick()
         compose
             .onNodeWithTag("measure-pie-part-0")
-            .assertTextContains("2 mesure(s) · 50 %", substring = true)
+            .assertTextContains("2 mesures · 50 %", substring = true)
         compose.onNodeWithTag("measure-pie-part-2").performScrollTo().performClick()
         compose
             .onNodeWithTag("measure-selected")
-            .assertTextContains("1 mesure(s) · 25 %", substring = true)
+            .assertTextContains("1 mesure · 25 %", substring = true)
         tester.emulateSavedInstanceStateRestore()
         compose.onNodeWithTag("measure-style-pie").assertIsSelected()
         compose.onNodeWithTag("measure-pie-part-2").assertTextContains("✓", substring = true)
@@ -156,12 +156,12 @@ class ObservationProgressJourneyTest {
         }
         compose
             .onNodeWithTag("measure-selected")
-            .assertTextContains("2 mesure(s) · 50 %", substring = true)
+            .assertTextContains("2 mesures · 50 %", substring = true)
         compose.onNodeWithTag("measure-options").performScrollTo().performClick()
         choose("Toutes les sources", "Samsung Health")
         compose
             .onNodeWithTag("measure-pie-part-0")
-            .assertTextContains("1 mesure(s) · 100 %", substring = true)
+            .assertTextContains("1 mesure · 100 %", substring = true)
         compose.onNodeWithTag("measure-pie-part-1").assertDoesNotExist()
     }
 

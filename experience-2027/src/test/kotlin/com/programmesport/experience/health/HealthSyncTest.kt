@@ -157,4 +157,26 @@ class HealthSyncTest {
         assertEquals("VFC / HRV RMSSD : autorisation retirée, plus lu.", recent.headlineFr)
         assertEquals("pas quotidiens", HealthSync.inSentence("Pas quotidiens"))
     }
+
+    /**
+     * Photo réelle de la bêta (14 oct., 16:48) : « 49 éléments attendent votre confirmation » avec l'étape Lecture verte
+     * et « tentée aujourd'hui à 16:46, pas encore aboutie ». La lecture a abouti (elle a produit l'aperçu) ; c'est la
+     * confirmation qui manque, et tant qu'elle manque le lecteur automatique ne relit rien.
+     */
+    @Test fun aPendingPreviewSaysTheReadSucceededAndThatAutomaticReadsWaitForYou() {
+        val f = facts(status = HealthAutoStatus.NEEDS_REVIEW, pending = 49, lastSuccess = null)
+            .copy(lastAttempt = at("2026-10-11T09:46:00"))
+        val s = HealthSync.scene(f)
+        assertEquals(SyncStage.AWAITING_YOU, s.stage)
+        assertEquals("aperçu lu aujourd’hui à 09:46", s.steps.first().factFr)
+        assertEquals(SyncStepState.DONE, s.steps.first().state)
+        assertEquals(SyncStepState.CURRENT, s.steps.single { it.key == "confirm" }.state)
+        assertEquals(SyncStepState.WAITING, s.steps.last().state)
+        assertTrue(s.detailFr!!.contains("les lectures automatiques attendent aussi"))
+        val g = s.glance
+        assertEquals(SyncTone.ACTION, g.tone)
+        assertEquals("il y a 14 min · attend votre vérification", g.facts.single { it.key == "attempt" }.valueFr)
+        assertFalse(g.facts.single { it.key == "attempt" }.alert)
+        assertEquals("suspendues jusqu’à votre vérification", g.facts.single { it.key == "auto" }.valueFr)
+    }
 }

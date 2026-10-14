@@ -80,6 +80,42 @@ Auteur : Claude (Experience Layer). Ce document remplace la partie « à confirm
 | « Autres données de cette période » en ligne horizontale | Samsung Health | Liens croisés entre Santé, Progrès et Entraînement (lot suivant) |
 | Carte plein écran, panneau à crans, boutons ronds, couches en onglets, fiche avec actions fixes en bas | AllTrails | L-CL-14, déjà livré, sans tronquer « Télécharger » ni « Commencer » (la référence les coupe) |
 
+## 5 bis. Complément Santé — photographies d'un second appareil (P1 à P14)
+
+**Pourquoi des photos.** Toutes les pages Santé, et Progrès › Forme et capacités, posent `FLAG_SECURE`
+(`HealthWindowPrivacy`) : c'est une garantie de confidentialité voulue, qui bloque les captures. Elle n'est pas
+modifiée.
+
+**Écrans montrés.** Les 14 photos montrent :
+- les sous-pages Santé : « Toutes mes données », « État de mes données », bilan Health Connect, mode diagnostic,
+  feuille d'import Health Connect, page de synchronisation, centre « Données et sources » ;
+- Réglages ;
+- Progrès › Forme et capacités, Corps, et le graphe du poids.
+
+**Aucune ne montre l'accueil de l'onglet Santé** (`Health2027` : date, phrase de tête, brief, champ « Chercher dans
+votre historique », familles). La photo titrée « Santé » est la page « Toutes mes données »
+(`HealthConnectDataEntry`, `browseOnly`), ouverte depuis l'accueil.
+- Le constat sur l'accueil lui-même reste ouvert.
+- Si l'onglet Santé ouvre directement cette page sur le Galaxy, c'est un défaut d'hôte à vérifier (S7).
+
+| # | Écran (photo) | Visible | Cause | Réponse | Où |
+| --- | --- | --- | --- | --- | --- |
+| S1 | Synchronisation (P7) | « 49 éléments attendent votre confirmation ». Étape Lecture **verte**, mais son texte dit « tentée aujourd'hui à 16:46, pas encore aboutie » | La lecture a abouti (elle a produit l'aperçu), la scène le disait mal. Surtout, **le lecteur automatique ne relit rien tant qu'un aperçu attend** (`HealthAutoReader`, `NEEDS_REVIEW`) | Lecture : « aperçu lu … ». La phrase dit que les lectures automatiques attendent la vérification. Faits : « attend votre vérification », « suspendues jusqu'à votre vérification ». Confirmation et Journal restent non terminés | **Corrigé** (CL-20) |
+| S2 | Quatre écrans (P2, P6, P7 ; B28) | Quatre « dernières lectures » différentes : 4 oct. « confirmée » (bilan), 5 oct. « réussie » (Données et sources), 14 oct. 13:29 « complète » alors que l'aperçu n'est **pas confirmé** (feuille Health Connect), « tentée 16:46 » (synchronisation) | Chaque écran lit son propre registre : archive, lecteur auto, import manuel | **Vocabulaire unique** : *lue* = arrivée dans un aperçu sur le téléphone ; *confirmée* = entrée au journal ; *tentée* = essai commencé. Jamais « complète » pour un aperçu non confirmé. Une seule `SyncFacts` alimentée par tous les canaux | Cursor (contrat S2) |
+| S3 | Bilan Health Connect (P2) | « Lecture interrompue » au-dessus d'un grand « 30 / 30 » : le chiffre se lit comme un succès | Hiérarchie | L'état en titre, le compte en faits secondaires (« 30 jours sur 30 avec au moins un enregistrement ») | Cursor (hôte) |
+| S4 | Diagnostic (P4) | Champ date « AAAA-MM-JJ » saisi à la main ; message **rouge** dès le choix de 28 j (« dépasse la capacité d'affichage ») | Écran technique exposé tel quel | Sélecteur de date ; 28 j indisponible tant qu'il dépasse, avec sa raison en gris ; l'écran reste derrière « Sources et diagnostic » | Cursor (hôte) |
+| S5 | Toutes mes données, État de mes données (P1, P5) | « Retour » en bouton pleine largeur ; trois grosses pastilles de navigation ; paragraphes permanents | Gabarit ancien | Retour par l'en-tête (N1). Lignes `ListRow`. Explications repliées | Cursor (N3 étendu) |
+| S6 | Progrès › Cardio (P12) | « Aucun repère cardio récent reçu » alors que le bilan compte 1 809 enregistrements cardio ce mois | L'écran ne lit que les 24 dernières heures, et rien n'est relu depuis l'aperçu en attente (S1) | Libellé exact : « Aucune fréquence cardiaque reçue depuis 24 h ». La cause amont est S1 | **Libellé corrigé** (CL-20) |
+| S7 | Réglages (P9) | La barre basse surligne **Santé** sur les Réglages (IA locale, connexions) | `syncHubOpen` est rangé dans l'onglet 6 | Les Réglages n'appartiennent à aucun onglet. Ils s'ouvrent par le menu d'en-tête (N2), sans changer l'onglet actif | Cursor (N2) |
+| S8 | Progrès › Corps (P11) | « com.sec.android.app.shealth », « com.withings.wiscale2 » | Identifiant de paquet affiché | « Samsung Health », « Withings » ; un paquet inconnu reste tel quel | **Corrigé** (CL-20) |
+| S9 | Progrès › Forme et capacités (P10, P12, P13) | Un héros d'une demi-page qui ne dit rien (« Un profil, plusieurs dimensions », « Indice global non fourni »). Quatre cartes vides de même taille avec un paragraphe chacune | Gabarit | Les dimensions avec données d'abord, en cartes « objet » (valeur, date, source). Les vides groupés en une ligne (« Pas encore de repère : Force, Endurance, Souplesse »). Plus de héros | Claude (lot suivant) → Cursor |
+| S10 | Graphe du poids (P14) | « 03 oct. 2026 · 00:00 · 1 mesure(s) » pour une moyenne du jour ; une ligne plate relie le dernier point sur plusieurs semaines | Format ; tracé | Pas d'heure sur un jour ; « 1 mesure ». La ligne s'interrompt au-delà d'un écart (règle DATAVIZ-TRUTH) | **Format corrigé** (CL-20) ; le tracé est à confirmer sur appareil |
+
+**À vérifier sur Galaxy** :
+- ce que l'onglet Santé ouvre réellement (S7) ;
+- si « Vérifier l'aperçu » mène bien aux 49 éléments, et si la confirmation relance les lectures automatiques ;
+- si les étiquettes en haut du graphe (P14) sont coupées ou seulement masquées par le défilement.
+
 ## 6. Lots
 
 | Lot | Contenu | État |
@@ -88,5 +124,6 @@ Auteur : Claude (Experience Layer). Ce document remplace la partie « à confirm
 | L-CL-15 | Synchronisation lisible | livré, complété par CL-19 (P0-2) |
 | L-CL-16 | Changer ma séance (parcours guidé) | livré côté écran ; moteur Mistral |
 | L-CL-17 | Illustrations 2027, 35 exercices | livré |
-| **L-CL-18** | Correctifs P0 réels CL-19 (P0-1 à P0-5) et ce diagnostic | ce lot |
+| L-CL-18 | Correctifs P0 réels CL-19 (P0-1 à P0-5) et ce diagnostic | livré `43c204c` |
+| **L-CL-19** | Complément Santé (photos), CL-20 : S1, S6, S8, S10 ; contrats S2 à S5, S7 | ce lot |
 | Suivants | P1-2 page Données et sources ; cartes de mesures Santé ; P1-3, P1-5, P1-8 ; illustrations A2 | à venir |

@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -34,11 +35,11 @@ internal fun capacityFacts(state: Snapshot, pack: Pack, now: Long): CapacityFact
         val item = rows.maxWith(compareBy<Observation> { it.at }.thenBy { it.id })
         CapacityFact(item.id, metrics[item.metric]?.first ?: item.metric,
             "${number(item.value)} ${item.unit}", item.at,
-            "${item.source.name} · ${capacityOrigin(item.source.origin)}", item.context)
+            "${sourceAppFr(item.source.name)} · ${capacityOrigin(item.source.origin)}", item.context)
     }.sortedByDescending { it.at }
     val completed = state.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
         .distinctBy { it.id }
-    fun source(activity: Activity) = activity.sources.map { it.name }.distinct().joinToString(" · ")
+    fun source(activity: Activity) = activity.sources.map { sourceAppFr(it.name) }.distinct().joinToString(" · ")
         .ifBlank { "Source non précisée" }
     val strength = completed.flatMap { activity -> activity.sets.filter { result ->
         result.block in setOf(Block.MAIN, Block.CORE) && result.at <= now && ResultValidation.valid(result) &&
@@ -101,48 +102,71 @@ private fun capacityOrigin(origin: Origin) = when (origin) {
             val data = withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
             cardio = readTodayHealthSignals(data, Instant.ofEpochMilli(now), ZoneId.systemDefault())
                 .filter { it.key.startsWith("resting_heart_rate|") || it.key.startsWith("heart_rate|") }
-                .map { CapacityFact(it.key, it.label, it.value, it.at.toEpochMilli(), it.source) }
+                .map { CapacityFact(it.key, it.label, it.value, it.at.toEpochMilli(), sourceAppFr(it.source)) }
         } catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; healthFailed = true }
     }
-    Page("Forme et capacités", "Cinq dimensions. Des repères réels, chacun à sa juste place.") {
-        SignatureSurface(SignatureTone.AURORA, Modifier.testTag("capacities-summary")) {
-            Overline("Vos repères personnels")
-            Text("Un profil, plusieurs dimensions.", style = MaterialTheme.typography.displaySmall)
-            Text("Poids, cardio, résultats musculaires et endurance se lisent séparément. Chaque repère ouvre son historique et ses sources.", style = MaterialTheme.typography.bodyLarge)
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Indice global non fourni", Modifier.testTag("capacities-global-unavailable"), style = MaterialTheme.typography.titleMedium)
-                    Text("Aucun score global vérifiable n’est disponible dans ces repères. Les indices du moteur d’entraînement restent dans leur propre analyse.", style = MaterialTheme.typography.bodySmall)
+    Page("Forme et capacités", "Cinq dimensions, chacune lue séparément.") {
+        // Bêta 0.46 (photo) : un héros d'une demi-page sans donnée et quatre cartes vides de même poids. D'abord les
+        // dimensions qui ont des repères ; les vides tiennent en lignes compactes, chacune ouvrant son exploration.
+        Text("Indice global non fourni · chaque repère se lit seul, sans score inventé.", Modifier.testTag("capacities-global-unavailable"),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val cardioFacts = (cardio.orEmpty() + facts.cardio).sortedByDescending { it.at }
+        val dims = listOf(
+            Dim("body", "Corps", "Composition et mesures", SportIcons.Body, facts.body, "Aucune mesure corporelle renseignée",
+                "Les mesures restent séparées par source, unité et nature déclarée.", openBody, { openBody() }),
+            Dim("cardio", "Cardio", "Signaux fournis et mesures déclarées", SportIcons.Progress, cardioFacts,
+                if (healthFailed) "Lecture des signaux indisponible" else if (cardio == null) "Lecture des signaux récents…" else "Aucune fréquence cardiaque reçue depuis 24 h",
+                "Une fréquence cardiaque est une observation datée ; elle ne mesure pas seule votre capacité cardiovasculaire.", openCardio, { openCardio() },
+                pending = cardio == null || healthFailed),
+            Dim("strength", "Force", "Résultats par mouvement", SportIcons.Library, facts.strength, "Aucun résultat musculaire enregistré",
+                "Une série reste liée à son exercice, sa charge et sa technique. Aucun maximum actuel n’est déduit de ce résumé.",
+                { openExercise(null) }, { fact -> fact.exercise?.let { openExercise(it) } }),
+            Dim("endurance", "Endurance", "Course et marche chargée", SportIcons.Routes, facts.endurance, "Aucune course ni marche chargée enregistrée",
+                "Distance, durée, allure, contexte et charge portée restent distincts. Les comparaisons demandent des activités comparables.",
+                openEndurance, { selectedActivity = it.activity }),
+            Dim("mobility", "Souplesse", "Amplitude et pratique de mobilité", SportIcons.Body, facts.mobility, "Amplitude non mesurée",
+                "Aucun test d’amplitude standardisé n’est disponible dans le catalogue actuel. Les pratiques ci-dessous ne constituent pas un score de souplesse.",
+                openMobility, { selectedActivity = it.activity }),
+        )
+        dims.filter { it.facts.isNotEmpty() || it.pending }.forEach { d ->
+            CapacityDimension(d.key, d.title, d.subtitle, d.icon, d.facts, d.unavailable, d.explanation, d.open, d.onFact, extra = {
+                if (d.key == "cardio") {
+                    if (healthFailed) TextButton({ retry++ }, Modifier.testTag("capacities-cardio-retry")) { Text("Réessayer les signaux") }
+                    else if (cardio == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-            }
-        }
-        CapacityDimension("body", "Corps", "Composition et mesures", SportIcons.Body, facts.body,
-            "Aucune mesure corporelle renseignée", "Les mesures restent séparées par source, unité et nature déclarée.", openBody,
-            onFact = { openBody() })
-        CapacityDimension("cardio", "Cardio", "Signaux fournis et mesures déclarées", SportIcons.Progress,
-            (cardio.orEmpty() + facts.cardio).sortedByDescending { it.at },
-            if (healthFailed) "Lecture des signaux indisponible" else if (cardio == null) "Lecture des signaux récents…" else "Aucun repère cardio récent reçu",
-            "Une fréquence cardiaque est une observation datée ; elle ne mesure pas seule votre capacité cardiovasculaire.", openCardio,
-            onFact = { openCardio() }, extra = {
-                if (healthFailed) TextButton({ retry++ }, Modifier.testTag("capacities-cardio-retry")) { Text("Réessayer les signaux") }
-                else if (cardio == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             })
-        CapacityDimension("strength", "Force", "Résultats par mouvement", SportIcons.Library, facts.strength,
-            "Aucun résultat musculaire enregistré", "Une série reste liée à son exercice, sa charge et sa technique. Aucun maximum actuel n’est déduit de ce résumé.",
-            { openExercise(null) }, onFact = { fact -> fact.exercise?.let { openExercise(it) } })
-        CapacityDimension("endurance", "Endurance", "Course et marche chargée", SportIcons.Routes, facts.endurance,
-            "Aucune activité d’endurance enregistrée", "Distance, durée, allure, contexte et charge portée restent distincts. Les comparaisons demandent des activités comparables.",
-            openEndurance, onFact = { selectedActivity = it.activity })
-        CapacityDimension("mobility", "Souplesse", "Amplitude et pratique de mobilité", SportIcons.Body, facts.mobility,
-            "Amplitude non mesurée", "Aucun test d’amplitude standardisé n’est disponible dans le catalogue actuel. Les pratiques ci-dessous ne constituent pas un score de souplesse.",
-            openMobility, onFact = { selectedActivity = it.activity })
+        }
+        val empty = dims.filter { it.facts.isEmpty() && !it.pending }
+        if (empty.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("capacities-empty"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Overline("Pas encore de repère")
+            empty.forEach { d -> EmptyDimensionRow(d) }
+        }
         ListRow("", "Tests et repères mesurés", "Protocoles, conditions et résultats datés", icon = SportIcons.Tests,
             modifier = Modifier.testTag("capacities-tests"), onClick = tests)
     }
     selectedActivity?.let { id -> state.activities.firstOrNull { it.id == id }?.let { activity ->
         ActivityRecordDetails(activity, pack) { selectedActivity = null }
     } }
+}
+
+/** Une dimension : ce qu'elle montre, ce qu'elle dit quand elle est vide, où elle mène. */
+private class Dim(val key: String, val title: String, val subtitle: String, val icon: ImageVector, val facts: List<CapacityFact>,
+    val unavailable: String, val explanation: String, val open: () -> Unit, val onFact: (CapacityFact) -> Unit, val pending: Boolean = false)
+
+/** Dimension sans repère : une ligne (icône, nom, ce qui manque), toucher = son exploration ; l'explication y vit. */
+@Composable private fun EmptyDimensionRow(d: Dim) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClickLabel = "Explorer ${d.title}", onClick = d.open)
+        .testTag("capacity-${d.key}-open").padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(d.icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(d.title, style = MaterialTheme.typography.titleMedium)
+            Text(d.unavailable, Modifier.testTag("capacity-${d.key}-unavailable"), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable private fun CapacityDimension(key: String, title: String, subtitle: String, icon: ImageVector,
@@ -176,4 +200,18 @@ private fun capacityOrigin(origin: Origin) = when (origin) {
         extra()
         TextButton(open, Modifier.testTag("capacity-$key-open")) { Text("Explorer $title →") }
     }
+}
+
+/**
+ * Bêta 0.46 : « Health Connect · com.withings.wiscale2 · import ». Le nom d'application, jamais l'identifiant de
+ * paquet ; un paquet inconnu reste affiché tel quel (rien d'inventé). Le canal (« Health Connect ») est gardé.
+ */
+internal fun sourceAppFr(source: String): String {
+    val known = mapOf(
+        "com.sec.android.app.shealth" to "Samsung Health", "com.withings.wiscale2" to "Withings",
+        "com.google.android.apps.fitness" to "Google Fit", "com.strava" to "Strava", "com.garmin.android.apps.connectmobile" to "Garmin Connect",
+        "com.fitbit.FitbitMobile" to "Fitbit", "com.polar.flow" to "Polar Flow", "com.suunto.android" to "Suunto",
+        "com.google.android.apps.healthdata" to "Health Connect",
+    )
+    return source.split(" · ").joinToString(" · ") { part -> known[part.trim()] ?: part }
 }

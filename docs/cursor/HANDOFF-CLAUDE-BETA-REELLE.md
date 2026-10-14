@@ -53,6 +53,52 @@ Programmes, d'Outdoor, de la Bibliothèque ni de « Composer »).
 **N7 — Outdoor.** Héberger la coque L-CL-14 ([contrat](HANDOFF-CLAUDE-OUTDOOR-SHELL.md)). Cela règle aussi « Trek
 multiétape / s » : la coque emploie « Étapes ».
 
+## 2 bis. Santé — complément photos (L-CL-19)
+
+**Report (CL-20, code Claude)** :
+- `HealthSync.kt` : aperçu en attente = « aperçu lu », les lectures automatiques sont dites suspendues.
+- `CapacitiesScreen.kt` : `sourceAppFr` (nom d'application au lieu du paquet) ; cardio « depuis 24 h ».
+- `ObservationProgressPanel.kt` : « 1 mesure », pas d'heure sur un regroupement par jour.
+- Le test `ObservationProgressJourneyTest` est mis à jour en conséquence.
+
+**S2 — un seul vocabulaire, une seule source de vérité.**
+
+| Mot | Événement | Registre |
+| --- | --- | --- |
+| *lue* | des données sont arrivées dans un aperçu chiffré sur le téléphone | lecteur auto ou import manuel |
+| *confirmée* | l'aperçu est entré au journal | confirmation |
+| *tentée* | un essai a commencé | lecteur auto, import manuel |
+
+- `rememberHealthSyncScene` alimente `SyncFacts` depuis **tous** les canaux :
+  - `lastSuccess` = dernière lecture *lue*, quel que soit le canal ;
+  - un nouveau fait « dernière confirmation » est ajouté quand Cursor l'expose ;
+  - `pending` = aperçus auto **et** manuels.
+- La feuille Health Connect (`HealthConnectScreen`) ne dit plus « Dernière lecture complète » pour un aperçu non
+  confirmé : « Lue le 14 oct. à 13:29 · aperçu à vérifier ».
+- Le bilan (`HealthDataCoverageScreen`) garde « confirmée ».
+- Critère : pour un même instant, les quatre écrans donnent les mêmes dates sous les mêmes mots.
+
+**S3** (`HealthDataCoverageScreen`) : le titre dit l'état (« Lecture interrompue »). « 30 / 30 » descend en fait
+secondaire : « 30 jours sur 30 avec au moins un enregistrement ».
+
+**S4** (diagnostic) :
+- `DatePicker` au lieu du champ texte « AAAA-MM-JJ ».
+- Les fenêtres trop grandes sont désactivées, avec leur raison en texte secondaire (pas d'erreur rouge à l'état
+  normal).
+
+**S5** : « Toutes mes données » et « État de mes données » suivent N1 (retour par l'en-tête) et N3 (lignes,
+explications repliées).
+
+**S7** : les Réglages ne changent pas l'onglet actif (aujourd'hui `syncHubOpen` force l'onglet 6, Santé). Ils
+s'ouvrent depuis le menu d'en-tête (N2).
+
+**Cause racine à corriger côté données (Cursor, connecteurs)** :
+- `HealthAutoReader` n'ouvre aucune nouvelle fenêtre de lecture tant qu'un aperçu attend (`NEEDS_REVIEW`).
+- C'est sûr (rien n'est importé sans l'utilisateur), mais l'accueil Santé et Progrès vieillissent sans le dire.
+- Demandes :
+  - afficher `HealthSyncGlance2027` sur l'accueil Santé (N3), ton ACTION : l'attente se voit alors dès l'accueil ;
+  - la confirmation relance une lecture (à vérifier sur Galaxy).
+
 ## 3. Preuves (ce lot)
 
 | Test | Niveau | Résultat |

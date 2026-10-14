@@ -73,6 +73,9 @@ private fun measureNumber(value: Double): String =
             .format(value)
     else number(value)
 
+private fun measures(n: Int) = if (n > 1) "$n mesures" else "$n mesure"
+private fun atMidnight(at: Long, zone: String) = Instant.ofEpochMilli(at).atZone(ZoneId.of(zone)).toLocalTime() == java.time.LocalTime.MIDNIGHT
+
 private fun measureDate(at: Long, zone: String, time: Boolean = false): String =
     DateTimeFormatter.ofPattern(if (time) "dd MMM yyyy · HH:mm" else "dd MMM yy", Locale.FRANCE)
         .format(Instant.ofEpochMilli(at).atZone(ZoneId.of(zone)))
@@ -409,7 +412,7 @@ private fun MeasurePieChart(series: MeasureSeries, unit: String) {
             else
                 "[${measureNumber(bin.lower)} ; ${measureNumber(bin.upper)}${if (originalIndex == series.distribution.lastIndex) "]" else "["} $unit"
         val percent = bin.count * 100.0 / total
-        return "$interval · ${bin.count} mesure(s) · ${measureNumber(percent)} %"
+        return "$interval · ${measures(bin.count)} · ${measureNumber(percent)} %"
     }
     Empty(
         "Chaque part représente la proportion des mesures dans un intervalle de valeurs, sur la période et les sources choisies. Les parts totalisent 100 % des mesures ; elles ne représentent pas la composition du corps. Les pourcentages affichés sont arrondis."
@@ -676,7 +679,8 @@ private fun MeasureChart(
             "${measureNumber(d.lower)} à ${measureNumber(d.upper)} $unit : ${d.count} mesures"
         } else {
             val b = buckets[index]
-            "${measureDate(b.at, zone, true)} · ${b.summary.count} mesure(s) · " +
+            // Bêta 0.46 : « 03 oct. 2026 · 00:00 · 1 mesure(s) » ; une heure n'est dite que si le regroupement en a une.
+            "${measureDate(b.at, zone, !atMidnight(b.at, zone))} · ${measures(b.summary.count)} · " +
                 (if (style == "range")
                     "${measureNumber(b.summary.minimum)} à ${measureNumber(b.summary.maximum)} $unit · moyenne ${measureNumber(b.summary.mean)} $unit"
                 else "${measureNumber(b.value(stat))} $unit")

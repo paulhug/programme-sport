@@ -182,7 +182,10 @@ object HealthSync {
             SyncStage.STALE -> f.lastSuccess?.let { "Aucune lecture réussie depuis ${sinceFr(it, f.now, f.zone)}." } ?: "Aucune lecture n’a encore abouti."
         }
         val detail = when (stage) {
-            SyncStage.AWAITING_YOU -> "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
+            // Le lecteur automatique ne relit rien tant qu'un aperçu attend (connectors/HealthAutoReader : NEEDS_REVIEW) :
+            // bêta 0.46, 49 éléments en attente depuis des jours, et Progrès « aucun repère cardio récent ».
+            SyncStage.AWAITING_YOU -> if (f.autoEnabled) "Rien n’entre dans votre journal avant votre vérification, et les lectures automatiques attendent aussi : rien de nouveau n’est lu d’ici là."
+                else "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
             SyncStage.PAUSED -> if (granted.isNotEmpty()) "Les autorisations restent accordées ; vous pouvez lire à la main quand vous voulez." else null
             SyncStage.UP_TO_DATE -> f.nextWindow?.let { "Prochaine lecture souhaitée ${whenFr(it, f.now, f.zone)} ; Android peut la retarder pour la batterie." }
             SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
@@ -197,6 +200,8 @@ object HealthSync {
         }
         val readFact = when {
             stage == SyncStage.READING -> "en cours"
+            // Une lecture a produit l'aperçu : elle a abouti ; ce qui manque, c'est votre confirmation.
+            waiting -> (f.lastSuccess ?: f.lastAttempt)?.let { "aperçu lu ${whenFr(it, f.now, f.zone)}" } ?: "aperçu lu"
             lastOk != null -> "dernière complète $lastOk"
             f.lastAttempt != null -> "tentée ${whenFr(f.lastAttempt, f.now, f.zone)}, pas encore aboutie"
             else -> "jamais"
@@ -292,12 +297,13 @@ object HealthSync {
                     alert = stage == SyncStage.STALE || (f.autoEnabled && f.lastSuccess != null && f.now - f.lastSuccess > STALE_AFTER_MS)))
                 add(GlanceFact("attempt", "Dernière tentative", when {
                     stage == SyncStage.READING -> "en cours"
+                    waiting && f.lastAttempt != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · attend votre vérification"
                     f.lastAttempt == null -> "aucune"
                     !attemptFailed -> "${agoFr(f.lastAttempt, f.now, f.zone)} · réussie"
                     f.error != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · échouée"
                     stage == SyncStage.INTERRUPTED -> "${agoFr(f.lastAttempt, f.now, f.zone)} · interrompue"
                     else -> "${agoFr(f.lastAttempt, f.now, f.zone)} · non aboutie"
-                }, alert = attemptFailed && stage != SyncStage.READING))
+                }, alert = attemptFailed && stage != SyncStage.READING && !waiting))
                 add(GlanceFact("pending", "En attente de vous", when {
                     count > 0 -> "${items(count)} à vérifier"
                     f.manualReview -> "un aperçu à vérifier"
@@ -305,6 +311,7 @@ object HealthSync {
                 }))
                 add(GlanceFact("auto", "Lectures automatiques", when {
                     !f.autoEnabled -> "en pause"
+                    waiting -> "suspendues jusqu’à votre vérification"
                     f.nextWindow != null -> "activées · prochaine ${whenFr(f.nextWindow, f.now, f.zone)}"
                     else -> "activées"
                 }))
