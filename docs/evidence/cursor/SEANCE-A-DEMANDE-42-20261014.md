@@ -5,6 +5,7 @@ Samsung vérifié, inchangé : `8ea55f035e3aa24d188e99b62f61f68bc4f4de77`.
 Sport Lab `mistral/sport-2027` vérifié : `7bc37428073c165ae8539548c6836a835627c7c2`.
 Checkpoint Mistral : `docs/evidence/mistral-sport/CHECKPOINT-42-COMPOSITION-ADAPTATIVE.md`.
 Lot précédent : `docs/evidence/cursor/SEANCE-A-DEMANDE-41-20261014.md`, publication `d85b477043f99a5c69d7c03680312c1b757912bd`.
+Commit de cette requalification : `1de2e34915ed36a6b14c6786c5dc154c91800963`.
 
 Ce lot n'est pas admis sur Samsung. Le chronomètre vise souvent la durée demandée. Le volume produit sans historique n'est pas une séance prudente.
 
