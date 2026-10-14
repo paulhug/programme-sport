@@ -99,6 +99,24 @@ s'ouvrent depuis le menu d'en-tête (N2).
   - afficher `HealthSyncGlance2027` sur l'accueil Santé (N3), ton ACTION : l'attente se voit alors dès l'accueil ;
   - la confirmation relance une lecture (à vérifier sur Galaxy).
 
+## 2 ter. Accueil Santé (L-CL-20)
+
+**Report (CL-21, code Claude)** :
+- `HealthHome.kt` (`HealthHomeComposer`) :
+  - valeur la plus récente toutes sources confondues ;
+  - silences en jours, source non répétée ;
+  - note de lecture en tête ;
+  - phrase de tête qui nomme l'attente de lecture.
+- `Health2027.kt` :
+  - chiffres en police de l'application ;
+  - « Ce qui manque » : quatre lignes, puis dépliable ;
+  - FC détaillée : dernière journée mesurée.
+
+Aucune signature ne change.
+
+**Raccord demandé** : `syncGlance` (L-CL-15) passé à `Health2027` (N3). Avec un aperçu en attente, la carte en tête
+dit « 49 éléments à vérifier » et mène à la vérification : c'est l'action qui débloque toutes les lectures.
+
 ## 3. Preuves (ce lot)
 
 | Test | Niveau | Résultat |

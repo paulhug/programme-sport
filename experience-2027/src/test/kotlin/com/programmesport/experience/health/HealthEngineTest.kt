@@ -282,6 +282,30 @@ class HealthEngineTest {
         assertTrue(read.missing.any { it.kind == NoteKind.READ && it.textFr.contains("Lecture partielle") })
     }
 
+    /**
+     * Accueil réel de la bêta 0.46 (photo) : pesées fréquentes d'une balance jusqu'au 16 sept., puis une pesée plus
+     * récente d'une autre source. L'accueil montrait la plus ancienne et un « silence » de 28 j ; la cause des manques
+     * (lecture à confirmer) était la dernière de treize lignes à la minute près.
+     */
+    @Test fun theLatestValueWinsTheReadCauseComesFirstAndSilencesAreInDays() {
+        val scale = HealthDemo.weight().filter { it.at.atZone(zone).toLocalDate() <= today.minusDays(25) }
+        val newest = scale.last().let { it.copy(revision = it.revision + "-p", sourceKey = PHONE, source = HealthDemo.PHONE_FR,
+            at = now.minusDays(11).toInstant()) }
+        val rest = HealthDemo.resting(40).filter { it.at.atZone(zone).toLocalDate() < today.minusDays(9) }
+        val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), scale + newest + rest,
+            readStatusFr = "Samsung direct : lecture à confirmer"))
+        val weight = scene.objects.filterIsInstance<HomeObject.Lines>().flatMap { it.lines }.single { it.key.metric == "weight" }
+        assertEquals(PHONE, weight.key.sourceKey)
+        assertEquals(1, weight.otherSources)
+        assertTrue("pas de faux silence du poids", scene.missing.none { it.key?.metric == "weight" })
+        assertEquals(NoteKind.READ, scene.missing.first().kind)
+        val fc = scene.missing.single { it.key?.metric == "resting_heart_rate" }.textFr
+        assertTrue(fc, Regex("depuis \\d+ jours \\(dernière ").containsMatchIn(fc))
+        assertFalse("une seule source : non répétée", fc.contains(HealthDemo.WATCH_FR))
+        assertFalse("jamais à la minute", fc.contains(" min"))
+        assertTrue(scene.headlineFr, scene.headlineFr.startsWith("Rien de nouveau depuis le ") && scene.headlineFr.endsWith("la lecture de vos sources attend."))
+    }
+
     @Test fun severalSourcesForOneMetricAreCountedNeverAveraged() {
         val watch = HealthDemo.resting(20)
         val phone = watch.take(3).map { it.copy(sourceKey = PHONE, source = HealthDemo.PHONE_FR, revision = it.revision + "-p", value = it.value + BigDecimal(10)) }

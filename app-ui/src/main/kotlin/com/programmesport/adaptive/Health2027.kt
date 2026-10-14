@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -398,7 +399,8 @@ private suspend fun <T> santeSoftly(block: suspend () -> T): T? = try { block() 
 
 @Composable private fun santeTitle() = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif)
 @Composable private fun santeNumber() = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
-@Composable private fun santeMono() = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
+// Bêta 0.46 : les valeurs en chasse fixe (« 34,4 °C ») faisaient terminal. Police de l'application, chiffres tabulaires.
+@Composable private fun santeMono() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
 @Composable private fun santeMuted() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
@@ -632,7 +634,7 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     scene.objects.forEach { o ->
         when (o) {
             is HomeObject.Night -> SanteNightObject(env, o)
-            is HomeObject.Heart -> SanteHeartObject(env, o, u.fine.filter { it.key.metric == "heart_rate" }.maxByOrNull { it.lastAt }?.key)
+            is HomeObject.Heart -> SanteHeartObject(env, o, u.fine.filter { it.key.metric == "heart_rate" }.maxByOrNull { it.lastAt })
             is HomeObject.Movement -> SanteMovementObject(env, o)
             is HomeObject.Lines -> SanteLinesObject(env, o)
         }
@@ -655,7 +657,16 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     }
     if (scene.missing.isNotEmpty() && scene.limitedFr == null) {
         SanteSectionTitle("Ce qui manque")
-        Column(Modifier.fillMaxWidth()) { scene.missing.forEach { SanteNoteRow(env, it, "○", ::nightDay) } }
+        // Bêta 0.46 : treize lignes à la minute près. La cause (lecture) en tête, trois manques, le reste sur demande.
+        var allMissing by rememberSaveable { mutableStateOf(false) }
+        val shown = if (allMissing) scene.missing else scene.missing.take(MISSING_SHOWN)
+        Column(Modifier.fillMaxWidth()) {
+            shown.forEach { SanteNoteRow(env, it, "○", ::nightDay) }
+            if (scene.missing.size > MISSING_SHOWN) TextButton({ allMissing = !allMissing },
+                Modifier.heightIn(min = 48.dp).semantics { stateDescription = if (allMissing) "déplié" else "replié" }.testTag("health-missing-more")) {
+                Text(if (allMissing) "Afficher moins" else "Voir les ${scene.missing.size - MISSING_SHOWN} autres manques")
+            }
+        }
     }
     SanteSectionTitle("Explorer")
     val families = if (scene.limitedFr != null) HealthFamily.entries.filter { it != HealthFamily.OTHER }.map { FamilyEntry(it, it.intentFr) } else scene.families
@@ -676,6 +687,8 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     ListRow("", "Sources et imports", "Samsung Health, Health Connect, fichiers et sauvegardes", icon = SportIcons.Sync, onClick = env.sources)
     SanteNote("Santé montre ce que vos sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : un écart décrit vos mesures, pas leur cause.")
 }
+
+private const val MISSING_SHOWN = 4
 
 @Composable
 private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: String, nightDay: (String) -> LocalDate?) {
@@ -719,7 +732,8 @@ private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
 }
 
 @Composable
-private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: SeriesKey?) {
+private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fine: FineMetricInput?) {
+    val fineHeart = fine?.key
     val hue = HealthHues.of(HealthFamily.CARDIO)
     Column(Modifier.fillMaxWidth().testTag("health-object-CARDIO"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val resting = o.resting
@@ -739,8 +753,13 @@ private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fineHeart: Seri
         }
         o.others.forEach { SanteLineRow(env, it) }
         if (o.fineAvailable && fineHeart != null) {
-            SanteRow("Fréquence cardiaque détaillée", "La journée d'aujourd'hui, mesure par mesure, avec ses lacunes", null, "health-home-fine-heart", "Ouvrir la journée") {
-                env.go(HealthNav.Place.Metric(fineHeart, HealthPeriod.DAY, env.today))
+            // Bêta 0.46 : « La journée d'aujourd'hui » proposé alors que rien n'était reçu depuis le 5 oct. On ouvre la
+            // dernière journée réellement mesurée, et on la nomme.
+            val lastDay = fine.lastAt.atZone(env.zone).toLocalDate()
+            SanteRow("Fréquence cardiaque détaillée",
+                if (lastDay == env.today) "Aujourd'hui, mesure par mesure, avec ses lacunes" else "Dernière journée mesurée : ${SANTE_SHORT.format(lastDay)}, mesure par mesure",
+                null, "health-home-fine-heart", "Ouvrir la journée") {
+                env.go(HealthNav.Place.Metric(fineHeart, HealthPeriod.DAY, lastDay))
             }
         }
     }

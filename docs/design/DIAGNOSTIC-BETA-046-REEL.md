@@ -116,6 +116,45 @@ votre historique », familles). La photo titrée « Santé » est la page « Tou
 - si « Vérifier l'aperçu » mène bien aux 49 éléments, et si la confirmation relance les lectures automatiques ;
 - si les étiquettes en haut du graphe (P14) sont coupées ou seulement masquées par le défilement.
 
+## 5 ter. Accueil Santé réel (9 photos, après vidage du cache)
+
+Écran : `Health2027` (code Claude, composeur `HealthHomeComposer`). Ordre lu sur l'écran :
+1. date et phrase de tête ;
+2. brief ;
+3. recherche ;
+4. groupes Cœur, Mouvement, Corps (graphe et lignes), Récupération, Nutrition ;
+5. « Ce qui manque » ;
+6. « Explorer » ;
+7. « Toutes mes données », « État de mes données », « Sources et imports », mention.
+
+Une photo de détail SpO₂.
+
+**À garder** :
+- la date et la phrase serif ;
+- le brief daté (« Cet après-midi … 17:39 ») ;
+- les groupes par famille avec leur couleur ;
+- le détail SpO₂ (« 15 mesures · 5 jours représentés », périodes Jour → 3 mois, intervalles par jour, lien vers tout
+  l'historique) : c'est le meilleur graphe Santé de la bêta.
+
+| # | Visible | Cause | Réponse | Où |
+| --- | --- | --- | --- | --- |
+| H1 | Tête : « Aujourd'hui : rien de nouveau reçu pour l'instant » ; la cause (« Sources : Samsung direct : lecture à confirmer ; Health Connect : lecture interrompue ») est la **13ᵉ ligne** de « Ce qui manque », en bas de page | Composeur | Tête : « Rien de nouveau depuis le 5 octobre : la lecture de vos sources attend. » La note de lecture passe **en tête** de « Ce qui manque ». La carte d'état L-CL-15 (`syncGlance`), une fois raccordée, porte l'action « Vérifier l'aperçu » | **Corrigé** (CL-21) ; raccord N3 |
+| H2 | Treize manques « depuis 9 j 17 h 40 min (dernière le 5 oct., Samsung Health · Samsung direct) », la même source répétée | Composeur | « depuis 9 jours (dernière le 5 oct.) », jamais à la minute. La source n'est répétée que si les silences en ont plusieurs. Quatre lignes, puis « Voir les N autres manques » | **Corrigé** (CL-21) |
+| H3 | **Poids 82,5 kg « le 16 sept. »** et « Poids : aucune mesure depuis 28 j », alors qu'une pesée du 3 oct. existe (Progrès › Corps la montre) | La ligne prenait la série la plus fournie (la balance), pas la mesure la plus récente | La valeur montrée est la plus récente, toutes sources confondues, avec sa source ; la série la plus fournie reste celle des tendances. Le silence part de la dernière mesure | **Corrigé** (CL-21), test sur le cas |
+| H4 | « Fréquence cardiaque détaillée — La journée d'aujourd'hui » proposée alors que rien n'est reçu depuis le 5 oct. | Libellé et cible fixes | « Dernière journée mesurée : 5 oct. », qui ouvre cette journée-là | **Corrigé** (CL-21) |
+| H5 | Valeurs en chasse fixe (« 34,4 °C », « 82 bpm »), aspect terminal | `santeMono` | Police de l'application, demi-gras, chiffres tabulaires | **Corrigé** (CL-21) |
+| H6 | Chaque ligne répète « Samsung Health · Samsung direct · +4 autres sources » | Gabarit des lignes | La date seule sous la valeur ; la source et les autres sources dans le détail (le détail SpO₂ le fait déjà) | Claude, lot suivant |
+| H7 | « Température cutanée min. (source) » | Libellé du catalogue | « Température cutanée, minimum de la nuit » ; « (source) » ne dit rien à l'utilisateur | Claude, lot suivant (catalogue) |
+| H8 | Graphe Corps du 14 sept. au 12 oct. : trois points, puis trois semaines hachurées | Fenêtre fixe de 5 semaines | L'absence hachurée reste (vérité). La fenêtre s'arrête à la dernière mesure + 7 j, avec « aucune pesée depuis le … » en légende | Claude, lot suivant |
+| H9 | « Fondé sur : séances · 13 silences dans vos sources » ; mention « pas un avis médical » **deux fois** (brief et bas de page) | Textes | « 13 mesures sans nouvelles » ; une seule mention | Claude, lot suivant |
+| H10 | « Explorer » relance les familles déjà montrées au-dessus | Composition | Explorer en pastilles horizontales sous la recherche, ou retiré quand toutes les familles sont déjà affichées | Claude, lot suivant |
+| H11 | Détail SpO₂ : surtitre « SAMSUNG HEALTH · SAMSUNG DIRECT » en rouge capitales ; pastilles de période coupées au bord | Style ; défilement horizontal | Surtitre neutre (source en gris) ; la coupure au bord indique le défilement, à garder | Claude, lot suivant (mineur) |
+
+**À vérifier sur Galaxy** :
+- comportement de la restauration de navigation (traité côté Android, hors de ce diagnostic) ;
+- la ligne de poids après report de CL-21 ;
+- la lecture TalkBack de la tête et de « Voir les N autres manques ».
+
 ## 6. Lots
 
 | Lot | Contenu | État |
@@ -125,5 +164,6 @@ votre historique », familles). La photo titrée « Santé » est la page « Tou
 | L-CL-16 | Changer ma séance (parcours guidé) | livré côté écran ; moteur Mistral |
 | L-CL-17 | Illustrations 2027, 35 exercices | livré |
 | L-CL-18 | Correctifs P0 réels CL-19 (P0-1 à P0-5) et ce diagnostic | livré `43c204c` |
-| **L-CL-19** | Complément Santé (photos), CL-20 : S1, S6, S8, S10 ; contrats S2 à S5, S7 | ce lot |
+| L-CL-19 | Complément Santé (photos), CL-20 : S1, S6, S8, S10 ; contrats S2 à S5, S7 | livré `91192f5` |
+| **L-CL-20** | Accueil Santé réel, CL-21 : H1 à H5 | ce lot |
 | Suivants | P1-2 page Données et sources ; cartes de mesures Santé ; P1-3, P1-5, P1-8 ; illustrations A2 | à venir |

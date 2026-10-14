@@ -117,8 +117,14 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val primary = series.entries.groupBy { it.key.metric }.mapValues { (_, list) ->
             list.maxWith(compareBy<Map.Entry<SeriesKey, List<HealthDashboardValue>>> { it.value.size }.thenBy { e -> e.value.maxOf { it.at } }).let { it.key to list.size - 1 }
         }
-        fun line(metric: String): MetricLine? = primary[metric]?.let { (key, others) ->
-            val last = series.getValue(key).maxWith(compareBy<HealthDashboardValue> { it.at }.thenBy { it.id })
+        // La valeur montrée est la plus RÉCENTE de la métrique, toutes sources confondues (bêta 0.46 : « Poids 82,5 kg le
+        // 16 sept. » sur l'accueil, alors qu'une pesée du 3 oct. venait d'une autre source et que Progrès la montrait).
+        // La série la plus fournie reste celle des tendances.
+        fun latest(metric: String): HealthDashboardValue? = series.filterKeys { it.metric == metric }.values.flatten()
+            .maxWithOrNull(compareBy<HealthDashboardValue> { it.at }.thenBy { it.id })
+        fun line(metric: String): MetricLine? = primary[metric]?.let { (_, others) ->
+            val last = latest(metric)!!
+            val key = SeriesKey.of(last)
             val spec = HealthCatalog.spec(metric, last.family, last.label)
             MetricLine(key, spec.family, spec.shortFr, HealthCatalog.format(last.value, last.unit, spec), age(last.at, now), last.source, others, last.id, last.revision)
         }
@@ -192,17 +198,24 @@ class HealthHomeComposer(private val zone: ZoneId) {
         }
 
         // Silences mesurables : une série régulière qui se tait depuis plus que sa cadence ne l'explique.
-        primary.forEach { (metric, pair) ->
+        // La cadence vient de la série la plus fournie ; le silence part de la dernière mesure, toutes sources confondues.
+        val silences = primary.mapNotNull { (metric, pair) ->
             val list = series.getValue(pair.first).sortedBy { it.at }
-            val threshold = TimeGaps.thresholdMillis(list.map { it.at.toEpochMilli() }) ?: return@forEach
-            val silence = Duration.between(list.last().at, now.toInstant()).toMillis()
-            if (silence > threshold && silence > Duration.ofHours(36).toMillis()) {
-                val spec = HealthCatalog.spec(metric, list.last().family, list.last().label)
-                missing += HomeNote(NoteKind.MISSING, spec.family,
-                    "${spec.shortFr} : aucune mesure depuis ${HumanDuration.seconds(silence / 1000)} (dernière ${age(list.last().at, now)}, ${list.last().source}).", pair.first)
-            }
+            val threshold = TimeGaps.thresholdMillis(list.map { it.at.toEpochMilli() }) ?: return@mapNotNull null
+            val last = latest(metric)!!
+            val silence = Duration.between(last.at, now.toInstant()).toMillis()
+            if (silence > threshold && silence > Duration.ofHours(36).toMillis()) Triple(metric, pair.first, last) else null
         }
+        // Une source ne se répète que si les silences en ont plusieurs (bêta 0.46 : 13 lignes « …, Samsung Health · Samsung direct »).
+        val oneSource = silences.map { it.third.source }.distinct().size <= 1
+        // Bêta 0.46 : la cause (« Sources : … lecture à confirmer ») était la 13e ligne. Elle passe en tête.
         input.readStatusFr?.let { missing += HomeNote(NoteKind.READ, null, "Sources : $it. Les absences récentes peuvent venir de la lecture, pas de vos journées.") }
+        silences.forEach { (metric, key, last) ->
+            val spec = HealthCatalog.spec(metric, last.family, last.label)
+            val silence = Duration.between(last.at, now.toInstant())
+            missing += HomeNote(NoteKind.MISSING, spec.family, "${spec.shortFr} : aucune mesure depuis ${since(silence)} (dernière ${age(last.at, now)}" +
+                (if (oneSource) ")." else ", ${last.source})."), key)
+        }
 
         val families = buildList {
             val present = (values.map { HealthCatalog.spec(it.metric, it.family, it.label).family } +
@@ -234,6 +247,12 @@ class HealthHomeComposer(private val zone: ZoneId) {
                 todaySlot?.let { "${it.valueFr} reçus" },
                 todaySessions.takeIf { it > 0 }?.let { if (it == 1) "une activité" else "$it activités" },
             ).ifEmpty { listOf("rien de nouveau reçu pour l'instant") }.joinToString(", ") + "."
+        }.let { h ->
+            // Rien de nouveau ET une lecture en attente ou interrompue : on dit pourquoi, au lieu d'un silence neutre.
+            val stale = latestAt != null && Duration.between(latestAt, now.toInstant()) > Duration.ofHours(36)
+            if (!empty && stale && input.readStatusFr != null && h.endsWith("rien de nouveau reçu pour l'instant."))
+                "Rien de nouveau depuis le ${LONG.format(latestAt!!.atZone(zone))} : la lecture de vos sources attend."
+            else h
         }
         val description = buildString {
             append("Santé, $dateFr. $headline")
@@ -253,6 +272,13 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val spec = HealthCatalog.spec("systolic")
         return MetricLine(sysKey, HealthFamily.CARDIO, "Tension", "${sys.value.stripTrailingZeros().toPlainString()}/${HealthCatalog.format(dia.value, dia.unit, spec)}",
             age(sys.at, now), sys.source, primary.getValue("systolic").second, sys.id, sys.revision)
+    }
+
+    /** Durée d'un silence : en jours au-delà de deux jours (« 9 jours »), sinon en heures ; jamais à la minute. */
+    private fun since(d: Duration): String = when {
+        d.toDays() >= 2 -> "${d.toDays()} jours"
+        d.toHours() >= 2 -> "${d.toHours()} h"
+        else -> HumanDuration.seconds(d.seconds)
     }
 
     /** Âge humain d'un instant : « il y a 12 min », « aujourd'hui à 07:12 », « hier à 22:40 », « lundi à 07:12 », « le 3 oct. ». */

@@ -47,6 +47,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-17 Illustrations : planches redessinées avec le personnage 2027 (35 exercices, CL-18), kit v2.3 | `cdcdf59` | aucun | aucune ; méthode [HANDOFF-CLAUDE-ILLUSTRATIONS](docs/cursor/HANDOFF-CLAUDE-ILLUSTRATIONS.md) |
 | L-CL-18 Bêta réelle : diagnostic des captures Galaxy, correctifs P0 (CL-19), kit v2.4 | `43c204c` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) (N1 à N7) |
 | L-CL-19 Complément Santé (photos) : aperçu en attente dit, sources nommées, Forme et capacités (CL-20) | `91192f5` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 bis](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
+| L-CL-20 Accueil Santé réel : tête qui nomme l'attente, valeur la plus récente, silences en jours, manques dépliables (CL-21) | `à venir` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 ter](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
 
 Un descendant n'hérite d'aucun verdict.
 
