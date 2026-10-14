@@ -112,7 +112,8 @@ internal fun importDisplayZone(request:JsonObject):ZoneId = runCatching {
             if(run.partial)Text("Certaines tâches ont échoué : cet essai ne constitue pas un import complet.")
         }
         confirmed?.let { run->
-            Text("Dernière lecture confirmée : ${importDisplayDate(run.finishedAt ?: run.startedAt,zone)}${if(run.partial)" · partielle" else ""}",style=MaterialTheme.typography.bodyMedium)
+            Text("Fin des pages de la dernière lecture confirmée : ${importDisplayDate(run.finishedAt ?: run.startedAt,zone)}${if(run.partial)" · partielle" else ""}. Ce n’est pas l’heure du geste de confirmation.",style=MaterialTheme.typography.bodyMedium)
+            if(run.finishedAt!=null && run.finishedAt!=run.startedAt) Text("Cette lecture a commencé : ${importDisplayDate(run.startedAt,zone)}.",style=MaterialTheme.typography.bodySmall)
             run.report?.let { Text("${it.newRecords} nouveaux · ${it.alreadyKnown} déjà connus dans ce canal · ${it.updates} révisions · ${it.conflicts} conflits · ${it.deletions} suppressions source.",style=MaterialTheme.typography.bodySmall) }
         }
         if(channel.pending.size>1)Text("${channel.pending.size} imports en attente pour ce canal.")

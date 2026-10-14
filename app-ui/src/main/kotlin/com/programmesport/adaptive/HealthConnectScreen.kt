@@ -240,7 +240,7 @@ fun HealthConnectContent(
         extraError?.let { HealthSourceState("Accès à vérifier", it, failure = true, retry = if (!state.busy) refresh else null) }
         state.checkedAt?.let {
             Empty(
-                "Dernière lecture complète : ${healthDate(it, state.window?.zone ?: ZoneId.systemDefault().id)}"
+                "Fenêtre Health Connect relue jusqu’au ${healthDate(it, state.window?.zone ?: ZoneId.systemDefault().id)} (fin exclue). Ce n’est pas l’heure de confirmation ni la date des mesures."
             )
         }
         TextButton(onClick = { privacy = !privacy }) {

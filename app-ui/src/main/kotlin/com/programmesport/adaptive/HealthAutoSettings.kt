@@ -118,7 +118,10 @@ fun HealthAutoContent(
             if (state.status == HealthAutoStatus.READING) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
-        state.lastSuccess?.let { Empty("Dernière lecture complète réussie : ${date(it)}") }
+        state.lastSuccess?.let {
+            Empty("Dernière lecture complète réussie : ${date(it)}")
+            Empty("Cette heure est celle de la lecture automatique. Elle ne confirme pas les mesures et ne date pas l’archive.")
+        }
         if (state.pendingCount > 0)
             Empty(
                 "${state.pendingCount} éléments en attente. Revenez à Health Connect pour vérifier l’aperçu et confirmer l’import."

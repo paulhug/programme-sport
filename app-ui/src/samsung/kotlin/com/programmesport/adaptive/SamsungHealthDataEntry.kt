@@ -51,6 +51,7 @@ import kotlinx.serialization.json.*
     var pendingIssue by remember { mutableStateOf<String?>(null) }
     var limited by remember { mutableStateOf(false) }
     var autoEnabled by remember { mutableStateOf(false) }
+    var autoAnchor by remember { mutableStateOf<String?>(null) }
     var resumeTick by remember { mutableIntStateOf(0) }
     var autoAttempt by remember { mutableIntStateOf(-1) }
     var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
@@ -136,6 +137,7 @@ import kotlinx.serialization.json.*
         viewFrom=start.atZone(zone).toString();viewUntil=end.atZone(zone).toString()
         runs=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it) in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.LEGACY_ARCHIVE) } }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
+        autoAnchor=withContext(Dispatchers.IO) { d.setting("auto_last") }
     }
     suspend fun finish(run: HealthImportRun, automaticConfirmation: Boolean) {
         activeRun=run
@@ -143,7 +145,7 @@ import kotlinx.serialization.json.*
             else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
         if(automaticConfirmation && !run.partial) {
             val receipt=importer().confirm(run.id)
-            withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last",run.startedAt) }
+            withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last", Instant.now().toString()) }
             refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
         }
     }
@@ -288,11 +290,13 @@ import kotlinx.serialization.json.*
                 Text("Données disponibles : ${bounds.first} → ${bounds.second}",style=MaterialTheme.typography.bodySmall)
             }
             runs.filter { it.status==HealthImportStatus.CONFIRMED && HealthImportIdentity.source(it)==HealthImportSource.SAMSUNG_DIRECT }
-                .maxByOrNull { it.startedAt }?.let { last->
-                    Text(
-                        "Dernière lecture Samsung confirmée : ${TrustedHealthDisplay.localTime(last.startedAt,ZoneId.systemDefault())} · ${last.records} éléments source.",
-                        style=MaterialTheme.typography.bodySmall,
-                    )
+                .maxByOrNull { it.finishedAt ?: it.startedAt }?.let { last->
+                    val now=System.currentTimeMillis()
+                    val zone=ZoneId.systemDefault()
+                    com.programmesport.experience.health.HealthSync.closureMoments(last.startedAt, last.finishedAt, autoAnchor, now, zone).forEach { line ->
+                        Text(line, style=MaterialTheme.typography.bodySmall, modifier=Modifier.testTag("samsung-sync-moment"))
+                    }
+                    Text("${last.records} éléments source dans cette lecture.", style=MaterialTheme.typography.bodySmall)
                 }
             HorizontalDivider()
             Text("Mes données",style=MaterialTheme.typography.headlineSmall)
@@ -392,7 +396,7 @@ import kotlinx.serialization.json.*
                     withContext(Dispatchers.IO) {
                         if(saved.automatic && !run.partial) {
                             requireNotNull(data).setting("auto_choice",saved.json().toString())
-                            requireNotNull(data).setting("auto_last",run.startedAt)
+                            requireNotNull(data).setting("auto_last", Instant.now().toString())
                         }
                     }
                     refreshPending();form=false

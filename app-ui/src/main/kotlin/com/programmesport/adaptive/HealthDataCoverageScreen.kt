@@ -75,7 +75,7 @@ private data class CoverageLocalState(
         Text("Un calendrier pour voir ce qui est présent et ce qui reste à vérifier.", style = MaterialTheme.typography.bodyMedium)
         Text(when {
             failed -> "Bilan local à relire · vos archives restent accessibles"
-            lastRead != null -> "Dernière lecture confirmée · $lastRead"
+            lastRead != null -> "Fin des pages confirmées · $lastRead"
             else -> "Couverture, catégories et dernières lectures →"
         }, style = MaterialTheme.typography.labelLarge)
     }
@@ -244,7 +244,7 @@ private data class CoverageLocalState(
                     Text("Exhaustivité de la source non vérifiable", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("coverage-completeness"))
                 }
                 confirmed?.let { run ->
-                    Text("Dernière lecture confirmée · ${coverageReadTime(run.finishedAt ?: run.startedAt, zone)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("coverage-last-confirmed"))
+                    Text("Fin des pages confirmées · ${coverageReadTime(run.finishedAt ?: run.startedAt, zone)}. Ce n’est pas l’heure du geste de confirmation.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("coverage-last-confirmed"))
                 }
                 latest?.let { run ->
                     if (run != confirmed) Text("Dernier essai commencé · ${coverageReadTime(run.startedAt, zone)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-latest-attempt"))
