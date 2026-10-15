@@ -139,12 +139,14 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         };job=task;task.start()
     }
     suspend fun collect(id: String,auto: Boolean=false) {
-        run=importer().collect(id) { run=it }
-        if(auto) {
+        val completed=importer().collect(id) { run=it }
+        run=completed
+        if(auto && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(completed.partial)) {
             val saved=importer().confirm(id)
             withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
             refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
-        } else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
+        } else if(auto) completionStatus="Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique."
+        else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
     }
     val permissions=rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted->
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
@@ -167,13 +169,20 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         autoAttempt=tick
         action {
             refreshPending()
-            if(pendingIssue!=null || pendingState?.item!=null)return@action
             val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return@action
             val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
-            if(com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(last))return@action
+            if(!com.programmesport.experience.health.HealthSync.automaticCatchUpAllowed(
+                    pendingIssue!=null || pendingState?.item!=null,
+                    com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(last)))return@action
             val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(),encoded)
-            val today=LocalDate.now(ZoneId.of(saved.zone))
-            val recent=saved.copy(from=today.minusDays(2).toString(),until=today.plusDays(1).toString(),changesFrom=saved.from)
+            val zone=ZoneId.of(saved.zone)
+            val today=LocalDate.now(zone)
+            val archiveLast=withContext(Dispatchers.IO) { d.sourceBounds(HealthImportSource.HEALTH_CONNECT)?.second?.atZone(zone)?.toLocalDate() }
+            val anchor=com.programmesport.experience.health.HealthSync.automaticAnchor(last).instant
+            val from=com.programmesport.experience.health.HealthSync.catchUpFrom(today,anchor,archiveLast,zone)
+            val changesFrom=com.programmesport.experience.health.HealthSync.automaticChangesFrom(
+                LocalDate.parse(saved.from),saved.changesFrom?.let(LocalDate::parse),from)
+            val recent=saved.copy(from=from.toString(),until=com.programmesport.experience.health.HealthSync.catchUpUntil(today).toString(),changesFrom=changesFrom.toString())
             val started=importer().begin(recent);run=started;collect(started.id,true)
         }
     }

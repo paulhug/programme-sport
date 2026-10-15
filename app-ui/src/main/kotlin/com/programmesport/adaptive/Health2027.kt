@@ -606,7 +606,7 @@ private fun SanteHome(env: SanteEnv) {
         val latest = universe.nights.maxByOrNull { it.end }?.takeIf { ChronoUnit.DAYS.between(it.end.atZone(env.zone).toLocalDate(), env.today) <= 1 }
         val group = listOfNotNull(latest) // One resolved event; probable candidates stay separate.
         val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
-        SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data) }.orEmpty())
+        SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data, env.today, env.zone) }.orEmpty())
     }
     val ready = (state as? SanteLoad.Done)?.value
     val syncMark = env.syncFacts?.let { HealthSync.scene(it).let { s -> "${s.stage}|${HealthSync.permissionReads(it).joinToString { r -> r.kind.name }}" } }

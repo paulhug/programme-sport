@@ -3,6 +3,7 @@ package com.programmesport.experience.health
 import com.programmesport.HealthAutoStatus
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -426,6 +427,53 @@ object HealthSync {
         val iso = if (marked) raw.removePrefix(CONFIRMED_ANCHOR_PREFIX) else raw
         val instant = runCatching { Instant.parse(iso) }.getOrNull()
         return AutomaticAnchor(instant, marked && instant != null)
+    }
+
+    /**
+     * Début inclusif de l’instantané automatique. Les trois derniers jours restent le plancher.
+     * Le repère de lecture et la dernière mesure archivée de la source reculent ce début, sans
+     * dépasser 28 jours de fenêtre (limite déjà imposée au lecteur). Un trou du 5 au 15 octobre
+     * est donc demandé à la source. Cette date ne remplace aucune mesure affichée.
+     */
+    fun catchUpFrom(today: LocalDate, anchor: Instant?, archiveLastDay: LocalDate?, zone: ZoneId): LocalDate {
+        val recent = today.minusDays(2)
+        val earliest = listOfNotNull(recent, anchor?.atZone(zone)?.toLocalDate(), archiveLastDay).min()
+        return maxOf(earliest, today.minusDays(27))
+    }
+
+    /** Fin exclusive de cet instantané : le lendemain local, comme la lecture manuelle. */
+    fun catchUpUntil(today: LocalDate): LocalDate = today.plusDays(1)
+
+    /**
+     * Le filtre de changements ne doit pas commencer après l’instantané : sinon les mesures du
+     * trou seraient refusées alors que la source les a renvoyées.
+     */
+    fun automaticChangesFrom(storedFrom: LocalDate, storedChangesFrom: LocalDate?, snapshotFrom: LocalDate): LocalDate =
+        minOf(storedChangesFrom ?: storedFrom, snapshotFrom)
+
+    /** Un aperçu déjà en attente, ou le délai de quinze minutes, ne lance pas une nouvelle lecture. */
+    fun automaticCatchUpAllowed(pending: Boolean, quiet: Boolean): Boolean = !pending && !quiet
+
+    /** Une lecture partielle reste en attente. Elle n’est pas confirmée pour avancer la date affichée. */
+    fun automaticConfirmationAllowed(partial: Boolean): Boolean = !partial
+
+    /**
+     * La source a été lue jusqu’à aujourd’hui, et cette lecture couvrait le jour qui suit sa
+     * dernière mesure archivée. Un succès sur les seuls trois derniers jours ne suffit pas à
+     * dire que le trou est vide. Une mesure datée d’aujourd’hui n’est pas une absence.
+     */
+    fun sourceWasReadEmpty(
+        requestedFrom: LocalDate,
+        requestedUntilExclusive: LocalDate,
+        sourceLastDay: LocalDate?,
+        today: LocalDate,
+        windowFullyRead: Boolean,
+    ): Boolean {
+        if (!windowFullyRead) return false
+        if (requestedUntilExclusive.isBefore(today.plusDays(1))) return false
+        if (sourceLastDay != null && !sourceLastDay.isBefore(today)) return false
+        if (sourceLastDay != null && requestedFrom.isAfter(sourceLastDay.plusDays(1))) return false
+        return true
     }
 
     /** Quinze minutes après le dernier repère, ancien ou nouveau. Une chaîne illisible ne bloque pas l’écran. */

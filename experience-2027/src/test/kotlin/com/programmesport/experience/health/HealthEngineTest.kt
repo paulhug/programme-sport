@@ -10,6 +10,8 @@ import java.math.BigDecimal
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -413,6 +415,51 @@ class HealthEngineTest {
         val resting = scene.objects.filterIsInstance<HomeObject.Heart>().single().resting!!
         assertEquals(WATCH, resting.key.sourceKey); assertEquals(1, resting.otherSources)
         assertEquals(watch.maxBy { it.at }.value.toPlainString() + " bpm", resting.valueFr)
+    }
+
+    /**
+     * 15 octobre, dernière mesure confirmée le 5. La date affichée ne bouge pas.
+     * Une source relue jusqu’au 15 et vide, un aperçu en attente, et une lecture qui n’a pas
+     * couvert le trou ne produisent pas la même phrase. Samsung au 15 octobre prime sur une
+     * source secondaire restée au 5.
+     */
+    @Test fun october5To15DistinguishesAReadSourceFromAnEmptyOneAndFromSamsung() {
+        val zone = HealthDemo.zone
+        val now = ZonedDateTime.of(2026, 10, 15, 9, 30, 0, 0, zone)
+        val from = LocalDate.parse("2026-09-11")
+        val oct5 = LocalDate.parse("2026-10-05").atTime(8, 0).atZone(zone).toInstant()
+        val oct15 = LocalDate.parse("2026-10-15").atTime(7, 40).atZone(zone).toInstant()
+        val day = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRENCH).format(LocalDate.parse("2026-10-05"))
+        val home = HealthHomeComposer(zone)
+        fun scene(values: List<com.programmesport.healtharchive.HealthDashboardValue>, reads: List<SourceRead>) =
+            home.compose(HealthHomeInputs(now, from, values, reads = reads))
+        val stopped = HealthDemo.value("resting_heart_rate", "Cardio", "Fréquence cardiaque au repos", 58, "bpm", oct5)
+        val unread = scene(listOf(stopped), emptyList())
+        assertTrue(unread.headlineFr, unread.headlineFr.startsWith("Rien de nouveau depuis le $day"))
+        assertFalse(unread.headlineFr.contains("plus récente"))
+        assertFalse(unread.headlineFr.contains("aperçu"))
+        assertEquals("Dernière mesure ${home.age(oct5, now)}", unread.lastMeasureFr)
+        assertFalse(unread.lastMeasureFr!!.contains("15"))
+        val emptySource = scene(listOf(stopped), listOf(SourceRead("Samsung direct", SourceReadKind.SOURCE_EMPTY)))
+        assertTrue(emptySource.headlineFr, emptySource.headlineFr.startsWith("Rien de nouveau depuis le $day"))
+        assertTrue(emptySource.headlineFr, emptySource.headlineFr.contains("vos sources ont été lues et n’ont pas de mesure plus récente"))
+        assertEquals(unread.lastMeasureFr, emptySource.lastMeasureFr)
+        val waiting = scene(listOf(stopped), listOf(SourceRead("Samsung direct", SourceReadKind.REVIEW)))
+        assertTrue(waiting.headlineFr, waiting.headlineFr.endsWith(" : un aperçu de vos sources attend votre vérification."))
+        assertFalse(waiting.headlineFr.contains("plus récente"))
+        assertEquals(unread.lastMeasureFr, waiting.lastMeasureFr)
+        val samsung = HealthDemo.value("resting_heart_rate", "Cardio", "Fréquence cardiaque au repos", 61, "bpm", oct15,
+            source = HealthDemo.WATCH_FR, key = HealthDemo.WATCH, revision = "samsung-oct15")
+        val secondary = stopped.copy(sourceKey = HealthDemo.PHONE, source = HealthDemo.PHONE_FR, revision = "hc-oct5")
+        val mixed = scene(listOf(secondary, samsung), listOf(SourceRead("Health Connect", SourceReadKind.SOURCE_EMPTY)))
+        assertTrue(mixed.headlineFr, mixed.headlineFr.startsWith("Aujourd'hui : FC au repos"))
+        assertFalse(mixed.headlineFr.contains("octobre"))
+        val line = mixed.objects.filterIsInstance<HomeObject.Heart>().single().resting!!
+        assertEquals(HealthDemo.WATCH, line.key.sourceKey)
+        assertEquals(home.age(oct15, now), line.whenFr)
+        assertEquals(1, line.otherSources)
+        val note = mixed.missing.first { it.kind == NoteKind.READ }.textFr
+        assertTrue(note, note.contains("Health Connect : lue jusqu’à aujourd’hui, aucune mesure plus récente"))
     }
 
     @Test fun relativeAgesAreHuman() {

@@ -30,6 +30,8 @@ class HealthCoverageStoreTest {
             assertEquals(listOf(LocalDate.parse("2024-03-12")), direct.days.map { it.day })
             assertEquals(sourceTime, direct.archiveFrom)
             assertEquals(sourceTime.plusSeconds(86400 * 12), direct.archiveUntil)
+            assertEquals(direct.archiveFrom!! to direct.archiveUntil!!, data.sourceBounds(HealthImportSource.SAMSUNG_DIRECT))
+            assertTrue(data.sourceBounds(HealthImportSource.HEALTH_CONNECT)!!.second.isBefore(direct.archiveUntil))
             assertEquals(1, result.channels.single { it.source == HealthImportSource.HEALTH_CONNECT }.records)
         } finally { db.helper.close() }
     }

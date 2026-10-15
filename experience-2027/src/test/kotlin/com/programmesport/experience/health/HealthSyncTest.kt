@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -268,5 +269,32 @@ class HealthSyncTest {
         val unknown = facts(status = HealthAutoStatus.INTERRUPTED).let { it.copy(error = "cause inconnue") }
         assertTrue(HealthSync.permissionReads(unknown).isEmpty())
         assertFalse(HealthSync.scene(unknown).glance.facts.any { it.key == "confirmed" })
+    }
+
+    @Test fun catchUpFromOctober5ReachesOctober15WithoutInventingALaterDay() {
+        val today = LocalDate.parse("2026-10-15")
+        val october5 = LocalDate.parse("2026-10-05")
+        val anchor = Instant.parse("2026-10-05T07:12:00Z")
+        assertEquals(october5, HealthSync.catchUpFrom(today, anchor, october5, zone))
+        assertEquals(october5, HealthSync.catchUpFrom(today, null, october5, zone))
+        assertEquals(LocalDate.parse("2026-10-13"), HealthSync.catchUpFrom(today, null, null, zone))
+        assertEquals(LocalDate.parse("2026-09-18"), HealthSync.catchUpFrom(today, null, LocalDate.parse("2024-01-01"), zone))
+        assertEquals(today.plusDays(1), HealthSync.catchUpUntil(today))
+        val recentOnly = today.minusDays(2)
+        assertTrue(october5.plusDays(1).isBefore(recentOnly))
+        assertFalse(october5.isAfter(LocalDate.parse("2026-10-10")))
+        assertTrue(recentOnly.isAfter(LocalDate.parse("2026-10-10")))
+        assertEquals(LocalDate.parse("2026-03-01"), HealthSync.automaticChangesFrom(LocalDate.parse("2026-03-01"), null, october5))
+        assertEquals(october5, HealthSync.automaticChangesFrom(LocalDate.parse("2026-10-14"), null, october5))
+        assertFalse(HealthSync.automaticCatchUpAllowed(pending = true, quiet = false))
+        assertFalse(HealthSync.automaticCatchUpAllowed(pending = false, quiet = true))
+        assertTrue(HealthSync.automaticCatchUpAllowed(pending = false, quiet = false))
+        assertFalse(HealthSync.automaticConfirmationAllowed(partial = true))
+        assertTrue(HealthSync.automaticConfirmationAllowed(partial = false))
+        assertTrue(HealthSync.sourceWasReadEmpty(october5, today.plusDays(1), october5, today, true))
+        assertFalse("fenêtre de trois jours : le trou n’est pas lu", HealthSync.sourceWasReadEmpty(recentOnly, today.plusDays(1), october5, today, true))
+        assertFalse(HealthSync.sourceWasReadEmpty(october5, LocalDate.parse("2026-10-06"), october5, today, true))
+        assertFalse(HealthSync.sourceWasReadEmpty(october5, today.plusDays(1), today, today, true))
+        assertFalse(HealthSync.sourceWasReadEmpty(october5, today.plusDays(1), october5, today, false))
     }
 }

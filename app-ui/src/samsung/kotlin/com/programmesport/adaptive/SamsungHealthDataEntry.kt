@@ -143,7 +143,7 @@ import kotlinx.serialization.json.*
         activeRun=run
         completionMessage=if(run.partial)"Lecture partielle : ${run.records} enregistrements et ${run.pages} pages conservées. Consultez les tâches en échec ; aucune confirmation automatique."
             else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
-        if(automaticConfirmation && !run.partial) {
+        if(automaticConfirmation && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(run.partial)) {
             val receipt=importer().confirm(run.id)
             withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
             refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
@@ -222,14 +222,18 @@ import kotlinx.serialization.json.*
         autoAttempt=resumeTick
         action {
             refreshPending()
-            if(pendingIssue!=null || localIssue!=null || pendingState?.item!=null)return@action
             val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return@action
             val stored=withContext(Dispatchers.IO) { d.setting("auto_last") }
-            if(com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored))return@action
+            if(!com.programmesport.experience.health.HealthSync.automaticCatchUpAllowed(
+                    pendingIssue!=null || localIssue!=null || pendingState?.item!=null,
+                    com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)))return@action
             val last=com.programmesport.experience.health.HealthSync.automaticAnchor(stored).instant
             val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
-            val today=LocalDate.now(ZoneId.of(saved.zone))
-            val recent=saved.copy(from=today.minusDays(2).toString(),until=today.plusDays(1).toString())
+            val zone=ZoneId.of(saved.zone)
+            val today=LocalDate.now(zone)
+            val archiveLast=withContext(Dispatchers.IO) { d.sourceBounds(HealthImportSource.SAMSUNG_DIRECT)?.second?.atZone(zone)?.toLocalDate() }
+            val from=com.programmesport.experience.health.HealthSync.catchUpFrom(today,last,archiveLast,zone)
+            val recent=saved.copy(from=from.toString(),until=com.programmesport.experience.health.HealthSync.catchUpUntil(today).toString())
             val run=importer().begin(recent,last);activeRun=run;collect(run.id,true)
         }
     }

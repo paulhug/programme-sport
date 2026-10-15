@@ -7,6 +7,7 @@ import com.programmesport.experience.health.HealthFamily
 import com.programmesport.experience.health.HealthPeriod
 import com.programmesport.experience.health.SeriesKey
 import com.programmesport.experience.health.SleepNightInput
+import com.programmesport.experience.health.HealthSync
 import com.programmesport.experience.health.SourceRead
 import com.programmesport.experience.health.SourceReadKind
 import com.programmesport.healtharchive.*
@@ -164,21 +165,32 @@ internal object HealthReading2027 {
      * État de lecture des sources, exactement comme l'écran de couverture de Work le calcule ; seuls les
      * états qui peuvent expliquer une absence récente sont rapportés (jamais un faux « tout est à jour »).
      */
-    suspend fun readStatus(data: HealthDataStore): List<SourceRead> = withContext(Dispatchers.IO) {
+    suspend fun readStatus(data: HealthDataStore, today: LocalDate, zone: ZoneId): List<SourceRead> = withContext(Dispatchers.IO) {
         val milestones = data.importMilestones()
-        val problems = HealthCoverage.sources.mapNotNull { source ->
+        HealthCoverage.sources.mapNotNull { source ->
             val attempts = milestones[source].orEmpty()
             val pending = data.pendingImports(source)
             val latest = HealthCoverage.latestAttempt(attempts + pending.mapNotNull { it.run })
             val confirmed = attempts.firstOrNull { it.status == HealthImportStatus.CONFIRMED }
             val problem = pending.any { it.id == latest?.id && it.problem != null }
             if (latest == null && confirmed == null) return@mapNotNull null
-            HealthCoverage.readState(latest, confirmed, problem).takeIf {
-                it in setOf(HealthCoverageReadState.FAILED, HealthCoverageReadState.PARTIAL, HealthCoverageReadState.PAUSED,
-                    HealthCoverageReadState.READING, HealthCoverageReadState.REVIEW, HealthCoverageReadState.CANCELLED)
-            }?.let { SourceRead(coverageSourceName(source), readKind(it)) }
+            val state = HealthCoverage.readState(latest, confirmed, problem)
+            when (state) {
+                HealthCoverageReadState.FAILED, HealthCoverageReadState.PARTIAL, HealthCoverageReadState.PAUSED,
+                HealthCoverageReadState.READING, HealthCoverageReadState.REVIEW, HealthCoverageReadState.CANCELLED ->
+                    SourceRead(coverageSourceName(source), readKind(state))
+                HealthCoverageReadState.WINDOW_READ -> {
+                    val requested = HealthCoverage.requested(confirmed)
+                    val from = requested?.first?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                    val until = requested?.second?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                    val last = data.sourceBounds(source)?.second?.atZone(zone)?.toLocalDate()
+                    if (from != null && until != null && HealthSync.sourceWasReadEmpty(from, until, last, today, true))
+                        SourceRead(coverageSourceName(source), SourceReadKind.SOURCE_EMPTY)
+                    else null
+                }
+                else -> null
+            }
         }
-        problems
     }
 
     /** L'état de couverture, traduit pour l'accueil : seul REVIEW y sera dit « en attente ». */

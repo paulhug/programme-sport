@@ -631,6 +631,19 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         checkActive()
         days.toList()
     }
+    /** Same measurement bounds as [bounds], limited to one import channel. Index only. */
+    fun sourceBounds(source: HealthImportSource): Pair<Instant, Instant>? = synchronized(gate) {
+        val provider = when (source) {
+            HealthImportSource.SAMSUNG_DIRECT -> "samsung_direct"
+            HealthImportSource.HEALTH_CONNECT -> "health_connect"
+            else -> return@synchronized null
+        }
+        val prefix = "{\"provider\":\"$provider\","
+        sql("SELECT MIN(r.startSecond),MAX(r.endSecond) FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND substr(r.recordKey,1,length(?))=?", prefix, prefix).use { c ->
+            c.moveToFirst()
+            if (c.isNull(0)) null else Instant.ofEpochSecond(c.getLong(0)) to Instant.ofEpochSecond(c.getLong(1))
+        }
+    }
     /** Range of actual source measurement dates. Import and modification timestamps are excluded. */
     fun bounds():Pair<Instant,Instant>? = synchronized(gate) {
         sql("SELECT MIN(r.startSecond),MAX(r.endSecond) FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0").use {

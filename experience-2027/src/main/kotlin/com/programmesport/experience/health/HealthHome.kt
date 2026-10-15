@@ -29,6 +29,8 @@ enum class SourceReadKind(val noteFr: String) {
     PARTIAL("lecture partielle"),
     FAILED("erreur de lecture"),
     PERMISSION("autorisation de lecture retirée"),
+    /** Lecture complète jusqu’à aujourd’hui, fenêtre couvrant le dernier jour archivé : la source n’a rien de plus récent. */
+    SOURCE_EMPTY("lue jusqu’à aujourd’hui, aucune mesure plus récente"),
     UNKNOWN("état de lecture inconnu"),
 }
 
@@ -341,6 +343,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
             SourceReadKind.PARTIAL -> if (other) "une autre lecture est partielle" else "la dernière lecture est partielle"
             SourceReadKind.FAILED -> if (other) "une autre lecture a échoué" else "la dernière lecture a échoué"
             SourceReadKind.PERMISSION -> if (other) "une autre autorisation de lecture est retirée" else "une autorisation de lecture est retirée"
+            SourceReadKind.SOURCE_EMPTY -> if (other) "une autre source a été lue et n’a pas de mesure plus récente" else "vos sources ont été lues et n’ont pas de mesure plus récente"
             SourceReadKind.UNKNOWN -> error("UNKNOWN")
         }
         return clause(kinds[0], false) + (kinds.getOrNull(1)?.let { ", et ${clause(it, true)}" } ?: "")
@@ -375,7 +378,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
         const val STALE_TREND_DAYS = 7L
         const val TREND_MARGIN_DAYS = 3L
         private val CAUSE_ORDER = listOf(SourceReadKind.PERMISSION, SourceReadKind.REVIEW, SourceReadKind.FAILED, SourceReadKind.PAUSED,
-            SourceReadKind.CANCELLED, SourceReadKind.PARTIAL, SourceReadKind.READING)
+            SourceReadKind.CANCELLED, SourceReadKind.PARTIAL, SourceReadKind.READING, SourceReadKind.SOURCE_EMPTY)
         private val ORDER = listOf("weight", "body_fat", "muscle", "lean_mass", "body_water_mass", "body_water_volume",
             "hrv_rmssd", "respiration", "temperature", "skin_temperature", "energy_score", "water", "food_energy")
     }
