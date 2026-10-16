@@ -101,8 +101,9 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                     Text("Un côté à la fois", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
                 }
             }
-            // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
-            if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
+            // Ce que la revue visuelle a admis (L-CL-22) : guide, figure rédigée, planche juste, ou rien (consignes seules).
+            if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) ExerciseExplorer2027(e.id, tempo) {
+                key(e.id) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true) } }
             else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr) }
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
             if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
@@ -445,7 +446,7 @@ val ExerciseSketches: Map<String, ExerciseSketch> =
     completeSketches(BaseSketches + additionalSketches(BaseSketches))
 
 @Composable
-fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: String? = null) {
+fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: String? = null, guideFallback: Boolean = false) {
     var phase by rememberSaveable { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     var enlarged by remember { mutableStateOf(false) }
@@ -461,12 +462,15 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         }
     }
     val text = sketch.sequence[phase].text
-    // Langage 2027 (L-CL-17) : la planche redessinée avec le personnage des guides quand son décor est converti.
-    val figure2027 = exerciseId != null && SketchFigureCache.covers(exerciseId)
+    // Ce que la revue visuelle admet (L-CL-22) : la figure rédigée en angles articulaires, l'ancienne planche si elle est
+    // juste, ou rien. La conversion automatique des planches (L-CL-17) n'est plus montrée. Sans identifiant (anciens
+    // appels), la planche n'est plus montrée non plus : rien de non relu.
+    val kind = exerciseId?.let { ExerciseIllustration2027.kind(it) }?.takeUnless { guideFallback && it == IllustrationKind.GUIDE } ?: IllustrationKind.NONE
+    val figure2027 = kind == IllustrationKind.AUTHORED
+    val pictured = kind == IllustrationKind.AUTHORED || kind == IllustrationKind.LEGACY
     @Composable
     fun drawing(p: Int, modifier: Modifier) {
-        if (figure2027) SketchFigure2027(exerciseId!!, nameFr ?: exerciseId, modifier, thumbnail = false,
-            focus = SketchFigureCache.focusOf(sketch, p)) { SketchDrawing(sketch, p, modifier) }
+        if (figure2027) AuthoredFigure2027(exerciseId!!, nameFr ?: exerciseId, p, thumbnail = false, modifier = modifier)
         else SketchDrawing(sketch, p, modifier)
     }
     @Composable
@@ -480,20 +484,24 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         }
         Text("${phase+1}/${sketch.sequence.size} · $text", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("sketch-caption"))
         LinearProgressIndicator(progress = { (phase + 1f) / sketch.sequence.size }, modifier = Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (pictured) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton({ feedback(); playing = !playing }, enabled = motion, modifier = Modifier.weight(1f)) {
                 Text(if (playing) "Arrêter l’animation" else "Animer les positions")
             }
             OutlinedButton({ feedback(); playing = false; enlarged = true }, Modifier.weight(1f)) { Text("Agrandir le croquis") }
         }
-        if (!motion) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
+        if (!motion && pictured) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
     }
     SignatureSurface(SignatureTone.CALM) {
-        Text("L’atelier du mouvement", style = MaterialTheme.typography.titleLarge)
-        Text(sketch.view, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->
+        Text(if (pictured) "L’atelier du mouvement" else "Les étapes du mouvement", style = MaterialTheme.typography.titleLarge)
+        // La figure rédigée est toujours de profil : la vue annoncée est la sienne, pas celle de l'ancienne planche.
+        if (pictured) Text(if (figure2027) "Vue de profil" else sketch.view, style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (pictured) Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->
             drawing(visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
         }
+        else Text(ExerciseIllustration2027.WITHDRAWN_FR, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("exercise-sketch-withdrawn"))
         controls()
         if (sketch.backdrop == "scap") {
             Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
@@ -501,11 +509,11 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
                 style = MaterialTheme.typography.bodySmall)
         } else if (figure2027) Text("Position de départ en transparence · muscles en couleur : principal, secondaire, stabilisateur.",
             style = MaterialTheme.typography.labelSmall)
-        else Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
-        Text("Positions clés illustrées. Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.",
+        else if (pictured) Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
+        if (pictured) Text("Positions clés illustrées, relues visuellement (pas par un professionnel). Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    if (enlarged)
+    if (enlarged && pictured)
         Dialog(onDismissRequest = { enlarged = false; playing = false }) {
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -519,22 +527,26 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
 }
 
 /**
- * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01) : figure 2027 à la phase retenue
- * pour un exercice guidé, sinon la posture de départ de sa planche de poses — jamais une pose de substitution.
+ * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01), selon le même registre de revue (L-CL-22) :
+ * guide, figure rédigée (image du geste), planche admise (départ) — sinon une vignette neutre, jamais une pose fausse.
  */
 @Composable
 internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modifier) {
     val sketch = ExerciseSketches[exerciseId]
-    if (ExplorerGuides.has(exerciseId)) GuideThumbnail2027(exerciseId, modifier) {
-        if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    when (ExerciseIllustration2027.kind(exerciseId)) {
+        IllustrationKind.GUIDE -> GuideThumbnail2027(exerciseId, modifier) { NeutralExerciseThumb(modifier) }
+        IllustrationKind.AUTHORED -> AuthoredFigure2027(exerciseId, "Illustration du geste", 1.coerceAtMost((sketch?.sequence?.size ?: 2) - 1), thumbnail = true, modifier = modifier)
+        IllustrationKind.LEGACY -> SketchDrawing(sketch!!, 0, modifier)
+        IllustrationKind.NONE -> NeutralExerciseThumb(modifier)
     }
-    else if (sketch != null && SketchFigureCache.covers(exerciseId))
-        SketchFigure2027(exerciseId, "Illustration du geste", modifier, thumbnail = true, focus = 1) { SketchDrawing(sketch, 0, modifier) }
-    else if (sketch != null) SketchDrawing(sketch, 0, modifier)
-    else Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Box(contentAlignment = Alignment.Center) {
-            Text("Geste", style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.semantics { contentDescription = "Illustration indisponible pour cet exercice" })
+}
+
+/** Vignette sans figure : une teinte et le pictogramme du corps, dite telle quelle à TalkBack. */
+@Composable
+private fun NeutralExerciseThumb(modifier: Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Box(Modifier.semantics { contentDescription = "Pas d’illustration validée pour cet exercice" }.testTag("exercise-thumb-neutral"), contentAlignment = Alignment.Center) {
+            Icon(SportIcons.Body, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
         }
     }
 }

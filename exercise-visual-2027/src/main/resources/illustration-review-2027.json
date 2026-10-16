@@ -1,0 +1,1011 @@
+{
+ "version": "provisoire",
+ "methodFr": "En attente de la revue visuelle L-CL-22.",
+ "entries": {
+  "airbike": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ankle": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "arch_hold": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "arm_circle": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "arnold_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "back_extension": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "back_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bar_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bar_muscleup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bar_rdl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bar_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "battle_rope": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bear_crawl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bench": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "biceps_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bike_easy": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bird_dog": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "box_jump": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "box_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "breathing": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bridge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "broad_jump": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "bulgarian_split": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "burpee": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "burpee_bar": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "burpee_box": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "burpee_step": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "butterfly_pullup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cable_crunch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cable_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cable_fly": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cable_kickback": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cable_lateral": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "calf": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "calf_seated": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cat_cow": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "chest_bar": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "chest_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "chest_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "chinup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "clean_jerk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "close_bench": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "cossack": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "crunch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_bench": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_fly": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_front_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_hang_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_lunge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_push_jerk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_push_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_rdl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_snatch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_step_up": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "db_thruster": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "dead_bug": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "dead_hang": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "deadlift": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "diamond_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "dips": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "double_calf": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "double_under": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ez_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "face_pull": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "farmer": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "floor_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "front_plank": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "front_rack_lunge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "front_raise": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "front_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ghd_hip_extension": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ghd_situp": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "goblet_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "good_morning": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hack_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hammer_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "handstand": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "handstand_walk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hang_power_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hang_snatch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hanging_knee": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hip90": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hip_abduction": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hip_adduction": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hip_hinge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hip_stretch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hip_thrust": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hollow_hold": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hollow_rock": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hollow_tuck": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "hspu": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "incline_bar_bench": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "incline_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "incline_db_bench": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "incline_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "inverted_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kb_american": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kb_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kb_deadlift": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kb_snatch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kb_swing": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kip_swing": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kipping_pullup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "kipping_toes_bar": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "knee_march": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "knee_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "knees_elbows": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "l_sit": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "landmine_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "lat_pulldown": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "lateral_lunge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "lateral_raise": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "leg_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "leg_extension": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "leg_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "leg_swing": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "low_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "lying_leg_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "medball_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "mountain_climber": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "neutral_pullup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "overhead_lunge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "overhead_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "overhead_triceps": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pallof": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pec_deck": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pike_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pistol": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "power_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "power_snatch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "preacher_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pullover": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pullup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "push_jerk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "push_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "reverse_crunch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "reverse_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "reverse_fly": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "reverse_lunge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "reverse_pec_deck": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ring_dip": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ring_muscleup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ring_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "ring_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "rope_climb": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "rower": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "run": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "scap_pull": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "scap_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "shoulder_machine": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "shoulder_tap": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "shrug": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "side_plank": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "single_bridge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "single_rdl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "single_under": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "sit_stand": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "situp": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "skierg": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "skullcrusher": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "slam_ball": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "sled_pull": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "sled_push": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "smith_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "snatch_balance": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "split_jerk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "split_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "squat_clean": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "squat_snatch": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "step_up": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "straight_pulldown": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "strict_press": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "suitcase": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "sumo_deadlift": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "sumo_high_pull": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "sumo_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "tbar_row": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "thoracic": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "thruster": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "toes_bar": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "trap_deadlift": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "triceps_kickback": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "triceps_pushdown": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "turkish_getup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "vup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "walk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "walking_lunge": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wall_ball": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wall_pushup": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wall_slide": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wall_walk": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "woodchop": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wrist_curl": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wrist_extension": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "wrist_rocks": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  },
+  "zercher_squat": {
+   "show": "NONE",
+   "reasonFr": "En attente de revue.",
+   "reviewed": "2026-10-16"
+  }
+ }
+}

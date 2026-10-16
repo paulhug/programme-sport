@@ -180,7 +180,28 @@ enum class RouteMode2027(val labelFr: String, val detailFr: String) {
 @Composable
 internal fun RouteModePicker2027(selected: RouteMode2027?, onSelect: (RouteMode2027) -> Unit, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().selectableGroup().testTag("outdoor-modes"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Trois tuiles côte à côte tant que chaque mot y tient (bêta : « Boucl-e », « Étape-s » à 200 % sur 320 dp) ; sinon
+    // trois lignes pleine largeur, l'icône à gauche du mot.
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+    val each = (constraints.maxWidth - with(LocalDensity.current) { (20.dp + 36.dp).roundToPx() }) / 3
+    val side = RouteMode2027.entries.all { wordsFit(it.labelFr, MaterialTheme.typography.labelLarge, each) }
+    if (!side) Column(Modifier.fillMaxWidth().selectableGroup().testTag("outdoor-modes"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RouteMode2027.entries.forEach { m ->
+            val on = m == selected
+            Surface(shape = RoundedCornerShape(18.dp), color = if (on) c.primaryContainer else c.surfaceVariant.copy(alpha = .45f),
+                contentColor = if (on) c.onPrimaryContainer else c.onSurface, border = if (on) BorderStroke(1.5.dp, c.primary) else null,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(on, role = Role.RadioButton) { onSelect(m) }
+                    .semantics { contentDescription = "${m.labelFr} : ${m.detailFr}" }.testTag("outdoor-mode-${m.name.lowercase()}")) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(when (m) { RouteMode2027.LOOP -> SportIcons.Loop; RouteMode2027.A_TO_B -> SportIcons.PointToPoint; RouteMode2027.STAGES -> SportIcons.Stages },
+                        null, Modifier.size(24.dp))
+                    Text(m.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
+                }
+            }
+        }
+    } else
+    Row(Modifier.fillMaxWidth().selectableGroup().testTag("outdoor-modes"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         RouteMode2027.entries.forEach { m ->
             val on = m == selected
             Surface(shape = RoundedCornerShape(18.dp), color = if (on) c.primaryContainer else c.surfaceVariant.copy(alpha = .45f),
@@ -198,6 +219,7 @@ internal fun RouteModePicker2027(selected: RouteMode2027?, onSelect: (RouteMode2
             }
         }
     }
+}
 }
 
 /** Un chiffre d'un parcours : icône, valeur, et son nom (lu par TalkBack, montré en petit). */

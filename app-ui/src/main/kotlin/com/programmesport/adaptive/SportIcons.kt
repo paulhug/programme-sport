@@ -338,6 +338,16 @@ object SportIcons {
         moveTo(6.5f, 6.5f); lineTo(17.5f, 17.5f); moveTo(17.5f, 6.5f); lineTo(6.5f, 17.5f)
     } }
 
+    /** Zoom avant (carte). */
+    val ZoomIn: ImageVector by lazy { stroked("zoom-in") {
+        moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f)
+    } }
+
+    /** Zoom arrière (carte). */
+    val ZoomOut: ImageVector by lazy { stroked("zoom-out") {
+        moveTo(5f, 12f); lineTo(19f, 12f)
+    } }
+
     /** Retour. */
     val Back: ImageVector by lazy { stroked("back") {
         moveTo(19.5f, 12f); lineTo(5f, 12f); moveTo(11f, 6f); lineTo(5f, 12f); lineTo(11f, 18f)
