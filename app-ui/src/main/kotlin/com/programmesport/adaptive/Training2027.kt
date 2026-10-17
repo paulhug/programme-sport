@@ -478,6 +478,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                 Stepper("Charge${convention?.let { " · $it" } ?: ""}", amount, "training-load",
                     minus = down?.let { { change(d.withLoad(it)) } }, plus = up?.let { { change(d.withLoad(it)) } },
                     hint = when {
+                        d.load.kg == null -> "inconnue : indiquez la charge utilisée, jamais 0 kg à la place"
                         d.loadFromPrevious -> "charge de la série précédente"
                         d.load.kg != d.targetLoad.kg -> d.targetLoad.kg?.let { "cible ${Prescriptions.kg(it)}" }
                         else -> null
@@ -759,7 +760,7 @@ private fun SessionToolsEntry(scene: LiveScene, busy: Boolean, openTools: () -> 
     if (scene.focus is Focus.Closed) tools()
     else ActionPair(Modifier.fillMaxWidth(), start = tools, end = {
         TextButton(finish, enabled = !busy, modifier = Modifier.testTag("training-finish")) {
-            Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter ici")
+            Text(scene.actions.finish.entryFr())
         }
     })
 }
@@ -802,7 +803,7 @@ private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, 
             "Recommencer", busy, "training-restart-confirm", { confirmRestart = false }) {
             send(TrainingCommand.Act(ActionKind.RESET_SESSION)); confirmRestart = false
         }
-        if (scene.focus !is Focus.Closed) ToolRow(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance ici",
+        if (scene.focus !is Focus.Closed) ToolRow(scene.actions.finish.entryFr(),
             "training-finish-tool", !busy, finish)
     }
 }
@@ -870,7 +871,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-resume")) { Text("Reprendre") }
                 is Focus.AllDone -> Button({ setConfirm(true) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-all-done-finish")) {
-                    Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter et enregistrer")
+                    Text(scene.actions.finish.entryFr())
                 }
                 is Focus.Closed -> Unit
             }

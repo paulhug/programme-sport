@@ -3,7 +3,9 @@ package com.programmesport.adaptive
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -197,7 +199,8 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
             TrainingRecap2027(report, close, { id -> exercises[id]?.let(exercise) },
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
                 send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
-                busy = busy, inventory = state.equipment, editActivity = editActivity)
+                busy = busy, inventory = state.equipment, editActivity = editActivity,
+                onDelete = { vm.deleteWorkout(s.id); close() })
         }
     }
 }
@@ -206,6 +209,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
  * Accueil Entraînement 2027 branché sur la trajectoire du coach (même calcul que l'ancien
  * accueil et qu'Aujourd'hui, une fois par minute au plus) et sur les séances du journal.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TrainingHomeHost(
     vm: AppModel,
@@ -219,9 +223,14 @@ internal fun TrainingHomeHost(
     openRecap: (String) -> Unit,
 ) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
+    var demandGear by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick = System.currentTimeMillis() } }
-    val calculation = computed(state.entries, tick / 60_000) {
-        val input = state.input(vm.pack)
+    val declined = remember(state.decisions, state.activities, tick / 60_000) {
+        DayChoice.declined(state.decisions, state.activities, tick)
+    }
+    val calculation = computed(state.entries, tick / 60_000, declined) {
+        val input = state.input(vm.pack).copy(declined = declined)
         Coach.build(vm.pack, input, state.tests, tick, false).also { vm.noteProposal(it, input, state.tests, tick) }
     }
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
@@ -242,5 +251,24 @@ internal fun TrainingHomeHost(
     TrainingHome2027(scene, resumeLive,
         preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
         openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
-        retry = { tick = System.currentTimeMillis() + 60_000 })
+        retry = { tick = System.currentTimeMillis() + 60_000 },
+        chooseSession = { demandGear = false; sessionChangeOpen = true })
+    if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
+        SessionChangeSheetContent(
+            pack = vm.pack,
+            facts = onDemandFacts(state, declinedToday = false),
+            bodyweightOnly = false,
+            onEquipmentChoice = { demandGear = it },
+            resting = declined,
+            onRestToday = { vm.declineToday(it) },
+            onClose = { sessionChangeOpen = false },
+            onStart = { session, view, done ->
+                vm.startOnDemand(
+                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, demandGear,
+                    onError = { done(false, it) },
+                    onSaved = { done(true, null); sessionChangeOpen = false },
+                )
+            },
+        )
+    }
 }

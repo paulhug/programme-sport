@@ -402,6 +402,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Supprimé de l’affichage ; correction conservée dans le journal"
     }
 
+    /** Retire un entraînement de l'historique affiché et des calculs, pas les objectifs. */
+    fun deleteWorkout(id: String) = run {
+        repo.deleteWorkout(id)
+        message.value = "Entraînement retiré des calculs. Le journal garde la trace de la suppression. Les objectifs et les autres séances restent."
+    }
+
+    /**
+     * « Pas aujourd'hui » : une décision, aucune activité.
+     * Les objectifs restent. Une séance libre explicitement demandée ensuite n'est pas bloquée.
+     */
+    fun declineToday(declined: Boolean) = run {
+        val now = System.currentTimeMillis()
+        val decision = Decision(
+            UUID.randomUUID().toString(),
+            now,
+            null,
+            listOf(if (declined) DayChoice.REST_REASON else DayChoice.RESUME_REASON),
+        )
+        repo.put("decision", decision.id, Codec.json.encodeToString(decision), now)
+        message.value = if (declined)
+            "Aucune séance imposée aujourd’hui. Vos objectifs restent. Une séance libre reste possible."
+        else "Les propositions du jour sont de nouveau visibles."
+    }
+
     /**
      * Supprime un objectif et les références qui le désignent.
      *

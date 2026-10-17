@@ -50,6 +50,7 @@ internal fun TrainingHome2027(
     activity: () -> Unit,
     calibration: () -> Unit,
     retry: () -> Unit,
+    chooseSession: () -> Unit = {},
 ) {
     var why by rememberSaveable { mutableStateOf(false) }
     Page("Entraînement") {
@@ -99,6 +100,13 @@ internal fun TrainingHome2027(
             }
             is TrainingHero.Empty -> EmptyState(SportIcons.Goals, "Pas encore de séance proposée", hero.messageFr, hero.actionFr) { navigate(TrainingPlaces.GOALS) }
         }
+            WideButton(
+                if (scene.hero is TrainingHero.Next) "Choisir une autre séance" else "Choisir une séance",
+                modifier = Modifier.testTag("training-home-choose-session"),
+                onClick = chooseSession,
+            )
+            Text("Discipline, durée et matériel. Fermer cette feuille ne crée aucune séance, même si une course est déjà proposée.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Ensuite", trailing = { TextButton({ navigate(TrainingPlaces.GOALS) }) { Text("Trajectoire") } })

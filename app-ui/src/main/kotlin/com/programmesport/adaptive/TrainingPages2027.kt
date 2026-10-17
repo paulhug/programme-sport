@@ -190,9 +190,12 @@ internal fun TrainingRecap2027(
     inventory: List<Equipment> = emptyList(),
     /** Fiche de l'activité enregistrée (ressenti, notes, sources), quand elle existe. */
     editActivity: (() -> Unit)? = null,
+    /** Retrait ciblé de cet entraînement. Les objectifs ne sont pas concernés. */
+    onDelete: (() -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
+    var confirmingDelete by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     Page("") {
         Column(Modifier.testTag("training-recap"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(report.dateFr)
@@ -259,8 +262,17 @@ internal fun TrainingRecap2027(
         TextButton({ timeline = !timeline }, Modifier.testTag("training-recap-timeline-toggle")) { Text(if (timeline) "Masquer la chronologie" else "Chronologie") }
         if (timeline) report.timeline.forEach { Text("${it.timeFr} · ${it.textFr}", style = MaterialTheme.typography.bodySmall) }
         editActivity?.let { TextButton(it, Modifier.testTag("training-recap-activity")) { Text("Ressenti, notes et sources de l’activité") } }
+        if (onDelete != null) TextButton({ confirmingDelete = true }, Modifier.testTag("training-recap-delete")) {
+            Text("Supprimer cet entraînement")
+        }
         WideButton("Fermer", onClick = onClose)
     }
+    if (confirmingDelete && onDelete != null) Confirm(
+        "Supprimer cet entraînement ?",
+        "Il quitte les calculs et l'historique affiché. Le journal garde la trace de la suppression. Vos objectifs et vos autres séances restent.",
+        "Supprimer",
+        { confirmingDelete = false },
+    ) { confirmingDelete = false; onDelete() }
 }
 
 @Composable

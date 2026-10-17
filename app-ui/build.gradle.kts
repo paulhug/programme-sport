@@ -53,6 +53,7 @@ android {
         versionCode = 57
         versionName = "0.47.0"
         buildConfigField("boolean", "SAMSUNG_HEALTH_SDK", (samsungAar != null).toString())
+        buildConfigField("boolean", "PRIVATE_RECIPE", "false")
         buildConfigField("String", "SOURCE_REVISION", "\"$recipeSource\"")
         buildConfigField("String", "RECIPE_RUN", "\"$recipeRun\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -66,9 +67,13 @@ android {
   }
  }
  buildTypes {
-  debug { applicationIdSuffix=".debug" }
+  debug {
+   applicationIdSuffix=".debug"
+   buildConfigField("boolean", "PRIVATE_RECIPE", "true")
+  }
   create("preview") {
    initWith(getByName("debug"))
+   buildConfigField("boolean", "PRIVATE_RECIPE", "true")
    isDebuggable=false
    isJniDebuggable=false
    applicationIdSuffix=".preview"

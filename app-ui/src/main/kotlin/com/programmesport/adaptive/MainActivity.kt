@@ -105,14 +105,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        RecipeCapture.load(this)
         if (appLock.controller.state.value.enabled)
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
             val lockState by appLock.controller.state.collectAsState()
             val lockControls =
                 LockControls(lockState, authenticator::request, authenticator::cancel)
+            val recipeCapture by RecipeCapture.allowed.collectAsState()
             SideEffect {
                 HealthWindowPrivacy.lock(window,lockState.enabled)
+                HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
             }
             val vm: AppModel = viewModel()
             val dataEpoch by vm.dataEpoch.collectAsState()
@@ -275,8 +278,8 @@ fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rem
 }
 
 @Composable
-fun WideButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) { Text(text) }
+fun WideButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) { Text(text) }
 }
 
 @Composable
@@ -536,6 +539,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
         modal = null
         liveOpen = state.live != null
     }
+    val recipeCapture by RecipeCapture.allowed.collectAsState()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val prepared by vm.prepared.collectAsStateWithLifecycle()
@@ -572,6 +576,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
             //
             // Il reste une rangée fine portant les deux seules actions globales, en icônes :
             // rien n'est retiré, la place revient au contenu.
+            Column(Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -586,6 +591,12 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                 IconButton({ modal = "navigate" }, Modifier.testTag("find-feature")) {
                     Icon(SportIcons.Search, "Rechercher", Modifier.size(22.dp))
                 }
+            }
+            if (recipeCapture && BuildConfig.PRIVATE_RECIPE) Text(
+                "Captures autorisées sur cette version privée, y compris Santé. Le verrouillage les bloque.",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("recipe-capture-banner"),
+                style = MaterialTheme.typography.bodySmall,
+            )
             }
         } },
         snackbarHost = { SnackbarHost(snackbar) },
