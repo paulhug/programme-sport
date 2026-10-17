@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Multisport49JourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-17T21:50:01.689Z" hostname="5dff5ebbd7ba" time="5.967">
+  <properties/>
+  <testcase name="chooseWalkingIntervalsThenStartTheActualCalculatedSession" classname="com.programmesport.adaptive.Multisport49JourneyTest" time="5.406"/>
+  <system-out><![CDATA[MULTISPORT_START callback session=on-demand-session-1800000000000
+MULTISPORT_START state busy=false message=null issue=null stored=on-demand-session-1800000000000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

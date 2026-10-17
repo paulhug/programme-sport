@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.StableGuideReading2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-17T21:51:20.125Z" hostname="5dff5ebbd7ba" time="2.314">
+  <properties/>
+  <testcase name="asynchronousGrowthAndShrinkKeepTheParagraphAtTheSameReadingPosition" classname="com.programmesport.adaptive.StableGuideReading2027Test" time="2.243"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

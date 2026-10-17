@@ -1,0 +1,13 @@
+{
+  "existing_decisions": 201,
+  "unchanged": true,
+  "added": {
+    "show": "NONE",
+    "reasonFr": "Ajout Sport49B : aucune illustration produite ou admise pour le crawl. Consignes écrites uniquement.",
+    "issuesFr": [],
+    "shipped047": "not-shipped",
+    "verdict047": "MISSING",
+    "reviewed": "2026-10-17"
+  },
+  "sha256": "593c794c67012bec880da307279c2abda261a9498b9137efc69476aa7a067d05"
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
+    "git_blob": "ca09f550bf045d59c20aaf9db42abf79fbb3b25d",
+    "sha256": "045b0dc698dc4e71439401bb7e745e224ecb64f9b6a184270386c07d5c36a504"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt",
+    "git_blob": "cdefd75d81cdf950e7bbfbe0191428de02a1272d",
+    "sha256": "4b0f69ff5c8a616a7e8c46477d3a5cf953708d9d904d1cd08a3d084388e769c3"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+    "git_blob": "e1e8a022b452324cfaccb3d616267ab250f3e9dd",
+    "sha256": "d75a4dac6760d7b93019a8d76fa898872bbefa56de593f8373b1204f5921a9f6"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt",
+    "git_blob": "154ab43077050e754edc2b411fdc110fd2b7c3e7",
+    "sha256": "4706d0bb557564cc88db0500d8c390d8492007cf05ba958ccbed375a0f52f0c8"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandBridge.kt",
+    "git_blob": "df006cb7ba7575c21ccf79e082ac85c67262ccc4",
+    "sha256": "b28b730c650e01e7c993adea19aa6ba25f1511733cb26783b085c354995dbe0a"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt",
+    "git_blob": "413a4d15765bb065cbe9ea77edba4e0b82a9105d",
+    "sha256": "7499c4b652f58d4b07799ced1ad4a647e423b8960c1c354eb2f7a02d97d770b5"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorUse.kt",
+    "git_blob": "e5a69c351c65c324323c70e8dcce5ab3347ab93b",
+    "sha256": "4e0ecfe166442474331a0a5d1b802a77dbdbf675fe0c58349f517d2bfa8e11cb"
+  },
+  {
+    "path": "content/src/main/resources/base-fr.json",
+    "git_blob": "05d68048c5959bb5c3958dba4734c27dc79550f2",
+    "sha256": "5cf1b14da301aba65553dc536b87db5ce9e16ae8ca179148fa45bb80a6ce8f4f"
+  },
+  {
+    "path": "content/src/main/resources/base-fr.sha256",
+    "git_blob": "76c021c96ed1170668ca7fb8ea411352f0f8e33f",
+    "sha256": "a7383d47d1317ab1f3544e450bb073606c718e71b27792c14d11d2bf8c132425"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+    "git_blob": "13698b2c6e11b23b52714afa937db8d0e1825b86",
+    "sha256": "40485753301de253c3b758b0d7ef36e98c5c066c3704f70708d6721d10519325"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+    "git_blob": "da432ebe2bed1d5599bc5b32cf73dafde4b2bbab",
+    "sha256": "93bc0fae19730ce94db057aa3de47bb01c541f0bb8024973d2f4ce7e8953a06b"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+    "git_blob": "31007b3c440fb73e6da9b9a2fdb3c6f48726dea1",
+    "sha256": "fdf45f0516f36c2cc9d101064c6159dbd8424765579cdf24b64fa33b2c38179d"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt",
+    "git_blob": "013e9278d08cb21cf15836e2ad26c63e93ff6c32",
+    "sha256": "bd7e0eb860351217e16b0a7f16a00566059f0c1a9a261821bfae605453dd5c1f"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt",
+    "git_blob": "6b9e8d9cebfdf16750ed6cc62a2ea8b86847fd54",
+    "sha256": "d38987b0d002e490302c7b9c7e294b424180799d7cda8486531508f294404ad3"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+    "git_blob": "d56299fc5ff3673309d98c62dd60ce5e28492fa5",
+    "sha256": "af1e2e9569425aabb63ab37637fe59ffdcde9bc2c96a28ce239157b25ce73626"
+  },
+  {
+    "path": "connectors/src/main/kotlin/com/programmesport/RouteController.kt",
+    "git_blob": "18fc68c005fac15d903c4cd5bdd69721daa9620c",
+    "sha256": "4cfc1122a54e89461290d70b590e0312284181f5f78d2cfa916db55f01cd6bc4"
+  },
+  {
+    "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
+    "git_blob": "7c3ac0b0ebb5984c9f451f5d1a3d8c4cf7b34395",
+    "sha256": "1fd525f25d874636ebbe6777b47442959536920f6c94f693804db54555294eb6"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/MultisportOnDemandTest.kt",
+    "git_blob": "eea3a7cfa1f555ead60619be6ce02e57417f406f",
+    "sha256": "92d5f1b194cbe2f6c0b1c1ea4519eadecd44b26cd70227c171f95db376f3d91b"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/MultisportSessionTypeTest.kt",
+    "git_blob": "643844eafd3d38c7baaa269786bf2da4e6a58c03",
+    "sha256": "454e2c24a0f77efc56975c99af7a98ea9912acf3a6bac814c63b6e1a63458058"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt",
+    "git_blob": "0d35ce6507120a773cd00e709411c0348b205193",
+    "sha256": "a1fb8bf198bee7aaf20e30e7e037cb4be4f71d741ab790c0cd6e40e67395f963"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/AssistantMultisport49Test.kt",
+    "git_blob": "89cc9d8affafb26a4d46495c1c9522df1df73eb9",
+    "sha256": "9e92fe4ce1455fa6d01af282e000452a2a3f526a949d063017ae3288e559a61e"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt",
+    "git_blob": "d186054cac4611b68de10145295e038fe10e8f35",
+    "sha256": "90126fd2818a64730dc05119c011dc97802c0ede28cb01c74355d0418e2ae2a8"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Multisport49HostTest.kt",
+    "git_blob": "daed3a2b1a78413bbe83eea13e4dd585a110a61a",
+    "sha256": "2e1e0f815f2132e24abcceb6fc1f3a1e82dfaa0b8f499795e17c68c956fd33d3"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Multisport49JourneyTest.kt",
+    "git_blob": "6cf1875bb95a652fb5dff20c6880b2bb32ae4b89",
+    "sha256": "9afbcddd6b1e22cf082c0a4d6212f1a93edafe6e1472420ceea177e5bd4cb7c1"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt",
+    "git_blob": "73bd2e4da67326cc9539c3e845a0ad135f28484e",
+    "sha256": "3f3d7aba54d249c2be6e6cee39457545cf6369b91f19b8e0ab3b97dccf4ef8cc"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt",
+    "git_blob": "31914cd5af54ee65968230b42a5c665130901cb9",
+    "sha256": "168088d1f3a30efdb47d42c9f871bfa7b147684dc5cf7df4f2b12515951cd094"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualComponentsTest.kt",
+    "git_blob": "a6ceaa91deba72474dfa81f7d35f35b5579b0ba4",
+    "sha256": "e4fb09c09244982f9a2a0b1a52a9a3b87ce5676462758e52fd456df77ddd528f"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUse49JourneyTest.kt",
+    "git_blob": "c67e8fa4bdfd48d5192bc990e79ef01475117ad2",
+    "sha256": "eeb4ecefcb9228bb6d576a79c598a6df4874835b9f1954746d311605ace0ecc9"
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/illustration-review-2027.json",
+    "git_blob": "8f2a2de370e5214a484d93fa228f8c16a9de0fb7",
+    "sha256": "593c794c67012bec880da307279c2abda261a9498b9137efc69476aa7a067d05"
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt",
+    "git_blob": "329ba16991385b55f551ebf00a7683cf7b10f679",
+    "sha256": "6400e9b922daca23621b414da848ab4c39112042964f684d9119f1f80b43b62f"
+  },
+  {
+    "path": "connectors/src/test/kotlin/com/programmesport/RouteControllerG49Test.kt",
+    "git_blob": "cd6aed1ace710fb63b909b50d7c6c17335a1f466",
+    "sha256": "d5844c83ae5cc55ee8a3106538472cc1abbdd08b42698a4a9b2334bf0c6cbf6a"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt",
+    "git_blob": "55d181d9a432a799ec5dd3bf22758eafadb18ade",
+    "sha256": "28a1e4c4fb63fcf2e84eeaba5fdfaee7215706041c44d5c85e7725590397e5d5"
+  }
+]

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantMultisport49Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-17T21:52:20.450Z" hostname="5dff5ebbd7ba" time="0.225">
+  <properties/>
+  <testcase name="explicitBikeRequestWithoutSessionKeywordReachesTheRealEngine" classname="com.programmesport.AssistantMultisport49Test" time="0.196"/>
+  <testcase name="swimmingIntervalsGiveTheActualRefusalRatherThanRunningCalibration" classname="com.programmesport.AssistantMultisport49Test" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

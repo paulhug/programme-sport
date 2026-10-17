@@ -1,0 +1,570 @@
+{
+  "source_commit": "cd820257bbdb9059f61d77e935453cf761bac51f",
+  "source_tree": "c57446a181bef7da596c1590e0a6d48975e3ed57",
+  "distinct_green_tests": 93,
+  "jvm": 70,
+  "android_host_robolectric": 23,
+  "receipts": [
+    {
+      "path": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml",
+      "tests": 17,
+      "timestamp": "2026-10-17T21:33:19.124Z"
+    },
+    {
+      "path": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml",
+      "tests": 20,
+      "timestamp": "2026-10-17T21:33:18.339Z"
+    },
+    {
+      "path": "sport-jvm/TEST-com.programmesport.MultisportSessionTypeTest.xml",
+      "tests": 10,
+      "timestamp": "2026-10-17T21:33:18.798Z"
+    },
+    {
+      "path": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml",
+      "tests": 14,
+      "timestamp": "2026-10-17T21:33:19.347Z"
+    },
+    {
+      "path": "content-jvm/TEST-com.programmesport.ContentEvidenceTest.xml",
+      "tests": 1,
+      "timestamp": "2026-10-17T21:33:20.019Z"
+    },
+    {
+      "path": "register-jvm/TEST-com.programmesport.visual.IllustrationRegister2027Test.xml",
+      "tests": 2,
+      "timestamp": "2026-10-17T21:33:33.335Z"
+    },
+    {
+      "path": "g49-controller/TEST-com.programmesport.RouteControllerG49Test.xml",
+      "tests": 1,
+      "timestamp": "2026-10-17T21:35:01.121Z"
+    },
+    {
+      "path": "android-host/TEST-com.programmesport.adaptive.Multisport49HostTest.xml",
+      "tests": 4,
+      "timestamp": "2026-10-17T21:39:40.550Z"
+    },
+    {
+      "path": "android-host/TEST-com.programmesport.adaptive.RunSessionHostTest.xml",
+      "tests": 2,
+      "timestamp": "2026-10-17T21:39:58.613Z"
+    },
+    {
+      "path": "android-start/TEST-com.programmesport.adaptive.Multisport49JourneyTest.xml",
+      "tests": 1,
+      "timestamp": "2026-10-17T21:50:01.689Z"
+    },
+    {
+      "path": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml",
+      "tests": 10,
+      "timestamp": "2026-10-17T21:50:53.818Z"
+    },
+    {
+      "path": "android-final/TEST-com.programmesport.adaptive.Multisport49JourneyTest.xml",
+      "tests": 2,
+      "timestamp": "2026-10-17T21:51:05.034Z"
+    },
+    {
+      "path": "android-final/TEST-com.programmesport.adaptive.OutdoorUse49JourneyTest.xml",
+      "tests": 1,
+      "timestamp": "2026-10-17T21:51:11.164Z"
+    },
+    {
+      "path": "android-final/TEST-com.programmesport.adaptive.SessionChangeSheetTest.xml",
+      "tests": 2,
+      "timestamp": "2026-10-17T21:51:13.610Z"
+    },
+    {
+      "path": "android-final/TEST-com.programmesport.adaptive.StableGuideReading2027Test.xml",
+      "tests": 1,
+      "timestamp": "2026-10-17T21:51:20.125Z"
+    },
+    {
+      "path": "engine-final/TEST-com.programmesport.AssistantMultisport49Test.xml",
+      "tests": 2,
+      "timestamp": "2026-10-17T21:52:20.450Z"
+    },
+    {
+      "path": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml",
+      "tests": 10,
+      "timestamp": "2026-10-17T21:52:20.853Z"
+    },
+    {
+      "path": "engine-final/TEST-com.programmesport.OutdoorUse49ReadTest.xml",
+      "tests": 3,
+      "timestamp": "2026-10-17T21:52:21.045Z"
+    }
+  ],
+  "cases": [
+    {
+      "class": "com.programmesport.AssistantMultisport49Test",
+      "name": "explicitBikeRequestWithoutSessionKeywordReachesTheRealEngine",
+      "receipt": "engine-final/TEST-com.programmesport.AssistantMultisport49Test.xml"
+    },
+    {
+      "class": "com.programmesport.AssistantMultisport49Test",
+      "name": "swimmingIntervalsGiveTheActualRefusalRatherThanRunningCalibration",
+      "receipt": "engine-final/TEST-com.programmesport.AssistantMultisport49Test.xml"
+    },
+    {
+      "class": "com.programmesport.ContentEvidenceTest",
+      "name": "embeddedPackEvidenceMatchesTheBytesActuallyParsed",
+      "receipt": "content-jvm/TEST-com.programmesport.ContentEvidenceTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "alternance anatomique - deux stations de meme dominante ne restent pas voisines si le pool le permet",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "charges - poids du corps ou convention explicite, jamais de charge inventee",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "determinisme - meme entree, meme seance, aucune horloge interne",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "dose reprise de la derniere exposition complete - provenance datede dans les raisons",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "exposition incomplete - dose facile par defaut, jamais le maximum partiel",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "materiel non confirme - stations chargees ecartees, pas de charge fantome",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "pas de standard officiel extrapolé - la seance ne pretend jamais etre un protocole HYROX",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "progression de charge - un seul palier apres deux seances comparables reussies, jamais avant",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "red flag ou restriction de course - blocage, aucune seance dangereuse",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "repetitions au poids du corps - un pas de +2 seulement apres deux seances completes reussies",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "reprise apres interruption - volume plafonne, stations reduites, aucun rattrapage",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "restriction no_heavy - aucune hausse proposee sur la station chargee",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "sans allure declaree - refus, jamais d'allure inventee",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "sans objectif hybride actif - refus avec raison, aucune seance inventee",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "seance en cours ou hyrox indisponible - blocages explicites",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "seance hybride valide - alternance course et stations, allures explicites, blocs completes",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.HyroxProgramsTest",
+      "name": "stations avec reference complete placees en tete - trie par historique",
+      "receipt": "sport-jvm/TEST-com.programmesport.HyroxProgramsTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "bike is bounded by demonstrated ride",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "bike session is real endurance with no invented power",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "bike without confirmed bike is refused honestly",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "climb structured prescription is refused with free practice distinguished",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "conversation understands multisport disciplines",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "each sport produces genuinely different content",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "existing kinds keep their exact behaviour",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "first walk session without history is prudent complete and real",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "hyrox reuses HyroxPrograms stations with an active hyrox goal",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "hyrox without active goal is refused honestly no stacked program",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "knee pain refuses the walk session",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "next session adapts to the newly demonstrated volume",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "ruck reuses demonstrated carried load without extrapolation",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "ruck with back pain is refused not bypassed",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "ruck without history gives unknown load with explicit method never zero",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "session only pool confirmation works without permanent write",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "swim requires confirmed pool and invents no distance",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "swim with shoulder pain is refused",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "swim without pool is refused with free practice distinguished",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportOnDemandTest",
+      "name": "walk is bounded by demonstrated level not artificially inflated",
+      "receipt": "sport-jvm/TEST-com.programmesport.MultisportOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "bike intervals produce a genuinely different structure with no invented power",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "conversation understands multisport session types and keeps last choice",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "hilly walk bounds intensity by perception and invents no elevation",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "intervals type does not leak into run or strength",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "intervals volume is bounded by demonstrated level",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "null and endurance produce the exact cp49 behaviour",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "ruck intervals keep the carried load convention",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "run kinds keep working unchanged",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "swim intervals are refused honestly while endurance remains available",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.MultisportSessionTypeTest",
+      "name": "walk intervals are honest durations with perception not invented speed",
+      "receipt": "engine-final/TEST-com.programmesport.MultisportSessionTypeTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorUse49ReadTest",
+      "name": "bikeDurationExplanationUsesDivision",
+      "receipt": "engine-final/TEST-com.programmesport.OutdoorUse49ReadTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorUse49ReadTest",
+      "name": "incompleteElevationRemainsUnknownInsteadOfFillingTheGap",
+      "receipt": "engine-final/TEST-com.programmesport.OutdoorUse49ReadTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorUse49ReadTest",
+      "name": "segmentedPlanSumsReceivedReliefWithoutJoiningTheGapOrInventingTime",
+      "receipt": "engine-final/TEST-com.programmesport.OutdoorUse49ReadTest.xml"
+    },
+    {
+      "class": "com.programmesport.RouteControllerG49Test",
+      "name": "theExistingControllerReadsOnlyTheCurrentlySelectedRouteWithoutAnyNetwork",
+      "receipt": "g49-controller/TEST-com.programmesport.RouteControllerG49Test.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "aggregate duration partial workout and stale effort never demonstrate a continuous long run",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "conversation keeps last explicit run kind and replaces stale proposal",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "easy and null keep the exact cp46 run behaviour",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "easy run without history is prudent and paced",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "intervals without reference are refused with the real calibration path",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "long run adapted to last demonstrated run",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "long run is bounded by demonstrated level and budget never rigidly 70",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "long run request shorter than habit gets the requested duration not 70 minutes",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "long run without sufficient history is refused with the real progression path",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "pain restricting run refuses the session with named reason",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "tempo and short intervals are genuinely different with a valid reference",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "tempo preferred over footing changes the prescription not only the title",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "threshold and vma types use their sourced windows",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "name": "typed run session writes nothing and creates no goal nor performance",
+      "receipt": "sport-jvm/TEST-com.programmesport.RunSessionsOnDemandTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "anAdmittedOriginalDrawingStaysTheOriginalDrawing",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "newlyAdmittedBackSquatGuideIsAccessible",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "newlyAdmittedDeadliftGuideIsAccessible",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "newlyAdmittedPullupGuideIsAccessible",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "theAutomaticConversionIsNeverShownAnyMore",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "name": "theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49HostTest",
+      "name": "conversationIntervalsStayWithBikeOrSwimAndNeverBecomeRunning",
+      "receipt": "android-host/TEST-com.programmesport.adaptive.Multisport49HostTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49HostTest",
+      "name": "intervalsAreTransportedPreviewedAndRecheckedAtTheRealStart",
+      "receipt": "android-host/TEST-com.programmesport.adaptive.Multisport49HostTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49HostTest",
+      "name": "poolMustBeConfirmedAndRevokingProfileAccessRefusesTheStart",
+      "receipt": "android-host/TEST-com.programmesport.adaptive.Multisport49HostTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49HostTest",
+      "name": "theRealCatalogueOffersAllSixDisciplinesWithoutInventingClimbPrescription",
+      "receipt": "android-host/TEST-com.programmesport.adaptive.Multisport49HostTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49JourneyTest",
+      "name": "chooseWalkingIntervalsThenStartTheActualCalculatedSession",
+      "receipt": "android-start/TEST-com.programmesport.adaptive.Multisport49JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49JourneyTest",
+      "name": "newCrawlDetailsAreAccessibleWithoutAnInventedImage",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.Multisport49JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.Multisport49JourneyTest",
+      "name": "swimmingWithoutPoolIsRefusedAndNewCrawlDetailHasWrittenInstructionsOnly",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.Multisport49JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorUse49JourneyTest",
+      "name": "g49ReadingsAndBikeTimeAssumptionsAreVisibleInTheExistingPlanner",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.OutdoorUse49JourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunSessionHostTest",
+      "name": "hostPassesTheMeasuredReferenceAndAcceptsOnlyTheDisplayedType",
+      "receipt": "android-host/TEST-com.programmesport.adaptive.RunSessionHostTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunSessionHostTest",
+      "name": "unknownReferenceIsAnExplicitRefusalAndInvalidatesTheContext",
+      "receipt": "android-host/TEST-com.programmesport.adaptive.RunSessionHostTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.SessionChangeSheetTest",
+      "name": "aFreeDurationIsProposedAndLeavingDoesNotStart",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.SessionChangeSheetTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.SessionChangeSheetTest",
+      "name": "anUnrealisticDurationShowsTheRefusalAndNoStart",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.SessionChangeSheetTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.StableGuideReading2027Test",
+      "name": "asynchronousGrowthAndShrinkKeepTheParagraphAtTheSameReadingPosition",
+      "receipt": "android-final/TEST-com.programmesport.adaptive.StableGuideReading2027Test.xml"
+    },
+    {
+      "class": "com.programmesport.visual.IllustrationRegister2027Test",
+      "name": "everyAdmittedAuthoredFigureBuildsAndNoUnreviewedSpecIsShipped",
+      "receipt": "register-jvm/TEST-com.programmesport.visual.IllustrationRegister2027Test.xml"
+    },
+    {
+      "class": "com.programmesport.visual.IllustrationRegister2027Test",
+      "name": "everyExerciseOfTheCatalogueHasAnEntryAndAReason",
+      "receipt": "register-jvm/TEST-com.programmesport.visual.IllustrationRegister2027Test.xml"
+    }
+  ],
+  "no_instrumented_or_galaxy": true,
+  "no_apk_or_signature": true,
+  "android_recovery_interrupted": true,
+  "full_gate": false
+}

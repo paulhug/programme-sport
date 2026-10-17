@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorUse49ReadTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-17T21:52:21.045Z" hostname="5dff5ebbd7ba" time="0.007">
+  <properties/>
+  <testcase name="bikeDurationExplanationUsesDivision" classname="com.programmesport.OutdoorUse49ReadTest" time="0.003"/>
+  <testcase name="segmentedPlanSumsReceivedReliefWithoutJoiningTheGapOrInventingTime" classname="com.programmesport.OutdoorUse49ReadTest" time="0.004"/>
+  <testcase name="incompleteElevationRemainsUnknownInsteadOfFillingTheGap" classname="com.programmesport.OutdoorUse49ReadTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
