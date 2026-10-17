@@ -2,9 +2,13 @@ La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer 
 
 ## Reprise Claude — Experience 2027 (12 octobre 2026)
 
-Chaîne officielle : développeurs (Claude, Mistral Sport, Grok) → Mistral Audit → Cursor → recette finale. Cursor est
-l'unique responsable de la convergence Android, des raccords et des tests d'intégration. Work a terminé sa mission ; toute
-mention plus ancienne lui attribuant Android est historique et ne fait pas foi.
+**Décision du propriétaire du 17 octobre 2026** : Work est le responsable exclusif de l'intégration Android finale, de
+la qualification consolidée et des futures APK Preview ; Cursor n'est plus intégrateur final. Aucune nouvelle APK
+utilisateur pour l'instant. Les mentions ci-dessous qui confient l'intégration à Cursor (chaîne du 12 octobre) sont
+historiques ; les lots Claude à partir de L-CL-23 s'adressent à Work.
+
+Chaîne du 12 octobre (historique) : développeurs (Claude, Mistral Sport, Grok) → Mistral Audit → Cursor → recette
+finale.
 
 Point d'entrée des livraisons : branche `handoff/experience-2027`, dossier `handoff/claude/` (index `HANDOFF.md`, fiches
 L-CL-01 à L-CL-08, fusionnées par les PR #16 et #17). Le statut qui fait foi : `handoff/REGISTRE-GLOBAL.md`. Protocole :
@@ -13,7 +17,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v2.5** (retour Galaxy 0.47, [diagnostic](docs/design/DIAGNOSTIC-BETA-047-REEL.md), illustrations admises par revue et Outdoor « la carte d'abord » ; v2.4 bêta réelle, [diagnostic](docs/design/DIAGNOSTIC-BETA-046-REEL.md) ; v2.3 illustrations `cdcdf59`, v2.2 « Changer ma séance » `353ceab`, v2.1 synchronisation Santé `edaed81`, v2.0 coque Outdoor `40d4f8a`). Synthèse : [REDRESSEMENT-BETA-046](docs/design/REDRESSEMENT-BETA-046.md). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v2.6** (guides tractions, squat arrière et soulevé de terre corrigés et admis par revue, CL-24 ; v2.5 retour Galaxy 0.47, [diagnostic](docs/design/DIAGNOSTIC-BETA-047-REEL.md), illustrations admises par revue et Outdoor « la carte d'abord » ; v2.4 bêta réelle, [diagnostic](docs/design/DIAGNOSTIC-BETA-046-REEL.md) ; v2.3 illustrations `cdcdf59`, v2.2 « Changer ma séance » `353ceab`, v2.1 synchronisation Santé `edaed81`, v2.0 coque Outdoor `40d4f8a`). Synthèse : [REDRESSEMENT-BETA-046](docs/design/REDRESSEMENT-BETA-046.md). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.

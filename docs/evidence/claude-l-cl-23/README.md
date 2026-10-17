@@ -78,7 +78,7 @@ contradicteur qui réfute.
 | `harness.sh test`, module `exercise-visual-2027` (dont `ExerciseVisualsTest`, `Rig3DTest`, `FaultStudyTest`, `ExerciseGuideTest`, `IllustrationRegister2027Test` avec le registre L-CL-23) | JVM | 63 / 63 |
 | Contrôles du guide (`deadlift` 6, `pullup` 3, `back_squat` 3 : barre / milieu du pied, épaules, bras, hauteur du bassin, menton, profondeur, talons) | JVM | tous dans leurs bornes |
 | `ExerciseIllustration2027JourneyTest`, `Movement3D2027JourneyTest`, `ExerciseExplorer2027Test`, `ExerciseSheet2027JourneyTest`, `ExerciseAnatomyFigure2027Test`, `Pedagogy2027JourneyTest`, `VisualComponentsTest` | Robolectric SDK 34 | 34 / 34 |
-| Non-régression `*2027*`, `*Exercise*`, `*Pedagogy*`, `*Library*`, `*Today*`, `*Sketch*`, `*UiJourney*` | Robolectric | voir ci-dessous |
+| Non-régression `*2027*`, `*Exercise*`, `*Pedagogy*`, `*Library*`, `*Today*`, `*Sketch*`, `*UiJourney*` | Robolectric | 192 cas, 38 ignorés. **25 échecs** au premier passage, attribués par rejeu ; **aucun dû au lot** : <ul><li>`UiJourneyTest` (23 : séance vivante, progrès par exercice, journal vide, profil et préférences) : la classe seule donne 19 échecs sur ce lot et 21 sur la base L-CL-22 `e99f13f2`. Les 19 échecs du lot sont tous rouges sur la base : ils sont **préexistants**. Le journal vide, l'équipement et les préférences varient d'un passage à l'autre ;</li><li>`PerformanceReviewJourneyTest` (2) : 8 / 8 seul. Échec d'ordre ou de charge, comme en L-CL-22.</li></ul> |
 | `IllustrationAudit2027Capture` (cinq guides) | Robolectric | rendus natifs identiques aux aperçus relus |
 | Compilation `:app-ui:compileDebugUnitTestKotlin` | Gradle | OK |
 
@@ -113,6 +113,10 @@ Images et captures non versionnées (synthétiques ; régénérables par `GuideP
 - `work/preview048-native-owner-barrier-20261017` (`37fa0136`), `chatgpt/samsung-health-android-043` (`ac7ff70f`) :
   Preview 0.48 et Santé ; aucun fichier de ce lot.
 - `cursor/health-backfill-bf5f` (`7578a941`) : Santé, sans rapport.
+- `work/substantial-convergence-20261017` (`f5786606`, relu avant ce checkpoint) : Work note que L-CL-23 n'est pas
+  livré et ne l'admet pas d'office. Il touche `ExerciseDetails.kt`, `Movement3D2027.kt` et `Movement3D2027JourneyTest.kt`
+  sur d'autres lignes que ce lot ; la marche à suivre est en [§5.3](../../cursor/HANDOFF-CLAUDE-ILLUSTRATIONS-V2.md). Aucun
+  relais nouveau adressé à Claude.
 
 ## Limites et suites
 

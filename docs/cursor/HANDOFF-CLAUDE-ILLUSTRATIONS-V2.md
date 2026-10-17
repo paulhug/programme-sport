@@ -163,6 +163,12 @@ Aucun moteur, aucune persistance, aucune donnée Santé ; `SessionReducer` et `A
 - **État sauvegardé de l'explorateur** : sa clé (`ClaudeExplorerSavedState.key`) inclut le guide sérialisé ; le
   champ `moment` change la clé de `deadlift` et `pullup`. L'état sauvegardé de ces deux guides est ignoré une fois
   (retour à l'état par défaut), sans erreur.
+- **Fichiers déjà touchés par Work** (relu sur `work/substantial-convergence-20261017`, `f5786606`) :
+  - `ExerciseDetails.kt` : Work a déjà le même verrou depuis `f1d8e327`. Garder sa ligne telle qu'il l'a raccordée,
+    y compris les arguments de `ExercisePedagogy2027`. `shows3D` n'en est qu'un nom.
+  - `Movement3D2027.kt` : Work a corrigé le mouvement réduit (`turn`). Le hunk Claude (ordre des phases, sens de
+    « Phase suivante / précédente », phase d'ouverture) porte sur d'autres lignes : les deux se cumulent.
+  - `Movement3D2027JourneyTest.kt` : Work est passé à `junit4.v2.createComposeRule`. Ce lot ne touche pas ce test.
 - Ne pas modifier le registre ni les postures pour faire passer un test : signaler l'écart (§3.2).
 
 ### 5.4 Tests à exécuter
