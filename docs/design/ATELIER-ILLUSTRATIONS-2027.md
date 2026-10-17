@@ -1,0 +1,143 @@
+# Atelier d'illustration 2027 (L-CL-24)
+
+L'atelier produit les illustrations d'exercice **par lots**, sans relâcher l'exigence de L-CL-22 et L-CL-23 :
+- une figure n'est montrée que si une **revue visuelle contradictoire** l'a admise ;
+- un contrôle chiffré ne vaut jamais admission ;
+- le registre `illustration-review-2027.json` garde la provenance de chaque image.
+
+Ce document est le mode d'emploi. Le bilan chiffré de chaque lot se trouve dans son checkpoint (`docs/evidence/claude-l-cl-24/`).
+
+## 1. Diagnostic de la méthode L-CL-22 / L-CL-23
+
+| Méthode | Ce qu'elle produit | Ses limites |
+| --- | --- | --- |
+| **Guide 2027** (`ExerciseMotions`, `Motions3D`, un fichier `guides/<id>.json`) | Étapes, erreurs dessinées au bon moment, 3D, explorateur. | Un solveur Kotlin écrit à la main par exercice, de 100 à 250 lignes. L-CL-23 : trois guides, quatre tours de relecture. Impossible à étendre aux 120 exercices sans image. |
+| **Posture rédigée** (`poses2027/<id>.json`, angles articulaires) | Rapide à écrire et à relire ; 36 admises en L-CL-22. | Aucun matériel : sol, tapis ou mur seulement. Or 100 des 120 exercices sans image utilisent du matériel. Chaque angle est réglé à la main jusqu'à ce que les appuis touchent. Pas de contrôle d'équilibre, de collision avec le matériel ni de consigne. |
+| **Outils de revue** (planches, fiches de relecture) | Les relectures de L-CL-22 et L-CL-23. | Restés hors du dépôt, réécrits à chaque lot. |
+
+Deux défauts **communs** à tous les guides ont été trouvés en préparant l'atelier et corrigés **à la source**, puis
+relus sur les cinq guides :
+- **Membre lointain dessiné plié.** Sa racine (hanche, épaule) restait celle du membre proche et seule son extrémité
+  était décalée pour la profondeur. Le genou et le coude lointains pliaient ainsi de 15 à 27° sur un membre tendu (revue
+  0.47 : « genoux souples », « bras cassés »). Il est désormais décalé **en bloc** (`Pose.farShift`) et suit le côté
+  gauche réel du gréement 3D.
+- **Jeu des membres « tendus ».** Il passe de 0,5 à 0,05 unité (`Bones.STRAIGHT_SLACK`), soit une flexion résiduelle
+  de 5,6° → 1,8° au genou et de 6,7° → 2,1° au coude.
+
+## 2. La chaîne de production
+
+1. **Dossier** : pour chaque exercice, les textes des étapes de la fiche (l'image de chaque étape doit les montrer), les
+   consignes, les erreurs et le matériel.
+2. **Rédaction** d'une spec en angles articulaires. Elle peut hériter d'une famille (`extends`), déclarer son matériel
+   (`held`), ses supports (`supports`), ses appuis (`partie@support`), les angles laissés au résolveur (`free`) et les
+   consignes vérifiables (`checks`).
+3. **Aperçu** :
+   ```
+   tools/v2/atelier/apercu.sh [--build] <dossier> <sortie> [id…]
+   python3 tools/v2/atelier/planche.py <sortie> <planche.png>
+   ```
+   Il produit les étapes, la vignette, le rapport des contrôles et `solved.json`. Pour un angle libre, la spec livrée
+   est `solved.json`, en angles explicites : l'application ne résout rien, et l'image admise correspond à des angles
+   écrits.
+4. **Contrôles automatiques** : ils sont relancés sur **toutes** les postures (anciennes comprises) à chaque
+   construction (`AuthoredChecks2027`, test `everyAuthoredSpecBuildsWithoutBlockingIssues`).
+5. **Relecture de l'auteur**, image par image, contre les textes des étapes.
+6. **Revue contradictoire** par lots : deux relecteurs indépendants par exercice (entraîneur, dessinateur anatomiste),
+   puis un contradicteur sur chaque verdict favorable.
+7. **Admission** : deux verdicts CORRECT ou MINOR au même tour, sur exactement les images livrées, et aucun
+   contradicteur qui réfute (`tools/v2/illustration_register.py`). Pour un exercice retouché, seules ses images changées
+   repassent, avec la preuve au pixel que le reste est identique.
+
+## 3. Référence des specs
+
+**Repère** : profil, personnage tourné vers la droite ; angles en degrés ; 1 unité ≈ 1,92 mm.
+
+**Angles** (`near`, `far` ; `far` absent : il suit `near`) :
+
+| Angle | Convention | Limites |
+| --- | --- | --- |
+| `hip` | + cuisse vers l'avant | −35 à 145 |
+| `knee` | + talon vers la fesse | 0 à 160 |
+| `ankle` | + pointe vers le tibia | −70 à 40 |
+| `shoulder` | 0 bras le long du corps, 90 devant, 180 au-dessus de la tête | −70 à 185 |
+| `elbow` | + main vers l'épaule | 0 à 155 |
+| `wrist` | + paume vers l'avant-bras | −80 à 80 |
+
+- `trunk` : 0 debout, + vers l'avant, −90 dos au sol.
+- `neck` : + menton vers la poitrine.
+
+Hors des limites, une spec est **refusée**, jamais corrigée en silence.
+
+**Appuis** (`contacts`) : `near_foot` (pied à plat), `near_toes`, `near_heel`, `near_knee`, `near_hand`,
+`near_forearm`, `seat`, `back`, `upper_back`, `lower_back`, `chest`, `head`, `wall_hands`, `hands` (la prise).
+Chaque appui existe aussi côté `far_`.
+- Sur un support : `partie@support`, par exemple `near_foot@box`, `upper_back@bench`, `hands@pullbar`.
+- Un objet posé au sol : `barbell@floor`, ou `onFloor` dans `held`.
+
+**Matériel tenu** (`held`) :
+
+| `kind` | Placement (`at`) |
+| --- | --- |
+| `barbell` (disques de 45 cm), `ez_bar` | `hands`, `back` (≈ 6 cm sous C7), `front_rack`, `hips` (pli de hanche), `chest` |
+| `dumbbell` | un haltère par main ; `grip` : `pronated` ou `supinated` (vu en bout), `neutral` (vu de côté) |
+| `kettlebell` | la boule prolonge l'axe de la main |
+| `medball` | contre la poitrine |
+
+**Supports** (`supports`) :
+- `bench` : 43 cm ; `across` = vu en travers.
+- `incline_bench` : `angle` du dossier.
+- `box` : `height`.
+- `pullbar` : barre fixe murale, comme le guide des tractions.
+- `rings`, `dip_bars`, `low_bar`.
+
+Un support est placé par la première image qui l'utilise : `anchor` = `center` (centré sous l'appui) ou `beyond` (part
+de l'appui, à l'opposé des hanches), plus un `offset` éventuel. Une barre de suspension est placée par l'image debout
+mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus bas.
+
+**Images** :
+- `dx` : déplacement de la hanche.
+- `anchor` : appui qui ne glisse pas depuis l'image précédente ; `none` pour un pas ou un saut.
+- `dynamic` : image en mouvement, sans exigence d'équilibre statique.
+- `sequence` : l'image montrée à chaque étape.
+
+**Angles libres** (`free`, par exemple `"near.knee:-20..10"`) : l'outil les ajuste dans les limites humaines.
+- Coût : 100 par écart bloquant, plus l'excès au carré, plus 0,02 × l'écart à la valeur rédigée au carré. Il corrige
+  ce qu'il faut, au plus près de ce qui est écrit.
+- Méthode : départs multiples, puis descente par pas de 8° à 0,5°, sur un angle ou deux à la fois.
+
+**Consignes vérifiables** (`checks`) :
+- Chaque contrôle cite la consigne qu'il vérifie (`cueFr`).
+- Genres :
+  - `angle` (angle rédigé) ;
+  - `vertical` (écart d'un segment à la verticale) ;
+  - `over` (aplomb horizontal de deux points) ;
+  - `above` (hauteur d'un point sur un autre) ;
+  - `gap` (distance).
+- Points nommés : `hip`, `shoulder`, `neck_base`, `head`, `chin`, `head_top`, `com`, `midfoot`, `near_knee`,
+  `near_ankle`, `near_elbow`, `near_wrist`, `near_hand`, un objet tenu, un support.
+- La revue vérifie que le contrôle dit bien la consigne qu'il cite.
+
+**Familles** (`extends`) : la spec enfant reprend la parente (`family/<nom>` pour `poses2027/families/<nom>.json`, ou
+l'id d'une autre posture) et n'écrit que ses différences. Les objets sont fusionnés, les listes remplacées, et
+`frames` peut être un objet `{ "indice": correctif }`.
+
+## 4. Contrôles automatiques
+
+| Contrôle | Ce qu'il refuse |
+| --- | --- |
+| Limites articulaires | un angle hors des limites humaines |
+| Appuis | un appui déclaré qui flotte (> 2 cm), une prise hors de sa barre (> 4 cm), un appui hors de son support |
+| Pénétrations | le corps sous le sol ; le tronc ou la tête dans un banc, une caisse ou un dossier (et les jambes dans une caisse ou un banc en travers) ; la tête ou le tronc dans une barre fixe |
+| Objets tenus | les deux mains pas sur la même barre ; une barre portée par le corps sans les mains ; une barre ou un médecine-ball qui traverse le tronc, la tête, les cuisses ou les jambes ; disque, haltère ou kettlebell sous le sol ; objet « au sol » qui ne le touche pas |
+| Équilibre (image immobile) | le centre de masse, charge comprise (masses de Winter, charges nominales), tombe à plus de ≈ 6 cm hors de l'appui ; suspendu, il est à plus de ≈ 6 cm de l'aplomb de la prise. Exception : allongé sur le tronc seul, on ne tombe pas, et le tronc rigide ne s'enroule pas. |
+| Consignes déclarées | la valeur sort de ses bornes |
+| Spec | un matériel, un support, un appui ou un contrôle inconnu ; un appui sur un support non déclaré |
+
+## 5. Ce que l'atelier ne fait pas
+
+- **Une seule vue, le profil.** Un geste qui se joue hors du plan du profil n'est pas dessiné de profil : élévation
+  latérale, fente latérale, gainage latéral, rotations. Il reste sans image tant qu'une vue utile n'existe pas, et
+  l'inventaire le dit.
+- **Pas de validation biomécanique.** Les contrôles ne valident pas la biomécanique et une posture qui passe tous les
+  contrôles peut être fausse : la revue décide.
+- **Tronc rigide** : il ne s'enroule pas (un crunch se lit, un enroulement vertébral fin non).

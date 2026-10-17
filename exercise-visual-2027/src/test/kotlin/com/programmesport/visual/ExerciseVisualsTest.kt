@@ -36,14 +36,21 @@ class ExerciseVisualsTest {
             PHASES.forEach { p ->
                 val pose = m.pose(p)
                 Near.entries.forEach { s ->
-                    listOf(Triple("cuisse", (pose.knee(s) - pose.hip).length, Bones.THIGH),
+                    listOf(Triple("cuisse", (pose.knee(s) - pose.hipOf(s)).length, Bones.THIGH),
                         Triple("jambe", (pose.ankle(s) - pose.knee(s)).length, Bones.SHANK),
-                        Triple("bras", (pose.elbow(s) - pose.shoulder).length, Bones.UPPER_ARM),
+                        Triple("bras", (pose.elbow(s) - pose.shoulderOf(s)).length, Bones.UPPER_ARM),
                         Triple("avant-bras", (pose.wrist(s) - pose.elbow(s)).length, Bones.FOREARM)).forEach { (what, len, bone) ->
                         assertTrue("${m.exerciseId} $p $what $len : raccourci perspectif seulement", len <= bone + 0.6f && len >= bone * 0.15f)
                     }
                 }
-                val r = m3.frame(p).pose.let { it.leg(com.programmesport.visual.rig3d.Side.RIGHT) to it.arm(com.programmesport.visual.rig3d.Side.RIGHT) }
+                // Le membre lointain est décalé EN BLOC (L-CL-24) : il plie comme le côté gauche du gréement, jamais plus
+                // (décaler la seule extrémité pliait de 15 à 27° un genou ou un coude tendu).
+                val p3 = m3.frame(p).pose
+                val (dl, ds) = pose.knee(Near.FAR) - pose.hipOf(Near.FAR) to pose.ankle(Near.FAR) - pose.knee(Near.FAR)
+                val farKnee = Math.toDegrees(kotlin.math.acos(((dl.x * ds.x + dl.y * ds.y) / (dl.length * ds.length)).coerceIn(-1f, 1f).toDouble())).toFloat()
+                val leftKnee = com.programmesport.visual.rig3d.Angles3.knee(p3, com.programmesport.visual.rig3d.Side.LEFT)
+                assertTrue("${m.exerciseId} $p genou lointain $farKnee° pour $leftKnee° dans le gréement", farKnee <= leftKnee + 1f)
+                val r = p3.let { it.leg(com.programmesport.visual.rig3d.Side.RIGHT) to it.arm(com.programmesport.visual.rig3d.Side.RIGHT) }
                 assertTrue("${m.exerciseId} $p genou", (pose.knee(Near.NEAR) - r.first.knee.xy()).length < 0.6f)
                 assertTrue("${m.exerciseId} $p cheville", (pose.ankle(Near.NEAR) - r.first.ankle.xy()).length < 0.6f)
                 assertTrue("${m.exerciseId} $p coude", (pose.elbow(Near.NEAR) - r.second.elbow.xy()).length < 0.6f)

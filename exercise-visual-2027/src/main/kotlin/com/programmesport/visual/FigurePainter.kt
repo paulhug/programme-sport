@@ -69,7 +69,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
 
         fun leg(s: Near) {
             val far = s == Near.FAR
-            segment(SegmentFrame(pose.hip, pose.thigh.getValue(s), pose.thighLength(s), ProfileBody.THIGH, f), ProfileBody.THIGH_BANDS, emphasis, style, far, ops, open = -0.08f..1.1f)
+            segment(SegmentFrame(pose.hipOf(s), pose.thigh.getValue(s), pose.thighLength(s), ProfileBody.THIGH, f), ProfileBody.THIGH_BANDS, emphasis, style, far, ops, open = -0.08f..1.1f)
             // Pied sous la jambe (même raison), puis la malléole externe par-dessus.
             foot(pose, s, style, far, ops)
             val shank = SegmentFrame(pose.knee(s), pose.shank.getValue(s), pose.shankLength(s), ProfileBody.SHANK, f)
@@ -92,7 +92,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
     private fun arm(pose: Pose, s: Near, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>) {
         val far = s == Near.FAR
         val f = pose.facing
-        segment(SegmentFrame(pose.shoulder, pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, f), ProfileBody.UPPER_ARM_BANDS, emphasis, style, far, ops)
+        segment(SegmentFrame(pose.shoulderOf(s), pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, f), ProfileBody.UPPER_ARM_BANDS, emphasis, style, far, ops)
         // Main sous l'avant-bras : le bout arrondi du radius couvre sa base (pas de « manchette »).
         hand(pose, s, style, far, ops)
         segment(SegmentFrame(pose.elbow(s), pose.forearm.getValue(s), pose.forearmLength(s), ProfileBody.FOREARM, f), ProfileBody.FOREARM_BANDS, emphasis, style, far, ops, open = 0.02f..1.02f)

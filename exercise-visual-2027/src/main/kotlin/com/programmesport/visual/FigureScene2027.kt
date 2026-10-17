@@ -16,8 +16,16 @@ import kotlin.math.sin
 object FigureScene2027 {
     const val FLOOR_Y = SketchRig2027.FLOOR_Y
 
+    /** Le matériel nommé dans la description lue par TalkBack. */
+    val GEAR_FR = mapOf(
+        "barbell" to "barre", "ez_bar" to "barre EZ", "dumbbell" to "haltères", "kettlebell" to "kettlebell", "medball" to "médecine-ball",
+        "bench" to "banc", "incline_bench" to "banc incliné", "box" to "caisse", "pullbar" to "barre fixe", "rings" to "anneaux",
+        "dip_bars" to "barres parallèles", "low_bar" to "barre basse",
+    )
+
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, exerciseId: String, nameFr: String, poses: List<Pose>,
-              setting: SketchSetting, theme: AnatomyTheme, focus: Int, thumbnail: Boolean, wallX: Float?, descriptionTail: String): ExerciseScene {
+              setting: SketchSetting, theme: AnatomyTheme, focus: Int, thumbnail: Boolean, wallX: Float?, descriptionTail: String,
+              world: AuthoredWorld = AuthoredWorld.EMPTY): ExerciseScene {
         val palette = AnatomyPalette2027.of(theme)
         val colors = Equipment2027.colors(theme)
         val roles = if (thumbnail) setOf(MuscleRole.PRIMARY) else MuscleRole.entries.toSet()
@@ -37,15 +45,36 @@ object FigureScene2027 {
             l = minOf(l, drawn.minOf { it.left } - 24f); r = maxOf(r, drawn.maxOf { it.right } + 24f)
         }
         wallX?.let { r = maxOf(r, it + 60f) }
+        // Le matériel (atelier L-CL-24) entre dans le cadre : objets tenus de l'image montrée et du fantôme, supports.
+        val shownHeld = listOfNotNull(world.held.getOrNull(focus.coerceIn(poses.indices)), world.held.getOrNull(0).takeIf { !thumbnail && focus != 0 }).flatten()
+        val gear = shownHeld.flatMap { EquipmentKit2027.extent(it) } + world.supports.flatMap { EquipmentKit2027.extent(it) }
+        if (gear.isNotEmpty()) {
+            l = minOf(l, gear.minOf { it.x } - 24f); r = maxOf(r, gear.maxOf { it.x } + 24f); t = minOf(t, gear.minOf { it.y } - 24f)
+        }
+        // Barre fixe et anneaux pendent d'une traverse au haut du cadre.
+        if (world.supports.any { it.kind == "rings" }) t = minOf(t, world.supports.filter { it.kind == "rings" }.mapNotNull { it.point?.y }.min() - 120f)
         val ops = mutableListOf<DrawOp>()
         val focusPose = poses[focus.coerceIn(poses.indices)]
         BodyBounds.of(focusPose).let { fb -> ops += DrawOp.GroundShadow((fb.left + fb.right) / 2, FLOOR_Y + 2f, (fb.width / 2).coerceAtMost(330f), 10f, palette.shadow, 0.22f) }
         Equipment2027.floor(FLOOR_Y, l + 20f, r - 20f, colors, ops)
         if (setting == SketchSetting.MAT || poses.any { abs(sin(it.trunk)) < 0.5f }) Equipment2027.mat(FLOOR_Y, l + 40f, (wallX ?: r) - 40f, colors, ops)
         wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops) }
+        world.supports.forEach { EquipmentKit2027.support(it, front = false, frameTop = t, c = colors, ops = ops) }
+        val focusIndex = focus.coerceIn(poses.indices)
+        fun heldOf(i: Int) = world.held.getOrElse(i) { emptyList() }
         // Un seul fantôme, la position de départ (comme les guides) : plusieurs superposés brouillaient le geste.
-        if (!thumbnail && focus != 0) painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = 0.34f, ghost = true, fibers = false), ops)
-        painter.paint(focusPose, resolved, FigureStyle(fibers = !thumbnail, innerEdges = !thumbnail), ops)
+        if (!thumbnail && focus != 0) {
+            val ghostAlpha = 0.34f
+            heldOf(0).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
+            painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = ghostAlpha, ghost = true, fibers = false), ops) {
+                heldOf(0).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
+            }
+        }
+        heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = 1f, ops = ops) }
+        painter.paint(focusPose, resolved, FigureStyle(fibers = !thumbnail, innerEdges = !thumbnail), ops) {
+            heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = 1f, ops = ops, head = focusPose.headPivot + Vec.dir(focusPose.head) * 50f) }
+        }
+        world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = t, c = colors, ops = ops) }
         // Cadre 4:3 (fiche) ou carré (vignette), centré.
         val w = r - l; val h = b - t
         val vb = if (thumbnail) {
@@ -53,7 +82,8 @@ object FigureScene2027 {
         } else if (w / h < 4f / 3f) { val nw = h * 4f / 3f; l -= (nw - w) / 2; r += (nw - w) / 2; Bounds(l, t, r, b) }
         else { val nh = w * 3f / 4f; Bounds(l, b - nh, r, b) }
         val primary = runCatching { visual.primaryNamesFr(exerciseId) }.getOrDefault(emptyList())
-        val description = "$nameFr, vue de profil." + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
+        val gearFr = (world.held.flatten().map { it.kind }.distinct().map { GEAR_FR.getValue(it) } + world.supports.map { GEAR_FR.getValue(it.kind) }).distinct()
+        val description = "$nameFr, vue de profil." + (if (gearFr.isNotEmpty()) " Matériel : ${gearFr.joinToString(", ")}." else "") + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
         return ExerciseScene(exerciseId, vb, palette.background, ops, emptyList(), emptyList(), emptyList(), description)
     }
 }

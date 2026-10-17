@@ -9,6 +9,7 @@
       "contacts": ["near_foot", "far_foot"]
     },
     {
+      "dynamic": true,
       "trunk": 38,
       "neck": -10,
       "near": {"hip": 2, "knee": 4, "ankle": -40, "shoulder": 160, "elbow": 8},

@@ -3,6 +3,7 @@
   "setting": "floor",
   "frames": [
     {
+      "dynamic": true,
       "trunk": 10,
       "neck": -8,
       "near": {
@@ -24,6 +25,7 @@
       ]
     },
     {
+      "dynamic": true,
       "trunk": 10,
       "neck": -8,
       "near": {

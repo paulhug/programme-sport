@@ -93,11 +93,12 @@ interface ExerciseMotion {
 data class Phase(val at: Float, val labelFr: String, val cueFr: String)
 
 /**
- * Jambe « tendue » : à 0,5 unité (≈ 1 mm) de l'allonge complète, soit moins de 5° de flexion du genou.
- * Une marge de quelques unités suffit à plier visiblement le genou (−4 → 16°, −6 → 20°) : le gréement 3D
- * l'a mesuré sur le verrouillage du soulevé de terre et le « debout » du squat (EXERCISE-VISUALS-2027 §12).
+ * Jambe « tendue » : à [Bones.STRAIGHT_SLACK] de l'allonge complète, ≈ 1,8° de flexion du genou (L-CL-24 ; 0,5 unité
+ * en laissait 5,6°, vus par la revue). Une marge de quelques unités suffit à plier visiblement le genou (−4 → 16°,
+ * −6 → 20°) : le gréement 3D l'a mesuré sur le verrouillage du soulevé de terre et le « debout » du squat
+ * (EXERCISE-VISUALS-2027 §12).
  */
-internal const val STRAIGHT_LEG = Bones.THIGH + Bones.SHANK - 0.5f
+internal const val STRAIGHT_LEG = Bones.THIGH + Bones.SHANK - Bones.STRAIGHT_SLACK
 
 /** Décalage des membres lointains : profondeur lisible sans dédoubler la silhouette. */
 internal val FAR = Vec(9f, -7f)
@@ -124,15 +125,17 @@ internal fun solvePose(
     val axis = Vec.dir(trunk)
     val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
     val upper = Bones.UPPER_ARM * armScale
-    val legs = mapOf(Near.NEAR to pick(hip, ankle, Bones.THIGH, Bones.SHANK, knee), Near.FAR to pick(hip, ankle + farOffset, Bones.THIGH, Bones.SHANK, knee))
-    val arms = mapOf(Near.NEAR to pick(shoulder, wrist, upper, Bones.FOREARM, elbow), Near.FAR to pick(shoulder, wrist + farOffset, upper, Bones.FOREARM, elbow))
+    // Côté lointain : le même membre décalé en bloc de [farOffset] (racine comprise), jamais une corde raccourcie (L-CL-24).
+    val leg = pick(hip, ankle, Bones.THIGH, Bones.SHANK, knee); val arm = pick(shoulder, wrist, upper, Bones.FOREARM, elbow)
+    val legs = mapOf(Near.NEAR to leg, Near.FAR to leg)
+    val arms = mapOf(Near.NEAR to arm, Near.FAR to arm)
     return Pose(
         hip = hip, trunk = trunk, neck = neck, head = head,
         thigh = legs.mapValues { it.value.first }, shank = legs.mapValues { it.value.second },
         foot = Near.entries.associateWith { footAngle },
         upperArm = arms.mapValues { it.value.first }, forearm = arms.mapValues { it.value.second },
         hand = arms.mapValues { handAngle ?: it.value.second },
-        grip = grip, tucked = tucked, upperArmScale = Near.entries.associateWith { armScale },
+        grip = grip, tucked = tucked, upperArmScale = Near.entries.associateWith { armScale }, farShift = farOffset,
     )
 }
 
@@ -297,7 +300,7 @@ object PullUp : ExerciseMotion {
     /** Bras tendu, main écartée de l'épaule de la largeur de prise : hauteur de l'épaule sous la main, en suspension. */
     private val hangReach by lazy {
         val lateral = com.programmesport.visual.rig3d.PullUp3D.gripHalf - com.programmesport.visual.rig3d.Body3D.SHOULDER_HALF
-        sqrt((Bones.UPPER_ARM + Bones.FOREARM - 0.6f).let { it * it } - lateral * lateral)
+        sqrt((Bones.UPPER_ARM + Bones.FOREARM - Bones.STRAIGHT_SLACK - 0.1f).let { it * it } - lateral * lateral)
     }
 
     private fun solve(phase: Float, legs: Legs? = null, neckD: Float? = null, headD: Float? = null): Pose {
@@ -521,8 +524,8 @@ object Deadlift : ExerciseMotion {
     override val floorY = 930f
     private val ankle = Vec(470f, 930f - Bones.ANKLE_HEIGHT)
     private val midfoot = ankle.x + 34f
-    /** Bras tendus (« des câbles ») : longueur épaule–poignet à 0,5 unité près de l'allonge complète. */
-    private const val ARM = Bones.UPPER_ARM + Bones.FOREARM - 0.5f
+    /** Bras tendus (« des câbles ») : longueur épaule–poignet à [Bones.STRAIGHT_SLACK] près de l'allonge complète. */
+    private const val ARM = Bones.UPPER_ARM + Bones.FOREARM - Bones.STRAIGHT_SLACK
     override val phases = listOf(
         Phase(1f, "Départ au sol", "Barre au-dessus du milieu du pied, tibias proches, dos neutre, épaules légèrement devant la barre."),
         Phase(0.5f, "Passage des genoux", "La barre reste au contact des jambes, hanches et épaules montent ensemble."),
