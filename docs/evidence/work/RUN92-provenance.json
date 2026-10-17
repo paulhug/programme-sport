@@ -1,0 +1,33 @@
+{
+  "source_sha": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+  "source_tree": "27d54c871b01cdfbcb507d6da81fe38014772490",
+  "github_run_id": "39054590000",
+  "github_run_number": "92",
+  "github_run_attempt": "1",
+  "workflow_ref": "paulhug/programme-sport/.github/workflows/build-preview.yml@refs/heads/chatgpt/samsung-health-android-043",
+  "started_at_ns": 1792260081532960478,
+  "recorded_at_ns": 1792261025875718060,
+  "version_name": "0.48.0",
+  "version_code": 58,
+  "artifact": "Programme-Sport-0.48.0-Samsung-recette.apk",
+  "artifact_bytes": 154270078,
+  "artifact_sha256": "97f1cfbba3eb6f05629f539bd472e49eaf12e22fcd82ae9562806e9c35ed2f5a",
+  "evidence_sha256": {
+    "SHA256SUMS.txt": "37421c49b1885052ee9634b7054113ea66d15b53645de1ae8192d68854b09830",
+    "apk-security.json": "7c4cd0641a58c66e9adc912254f88bb39a3fe9fb1d281e1559c55f13441ea3f7",
+    "source-sha.txt": "0fcaf0510919c793949515b7af205389f79be19e67677b195b4a5a71a2020aea",
+    "samsung-sdk.json": "2bb99cf3f4e54e5164a03dad4fef7d4fa99add2dfa5a2d1bb52028fa15ab074b",
+    "signature.txt": "5141750c4cd74098bd5ba1f55de655748918a03b78ce2e36e30088bb8fab3279",
+    "test-summary.json": "8e9e7932a43c9b751f7b46f6ccfddfa5f8ede5ff5045d6a38f792b918cee8380",
+    "checkout.json": "977c7077bef2c7501ff19bc6d720b0fb5b3422c6771bc1a63e60cf62d652949c",
+    "repository-history.json": "2d3bc715c52dd30a2115d1833c5415656e96818d5e03284d564c3d6c63e21077"
+  },
+  "apk_build_config": {
+    "SOURCE_REVISION": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+    "RECIPE_RUN": "92",
+    "VERSION_NAME": "0.48.0",
+    "VERSION_CODE": 58,
+    "APPLICATION_ID": "com.programmesport.adaptive.preview"
+  },
+  "signed_attestation": false
+}

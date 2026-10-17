@@ -1,0 +1,65 @@
+{
+  "sourceCommit": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+  "sourceDirty": false,
+  "tests": 3144,
+  "evidence": "JUnit on JVM/Robolectric; synthetic fixtures, not Galaxy or real provider IPC",
+  "scope": "full",
+  "runId": "39054590000",
+  "runAttempt": "1",
+  "modules": {
+    "domain-model": {
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "tests": 1168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "experience-2027": {
+      "tests": 232,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exercise-visual-2027": {
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "editorial-2027": {
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "tests": 148,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "data-local": {
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "tests": 1359,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

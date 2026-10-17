@@ -1,0 +1,114 @@
+{
+  "source_commit": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+  "version": "0.48.0",
+  "version_code": 58,
+  "package": "com.programmesport.adaptive.preview",
+  "apk_name": "Programme-Sport-0.48.0-Samsung-recette.apk",
+  "apk_size": 154270078,
+  "apk_sha256": "97f1cfbba3eb6f05629f539bd472e49eaf12e22fcd82ae9562806e9c35ed2f5a",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "artifact": {
+    "id": 12110052228,
+    "name": "programme-sport-samsung-recette-ac7ff70f8324823bb68102bea11d1cde6ddaf027-39054590000-1",
+    "size_in_bytes": 62204954,
+    "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12110052228",
+    "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12110052228/zip",
+    "expired": false,
+    "created_at": "2026-10-17T18:17:11Z",
+    "expires_at": "2026-10-20T18:17:06Z",
+    "updated_at": "2026-10-17T18:17:11Z",
+    "digest": "sha256:9bc2eb96b6f8b9729d83cb491404fd2b6c16fe9a042cc2881f6bd9e152294a38",
+    "workflow_run": {
+      "id": 39054590000,
+      "repository_id": 1375828910,
+      "head_repository_id": 1375828910,
+      "head_branch": "chatgpt/samsung-health-android-043",
+      "head_sha": "ac7ff70f8324823bb68102bea11d1cde6ddaf027"
+    }
+  },
+  "archive_sha256": "9bc2eb96b6f8b9729d83cb491404fd2b6c16fe9a042cc2881f6bd9e152294a38",
+  "badging": "package: name='com.programmesport.adaptive.preview' versionCode='58' versionName='0.48.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+  "independent_apksigner_verified": true,
+  "galaxy_installed": false,
+  "user_accepted": false,
+  "run_id": 39054590000,
+  "run_number": 92,
+  "run_attempt": 1,
+  "run_conclusion": "success",
+  "artifact_web_url": "https://github.com/paulhug/programme-sport/actions/runs/39054590000/artifacts/12110052228",
+  "tests": {
+    "sourceCommit": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+    "sourceDirty": false,
+    "tests": 3144,
+    "evidence": "JUnit on JVM/Robolectric; synthetic fixtures, not Galaxy or real provider IPC",
+    "scope": "full",
+    "runId": "39054590000",
+    "runAttempt": "1",
+    "modules": {
+      "domain-model": {
+        "tests": 96,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "engine-core": {
+        "tests": 1168,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "content": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "experience-2027": {
+        "tests": 232,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exercise-visual-2027": {
+        "tests": 63,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "editorial-2027": {
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "connectors": {
+        "tests": 148,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "data-local": {
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "app-ui": {
+        "tests": 1359,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 49,
+    "hints": 3
+  },
+  "receipt_hashes_verified": true,
+  "instrumented_tests": false,
+  "galaxy_tested": false,
+  "acceptance": "pending user Galaxy recipe",
+  "signed_attestation": false
+}
