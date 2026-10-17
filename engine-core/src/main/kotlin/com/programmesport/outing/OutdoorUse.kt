@@ -39,7 +39,7 @@ object OutdoorUse {
         Mode(TravelMode.RUN, RunMode.ROAD, RouteMath.footConstraints(RunMode.ROAD, TravelMode.RUN),
             "Course sur route : repère hors relief. La demande bannit sentier, chemin et escalier."),
         Mode(TravelMode.BIKE, RunMode.ROAD, RouteMath.footConstraints(RunMode.ROAD, TravelMode.BIKE),
-            "Vélo : distance × vitesse, hors relief. Aucune contrainte piétonne."),
+            "Vélo : distance / vitesse, hors relief. Aucune contrainte piétonne."),
     )
 
     private fun RunningRoute.withAscentFromProfile(): RunningRoute {

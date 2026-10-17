@@ -57,6 +57,8 @@ class MultisportSessionTypeTest {
         assertNull(fast.paceLow)
         assertTrue(fast.instruction.contains("Aucune puissance cible"))
         assertTrue(intervals.notices.any { it.contains("AUCUNE puissance ni vitesse inventée") })
+        assertTrue(intervals.notices.none { it.contains("Endurance à intensité conversation uniquement") })
+        assertTrue(endurance.notices.any { it.contains("Endurance à intensité conversation uniquement") })
     }
 
     // — Marche : fractionné par durées, aucune vitesse de référence inventée —

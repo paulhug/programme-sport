@@ -112,7 +112,7 @@ object OutingFigures {
                     "Règle de marche : 4 km/h ou allure saisie, plus 1 min par 10 m montés. Pauses, descente, terrain, météo et charge non modélisés.")
             route.travel == TravelMode.BIKE || route.mode == RunMode.ROAD ->
                 Figure(Kind.UNCERTAIN, seconds,
-                    "Repère distance × vitesse ou allure, hors relief. Ce n'est pas une durée de montagne.")
+                    "Repère distance / vitesse ou distance × allure, hors relief. Ce n'est pas une durée de montagne.")
             route.travel == TravelMode.WALK ->
                 Figure(Kind.UNCERTAIN, seconds,
                     "Règle de marche appliquée à un relief ou une distance qui n'est pas serré. À ne pas lire comme une heure d'arrivée.")

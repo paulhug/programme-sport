@@ -39,9 +39,9 @@ class Multisport49JourneyTest {
         compose.waitUntil(10000) {compose.onAllNodesWithTag("session-change-preview").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("session-change-start").performScrollTo().performClick()
         assertTrue("Le bouton doit appeler le vrai raccord", tapped)
-        try {compose.waitUntil(10000) {stored!=null || issue!=null}} finally {
+        try {compose.waitUntil(10000) {org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();stored!=null || issue!=null}} finally {
             println("MULTISPORT_START state busy=${vm.busy.value} message=${vm.message.value} issue=$issue stored=$stored")
-            println("MULTISPORT_START journal="+runBlocking {Snapshot(vm.repo.current(),true).sessions.map {it.id}})
+
         }
         assertNull(issue)
         val reopened=runBlocking {Snapshot(vm.repo.current(),true)}

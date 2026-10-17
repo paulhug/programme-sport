@@ -266,7 +266,9 @@ object MultisportOnDemand {
         else
             "Volume borné par votre dernière sortie vélo démontrée (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR)."
         // Travail ciblé : le catalogue n'a AUCUNE zone de puissance vélo — dit honnêtement.
-        notices += "Endurance à intensité conversation uniquement : le catalogue ne définit aucune zone de puissance vélo, aucun travail ciblé n'est inventé ; une séance libre reste enregistrable à toute intensité réelle."
+        notices += if (type == MultisportSessionKind.INTERVALS)
+            "Fractionné borné par les durées et la perception : aucune zone de puissance vélo ni vitesse cible n'est inventée."
+        else "Endurance à intensité conversation uniquement : le catalogue ne définit aucune zone de puissance vélo, aucun travail ciblé n'est inventé ; une séance libre reste enregistrable à toute intensité réelle."
 
         val id = "on-demand-bike-$now"
         // Contenu RÉELLEMENT distinct par type : INTERVALS = efforts bornés par
