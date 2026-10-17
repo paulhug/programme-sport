@@ -1,0 +1,104 @@
+{
+ "id": "deadlift",
+ "reviewer": "A",
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "Départ au sol",
+   "ok": true,
+   "issues": [
+    "Rien de faux : barre au-dessus du milieu du pied, tibias au contact de la barre (environ 10° d'inclinaison), hanches plus hautes que les genoux (environ 18 cm) et plus basses que les épaules, dos plat, bras verticaux, épaules légèrement devant la barre, nuque dans l'axe du dos et regard au sol devant.",
+    "Dessin : buste assez couché (environ 23° par rapport à l'horizontale). C'est le bas de la fourchette mais ça reste plausible pour un départ conventionnel ; ce n'est pas un squat.",
+    "Dessin : la cuisse lointaine et la hanche gauche sont coupées par le bord du cadre dans board.png (cadrage de la planche, pas de l'étape)."
+   ]
+  },
+  {
+   "phase": "Passage des genoux",
+   "ok": true,
+   "issues": [
+    "Rien de faux : tibias verticaux, barre juste sous les genoux et à leur contact (environ 1 à 2 cm), toujours au-dessus du milieu du pied, bras tendus, dos plat, tête dans l'axe.",
+    "Hanches et épaules montent à peu près ensemble : l'angle du buste passe d'environ 23° à environ 30°. Les épaules montent donc un peu plus vite que les hanches, ce qui reste conforme à la légende ; le dessin ne montre pas les hanches qui montent en premier."
+   ]
+  },
+  {
+   "phase": "Verrouillage",
+   "ok": true,
+   "issues": [
+    "Posture juste : debout, hanches tendues, épaules au-dessus des hanches, sans cambrure ni haussement d'épaules, tête neutre, barre en haut des cuisses, bras tendus.",
+    "Défaut de dessin : la barre reste sur la verticale du milieu du pied (x≈653 px), mais les cuisses occupent x≈618–700 px. Le centre de la barre se trouve donc dans l'épaisseur des cuisses, environ 10 cm derrière leur face avant, au lieu d'être posé contre elles. Le disque translucide masque en partie ce chevauchement impossible. Pour être juste, le corps devrait être un peu en arrière de la barre.",
+    "Dessin : le bas de la jambe est un cône dont l'arrière est vertical et l'avant fuyant (genou très large, environ 17 cm de profondeur). Le tibia semble donc légèrement incliné vers l'avant, alors que le genou est tendu. Effet peu visible."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "hips_shoot_up",
+   "ok": true,
+   "issues": [
+    "La posture rouge montre bien l'erreur. Hanches plus hautes et un peu plus en arrière, genoux plus tendus (flexion d'environ 70° ramenée à environ 35°), buste presque horizontal, épaules et tête plus basses, barre restée en bas (cercle pointillé à la même hauteur, voire un peu plus bas). La posture de référence est celle du décollage.",
+    "Conséquence acceptable : les genoux reculent et les tibias s'écartent de la barre (environ 6 cm). Cela fait partie de la même erreur, pas d'une seconde. Le dos rouge reste plat, sans arrondi ajouté."
+   ]
+  },
+  {
+   "fault": "bar_away_from_legs",
+   "ok": false,
+   "issues": [
+    "La barre ne s'écarte pas en gardant le bras tendu (balancier depuis l'épaule). Le bras rouge reste vertical et l'avant-bras part vers l'avant (coude fléchi d'environ 15°). L'image mélange donc une seconde erreur, les bras qui tirent, et contredit la consigne « Bras tendus, coudes verrouillés ».",
+    "L'écart est faible : la barre rouge n'est qu'à environ 7 cm devant la barre de référence. Comme celle-ci est dessinée à environ 4 cm à l'intérieur de la cuisse, la barre rouge arrive à peine devant la face avant de la cuisse (environ 1 à 2 cm). C'est presque la place correcte, d'où une erreur peu lisible par rapport au corps.",
+    "Seule une position près du haut des cuisses est montrée ; le départ « devant les genoux » n'est pas illustré. Acceptable pour une image fixe."
+   ]
+  },
+  {
+   "fault": "lockout_hyperextension",
+   "ok": true,
+   "issues": [
+    "La posture rouge montre bien l'erreur et seulement elle : bassin poussé vers l'avant, jambes inclinées vers l'avant depuis les chevilles, buste et tête renversés derrière les hanches, barre un peu plus en avant et plus basse. La référence est le verrouillage correct. Rien n'est ajouté : ni haussement d'épaules, ni genoux fléchis.",
+    "Dessin : le tronc rouge paraît plus épais que le tronc de référence (le ventre bombe vers x≈760 px). C'est sans conséquence pour la lecture."
+   ]
+  }
+ ],
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "La 3D est cohérente avec le profil et dans le même ordre : départ (barre au sol, contre les tibias, hanches entre genoux et épaules), passage des genoux (barre à hauteur des genoux, disques décollés du sol), verrouillage (debout, barre devant le haut des cuisses, cette fois sans pénétrer dans les cuisses). Prise à l'extérieur des jambes, pieds environ largeur de hanches, bras tendus. Aucun geste faux.",
+   "Mineur : de face, la prise est un peu large (mains à environ 7 cm du bord des tibias). C'est encore « à l'extérieur des jambes ».",
+   "Mineur : pieds presque parallèles, alors que la consigne demande les pointes légèrement ouvertes.",
+   "Cosmétique : les disques sont gris translucides en face 1 et 2 et sur le disque proche en trois quarts, mais noirs opaques en face 3 et sur le disque lointain. La silhouette fantôme debout en arrière-plan est sans conséquence."
+  ]
+ },
+ "consistency": {
+  "name": "Conforme : soulevé de terre conventionnel à la barre avec disques de 45 cm (barre à environ 22 cm du sol au départ).",
+  "instructions": "Les consignes sont respectées : barre au-dessus du milieu du pied et trajectoire verticale sur les trois étapes, tibias à la barre, hanches entre genoux et épaules, dos plat, épaules légèrement devant la barre, bras tendus, regard au sol, verrouillage par les hanches sans cambrure. Écarts : « barre collée aux jambes » n'est vrai qu'au départ et aux genoux, car au verrouillage la barre traverse les cuisses (dessin). La redescente (étape écrite 4) n'est pas illustrée, ce qui n'est pas exigé.",
+  "view": "Profil, figure tournée vers la droite, sur les trois étapes et les trois erreurs. Pieds fixes (talon x≈597, orteils x≈722) et même échelle partout.",
+  "muscles": "Cohérent avec la liste. Rouge : fessiers, ischio-jambiers, quadriceps et bas du dos (érecteurs). Orange : grand dorsal et trapèze supérieur. Jaune : avant-bras (fléchisseurs) et abdominaux. Les adducteurs, en face interne, ne sont pas visibles de profil, ce qui est normal.",
+  "captions": "Les trois légendes correspondent aux images, dans l'ordre Départ au sol, Passage des genoux, Verrouillage. « Hanches et épaules montent ensemble » est globalement respecté (angle du buste +7° environ)."
+ },
+ "prior": [
+  {
+   "defect": "Ordre des phases inversé (verrouillage montré en premier)",
+   "fixed": true,
+   "note": "step-0 montre la barre au sol, step-1 le passage des genoux, step-2 le verrouillage ; la planche suit le même ordre."
+  },
+  {
+   "defect": "Au passage des genoux : genoux nettement devant la barre, tibias inclinés d'environ 30° (squat)",
+   "fixed": true,
+   "note": "Tibias verticaux, genou juste derrière la barre (au contact), barre juste sous les genoux."
+  },
+  {
+   "defect": "La main tenait la barre à mi-cuisse alors que la légende parlait du passage des genoux",
+   "fixed": true,
+   "note": "Main et barre sont à hauteur des genoux (environ 44 cm du sol, genoux à environ 47 cm)."
+  },
+  {
+   "defect": "Départ au sol en squat profond : hanches à hauteur des genoux, cuisses horizontales, tronc replié sur les cuisses",
+   "fixed": true,
+   "note": "Hanches environ 18 cm au-dessus des genoux et sous les épaules, cuisses inclinées, tronc écarté des cuisses : ce n'est plus un squat."
+  },
+  {
+   "defect": "Cou en extension marquée (tête relevée) au départ",
+   "fixed": true,
+   "note": "Tête dans le prolongement du dos, légère flexion, regard vers le sol devant les pieds."
+  }
+ ],
+ "summary": "Les trois étapes sont dans le bon ordre et justes. Les cinq défauts de la v0.47 sont corrigés. Restent deux défauts de dessin qui n'enseignent pas de geste faux : au verrouillage, la barre est dessinée dans l'épaisseur des cuisses ; et l'erreur « barre qui s'éloigne des jambes » est obtenue par un coude fléchi, avec un écart peu marqué. Il faut retoucher cette dernière en gardant le bras tendu."
+}

@@ -1,0 +1,129 @@
+{
+ "id": "deadlift",
+ "reviewer": "A",
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "Départ au sol",
+   "ok": true,
+   "issues": [
+    "Inchangé depuis le premier tour : seuls des pixels de contour ont bougé. Rien de faux : barre au-dessus du milieu du pied, tibias à 1–2 cm de la barre (environ 10°), hanches environ 18 cm au-dessus des genoux et sous les épaules, dos plat, bras verticaux, épaules légèrement devant la barre, nuque dans l'axe et regard au sol devant.",
+    "Dessin : buste assez couché (environ 23° par rapport à l'horizontale), en bas de la fourchette mais plausible ; ce n'est pas un squat."
+   ]
+  },
+  {
+   "phase": "Passage des genoux",
+   "ok": true,
+   "issues": [
+    "Inchangé. Tibias verticaux, barre juste sous les genoux et à leur contact, toujours au-dessus du milieu du pied, bras tendus, dos plat, tête dans l'axe. Hanches et épaules montent à peu près ensemble : l'angle du buste passe d'environ 23° à environ 30°, sans que les hanches montent en premier."
+   ]
+  },
+  {
+   "phase": "Verrouillage",
+   "ok": true,
+   "issues": [
+    "Corrigé. Le corps a reculé d'environ 8 cm et la barre reste au-dessus du milieu du pied (x≈654). Le centre de la barre se trouve maintenant sur la face avant des cuisses (x≈655–657) : seul le rayon de la barre chevauche, environ 1,4 cm, ce qui est négligeable, et la barre se lit posée contre les cuisses. Les épaules sont environ 10 cm derrière la barre et au-dessus des hanches, les bras légèrement inclinés vers l'avant (environ 10°) et tendus. Ni cambrure ni haussement d'épaules, tête neutre. Debout, tout le corps est empilé sur la verticale de la cheville.",
+    "Nuance de dessin, à peine perceptible : la cuisse est inclinée d'environ 8° (genou un peu devant la hanche, fessiers légèrement en arrière). Les hanches gardent donc environ 8° de flexion au lieu d'être tout à fait tendues. Cela se lit quand même comme un verrouillage debout et n'enseigne rien de faux."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "hips_shoot_up",
+   "ok": true,
+   "issues": [
+    "Inchangée et toujours juste. Par rapport au décollage, les hanches montent et reculent, les genoux se tendent (flexion d'environ 70° ramenée à environ 35°), le buste se couche, les épaules et la tête restent basses et la barre reste en bas. Les tibias s'écartent de la barre (environ 6 cm), ce qui découle de la même erreur. Le dos rouge reste plat."
+   ]
+  },
+  {
+   "fault": "bar_away_from_legs",
+   "ok": true,
+   "issues": [
+    "Corrigée. Elle est montrée au passage des genoux (base = étape 2). Le bras rouge pivote depuis l'épaule d'environ 10° : le coude avance d'environ 24 px pour environ 27 px attendus avec un bras rigide, et la main reste à la même hauteur. La barre rouge est environ 11,5 cm devant la barre juste et environ 15 cm devant le genou : l'erreur est nette et ne se confond plus avec la bonne place.",
+    "Reste une légère cassure au coude, d'environ 3 à 7°, accentuée par le contour de l'avant-bras rouge, plus effilé que celui de l'avant-bras gris. Elle reste dans la tolérance « bras tendus » du gréement (≤ 7°) et ne se lit plus comme un bras qui tire."
+   ]
+  },
+  {
+   "fault": "lockout_hyperextension",
+   "ok": true,
+   "issues": [
+    "Montre bien l'erreur nommée : bassin poussé en avant, jambes inclinées vers l'avant depuis les chevilles (genoux à peine plus fléchis, environ 5°), buste renversé d'environ 14° derrière les hanches, tête un peu en arrière. La barre rouge est posée sur l'avant des cuisses rouges, comme annoncé. Rien n'est ajouté : ni haussement d'épaules, ni bras qui tirent.",
+    "Dessin : l'amplitude est exagérée. Le bassin est environ 22 cm devant la référence et la barre rouge environ 19 cm devant le milieu du pied, au-delà de la pointe des orteils (x≈742 pour des orteils à 722) ; l'équilibre serait sur l'avant-pied. Les épaules rouges sont même un peu en avant des épaules justes : le buste n'est renversé que par rapport à ses propres hanches. Cela reste lisible et n'enseigne rien de faux."
+   ]
+  }
+ ],
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "La 3D est cohérente avec le profil et dans le même ordre. Au départ, la barre est au sol contre les tibias, les hanches entre genoux et épaules. Au passage des genoux, la barre est à hauteur des genoux et les disques sont décollés. Au verrouillage, désormais en accord avec le profil, le corps est debout, la barre devant le haut des cuisses et les bras tendus légèrement vers l'avant. Prise à l'extérieur des jambes. Aucun geste faux.",
+   "Le rendu des disques de face a été harmonisé : la face 3 est maintenant grise translucide comme les faces 1 et 2. Ce changement n'était pas annoncé, mais c'est une amélioration. En trois quarts, le disque proche est gris et le disque lointain foncé, ce qui est cosmétique.",
+   "Mineur, inchangé : de face, la prise est un peu large (mains à environ 7 cm du bord des tibias), mais reste « à l'extérieur des jambes ».",
+   "Mineur, inchangé : pieds presque parallèles, alors que la consigne dit « pointes légèrement ouvertes »."
+  ]
+ },
+ "consistency": {
+  "name": "Conforme : soulevé de terre conventionnel à la barre avec disques de 45 cm (barre à environ 22 cm du sol au départ).",
+  "instructions": "Les consignes sont respectées. La barre reste au-dessus du milieu du pied et monte en ligne droite (x≈653–655 sur les trois étapes). « Barre collée aux jambes » est maintenant vrai partout : tibias au départ, genoux, face avant des cuisses au verrouillage. Hanches entre genoux et épaules, dos plat, bras tendus, regard au sol. Au verrouillage : épaules au-dessus des hanches, sans se pencher en arrière. Seul écart : les pieds parallèles en 3D. La redescente n'est pas illustrée, ce qui n'est pas exigé.",
+  "view": "Profil, figure tournée vers la droite, sur les trois étapes et les trois erreurs. Pieds fixes (talon x≈597, orteils x≈722) et même échelle partout.",
+  "muscles": "Cohérent avec la liste. Rouge : fessiers, ischio-jambiers, quadriceps et bas du dos. Orange : grand dorsal et trapèze supérieur. Jaune : avant-bras et abdominaux. Les adducteurs ne sont pas visibles de profil, ce qui est normal.",
+  "captions": "Les trois légendes correspondent aux images, dans l'ordre Départ au sol, Passage des genoux, Verrouillage. Les hanches sont presque complètement tendues au verrouillage (environ 8° de flexion résiduelle, à peine visible)."
+ },
+ "prior": [
+  {
+   "defect": "Verrouillage : barre dessinée dans l'épaisseur des cuisses (environ 10 cm derrière leur face avant)",
+   "fixed": true,
+   "note": "Le centre de la barre est sur la face avant des cuisses (x≈654 contre 655–657) ; le chevauchement se réduit au rayon de la barre (environ 1,4 cm)."
+  },
+  {
+   "defect": "Verrouillage : bas de jambe conique, tibia semblant incliné vers l'avant genou tendu",
+   "fixed": true,
+   "note": "Le bord avant du tibia passe d'environ 21° à environ 12°. Nouvelle nuance, mineure : la cuisse est inclinée d'environ 8° (hanches environ 8° fléchies), à peine perceptible."
+  },
+  {
+   "defect": "Erreur barre qui s'éloigne : coude fléchi d'environ 15°, mélange avec l'erreur « bras qui tirent »",
+   "fixed": true,
+   "note": "Le bras pivote maintenant depuis l'épaule (environ 10°). Le coude se déplace presque comme sur un bras rigide ; il reste une cassure de 3 à 7°, dans la tolérance."
+  },
+  {
+   "defect": "Erreur barre qui s'éloigne : écart faible (environ 7 cm), barre rouge à peine devant la cuisse",
+   "fixed": true,
+   "note": "Écart d'environ 11,5 cm par rapport à la barre juste et d'environ 15 cm devant le genou : l'erreur est nette."
+  },
+  {
+   "defect": "Erreur barre qui s'éloigne : seule la position près du haut des cuisses était montrée, pas le départ « devant les genoux »",
+   "fixed": true,
+   "note": "L'erreur est maintenant montrée au passage des genoux, sur la base de l'étape 2."
+  },
+  {
+   "defect": "Erreur verrouillage en arrière : tronc rouge plus épais que le tronc de référence",
+   "fixed": true,
+   "note": "Largeur comparable (environ 113 px contre 106 px à hauteur de poitrine). Le volume apparent vient du décalage et de l'inclinaison, pas d'un tronc grossi."
+  },
+  {
+   "defect": "Départ au sol : buste assez couché (environ 23°)",
+   "fixed": false,
+   "note": "Inchangé. C'était une remarque, pas une erreur : la posture reste plausible pour un départ conventionnel."
+  },
+  {
+   "defect": "Planche : cuisse et hanche coupées par le bord du cadre de l'étape 1 dans board.png",
+   "fixed": true,
+   "note": "Vérifié au pixel : la figure n'est pas coupée, une marge d'environ 15 px reste à gauche, dans les deux versions. Ma remarque du premier tour était erronée et je la retire."
+  },
+  {
+   "defect": "3D : prise un peu large (mains à environ 7 cm du bord des tibias)",
+   "fixed": false,
+   "note": "Inchangé ; reste « à l'extérieur des jambes », donc mineur."
+  },
+  {
+   "defect": "3D : pieds presque parallèles au lieu de pointes légèrement ouvertes",
+   "fixed": false,
+   "note": "Inchangé ; mineur."
+  },
+  {
+   "defect": "3D : rendu des disques incohérent (gris translucide contre noir opaque)",
+   "fixed": false,
+   "note": "Partiellement corrigé : la face 3 est maintenant grise comme les faces 1 et 2. En trois quarts, le disque proche est gris et le lointain foncé (cosmétique)."
+  }
+ ],
+ "summary": "Les défauts qui comptaient au premier tour sont corrigés : la barre repose maintenant contre l'avant des cuisses au verrouillage, et l'erreur « barre qui s'éloigne » montre un bras tendu qui pivote, avec un écart net au passage des genoux. Il ne reste que des nuances de dessin qui n'enseignent rien de faux : hanches à peine fléchies au verrouillage, amplitude exagérée de l'erreur de verrouillage, prise et pieds en 3D. L'illustration peut être montrée."
+}
