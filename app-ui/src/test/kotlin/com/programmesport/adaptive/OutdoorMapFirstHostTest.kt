@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.test.*
@@ -35,13 +36,16 @@ class OutdoorMapFirstHostTest {
             val map=compose.onNodeWithTag("route-map").fetchSemanticsNode().boundsInRoot
             val screen=compose.onNodeWithTag("outdoor-map-screen").fetchSemanticsNode().boundsInRoot
             assertEquals(screen.width,map.width,1f);assertEquals(screen.height,map.height,1f)
+            val capture=java.io.File("build/screenshots/convergence-arrival.png")
+            capture.parentFile!!.mkdirs()
+            capture.outputStream().use {compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
             compose.onNodeWithTag("outdoor-primary").performClick()
             compose.onNodeWithTag("outdoor-sheet").assertExists()
-            compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Aucun départ")
+            compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Aucun départ retenu")
             compose.onNodeWithText("Placer le départ").performScrollTo().performClick()
             compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
             compose.onNodeWithTag("map-gestures").performTouchInput {click(center)}
-            compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ retenu")
+            compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ retenu",substring=true)
             assertTrue(controller.state.value.routes.isEmpty())
         } finally {controller.cancel();scope.cancel()}
     }

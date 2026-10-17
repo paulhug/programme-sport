@@ -321,8 +321,8 @@ internal fun RoutePlannerScreen(
                             onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
                             settingsError=location.settingsError)
                         if (privateViewport && !liveTilesConsent) {
-                            Text("Les fonds en ligne révèlent la zone affichée à leur fournisseur.")
-                            Secondary("Autoriser les fonds autour de ma position") { liveTilesConsent=true; online=true }
+                            Text("Les fonds en ligne révèlent la zone affichée à leur fournisseur.",Modifier.testTag("outdoor-live-network-paused"))
+                            Secondary("Autoriser les fonds IGN / OSM autour de ma position") { liveTilesConsent=true; online=true }
                         } else FilterChip(online, { online=!online; if(!online)liveTilesConsent=false }, label={Text("Fonds en ligne")})
                     },
                 )
@@ -969,13 +969,14 @@ internal fun RoutePlannerScreen(
                 tracking=mapControls.following,
                 onPrimary={plannerOpen=true;outdoorSheet=OutdoorSheet.HALF},
                 primaryFr=if(pickOnMap) null else "Tracer un parcours",
-                notice=if(pickOnMap || privateViewport && !liveTilesConsent) ({
+                notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
                     if(pickOnMap) OutdoorNotice2027("Touchez la carte pour placer le point", "Annuler", {pickOnMap=false;plannerOpen=true})
-                    else OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
+                    else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
+                    else OutdoorNotice2027("Fond de carte désactivé", "Afficher", {online=true})
                 }) else null,
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
-                    body={PlannerBody()}, onDismiss={plannerOpen=false}) else null,
+                    body={PlannerBody()}, onDismiss={plannerOpen=false}, scrollState=pageScroll) else null,
             )
             if(searchOpen) OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
                 state.places.mapIndexed { i,p -> PlaceResult2027(i.toString(),p.label,null,null) },

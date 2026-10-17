@@ -89,6 +89,7 @@ class OutdoorPanel2027(
     val body: @Composable ColumnScope.() -> Unit = {},
     val actions: (@Composable () -> Unit)? = null,
     val onDismiss: (() -> Unit)? = null,
+    val scrollState: androidx.compose.foundation.ScrollState? = null,
 )
 
 /** Où chaque commande a été posée (dp), pour les tests de recouvrement et la marge de caméra de l'hôte. */
@@ -424,7 +425,7 @@ private fun OutdoorPanelSurface2027(p: OutdoorPanel2027, docked: Boolean, fixed:
         }) {
         Column(Modifier.fillMaxWidth()) {
             if (!docked) PanelHandle2027(p.state, p.onState)
-            Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(p.scrollState ?: rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = if (docked) 16.dp else 0.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 p.header(this)
                 if (docked || p.state != OutdoorSheet.PEEK) p.body(this)

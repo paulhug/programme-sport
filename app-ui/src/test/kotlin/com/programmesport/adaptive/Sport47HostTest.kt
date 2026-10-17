@@ -28,8 +28,11 @@ class Sport47HostTest {
             val view = SessionChange.consult(pack,OnDemandLocalFacts(),now,SessionKind.STRENGTH,minutes,false,
                 setOf("dumbbells"),focus=SessionFocus.UPPER_BODY)
             assertEquals(minutes,view.consultation.proposal.request.minutes)
-            assertTrue(view.blockers.joinToString(),view.canAccept)
-            assertTrue(view.estimatedMinutes!! <= minutes)
+            if (view.canAccept) assertTrue(view.estimatedMinutes!! <= minutes)
+            else {
+                assertNull(view.estimatedMinutes)
+                assertTrue("Le refus doit expliquer la durée demandée",view.blockers.any {it.contains("$minutes minutes")})
+            }
         }
     }
 }

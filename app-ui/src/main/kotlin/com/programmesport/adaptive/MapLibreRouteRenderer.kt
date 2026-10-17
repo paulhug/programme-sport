@@ -345,6 +345,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
         }
     }
+    LaunchedEffect(map, externalChrome) { map?.uiSettings?.isCompassEnabled = !externalChrome }
     LaunchedEffect(map, northReset) {
         if (northReset > 0) map?.let { current ->
             val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(current.cameraPosition).bearing(0.0).build())

@@ -42,4 +42,32 @@ class AssistantSessionPrefillTest {
         assertEquals(20, accepted!!.consultation.proposal.request.minutes)
         assertTrue(accepted!!.consultation.proposal.request.bodyweightOnly)
     }
+    @Test fun assistantFocusAndExplicitDumbbellsReachTheRealStartWithoutWritingTheProfile() {
+        val now = 1_800_000_000_000L
+        var accepted: SessionChangeView? = null
+        val facts = OnDemandLocalFacts()
+        compose.setContent {
+            MaterialTheme {
+                SessionChangeSheetContent(ContentPack.load(), facts, true,
+                    onClose = {}, onStart = {session,view,done ->
+                        assertTrue(session.actual.isEmpty())
+                        assertNull(SessionChange.startRefusal(ContentPack.load(),facts,view,session,false))
+                        accepted=view;done(true,null)
+                    }, now={now},
+                    initialState=OnDemandConversationState(kind=SessionKind.STRENGTH,minutes=23,startedAt=now,
+                        focus=SessionFocus.UPPER_BODY,sessionEquipment=setOf("dumbbells")))
+            }
+        }
+        compose.waitUntil(10_000) {compose.onAllNodesWithTag("session-change-start").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("session-equipment-dumbbells").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("session-change-focus-UPPER_BODY").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("session-change-start").performScrollTo().performClick()
+        val request=accepted!!.consultation.proposal.request
+        assertEquals(23,request.minutes)
+        assertEquals(SessionFocus.UPPER_BODY,request.focus)
+        assertEquals(setOf("dumbbells"),request.sessionEquipment)
+        assertFalse(request.bodyweightOnly)
+        assertTrue(accepted!!.consultation.proposal.plan!!.plan.steps.any {it.load.equipment=="dumbbells"})
+        assertTrue(facts.storedEquipment.isEmpty())
+    }
 }

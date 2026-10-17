@@ -41,7 +41,8 @@ class OutdoorOutingHost2027Test {
             }
             val map = compose.onNodeWithTag("map-gestures")
             println("CONVERGENCE_ROBOLECTRIC planner_open_ms="+(System.nanoTime()-opened)/1_000_000)
-            compose.onNodeWithText("+").performClick()
+            openOutdoorPlannerForTest(compose)
+            compose.onNodeWithContentDescription("Zoomer").performClick()
             val before = map.fetchSemanticsNode()
             fun zoom(): String = compose.onNodeWithTag("map-gestures").fetchSemanticsNode().config[SemanticsProperties.StateDescription].substringBefore(" ·")
             val initial = zoom()

@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -90,13 +92,13 @@ internal fun OutdoorShell2027(
     actions: (@Composable () -> Unit)? = null,
 ) {
     val density = LocalDensity.current
-    val motion = rememberForegroundMotion()
+    val motion = rememberSportMotion() && rememberForegroundMotion()
     var sheetHeight by remember { mutableStateOf(0.dp) }
     BoxWithConstraints(modifier.fillMaxSize().testTag("outdoor-shell")) {
         val full = maxHeight * .94f
         val half = maxHeight * .56f
         map(Modifier.fillMaxSize(), PaddingValues(bottom = sheetHeight))
-        AnimatedVisibility(sheet != OutdoorSheet.FULL, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(sheet != OutdoorSheet.FULL, Modifier.fillMaxSize(), enter = if(motion) fadeIn() else EnterTransition.None, exit = if(motion) fadeOut() else ExitTransition.None) {
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
                 topStart?.let { Box(Modifier.align(Alignment.TopStart).padding(16.dp)) { it() } }
                 Column(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = sheetHeight + 16.dp),

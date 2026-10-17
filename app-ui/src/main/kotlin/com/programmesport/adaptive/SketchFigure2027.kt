@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import kotlin.collections.getValue
 import androidx.compose.ui.geometry.Offset
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.AnatomyV2

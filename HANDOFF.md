@@ -1,21 +1,15 @@
-# Work terminé — transmission définitive à Cursor, 12 octobre 2026
+# Work — convergence finale Android, 17 octobre 2026
 
-Sur instruction du propriétaire, **Cursor est désormais l'unique responsable de l'assemblage Android**. Work cesse les développements, tests et intégrations.
+**Mandat actuel : Work est responsable exclusif de l'intégration finale, de la qualification consolidée et des APK Preview**, sur décision explicite du propriétaire du 17 octobre. Cursor reste développeur Android spécialisé ; Claude porte l'Experience, Mistral le moteur Sport, Grok les calculs Outdoor.
 
-Passation complète : [WORK-FINAL-HANDOFF-CURSOR-20261012](docs/WORK-FINAL-HANDOFF-CURSOR-20261012.md), commit documentaire `ca4105a48a422589954b146c421f92b1d22644ee`.
-Base technique et preuves avant transmission : `c761a0f0d7fb7a714a8a75ee1b3cce5ad560f7dc`.
-[HEAD final réel](https://github.com/paulhug/programme-sport/commits/chatgpt/samsung-health-android-043), branche exclusive Work conservée.
+Branche : `work/convergence-preview-20261017`, [PR #90](https://github.com/paulhug/programme-sport/pull/90). Base vérifiée #88 ; raccord final #86 intégré sans réappliquer #84. Santé #87 et synchronisation Samsung préservées.
 
-73 fichiers locaux utiles vérifiés : 65 identiques ; huit variantes anciennes/formatage, aucun code inédit utile identifié. 103 originaux locaux conformes au manifeste publié. Aucun reset/écrasement ni perte revendiquée.
-La passation donne commits, sources Samsung/HC/synchronisation/persistance, contrats, tests, rapports, limites et commandes de reprise complète.
+Code de portage publié : `2d33ecf5ee566054c1ea5c222a4a7de477a599b1` ; corrections de qualification suivantes référencées dans la PR. [État consolidé, périmètre et niveaux de preuve](docs/evidence/work/CONVERGENCE-PREVIEW-20261017.md).
 
-K/Q/U : preuves ART ciblées conservées, **pas un gate unique du dernier HEAD ni une validation Galaxy**. R : 25 exécutions Robolectric / 21 méthodes ; T : 6 JVM transport. U run38186049124 vert, deux cartes ART sur source cb3cb912.
-SPORT-S-01/02 et GEO-S-01 restent ouverts ; PR lab #4/#3 brouillons, moteurs non adoptés.
-Claude023b590 reporté sélectivement ; contrats moteurs candidats. Santé froide/performance, GPU/GPS/Galaxy, privé dense, Gemma réel, TalkBack, disque résiduel et SEC-O2 restent ouverts.
+Sport47B, matériel/type/durée, Assistant, registre d'illustrations L-CL-22, hôte carte d'abord et durée Outdoor portés sélectivement. Qualification élargie avec AAR Samsung et lint Preview en cours. Version inchangée : aucune nouvelle APK ni signature à ce checkpoint. Samsung demeure à `4ea29a54d0c8e1d97bb1565d6cbb7b9a6e5c328f` tant que la qualification préalable n'est pas acquise.
 
-Registres et historiques conservés : [cycle](docs/WORK-CYCLE-2027-20261011.md), [intégration](docs/WORK-INTEGRATION-REGISTER-20261011.md), [transferts proposés](docs/WORK-TRANSFER-PROPOSAL-20261011.md), [originaux](docs/evidence/resume-2027-20261011/ORIGINAL-ARTIFACTS.json).
-Les anciennes prochaines actions attribuées à Work sont supersédées par cette cessation explicite ; elles servent de contexte pour Cursor.
+Dernière livraison utilisateur vérifiée dans Actions : Run87 `38641952902`, source `a54f85745a0cc31a20a7e96987516532bdfcf8ed` ; les preuves de recette 0.47 viennent du propriétaire. Cette convergence n'est ni testée Galaxy ni acceptée.
 
-APK utilisateur inchangée :0.46.0/code56, Run65 38052466440, source eaa99df1581ff53c330272ed6ce73743764cc882.
-Aucune nouvelle APK/Release/clé/permission/CI ; aucune fusion main ni modification des branches partenaires.
-**Mission Work terminée.**
+Préserver identité, clé historique, données, tombstones, sources/dates, consentements et branches partenaires. `osm-topology-lab` et l'enregistrement G47 restent exclus, sans annonce de disponibilité. Aucun GPS de fond ajouté. Suite : qualification, candidate figée, intégration autorisée Samsung, un seul APK Preview signé par la chaîne historique après ses gates.
+
+La passation du 12 octobre reste une preuve historique, pas le mandat actif : [ancienne transmission](docs/WORK-FINAL-HANDOFF-CURSOR-20261012.md).

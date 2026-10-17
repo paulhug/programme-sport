@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import kotlin.collections.getValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
