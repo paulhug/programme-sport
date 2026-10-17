@@ -337,9 +337,10 @@ object PullUp : ExerciseMotion {
         FaultKind.KIPPING -> solve(phase, legs = Legs(deg(42f), deg(118f)))
         // Demi-répétition : la montée s'arrête menton sous la barre.
         FaultKind.HALF_REP_PULL -> solve(minOf(phase, 0.5f))
-        // Menton tendu vers la barre : même corps, poitrine encore basse ; seuls le cou, qui part en avant, et la tête, qui
-        // bascule en arrière, poussent le menton vers la barre (jamais une tête simplement renversée vers le mur).
-        FaultKind.HEAD_FORWARD_CHIN -> solve(phase, neckD = deg(52f), headD = deg(-26f))
+        // Menton tendu vers la barre : même corps, poitrine encore basse ; le cou part en avant et la tête bascule : le menton
+        // avance d'environ 3 cm et monte d'environ 3 cm vers la barre, sans la toucher. Avec un cou d'un seul segment, la tête
+        // ne peut pas monter : c'est le menton qui le dit (revue L-CL-23 : à 52°, le menton ne bougeait presque pas).
+        FaultKind.HEAD_FORWARD_CHIN -> solve(phase, neckD = deg(35f), headD = deg(-32f))
         else -> null
     }
     override fun faultTracked(kind: FaultKind, phase: Float): Vec? = null

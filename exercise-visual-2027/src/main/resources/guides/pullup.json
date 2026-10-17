@@ -160,7 +160,7 @@
     },
     {
       "id": "err-chin", "titleFr": "Menton tendu vers la barre", "region": "HEAD", "stages": ["CONCENTRIC", "TOP_PAUSE"], "severity": "CORRECT", "fault": "HEAD_FORWARD_CHIN", "moment": 0.4,
-      "seeFr": "La tête part en avant et vers le haut pour « passer » la barre, alors que la poitrine reste basse.",
+      "seeFr": "Le cou avance et la tête bascule en arrière : le menton monte vers la barre pour la « passer », alors que la poitrine reste basse.",
       "riskFr": "Nuque en tension et répétition raccourcie.",
       "fixFr": "Monter la poitrine vers la barre ; la tête suit le corps."
     },
