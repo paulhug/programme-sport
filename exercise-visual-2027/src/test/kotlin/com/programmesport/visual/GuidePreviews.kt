@@ -93,6 +93,29 @@ object GuidePreviews {
                 val gap = -rel.x - ProfileBody.TORSO.back(rel.y / Bones.TRUNK) - Equipment2027.BAR_R
                 println(String.format(java.util.Locale.ROOT, "  barre : %.1f le long du tronc (C7 %.1f), écart au dos %.1f", rel.y, Bones.NECK_BASE.y, gap))
             }
+            if (m === PullUp) {
+                // Dégagement tête–barre (la barre traverse toute la largeur : un recouvrement de profil est une collision).
+                val painter = FigurePainter(a.taxonomy, com.programmesport.anatomy.AnatomyPalette2027.of(AnatomyTheme.LIGHT))
+                val bar = m.landmark(com.programmesport.visual.guide.Anchor.BAR, m.pose(0f), 0f)!!
+                fun clearance(p: Pose): Float {
+                    val ops = mutableListOf<com.programmesport.anatomy.DrawOp>()
+                    painter.paint(p, emptyMap(), FigureStyle(fibers = false), ops, parts = setOf(BodyPart.HEAD))
+                    val pts = ops.mapNotNull { (it as? com.programmesport.anatomy.DrawOp.FillPath)?.path }.flatMap { path -> path.commands.flatMap { c -> when (c) {
+                        is com.programmesport.anatomy.PathCommand.MoveTo -> listOf(Vec(c.x, c.y))
+                        is com.programmesport.anatomy.PathCommand.LineTo -> listOf(Vec(c.x, c.y))
+                        is com.programmesport.anatomy.PathCommand.CubicTo -> listOf(Vec(c.x, c.y))
+                        else -> emptyList()
+                    } } }
+                    return pts.minOf { (it - bar).length } - 10f
+                }
+                val parts = m.phases.map { "${it.labelFr} ${String.format(java.util.Locale.ROOT, "%.1f", clearance(m.pose(it.at)))}" } +
+                    com.programmesport.visual.guide.Guides.of(m.exerciseId)!!.let { g -> val tl = com.programmesport.visual.explorer.RepTimeline.of(g)
+                        g.errors.filter { it.fault != null }.map { e -> val at = tl.at(tl.momentOf(e.stages, e.moment)!!).rigPhase
+                            "${e.fault} ${String.format(java.util.Locale.ROOT, "%.1f", clearance(m.faultPose(e.fault!!, at)!!))}" } }
+                println("  dégagement tête–barre (unités, < 0 = collision) : " + parts.joinToString(" ; "))
+                val (worstAt, worst) = (0..80).map { it / 80f }.map { t -> t to clearance(m.pose(t)) }.minBy { it.second }
+                println(String.format(java.util.Locale.ROOT, "  sur toute la répétition : %.1f au plus près, à la phase %.3f", worst, worstAt))
+            }
             // Raccourci perspectif le plus fort du bras proche sur tout le geste (le dessin le borne à 0,15 de l'os).
             val (at, scale) = (0..40).map { it / 40f }.map { t -> t to m.pose(t).let { (it.elbow(Near.NEAR) - it.shoulder).length / Bones.UPPER_ARM } }.minBy { it.second }
             println(String.format(java.util.Locale.ROOT, "  bras proche le plus raccourci : %.2f de l'os à %.3f", scale, at))
