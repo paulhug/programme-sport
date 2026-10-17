@@ -40,6 +40,16 @@ fixes ni historique GPS n'est conservé. Android reste responsable de ses fourni
 Tests synthétiques couvrant ces frontières et audit de l'APK final sont exigés ; ils ne prouvent
 pas l'enforcement des fournisseurs OEM, la précision terrain, le GPU ni la batterie Galaxy.
 
+## Extension Outdoor autorisée — 18 octobre 2026
+
+La mission propriétaire autorise désormais une trace persistante, distincte de l’ancien consentement à la position éphémère. Le démarrage et la reprise passent par une confirmation dédiée puis les permissions Android. Un service privé `location` de premier plan, lancé depuis l’application visible, reçoit les positions ; il n’est ni exporté, ni sticky, ni démarré au boot. Aucune permission ACCESS_BACKGROUND_LOCATION. Pause/fin/retrait d’autorisation retirent les callbacks ; l’arrêt du processus impose une reprise volontaire et laisse la période manquante inconnue.
+
+Les points, exclusions et marques sont dans noBackupFilesDir/outdoor-recordings, chiffrés AES-GCM avec une clé locale Keystore distincte des clés de signature. Chaque frame authentifie l’identifiant aléatoire et son rang, puis l’écriture est forcée. Une fin de frame incomplète après interruption peut être exclue ; une corruption authentifiée échoue sans remplacement par un journal vide. Pas de coordonnées dans les noms, logs, notification, Bundle, Assistant ou requêtes réseau. Suppression ciblée confirmée retire le journal complet. La sauvegarde système reste interdite ; ce magasin séparé n’est pas encore inclus dans l’export de sauvegarde général.
+
+L’export GPX en clair exige un choix volontaire de fichier et la protection système existante. Il contient seulement la trace mesurée et conserve ses ruptures, heures et altitudes disponibles. Le lecteur GPX sécurisé existant reste intact. Aucune longueur planifiée n’est transformée en réalisé, aucun trou n’est complété. Les requêtes de tuiles restent bloquées après activation de la position privée jusqu’au consentement dédié ; le service n’appelle aucun routeur, géocodeur ou service d’altitude.
+
+Menaces résiduelles : appareil déjà déverrouillé, clé Keystore indisponible, vol avec exécution sur appareil, épuisement de stockage, coupure avant engagement du dernier point, arrêt système/OEM. Le chiffrement et les scénarios simulés ne valident ni le matériel Keystore, ni le GPS, ni Doze/batterie/Galaxy. Les périodes non écrites ne sont pas garanties et ne sont jamais inventées.
+
 ## Qui peut menacer quoi
 
 | Adversaire | Ce qu'il pourrait viser | Probabilité pour ce produit |

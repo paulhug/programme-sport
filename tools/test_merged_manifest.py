@@ -94,6 +94,19 @@ class MergedManifestPolicyTest(unittest.TestCase):
         self.node.remove(notification)
         self.assertFalse(self.check()['passed'])
 
+    def test_outdoor_recording_is_private_location_only_with_exact_permission(self):
+        original = copy.deepcopy(self.node)
+        recording = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.OutdoorRecordingService')
+        for attr, value in [('exported', 'true'), ('foregroundServiceType', 'health'), ('stopWithTask', 'true')]:
+            old = recording.get(A+attr)
+            recording.set(A+attr, value)
+            self.assertFalse(self.check()['passed'])
+            recording.set(A+attr, old)
+        permission = next(n for n in self.node.findall('uses-permission') if n.get(A+'name') == 'android.permission.FOREGROUND_SERVICE_LOCATION')
+        self.node.remove(permission)
+        self.assertFalse(self.check()['passed'])
+        self.node = original
+
     def test_backup_cleartext_and_deep_link_are_not_silently_accepted(self):
         app = self.node.find('application')
         for name in ['allowBackup', 'usesCleartextTraffic', 'fullBackupContent']:

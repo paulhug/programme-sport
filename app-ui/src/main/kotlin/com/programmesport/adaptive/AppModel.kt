@@ -23,6 +23,11 @@ open class SportApplication : Application() {
 
     val repo by lazy { Repository(createDatabase()) }
     val activeSession by lazy { AndroidSessionRuntime(this) }
+    val outdoorRecordingScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO)
+    protected open fun createOutingStore() = com.programmesport.outing.OutingStore(
+        EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-recordings")))
+    protected open fun createOutdoorRecordingRuntime() = OutdoorRecordingRuntime(createOutingStore())
+    val outdoorRecording by lazy { createOutdoorRecordingRuntime() }
     val sessionPack by lazy { ContentPack.load() }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
 

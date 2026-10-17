@@ -1,16 +1,102 @@
 package com.programmesport.outing
 
+import java.time.Instant
 import com.programmesport.OutingFigures
 import com.programmesport.RouteMath
 import com.programmesport.RunMode
 import com.programmesport.RunningRoute
 import com.programmesport.TravelMode
 
-/** G49 50a70b13: product read-only subset of Grok OutdoorUse.
- * No alternate routing/recorder. Session/offline/GPX APIs are deliberately absent until
- * their real Android storage and lifecycle adapters exist. Missing capability is not a stub.
+/** G49 50a70b13: Grok plan readings and recording session in the Android product.
+ * The Session uses the same ActivityRecorder, backed by the platform's encrypted journal.
+ * Offline, import and CoursePlan APIs remain outside this selective product port.
  */
 object OutdoorUse {
+    data class Activity(
+        val recordedM: Double,
+        val movingMs: Long,
+        val elapsedMs: Long?,
+        val ascentM: Double?,
+        val elevationPartial: Boolean?,
+        val paceSecondsPerKm: Double?,
+        val averageSpeedMps: Double?,
+        val gaps: Set<RecordingRecovery.Gap>,
+        val sampleUses: Map<SampleUse, Int>,
+        /** Affiché à côté, jamais recopié dans [recordedM]. */
+        val plannedM: Double?,
+    )
+
+    class Session(
+        val id: String,
+        val kind: OutdoorKind,
+        val plannedM: Double?,
+        private val journal: OutingStore? = null,
+    ) {
+        private val recorder = ActivityRecorder(id, kind)
+        private val marks = ArrayList<OutingMark>()
+        val phase: RecorderPhase get() = recorder.phase
+        fun summary(): RecordingSummary = recorder.summary()
+        companion object {
+            fun restore(saved: RecordingSummary, marks: List<OutingMark>, plannedM: Double?, journal: OutingStore): Session =
+                Session(saved.id, saved.kind, plannedM, journal).also {
+                    it.recorder.restore(saved.samples, saved.phase, marks)
+                    it.marks.addAll(marks)
+                }
+        }
+
+        fun start(at: Instant) {
+            recorder.start(at)
+            mark(OutingMarkKind.START, at)
+        }
+
+        fun pause(at: Instant) {
+            recorder.pause(at)
+            mark(OutingMarkKind.PAUSE, at)
+        }
+
+        fun resume(at: Instant) {
+            recorder.resume(at)
+            mark(OutingMarkKind.RESUME, at)
+        }
+
+        fun accept(lat: Double, lon: Double, time: Instant, accuracyM: Double?, elevationM: Double?): GpsSample {
+            val sample = recorder.accept(lat, lon, time, accuracyM, elevationM)
+            journal?.appendJournal(id, sample)
+            return sample
+        }
+
+        /** Si l'arrêt arrive pendant une pause, le recorder ferme l'horloge sans marque RESUME inventée. */
+        fun stop(at: Instant): Activity {
+            val saved = recorder.stop(at)
+            mark(OutingMarkKind.STOP, at)
+            journal?.saveRecording(saved)
+            return activity(saved, marks.toList(), plannedM)
+        }
+
+        private fun mark(kind: OutingMarkKind, at: Instant) {
+            val written = OutingMark(kind, at.toEpochMilli())
+            marks += written
+            journal?.appendMark(id, written)
+        }
+    }
+
+    fun activity(saved: RecordingSummary, marks: List<OutingMark> = emptyList(), plannedM: Double? = null): Activity {
+        val recovered = RecordingRecovery.from(saved, marks)
+        return Activity(
+            recovered.distanceM,
+            recovered.movingMs,
+            recovered.elapsedMs,
+            recovered.ascentM,
+            recovered.elevationPartial,
+            recovered.paceSecondsPerKm,
+            recovered.averageSpeedMps,
+            recovered.gaps,
+            saved.samples.groupingBy { it.use }.eachCount(),
+            plannedM,
+        )
+    }
+
+
     data class Plan(
         val distance: OutingFigures.Figure,
         val ascent: OutingFigures.Figure,

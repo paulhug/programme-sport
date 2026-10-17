@@ -1,0 +1,226 @@
+package com.programmesport.outing
+
+import com.programmesport.GeoPoint
+import java.time.Instant
+import kotlinx.serialization.Serializable
+import com.programmesport.RouteMath
+
+@Serializable
+enum class OutdoorKind { RUN, WALK, HIKE, TRAIL, BIKE, MTB, LONG_DISTANCE }
+
+@Serializable
+enum class SampleUse { ACCEPTED, STILL, PAUSED, INVALID, LOW_ACCURACY, OUT_OF_ORDER, DUPLICATE, JUMP, GAP }
+
+@Serializable
+data class GpsSample(
+    val lat: Double,
+    val lon: Double,
+    val timeMs: Long,
+    val accuracyM: Double?,
+    val elevationM: Double?,
+    val use: SampleUse,
+) {
+    override fun toString() = "GpsSample(timeMs=$timeMs, accuracyM=$accuracyM, use=$use, position=<masquée>)"
+}
+
+data class RecordingSummary(
+    val id: String,
+    val kind: OutdoorKind,
+    val phase: RecorderPhase,
+    val distanceM: Double,
+    val movingMs: Long,
+    val elapsedMs: Long,
+    val averageSpeedMps: Double?,
+    val instantSpeedMps: Double?,
+    val paceSecondsPerKm: Double?,
+    val ascentM: Double?,
+    val descentM: Double?,
+    val elevationPartial: Boolean,
+    val samples: List<GpsSample>,
+)
+
+@Serializable
+enum class RecorderPhase { IDLE, RECORDING, PAUSED, STOPPED }
+
+/**
+ * Enregistrement volontaire. Aucune position n'est demandée tant que [start] n'a pas été appelé.
+ * Les échantillons refusés restent dans la trace brute. Ils ne comptent pas dans la distance.
+ * Les heures sont des instants : un changement de fuseau ne change pas la durée.
+ */
+class ActivityRecorder(val id: String, val kind: OutdoorKind) {
+    var phase: RecorderPhase = RecorderPhase.IDLE
+        private set
+    private val samples = ArrayList<GpsSample>()
+    private var distanceM = 0.0
+    private var movingMs = 0L
+    private var elapsedMs = 0L
+    private var ascent = 0.0
+    private var descent = 0.0
+    private var climbPairs = 0
+    private var missingClimb = 0
+    private var lastAccepted: GpsSample? = null
+    private var lastInstantSpeed: Double? = null
+    private var startedMs: Long? = null
+    private var stoppedMs: Long? = null
+    private var breakAnchor = false
+    private val pauses = ArrayList<LongRange>()
+    private var pauseOpenedAt: Long? = null
+
+    fun start(at: Instant) {
+        check(phase == RecorderPhase.IDLE)
+        phase = RecorderPhase.RECORDING
+        startedMs = at.toEpochMilli()
+    }
+
+    fun pause(at: Instant) {
+        check(phase == RecorderPhase.RECORDING)
+        phase = RecorderPhase.PAUSED
+        pauseOpenedAt = at.toEpochMilli()
+    }
+
+    fun resume(at: Instant) {
+        check(phase == RecorderPhase.PAUSED)
+        val opened = pauseOpenedAt
+        if (opened != null) pauses += opened..at.toEpochMilli()
+        pauseOpenedAt = null
+        phase = RecorderPhase.RECORDING
+        lastAccepted = null
+        breakAnchor = true
+    }
+
+    fun stop(at: Instant): RecordingSummary {
+        check(phase == RecorderPhase.RECORDING || phase == RecorderPhase.PAUSED)
+        if (phase == RecorderPhase.PAUSED) resume(at)
+        phase = RecorderPhase.STOPPED
+        stoppedMs = at.toEpochMilli()
+        val start = startedMs ?: at.toEpochMilli()
+        elapsedMs = at.toEpochMilli() - start
+        return summary()
+    }
+
+    fun accept(lat: Double, lon: Double, time: Instant, accuracyM: Double?, elevationM: Double?): GpsSample {
+        check(phase == RecorderPhase.RECORDING || phase == RecorderPhase.PAUSED)
+        val point = GeoPoint(lat, lon, elevationM)
+        val use = classify(point, time.toEpochMilli(), accuracyM)
+        val sample = GpsSample(lat, lon, time.toEpochMilli(), accuracyM, elevationM, use)
+        samples += sample
+        startedMs?.let { elapsedMs = time.toEpochMilli() - it }
+        when (use) {
+            SampleUse.GAP -> breakAnchor = true
+            SampleUse.ACCEPTED, SampleUse.STILL -> {
+                if (breakAnchor) {
+                    lastAccepted = sample
+                    breakAnchor = false
+                    lastInstantSpeed = null
+                } else apply(sample, use)
+            }
+            else -> Unit
+        }
+        return sample
+    }
+
+    fun summary(): RecordingSummary {
+        val movingM = distanceM
+        val speed = if (movingMs > 0) movingM / (movingMs / 1000.0) else null
+        val pace = if (kind == OutdoorKind.BIKE || kind == OutdoorKind.MTB || kind == OutdoorKind.LONG_DISTANCE || movingM < 50.0 || movingMs <= 0) {
+            null
+        } else movingMs / 1000.0 / (movingM / 1000.0)
+        return RecordingSummary(
+            id, kind, phase, distanceM, movingMs, elapsedMs, speed, lastInstantSpeed, pace,
+            if (climbPairs == 0) null else ascent,
+            if (climbPairs == 0) null else descent,
+            missingClimb > 0,
+            samples.toList(),
+        )
+    }
+
+    fun restore(saved: List<GpsSample>, savedPhase: RecorderPhase = RecorderPhase.RECORDING, marks: List<OutingMark> = emptyList()) {
+        check(phase == RecorderPhase.IDLE || phase == RecorderPhase.RECORDING)
+        if (phase == RecorderPhase.IDLE) {
+            phase = RecorderPhase.RECORDING
+            startedMs = marks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs ?: saved.firstOrNull()?.timeMs
+        }
+        var previousTime = Long.MIN_VALUE
+        saved.forEach { sample ->
+            if (marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) && it.timeMs >= previousTime && it.timeMs <= sample.timeMs }) {
+                breakAnchor = true
+            }
+            previousTime = sample.timeMs
+            samples += sample
+            when (sample.use) {
+                SampleUse.GAP, SampleUse.PAUSED -> {
+                    breakAnchor = true
+                    lastInstantSpeed = null
+                }
+                SampleUse.ACCEPTED, SampleUse.STILL -> {
+                    if (breakAnchor || lastAccepted == null) {
+                        lastAccepted = sample
+                        breakAnchor = false
+                        lastInstantSpeed = null
+                    } else apply(sample, sample.use)
+                }
+                else -> Unit
+            }
+        }
+        val first = saved.firstOrNull()?.timeMs
+        val last = saved.lastOrNull()?.timeMs
+        if (first != null && last != null && last >= first) elapsedMs = last - first
+        phase = savedPhase
+        if (savedPhase == RecorderPhase.PAUSED) {
+            pauseOpenedAt = marks.lastOrNull { it.kind == OutingMarkKind.PAUSE }?.timeMs
+        }
+    }
+
+    private fun classify(point: GeoPoint, timeMs: Long, accuracyM: Double?): SampleUse {
+        if (!point.valid()) return SampleUse.INVALID
+        if (phase == RecorderPhase.PAUSED) return SampleUse.PAUSED
+        if (accuracyM != null && (!accuracyM.isFinite() || accuracyM !in 0.0..40.0)) return SampleUse.LOW_ACCURACY
+        if (breakAnchor) return SampleUse.ACCEPTED
+        val previous = lastAccepted ?: return SampleUse.ACCEPTED
+        if (timeMs < previous.timeMs) return SampleUse.OUT_OF_ORDER
+        val dt = (timeMs - previous.timeMs) / 1000.0
+        val step = RouteMath.distance(GeoPoint(previous.lat, previous.lon), GeoPoint(point.lat, point.lon))
+        if (dt <= 2.0 && step < 1.0) return SampleUse.DUPLICATE
+        if (dt > 30.0) return SampleUse.GAP
+        if (dt > 0 && step / dt > capMps(kind)) return SampleUse.JUMP
+        if (step < 3.0 || dt == 0.0 || step / dt < 0.4) return SampleUse.STILL
+        return SampleUse.ACCEPTED
+    }
+
+    private fun apply(sample: GpsSample, use: SampleUse) {
+        val previous = lastAccepted
+        lastAccepted = sample
+        if (previous == null || use == SampleUse.STILL) {
+            lastInstantSpeed = null
+            return
+        }
+        val dtMs = sample.timeMs - previous.timeMs
+        val dt = dtMs / 1000.0
+        val step = RouteMath.distance(GeoPoint(previous.lat, previous.lon), GeoPoint(sample.lat, sample.lon))
+        distanceM += step
+        movingMs += dtMs
+        val speed = if (dt > 0) step / dt else null
+        lastInstantSpeed = if (
+            speed != null && sample.accuracyM != null && sample.accuracyM <= 15.0 && dt in 1.0..8.0 && speed <= capMps(kind)
+        ) speed else null
+        val ea = previous.elevationM
+        val eb = sample.elevationM
+        if (ea == null || eb == null) missingClimb += 1
+        else {
+            val d = eb - ea
+            if (d > 0) ascent += d else descent -= d
+            climbPairs += 1
+        }
+    }
+
+    companion object {
+        fun capMps(kind: OutdoorKind): Double = when (kind) {
+            OutdoorKind.WALK -> 3.0
+            OutdoorKind.HIKE -> 4.0
+            OutdoorKind.RUN, OutdoorKind.TRAIL -> 12.0
+            OutdoorKind.MTB -> 20.0
+            OutdoorKind.BIKE, OutdoorKind.LONG_DISTANCE -> 28.0
+        }
+    }
+}
+

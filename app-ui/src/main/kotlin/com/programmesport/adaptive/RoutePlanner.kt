@@ -58,6 +58,10 @@ internal fun RoutePlannerScreen(
     val planReading = selectedPlanReading?.takeIf { it.first == state.selected }?.second
     val offline by offlineController.state.collectAsStateWithLifecycle()
     val location = rememberOutdoorLocationSession()
+    val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
+    val recordingState by recordingRuntime.state.collectAsStateWithLifecycle()
+    val recordingPosition by recordingRuntime.position.collectAsStateWithLifecycle()
+    val visiblePosition=if(recordingState.phase==OutdoorRecordingPhase.RECORDING) recordingPosition else location.state
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
@@ -75,6 +79,9 @@ internal fun RoutePlannerScreen(
     var liveTilesConsent by remember { mutableStateOf(false) }
     // Stopping GPS doesn't make the retained camera centre public again.
     var privateViewport by remember { mutableStateOf(false) }
+    LaunchedEffect(recordingState.phase) {
+        if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true;liveTilesConsent=false}
+    }
     var progress by remember(state.selected, location.state, trackingRoute) { mutableStateOf<OutdoorRouteProgress?>(null) }
     LaunchedEffect(state.selected,location.state,trackingRoute) {
         if(trackingRoute)progress=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -310,7 +317,7 @@ internal fun RoutePlannerScreen(
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
-                    location=location.state,locationEnabled=location.requested,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
+                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
                     acquisitionProbe=location.acquisitionProbe,
                     onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
                         { liveTilesConsent = true; online = true }
@@ -319,7 +326,8 @@ internal fun RoutePlannerScreen(
                     bare = !outingVisible,
                     controls = mapControls,
                     optionsExtra = {
-                        OutdoorLocationControls(location.state,location.requested,
+                        if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
+                        else OutdoorLocationControls(location.state,location.requested,
                             onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
                             onStop={trackingRoute=false;showingOuting=false;liveTilesConsent=false;location.stop()},
                             onRetry=location.retry,progress=progress,
@@ -353,6 +361,8 @@ internal fun RoutePlannerScreen(
         }
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
+                OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
+                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()})
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     travelModes.forEach { (key, label) ->
                         FilterChip(

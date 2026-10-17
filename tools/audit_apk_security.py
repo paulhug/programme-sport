@@ -100,6 +100,7 @@ def manifest_checks(manifest):
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
+        'android.permission.FOREGROUND_SERVICE_LOCATION',
         'android.permission.POST_NOTIFICATIONS',
         'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'} | {
@@ -116,9 +117,8 @@ def manifest_checks(manifest):
             'WHEELCHAIR_PUSHES', 'HEALTH_DATA_HISTORY']}
     permissions = [n['attrs'].get('name') for n in manifest['children'] if n['tag'].startswith('uses-permission')]
     check('permissions_allowlist', set(permissions) == allowed_permissions, permissions)
-    check('outdoor_foreground_only_no_wifi', not set(permissions) & {
-        'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE',
-        'android.permission.FOREGROUND_SERVICE_LOCATION'}, permissions)
+    check('outdoor_no_background_permission_or_wifi', not set(permissions) & {
+        'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE'}, permissions)
     custom = [n['attrs'] for n in manifest['children'] if n['tag'] == 'permission']
     check('internal_receiver_signature_permission', len(custom) == 1 and custom[0].get('name') == own_permission and int(custom[0].get('protectionLevel', '0'), 16) == 2, custom)
     # API 34+ uses framework Health Connect. The legacy SDK callback is removed.
@@ -150,7 +150,13 @@ def manifest_checks(manifest):
         'name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
         'value': 'User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording.'}], subtype)
     foreground = [n['attrs'].get('name') for n in components if n['attrs'].get('foregroundServiceType')]
-    check('no_other_foreground_service_type', foreground == ['com.programmesport.adaptive.ActiveSessionService'], foreground)
+    check('no_unreviewed_foreground_service_type', sorted(foreground) == sorted([
+        'com.programmesport.adaptive.ActiveSessionService', 'com.programmesport.adaptive.OutdoorRecordingService']), foreground)
+    recording = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.OutdoorRecordingService']
+    check('outdoor_recording_private_location_only', len(recording) == 1 and recording[0]['tag'] == 'service' and
+          recording[0]['attrs'].get('exported') == 'false' and recording[0]['attrs'].get('stopWithTask') == 'false' and
+          recording[0]['attrs'].get('foregroundServiceType') in {'location', '0x8', '0x00000008'},
+          [n['attrs'] for n in recording])
     legacy = [n['attrs'] for n in components if n['attrs'].get('name') == 'androidx.health.platform.client.impl.sdkservice.HealthDataSdkService']
     check('legacy_health_callback_absent', not legacy, legacy)
     unused_work = [n['attrs'].get('name') for n in components if n['attrs'].get('name') in {
