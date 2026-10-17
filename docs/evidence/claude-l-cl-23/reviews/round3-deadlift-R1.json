@@ -1,0 +1,108 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "Départ au sol",
+   "ok": true,
+   "issues": [
+    "Posture juste et conforme à la légende : barre au-dessus du milieu du pied (barre x≈652 px, milieu du pied ≈658-661), hanches plus hautes que les genoux et plus basses que les épaules, dos plat (24°) avec courbure lombaire naturelle, épaules environ 3 cm devant la barre, bras verticaux et tendus, pieds à plat, disques au sol. Ce n'est pas un départ en squat.",
+    "Écart tibia-barre résiduel : le gréement donne encore 1 à 2 cm et l'image montre environ 0 à 1 cm. C'est invisible à la taille de l'app (l'avant-bras masque la zone) et cohérent avec « tibias proches », mais pas tout à fait avec le « jusqu'à ce que les tibias touchent la barre » de la consigne.",
+    "Regard un peu plus plongeant (sol vers 1,5 m) que les « 2 à 3 m devant » ; la nuque reste dans l'axe du dos, sans extension."
+   ]
+  },
+  {
+   "phase": "Passage des genoux",
+   "ok": true,
+   "issues": [
+    "Juste : la barre arrive au niveau de la rotule, au contact de l'avant du genou. Le genou est derrière le centre de la barre (environ 6 cm), les tibias sont presque verticaux, la barre reste à l'aplomb du milieu du pied, les bras sont tendus, le dos plat et la tête dans l'axe.",
+    "Léger écart avec « hanches et épaules montent ensemble » : entre le sol et le genou, les épaules montent d'environ 100 px et les hanches d'environ 50 px, si bien que le buste se redresse de 8 à 10°. C'est l'inverse de la faute « hanches qui montent seules », donc sans danger pédagogique, mais pas tout à fait « ensemble »."
+   ]
+  },
+  {
+   "phase": "Verrouillage",
+   "ok": true,
+   "issues": [
+    "Juste : debout, hanches et genoux tendus, épaules au-dessus des hanches, sans haussement ni renversement. La cambrure lombaire est naturelle (creux d'environ 15 px), pas d'hyperextension. Tête neutre, regard devant, barre à l'aplomb du milieu du pied, contre le haut des cuisses, bras légèrement inclinés vers l'avant (épaules environ 10 cm derrière la barre), ce qui est réaliste.",
+    "Le centre de la barre est sur la surface de la cuisse : au plus environ 1 cm du tube « entre » dans la cuisse, et c'est caché par le moyeu. Rien de perceptible."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "bar_away_from_legs",
+   "ok": false,
+   "issues": [
+    "L'erreur nommée se lit bien : montrée à l'étape « Passage des genoux », seuls les bras partent en avant et la barre (point rouge et disque en pointillé) se retrouve environ 11 cm devant les genoux, au-dessus de l'avant-pied. Le corps reste identique, ce qui isole bien le placement de la barre.",
+    "Mais pas « seulement elle » : le bras rouge proche est encore cassé au coude. Le bras est incliné d'environ 6° et l'avant-bras d'environ 20°, soit une flexion de 12 à 15°, au-dessus du seuil « bras tendus » de 7° du dossier. Cette flexion fournit à peu près 40 % du déplacement de la main. Or quand la barre s'éloigne, le bras reste tendu et pivote depuis l'épaule. Le dessin mêle donc à l'erreur une flexion de coude, contraire à la consigne « les bras sont des câbles ». Ça n'enseigne pas un geste juste faux, mais ça brouille la cause de l'erreur."
+   ]
+  },
+  {
+   "fault": "hips_shoot_up",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit bien : montrée au décollage (posture de base intermédiaire, barre environ 11 cm au-dessus du sol), la barre rouge reste exactement au même endroit et les hanches montent d'environ 13 cm en reculant un peu. Les genoux se tendent, le buste se couche (environ 15° au lieu d'environ 30°) et la tête suit le buste, tandis que dos plat, pieds et bras tendus restent inchangés. C'est fidèle à « les jambes se tendent mais la barre et les épaules restent en bas ».",
+    "Exagération mineure : le genou rouge part environ 9 à 10 cm derrière la cheville (tibia incliné en arrière d'environ 16°, au-delà de la verticale). Du coup, un écart barre-tibia d'environ 9 cm apparaît en plus. En réalité, le tibia revient plutôt à la verticale."
+   ]
+  },
+  {
+   "fault": "lockout_hyperextension",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit bien : montrée au verrouillage, le bassin avance d'environ 13 cm et le buste se renverse d'environ 20 à 25° derrière les hanches, tête rejetée en arrière. La barre reste contre les cuisses avancées (environ 6 cm derrière la pointe des orteils, plus au-delà) et les bras pendent vers l'avant de façon cohérente.",
+    "Détail secondaire : la jambe rouge proche est un peu déverrouillée (cuisse verticale, tibia penché vers l'avant, environ 10° de flexion de plus que la posture juste). Ça accompagne naturellement « le bassin part en avant », mais ce n'est pas strictement la seule erreur montrée. Le renversement reste appuyé, tout en restant lisible."
+   ]
+  }
+ ],
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Cohérente avec le profil, sans geste faux. Vue de face : prise juste à l'extérieur des genoux, pieds largeur de hanches, genoux dans l'axe des pieds (sans valgus), barre au sol, puis au genou, puis en haut des cuisses. Trajectoire de barre verticale (pointillé). Vue trois-quarts : barre près des tibias, puis aux genoux, puis contre les cuisses ; dos plat, bras tendus.",
+   "Mineur : la silhouette fantôme de la posture finale, superposée aux étapes 1 et 2, encombre un peu la lecture. Le mannequin est abstrait (tête en boule, orientation du regard illisible), ce qui est acceptable pour un prototype."
+  ]
+ },
+ "consistency": {
+  "name": "Cohérent : « Soulevé de terre à la barre », barre olympique avec disques de 45 cm au sol.",
+  "instructions": "Cohérentes dans l'ensemble : barre au milieu du pied, prise extérieure, hanches entre genoux et épaules, dos plat, épaules un peu devant, bras tendus, trajectoire droite, fin debout sans renversement. Écarts mineurs : tibias proches mais pas tout à fait au contact (1 à 2 cm selon le gréement), regard un peu plongeant, buste qui se redresse légèrement entre le sol et les genoux. La descente (étape écrite 4) n'est pas illustrée, ce qui est normal pour un guide en 3 étapes.",
+  "view": "Profil, figure tournée vers la droite, conforme ; même échelle et même position de pieds dans les trois étapes, barre à x constant.",
+  "muscles": "Conformes : rouge sur fessiers, ischio-jambiers, quadriceps et érecteurs lombaires ; orange sur grand dorsal et trapèze supérieur ; jaune sur fléchisseurs de l'avant-bras et abdominaux. Les adducteurs (orange) sont peu ou pas visibles de profil, ce qui n'est pas une erreur.",
+  "captions": "Les légendes « Départ au sol », « Passage des genoux » et « Verrouillage » correspondent aux images et sont dans le bon ordre. Les légendes des erreurs correspondent aux postures rouges ; les réserves sont détaillées dans « faults »."
+ },
+ "prior": [
+  {
+   "defect": "Ordre des phases inversé (0.47)",
+   "fixed": true,
+   "note": "Ordre correct : sol, puis genoux, puis verrouillage. La barre monte de 810 à 711 puis à 535 px sur une verticale constante."
+  },
+  {
+   "defect": "Genoux devant la barre au passage des genoux, départ en squat (0.47)",
+   "fixed": true,
+   "note": "Au passage des genoux, le genou est derrière le centre de la barre et le tibia presque vertical. Au départ, les hanches sont nettement au-dessus des genoux, le buste à 24° et les épaules devant la barre : ce n'est plus un squat."
+  },
+  {
+   "defect": "Cou en extension (0.47)",
+   "fixed": true,
+   "note": "Tête dans l'axe du dos au sol et aux genoux (légèrement fléchie, regard au sol), neutre au verrouillage."
+  },
+  {
+   "defect": "Barre dans l'épaisseur des cuisses au verrouillage (tour 1)",
+   "fixed": true,
+   "note": "Le centre de la barre est sur la surface avant de la cuisse. Au plus environ 1 cm du tube pénètre, caché par le moyeu : imperceptible."
+  },
+  {
+   "defect": "« Barre qui s'éloigne » obtenue par un coude plié, écart faible (tour 1)",
+   "fixed": false,
+   "note": "Partiellement corrigé : l'écart est maintenant net (environ 11 cm devant les genoux). Mais le coude rouge reste fléchi d'environ 12 à 15° (plus que le seuil de 7°) et fournit environ 40 % du déplacement de la main, au lieu d'un bras tendu qui pivote à l'épaule."
+  },
+  {
+   "defect": "« Verrouillage en arrière » exagéré, barre au-delà des orteils (tour 2)",
+   "fixed": true,
+   "note": "La barre rouge est désormais environ 6 cm derrière la pointe des orteils. Le renversement (environ 20 à 25°) reste appuyé mais lisible ; il reste un léger déverrouillage du genou, signalé dans « faults »."
+  },
+  {
+   "defect": "Tibias à 1–2 cm de la barre au départ (tours 1 et 2)",
+   "fixed": false,
+   "note": "Le gréement indique toujours 1 à 2 cm ; à l'image l'écart vaut environ 0 à 1 cm, masqué par l'avant-bras et imperceptible à la taille de l'app. Sans conséquence pédagogique (« tibias proches »), mais le contact demandé par la consigne n'est pas strictement atteint."
+  }
+ ],
+ "summary": "Les trois étapes de profil sont justes et enseignent le bon geste : barre au milieu du pied sur une ligne verticale, départ en charnière (pas en squat), barre au contact du genou puis des cuisses, verrouillage debout sans renversement, tête dans l'axe. La 3D est cohérente avec le profil. Les trois erreurs sont reconnaissables. Il reste des défauts de dessin qui n'enseignent rien de faux. Dans « barre qui s'éloigne », le bras rouge est encore fléchi au coude d'environ 12 à 15° : la faute du tour 1 n'est corrigée qu'en partie. Dans « se pencher en arrière », le genou rouge est un peu déverrouillé. Dans « hanches qui montent seules », le tibia rouge recule au-delà de la verticale. S'y ajoutent un écart tibia-barre résiduel au départ (1 à 2 cm selon le gréement, invisible à la taille de l'app) et un buste qui se redresse légèrement entre le sol et les genoux. Verdict : MINOR. Correction prioritaire conseillée : redresser le bras rouge de « barre qui s'éloigne » pour qu'il pivote tendu depuis l'épaule."
+}

@@ -108,6 +108,19 @@ Seuls `CORRECT` et `MINOR` sont admis.
 - pour une posture rédigée, l'auteur ne compte pas : deux relecteurs indépendants.
 - Le verdict retenu est le plus sévère étayé par un défaut concret.
 
+### 3 bis. Corriger un guide (L-CL-23)
+
+Un guide jugé trompeur se corrige puis se relit comme une figure rédigée :
+- deux relecteurs indépendants par tour, grille complète : chaque étape, **chaque erreur dessinée**, la 3D, la cohérence ;
+- un tour par correction : l'image admise est exactement celle qui a été relue ; si une seule image change, une relecture
+  ciblée suffit, avec la preuve que les autres sont identiques au pixel près ;
+- une relecture finale par des relecteurs qui n'ont pas vu les tours précédents, et un contradicteur sur chaque verdict
+  favorable ;
+- les mesures du gréement (contacts barre–corps, dégagement tête–barre, hauteur des sécurités, angles) aident à trouver
+  les défauts ; elles n'admettent rien.
+- Les étapes suivent l'ordre du geste (le soulevé de terre part du sol) partout : frise, description TalkBack, puces 3D,
+  planche. Une erreur se montre au moment où elle se produit (champ `moment` de l'erreur du guide).
+
 ## 4. Admettre (avant Android)
 
 1. Le registre ne passe à `AUTHORED` ou `LEGACY` qu'après la revue (§3), avec la raison.
@@ -116,7 +129,7 @@ Seuls `CORRECT` et `MINOR` sont admis.
    - que chaque posture admise se construit sans écart bloquant ;
    - qu'elle a le nombre d'étapes de sa fiche.
    Ils ne valident pas l'image.
-3. **Intégration (Cursor)** : capture appareil de chaque figure nouvellement admise, comparée à la [planche de contrôle
+3. **Intégration (Work depuis le 17 octobre 2026)** : capture appareil de chaque figure nouvellement admise, comparée à la [planche de contrôle
    publiée](https://claude.ai/artifact/57rK7DxSaPrzX8tceQ8R7E), **avant** d'annoncer l'intégration terminée. Une différence est un défaut d'intégration.
 4. **Relecture professionnelle** : à demander pour les figures admises. Tant qu'elle n'a pas eu lieu, la description
    TalkBack de la figure dit « relue visuellement, pas validée par un professionnel ».

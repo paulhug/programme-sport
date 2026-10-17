@@ -1,6 +1,9 @@
-# HANDOFF Claude → Cursor — illustrations admises par revue (L-CL-22, retour Galaxy 0.47.0)
+# HANDOFF Claude → intégrateur — illustrations admises par revue (L-CL-22, retour Galaxy 0.47.0 ; L-CL-23, guides corrigés)
 
-Branche `claude/youthful-faraday-jfif52`. Rien n'est poussé chez Cursor. Statut : **livré, non audité, non intégré**.
+Branche `claude/youthful-faraday-jfif52`. Rien n'est poussé sur les branches d'intégration. Statut : **livré, non audité,
+non intégré**. Intégrateur depuis l'instruction du propriétaire du 17 octobre 2026 : **Work** (intégration Android finale,
+qualification consolidée, Preview). Cursor reste développeur Android ; les §1 à §4 ci-dessous datent de L-CL-22, le §5
+décrit L-CL-23.
 Remplace le §2 de [HANDOFF-CLAUDE-ILLUSTRATIONS](HANDOFF-CLAUDE-ILLUSTRATIONS.md) : la conversion automatique des
 planches (L-CL-17, `SketchRig2027`) **n'est plus montrée**. Les cinq guides, l'anatomie, les consignes écrites et les
 textes pédagogiques ne changent pas.
@@ -109,12 +112,83 @@ lignes sans rapport.
 ## 4. Ce qui n'est pas fait
 
 - Relecture biomécanique professionnelle : non faite. Rien ne doit être présenté comme validé médicalement.
-- Guides `pullup`, `back_squat` (retirés) et `deadlift` (planche d'origine montrée) : jugés trompeurs par la revue
-  (tête renversée et coudes devant au tirage ; barre sur la nuque ; ordre des phases et genoux devant la barre).
-  À corriger dans un lot suivant, puis à faire relire.
+- Guides `pullup`, `back_squat` et `deadlift` : corrigés et admis dans L-CL-23 (§5).
 - `leg_swing` et `scap_pushup` : la posture rédigée n'est pas possible de profil (appui latéral ; mouvement des
   omoplates). `leg_swing` n'a pas d'image ; `scap_pushup` garde sa planche, admise.
 - Matériel (barre, haltères, machines, anneaux, poulies) : la figure rédigée ne le dessine pas ; 122 exercices
   restent sans image tant qu'aucune illustration fidèle n'existe.
 - Vues de face ou de dessus (rotation du tronc, fente latérale, gainage latéral) : non dessinées par la figure rédigée.
 - Galaxy, TalkBack réel : non exécutés.
+
+## 5. L-CL-23 — guides corrigés : tractions, squat arrière, soulevé de terre
+
+Les trois guides jugés trompeurs par la revue 0.47 sont corrigés et **admis** : trois tours de relecture, puis une
+relecture finale par deux relecteurs neufs et un contradicteur sur chaque verdict favorable (preuves :
+[checkpoint L-CL-23](../evidence/claude-l-cl-23/README.md)). Le registre passe de 2 à **5 `GUIDE`** ; `deadlift` quitte
+`LEGACY`, `pullup` et `back_squat` quittent `NONE`.
+
+### 5.1 Ce qui change pour l'utilisateur
+
+| Guide | Avant (0.47 / L-CL-22) | Désormais |
+| --- | --- | --- |
+| Soulevé de terre | ordre inversé, départ en squat, genoux devant la barre ; planche d'origine montrée | départ au sol en charnière (hanches ≈ 15 cm au-dessus des genoux), genou derrière la barre au passage des genoux, barre contre les cuisses jusqu'au verrouillage, frise et 3D dans l'ordre du geste ; erreurs montrées au moment où elles arrivent |
+| Tractions | tête renversée, coudes devant la poitrine, barre en anneau à câbles ; retiré | tête neutre, menton au-dessus de la barre par le tirage, coudes sur les côtés (3D), barre fixe murale face à soi, visage jamais dans la barre ; erreur « menton tendu » redessinée |
+| Squat arrière | barre sur la nuque, disque masquant la tête ; retiré | barre sur le haut des trapèzes (≈ 6 cm sous C7) posée sur le dos, disque proche plus clair, rack avec crochet et sécurités, hanches en arrière d'abord |
+
+### 5.2 Fichiers (tous sur `claude/youthful-faraday-jfif52`, SHA de livraison : voir la fiche L-CL-23)
+
+| Fichier | Nature |
+| --- | --- |
+| `exercise-visual-2027/…/ExerciseMotions.kt` | postures `PullUp`, `BackSquat`, `Deadlift` et leurs erreurs (contacts barre–dos, barre–cuisses, tête–barre, sécurités) |
+| `exercise-visual-2027/…/Equipment2027.kt` | barre fixe murale face au mur, `squatRack` |
+| `exercise-visual-2027/…/rig3d/Motions3D.kt`, `rig3d/Figure3D.kt` | coude des tractions en 3D, prise ≈ 77 cm, potences murales (transparentes côté œil) |
+| `exercise-visual-2027/…/guide/ExerciseGuide2027.kt`, `explorer/RepTimeline.kt`, `explorer/ExerciseExplorer.kt` | champ optionnel `moment` d'une erreur (fraction de l'étape où elle se voit, 6/10 par défaut) |
+| `exercise-visual-2027/src/main/resources/guides/deadlift.json`, `pullup.json` | `moment` de quatre erreurs ; phrase de l'erreur « menton tendu » |
+| `exercise-visual-2027/…/ExerciseVisual2027.kt` | description TalkBack et planche d'étapes dans l'ordre du geste |
+| `exercise-visual-2027/src/main/resources/illustration-review-2027.json` | **données Claude** : registre (5 `GUIDE`) |
+| `app-ui/…/ExerciseDetails.kt`, `ExerciseIllustration2027.kt` | la 3D et « guide complet » seulement pour un guide admis (`shows3D`), même règle que le raccord Work `f1d8e327` |
+| `app-ui/…/Movement3D2027.kt` | puces des étapes 3D dans l'ordre du geste, ouverture sur la position la plus exigeante |
+| Tests : `ExerciseGuideTest`, `FaultStudyTest`, `ExplorerPrototype` (module) ; `ExerciseIllustration2027JourneyTest`, `IllustrationAudit2027Capture` (app) | modifiés |
+| `exercise-visual-2027/src/test/…/GuidePreviews.kt` | outil de relecture (étapes, erreurs, 3D, mesures de contact et de dégagement) |
+| `tools/v2/illustration_register.py` | option `--guides` (guides corrigés admis par deux relecteurs) |
+
+Aucun moteur, aucune persistance, aucune donnée Santé ; `SessionReducer` et `ActivityFacts` inchangés.
+
+### 5.3 Raccord Work : ce qui demande votre attention
+
+- **Test Work à adapter** : `aWithdrawnGuideCannotReappearThroughTheFullDetailOrThePrototypeEntry` (`f1d8e327`) prend
+  `pullup` comme guide retiré. Après L-CL-23, aucun des cinq guides n'est retiré : ce test doit choisir un guide
+  `NONE` s'il en existe (`ExerciseIllustration2027.kind`) et, sinon, vérifier que chaque guide admis montre
+  l'explorateur et la 3D. `ExplorerConvergencePlatformTest` lit déjà `kind()` et n'a rien à changer.
+- **État sauvegardé de l'explorateur** : sa clé (`ClaudeExplorerSavedState.key`) inclut le guide sérialisé ; le
+  champ `moment` change la clé de `deadlift` et `pullup`. L'état sauvegardé de ces deux guides est ignoré une fois
+  (retour à l'état par défaut), sans erreur.
+- Ne pas modifier le registre ni les postures pour faire passer un test : signaler l'écart (§3.2).
+
+### 5.4 Tests à exécuter
+
+- Module : `harness.sh test` du module `exercise-visual-2027` (63, dont `ExerciseVisualsTest`, `Rig3DTest`,
+  `FaultStudyTest`, `ExerciseGuideTest`, `IllustrationRegister2027Test`).
+- Robolectric : `ExerciseIllustration2027JourneyTest`, `Movement3D2027JourneyTest`, `ExerciseExplorer2027Test`,
+  `ExerciseSheet2027JourneyTest` ; côté Work, `ExplorerConvergencePlatformTest` et le test de `f1d8e327` (§5.3).
+- Captures : `AUDIT_DIR=… AUDIT_IDS=pullup,back_squat,deadlift --tests '*IllustrationAudit2027Capture*'` ;
+  `guide-<i>.png` suivent l'ordre du geste et doivent être identiques à la planche de contrôle.
+
+### 5.5 Contrôle visuel Galaxy avant d'annoncer l'intégration (exigé)
+
+- Pour chacun des trois guides, dans la fiche : chaque étape de la frise, chaque erreur choisie dans la liste, la 3D
+  ouverte (face et trois quarts), thème clair et sombre. Comparer à la [planche de contrôle](https://claude.ai/artifact/57rK7DxSaPrzX8tceQ8R7E).
+- Soulevé de terre : la frise commence au sol.
+- Tractions : la potence part vers le mur devant la personne ; le visage ne touche jamais la barre.
+- Squat : la barre est sur le haut du dos, sous la base du cou ; rack devant la personne.
+- TalkBack : la description de la figure énumère les étapes dans l'ordre du geste.
+
+### 5.6 Limites connues (relevées par la revue, n'enseignent rien de faux)
+
+- **Membres « tendus »** : le gréement laisse un jeu de 0,5 unité (≈ 1 mm) dans l'allonge des bras et des jambes, soit
+  environ 6° de flexion au coude et au genou. Les relecteurs l'ont vu plusieurs fois (genoux un peu souples debout,
+  bras « cassés » dans l'erreur « barre qui s'éloigne »). C'est un défaut commun à tous les guides : il sera corrigé à
+  la source au lot suivant, puis les cinq guides seront relus.
+- Prise en pronation illisible (main en moufle) ; prise du squat large en 3D ; pas de rack dans la 3D du squat ;
+  tibias à 1–2 cm de la barre au départ du soulevé de terre.
+- Relecture biomécanique professionnelle : toujours à demander.

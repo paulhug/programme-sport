@@ -69,16 +69,18 @@ Les tests vérifiaient des coordonnées, pas un geste : **un test qui passe ne v
 | Trompeur | 79 |
 | Incorrect (impossible ou cassé) | 76 |
 
-| Ce que l'app montre désormais | Nombre |
+| Ce que l'app montre désormais (L-CL-23) | Nombre |
 | --- | --- |
 | Posture rédigée, admise par deux relecteurs indépendants | 36 |
-| Guide 2027 (`bench`, `pushup`) | 2 |
-| Planche d'origine, admise après le contradicteur | 41 |
-| Aucune image : étapes écrites et « Démonstration retirée » | 122 |
+| Guide 2027 (`bench`, `pushup` ; `pullup`, `back_squat`, `deadlift` corrigés dans L-CL-23) | 5 |
+| Planche d'origine, admise après le contradicteur | 40 |
+| Aucune image : étapes écrites et « Démonstration retirée » | 120 |
 
 - Sur les 35 figures converties de la 0.47, 29 sont remplacées par une posture rédigée, 3 rendent la main à leur
   planche (`cossack`, `lateral_lunge`, `scap_pushup`) et 2 sont retirées (`arm_circle`, `leg_swing`).
-- Trois des cinq guides sont jugés trompeurs : `pullup` et `back_squat` sont retirés, `deadlift` montre sa planche.
+- Trois des cinq guides étaient jugés trompeurs : `pullup` et `back_squat` ont d'abord été retirés et `deadlift` a
+  montré sa planche. Corrigés dans L-CL-23, ils sont admis après trois tours de relecture et une relecture finale
+  par des relecteurs neufs et leur contradicteur ([checkpoint](../evidence/claude-l-cl-23/README.md)).
 - La plupart des exercices sans image demandent du matériel (barre, haltères, machines, anneaux) que la figure rédigée
   ne dessine pas encore, ou une vue de face.
 
@@ -127,7 +129,7 @@ Inventaire exercice par exercice : [INVENTAIRE-ILLUSTRATIONS-047](INVENTAIRE-ILL
     d'annoncer une intégration terminée ;
   - TalkBack.
 - **Relecture professionnelle** des figures admises.
-- **Guides** `pullup`, `back_squat`, `deadlift` : à corriger (tête et coudes au tirage, barre sur la nuque, ordre des
-  phases et genoux devant la barre), puis à faire relire.
+- **Guides** `pullup`, `back_squat`, `deadlift` : corrigés et admis (L-CL-23). Reste un défaut commun du gréement :
+  environ 6° de flexion dans les bras et jambes « tendus », à corriger à la source puis à faire relire sur les cinq guides.
 - **Matériel** : barre, haltères, machines et anneaux ne sont pas encore dessinés par la figure rédigée.
 - **Vues de face et de dessus** : non dessinées.
