@@ -63,3 +63,5 @@ Pas d’instrumentation, de GPS réel, de validation du Keystore matériel, de c
 Le [relais concret à Claude/Mistral](../../contracts/OUTDOOR-JOURNAL-WORK-20261018.md) décrit les états, commandes, limites et le parcours assemblé. Les composants Material existants servent un parcours testable ; leur présentation reste candidate à la revue Claude, sans nouvelle direction graphique ni illustration modifiée.
 
 Suite technique limitée : validation physique de stockage/SAF et du suivi à la prochaine bêta autorisée ; éventuelle adoption métier d’une durée active distincte et de projections multisport. Aucun de ces chantiers facultatifs ne bloque l’utilisation du journal actuel pour les sorties qualifiées.
+
+Contrôle final Claude : `6608ddca72bd9163ae9f3da3a083372d66180514`, nouveau commit d’atelier L-CL-24 après `0da9c8c0`. Dix fichiers comparés pour le périmètre et les relais, aucun nouveau relais Outdoor ; non importé, aucun rendu visuel validé par Work dans ce lot.

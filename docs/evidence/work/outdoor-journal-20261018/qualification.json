@@ -108,5 +108,13 @@
     "Trois vérifications ciblées justifiées : 45 + 16 + 21 = 82 exécutions réussies, 47 cas distincts. Ne pas additionner les doublons de réexécution.",
     "Métadonnées Git locales antérieures ; les empreintes des sources effectivement testées sont rapprochées des blobs publiés, pas du HEAD local. Aucun reçu de packaging APK déduit.",
     "Portable : système de fichiers et clés synthétiques hôte ; SAF, lien physique Android et Keystore matériel à valider sur appareil."
-  ]
+  ],
+  "claude_final": {
+    "head": "6608ddca72bd9163ae9f3da3a083372d66180514",
+    "previous": "0da9c8c0e27543b28a4148b0e387e65eff39107f",
+    "commits_ahead": 1,
+    "files_changed": 10,
+    "scope": "L-CL-24 atelier illustrations ; aucun nouveau relais Outdoor",
+    "integrated": false
+  }
 }
