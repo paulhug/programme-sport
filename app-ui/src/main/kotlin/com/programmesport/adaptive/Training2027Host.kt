@@ -110,7 +110,7 @@ internal fun TrainingLiveHost(
                 // Note d'interruption et chronologie avec les mesures de santé de la séance : capacités existantes conservées.
                 more = { SessionContextControls(vm, s, busy) },
             ),
-            inventory = state.equipment,
+            inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear },
             elapsedFr = elapsed,
             cue = cue,
             correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
@@ -199,7 +199,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
             TrainingRecap2027(report, close, { id -> exercises[id]?.let(exercise) },
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
                 send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
-                busy = busy, inventory = state.equipment, editActivity = editActivity,
+                busy = busy, inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }, editActivity = editActivity,
                 onDelete = { vm.deleteWorkout(s.id); close() })
         }
     }
@@ -272,3 +272,4 @@ internal fun TrainingHomeHost(
         )
     }
 }
+

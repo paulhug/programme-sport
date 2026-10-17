@@ -45,6 +45,7 @@ enum class LoadKind {
     ADDED_UNKNOWN_TARE,
     BODYWEIGHT_PLUS,
     BAND,
+    EQUIPMENT_UNKNOWN,
 }
 
 @Serializable
@@ -62,6 +63,7 @@ data class Load(
             LoadKind.BAR_TOTAL ->
                 kg != null && kg.isFinite() && tare != null && tare > 0 && kg >= tare
             LoadKind.ADDED_UNKNOWN_TARE -> kg != null && kg.isFinite() && kg >= 0 && tare == null
+            LoadKind.EQUIPMENT_UNKNOWN -> kg == null && !equipment.isNullOrBlank() && tare == null && band == null
             else -> kg != null && kg.isFinite() && kg >= 0
         }
 
@@ -76,6 +78,7 @@ data class Load(
             LoadKind.ADDED_UNKNOWN_TARE -> "$n kg ajoutés · tare inconnue"
             LoadKind.BODYWEIGHT_PLUS -> "poids du corps + $n kg"
             LoadKind.BAND -> "élastique ${band ?: "inconnu"}"
+            LoadKind.EQUIPMENT_UNKNOWN -> "Charge inconnue · équipement ${equipment ?: "non identifié"} · à saisir après réalisation"
         }
     }
 }
@@ -732,3 +735,4 @@ data class Point(
 
 @Serializable
 data class Forecast(val prudent: Int, val central: Int, val favorable: Int, val explanation: String)
+

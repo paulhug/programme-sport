@@ -46,6 +46,7 @@ internal data class SessionChangeView(
     val consultation: OnDemandConsultation,
     val requestedMinutes: Int,
     val kind: SessionKind,
+    val sessionEquipmentIds: Set<String>? = null,
 ) {
     val estimatedMinutes: Int? get() = consultation.proposal.plan?.estimatedMinutes
     val blockers: List<String> get() = consultation.proposal.blockers
@@ -78,12 +79,14 @@ internal object SessionChange {
         kind: SessionKind,
         minutes: Int,
         bodyweightOnly: Boolean,
+        sessionEquipmentIds: Set<String>? = null,
     ): SessionChangeView {
-        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, emptySet(), now)
+        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, emptySet(), now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly)
         return SessionChangeView(
-            SessionOnDemandBridge.propose(pack, facts, now, request),
+            SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = sessionEquipmentIds), now, request),
             minutes,
             kind,
+            sessionEquipmentIds,
         )
     }
 
@@ -121,6 +124,7 @@ internal data class SessionDemand(
     val kind: SessionKind,
     val minutes: Int,
     val bodyweightOnly: Boolean,
+    val sessionEquipmentIds: Set<String>? = null,
 )
 
 internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
@@ -128,7 +132,8 @@ internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
         requestedMinutes == demand.minutes &&
         consultation.proposal.request.kind == demand.kind &&
         consultation.proposal.request.minutes == demand.minutes &&
-        consultation.proposal.request.bodyweightOnly == demand.bodyweightOnly
+        consultation.proposal.request.bodyweightOnly == demand.bodyweightOnly &&
+        sessionEquipmentIds == demand.sessionEquipmentIds
 
 /** Empreinte des faits qui invalident une proposition déjà affichée. */
 internal fun sessionContextFingerprint(facts: OnDemandLocalFacts, bodyweightOnly: Boolean): String =
@@ -353,7 +358,7 @@ internal fun SessionChange.startRefusal(
     val request = view.consultation.proposal.request
     // L'instant du départ, pas l'heure de la consultation : une restriction échue
     // ou un fait daté après la consultation doit être visible pour le moteur.
-    val fresh = SessionOnDemandBridge.propose(pack, facts, session.started, request)
+    val fresh = SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = view.sessionEquipmentIds), session.started, request)
     if (fresh.proposal.blockers.isNotEmpty() || fresh.proposal.plan == null) {
         val why = fresh.proposal.blockers.joinToString("\n").ifBlank { "La demande n'a plus de séance acceptable." }
         return "Le contexte a changé. $why Rien n'est écrit."
@@ -403,3 +408,4 @@ internal suspend fun SessionChange.guardedWrite(
     }
     return null
 }
+

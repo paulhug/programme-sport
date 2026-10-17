@@ -62,6 +62,7 @@ fun BenchmarkHub(
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
             }
+            FirstPullupAssessment(vm, state, started)
             Text("Choisir un protocole", style = MaterialTheme.typography.titleLarge)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(family == "run", { family = "run" }, label = { Text("Course") })
@@ -862,3 +863,4 @@ fun BenchmarkCorrectionDialog(vm: AppModel, run: BenchmarkRun, dismiss: () -> Un
         }
     }
 }
+

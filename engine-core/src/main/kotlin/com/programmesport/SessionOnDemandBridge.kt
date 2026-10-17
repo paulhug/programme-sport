@@ -31,6 +31,8 @@ data class OnDemandLocalFacts(
      * la fournit ici, sans l'enregistrer.
      */
     val declinedToday: Boolean = false,
+    /** Explicit equipment available for this session only; null uses the profile. */
+    val sessionEquipmentIds: Set<String>? = null,
 )
 
 enum class OnDemandHostState { PROPOSED, ACCEPTED, REFUSED }
@@ -58,7 +60,11 @@ object SessionOnDemandBridge {
         goals = GoalPrograms.trainingGoals(facts.programs, facts.goals),
         pain = facts.pain,
         equipment = pack.equipment.map { catalog ->
-            facts.storedEquipment.find { it.id == catalog.id } ?: catalog
+            (facts.storedEquipment.find { it.id == catalog.id } ?: catalog).let { gear ->
+                facts.sessionEquipmentIds?.let { selected ->
+                    gear.copy(confirmed = catalog.id in selected)
+                } ?: gear
+            }
         },
         settings = facts.settings,
         decisions = facts.decisions,
@@ -73,7 +79,9 @@ object SessionOnDemandBridge {
         bodyweightOnly: Boolean = false,
         excludedSports: Set<String> = emptySet(),
         at: Long,
-    ) = SessionOnDemandRequest(kind, minutes, bodyweightOnly, excludedSports, at)
+        gymSetup: Boolean = false,
+    ) = SessionOnDemandRequest(kind = kind, minutes = minutes, bodyweightOnly = bodyweightOnly,
+        excludedSports = excludedSports, at = at, gymSetup = gymSetup)
 
     /** Consulte le moteur. Ne copie pas la proposition dans le journal. */
     fun propose(
@@ -107,3 +115,4 @@ object SessionOnDemandBridge {
         )
     }
 }
+

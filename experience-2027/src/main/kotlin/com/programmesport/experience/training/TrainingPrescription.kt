@@ -101,6 +101,7 @@ object Prescriptions {
     }
 
     fun loadFr(load: Load): String = when (load.kind) {
+        LoadKind.EQUIPMENT_UNKNOWN -> "Charge inconnue · à saisir après réalisation"
         LoadKind.BODYWEIGHT -> "Poids du corps"
         LoadKind.BAND -> "Élastique ${load.band ?: "non précisé"}"
         LoadKind.BAR_TOTAL -> load.kg?.let { "${kg(it)} au total, barre comprise" } ?: "Charge totale à choisir, barre comprise"
@@ -116,6 +117,7 @@ object Prescriptions {
      * « 57,5 kg » + « au total, barre comprise » ; le poids du corps n'a pas de chiffre.
      */
     fun loadParts(load: Load): Pair<String, String?> = when (load.kind) {
+        LoadKind.EQUIPMENT_UNKNOWN -> "Inconnue" to "équipement à identifier"
         LoadKind.BODYWEIGHT -> "Poids du corps" to null
         LoadKind.BAND -> "Élastique" to (load.band ?: "non précisé")
         LoadKind.BAR_TOTAL -> (load.kg?.let(::kg) ?: "À choisir") to "au total, barre comprise"
@@ -163,3 +165,4 @@ object PlanDurations {
     fun seconds(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.seconds(plan)
     fun minutes(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.minutes(plan)
 }
+
