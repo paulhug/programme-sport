@@ -40,7 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /*
- * Captures de revue (L-CL-11 à L-CL-14), régénérables : les PNG ne sont pas versionnés (`docs/evidence/**/*.png`).
+ * Captures de revue (L-CL-11 à L-CL-22), régénérables : les PNG ne sont pas versionnés (`docs/evidence/**/*.png`).
  *   CAPTURES_DIR=/chemin ./gradlew :app-ui:testDebugUnitTest --tests '*ExperienceCaptures2027*'
  * Sans CAPTURES_DIR, ces classes sont ignorées (aucune écriture de fichier dans une exécution ordinaire).
  * Données SYNTHÉTIQUES ; Robolectric, pas un téléphone ni un Galaxy.
@@ -160,39 +160,24 @@ class ExperienceCaptures2027Test {
     @Test fun switchProposal() = switch("switch-proposal-411-100", false, 1f, 411, com.programmesport.experience.training.SwitchChoice("strength", "full", 45), SessionSwitchDemo.ready)
     @Test fun switchProposalDark200() = switch("dark-switch-proposal-360-200", true, 2f, 360, com.programmesport.experience.training.SwitchChoice("strength", "full", 45), SessionSwitchDemo.ready)
 
-    // ------------------------------------------------------------------ L-CL-17 planches redessinées avec le personnage 2027
+    // ------------------------------------------------------------------ L-CL-22 illustrations admises par la revue (retour Galaxy 0.47)
 
-    /** Planche d'origine (à gauche) et figure 2027 (à droite), exercice par exercice, rendues hors fil comme dans l'app. */
-    private fun sketches(name: String, ids: List<String>, dark: Boolean) {
-        val theme = dark
-        ids.forEach { id -> SketchFigureCache.get(SketchFigureCache.Key(id, theme, false)) }
-        page(1f, dark, 411) {
-            Column(Modifier.padding(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                ids.forEach { id ->
-                    androidx.compose.material3.Text(id, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
-                    androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                        SketchDrawing(ExerciseSketches.getValue(id), 1, Modifier.width(196.dp).height(147.dp))
-                        SketchFigure2027(id, id, Modifier.width(196.dp).height(147.dp), false) {}
-                    }
-                }
-            }
+    /** La fiche d'un exercice dont le registre admet [kind] : figure rédigée, planche gardée ou démonstration retirée. */
+    private fun fiche(name: String, kind: IllustrationKind, dark: Boolean, scale: Float, width: Int) {
+        val id = ExerciseSketches.keys.sorted().firstOrNull { ExerciseIllustration2027.kind(it) == kind } ?: return
+        val fr = com.programmesport.ContentPack.load().exercises.first { it.id == id }.fr
+        page(scale, dark, width) { Column(Modifier.padding(8.dp)) { SketchCard(ExerciseSketches.getValue(id), id, fr) } }
+        if (kind == IllustrationKind.AUTHORED) compose.waitUntil(15_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
         repeat(10) { compose.mainClock.advanceTimeByFrame() }
         compose.onNodeWithTag("capture").save(name)
     }
-
-    private val covered by lazy { ExerciseSketches.keys.filter(SketchFigureCache::covers).sorted() }
-    private fun sketchPage(k: Int, dark: Boolean = false) = sketches("sketch2027-$k", covered.drop(8 * k).take(8), dark)
-    @Test fun sketches0() = sketchPage(0)
-    @Test fun sketches1() = sketchPage(1)
-    @Test fun sketches2() = sketchPage(2)
-    @Test fun sketches3() = sketchPage(3)
-    @Test fun sketches4() = sketchPage(4, dark = true)
-    @Test fun sketchesCount() {
-        println("SKETCH2027 covered=${covered.size} of ${ExerciseSketches.size}: $covered")
-        println("SKETCH2027 postures=" + ExerciseSketches.keys.filter { com.programmesport.visual.SketchRig2027.settingOf(ExerciseSketches.getValue(it).backdrop) != null }
-            .groupBy { SketchFigureCache.posture(it) }.mapValues { it.value.sorted() })
-    }
+    @Test fun ficheAuthored() = fiche("fiche-redigee-411-100", IllustrationKind.AUTHORED, false, 1f, 411)
+    @Test fun ficheAuthoredDark200() = fiche("dark-fiche-redigee-360-200", IllustrationKind.AUTHORED, true, 2f, 360)
+    @Test fun ficheLegacy() = fiche("fiche-planche-411-100", IllustrationKind.LEGACY, false, 1f, 411)
+    @Test fun ficheWithdrawn() = fiche("fiche-retiree-411-100", IllustrationKind.NONE, false, 1f, 411)
+    @Test fun ficheWithdrawnDark200() = fiche("dark-fiche-retiree-360-200", IllustrationKind.NONE, true, 2f, 360)
 
     // ------------------------------------------------------------------ L-CL-13 fidélité du journal
 

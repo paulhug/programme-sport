@@ -9,7 +9,7 @@
     "hip": 0,
     "knee": 90,
     "ankle": -40,
-    "shoulder": 72,
+    "shoulder": 62,
     "elbow": 0
    },
    "contacts": [
@@ -22,14 +22,14 @@
    "solveTrunk": true
   },
   {
-   "trunk": 80,
+   "trunk": 72,
    "neck": 0,
    "near": {
     "hip": 0,
     "knee": 90,
     "ankle": -40,
-    "shoulder": 22,
-    "elbow": 100
+    "shoulder": 20,
+    "elbow": 112
    },
    "contacts": [
     "near_hand",

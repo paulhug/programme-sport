@@ -18,7 +18,9 @@ import com.programmesport.anatomy.AnatomyPalette2027
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.AnatomyV2
 import com.programmesport.anatomy.MuscleRole
+import com.programmesport.visual.AuthoredPose2027
 import com.programmesport.visual.ExerciseMotions
+import com.programmesport.visual.IllustrationReview2027
 import com.programmesport.visual.ExerciseVisual2027
 import com.programmesport.visual.FigurePainter
 import com.programmesport.visual.SketchRig2027
@@ -46,8 +48,9 @@ import org.robolectric.annotation.GraphicsMode
  * Revue des illustrations (L-CL-22) : chaque exercice, chaque image de sa planche, telle que l'app la dessine.
  *   AUDIT_DIR=/chemin ./gradlew :app-ui:testDebugUnitTest --tests '*IllustrationAudit2027Capture*'
  * Écrit, par exercice : la planche d'origine (`legacy-<i>.png`), la figure 2027 que la conversion produit
- * (`rig-<i>.png`, même si l'exercice ne la montre pas), le guide (`guide-<i>.png`) s'il existe, et `meta.json`
- * (vue, textes, points de la planche, décor, posture, couverture, muscles). Sans AUDIT_DIR : ignoré.
+ * (`rig-<i>.png`, même si l'exercice ne la montre pas), le guide (`guide-<i>.png`) s'il existe, la posture rédigée
+ * (`authored-<i>.png`, chaque étape, même rendu natif que la fiche) s'il y en a une, et `meta.json` (vue, textes, points
+ * de la planche, décor, posture, couverture, ce que le registre montre, muscles). Sans AUDIT_DIR : ignoré.
  * Données d'illustration synthétiques ; Robolectric, pas un téléphone.
  */
 private val auditDir: String? = System.getenv("AUDIT_DIR")
@@ -82,6 +85,20 @@ class IllustrationAudit2027Capture {
             SketchRig2027.scene(ExerciseVisual2027(a.taxonomy, a.exercises), FigurePainter(a.taxonomy, AnatomyPalette2027.of(AnatomyTheme.LIGHT)),
                 id, id, frames, setting, AnatomyTheme.LIGHT, focus = focus.coerceIn(frames.indices), thumbnail = false, posture = posture)
         }.getOrNull() ?: return null
+        val ops = NativeDrawOps.compile(listOf(scene.ops), listOf(0f to 0f), scene.viewBox)
+        val bmp = android.graphics.Bitmap.createBitmap(640, 480, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(scene.background.value.toInt())
+        ops.draw(canvas, 640f, 480f)
+        return bmp
+    }
+
+    /** Une étape de la posture rédigée de [id], telle que la fiche la dessine (même scène, même rendu natif). */
+    private fun authored(id: String, nameFr: String, step: Int): android.graphics.Bitmap? {
+        val figure = IllustrationReview2027.authored(id) ?: return null
+        val a = AnatomyV2.default
+        val scene = AuthoredPose2027.scene(ExerciseVisual2027(a.taxonomy, a.exercises), FigurePainter(a.taxonomy, AnatomyPalette2027.of(AnatomyTheme.LIGHT)),
+            figure, nameFr, AnatomyTheme.LIGHT, step, thumbnail = false)
         val ops = NativeDrawOps.compile(listOf(scene.ops), listOf(0f to 0f), scene.viewBox)
         val bmp = android.graphics.Bitmap.createBitmap(640, 480, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bmp)
@@ -130,6 +147,9 @@ class IllustrationAudit2027Capture {
                 png(File(dir, "legacy-$i.png"), compose.onNodeWithTag("legacy").captureToImage().asAndroidBitmap())
                 rig(id, sketch, SketchFigureCache.focusOf(sketch, i))?.let { png(File(dir, "rig-$i.png"), it) }
             }
+            IllustrationReview2027.authored(id)?.let { fig ->
+                (0 until (fig.spec.sequence?.size ?: fig.spec.frames.size)).forEach { i -> authored(id, id, i)?.let { png(File(dir, "authored-$i.png"), it) } }
+            }
             val motion = if (id in Guides.IDS) ExerciseMotions.of(id) else null
             motion?.phases?.sortedBy { it.at }?.forEachIndexed { i, ph -> guide(id, ph.at)?.let { png(File(dir, "guide-$i.png"), it) } }
             val anatomy = a.exercises[id]
@@ -139,6 +159,8 @@ class IllustrationAudit2027Capture {
                 put("backdrop", sketch.backdrop)
                 put("covered2027", SketchFigureCache.covers(id))
                 put("guide", ExplorerGuides.has(id))
+                put("authored", IllustrationReview2027.authored(id) != null)
+                put("show", ExerciseIllustration2027.kind(id).name)
                 put("setting", SketchRig2027.settingOf(sketch.backdrop)?.name)
                 put("posture", runCatching { SketchFigureCache.posture(id)?.name }.getOrNull())
                 put("supineDeclared", id in SketchFigureCache.SUPINE)
