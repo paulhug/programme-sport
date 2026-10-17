@@ -116,7 +116,7 @@ Seuls `CORRECT` et `MINOR` sont admis.
    - que chaque posture admise se construit sans écart bloquant ;
    - qu'elle a le nombre d'étapes de sa fiche.
    Ils ne valident pas l'image.
-3. **Intégration (Cursor)** : capture appareil de chaque figure nouvellement admise, comparée à la planche de contrôle
-   publiée, **avant** d'annoncer l'intégration terminée. Une différence est un défaut d'intégration.
+3. **Intégration (Cursor)** : capture appareil de chaque figure nouvellement admise, comparée à la [planche de contrôle
+   publiée](https://claude.ai/artifact/57rK7DxSaPrzX8tceQ8R7E), **avant** d'annoncer l'intégration terminée. Une différence est un défaut d'intégration.
 4. **Relecture professionnelle** : à demander pour les figures admises. Tant qu'elle n'a pas eu lieu, la description
    TalkBack de la figure dit « relue visuellement, pas validée par un professionnel ».

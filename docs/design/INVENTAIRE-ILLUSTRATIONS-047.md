@@ -5,6 +5,15 @@ La revue confronte chaque étape au nom, aux consignes écrites, à la vue annon
 Pour chaque exercice : un relecteur ; chaque verdict favorable (correcte, défauts mineurs) passe ensuite par un contradicteur qui cherche à le réfuter.
 **Revue visuelle, pas une validation biomécanique professionnelle.**
 
+## Planche de contrôle
+
+Planche publiée (images synthétiques, privée au propriétaire jusqu'à partage) : <https://claude.ai/artifact/57rK7DxSaPrzX8tceQ8R7E>.
+Pour chaque exercice, on y voit chaque étape de ce que montrait la bêta 0.47 et chaque étape de ce que l'app montre
+désormais (rendu natif Android, Robolectric), avec le verdict et les défauts. Une intégration qui affiche autre chose
+que cette planche est en défaut.
+
+Régénérer : `IllustrationAudit2027Capture` (AUDIT_DIR), puis le registre (`tools/v2/illustration_register.py`).
+
 ## Synthèse
 
 | | Nombre |

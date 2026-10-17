@@ -4,7 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -445,6 +445,7 @@ private val BaseSketches: Map<String, ExerciseSketch> =
 val ExerciseSketches: Map<String, ExerciseSketch> =
     completeSketches(BaseSketches + additionalSketches(BaseSketches))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: String? = null, guideFallback: Boolean = false) {
     var phase by rememberSaveable { mutableIntStateOf(0) }
@@ -475,7 +476,8 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
     }
     @Composable
     fun controls() {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Les étapes passent à la ligne plutôt que de sortir de l'écran (retour 0.47 : « 3 · Retour » caché à 200 %).
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             sketch.sequence.indices.forEach { i ->
                 val label = if (sketch.sequence.size == 3) listOf("1 · Départ", "2 · Geste", "3 · Retour")[i] else "${i+1} · Étape"
                 FilterChip(phase == i, { feedback(); phase = i; playing = false }, label = { Text(label, fontSize = 12.sp) },
@@ -484,11 +486,18 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         }
         Text("${phase+1}/${sketch.sequence.size} · $text", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("sketch-caption"))
         LinearProgressIndicator(progress = { (phase + 1f) / sketch.sequence.size }, modifier = Modifier.fillMaxWidth())
-        if (pictured) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ feedback(); playing = !playing }, enabled = motion, modifier = Modifier.weight(1f)) {
-                Text(if (playing) "Arrêter l’animation" else "Animer les positions")
+        // Deux boutons côte à côte tant que chaque mot y tient ; sinon l'un sous l'autre, jamais un mot coupé.
+        if (pictured) BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val animate = if (playing) "Arrêter l’animation" else "Animer les positions"
+            val enlarge = "Agrandir le croquis"
+            val each = (constraints.maxWidth - with(LocalDensity.current) { (8.dp + 48.dp).roundToPx() }) / 2
+            val side = listOf("Arrêter l’animation", "Animer les positions", enlarge).all { wordsFit(it, MaterialTheme.typography.labelLarge, each) }
+            @Composable fun buttons(weighted: Modifier) {
+                FilledTonalButton({ feedback(); playing = !playing }, enabled = motion, modifier = weighted.testTag("sketch-animate")) { Text(animate) }
+                OutlinedButton({ feedback(); playing = false; enlarged = true }, weighted.testTag("sketch-enlarge")) { Text(enlarge) }
             }
-            OutlinedButton({ feedback(); playing = false; enlarged = true }, Modifier.weight(1f)) { Text("Agrandir le croquis") }
+            if (side) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.weight(1f)) }
+            else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.fillMaxWidth()) }
         }
         if (!motion && pictured) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
     }

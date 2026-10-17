@@ -6,7 +6,7 @@ verdicts des deux relecteurs indépendants des postures rédigées, écrit :
   - exercise-visual-2027/src/main/resources/illustration-review-2027.json (ce que l'app montre, et pourquoi) ;
   - l'inventaire lisible (Markdown) des démonstrations incorrectes, trompeuses ou invérifiables de 0.47.
 
-    python3 tools/v2/illustration_register.py <revues.json> <redaction.json> <pack.json> <registre.json> <inventaire.md> <date>
+    python3 tools/v2/illustration_register.py <revues.json> <redaction.json> <pack.json> <registre.json> <inventaire.md> <date> [url de la planche]
 
 Règle de décision, dans l'ordre : posture rédigée admise par les deux relecteurs → AUTHORED ; guide admis → GUIDE ;
 planche d'origine jugée CORRECT ou MINOR par le contradicteur → LEGACY ; sinon NONE (aucune image, consignes seules).
@@ -38,6 +38,7 @@ def issues_of(v, limit=6):
 
 def main():
     reviews_p, authoring_p, pack_p, register_p, inventory_p, date = sys.argv[1:7]
+    sheet_url = sys.argv[7] if len(sys.argv) > 7 else None
     reviews = json.load(open(reviews_p, encoding="utf-8"))
     authoring = json.load(open(authoring_p, encoding="utf-8"))
     pack = json.load(open(pack_p, encoding="utf-8"))
@@ -86,6 +87,13 @@ def main():
         md.write("La revue confronte chaque étape au nom, aux consignes écrites, à la vue annoncée et aux muscles.\n")
         md.write("Pour chaque exercice : un relecteur ; chaque verdict favorable (correcte, défauts mineurs) passe ensuite par un contradicteur qui cherche à le réfuter.\n")
         md.write("**Revue visuelle, pas une validation biomécanique professionnelle.**\n\n")
+        if sheet_url:
+            md.write("## Planche de contrôle\n\n")
+            md.write(f"Planche publiée (images synthétiques, privée au propriétaire jusqu'à partage) : <{sheet_url}>.\n")
+            md.write("Pour chaque exercice, on y voit chaque étape de ce que montrait la bêta 0.47 et chaque étape de ce que l'app montre\n")
+            md.write("désormais (rendu natif Android, Robolectric), avec le verdict et les défauts. Une intégration qui affiche autre chose\n")
+            md.write("que cette planche est en défaut.\n\n")
+            md.write("Régénérer : `IllustrationAudit2027Capture` (AUDIT_DIR), puis le registre (`tools/v2/illustration_register.py`).\n\n")
         md.write("## Synthèse\n\n| | Nombre |\n| --- | --- |\n")
         for v in ["CORRECT", "MINOR", "MISLEADING", "INCORRECT", "UNVERIFIABLE"]:
             md.write(f"| Verdict sur la bêta 0.47 : {VERDICT_FR[v]} | {count(lambda r: r[3] == v)} |\n")

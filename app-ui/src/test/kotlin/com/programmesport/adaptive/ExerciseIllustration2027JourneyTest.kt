@@ -80,6 +80,28 @@ class ExerciseIllustration2027JourneyTest {
         }
     }
 
+    /** 360 dp, texte à 200 % : toutes les étapes restent dans l'écran et les deux boutons passent l'un sous l'autre. */
+    @Test fun atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord() {
+        val id = idOf(IllustrationKind.AUTHORED) ?: return
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
+                MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
+                    Column(Modifier.size(width = 360.dp, height = 2400.dp)) { SketchCard(ExerciseSketches.getValue(id), id, "Exercice") }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val width = compose.onRoot().getUnclippedBoundsInRoot().right
+        ExerciseSketches.getValue(id).sequence.indices.forEach { i ->
+            val b = compose.onNodeWithTag("sketch-phase-$i").getUnclippedBoundsInRoot()
+            assertTrue("étape $i hors de l'écran : $b", b.right <= width + 1.dp)
+        }
+        val animate = compose.onNodeWithTag("sketch-animate").getUnclippedBoundsInRoot()
+        val enlarge = compose.onNodeWithTag("sketch-enlarge").getUnclippedBoundsInRoot()
+        assertTrue("boutons côte à côte à 200 % sur 360 dp", enlarge.top >= animate.bottom)
+    }
+
     @Test fun aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps() {
         val id = idOf(IllustrationKind.NONE) ?: return
         compose.setContent {

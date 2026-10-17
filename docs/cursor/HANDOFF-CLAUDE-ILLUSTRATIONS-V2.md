@@ -100,7 +100,7 @@ lignes sans rapport.
 ### 3.4 Contrôle visuel avant d'annoncer l'intégration terminée (exigé par le propriétaire)
 
 - Sur Galaxy, capturer chaque étape de chaque figure `AUTHORED` (fiche, thème clair et sombre) et sa vignette dans la
-  bibliothèque ; les comparer à la planche de contrôle publiée. Toute différence est un défaut d'intégration.
+  bibliothèque ; les comparer à la [planche de contrôle publiée](https://claude.ai/artifact/57rK7DxSaPrzX8tceQ8R7E). Toute différence est un défaut d'intégration.
 - Un exercice `NONE` montre ses étapes écrites et la phrase de retrait, sans image ni animation.
 - TalkBack lit « relue visuellement, pas validée par un professionnel ».
 - Mesure Work : coût de préparation d'une figure (première ouverture d'une fiche, défilement d'une liste de
