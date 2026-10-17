@@ -33,9 +33,11 @@ data class LimbSpec(
     /** Poignet : + paume vers l'avant-bras ; l'axe de la main suit l'avant-bras à 0. */
     val wrist: Float = 0f,
     /**
-     * Écart hors du plan du profil (atelier L-CL-24), en degrés (0 à 80) : un bras écarté sur le côté (prise large sur
-     * le dos, coudes ouverts d'un développé), une cuisse ouverte, paraissent plus courts de profil (cos de l'écart).
-     * L'os ne s'allonge jamais ; la revue vérifie que l'écart déclaré est celui du geste.
+     * Écart hors du plan du profil (atelier L-CL-24), en degrés : un bras écarté sur le côté (prise large sur le dos,
+     * coudes ouverts d'un développé), une cuisse ouverte, paraissent plus courts de profil (cos de l'écart). Bras et
+     * cuisse : 0 à 80 ; avant-bras et tibia : −80 à 80 (négatif : il revient vers l'axe du corps, comme la main qui
+     * rejoint la barre derrière la nuque). L'os ne s'allonge jamais ; la limite du coude et du genou porte alors sur le pli
+     * réel (3D) ; la revue vérifie que l'écart déclaré est celui du geste.
      */
     val upperArmOut: Float = 0f,
     val forearmOut: Float = 0f,
@@ -151,19 +153,45 @@ object AuthoredPose2027 {
             PoseIssue(i, "LIMIT", "$side : pied à plat impossible, la cheville devrait faire ${a.toInt()}° (hors de ${LIMITS.getValue("ankle")})", true)
         }
         val sides = listOf("near" to f.near, "far" to (f.far ?: f.near))
+        val p = fk(f)
         ankles + sides.flatMap { (side, l) ->
+            val s = if (side == "near") Near.NEAR else Near.FAR
+            // Un membre écarté du plan du profil : son pli PROJETÉ peut sembler inversé (avant-bras qui remonte derrière le bras
+            // pour tenir une barre sur le dos). La limite humaine porte alors sur le pli réel, recalculé en 3D.
+            val elbow3D = if (l.upperArmOut != 0f || l.forearmOut != 0f) flexion3D(p.upperArm.getValue(s), l.upperArmOut, p.forearm.getValue(s), l.forearmOut) else null
+            val knee3D = if (l.thighOut != 0f || l.shankOut != 0f) flexion3D(p.thigh.getValue(s), l.thighOut, p.shank.getValue(s), l.shankOut) else null
             listOf("hip" to l.hip, "knee" to l.knee, "ankle" to l.ankle, "shoulder" to l.shoulder, "elbow" to l.elbow, "wrist" to l.wrist)
+                .filter { (k, _) -> !(k == "elbow" && elbow3D != null) && !(k == "knee" && knee3D != null) }
                 .filter { (k, v) -> v !in LIMITS.getValue(k) }
                 .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de ${LIMITS.getValue(k)}", true) } +
-                listOf("upperArmOut" to l.upperArmOut, "forearmOut" to l.forearmOut, "thighOut" to l.thighOut, "shankOut" to l.shankOut)
-                    .filter { (_, v) -> v !in 0f..80f }.map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de 0..80", true) }
+                listOfNotNull(elbow3D?.let { "elbow" to it }, knee3D?.let { "knee" to it }).filter { (k, v) -> v !in LIMITS.getValue(k) }
+                    .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k : pli réel (3D) ${v.toInt()}° hors de ${LIMITS.getValue(k)}", true) } +
+                listOf("upperArmOut" to l.upperArmOut, "thighOut" to l.thighOut).filter { (_, v) -> v !in 0f..80f }
+                    .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de 0..80", true) } +
+                listOf("forearmOut" to l.forearmOut, "shankOut" to l.shankOut).filter { (_, v) -> v !in -80f..80f }
+                    .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de −80..80", true) }
         } + (if (f.neck !in NECK_LIMIT) listOf(PoseIssue(i, "LIMIT", "neck = ${f.neck}° hors de $NECK_LIMIT", true)) else emptyList())
     }
 
     private fun rad(d: Float) = deg(d)
 
-    /** Longueur projetée d'un segment écarté du plan du profil. */
-    private fun outScale(deg: Float) = kotlin.math.cos(Math.toRadians(deg.coerceIn(0f, 80f).toDouble())).toFloat()
+    /** Longueur projetée d'un segment écarté du plan du profil (l'écart d'un avant-bras ou d'un tibia est signé). */
+    private fun outScale(deg: Float) = kotlin.math.cos(Math.toRadians(kotlin.math.abs(deg).coerceIn(0f, 80f).toDouble())).toFloat()
+
+    /**
+     * Pli réel d'une charnière (degrés, 0 = tendue) à partir des directions projetées et des écarts hors du plan : le
+     * segment proximal sort du côté de son écart, le distal du même côté si son écart est positif, revient vers l'axe du
+     * corps s'il est négatif.
+     */
+    fun flexion3D(proximal: Float, proximalOut: Float, distal: Float, distalOut: Float): Float {
+        fun v(a: Float, out: Float): Triple<Double, Double, Double> {
+            val o = Math.toRadians(out.toDouble()); val c = kotlin.math.cos(o)
+            return Triple(kotlin.math.cos(a.toDouble()) * c, kotlin.math.sin(a.toDouble()) * c, kotlin.math.sin(o))
+        }
+        val u = v(proximal, proximalOut); val f = v(distal, distalOut)
+        val dot = (u.first * f.first + u.second * f.second + u.third * f.third).coerceIn(-1.0, 1.0)
+        return Math.toDegrees(kotlin.math.acos(dot)).toFloat()
+    }
 
     /** Les parties en appui d'une image, quelle que soit la cible (sol, banc, caisse, barre). */
     private fun parts(f: FrameSpec) = f.contacts.map { it.substringBefore('@') }.toSet()
@@ -475,7 +503,17 @@ object AuthoredPose2027 {
         val name = raw.substringBefore(':')
         val v = AuthoredWorld2027.specAngle(name, f) ?: error("angle libre inconnu : $name")
         val rel = raw.substringAfter(':', "").takeIf { it.isNotEmpty() }?.split("..")?.map { it.toFloat() }
-        val limit = when (name) { "trunk" -> -180f..180f; "neck" -> NECK_LIMIT; else -> LIMITS.getValue(name.substringAfter('.')) }
+        val limb = if (name.startsWith("far.")) (f.far ?: f.near) else f.near
+        val outOfPlane = when (name.substringAfter('.')) {
+            "elbow" -> limb.upperArmOut != 0f || limb.forearmOut != 0f
+            "knee" -> limb.thighOut != 0f || limb.shankOut != 0f
+            else -> false
+        }
+        // Membre écarté du plan : le pli projeté est libre, la limite humaine est vérifiée sur le pli réel (limitViolations).
+        val limit = when {
+            name == "trunk" -> -180f..180f; name == "neck" -> NECK_LIMIT; outOfPlane -> -180f..360f
+            else -> LIMITS.getValue(name.substringAfter('.'))
+        }
         val lo = maxOf(limit.start, v + (rel?.get(0) ?: -20f)); val hi = minOf(limit.endInclusive, v + (rel?.get(1) ?: 20f))
         FreeAngle(name, lo, hi, v.coerceIn(lo, hi))
     }

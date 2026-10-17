@@ -102,7 +102,8 @@ object AuthoredChecks2027 {
     /** L'aplomb d'une image immobile : centre de masse dans l'appui (ou sous la prise si l'on est suspendu). */
     private fun balance(f: FrameSpec, i: Int, p: Pose, held: List<HeldPlacement>, supports: List<SupportPlacement>): PoseIssue? {
         val contacts = f.contacts.map { AuthoredWorld2027.parse(it) }.filter { !it.held }
-        if (contacts.isEmpty() || contacts.any { it.target == "wall" }) return null
+        // Adossé à un mur ou à un dossier, l'appui n'est pas qu'au sol : l'équilibre au sens de l'aplomb n'y dit rien.
+        if (contacts.isEmpty() || contacts.any { it.target == "wall" || (it.target == "incline_bench" && it.part in setOf("back", "upper_back")) }) return null
         // Allongé sur le tronc seul, on ne tombe pas ; et le tronc rigide du gréement ne s'enroule pas (le haut du dos se
         // décolle d'un bloc) : l'équilibre n'y dirait rien de juste.
         if (contacts.all { it.part in setOf("back", "seat", "chest", "head") }) return null
