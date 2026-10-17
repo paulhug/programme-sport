@@ -51,11 +51,13 @@ def main():
         legacy = variant(r, "legacy") if r else None
         guide = variant(r, "guide") if r else None
         verdict047 = sv.get("verdict") if sv else "UNVERIFIABLE"
+        skeptic = bool((r or {}).get("skeptic"))
+        ok047 = (shipped == "guide" and guide and guide.get("verdict") in OK) or (legacy and legacy.get("verdict") in OK)
         issues047 = issues_of(sv) if sv else ["non relu"]
         if a and a.get("status") == "ACCEPTED":
             show, reason = "AUTHORED", "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape."
-        elif not (r or {}).get("skeptic"):
-            show, reason = "NONE", "Démonstration retirée : la revue contradictoire de ce que montrait la bêta 0.47 n'a pas été faite."
+        elif ok047 and not skeptic:
+            show, reason = "NONE", "Démonstration retirée : le verdict favorable de la revue n'a pas encore été soumis au contradicteur."
         elif shipped == "guide" and guide and guide.get("verdict") in OK:
             show, reason = "GUIDE", f"Guide 2027 jugé {VERDICT_FR[guide['verdict']]} par la revue et son contradicteur."
         elif legacy and legacy.get("verdict") in OK:
@@ -70,10 +72,10 @@ def main():
             show, reason = "NONE", "Démonstration retirée : " + " ; ".join(w.strip() for w in why if w) + "."
         entries[tid] = {"show": show, "reasonFr": reason, "issuesFr": issues047, "shipped047": shipped,
                         "verdict047": verdict047, "reviewed": date}
-        rows.append((tid, names[tid], shipped, verdict047, show, issues047, bool((r or {}).get("skeptic"))))
+        rows.append((tid, names[tid], shipped, verdict047, show, issues047, skeptic or not ok047))
     register = {"version": f"L-CL-22 · {date}",
                 "methodFr": "Revue visuelle de chaque étape (Départ, Geste, Retour) contre le nom, les consignes écrites, la vue et les muscles : "
-                            "un relecteur puis un contradicteur pour ce que montrait la bêta 0.47 ; deux relecteurs indépendants pour chaque "
+                            "un relecteur pour ce que montrait la bêta 0.47, puis un contradicteur pour chaque verdict favorable ; deux relecteurs indépendants pour chaque "
                             "posture rédigée. Ce n'est pas une validation biomécanique professionnelle.",
                 "entries": entries}
     json.dump(register, open(register_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -82,18 +84,18 @@ def main():
         md.write("# Inventaire des illustrations de la bêta 0.47.0 (L-CL-22)\n\n")
         md.write("Revue visuelle, étape par étape, de ce que la bêta 0.47 montrait pour chacun des 201 exercices.\n")
         md.write("La revue confronte chaque étape au nom, aux consignes écrites, à la vue annoncée et aux muscles.\n")
-        md.write("Pour chaque exercice : un relecteur, puis un contradicteur qui cherche à réfuter les verdicts favorables.\n")
+        md.write("Pour chaque exercice : un relecteur ; chaque verdict favorable (correcte, défauts mineurs) passe ensuite par un contradicteur qui cherche à le réfuter.\n")
         md.write("**Revue visuelle, pas une validation biomécanique professionnelle.**\n\n")
         md.write("## Synthèse\n\n| | Nombre |\n| --- | --- |\n")
         for v in ["CORRECT", "MINOR", "MISLEADING", "INCORRECT", "UNVERIFIABLE"]:
             md.write(f"| Verdict sur la bêta 0.47 : {VERDICT_FR[v]} | {count(lambda r: r[3] == v)} |\n")
         for s in ["AUTHORED", "GUIDE", "LEGACY", "NONE"]:
             md.write(f"| Montré désormais : {s} | {count(lambda r: r[4] == s)} |\n")
-        md.write(f"| Relus par le contradicteur | {count(lambda r: r[6])} |\n")
+        md.write(f"| Verdict favorable non soumis au contradicteur | {count(lambda r: not r[6])} |\n")
         md.write("\n## Exercice par exercice\n\n| Exercice | Livré 0.47 | Verdict 0.47 | Défauts relevés | Montré désormais |\n| --- | --- | --- | --- | --- |\n")
         for tid, fr, shipped, v, show, issues, skeptic in rows:
             cell = "<br>".join(i.replace("|", "/") for i in issues) if v not in OK or issues else "—"
-            seen = "" if skeptic else " (relecteur seul)"
+            seen = "" if skeptic else " (contradicteur non passé)"
             md.write(f"| {fr} (`{tid}`) | {LABEL.get(shipped, shipped)} | {VERDICT_FR.get(v, v)}{seen} | {cell or '—'} | {show} |\n")
     print(f"{len(entries)} entrées → {register_p} ; inventaire → {inventory_p}")
 

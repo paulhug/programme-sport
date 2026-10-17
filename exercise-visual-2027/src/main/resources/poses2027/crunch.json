@@ -8,8 +8,9 @@
       "near": {
         "hip": 40,
         "knee": 99,
-        "shoulder": 22,
-        "elbow": 150
+        "shoulder": 12,
+        "elbow": 155,
+        "wrist": 30
       },
       "contacts": [
         "back",
@@ -19,13 +20,14 @@
       "flatHands": true
     },
     {
-      "trunk": -68,
-      "neck": 12,
+      "trunk": -70,
+      "neck": 14,
       "near": {
-        "hip": 62,
+        "hip": 60,
         "knee": 99,
-        "shoulder": 22,
-        "elbow": 150
+        "shoulder": 12,
+        "elbow": 155,
+        "wrist": 30
       },
       "contacts": [
         "seat",
