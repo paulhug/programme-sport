@@ -23,7 +23,13 @@ class RecordingTestApplication:TestSportApplication() {
     private val key=KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
     fun recordingNow() = java.time.Instant.ofEpochMilli(1_800_000_000_000L + SystemClock.elapsedRealtime())
     override fun createOutdoorRecordingRuntime()=OutdoorRecordingRuntime(createOutingStore(),::recordingNow)
-    override fun createOutingStore()=OutingStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"recording-tests")){key})
+    var rejectWrites=false
+    override fun createOutingStore():OutingStore {
+        val encrypted=EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"recording-tests")){key}
+        return OutingStore(object:OutingPersistence by encrypted {
+            override fun append(id:String,line:String) {if(rejectWrites) error("Synthetic storage failure");encrypted.append(id,line)}
+        })
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -65,6 +71,23 @@ class OutdoorRecordingServiceTest {
             assertEquals(measured,app.outdoorRecording.state.value.report!!.distanceM,.001)
             assertTrue(measured in 10.0..13.0);assertEquals(15000.0,app.outdoorRecording.state.value.metadata!!.plannedM!!,.001)
         } finally {ctrl.destroy()}
+    }
+    @Test fun storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
+        val gps=shadowOf(app.getSystemService(LocationManager::class.java));gps.setLocationEnabled(true);gps.setProviderEnabled(LocationManager.GPS_PROVIDER,true)
+        val ctrl=Robolectric.buildService(OutdoorRecordingService::class.java).create()
+        try {
+            ctrl.get().onStartCommand(startIntent(),0,1);pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty()}
+            app.rejectWrites=true
+            gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single().onLocationChanged(Location("gps").apply {
+                latitude=45.0;longitude=6.0;accuracy=4f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()
+            })
+            pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED}
+            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+            assertEquals(0,app.outdoorRecording.state.value.samples)
+            app.rejectWrites=false
+            assertTrue(app.outdoorRecording.store.readJournal(app.outdoorRecording.state.value.metadata!!.id).isEmpty())
+        } finally {app.rejectWrites=false;ctrl.destroy()}
     }
     @Test fun activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt() {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)

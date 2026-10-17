@@ -40,6 +40,12 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         positionMutable.value=if(fix==null || !fix.valid()) OutdoorLocationState() else OutdoorLocationState(OutdoorLocationStatus.ACTIVE,
             if(precise) OutdoorLocationPermission.PRECISE else OutdoorLocationPermission.APPROXIMATE,fix)
     }
+    fun elapsedNow():Long? {
+        val view=state.value
+        if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) return view.report?.elapsedMs
+        val start=view.metadata?.consentedAt ?: return null
+        return (now().toEpochMilli()-start).takeIf {it>=0}
+    }
     private val historyMutable=MutableStateFlow<List<OutingMetadata>>(emptyList())
     val history=historyMutable.asStateFlow()
     @Volatile var serviceAttached=false
@@ -67,7 +73,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         check(consented && permission) { "Consentement et autorisation de localisation nécessaires." }
         check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Terminez d’abord la sortie ouverte." }
         val at=now(); val meta=OutingMetadata(UUID.randomUUID().toString(),kind,title.take(300),at.toEpochMilli(),plannedM,routeId)
-        store.create(meta);metadata=meta;incomplete=false;marks=mutableListOf(OutingMark(OutingMarkKind.START,at.toEpochMilli()))
+        store.create(meta);metadata=meta;incomplete=false;marks=mutableListOf(OutingMark(OutingMarkKind.START,at.toEpochMilli(),0))
         val created=OutdoorUse.Session(meta.id,kind,plannedM,store);created.start(at);session=created
         mutable.value=view(created.summary(),OutdoorRecordingPhase.RECORDING)
         historyMutable.value=listOf(meta)+historyMutable.value
@@ -80,7 +86,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     suspend fun pause() = io {
         val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState()
-        marks+=OutingMark(OutingMarkKind.PAUSE,at.toEpochMilli())
+        marks+=OutingMark(OutingMarkKind.PAUSE,at.toEpochMilli(),current.summary().samples.size)
         mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED)
     }
     suspend fun resume(consented: Boolean,permission: Boolean) = io {
@@ -90,18 +96,18 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         val current=session ?: run {
             val saved=requireNotNull(store.loadRecording(meta.id));marks=store.readMarks(meta.id).toMutableList()
             check(saved.phase!=RecorderPhase.STOPPED)
-            val interruption=OutingMark(OutingMarkKind.INTERRUPT,at.toEpochMilli())
+            val interruption=OutingMark(OutingMarkKind.INTERRUPT,at.toEpochMilli(),saved.samples.size)
             store.appendMark(meta.id,interruption);marks+=interruption;incomplete=true
             OutdoorUse.Session.restore(saved.copy(phase=RecorderPhase.PAUSED),marks,meta.plannedM,store).also {session=it}
         }
-        current.resume(at);marks+=OutingMark(OutingMarkKind.RESUME,at.toEpochMilli())
+        current.resume(at);marks+=OutingMark(OutingMarkKind.RESUME,at.toEpochMilli(),current.summary().samples.size)
         mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
     }
     suspend fun interrupt(reason: String) = io {
         val meta=metadata ?: return@io
         positionMutable.value=OutdoorLocationState()
         if(mutable.value.phase==OutdoorRecordingPhase.FINISHED) return@io
-        val mark=OutingMark(OutingMarkKind.INTERRUPT,now().toEpochMilli());store.appendMark(meta.id,mark)
+        val mark=OutingMark(OutingMarkKind.INTERRUPT,now().toEpochMilli(),store.readJournal(meta.id).size);store.appendMark(meta.id,mark)
         marks+=mark;incomplete=true;session=null
         mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.INTERRUPTED).copy(message=reason)
     }
@@ -124,8 +130,37 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         historyMutable.value=historyMutable.value.filterNot {it.id==id}
     }
     fun failure(message: String) { mutable.value=mutable.value.copy(message=message) }
+    suspend fun failClosed(message:String) = io {
+        session=null;positionMutable.value=OutdoorLocationState();incomplete=true
+        mutable.value=mutable.value.copy(phase=if(metadata==null) OutdoorRecordingPhase.EMPTY else OutdoorRecordingPhase.INTERRUPTED,incomplete=true,message=message)
+    }
     private fun view(saved: RecordingSummary,phase: OutdoorRecordingPhase): OutdoorRecordedView {
         val good=saved.samples.count {it.use in setOf(SampleUse.ACCEPTED,SampleUse.STILL)}
-        return OutdoorRecordedView(metadata,phase,RecordingRecovery.from(saved,marks),good,saved.samples.size-good,incomplete)
+        // The live recorder already owns the measured counters. Replaying every historical
+        // sample at each GPS callback would make a long outing quadratic in geodesic work.
+        // Recovery remains mandatory for a reloaded/stopped journal, never elapsedMs=0.
+        val report=if(phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED))
+            RecordingRecovery.Report(saved.id,saved.distanceM,saved.movingMs,null,saved.averageSpeedMps,null,
+                saved.paceSecondsPerKm,saved.ascentM,saved.descentM,saved.elevationPartial,
+                setOf(RecordingRecovery.Gap.INSTANT_SPEED_NOT_IN_JOURNAL,RecordingRecovery.Gap.ELAPSED_NOT_IN_JOURNAL))
+        else RecordingRecovery.from(saved,marks)
+        var missingTail=false
+        if(phase!=OutdoorRecordingPhase.RECORDING) {
+            var windowStart:Long?=null
+            for(mark in marks) when(mark.kind) {
+                OutingMarkKind.START,OutingMarkKind.RESUME -> windowStart=mark.timeMs
+                else -> {
+                    val from=windowStart
+                    if(from!=null) {
+                        val last=saved.samples.take(mark.afterSamples ?: saved.samples.size)
+                            .lastOrNull {it.timeMs>=from && it.use in setOf(SampleUse.ACCEPTED,SampleUse.STILL)}?.timeMs ?: from
+                        if(mark.timeMs-last>30_000) missingTail=true
+                    }
+                    windowStart=null
+                }
+            }
+        }
+        val traceIncomplete=incomplete || good==0 || missingTail || saved.samples.any {it.use==SampleUse.GAP}
+        return OutdoorRecordedView(metadata,phase,report,good,saved.samples.size-good,traceIncomplete)
     }
 }

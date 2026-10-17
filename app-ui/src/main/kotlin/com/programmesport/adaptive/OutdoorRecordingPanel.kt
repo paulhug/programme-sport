@@ -28,6 +28,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val scope=rememberCoroutineScope()
     val view by runtime.state.collectAsStateWithLifecycle()
     val history by runtime.history.collectAsStateWithLifecycle()
+    val clockElapsed by produceState<Long?>(null,view.metadata?.id,view.phase) {
+        do {value=runtime.elapsedNow();if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) break;delay(1000)} while(isActive)
+    }
     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
     var prepared by rememberSaveable {mutableStateOf(true)}
     var kind by rememberSaveable {mutableStateOf(OutdoorKind.WALK.name)}
@@ -91,8 +94,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 Text(when(view.phase) {OutdoorRecordingPhase.RECORDING->"Enregistrement en cours";OutdoorRecordingPhase.PAUSED->"En pause — aucun mètre ajouté";OutdoorRecordingPhase.INTERRUPTED->"Sortie interrompue — reprise volontaire nécessaire";OutdoorRecordingPhase.FINISHED->"Activité terminée";else->"Aucun enregistrement"},Modifier.testTag("recording-phase"))
                 val report=view.report
                 Text(if(view.samples<2 || report?.movingMs==0L) "Distance mesurée : données insuffisantes" else "Distance mesurée : ${"%.2f".format(java.util.Locale.FRANCE,report!!.distanceM/1000)} km",Modifier.testTag("recording-distance"))
-                Text(if(view.samples<2 || report==null || report.movingMs==0L) "Temps entre mesures de déplacement : indisponible" else "Temps entre mesures de déplacement : ${report.movingMs/1000} s")
-                report?.elapsedMs?.let {Text("Du départ à la fin : ${it/1000} s, pauses et interruptions incluses")}
+                Text(if(view.samples<2 || report==null || report.movingMs==0L) "Temps entre mesures de déplacement : indisponible" else "Temps entre mesures de déplacement : ${com.programmesport.HumanDuration.seconds(report.movingMs/1000)}")
+                if(view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) clockElapsed?.let {
+                    Text("Depuis le départ : ${com.programmesport.HumanDuration.seconds(it/1000)}, pauses incluses")
+                }
+                report?.elapsedMs?.let {Text("Du départ à la fin : ${com.programmesport.HumanDuration.seconds(it/1000)}, pauses et interruptions incluses")}
                 view.metadata!!.plannedM?.let {Text("Parcours prévu : ${"%.2f".format(java.util.Locale.FRANCE,it/1000)} km — ne constitue pas une mesure")}
                 if(view.incomplete) Text("Trace incomplète : les périodes sans échantillons ne sont pas reconstruites.")
                 if(view.rejected>0) Text("${view.rejected} échantillons exclus du calcul")

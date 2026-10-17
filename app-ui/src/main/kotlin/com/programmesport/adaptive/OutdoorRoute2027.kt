@@ -378,6 +378,7 @@ internal fun OutdoorOuting2027(
     onShowRoute: () -> Unit,
     /** Ruban de praticabilité sous le profil, et le prochain passage à regarder depuis une position fiable. */
     confidence: ConfidenceScene? = null,
+    recordingControls: (@Composable () -> Unit)? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
@@ -420,8 +421,9 @@ internal fun OutdoorOuting2027(
                     }
                 }
                 scene.warnings.forEach { StatusRow(it) }
+                recordingControls?.invoke()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text("Arrêter le suivi") }
+                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recordingControls==null) "Arrêter le suivi" else "Quitter le guidage") }
                     OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text("Voir le parcours") }
                 }
                 Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

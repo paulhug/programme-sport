@@ -54,7 +54,14 @@ class OutdoorRecordingService : Service() {
         super.onCreate();runtime=(application as SportApplication).outdoorRecording
         runtime.serviceAttached=true
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("outdoor_recording","Enregistrement Outdoor",NotificationManager.IMPORTANCE_LOW))
-        scope.launch {for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:Exception) {fail("Enregistrement interrompu ; seules les données persistées sont conservées.")}}
+        scope.launch {
+            for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:Exception) {
+                unsubscribe()
+                runtime.failClosed("Enregistrement interrompu ; seules les données persistées sont conservées.")
+                cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
+                break
+            }
+        }
     }
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         val action=intent?.action
@@ -98,7 +105,7 @@ class OutdoorRecordingService : Service() {
                 val elevation=if(location.hasAltitude()) location.altitude.takeIf {it.isFinite()} else null
                 commands.trySend {
                     runtime.accept(lat,lon,at,accuracy,elevation)
-                    if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ticket==generation)
+                    if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ticket==generation && SystemClock.elapsedRealtimeNanos()-nanos <= 30_000_000_000L)
                         runtime.position(com.programmesport.OutdoorLocationFix(com.programmesport.GeoPoint(lat,lon),accuracy,nanos,provider),checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)
                 }
             }

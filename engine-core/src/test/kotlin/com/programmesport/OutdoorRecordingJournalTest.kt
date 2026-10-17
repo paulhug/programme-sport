@@ -29,6 +29,15 @@ class OutdoorRecordingJournalTest {
         assertTrue(recovered.distanceM in 20.0..25.0);assertFalse(RecordingRecovery.Gap.CLIMB_REPLAY_DISAGREES in recovered.gaps)
         assertEquals(112_000L,recovered.elapsedMs);assertEquals(0L,store.loadRecording("real")!!.elapsedMs)
     }
+    @Test fun pauseAtTheSameMillisecondAsTheLastSamplePreservesItsAlreadyMeasuredLeg() {
+        val (store,s)=setup();point(s,0,45.0);point(s,10,45.0001)
+        val before=s.summary().distanceM;s.pause(at(10));s.stop(at(10))
+        assertTrue(before in 10.0..13.0);assertEquals(before,store.recover("real")!!.distanceM,.001)
+        assertEquals(10_000L,store.recover("real")!!.movingMs)
+        assertEquals(2,store.readMarks("real").first {it.kind==OutingMarkKind.PAUSE}.afterSamples)
+        val xml=RecordedGpx.write(store.readJournal("real"),store.readMarks("real"))
+        assertEquals(1,Regex("<trkseg>").findAll(xml).count())
+    }
     @Test fun signalGapRecoversWithANewAnchorAndAddsNoMissingMetres() {
         val (_,s)=setup();point(s,0,45.0);point(s,10,45.0001)
         assertEquals(SampleUse.GAP,point(s,60,45.01).use)

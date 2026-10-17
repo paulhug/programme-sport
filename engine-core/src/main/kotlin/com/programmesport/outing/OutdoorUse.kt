@@ -74,7 +74,7 @@ object OutdoorUse {
         }
 
         private fun mark(kind: OutingMarkKind, at: Instant) {
-            val written = OutingMark(kind, at.toEpochMilli())
+            val written = OutingMark(kind, at.toEpochMilli(), recorder.summary().samples.size)
             marks += written
             journal?.appendMark(id, written)
         }

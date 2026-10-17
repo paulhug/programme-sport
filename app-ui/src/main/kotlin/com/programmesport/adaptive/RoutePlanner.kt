@@ -82,11 +82,11 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(recordingState.phase) {
         if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true;liveTilesConsent=false}
     }
-    var progress by remember(state.selected, location.state, trackingRoute) { mutableStateOf<OutdoorRouteProgress?>(null) }
-    LaunchedEffect(state.selected,location.state,trackingRoute) {
+    var progress by remember(state.selected, visiblePosition, trackingRoute) { mutableStateOf<OutdoorRouteProgress?>(null) }
+    LaunchedEffect(state.selected,visiblePosition,trackingRoute) {
         if(trackingRoute)progress=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            OutdoorProgress.calculate(state.selected,location.state.fix,
-                android.os.SystemClock.elapsedRealtimeNanos(),location.state.permission)
+            OutdoorProgress.calculate(state.selected,visiblePosition.fix,
+                android.os.SystemClock.elapsedRealtimeNanos(),visiblePosition.permission)
         }
     }
     LaunchedEffect(Unit) { offlineController.refresh() }
@@ -285,9 +285,9 @@ internal fun RoutePlannerScreen(
         }
     val coverage = offline.coverage2027()
     val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
-    val outdoorInputs = remember(state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state) {
+    val outdoorInputs = remember(state.selected, state.segments, state.loading, coverage, trackingRoute, progress, visiblePosition) {
         com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments,
-            computing = state.loading, offline = coverage, location = location.state, tracking = trackingRoute, progress = progress)
+            computing = state.loading, offline = coverage, location = visiblePosition, tracking = trackingRoute, progress = progress)
     }
     val outdoorReadings = computed(state.selected, profileCalc.value) {
         val r = state.selected
@@ -348,6 +348,9 @@ internal fun RoutePlannerScreen(
             onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
+            recordingControls = if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) ({
+                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()})
+            }) else null,
             map = { retainedMap(it, true, PaddingValues(0.dp)) })
     } else {
         LaunchedEffect(pickOnMap) { if (pickOnMap) plannerOpen=false }
@@ -482,7 +485,7 @@ internal fun RoutePlannerScreen(
                     OutlinedButton(onClick={
                         if (trackingRoute) showingOuting = true
                         else { trackingRoute = true; showingOuting = true }
-                        if(trackingRoute && !location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                        if(trackingRoute && !location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) {privateViewport=true;liveTilesConsent=false;location.activate()}
                     },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
                         Text(if(trackingRoute) "Revenir à la sortie" else "Suivre ce parcours")
                     }

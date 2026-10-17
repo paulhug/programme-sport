@@ -51,6 +51,18 @@ class OutdoorRecordingRuntimeTest {
         assertEquals(OutdoorRecordingPhase.FINISHED,r.state.value.phase)
         assertEquals(0L,r.state.value.report!!.movingMs)
     }
+    @Test fun aSignalGapOrUnobservedActiveTailRemainsIncompleteAfterFinishing()=runBlocking {
+        val r=runtime();start(r);r.accept(45.0,6.0,time,4.0,null)
+        next(10);r.accept(45.0001,6.0,time,4.0,null);val before=r.state.value.report!!.distanceM
+        next(60);r.finish()
+        assertTrue(r.state.value.incomplete);assertEquals(before,r.state.value.report!!.distanceM,.001)
+        assertTrue(runtime().also {it.refresh()}.state.value.incomplete)
+    }
+    @Test fun aLongVoluntaryPauseIsNotMistakenForAnUnobservedActivePeriod()=runBlocking {
+        val r=runtime();start(r);r.accept(45.0,6.0,time,4.0,null)
+        next(10);r.accept(45.0001,6.0,time,4.0,null);r.pause();next(3600);r.finish()
+        assertFalse(r.state.value.incomplete);assertEquals(10_000L,r.state.value.report!!.movingMs)
+    }
     @Test fun authenticatedCorruptionIsNotSilentlyReplacedByAnEmptyActivity()=runBlocking {
         val r=runtime();start(r);val f=root.listFiles()!!.single();val bytes=f.readBytes();bytes[bytes.lastIndex]=(bytes.last().toInt() xor 1).toByte();f.writeBytes(bytes)
         assertTrue(runCatching {runtime().refresh()}.isFailure)

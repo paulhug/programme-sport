@@ -141,8 +141,8 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
             startedMs = marks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs ?: saved.firstOrNull()?.timeMs
         }
         var previousTime = Long.MIN_VALUE
-        saved.forEach { sample ->
-            if (marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) && it.timeMs >= previousTime && it.timeMs <= sample.timeMs }) {
+        saved.forEachIndexed { index, sample ->
+            if (marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) && (it.afterSamples?.let {count->count==index} ?: (it.timeMs >= previousTime && it.timeMs <= sample.timeMs)) }) {
                 breakAnchor = true
             }
             previousTime = sample.timeMs

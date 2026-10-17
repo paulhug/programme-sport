@@ -5,7 +5,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable enum class OutingMarkKind { START, PAUSE, RESUME, STOP, INTERRUPT }
-@Serializable data class OutingMark(val kind: OutingMarkKind, val timeMs: Long)
+@Serializable data class OutingMark(val kind: OutingMarkKind, val timeMs: Long, val afterSamples: Int? = null)
 @Serializable data class OutingMetadata(
     val id: String, val kind: OutdoorKind, val title: String,
     val consentedAt: Long, val plannedM: Double? = null, val routeId: String? = null,
@@ -37,13 +37,20 @@ class OutingStore(private val storage: OutingPersistence) {
     fun appendJournal(id: String, sample: GpsSample) = storage.append(id, json.encodeToString(OutingFrame(sample = sample)))
     fun readJournal(id: String) = frames(id).mapNotNull { it.sample }
     fun appendMark(id: String, mark: OutingMark) = storage.append(id, json.encodeToString(OutingFrame(mark = mark)))
-    fun readMarks(id: String) = frames(id).mapNotNull { it.mark }
+    private fun orderedMarks(frames:List<OutingFrame>):List<OutingMark> {
+        var samples=0
+        return frames.mapNotNull {frame->
+            if(frame.sample!=null) samples++
+            frame.mark?.copy(afterSamples=samples)
+        }
+    }
+    fun readMarks(id: String) = orderedMarks(frames(id))
     // Samples and marks are committed independently, before any derived summary is published.
     fun saveRecording(summary: RecordingSummary) { check(metadata(summary.id) != null) }
     fun loadRecording(id: String): RecordingSummary? {
         val frames = frames(id)
         val meta = frames.firstOrNull()?.metadata ?: return null
-        val marks = frames.mapNotNull { it.mark }
+        val marks = orderedMarks(frames)
         val phase = when (marks.lastOrNull()?.kind) {
             OutingMarkKind.STOP -> RecorderPhase.STOPPED
             OutingMarkKind.PAUSE, OutingMarkKind.INTERRUPT -> RecorderPhase.PAUSED

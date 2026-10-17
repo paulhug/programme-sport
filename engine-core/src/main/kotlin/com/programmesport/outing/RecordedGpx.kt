@@ -9,8 +9,8 @@ object RecordedGpx {
         val segments = mutableListOf<MutableList<GpsSample>>()
         var current: MutableList<GpsSample>? = null
         var previousTime = Long.MIN_VALUE
-        for (s in samples) {
-            if (marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) && it.timeMs >= previousTime && it.timeMs <= s.timeMs }) current = null
+        for ((index,s) in samples.withIndex()) {
+            if (marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) && (it.afterSamples?.let {count->count==index} ?: (it.timeMs >= previousTime && it.timeMs <= s.timeMs)) }) current = null
             previousTime = s.timeMs
             if (s.use !in setOf(SampleUse.ACCEPTED, SampleUse.STILL)) { current = null; continue }
             val leg = current ?: mutableListOf<GpsSample>().also { segments += it; current = it }
