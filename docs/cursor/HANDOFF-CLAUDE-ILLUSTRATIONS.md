@@ -1,5 +1,7 @@
 # HANDOFF Claude → Cursor — langage d'illustration 2027 généralisé (premier lot) et méthode d'extension
 
+> **SUPERSEDED (L-CL-22, 17 octobre 2026)** : la conversion décrite au §2 n'est plus montrée. Ce qui est montré est décidé par le registre de revue : [HANDOFF-CLAUDE-ILLUSTRATIONS-V2](HANDOFF-CLAUDE-ILLUSTRATIONS-V2.md).
+
 Branche `claude/youthful-faraday-jfif52`. Rien n'est poussé chez Cursor. Statut : **livré, non audité, non intégré**.
 Les guides (`bench`, `deadlift`, `pullup`, `pushup`, `back_squat`), l'anatomie et les textes pédagogiques ne sont pas
 modifiés.

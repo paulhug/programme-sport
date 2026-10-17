@@ -41,34 +41,80 @@ elle aussi. Processus : [ILLUSTRATIONS-2027-VALIDATION](../design/ILLUSTRATIONS-
 | `app-ui/…/ExerciseDetails.kt` | la fiche (`SketchCard`) et **toutes** les vignettes (`ExerciseSketchPreview`) suivent `kind()` ; exercice retiré : étapes écrites, phrase « Démonstration retirée… », aucune animation ; vignette neutre `NeutralExerciseThumb` |
 | `app-ui/…/SketchFigure2027.kt` | le composable de la conversion est retiré ; `SketchFigureCache` reste pour la relecture (`IllustrationAudit2027Capture`) |
 
+**Ce que montre le registre** (201 exercices, revue du 17 octobre 2026) :
+
+| Montré | Nombre | Dont, en 0.47 |
+| --- | --- | --- |
+| `AUTHORED` (posture rédigée admise par deux relecteurs) | 36 | 29 figures converties et 7 planches remplacées |
+| `GUIDE` | 2 | `bench`, `pushup` |
+| `LEGACY` (planche d'origine admise par le contradicteur) | 41 | dont 3 conversions remplacées par leur planche (`cossack`, `lateral_lunge`, `scap_pushup`) et le guide `deadlift` |
+| `NONE` (consignes écrites seules) | 122 | dont les guides `pullup` et `back_squat`, jugés trompeurs |
+
+Postures admises (`poses2027/`) : `ankle`, `arch_hold`, `bear_crawl`, `bird_dog`, `breathing`, `bridge`, `broad_jump`,
+`burpee`, `burpee_step`, `crunch`, `dead_bug`, `diamond_pushup`, `front_plank`, `hip_hinge`, `hip_stretch`,
+`hollow_hold`, `hollow_rock`, `hollow_tuck`, `knee_march`, `knee_pushup`, `mountain_climber`, `pike_pushup`, `pistol`,
+`reverse_crunch`, `reverse_lunge`, `run`, `shoulder_tap`, `single_bridge`, `situp`, `split_squat`, `squat`, `vup`,
+`walk`, `walking_lunge`, `wall_pushup`, `wrist_rocks`.
+
 TalkBack, figure rédigée : « <nom>, vue de profil. … rédigée en angles articulaires, relue visuellement, pas validée
 par un professionnel. » Vignette neutre : « Pas d'illustration validée pour cet exercice ».
 
 ## 3. Intégration (Cursor)
 
-1. Reporter les fichiers du §2, sans autre changement. Aucun moteur, aucune persistance, aucune donnée Santé
-   touchés ; `SessionReducer` et `ActivityFacts` inchangés.
-2. Le registre et les postures sont des **données de l'Experience**. Ne pas les modifier pour faire passer un test :
-   une correction passe par la revue (§3 et §4 de la validation) et par Claude.
-3. Tests à exécuter :
-   - module : `AuthoredPose2027Test`, `IllustrationRegister2027Test` ;
-   - Robolectric : `ExerciseIllustration2027JourneyTest` (5), puis la non-régression des parcours qui montrent une
-     fiche ou une vignette (bibliothèque, éditeur de séance, Aujourd'hui).
-   - `SketchFigure2027JourneyTest` est supprimé : la conversion n'est plus montrée.
-4. **Contrôle visuel avant d'annoncer l'intégration terminée** (exigé par le propriétaire) :
-   - sur Galaxy, capture de chaque étape de chaque figure `AUTHORED` (fiche, thème clair et sombre) et de sa vignette
-     dans la bibliothèque ;
-   - comparaison à la [planche de contrôle publiée](../design/INVENTAIRE-ILLUSTRATIONS-047.md#planche-de-contrôle) :
-     toute différence est un défaut d'intégration ;
-   - un exercice `NONE` montre ses étapes écrites et la phrase de retrait, sans image ni animation ;
-   - TalkBack lit « relue visuellement, pas validée par un professionnel ».
-5. Mesure Work : coût de préparation d'une figure (première ouverture d'une fiche, défilement d'une liste de
-   vignettes) sur Galaxy.
+### 3.1 Fichiers à reprendre (SHA de livraison : voir la fiche L-CL-22)
+
+| Fichier | Nature |
+| --- | --- |
+| `exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt` | nouveau |
+| `exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt` | nouveau (le cadre contient le contour dessiné) |
+| `exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationReview2027.kt` | nouveau |
+| `exercise-visual-2027/src/main/kotlin/com/programmesport/visual/SketchRig2027.kt` | modifié (sa scène délègue à `FigureScene2027`) |
+| `exercise-visual-2027/src/main/resources/illustration-review-2027.json` | nouveau, **données Claude** |
+| `exercise-visual-2027/src/main/resources/poses2027/*.json` (36) | nouveaux, **données Claude** |
+| `app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt` | nouveau |
+| `app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt` | modifié (`SketchCard`, `ExerciseSketchPreview`, `NeutralExerciseThumb`, garde du guide) |
+| `app-ui/src/main/kotlin/com/programmesport/adaptive/SketchFigure2027.kt` | composable retiré ; `SketchFigureCache` gardé |
+| Tests : `AuthoredPose2027Test`, `IllustrationRegister2027Test`, `AuthoredPreviews` (module) ; `ExerciseIllustration2027JourneyTest`, `IllustrationAudit2027Capture`, `ExperienceCaptures2027Test` (section L-CL-22) (app) | nouveaux ou modifiés |
+| `app-ui/src/test/…/SketchFigure2027JourneyTest.kt` | **supprimé** (la conversion n'est plus montrée) |
+
+Aucun moteur, aucune persistance, aucune donnée Santé ; `SessionReducer` et `ActivityFacts` inchangés. La branche
+`cursor/usability-data-control-bf5f` (`8225d4e`) ne touche aucun de ces fichiers ; `Screens.kt` n'y change que deux
+lignes sans rapport.
+
+### 3.2 Ce que l'intégrateur ne modifie pas
+
+- Le registre et les postures sont des **données de l'Experience**. Ne jamais les modifier pour faire passer un test,
+  ni « corriger » une posture qui rend différemment : signaler l'écart à Claude.
+- Ne jamais réintroduire une planche de 0.47 que le registre retire, ni la conversion `SketchRig2027`.
+- Ne pas modifier `kind()` pour montrer « quelque chose » : un exercice `NONE` ne montre aucune image.
+
+### 3.3 Tests à exécuter
+
+- Module : `AuthoredPose2027Test`, `IllustrationRegister2027Test` (registre complet, posture admise = posture
+  embarquée).
+- Robolectric : `ExerciseIllustration2027JourneyTest` (5), puis la non-régression des parcours qui montrent une
+  fiche ou une vignette (bibliothèque, éditeur de séance, Aujourd'hui, pédagogie).
+- Captures de contrôle : `AUDIT_DIR=… --tests '*IllustrationAudit2027Capture*'` écrit `authored-<i>.png` pour chaque
+  étape ; elles doivent être identiques à la planche de contrôle publiée.
+
+### 3.4 Contrôle visuel avant d'annoncer l'intégration terminée (exigé par le propriétaire)
+
+- Sur Galaxy, capturer chaque étape de chaque figure `AUTHORED` (fiche, thème clair et sombre) et sa vignette dans la
+  bibliothèque ; les comparer à la planche de contrôle publiée. Toute différence est un défaut d'intégration.
+- Un exercice `NONE` montre ses étapes écrites et la phrase de retrait, sans image ni animation.
+- TalkBack lit « relue visuellement, pas validée par un professionnel ».
+- Mesure Work : coût de préparation d'une figure (première ouverture d'une fiche, défilement d'une liste de
+  vignettes).
 
 ## 4. Ce qui n'est pas fait
 
 - Relecture biomécanique professionnelle : non faite. Rien ne doit être présenté comme validé médicalement.
-- Matériel (barre, haltères, machines, anneaux) : la figure rédigée ne le dessine pas encore ; ces exercices gardent
-  leur planche si la revue l'admet, sinon rien.
-- Vues de face ou de dessus (rotation du tronc, fente latérale, gainage latéral) : non dessinées.
+- Guides `pullup`, `back_squat` (retirés) et `deadlift` (planche d'origine montrée) : jugés trompeurs par la revue
+  (tête renversée et coudes devant au tirage ; barre sur la nuque ; ordre des phases et genoux devant la barre).
+  À corriger dans un lot suivant, puis à faire relire.
+- `leg_swing` et `scap_pushup` : la posture rédigée n'est pas possible de profil (appui latéral ; mouvement des
+  omoplates). `leg_swing` n'a pas d'image ; `scap_pushup` garde sa planche, admise.
+- Matériel (barre, haltères, machines, anneaux, poulies) : la figure rédigée ne le dessine pas ; 122 exercices
+  restent sans image tant qu'aucune illustration fidèle n'existe.
+- Vues de face ou de dessus (rotation du tronc, fente latérale, gainage latéral) : non dessinées par la figure rédigée.
 - Galaxy, TalkBack réel : non exécutés.

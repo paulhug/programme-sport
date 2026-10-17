@@ -13,7 +13,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 
 ## Kit et contrats UX actifs (cette branche)
 
-- Kit design / UX `docs/design/` : **v2.4** (bêta réelle, [diagnostic](docs/design/DIAGNOSTIC-BETA-046-REEL.md) ; v2.3 illustrations `cdcdf59`, v2.2 « Changer ma séance » `353ceab`, v2.1 synchronisation Santé `edaed81`, v2.0 coque Outdoor `40d4f8a`). Synthèse : [REDRESSEMENT-BETA-046](docs/design/REDRESSEMENT-BETA-046.md). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
+- Kit design / UX `docs/design/` : **v2.5** (retour Galaxy 0.47, [diagnostic](docs/design/DIAGNOSTIC-BETA-047-REEL.md), illustrations admises par revue et Outdoor « la carte d'abord » ; v2.4 bêta réelle, [diagnostic](docs/design/DIAGNOSTIC-BETA-046-REEL.md) ; v2.3 illustrations `cdcdf59`, v2.2 « Changer ma séance » `353ceab`, v2.1 synchronisation Santé `edaed81`, v2.0 coque Outdoor `40d4f8a`). Synthèse : [REDRESSEMENT-BETA-046](docs/design/REDRESSEMENT-BETA-046.md). Version auditée : v1.1 `637c6d5`. v1.2 `936ed4d` soumise à
   l'audit, sans verdict.
 - Arbitrages D1 à D7 et réponses A1 à A3 : `docs/design/ARBITRAGES-UX-2027.md`. Grille : `docs/design/GRILLE-REVUE-2027.md`.
   Revues : `docs/design/REVUE-ESTHETIQUE-2027.md`. Dossier d'audit : `docs/design/AUDIT-CLAUDE-2027.md`.

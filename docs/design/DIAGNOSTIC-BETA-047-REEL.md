@@ -60,6 +60,28 @@ Les tests vérifiaient des coordonnées, pas un geste : **un test qui passe ne v
    - les cinq guides et leurs vignettes.
    Seule la source des poses change.
 
+### 1.4 Résultat de la revue (201 exercices)
+
+| Ce que montrait la 0.47 | Nombre |
+| --- | --- |
+| Correct | 0 |
+| Défauts mineurs (n'apprend rien de faux) | 46 |
+| Trompeur | 79 |
+| Incorrect (impossible ou cassé) | 76 |
+
+| Ce que l'app montre désormais | Nombre |
+| --- | --- |
+| Posture rédigée, admise par deux relecteurs indépendants | 36 |
+| Guide 2027 (`bench`, `pushup`) | 2 |
+| Planche d'origine, admise après le contradicteur | 41 |
+| Aucune image : étapes écrites et « Démonstration retirée » | 122 |
+
+- Sur les 35 figures converties de la 0.47, 29 sont remplacées par une posture rédigée, 3 rendent la main à leur
+  planche (`cossack`, `lateral_lunge`, `scap_pushup`) et 2 sont retirées (`arm_circle`, `leg_swing`).
+- Trois des cinq guides sont jugés trompeurs : `pullup` et `back_squat` sont retirés, `deadlift` montre sa planche.
+- La plupart des exercices sans image demandent du matériel (barre, haltères, machines, anneaux) que la figure rédigée
+  ne dessine pas encore, ou une vue de face.
+
 Inventaire exercice par exercice : [INVENTAIRE-ILLUSTRATIONS-047](INVENTAIRE-ILLUSTRATIONS-047.md). Processus :
 [ILLUSTRATIONS-2027-VALIDATION](ILLUSTRATIONS-2027-VALIDATION.md). Contrat Cursor :
 [HANDOFF-CLAUDE-ILLUSTRATIONS-V2](../cursor/HANDOFF-CLAUDE-ILLUSTRATIONS-V2.md).
@@ -105,5 +127,7 @@ Inventaire exercice par exercice : [INVENTAIRE-ILLUSTRATIONS-047](INVENTAIRE-ILL
     d'annoncer une intégration terminée ;
   - TalkBack.
 - **Relecture professionnelle** des figures admises.
+- **Guides** `pullup`, `back_squat`, `deadlift` : à corriger (tête et coudes au tirage, barre sur la nuque, ordre des
+  phases et genoux devant la barre), puis à faire relire.
 - **Matériel** : barre, haltères, machines et anneaux ne sont pas encore dessinés par la figure rédigée.
 - **Vues de face et de dessus** : non dessinées.
