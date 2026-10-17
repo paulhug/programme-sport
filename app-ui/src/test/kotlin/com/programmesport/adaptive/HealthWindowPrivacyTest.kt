@@ -25,4 +25,27 @@ class HealthWindowPrivacyTest {
             HealthWindowPrivacy.lock(w,false);assertFalse(secure())
         } finally { controller.pause().stop().destroy() }
     }
+
+    @Test fun aPrivateRecipeMayCaptureHealthUntilTheLockReturns() {
+        val controller = Robolectric.buildActivity(Activity::class.java).setup()
+        val w = controller.get().window
+        fun secure() = w.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        val release = HealthWindowPrivacy.acquire(w)
+        try {
+            assertTrue(secure())
+            HealthWindowPrivacy.recipeCapture(w, requested = true, privateRecipe = false)
+            assertTrue("Une version publique ignore la demande", secure())
+            HealthWindowPrivacy.recipeCapture(w, requested = true, privateRecipe = true)
+            assertFalse(secure())
+            HealthWindowPrivacy.lock(w, true)
+            assertTrue("Le verrouillage reste prioritaire", secure())
+            HealthWindowPrivacy.lock(w, false)
+            assertFalse(secure())
+            HealthWindowPrivacy.recipeCapture(w, requested = false, privateRecipe = true)
+            assertTrue(secure())
+        } finally {
+            release()
+            controller.pause().stop().destroy()
+        }
+    }
 }

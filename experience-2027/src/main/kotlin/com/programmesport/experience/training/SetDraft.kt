@@ -132,9 +132,10 @@ object LoadSteps {
 
     fun next(load: Load, inventory: List<Equipment>, up: Boolean): Double? {
         if (load.kind == LoadKind.BODYWEIGHT || load.kind == LoadKind.BAND) return null
+        if (load.kg == null) return firstRealKilogram(load, inventory, up)
         val current = load.kg ?: return null
         val gear = inventory.firstOrNull { it.id == load.equipment }
-        val values = gear?.values?.filter { it.isFinite() && it >= 0 }?.sorted().orEmpty()
+        val values = gear?.values?.filter { it.isFinite() && it > 0.0 }?.sorted().orEmpty()
         if (values.isNotEmpty()) {
             return if (up) values.firstOrNull { it > current + 1e-9 } else values.lastOrNull { it < current - 1e-9 }
         }
@@ -147,5 +148,25 @@ object LoadSteps {
         val target = if (abs(snapped - current) < 1e-9) raw else snapped
         val clamped = target.coerceIn(floor, ceiling)
         return clamped.takeIf { abs(it - current) > 1e-9 }?.let { (it * 100).roundToInt() / 100.0 }
+    }
+
+    /**
+     * Première charge réellement saisissable. L'inconnu ne devient pas 0 kg.
+     * Une barre sans tare connue ne reçoit pas un poids inventé.
+     */
+    private fun firstRealKilogram(load: Load, inventory: List<Equipment>, up: Boolean): Double? {
+        if (!up) return null
+        val tare = load.tare
+        if (load.kind == LoadKind.BAR_TOTAL && (tare == null || tare <= 0.0)) return null
+        val gear = inventory.firstOrNull { it.id == load.equipment }
+        val positives = gear?.values?.filter { it.isFinite() && it > 0.0 }?.sorted().orEmpty()
+        val floor = maxOf(tare ?: 0.0, gear?.minKg ?: 0.0)
+        if (positives.isNotEmpty()) return positives.firstOrNull { it + 1e-9 >= floor }
+        if (gear != null && gear.values.any { it.isFinite() }) return null
+        val step = increment(load.kind)
+        if (step <= 0.0) return null
+        val start = maxOf(floor, step)
+        val ceiling = gear?.maxKg ?: 1000.0
+        return start.takeIf { it > 0.0 && it <= ceiling + 1e-9 }
     }
 }

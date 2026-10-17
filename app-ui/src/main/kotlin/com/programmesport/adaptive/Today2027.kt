@@ -135,13 +135,20 @@ internal fun Today2027(
     val foreground = lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
     val zone = remember { ZoneId.systemDefault() }
 
-    var declined by rememberSaveable { mutableStateOf(false) }
+    var declined by rememberSaveable {
+        mutableStateOf(DayChoice.declined(state.decisions, state.activities, System.currentTimeMillis()))
+    }
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
+    var demandGear by remember { mutableStateOf(false) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
     var retryCalculation by remember { mutableIntStateOf(0) }
     var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(60000); refreshTick = System.currentTimeMillis() } }
     val tick = remember(state.entries, refreshTick, retryCalculation) { System.currentTimeMillis() }
+    val persistedRest = remember(state.decisions, state.activities, tick / 60_000) {
+        DayChoice.declined(state.decisions, state.activities, tick)
+    }
+    LaunchedEffect(persistedRest) { declined = persistedRest }
     val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, retryCalculation) {
         val input = state.input(vm.pack).copy(declined = declined)
         val trajectory = Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
@@ -262,7 +269,7 @@ internal fun Today2027(
             is TodayEffect.OpenMetric -> openHealthMetric(effect.key)
             is TodayEffect.Navigate -> navigate(effect.target)
             is TodayEffect.Modal -> when (effect.kind) { "activity" -> add(); "pain" -> pain(); else -> navigate("tests") }
-            TodayEffect.ToggleRest -> declined = !declined
+            TodayEffect.ToggleRest -> vm.declineToday(!declined)
             TodayEffect.ToggleEquipment -> withoutEquipment = !withoutEquipment
             TodayEffect.RetryCalculation -> retryCalculation++
             TodayEffect.RetrySignals -> retrySignals++
@@ -296,7 +303,10 @@ internal fun Today2027(
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
-                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) { sessionChangeOpen = true }
+                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) {
+                        demandGear = withoutEquipment
+                        sessionChangeOpen = true
+                    }
                     is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
                 }
@@ -324,12 +334,16 @@ internal fun Today2027(
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
         SessionChangeSheetContent(
             pack = vm.pack,
-            facts = onDemandFacts(state, declined),
+            // Une séance explicitement demandée n'est pas bloquée par « Pas aujourd'hui ».
+            facts = onDemandFacts(state, declinedToday = false),
             bodyweightOnly = withoutEquipment,
+            onEquipmentChoice = { demandGear = it },
+            resting = declined,
+            onRestToday = { vm.declineToday(it) },
             onClose = { sessionChangeOpen = false },
             onStart = { session, view, done ->
                 vm.startOnDemand(
-                    session, vm.pack, onDemandFacts(state, declined), view, withoutEquipment,
+                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, demandGear,
                     onError = { done(false, it) },
                     onSaved = { done(true, null); sessionChangeOpen = false },
                 )

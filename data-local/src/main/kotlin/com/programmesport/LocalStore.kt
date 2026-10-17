@@ -795,6 +795,48 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /**
+     * Retire un entraînement précis : la séance guidée terminée et son activité.
+     * Une séance encore ouverte est refusée. Les objectifs, programmes et autres séances restent.
+     */
+    suspend fun deleteWorkout(id: String) = mutex.withLock {
+        require(id.isNotBlank() && id.length <= 200)
+        db.withTransaction {
+            val now = clock.millis()
+            val benchmark = dao.head("benchmark:$id")?.takeIf { !it.deleted }
+            if (benchmark != null) {
+                require(Codec.json.decodeFromString<BenchmarkRun>(benchmark.payload).finished != null) {
+                    "Terminez d’abord le test en cours."
+                }
+                listOf("activity", "test", "benchmark").forEach { linked ->
+                    if (dao.head("$linked:$id")?.deleted == false)
+                        append(linked, id, "null", now, deleted = true)
+                }
+            } else {
+                val sessionHead = dao.head("session:$id")?.takeUnless { it.deleted }
+                if (sessionHead != null) {
+                    val session = Codec.json.decodeFromString<Session>(sessionHead.payload)
+                    require(session.finished != null) {
+                        "Terminez ou annulez la séance en cours avant de la retirer de l’historique."
+                    }
+                    append("session", id, "null", now, deleted = true)
+                }
+                val activityHead = dao.head("activity:$id")?.takeUnless { it.deleted }
+                val rawIds = activityHead?.let {
+                    Codec.json.decodeFromString<Activity>(it.payload).rawObservationIds
+                }.orEmpty()
+                if (activityHead != null) append("activity", id, "null", now, deleted = true)
+                rawIds.forEach { rawId ->
+                    if (dao.head("raw_activity:$rawId")?.deleted == false)
+                        append("raw_activity", rawId, "null", now, deleted = true)
+                }
+                require(sessionHead != null || activityHead != null) {
+                    "Cet entraînement n’est plus dans l’historique."
+                }
+            }
+        }
+    }
+
+    /**
      * Supprime un objectif **et** les références qui le désignent, dans la même transaction.
      *
      * [delete] seul posait une pierre tombale sur l'entrée visée et laissait l'identifiant dans

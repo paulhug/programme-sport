@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.programmesport.ContentPack
 import com.programmesport.OnDemandLocalFacts
@@ -48,7 +49,7 @@ class SessionChangeSheetTest {
             .assertTextContains("ne propose pas cette discipline", substring = true)
         compose.onNodeWithTag("session-change-sport-run").performClick()
         compose.onNodeWithTag("session-change-minutes").performTextReplacement("75")
-        compose.onNodeWithTag("session-change-consult").assertIsEnabled().performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-estimated")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -83,7 +84,7 @@ class SessionChangeSheetTest {
         compose.onNodeWithTag("session-change-kind-STRENGTH").performClick()
         compose.onNodeWithTag("session-change-shortcut-45").performClick()
         compose.onNodeWithTag("session-change-minutes").performTextReplacement("5")
-        compose.onNodeWithTag("session-change-consult").performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-blockers")).fetchSemanticsNodes().isNotEmpty()
         }

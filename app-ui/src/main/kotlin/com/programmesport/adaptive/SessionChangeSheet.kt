@@ -49,6 +49,9 @@ internal fun SessionChangeSheetContent(
     bodyweightOnly: Boolean,
     onClose: () -> Unit,
     onStart: (Session, SessionChangeView, (Boolean, String?) -> Unit) -> Unit,
+    onEquipmentChoice: (Boolean) -> Unit = {},
+    resting: Boolean = false,
+    onRestToday: ((Boolean) -> Unit)? = null,
     now: () -> Long = { System.currentTimeMillis() },
     catalog: List<SessionChangeSport> = sessionChangeSports(),
     propose: suspend (Pack, OnDemandLocalFacts, Long, SessionKind, Int, Boolean) -> SessionChangeView = SessionChange::consult,
@@ -56,6 +59,7 @@ internal fun SessionChangeSheetContent(
     var sportId by remember { mutableStateOf<String?>(null) }
     var kindName by remember { mutableStateOf<String?>(null) }
     var minutesText by remember { mutableStateOf("") }
+    var withoutGear by remember { mutableStateOf(bodyweightOnly) }
     var starting by remember { mutableStateOf(false) }
     var startedId by remember { mutableStateOf<String?>(null) }
     val controller = remember { SessionChangeController() }
@@ -64,7 +68,8 @@ internal fun SessionChangeSheetContent(
     val sport = catalog.firstOrNull { it.id == sportId }
     val kind = sport?.kinds?.firstOrNull { it.name == kindName }
     val minutes = minutesText.toIntOrNull()
-    val fingerprint = sessionContextFingerprint(facts, bodyweightOnly)
+    LaunchedEffect(withoutGear) { onEquipmentChoice(withoutGear) }
+    val fingerprint = sessionContextFingerprint(facts, withoutGear)
     var seenContext by remember { mutableStateOf(fingerprint) }
 
     fun dropPending() {
@@ -172,10 +177,36 @@ internal fun SessionChangeSheetContent(
                 )
             }
         }
-        if (bodyweightOnly) {
-            Text("Réglage du jour : sans matériel.", style = MaterialTheme.typography.bodySmall)
+        Text("Matériel pour cette séance", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !withoutGear,
+                onClick = {
+                    if (!withoutGear) return@FilterChip
+                    withoutGear = false
+                    dropPending()
+                },
+                label = { Text("Avec mon matériel") },
+                modifier = Modifier.testTag("session-change-gear-equipped"),
+            )
+            FilterChip(
+                selected = withoutGear,
+                onClick = {
+                    if (withoutGear) return@FilterChip
+                    withoutGear = true
+                    dropPending()
+                },
+                label = { Text("Sans matériel") },
+                modifier = Modifier.testTag("session-change-gear-bodyweight"),
+            )
         }
-        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, bodyweightOnly) else null
+        Text(
+            if (withoutGear) "Séance au poids du corps : le moteur n'ajoute pas d'équipement."
+            else "Le moteur utilise le matériel déjà confirmé. Une charge inconnue n'est pas remplacée par 0 kg.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, withoutGear) else null
         Button(
             onClick = {
                 val selected = demand ?: return@Button
@@ -238,7 +269,15 @@ internal fun SessionChangeSheetContent(
                 onClose()
             },
             modifier = Modifier.testTag("session-change-keep"),
-        ) { Text(if (shown == null) "Retour" else "Garder la séance prévue") }
+        ) { Text(if (shown == null) "Fermer sans créer de séance" else "Garder la séance prévue") }
+        if (onRestToday != null) TextButton(
+            onClick = {
+                dropPending()
+                onRestToday(!resting)
+                onClose()
+            },
+            modifier = Modifier.testTag("session-change-rest"),
+        ) { Text(if (resting) "Revoir les propositions" else "Pas aujourd'hui") }
     }
 }
 

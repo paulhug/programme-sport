@@ -255,7 +255,7 @@ fun HistoryScreen(
             "Supprimer",
             { deleting = null },
         ) {
-            vm.delete("activity", a.id)
+            vm.deleteWorkout(a.id)
             deleting = null
         }
     }
