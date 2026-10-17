@@ -20,13 +20,13 @@
       "flatHands": true
     },
     {
-      "trunk": -72,
-      "neck": 15,
+      "trunk": -81,
+      "neck": 30,
       "near": {
-        "hip": 43,
+        "hip": 38,
         "knee": 0,
         "ankle": -60,
-        "shoulder": 175,
+        "shoulder": 170,
         "elbow": 0
       },
       "contacts": [
@@ -40,5 +40,5 @@
     1,
     0
   ],
-  "noteFr": "Départ allongé sur le dos, genoux repliés, pieds à plat et bras le long du corps ; Geste : forme en cuillère, bas du dos au sol, épaules décollées, bras tendus au-dessus de la tête et jambes allongées levées ; Retour : bras et jambes reposés, genoux repliés."
+  "noteFr": "Départ allongé sur le dos, genoux repliés, pieds à plat et bras le long du corps ; Geste : forme en cuillère, bas du dos plaqué au tapis, seules les omoplates et la tête décollées menton rentré, bras tendus au-dessus de la tête et jambes allongées levées ; Retour : bras et jambes reposés, genoux repliés."
 }
