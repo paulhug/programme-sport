@@ -112,10 +112,18 @@ object EquipmentKit2027 {
                 val anchor = if (sp.strap != null) p0 else Vec(p0.x, frameTop)
                 val up = (anchor - grip).let { it * (1f / it.length) }
                 val center = grip + up * (rr - 8f)
+                val top = center + up * (rr - 4f); val n = up.rot(deg(90f)) * 7f
+                fun strap(o: Vec, a: Float) = ops.add(DrawOp.FillPath(Smooth.polygon(listOf(anchor - n + o, anchor + n + o, top + n + o, top - n + o)), Fill.Solid(c.pad.second), a * alpha))
                 if (!front) {
-                    val top = center + up * (rr - 4f); val n = up.rot(deg(90f)) * 9f
-                    ops += DrawOp.FillPath(Smooth.polygon(listOf(anchor - n, anchor + n, top + n, top - n)), Fill.Solid(c.pad.second), 0.9f * alpha)
+                    // Sangle et anneau lointains derrière le corps (décalés pour la profondeur), ancrage au plafond.
+                    strap(Vec(7f, -5f), 0.75f)
+                    if (sp.strap != null) {
+                        ops += DrawOp.FillPath(rect(anchor.x - 70f, anchor.y - 22f, anchor.x + 70f, anchor.y - 8f), Fill.Solid(c.frame), 0.9f * alpha)
+                        ops += DrawOp.StrokePath(Smooth.circle(anchor + Vec(0f, -2f), 7f), c.frame, 3f, 0.9f * alpha)
+                    }
                 } else {
+                    // Les anneaux sont de côté : la sangle proche passe devant la tête et l'épaule, en transparence.
+                    strap(Vec(0f, 0f), 0.4f)
                     ops += DrawOp.StrokePath(Smooth.circle(center, rr - 8f), c.plate.second, 14f, 0.55f * alpha)
                     ops += DrawOp.StrokePath(Smooth.circle(center, rr - 8f), c.rim, 1.2f, 0.8f * alpha)
                 }
@@ -183,7 +191,7 @@ object EquipmentKit2027 {
     fun extent(h: HeldPlacement): List<Vec> = listOf(h.center - Vec(h.radius, h.radius), h.center + Vec(h.radius, h.radius))
     fun extent(sp: SupportPlacement): List<Vec> = when (sp.kind) {
         "pullbar" -> listOf(sp.point!! + Vec(-40f, -50f), sp.point + Vec(Equipment2027.PULL_UP_BAR_REACH + 20f, 50f))
-        "rings" -> listOf(sp.point!! + Vec(-70f, -40f), sp.point + Vec(70f, 20f))
+        "rings" -> listOf(sp.point!! + Vec(-80f, -40f), sp.point + Vec(80f, 20f))
         "dip_bars" -> listOf(sp.point!! + Vec(-200f, -20f), Vec(sp.point.x + 200f, AuthoredPose2027.FLOOR_Y))
         "low_bar" -> listOf(sp.point!! + Vec(-70f, -170f), Vec(sp.point.x + 70f, AuthoredPose2027.FLOOR_Y))
         "incline_bench" -> listOf(Vec(sp.x0 - AuthoredWorld2027.INCLINE_BACK * 0.8f, sp.top - AuthoredWorld2027.INCLINE_BACK * 0.75f), Vec(sp.x1, AuthoredPose2027.FLOOR_Y))
