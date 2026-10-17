@@ -1,0 +1,22 @@
+{
+  "id": "arch_hold",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": 86,
+      "neck": 0,
+      "near": {"hip": 4, "knee": 4, "ankle": -70, "shoulder": 164, "elbow": 0, "wrist": 10},
+      "contacts": ["chest", "near_knee", "far_knee", "near_forearm", "far_forearm"],
+      "flatHands": true
+    },
+    {
+      "trunk": 80,
+      "neck": 0,
+      "near": {"hip": -18, "knee": 0, "ankle": -70, "shoulder": 178, "elbow": 0, "wrist": 0},
+      "contacts": ["chest", "seat"],
+      "flatHands": true
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ allongé sur le ventre, bras devant et jambes allongées, nuque dans l'axe ; Geste : bras, buste et cuisses décollés de quelques centimètres, bassin au sol, jambes serrées, regard vers le sol ; Retour : tout reposé, tension relâchée."
+}

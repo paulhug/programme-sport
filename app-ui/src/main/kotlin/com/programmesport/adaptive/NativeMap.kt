@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
@@ -166,8 +167,21 @@ private fun geographic(x: Double, y: Double): GeoPoint =
         ((x * 360 - 180 + 540) % 360) - 180,
     )
 
+internal class OutdoorMapControls {
+    var bearing by mutableFloatStateOf(0f)
+    var following by mutableStateOf(false)
+    var attribution by mutableStateOf("© IGN · Géoplateforme")
+    var layer by mutableStateOf("Plan IGN")
+    var options by mutableStateOf(false)
+    var zoomIn: () -> Unit = {}
+    var zoomOut: () -> Unit = {}
+    var locate: () -> Unit = {}
+    var resetNorth: () -> Unit = {}
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NativeRouteMap(
+internal fun NativeRouteMap(
     origin: GeoPoint?,
     route: RunningRoute?,
     venue: GeoPoint?,
@@ -188,6 +202,9 @@ fun NativeRouteMap(
     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
     onAllowLiveTiles: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    bare: Boolean = false,
+    controls: OutdoorMapControls? = null,
+    optionsExtra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -233,6 +250,7 @@ fun NativeRouteMap(
     var winter by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable {mutableStateOf(false)}
     var following by remember { mutableStateOf(false) }
+    var northReset by remember { mutableIntStateOf(0) }
     var firstCenter by remember { mutableStateOf(false) }
     var confirmExternalMap by remember { mutableStateOf(false) }
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
@@ -425,11 +443,7 @@ fun NativeRouteMap(
     val ink = MaterialTheme.colorScheme.primary
     val bg = MaterialTheme.colorScheme.surfaceContainer
     val outline = MaterialTheme.colorScheme.outlineVariant
-    Column(modifier.onGloballyPositioned {
-        columnInRoot = it.positionInRoot()
-        columnSize = it.size
-    }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (!compact) {
+    @Composable fun MapOptionsTop() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
@@ -468,8 +482,149 @@ fun NativeRouteMap(
                 Text("Cadrer tous les parcours")
             }
         }
+
+    }
+    @Composable fun MapOptionsBottom() {
+        if(locationEnabled) {
+            if (positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) TextButton({positionDiagnostic=true},Modifier.heightIn(min=48.dp).testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
+            Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}
+                FilterChip(selected=following,onClick={following=!following;if(following)recenter();feedback()},enabled=liveFix!=null,
+                    label={Text("Suivre ma position")},modifier=Modifier.weight(1f).testTag("outdoor-camera-follow"))
+            }
+            Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
         }
-        Box(Modifier.fillMaxWidth().then(if (compact) Modifier.weight(1f) else Modifier.height(if(expanded)620.dp else 380.dp)).clip(RoundedCornerShape(28.dp)).testTag("route-map").onGloballyPositioned { canvasInRoot = it.positionInRoot() }) {
+        if(confirmExternalMap)AlertDialog(onDismissRequest={confirmExternalMap=false},title={Text("Ouvrir la zone chez IGN ?")},
+            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à votre position actuelle. Cette ouverture est facultative.")},
+            confirmButton={TextButton({confirmExternalMap=false;uri.openUri(topo25ViewerUrl(GeoPoint(lat,lon),zoom))}) {Text("Ouvrir chez IGN")}},
+            dismissButton={TextButton({confirmExternalMap=false}) {Text("Rester sur l’appareil")}})
+        selectedPlace?.let {place->
+            Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(place.name ?: place.nature ?: place.layer.label,style=MaterialTheme.typography.titleMedium)
+                    Text(listOfNotNull(place.nature,place.altitudeM?.let {"${number(it)} m"},place.access).distinct().joinToString(" · "),style=MaterialTheme.typography.bodySmall)
+                    Text("IGN · ${place.layer.label}",style=MaterialTheme.typography.labelSmall)
+                    TextButton({selectedPlace=null}) {Text("Fermer le lieu sélectionné")}
+                }
+            }
+        }
+        inspectedPoint?.let {point->
+            Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.primaryContainer,modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text("Point du tracé sélectionné",style=MaterialTheme.typography.labelLarge)
+                    Text(point.elevation?.let {"${number(it)} m"} ?: "Altitude non renseignée",style=MaterialTheme.typography.headlineSmall)
+                    Text("Un point conservé dans la source. Son détail apparaît dans le profil du parcours lorsqu’il est disponible.",style=MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        Text(
+            "Glissez, pincez pour zoomer. Touchez le tracé pour retrouver un point dans son profil.",
+            style = MaterialTheme.typography.labelSmall,
+        )
+        if(!local) {
+        Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                relief,
+                { relief = !relief },
+                label = { Text("Relief ombré") },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+            FilterChip(
+                contours,
+                { contours = !contours },
+                label = { Text("Courbes de niveau") },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+            FilterChip(
+                slopes,
+                { slopes = !slopes },
+                label = { Text(MapLayer.SLOPES.title) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-slopes"),
+            )
+            FilterChip(
+                winter,
+                { winter = !winter },
+                label = { Text(MapLayer.WINTER.title) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
+            )
+        }
+        if (contours && zoom < 6) Empty("Zoomez avec + pour les courbes de niveau.")
+        if (slopes)
+            Empty(
+                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de votre parcours ni d’une prévision d’avalanche."
+            )
+        if (winter)
+            Empty(
+                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifiez les conditions et l’accès sur place."
+            )
+        if (winter && zoom < 6) Empty("Zoomez avec + pour les traces hivernales.")
+        }
+        if (showAll && alternatives.size > 1)
+            Empty(
+                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
+            )
+        if(local) {
+            Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
+            if(offlineView==null)Text("Chargement des détails locaux…")
+            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Revenez à l’intérieur de la bordure ou zoomez.",Modifier.testTag("offline-coverage"))
+            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoomez pour charger leur détail.",Modifier.testTag("offline-view-limit"))
+            offlineView?.message?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+            OfflinePoiDetails(offlineView) { place->
+                freeCamera()
+                selectPlace(place)
+                val point=if(place.geometry.contains("Point"))place.paths.first().first() else
+                    GeoPoint((place.bounds.north+place.bounds.south)/2,(place.bounds.west+place.bounds.east)/2)
+                lat=point.lat;lon=point.lon;zoom=zoom.coerceAtLeast(15.0)
+            }
+        } else if (!online)
+            Empty(
+                "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
+            )
+        else if (failed || native && nativeFailures>0)
+            Empty(
+                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessayez avec une connexion."
+            )
+        Text(
+            "Point plein : départ" +
+                (if (route?.closed != false) " / retour" else " · parcours ouvert") +
+                (if (venue != null) " · Orange : terrain choisi" else ""),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+    SideEffect {
+        controls?.let { c ->
+            c.following = following
+            c.layer = if (local) "Zone téléchargée" else layer.title
+            c.attribution = if (local) "IGN · Licence Ouverte 2.0"
+                else if (layer == MapLayer.OSM) "© contributeurs OpenStreetMap" + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
+                else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else "")
+            c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
+            c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
+            c.locate = { following=!following; if(following)recenter() }
+            c.resetNorth = { northReset++ }
+        }
+    }
+    DisposableEffect(controls) {
+        onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={} } }
+    }
+    if (bare && controls?.options == true) {
+        ModalBottomSheet(onDismissRequest = { controls.options=false }) {
+            Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text("Carte et position", style=MaterialTheme.typography.titleLarge)
+                MapOptionsTop()
+                optionsExtra()
+                MapOptionsBottom()
+            }
+        }
+    }
+    Column(modifier.onGloballyPositioned {
+        columnInRoot = it.positionInRoot()
+        columnSize = it.size
+    }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!compact && !bare) MapOptionsTop()
+        Box(Modifier.fillMaxWidth().then(if (compact || bare) Modifier.weight(1f) else Modifier.height(if(expanded)620.dp else 380.dp)).then(if (bare) Modifier else Modifier.clip(RoundedCornerShape(28.dp))).testTag("route-map").onGloballyPositioned { canvasInRoot = it.positionInRoot() }) {
             if(native) MapLibreRouteRenderer(center,zoom,layers,online,route,alternatives,showAll,origin,venue,
                 local,offlineView,offlineManifest,inspectedPoint,
                 onCamera={at,z->
@@ -481,7 +636,7 @@ fun NativeRouteMap(
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
-                cameraPadding=inset)
+                cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it })
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -638,6 +793,7 @@ fun NativeRouteMap(
                     }
                 }
             }
+            if (!bare) {
             if (!compact) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
                 TextButton({expanded=!expanded},modifier=Modifier.testTag("map-expand")) {Text(if(expanded)"Réduire" else "Agrandir")}
             }
@@ -698,116 +854,10 @@ fun NativeRouteMap(
                     )
                 }
             }
-        }
-        if (!compact) {
-        if(locationEnabled) {
-            if (positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) TextButton({positionDiagnostic=true},Modifier.heightIn(min=48.dp).testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
-            Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}
-                FilterChip(selected=following,onClick={following=!following;if(following)recenter();feedback()},enabled=liveFix!=null,
-                    label={Text("Suivre ma position")},modifier=Modifier.weight(1f).testTag("outdoor-camera-follow"))
-            }
-            Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
-        }
-        if(confirmExternalMap)AlertDialog(onDismissRequest={confirmExternalMap=false},title={Text("Ouvrir la zone chez IGN ?")},
-            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à votre position actuelle. Cette ouverture est facultative.")},
-            confirmButton={TextButton({confirmExternalMap=false;uri.openUri(topo25ViewerUrl(GeoPoint(lat,lon),zoom))}) {Text("Ouvrir chez IGN")}},
-            dismissButton={TextButton({confirmExternalMap=false}) {Text("Rester sur l’appareil")}})
-        selectedPlace?.let {place->
-            Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
-                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Text(place.name ?: place.nature ?: place.layer.label,style=MaterialTheme.typography.titleMedium)
-                    Text(listOfNotNull(place.nature,place.altitudeM?.let {"${number(it)} m"},place.access).distinct().joinToString(" · "),style=MaterialTheme.typography.bodySmall)
-                    Text("IGN · ${place.layer.label}",style=MaterialTheme.typography.labelSmall)
-                    TextButton({selectedPlace=null}) {Text("Fermer le lieu sélectionné")}
-                }
             }
         }
-        inspectedPoint?.let {point->
-            Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.primaryContainer,modifier=Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Text("Point du tracé sélectionné",style=MaterialTheme.typography.labelLarge)
-                    Text(point.elevation?.let {"${number(it)} m"} ?: "Altitude non renseignée",style=MaterialTheme.typography.headlineSmall)
-                    Text("Un point conservé dans la source. Son détail apparaît dans le profil du parcours lorsqu’il est disponible.",style=MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-        Text(
-            "Glissez, pincez pour zoomer. Touchez le tracé pour retrouver un point dans son profil.",
-            style = MaterialTheme.typography.labelSmall,
-        )
-        if(!local) {
-        Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                relief,
-                { relief = !relief },
-                label = { Text("Relief ombré") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-            FilterChip(
-                contours,
-                { contours = !contours },
-                label = { Text("Courbes de niveau") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-            FilterChip(
-                slopes,
-                { slopes = !slopes },
-                label = { Text(MapLayer.SLOPES.title) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-slopes"),
-            )
-            FilterChip(
-                winter,
-                { winter = !winter },
-                label = { Text(MapLayer.WINTER.title) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
-            )
-        }
-        if (contours && zoom < 6) Empty("Zoomez avec + pour les courbes de niveau.")
-        if (slopes)
-            Empty(
-                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de votre parcours ni d’une prévision d’avalanche."
-            )
-        if (winter)
-            Empty(
-                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifiez les conditions et l’accès sur place."
-            )
-        if (winter && zoom < 6) Empty("Zoomez avec + pour les traces hivernales.")
-        }
-        if (showAll && alternatives.size > 1)
-            Empty(
-                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
-            )
-        if(local) {
-            Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
-            if(offlineView==null)Text("Chargement des détails locaux…")
-            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Revenez à l’intérieur de la bordure ou zoomez.",Modifier.testTag("offline-coverage"))
-            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoomez pour charger leur détail.",Modifier.testTag("offline-view-limit"))
-            offlineView?.message?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-            OfflinePoiDetails(offlineView) { place->
-                freeCamera()
-                selectPlace(place)
-                val point=if(place.geometry.contains("Point"))place.paths.first().first() else
-                    GeoPoint((place.bounds.north+place.bounds.south)/2,(place.bounds.west+place.bounds.east)/2)
-                lat=point.lat;lon=point.lon;zoom=zoom.coerceAtLeast(15.0)
-            }
-        } else if (!online)
-            Empty(
-                "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
-            )
-        else if (failed || native && nativeFailures>0)
-            Empty(
-                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessayez avec une connexion."
-            )
-        Text(
-            "Point plein : départ" +
-                (if (route?.closed != false) " / retour" else " · parcours ouvert") +
-                (if (venue != null) " · Orange : terrain choisi" else ""),
-            style = MaterialTheme.typography.labelSmall,
-        )
-        }
+        if (!compact && !bare) MapOptionsBottom()
+
     }
 }
 

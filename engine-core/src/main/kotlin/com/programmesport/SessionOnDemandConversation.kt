@@ -56,6 +56,10 @@ data class OnDemandConversationState(
     val startedAt: Long,
     /** Salle équipée revendiquée dans la conversation (« j'ai accès aux machines et aux haltères »). */
     val gymSetup: Boolean = false,
+    /** Type de séance demandé (« haut du corps », « tirage »...) — distinct de la discipline. */
+    val focus: SessionFocus? = null,
+    /** Matériel déclaré pour la séance courante (ids du catalogue) — ne touche pas l'inventaire permanent. */
+    val sessionEquipment: Set<String> = emptySet(),
 )
 
 @kotlinx.serialization.Serializable
@@ -114,6 +118,34 @@ object SessionOnDemandConversation {
     private val NO_RUN = Regex("\\b(?:pas de course|pas courir|pas envie de courir|je ne veux pas courir|sans courir|pas la course)\\b")
     private val HAS_ALL = Regex("\\b(?:j ai tout|jai tout|tout le materiel|j ai tout le materiel|tout est dispo|tout est disponible|j ai acces a tout|j ai acces au materiel|tout le necessaire|avec mon materiel|avec du materiel)\\b")
     private val GYM_SETUP = Regex("\\b(?:salle equipee|salle de sport|salle de musculation|acces aux machines|acces aux halteres|machines et halteres|materiel complet)\\b")
+    private val FOCUS_WORDS: List<Pair<String, SessionFocus>> = listOf(
+        "full body" to SessionFocus.FULL_BODY,
+        "haut du corps" to SessionFocus.UPPER_BODY,
+        "bas du corps" to SessionFocus.LOWER_BODY,
+        "poussee" to SessionFocus.PUSH,
+        "push" to SessionFocus.PUSH,
+        "tirage" to SessionFocus.PULL,
+        "pull" to SessionFocus.PULL,
+        "renforcement general" to SessionFocus.GENERAL_STRENGTH,
+    )
+    /** Matériel de séance courant : mots simples → ids du catalogue. « Avec haltères » n'est pas « salle équipée ».
+     *  Les élastiques sont reconnus mais absents du catalogue : le moteur le dira honnêtement. */
+    private val EQUIPMENT_WORDS: List<Pair<String, List<String>>> = listOf(
+        "halteres" to listOf("dumbbells"),
+        "haltere" to listOf("dumbbells"),
+        "barre et disques" to listOf("bar20"),
+        "barre olympique" to listOf("bar20"),
+        "barre" to listOf("bar20"),
+        "kettlebell" to listOf("kettlebell"),
+        "banc" to listOf("bench"),
+        "machines" to listOf(
+            "lat_machine", "chest_press_machine", "leg_press_machine", "leg_curl_machine",
+            "leg_extension_machine", "cable", "shoulder_machine", "pecdeck_machine",
+            "hack_machine", "smith", "calf_machine", "abduction_machine", "adduction_machine",
+            "lying_curl_machine", "dual_cable",
+        ),
+    )
+    private val BANDS_ASKED = Regex("\\b(?:elastiques?|bandes? de resistance)\\b")
     private val BODYWEIGHT_CHANGE = Regex("\\b(?:poids du corps|sans materiel|pas de materiel|rien du tout|juste mon corps)\\b")
 
     /**
@@ -163,6 +195,8 @@ object SessionOnDemandConversation {
             minutes = merged.minutes,
             bodyweightOnly = merged.fullEquipment == false,
             gymSetup = merged.gymSetup,
+            focus = merged.focus,
+            sessionEquipment = merged.sessionEquipment,
             excludedSports = merged.excludedSports,
             at = now,
         )
@@ -223,8 +257,27 @@ object SessionOnDemandConversation {
             GYM_SETUP.containsMatchIn(flat) -> gymSetup = true
             BODYWEIGHT_CHANGE.containsMatchIn(flat) -> gymSetup = false
         }
+        // Type de séance : un choix DISTINCT de la discipline — une modification
+        // explicite met à jour, l'acquis sans focus est conservé. Un focus de
+        // musculation exprimé SANS discipline porte sa discipline : « haut du
+        // corps » signifie musculation, il n'y a pas d'autre discipline possible.
+        var focus = state.focus
+        for ((word, value) in FOCUS_WORDS) {
+            if (Regex("\\b${Regex.escape(word)}\\b").containsMatchIn(flat)) {
+                focus = value
+                break
+            }
+        }
+        if (kind == null && focus != null && focus != SessionFocus.FULL_BODY) kind = SessionKind.STRENGTH
+        // Matériel de séance : cumulatif sur la conversation, borné au poids du corps
+        // sur demande explicite (le changement prime sur l'acquis).
+        var sessionEquipment = state.sessionEquipment
+        if (BODYWEIGHT_CHANGE.containsMatchIn(flat)) sessionEquipment = emptySet()
+        for ((word, ids) in EQUIPMENT_WORDS) {
+            if (Regex("\\b${Regex.escape(word)}\\b").containsMatchIn(flat)) sessionEquipment += ids
+        }
 
-        return OnDemandConversationState(kind, minutes, fullEquipment, excluded, null, state.startedAt, gymSetup)
+        return OnDemandConversationState(kind, minutes, fullEquipment, excluded, null, state.startedAt, gymSetup, focus, sessionEquipment)
     }
 
     /** Rendu intégral : blocs, exercices, doses, repos, charges avec provenance, allures, retours au calme. */

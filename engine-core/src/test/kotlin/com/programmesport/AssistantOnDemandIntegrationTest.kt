@@ -52,4 +52,14 @@ class AssistantOnDemandIntegrationTest {
         assertEquals(5, AssistantOnDemand.decode(next.actions.single().target)!!.minutes)
         assertFalse(next.facts.any { it.contains("Séance calculée par le moteur") })
     }
+    @Test fun upperBodyDumbbellsWithoutSessionWordReachesEngine() {
+        val text = "Je veux travailler le haut du corps avec des haltères pendant 45 minutes"
+        val result = AssistantTurnPlanner.plan(text, world)
+        val state = AssistantOnDemand.decode(result.actions.single { it.kind == AssistantActions.OPEN_ON_DEMAND }.target)!!
+        assertEquals(SessionFocus.UPPER_BODY, state.focus)
+        assertEquals(setOf("dumbbells"), state.sessionEquipment)
+        assertEquals(45, state.minutes)
+        assertTrue(result.facts.joinToString().contains("Séance calculée par le moteur"))
+        assertNull(AssistantOnDemand.plan("Pourquoi travailler le haut du corps avec des haltères ?", world, emptyList()))
+    }
 }

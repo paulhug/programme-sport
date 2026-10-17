@@ -204,35 +204,8 @@ object SketchRig2027 {
               setting: SketchSetting, theme: AnatomyTheme, focus: Int = frames.lastIndex, thumbnail: Boolean = false,
               posture: SketchPosture = SketchPosture.UPRIGHT): ExerciseScene {
         val poses = poses(frames, setting, posture)
-        val palette = AnatomyPalette2027.of(theme)
-        val colors = Equipment2027.colors(theme)
-        val roles = if (thumbnail) setOf(MuscleRole.PRIMARY) else MuscleRole.entries.toSet()
-        val shown = roles.map { visual.roleOf(it) }.toSet()
-        val emphasis = runCatching { visual.emphasis(exerciseId) }.getOrDefault(emptyMap()).filterValues { it.role in shown }
-        val resolved = painter.resolve(emphasis)
-        val bounds = poses.map { BodyBounds.of(it) }
-        var l = bounds.minOf { it.left } - 40f; val t = bounds.minOf { it.top } - 40f
-        var r = bounds.maxOf { it.right } + 40f; val b = FLOOR_Y + 60f
         val wallX = if (setting == SketchSetting.WALL) poses.maxOf { p -> Near.entries.maxOf { p.wrist(it).x } } + 18f else null
-        wallX?.let { r = maxOf(r, it + 60f) }
-        val ops = mutableListOf<DrawOp>()
-        val focusPose = poses[focus.coerceIn(poses.indices)]
-        BodyBounds.of(focusPose).let { fb -> ops += DrawOp.GroundShadow((fb.left + fb.right) / 2, FLOOR_Y + 2f, (fb.width / 2).coerceAtMost(330f), 10f, palette.shadow, 0.22f) }
-        Equipment2027.floor(FLOOR_Y, l + 20f, r - 20f, colors, ops)
-        if (setting == SketchSetting.MAT || poses.any { abs(sin(it.trunk)) < 0.5f }) Equipment2027.mat(FLOOR_Y, l + 40f, (wallX ?: r) - 40f, colors, ops)
-        wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops) }
-        // Un seul fantôme, la position de départ (comme les guides) : plusieurs superposés brouillaient le geste.
-        if (!thumbnail && focus != 0) painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = 0.34f, ghost = true, fibers = false), ops)
-        painter.paint(focusPose, resolved, FigureStyle(fibers = !thumbnail, innerEdges = !thumbnail), ops)
-        // Cadre 4:3 (fiche) ou carré (vignette), centré.
-        val w = r - l; val h = b - t
-        val vb = if (thumbnail) {
-            val side = maxOf(w, h); Bounds((l + r) / 2 - side / 2, b - side, (l + r) / 2 + side / 2, b)
-        } else if (w / h < 4f / 3f) { val nw = h * 4f / 3f; l -= (nw - w) / 2; r += (nw - w) / 2; Bounds(l, t, r, b) }
-        else { val nh = w * 3f / 4f; Bounds(l, b - nh, r, b) }
-        val primary = runCatching { visual.primaryNamesFr(exerciseId) }.getOrDefault(emptyList())
-        val description = "$nameFr, vue de profil." + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") +
-            " Illustration synthétique, redessinée depuis la planche de poses, non relue par un professionnel."
-        return ExerciseScene(exerciseId, vb, palette.background, ops, emptyList(), emptyList(), emptyList(), description)
+        return FigureScene2027.scene(visual, painter, exerciseId, nameFr, poses, setting, theme, focus, thumbnail, wallX,
+            " Illustration synthétique, redessinée depuis la planche de poses, non relue par un professionnel.")
     }
 }

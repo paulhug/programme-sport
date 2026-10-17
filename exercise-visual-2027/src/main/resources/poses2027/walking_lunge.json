@@ -1,0 +1,28 @@
+{
+  "id": "walking_lunge",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 0, "knee": 3, "ankle": 3, "shoulder": 4, "elbow": 14},
+      "contacts": ["far_foot"]
+    },
+    {
+      "trunk": 4,
+      "neck": -2,
+      "near": {"hip": 79, "knee": 84, "ankle": 0, "shoulder": 14, "elbow": 22},
+      "far": {"hip": -6, "knee": 95, "ankle": 40, "shoulder": 14, "elbow": 22},
+      "contacts": ["near_foot", "far_toes"],
+      "dx": 307
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 0, "knee": 3, "ankle": 0, "shoulder": 4, "elbow": 14},
+      "contacts": ["near_foot", "far_foot"]
+    }
+  ],
+  "sequence": [0, 1, 2],
+  "noteFr": "Départ debout, pieds joints de profil ; Geste : un grand pas en avant, pied arrière resté en place et monté sur l'avant-pied, les deux genoux fléchis, genou arrière au-dessus du sol ; Retour debout sur le pied avant, le pied arrière ramené à côté pour poursuivre."
+}

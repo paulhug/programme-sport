@@ -53,6 +53,13 @@ internal fun RoutePlannerScreen(
     val state by controller.state.collectAsStateWithLifecycle()
     val offline by offlineController.state.collectAsStateWithLifecycle()
     val location = rememberOutdoorLocationSession()
+    val mapControls = remember { OutdoorMapControls() }
+    var plannerOpen by rememberSaveable { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
+    LaunchedEffect(state.selected?.id) {
+        if (state.selected != null) { plannerOpen=true; outdoorSheet=OutdoorSheet.PEEK }
+    }
     var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
     var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
     val outingVisible = trackingRoute && showingOuting
@@ -233,6 +240,8 @@ internal fun RoutePlannerScreen(
         placeLookup = false
         pickOnMap = false
         pendingIndex = -1
+        plannerOpen = true
+        outdoorSheet = OutdoorSheet.HALF
         if (placingDeparture) uiScope.launch { pageScroll.animateScrollTo(0) }
     }
     LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
@@ -280,7 +289,7 @@ internal fun RoutePlannerScreen(
                     state.selected,
                     if (special) venue else null,
                     outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
-                    if (pickOnMap && !compact)
+                    if (pickOnMap && !outingVisible)
                         { point ->
                             val pending = state.places.getOrNull(pendingIndex)
                             choose(
@@ -302,6 +311,20 @@ internal fun RoutePlannerScreen(
                         { liveTilesConsent = true; online = true }
                     } else null,
                     contentPadding = cameraPadding,
+                    bare = !outingVisible,
+                    controls = mapControls,
+                    optionsExtra = {
+                        OutdoorLocationControls(location.state,location.requested,
+                            onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
+                            onStop={trackingRoute=false;showingOuting=false;liveTilesConsent=false;location.stop()},
+                            onRetry=location.retry,progress=progress,
+                            onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
+                            settingsError=location.settingsError)
+                        if (privateViewport && !liveTilesConsent) {
+                            Text("Les fonds en ligne révèlent la zone affichée à leur fournisseur.")
+                            Secondary("Autoriser les fonds autour de ma position") { liveTilesConsent=true; online=true }
+                        } else FilterChip(online, { online=!online; if(!online)liveTilesConsent=false }, label={Text("Fonds en ligne")})
+                    },
                 )
     }
     if (outingVisible) {
@@ -314,66 +337,17 @@ internal fun RoutePlannerScreen(
             confidence = outdoorReadings.value?.second,
             map = { retainedMap(it, true, PaddingValues(0.dp)) })
     } else {
-        var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
-        // L'Outdoor ouvert depuis son onglet replie d'abord le panneau. Un parcours ouvert
-        // depuis la recherche est une destination : le retour système la referme tout de suite.
-        val sheetConsumesBack = outdoorSheet != OutdoorSheet.PEEK && openSavedRouteId == null
-        androidx.activity.compose.BackHandler(sheetConsumesBack) {
-            outdoorSheet = when (outdoorSheet) {
-                OutdoorSheet.FULL -> OutdoorSheet.HALF
-                OutdoorSheet.HALF -> OutdoorSheet.PEEK
-                OutdoorSheet.PEEK -> OutdoorSheet.PEEK
+        LaunchedEffect(pickOnMap) { if (pickOnMap) plannerOpen=false }
+        androidx.activity.compose.BackHandler(searchOpen || plannerOpen && openSavedRouteId == null) {
+            when {
+                searchOpen -> searchOpen=false
+                outdoorSheet == OutdoorSheet.FULL -> outdoorSheet=OutdoorSheet.HALF
+                outdoorSheet == OutdoorSheet.HALF -> outdoorSheet=OutdoorSheet.PEEK
+                else -> plannerOpen=false
             }
         }
-        OutdoorShell2027(
-            sheet = outdoorSheet,
-            onSheet = { outdoorSheet = it },
-            map = { modifier, padding -> retainedMap(modifier, false, padding) },
-            topStart = {
-                MapFab(SportIcons.Back, "Retour vers $returnLabel", onBack, Modifier.testTag("return-from-routes"))
-            },
-            locate = {
-                MapFab(SportIcons.Locate, "Ma position", {
-                    privateViewport = true
-                    liveTilesConsent = false
-                    location.activate()
-                }, Modifier.testTag("outdoor-locate"))
-            },
-            peek = {
-                Text(state.selected?.name ?: "Choisissez votre horizon.", style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.testTag("outdoor-peek-title"))
-                Text("Recherche, départ, fonds et parcours sont dans ce panneau. La carte affichée est celle du téléphone.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            body = {
+        @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
-            Text("Carte et parcours", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-            Text("À ciel ouvert · préparez votre prochaine sortie", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SignatureSurface(SignatureTone.AURORA) {
-                Text("OUTDOOR",style=MaterialTheme.typography.labelLarge)
-                Text(state.selected?.name ?: "Choisissez votre horizon.",style=MaterialTheme.typography.headlineLarge)
-                Text(state.selected?.let { "${number(it.distanceM/1000)} km · ${travelModes.getValue(it.travel.name)}" } ?: "Une boucle près de vous, une traversée ou un trek par étapes.",style=MaterialTheme.typography.bodyLarge)
-            }
-            // Outdoor 2027 (recette Galaxy 0.46) : la carte au centre, puis le parcours choisi et ce qu’il faut savoir avant de partir ;
-            // la planification vient ensuite. Ordre décidé par Claude (Experience) ; la carte elle-même reste celle de Work.
-            Panel("Carte") {
-                OutdoorLocationControls(location.state,location.requested,
-                    onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
-                    onStop={trackingRoute=false;showingOuting=false;liveTilesConsent=false;location.stop()},
-                    onRetry=location.retry,progress=progress,
-                    onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
-                    settingsError=location.settingsError)
-                if(state.selected!=null) {
-                    OutlinedButton(onClick={
-                        if (trackingRoute) showingOuting = true
-                        else { trackingRoute = true; showingOuting = true }
-                        if(trackingRoute && !location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
-                    },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
-                        Text(if(trackingRoute) "Revenir à la sortie" else "Suivre ce parcours")
-                    }
-                    if(trackingRoute)Text("Progression locale sur le tracé sélectionné · profil synchronisé lorsque la position est fiable. Aucun recalcul ou enregistrement GPS automatique.",style=MaterialTheme.typography.bodySmall)
-                    if(trackingRoute && progress?.reliable!=true)Text("Profil en consultation : synchronisation de la position suspendue.",style=MaterialTheme.typography.bodySmall)
-                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     travelModes.forEach { (key, label) ->
                         FilterChip(
@@ -404,10 +378,6 @@ internal fun RoutePlannerScreen(
                         )
                     )
                 }
-                if(privateViewport && !liveTilesConsent) {
-                    Text("La carte peut montrer votre position, même après l’arrêt du suivi. Les fonds en ligne sont suspendus : leurs requêtes de tuiles révèlent la zone affichée à IGN / OpenStreetMap.",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("outdoor-live-network-paused"))
-                    Secondary("Autoriser les fonds IGN / OSM autour de ma position") {liveTilesConsent=true;online=true}
-                } else if (!online) WideButton("Afficher la carte en ligne") { online = true }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         {
@@ -420,17 +390,7 @@ internal fun RoutePlannerScreen(
                     ) {
                         Text("Placer le départ")
                     }
-                    if (online)
-                        OutlinedButton(
-                            {
-                                online = false
-                                liveTilesConsent=false
-                                pickOnMap = false
-                            },
-                            Modifier.weight(1f),
-                        ) {
-                            Text("Couper les fonds en ligne")
-                        }
+
                 }
                 if (pickOnMap)
                     Text(
@@ -442,9 +402,6 @@ internal fun RoutePlannerScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("retained-departure"),
                 )
-                Text("La carte est affichée derrière ce panneau, avec le départ, le tracé et les fonds déjà retenus.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
             Empty(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
             )
@@ -500,6 +457,18 @@ internal fun RoutePlannerScreen(
                         Text("Effacer les propositions")
                     }
                 }
+                if(state.selected!=null) {
+                    OutlinedButton(onClick={
+                        if (trackingRoute) showingOuting = true
+                        else { trackingRoute = true; showingOuting = true }
+                        if(trackingRoute && !location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                    },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
+                        Text(if(trackingRoute) "Revenir à la sortie" else "Suivre ce parcours")
+                    }
+                    if(trackingRoute)Text("Progression locale sur le tracé sélectionné · profil synchronisé lorsque la position est fiable. Aucun recalcul ou enregistrement GPS automatique.",style=MaterialTheme.typography.bodySmall)
+                    if(trackingRoute && progress?.reliable!=true)Text("Profil en consultation : synchronisation de la position suspendue.",style=MaterialTheme.typography.bodySmall)
+                }
+
             // Outdoor 2027 (OUTDOOR-2027) : le parcours choisi comme objet — faits vrais, tronçons, hors ligne,
             // suivi, profil-instrument dont le curseur est partagé avec la carte (inspectedRoutePoint).
             if (state.selected != null || state.segments.isNotEmpty()) {
@@ -974,8 +943,47 @@ internal fun RoutePlannerScreen(
                 controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
             }
         }
-            },
-        )
+        }
+        val gps = when {
+            !location.requested -> OutdoorGps2027(OutdoorGps2027.Kind.OFF)
+            location.state.status == OutdoorLocationStatus.ACTIVE -> OutdoorGps2027(OutdoorGps2027.Kind.FIX, location.state.fix?.accuracyM?.roundToInt())
+            location.state.status == OutdoorLocationStatus.STALE -> OutdoorGps2027(OutdoorGps2027.Kind.STALE)
+            location.state.status == OutdoorLocationStatus.WAITING -> OutdoorGps2027(OutdoorGps2027.Kind.SEARCHING)
+            else -> OutdoorGps2027(OutdoorGps2027.Kind.UNAVAILABLE)
+        }
+        Box(Modifier.fillMaxSize()) {
+            OutdoorMap2027(
+                map={m,padding -> retainedMap(m, true, padding)},
+                backLabelFr=returnLabel, onBack=onBack,
+                onSearch={searchOpen=true;placeLookup=true;suggestions=true},
+                onLayers={mapControls.options=true},
+                gps=gps,
+                onLocate={
+                    if (!location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                    else mapControls.locate()
+                },
+                attributionFr=mapControls.attribution,
+                layersActiveFr=mapControls.layer,
+                bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
+                onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
+                tracking=mapControls.following,
+                onPrimary={plannerOpen=true;outdoorSheet=OutdoorSheet.HALF},
+                primaryFr=if(pickOnMap) null else "Tracer un parcours",
+                notice=if(pickOnMap || privateViewport && !liveTilesConsent) ({
+                    if(pickOnMap) OutdoorNotice2027("Touchez la carte pour placer le point", "Annuler", {pickOnMap=false;plannerOpen=true})
+                    else OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
+                }) else null,
+                panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
+                    header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
+                    body={PlannerBody()}, onDismiss={plannerOpen=false}) else null,
+            )
+            if(searchOpen) OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
+                state.places.mapIndexed { i,p -> PlaceResult2027(i.toString(),p.label,null,null) },
+                onPick={hit -> pendingIndex=hit.id.toInt();searchOpen=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL},
+                onClose={searchOpen=false},
+                statusFr=if(state.loading) "Recherche…" else state.error,
+            )
+        }
     }
 }
 

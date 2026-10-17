@@ -1,0 +1,100 @@
+{
+  "id": "burpee",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 60,
+      "neck": -15,
+      "near": {
+        "hip": 140,
+        "knee": 150,
+        "ankle": 30,
+        "shoulder": 75,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_toes",
+        "far_toes",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 75,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 90,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 90,
+      "neck": -10,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": -15,
+        "elbow": 125
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "chest",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": -2,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 6,
+        "ankle": -45,
+        "shoulder": 165,
+        "elbow": 10
+      },
+      "contacts": [],
+      "dx": 0
+    }
+  ],
+  "sequence": [
+    0,
+    2,
+    3,
+    1,
+    4
+  ],
+  "noteFr": "Départ debout ; mains posées et pieds reculés en planche ; corps abaissé poitrine au sol, mains à plat ; pieds ramenés près des mains en accroupi ; petit saut vertical bras tendus."
+}

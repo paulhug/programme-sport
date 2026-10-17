@@ -191,6 +191,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     following: Boolean = false, onUserGesture: () -> Unit = {},
     positionProbe:OutdoorPositionProbe?=null,
     cameraPadding: MapContentInset = MapContentInset(),
+    externalChrome: Boolean = false,
+    northReset: Int = 0,
+    onBearing: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -199,6 +202,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val pick = rememberUpdatedState(onPick)
     val inspect = rememberUpdatedState(onInspect)
     val camera = rememberUpdatedState(onCamera)
+    val bearingCallback = rememberUpdatedState(onBearing)
     val viewport = rememberUpdatedState(onViewport)
     val isLocal = rememberUpdatedState(local)
     val gesture = rememberUpdatedState(onUserGesture)
@@ -211,7 +215,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
-            .compassEnabled(true).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
+            .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
             positionProbe?.renderer?.attach()
@@ -236,6 +240,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if(!lifetime.alive)return@addOnCameraMoveStartedListener
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
                         gesture.value()
+                }
+                ready.addOnCameraMoveListener {
+                    if (lifetime.alive) bearingCallback.value(ready.cameraPosition.bearing.toFloat())
                 }
                 ready.addOnCameraIdleListener {
                     if(!lifetime.alive)return@addOnCameraIdleListener
@@ -336,6 +343,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
             images.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
             style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
+        }
+    }
+    LaunchedEffect(map, northReset) {
+        if (northReset > 0) map?.let { current ->
+            val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(current.cameraPosition).bearing(0.0).build())
+            if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
         }
     }
     LaunchedEffect(map, center, zoom, motion) {

@@ -10,6 +10,7 @@ import com.programmesport.OnDemandHostState
 import com.programmesport.OnDemandLocalFacts
 import com.programmesport.Pack
 import com.programmesport.Session
+import com.programmesport.SessionFocus
 import com.programmesport.SessionKind
 import com.programmesport.SessionOnDemandBridge
 import com.programmesport.Step
@@ -47,6 +48,7 @@ internal data class SessionChangeView(
     val requestedMinutes: Int,
     val kind: SessionKind,
     val sessionEquipmentIds: Set<String>? = null,
+    val focus: SessionFocus? = null,
 ) {
     val estimatedMinutes: Int? get() = consultation.proposal.plan?.estimatedMinutes
     val blockers: List<String> get() = consultation.proposal.blockers
@@ -81,13 +83,15 @@ internal object SessionChange {
         bodyweightOnly: Boolean,
         sessionEquipmentIds: Set<String>? = null,
         excludedSports: Set<String> = emptySet(),
+        focus: SessionFocus? = null,
     ): SessionChangeView {
-        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly)
+        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly, focus = focus, sessionEquipment = sessionEquipmentIds.orEmpty())
         return SessionChangeView(
             SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = sessionEquipmentIds), now, request),
             minutes,
             kind,
             sessionEquipmentIds,
+            focus,
         )
     }
 
@@ -127,6 +131,7 @@ internal data class SessionDemand(
     val bodyweightOnly: Boolean,
     val sessionEquipmentIds: Set<String>? = null,
     val excludedSports: Set<String> = emptySet(),
+    val focus: SessionFocus? = null,
 )
 
 internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
@@ -136,6 +141,8 @@ internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
         consultation.proposal.request.minutes == demand.minutes &&
         consultation.proposal.request.bodyweightOnly == demand.bodyweightOnly &&
         sessionEquipmentIds == demand.sessionEquipmentIds &&
+        focus == demand.focus && consultation.proposal.request.focus == demand.focus &&
+        consultation.proposal.request.sessionEquipment == demand.sessionEquipmentIds.orEmpty() &&
         consultation.proposal.request.excludedSports == demand.excludedSports
 
 /** Empreinte des faits qui invalident une proposition déjà affichée. */
@@ -282,7 +289,7 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
     }
     return SessionPreview(
         title = plan.name,
-        typeFr = "$SESSION_CHANGE_TYPE · ${view.kind.label}",
+        typeFr = "${view.focus?.label ?: SESSION_CHANGE_TYPE} · ${view.kind.label}",
         estimatedMinutes = offered.estimatedMinutes,
         requestedMinutes = view.requestedMinutes,
         sections = sections,

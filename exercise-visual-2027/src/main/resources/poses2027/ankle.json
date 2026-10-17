@@ -1,0 +1,56 @@
+{
+  "id": "ankle",
+  "setting": "wall",
+  "frames": [
+    {
+      "trunk": 4,
+      "neck": 0,
+      "near": {
+        "hip": 26,
+        "knee": 30,
+        "shoulder": 65,
+        "elbow": 60
+      },
+      "far": {
+        "hip": -12,
+        "knee": 0,
+        "shoulder": 65,
+        "elbow": 60
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "wall_hands"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 6,
+      "neck": 0,
+      "near": {
+        "hip": 26,
+        "knee": 54,
+        "shoulder": 55,
+        "elbow": 115
+      },
+      "far": {
+        "hip": -22,
+        "knee": 0,
+        "shoulder": 55,
+        "elbow": 115
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "wall_hands"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : face au mur, doigts posés au mur, pied avant à plat et pied arrière un peu reculé ; Geste : le genou avant avance vers le mur au-dessus des orteils, talon avant toujours au sol ; Retour : le genou revient."
+}

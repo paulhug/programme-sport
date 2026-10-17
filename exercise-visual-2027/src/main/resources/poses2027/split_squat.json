@@ -1,0 +1,22 @@
+{
+  "id": "split_squat",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 2,
+      "neck": 0,
+      "near": {"hip": 28, "knee": 4, "ankle": 0, "shoulder": 8, "elbow": 18},
+      "far": {"hip": -30, "knee": 16, "ankle": -4, "shoulder": 8, "elbow": 18},
+      "contacts": ["near_foot", "far_toes"]
+    },
+    {
+      "trunk": 4,
+      "neck": -2,
+      "near": {"hip": 79, "knee": 84, "ankle": 0, "shoulder": 14, "elbow": 22},
+      "far": {"hip": -6, "knee": 95, "ankle": 40, "shoulder": 14, "elbow": 22},
+      "contacts": ["near_foot", "far_toes"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ en fente, pied avant à plat et pied arrière sur l'avant-pied talon levé, buste redressé et bras libres ; Geste : les deux genoux fléchis sans bouger les pieds, bassin descendu à la verticale, genou arrière au-dessus du sol ; Retour en repoussant le sol."
+}

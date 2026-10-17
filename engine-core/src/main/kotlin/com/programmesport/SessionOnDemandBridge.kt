@@ -80,8 +80,10 @@ object SessionOnDemandBridge {
         excludedSports: Set<String> = emptySet(),
         at: Long,
         gymSetup: Boolean = false,
+        focus: SessionFocus? = null,
+        sessionEquipment: Set<String> = emptySet(),
     ) = SessionOnDemandRequest(kind = kind, minutes = minutes, bodyweightOnly = bodyweightOnly,
-        excludedSports = excludedSports, at = at, gymSetup = gymSetup)
+        excludedSports = excludedSports, at = at, gymSetup = gymSetup, focus = focus, sessionEquipment = sessionEquipment)
 
     /** Consulte le moteur. Ne copie pas la proposition dans le journal. */
     fun propose(

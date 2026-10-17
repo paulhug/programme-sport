@@ -1,0 +1,43 @@
+{
+  "id": "vup",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": -3,
+        "knee": 0,
+        "ankle": -20,
+        "shoulder": 185,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -38,
+      "neck": 8,
+      "near": {
+        "hip": 110,
+        "knee": 0,
+        "ankle": -20,
+        "shoulder": 74,
+        "elbow": 0
+      },
+      "contacts": [
+        "seat"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ allongé sur le dos, bras tendus derrière la tête et jambes allongées au sol ; Geste : buste et jambes tendues relevés ensemble en V, en équilibre sur les fesses, mains vers les chevilles sans tirer la nuque ; Retour : redescente contrôlée jusqu'à la position allongée."
+}

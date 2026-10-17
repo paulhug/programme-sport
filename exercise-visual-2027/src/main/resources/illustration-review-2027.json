@@ -1,0 +1,2521 @@
+{
+ "version": "L-CL-22 · 2026-10-17",
+ "methodFr": "Revue visuelle de chaque étape (Départ, Geste, Retour) contre le nom, les consignes écrites, la vue et les muscles : un relecteur pour ce que montrait la bêta 0.47, puis un contradicteur pour chaque verdict favorable ; deux relecteurs indépendants pour chaque posture rédigée. Ce n'est pas une validation biomécanique professionnelle.",
+ "entries": {
+  "airbike": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Jambe éloignée (claire) : le genou plie à l'envers. La cuisse descend vers un genou bas, puis le tibia part à l'horizontale vers l'avant jusqu'à la pédale avant (hyperextension d'environ 45°).",
+    "Départ : Pédalier non dessiné : un pied repose presque au sol sous la selle, l'autre loin devant, sans manivelle reliant deux pédales opposées.",
+    "Départ : Main éloignée suspendue devant le cadre, sans poignée mobile visible.",
+    "Geste : Jambe proche (foncée) : même genou inversé, le tibia remonte à l'horizontale vers la pédale avant.",
+    "Geste : Le pédalage n'est montré que par l'échange des jambes ; l'accompagnement des bras mobiles est illisible.",
+    "Retour : Image identique au Départ, donc même genou inversé sur la jambe éloignée."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "ankle": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Jambe arrière : le tibia est presque horizontal au-dessus d'un pied posé à plat, ce qui demanderait une flexion dorsale de la cheville d'environ 70°, impossible.",
+    "Départ : Genou arrière presque au sol : fente profonde au lieu d'un pied « légèrement » reculé.",
+    "Geste : Le genou avant avance correctement vers le mur, talon au sol.",
+    "Geste : Même cheville arrière écrasée (tibia couché sur un pied à plat).",
+    "Geste : La silhouette fantôme superposée gêne la lecture.",
+    "Retour : Identique au Départ : même cheville arrière impossible."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "arch_hold": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Coude enfoncé sous la ligne du sol.",
+    "Départ : Bras pliés (bras vers le bas, avant-bras au sol) au lieu de « bras devant allongés ».",
+    "Départ : Pieds dressés sur les orteils et jambes décollées du sol, comme en planche, au lieu de jambes allongées sur le dos du pied.",
+    "Geste : Bras repliés, poings près du visage, au lieu de bras tendus devant.",
+    "Geste : Les pieds restent posés sur les orteils : les cuisses ne se soulèvent pas réellement.",
+    "Geste : Fantôme du Départ superposé (un bras au sol) qui brouille la lecture."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "arm_circle": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Corps hybride : tête, jambes et pieds de profil, mais bras en croix comme vus de face. Lus de profil, un bras serait tendu à l'horizontale derrière le corps, une extension d'épaule impossible.",
+    "Départ : Jambes en fente ou pas de marche au lieu de « pieds stables ».",
+    "Geste : Bras levés en V d'environ 45° : amplitude large, pas un petit cercle ; le bras « arrière » au-dessus de l'horizontale serait une hyperextension impossible.",
+    "Geste : Fantôme du Départ superposé.",
+    "Retour : Bras environ 25° sous l'horizontale, même corps hybride profil/face et même fente."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "arnold_press": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "back_extension": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Corps orienté visage vers le ciel, bras croisés du côté haut : la figure se lit couchée sur le dos sur un plan incliné, alors que l'extension sur banc à 45° se fait face au sol.",
+    "Départ : Banc à 45° non dessiné : ni coussin sous le pli des hanches ni cale-pieds lisibles, seulement une ombre grise et une plateforme.",
+    "Geste : Le tronc bascule vers le dos de la figure (côté opposé à la poitrine) : extension de hanche d'environ 90°, anatomiquement impossible.",
+    "Geste : Tête à l'envers près du sol et bras projetés vers le haut au lieu de rester croisés ; les bras changent de côté du tronc entre Départ et Geste.",
+    "Geste : Une seule image pour « incliner puis revenir ».",
+    "Retour : Identique au Départ : même orientation dos au banc, même banc absent."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "back_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Disque centré au niveau du menton et de la nuque, environ une demi-tête au-dessus de la ligne des épaules : se lit « barre sur la nuque », contraire à la consigne 1.",
+    "Départ : Disque translucide qui masque la tête et le cou : le placement de la barre est peu lisible.",
+    "Départ : Rack et sécurités absents.",
+    "Geste : Descente correcte (hanches en arrière, genoux vers l'avant, talons au sol) ; cambrure lombaire marquée.",
+    "Geste : Même barre trop haute, sur la nuque.",
+    "Retour : L'image montre la position basse (cuisses à l'horizontale ou en dessous), pas le retour debout : incohérent avec la légende Retour."
+   ],
+   "shipped047": "guide",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "bar_curl": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "bar_muscleup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 — Suspension : Bras démesurés (environ trois fois la longueur du tronc) et tronc écrasé",
+    "Étape 1 — Suspension : Jambes en grenouille, genoux au sol et pieds sous la ligne du sol : l'athlète paraît accroupi au sol, pas suspendu à la barre",
+    "Étape 2 — Tirage haut : Avant-bras réduit à un moignon (environ un quart de la longueur du bras), mains en boule sous la barre",
+    "Étape 2 — Tirage haut : Barre masquée par le tronc : elle passe derrière le corps alors qu'elle doit rester devant la poitrine",
+    "Étape 2 — Tirage haut : Jambes écartées en A au lieu d'être serrées et gainées",
+    "Étape 3 — Transition : Cuisses allongées d'environ 70 % par rapport à l'étape 2 (proportions instables d'une image à l'autre)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "bar_rdl": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "bar_row": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Le bras supérieur s'allonge le long du dos jusqu'au niveau de la hanche : il devient presque aussi long que le tronc (33 % de plus qu'au Départ), proportion incohérente.",
+    "Geste : Le coude est fermé à environ 45° et l'avant-bras pointe vers l'avant (environ 30° sous l'horizontale, vers la tête), au lieu d'être vertical sous le coude ; l'avant-bras est 28 % plus court qu'au Départ.",
+    "Geste : La barre, dessinée horizontalement, traverse la hanche et le bas du tronc."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "battle_rope": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Pose asymétrique déjà en pleine vague (un bras levé, l'autre en bas) au lieu d'une position de départ symétrique",
+    "Départ : Jambes tendues, aucune flexion de genoux ni posture athlétique malgré « genoux souples »",
+    "Départ : Cordes dessinées verticales du poignet jusqu'au sol, comme des bâtons de marche, au lieu de partir vers un ancrage devant l'athlète ; leurs extrémités passent sous la ligne du sol",
+    "Geste : Bras écartés sur les côtés (abduction) au lieu de monter et descendre devant le corps",
+    "Geste : Les vagues ne se propagent pas vers l'avant : simples ondulations verticales le long du corps",
+    "Geste : Jambes toujours tendues"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "bear_crawl": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "rig",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "bench": {
+   "show": "GUIDE",
+   "reasonFr": "Guide 2027 jugé défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "guide",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "biceps_curl": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "bike_easy": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Jambe éloignée (pédale avant) : genou plié à l'envers, en hyperextension d'environ 40°. La cuisse descend fortement vers l'avant, puis le tibia repart presque à l'horizontale vers la pédale.",
+    "Départ : Jambe proche, sur la pédale basse arrière : genou très fléchi (angle intérieur d'environ 75°), en contradiction avec « légère flexion en bas ». La selle paraît beaucoup trop basse.",
+    "Geste : Jambe proche, au premier plan et mise en avant : genou plié à l'envers. Cuisse presque verticale, puis tibia horizontal vers l'avant jusqu'à la pédale.",
+    "Geste : L'alternance n'est montrée que par l'échange des deux jambes. La jambe la plus basse reste la plus fléchie, à l'inverse du pédalage réel.",
+    "Retour : Image identique au Départ : jambe éloignée au genou inversé et jambe basse trop fléchie."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "bird_dog": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Genoux suspendus au-dessus du sol, sans contact : les seuls appuis sont les orteils et les mains, on lit une position de l'ours",
+    "Départ : Coudes nettement fléchis au lieu de bras tendus sous les épaules",
+    "Départ : Tête très volumineuse sur un cou long et grêle",
+    "Geste : Bras replié au-dessus de la tête : il monte derrière le crâne, coude vers le haut, et la main ressort devant le visage. Le bras traverse la tête.",
+    "Geste : Jambe repliée en ruade : le genou redescend presque au sol et le pied remonte, au lieu d'une jambe dans le prolongement du bassin",
+    "Geste : Le genou levé se superpose au talon de l'autre pied, et le fantôme du Départ ajoute à la confusion"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "box_jump": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 — Départ : Tronc et cuisses verticaux avec les pieds loin derrière les genoux : le centre de gravité est devant les appuis, l'équilibre est impossible et le personnage semble tomber contre la box.",
+    "Étape 1 — Départ : Aucune préparation lisible (ni flexion de hanches, ni bras en arrière), et les genoux sont collés au bord de la box.",
+    "Étape 2 — Impulsion : Le pied de la jambe éloignée est dessiné à l'intérieur de la box, sous le plateau et entre les montants : la jambe traverse la box.",
+    "Étape 2 — Impulsion : Jambes en ciseaux avant/arrière en l'air, alors qu'il s'agit d'un saut à deux pieds.",
+    "Étape 2 — Impulsion : Genou de la jambe proche légèrement plié vers l'arrière.",
+    "Étape 4 — Descente : Genou de la jambe arrière plié à l'envers (hyperextension d'environ 40°) : la cuisse part vers l'arrière, puis le tibia descend presque vertical, genou pointé vers l'arrière."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "box_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : La barre est dessinée de face (barre horizontale, disques des deux côtés) sur un corps de profil et passe devant la base du cou. La position « sur les trapèzes » n'est pas lisible : on croit voir une barre tenue devant les clavicules.",
+    "Départ : Bras dessinés comme vus de face (un coude devant le tronc, l'autre derrière), mains sous la barre devant la poitrine.",
+    "Départ : Cuisses très courtes, environ la moitié de leur longueur au Geste.",
+    "Geste : La barre reste devant le cou et le menton, les bras devant la poitrine : la charge semble portée à l'avant.",
+    "Geste : Assise sur le banc, cuisses horizontales et pieds à plat : correct pour un box squat. Genoux légèrement au-delà des orteils, ce qui reste acceptable.",
+    "Geste : Cuisse presque deux fois plus longue qu'au Départ."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "breathing": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Le tronc et la tête flottent au-dessus du sol : le dos n'est pas posé",
+    "Départ : Les bras traversent le sol : coudes et avant-bras sous la ligne du sol",
+    "Départ : Tronc enroulé comme dans un relevé de buste, et non relâché",
+    "Geste : Le coude reste sous le sol ; la main se pose sur la hanche ou le haut de la cuisse, pas sur le ventre",
+    "Geste : Tête et tronc toujours décollés du sol",
+    "Retour : Identique au Départ : bras sous le sol, dos décollé"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "bridge": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "broad_jump": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "2 · Geste (Se projeter vers l'avant) : Genou de la jambe arrière inversé : il est nettement en arrière de la ligne hanche-pied et plie vers l'arrière.",
+    "2 · Geste (Se projeter vers l'avant) : Les deux pieds restent au sol en grande fente avant-arrière : pas d'envol, pas de projection.",
+    "2 · Geste (Se projeter vers l'avant) : Corps vertical, bras tendus au zénith : c'est une extension verticale, pas un saut en longueur.",
+    "2 · Geste (Se projeter vers l'avant) : La silhouette fantôme accroupie superposée brouille la lecture.",
+    "4 · Retour (Se stabiliser) : Genou arrière à nouveau plié vers l'arrière (hyperextension visible).",
+    "4 · Retour (Se stabiliser) : Appuis décalés en fente au lieu d'une station stable pieds parallèles."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "bulgarian_split": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ (pied arrière sur support bas, pied avant loin du banc) : Le pied avant est sous la hanche, à environ 50 px du banc : il n'est pas « loin du banc » comme l'annonce la légende.",
+    "1 · Départ (pied arrière sur support bas, pied avant loin du banc) : Proportions incohérentes : la jambe d'appui (environ 110 px) est à peine plus longue que la cuisse arrière seule (environ 83 px), et le tibia arrière ne mesure qu'environ 45 px.",
+    "1 · Départ (pied arrière sur support bas, pied avant loin du banc) : Le tibia arrière est presque couché sur le banc, avec le genou au bord du plateau.",
+    "1 · Départ (pied arrière sur support bas, pied avant loin du banc) : La flèche orientée vers l'avant et le haut suggère un pas en avant plutôt qu'une descente.",
+    "3 · Retour (chemin inverse) : Pose identique au Départ : on y retrouve le pied avant ramené près du banc et la jambe d'appui raccourcie, ce qui enseigne un recul du pied au lieu d'une remontée sur place."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "burpee": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "burpee_bar": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "burpee_box": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "4 · Descendre de l'autre côté : La jambe éloignée traverse la box : le montant gauche passe dans le tibia et le plateau coupe le genou.",
+    "4 · Descendre de l'autre côté : La figure est debout du côté de départ, face à la box : aucune descente de l'autre côté n'est représentée."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "burpee_step": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "butterfly_pullup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "3 · Menton au-dessus de la barre : La barre est à hauteur des yeux et passe derrière la tête : le menton reste sous la barre.",
+    "3 · Menton au-dessus de la barre : La main visible est posée sur l'arrière du crâne (on croirait une main sur la tête) ; coude rejeté loin derrière et en dessous de l'épaule.",
+    "3 · Menton au-dessus de la barre : Le second bras est absent, et la barre semble passer derrière la nuque."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "cable_crunch": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Tronc écrasé : la longueur épaule-hanche passe de 0,27 à 0,12 (-55 %), le buste devient un moignon nettement plus court que la cuisse (0,21)",
+    "Geste : Cou raccourci (0,12 -> 0,08), tête enfoncée entre les bras",
+    "Geste : Mains remontées au-dessus de la tête, avant-bras verticaux : la corde n'est plus près des tempes",
+    "Geste : Coudes projetés à l'horizontale vers la machine au lieu de descendre vers les cuisses",
+    "Geste : Le buste bascule d'un bloc presque à l'horizontale (charnière de hanche) au lieu de montrer un petit enroulement de la colonne"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "cable_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Orientation inversée : l'athlète regarde vers la droite, la poulie basse est derrière lui (à gauche), alors que la consigne dit « Face à la poulie basse ».",
+    "Départ : Le câble arrive par l'arrière et traverse la fesse/la cuisse pour rejoindre la main.",
+    "Geste : Le câble venant de l'arrière entre dans le dos et traverse le tronc pour atteindre les mains placées devant la poitrine : impossible avec une poulie dans le dos, la résistance tirerait les mains vers l'arrière.",
+    "Geste : Flexion des coudes et coudes près du buste corrects en eux-mêmes (bras masqué par le tronc, avant-bras jusqu'à hauteur d'épaule).",
+    "Retour : Même dessin que le Départ : poulie derrière l'athlète, câble qui traverse la hanche."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "cable_fly": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "cable_kickback": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : La jambe qui recule est allongée d'environ 20 à 25 % (cuisse et tibia plus longs que ceux de la jambe d'appui) pour que le pied reste au sol.",
+    "Geste : Extension de hanche d'environ 40° avec le tronc parfaitement vertical et sans cambrure, au-delà de l'amplitude physiologique (environ 10 à 20°).",
+    "Geste : Le pied traîne au sol loin derrière : lecture d'une fente arrière glissée plutôt que d'une extension de hanche jambe levée."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "cable_lateral": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "calf": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Pied d'appui cassé : la chaussure reste horizontale et flotte environ 6 % au-dessus du sol, reliée au sol par une tige violette en diagonale (effet échasse)",
+    "Geste : Aucune flexion plantaire dessinée : ni talon levé ni avant-pied posé au sol",
+    "Geste : Élévation rendue par une simple translation de tout le corps vers le haut"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "calf_seated": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Le genou et le coussin restent immobiles pendant que le pied entier monte : le tibia raccourcit d'environ 25 % entre le Départ et le Geste.",
+    "Geste : Le plateau de support bascule et monte avec le pied (barre diagonale jusqu'au sol), alors qu'il devrait rester fixe et que les genoux devraient monter en poussant le coussin.",
+    "Geste : L'avant-pied quitte la position d'appui du départ : la mécanique de la machine est fausse."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "cat_cow": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Dos creusé, mais la flèche pointe vers le haut alors que le dos descend : la consigne visuelle contredit le mouvement.",
+    "Geste : Hanches et épaules montent d'environ 5 % alors que mains et genoux restent fixes : bras et cuisses s'allongent d'environ 13 %.",
+    "Retour : Dos arrondi identique au Départ, mais avec une flèche vers le bas : sens opposé à celui du Départ pour la même forme, et contraire à l'arrondi montré."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "chest_bar": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Pieds quasiment posés au sol, genoux fléchis : la figure semble debout ou accroupie sous la barre, pas en suspension",
+    "Départ : Jambes très courtes (cuisse + tibia 0,21) face à des bras de 0,40 et un tronc de 0,18 : proportions de type gorille",
+    "Départ : Prise extrêmement large (mains à 22 % et 78 % de la largeur) pour une « prise confortable »",
+    "Retour : Identique au Départ : la « suspension » finale montre de nouveau les pieds au sol"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "chest_press": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "chest_row": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "chinup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les deux pieds sont posés à plat sur la ligne de sol ; la figure est debout bras levés, pas suspendue comme l'annoncent la consigne (« Suspendu ») et la légende",
+    "Départ : Départ : prise très large (mains à environ deux fois la largeur des épaules) : c'est une traction pronation large, pas une traction supination à prise confortable",
+    "Départ : Départ : la supination (paumes vers soi) n'est signalée que par deux points beiges de quelques pixels sur les mains ; à part ces points, les images sont identiques à celles de « pullup » et la différence est illisible à taille réelle",
+    "Geste : Geste : menton à hauteur de barre et coudes tirés vers le bas : correct",
+    "Geste : Geste : même prise large, supination non lisible",
+    "Geste : Geste : les bras (bras + avant-bras) sont environ 25 % plus longs que dans Départ : longueurs de segments non constantes d'une phase à l'autre"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "clean_jerk": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "2 · Réceptionner l'épaulé : Réception : la barre, dessinée d'avant en arrière, traverse le cou et la gorge",
+    "2 · Réceptionner l'épaulé : Réception : l'avant-bras replié se superpose au bras ; l'ensemble se lit comme des bras tendus vers l'avant qui tiennent la barre, pas comme un front rack (coudes hauts, barre posée sur l'avant des épaules)",
+    "2 · Réceptionner l'épaulé : Réception : tronc penché d'environ 50° vers l'avant, hanches loin derrière les talons ; en squat avant la barre tomberait, le tronc devrait être presque vertical",
+    "3 · Se redresser, front rack : Front rack : la barre passe à travers le cou, au niveau du menton",
+    "3 · Se redresser, front rack : Front rack : les bras semblent tendus vers l'avant, au-delà du disque avant ; la barre devrait reposer sur les deltoïdes antérieurs",
+    "4 · Impulsion des jambes : Impulsion : flexion courte, tronc vertical : ok"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "close_bench": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Allongé sur le banc, bras tendus à la verticale, pieds au sol : position correcte.",
+    "Départ : En vue de profil, la barre est dessinée dans le plan de l'image, parallèle à l'axe tête-pieds (disques au-dessus du visage et du ventre), au lieu d'être vue de bout : la prise « largeur d'épaules » devient illisible.",
+    "Geste : Les coudes descendent environ d'une longueur de bras sous le plateau du banc : le bras forme un V sous le tronc, comme s'il traversait le banc (hyperextension d'épaule d'environ 55°).",
+    "Geste : Les disques de la barre recouvrent le visage et le cou ; la barre reste au-dessus de la poitrine sans contact net.",
+    "Geste : Avant-bras verticaux (poignets empilés) : correct.",
+    "Retour : Identique au départ : même barre orientée dans l'axe du corps."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "cossack": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [
+    "Départ : Départ : la pose de face est convertie de profil ; la station debout pieds écartés devient une position à genoux, les deux tibias couchés au sol dans des directions opposées",
+    "Départ : Départ : jambe avant avec la cuisse verticale et le tibia couché vers l'avant : genou plié à l'envers",
+    "Départ : Départ : aucun appui debout pieds écartés",
+    "Geste : Geste : la cuisse part à l'horizontale vers l'arrière d'un tronc vertical (extension de hanche impossible)",
+    "Geste : Geste : l'autre jambe reste à genou, tibia au sol ; aucune jambe n'est allongée",
+    "Geste : Geste : la silhouette fantôme se superpose et brouille la lecture ; aucun transfert latéral n'est lisible"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "crunch": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : le bras traverse le sol, le coude est dessiné sous la ligne du sol",
+    "Départ : Départ : dos décollé et cambré au-dessus du sol alors que la légende dit « dos au sol »",
+    "Départ : Départ : tête renversée en arrière (cou en extension)",
+    "Geste : Geste : le tronc se relève d'un bloc depuis le bassin, bas du dos décollé : relevé de buste partiel",
+    "Geste : Geste : tête renversée, menton vers le haut (cou en hyperextension)",
+    "Geste : Geste : mains sur le bassin et les cuisses, pas devant la poitrine"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "db_bench": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "db_clean": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 (Départ au sol) : Le tronc est environ 35 à 40 % plus long que dans les autres étapes, et les bras environ 40 % plus longs (bras 0,25 contre 0,16) : proportions incohérentes.",
+    "Étape 1 (Départ au sol) : Charnière de hanche, genoux fléchis, haltères au niveau des tibias, dos plat : posture de départ plausible en elle-même.",
+    "Étape 2 (Pousser / extension des hanches) : Station debout statique, bras pendants, haltères à mi-cuisses : ni triple extension (chevilles, genoux, hanches), ni montée sur les pointes, ni haussement d'épaules. La phase d'accélération n'est pas montrée.",
+    "Étape 2 (Pousser / extension des hanches) : Avant-bras allongé (environ 0,23 contre 0,15 pour le bras)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "db_fly": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : La vue annoncée est « du dessus », mais les jambes sont écartées en V avec les chaussures posées sur une ligne de sol : on lit une personne debout, pas allongée sur un banc.",
+    "Départ : Le banc se réduit à un rectangle vert pâle qui s'arrête aux hanches, sans lecture claire d'appui dos/tête.",
+    "Départ : Bras quasi invisibles (raccourci) : haltères verticaux superposés devant la poitrine, cohérents avec la légende mais lus comme « haltères tenus devant le torse ».",
+    "Geste : Bras ouverts à l'horizontale, coudes souples : l'ouverture en arc est lisible.",
+    "Geste : La profondeur de descente (point clé « ne pas descendre plus bas que votre contrôle ») est invisible en vue du dessus.",
+    "Geste : L'ensemble se lit comme des élévations latérales debout ou des écartés debout."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "db_front_squat": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "db_hang_clean": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ en suspension : Haltères à mi-tibia, nettement sous les genoux : contredit la légende « haltères au-dessus des genoux » et la consigne « haltères aux cuisses ».",
+    "1 · Départ en suspension : Buste presque horizontal (environ 60° d'inclinaison), bassin loin derrière les talons : c'est la position basse d'un soulevé de terre roumain, pas une position suspendue. Contredit « reculez légèrement les hanches ».",
+    "1 · Départ en suspension : Pas d'erreur anatomique : genoux légèrement fléchis dans le bon sens, dos plat."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "db_lunge": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : debout, un haltère le long de chaque cuisse : conforme",
+    "Départ : Départ : la seule flèche de mouvement part du genou avant et pointe nettement vers l'avant ; elle annonce un pas en avant (fente avant), contraire à « reculez un pied »",
+    "Geste : Geste : le pied avant est environ 57 px (sur 320) plus en avant que le pied avant du Départ, et le bassin n'a presque pas bougé : le dessin montre le pied avant qui avance, ce qui ne correspond pas à une fente arrière où le pied porteur reste fixe",
+    "Geste : Geste : la flèche pointe encore vers l'avant",
+    "Geste : Geste : pied arrière posé à plat sur le cou-de-pied, tibia arrière presque couché, au lieu d'un appui sur l'avant-pied",
+    "Geste : Geste : jambes environ 45 % plus longues qu'au Départ (proportions incohérentes entre les phases)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "db_press": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Bras et avant-bras repliés à l'horizontale, coudes pointés devant à hauteur d'épaule (front rack) : les avant-bras ne sont pas verticaux et les poignets ne sont pas au-dessus des coudes. Contredit la légende « poignets au-dessus des avant-bras » et la consigne « avant-bras sous les charges ».",
+    "Départ : Haltères devant le menton et le cou au lieu d'être à côté des épaules.",
+    "Départ : Bras (épaule-coude) environ 45 % plus long que dans le Geste.",
+    "Départ : Pieds décalés avant/arrière de profil.",
+    "Retour : Identique au Départ : même position d'arrivée erronée, coudes devant et avant-bras horizontaux."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "db_push_jerk": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "3 · Passer sous les haltères : Genoux fléchis d'environ 85°, cuisses à environ 30° sous l'horizontale : c'est un demi-squat, pas la « petite flexion » du jeté. La réception est plus profonde que la flexion d'élan de l'étape 2.",
+    "3 · Passer sous les haltères : Buste penché d'environ 27° sous des charges tenues au-dessus de la tête : en jeté, le buste reste vertical.",
+    "3 · Passer sous les haltères : Cuisses environ 45 % et tibias environ 30 % plus longs qu'en position debout : les jambes changent de longueur d'une étape à l'autre."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "db_push_press": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "db_rdl": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "db_row": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "db_snatch": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 (départ au sol) : Légende « Prise large au sol » : vocabulaire de l'arraché à la barre, contredit la prise à une main sur la poignée de l'haltère",
+    "Étape 1 (départ au sol) : Tibias croisés en X : le tibia arrière penche vers l'arrière (genou derrière la cheville)",
+    "Étape 1 (départ au sol) : Bras libre tendu vers l'avant à environ 45°, sans rôle",
+    "Étape 1 (départ au sol) : Tronc environ 40 % plus long qu'aux étapes 3-4",
+    "Étape 3 (réception) : Bras au-dessus de la tête environ 35 % plus court que le bras pendant des étapes 1-2 : l'haltère est à peine au-dessus du crâne",
+    "Étape 3 (réception) : Tronc incliné d'environ 27° alors que la consigne 3 demande de ne pas pencher le tronc"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "db_step_up": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Genou de la jambe arrière plié à l'envers : il passe en arrière de la ligne hanche–pied (hyperextension d'environ 30°)",
+    "Départ : Bassin au niveau du plateau, au bord de la box : la figure paraît assise sur la box au lieu d'être debout devant",
+    "Départ : Box haute (plateau au-dessus du genou, cuisse avant au-dessus de l'horizontale) alors que la légende annonce une « marche basse »",
+    "Départ : Pied arrière très loin derrière (position de fente) au lieu d'appuis à largeur de bassin",
+    "Geste : Genou de la jambe libre plié à l'envers (environ 40° d'hyperextension)",
+    "Geste : Pied libre suspendu à hauteur du plateau, qui chevauche le bord de la box"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "db_thruster": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "dead_bug": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Bras fléchis aux coudes et inclinés vers les pieds : les mains ne sont pas tendues vers le plafond.",
+    "Départ : Cuisses inclinées d'environ 30° vers les pieds : les genoux ne sont pas au-dessus des hanches.",
+    "Départ : Tibias qui descendent vers le sol : ce n'est pas la position table.",
+    "Geste : Jambe opposée : la cuisse et le genou passent sous la ligne du sol (pénétration du sol).",
+    "Geste : Genou de cette jambe plié à l'envers : le tibia remonte avant que le pied ne revienne au sol.",
+    "Geste : Bras éloigné plié à 90° en « chandelier » près de la tête, au lieu d'un bras tendu vers l'arrière."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "dead_hang": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Pieds à plat au sol, jambes tendues : la figure est debout bras levés, aucune suspension (la prise ne porte pas le poids du corps)",
+    "Départ : Proportions : bras très longs (environ 60 % de la taille) et jambes courtes (environ 40 %)",
+    "Maintien : Image identique au Départ : pieds toujours au sol, pas de suspension",
+    "Retour : Aucun support de sortie dessiné, alors que la légende dit d'y reposer les pieds",
+    "Retour : Image identique : les pieds sont déjà au sol avant de « reposer les pieds »"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "deadlift": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [
+    "Départ (verrouillage) : Étiquetée « Départ » alors que c'est le verrouillage debout ; les consignes 1-3 commencent au sol (ordre des phases inversé)",
+    "Geste (passage des genoux) : Genoux nettement devant la barre, tibias inclinés d'environ 30° : position de squat ; au soulevé de terre les tibias sont presque verticaux et la barre passe devant les genoux",
+    "Geste (passage des genoux) : La main tient la barre à mi-cuisse alors que la légende parle du passage des genoux",
+    "Retour (départ au sol) : Étiquetée « Retour » alors que c'est la position de départ au sol",
+    "Retour (départ au sol) : Hanches à hauteur des genoux, cuisses horizontales, tronc replié sur les cuisses : squat profond, pas un départ de soulevé de terre (hanches au-dessus des genoux)",
+    "Retour (départ au sol) : Cou en extension marquée (tête relevée), contraire à « dos neutre »"
+   ],
+   "shipped047": "guide",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "diamond_pushup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "1 Départ : Mains suspendues au-dessus du sol (environ 50 px sur 480) : la figure ne s'appuie pas sur les mains",
+    "1 Départ : Pied replié à plat sous le tibia : cheville en flexion impossible au lieu d'un appui sur les orteils",
+    "2 Geste : Genoux fléchis posés au sol, le genou passe sous la ligne du sol ; tibias remontant vers des pieds suspendus : ce n'est plus une planche",
+    "2 Geste : Coude et avant-bras à plat au sol, main projetée vers l'avant : gainage sur avant-bras, pas bas de pompe",
+    "2 Geste : Silhouette fantôme du Départ superposée, elle aussi mains en l'air",
+    "3 Retour : Identique au Départ : mains en l'air et pied replié sous le tibia"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "dips": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 Départ : Barres dessinées en travers, comme deux tablettes latérales, alors que des barres parallèles vont d'avant en arrière.",
+    "1 Départ : Jambes écartées en V, pieds plus écartés que les barres : les tibias passent au travers des montants.",
+    "2 Geste : Coudes ouverts sur les côtés à environ 90° (bras horizontaux) : c'est la technique « coudes ouverts » à éviter pour l'épaule. La vue de face ne montre ni le recul des coudes ni l'inclinaison du buste.",
+    "2 Geste : Jambes toujours en grenouille, genoux très écartés.",
+    "3 Retour : Identique au Départ : barres en travers, jambes en V à travers les montants."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "double_calf": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Aucun support dessiné : mains pendantes, alors que la légende dit « main sur un support »",
+    "Départ : Pieds décalés avant/arrière (petite fente) au lieu de deux pieds parallèles",
+    "Geste : Toute la figure est translatée vers le haut : les deux chaussures restent horizontales et flottent environ 6 % au-dessus du sol (saut figé, aucun appui sur l'avant-pied)",
+    "Geste : Segment violet détaché sous le talon avant, oblique jusqu'au sol, sans sens anatomique",
+    "Geste : Pas de flexion plantaire : les talons ne sont pas plus hauts que les orteils",
+    "Retour : Identique au Départ : pas de support pour la main, pieds décalés"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "double_under": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "ez_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : la barre EZ est dessinée de face, dans le plan sagittal, alors que le corps est de profil : le disque arrière est derrière les fesses et la barre traverse les cuisses et le bassin",
+    "Départ : Départ : mains sur le côté des cuisses plutôt que barre tenue devant les cuisses",
+    "Geste : Geste : la barre traverse l'épaule et la nuque (le disque arrière recouvre le dos), position physiquement impossible",
+    "Geste : Geste : flexion complète des coudes, coudes près du buste et buste immobile, conformes à la légende",
+    "Retour : Retour : même défaut qu'au Départ, la barre traverse le bassin et les cuisses"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "face_pull": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 Départ : Anneau de poulie dessiné au-dessus de la tête avec une corde verticale : cela évoque une poulie haute (tirage vertical), alors que la consigne demande une poulie à hauteur du visage, devant soi.",
+    "1 Départ : Avant-bras croisés devant le visage : on ne voit pas les bras tendus vers la poulie.",
+    "1 Départ : Flèche horizontale qui traverse le visage, sans rapport avec la direction réelle du tirage (vers le visage, en profondeur).",
+    "2 Geste : Mains au-dessus de la tête, corde en V vers un anneau au plafond : on lit un tirage vertical à la corde plutôt qu'un face pull.",
+    "2 Geste : Coudes plus bas que les épaules, alors qu'un face pull se termine coudes à hauteur d'épaule ou au-dessus.",
+    "2 Geste : « Ne pas avancer la tête » n'est pas vérifiable de face."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "farmer": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 Départ : Foulée démesurée : jambes écartées d'environ 70°, pieds séparés de près de la moitié de l'image. C'est une posture de fente ou de grand écart, pas des « petits pas ».",
+    "1 Départ : Pieds légèrement au-dessus de la ligne de sol.",
+    "2 Geste : Même grand écart, jambes simplement inversées : contredit la légende « petits pas réguliers ».",
+    "3 Retour : Flèche vers l'arrière : suggère de marcher à reculons.",
+    "3 Retour : « Revenir au départ en gardant les mêmes appuis » n'a pas de sens pour un porté en marche (la consigne est de s'arrêter et de reposer les charges)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "floor_press": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "front_plank": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "1 Départ : Bras tendus en oblique vers l'avant, mains loin devant : aucun avant-bras au sol, coudes non alignés sous les épaules.",
+    "1 Départ : Mains suspendues à environ 50 px (sur 480) au-dessus du sol : aucun appui.",
+    "1 Départ : Pied replié à plat vers l'avant sous le tibia : flexion dorsale de cheville impossible.",
+    "1 Départ : Buste redressé à environ 35°, poitrine haute : on dirait une pompe inclinée ou une posture de cobra, pas un gainage.",
+    "2 Geste : Toujours sur des mains en l'air, jamais sur les avant-bras.",
+    "2 Geste : Jambes tendues, mais pied toujours replié à plat sous le tibia."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "front_rack_lunge": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : barre dessinée dans le plan sagittal, elle traverse le cou et la tête (disque arrière derrière la nuque) au lieu de reposer sur l'avant des épaules, vue de bout",
+    "Départ : Départ : bras en front rack corrects (coudes hauts devant, mains aux épaules)",
+    "Geste : Geste : cuisses et tibias environ 65 % plus longs qu'au Départ (cuisse 0,15 → 0,24-0,25 du cadre, tibia avant 0,15 → 0,26) : la fente est obtenue en étirant les jambes",
+    "Geste : Geste : le buste ne descend pas (hanche à la même hauteur 0,59, tête 0,21 → 0,23) alors que la légende dit « descendre entre les appuis »",
+    "Geste : Geste : tibia arrière presque à plat (environ 15° par rapport au sol), pied arrière très loin derrière et pointe tournée vers l'arrière au lieu d'un appui sur l'avant-pied",
+    "Geste : Geste : la barre traverse toujours la tête"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "front_raise": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Poignée des haltères dans l'axe de l'avant-bras, disque arrière posé sur le poignet : prise impossible, l'avant-bras semble traverser l'haltère",
+    "Geste : Bras environ 23 % plus longs qu'au Départ (0,31 → 0,38 du cadre)",
+    "Geste : Coudes verrouillés au lieu de souples ; hauteur d'épaules et buste immobile : conformes"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "front_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : barre dessinée dans le plan sagittal, elle traverse le cou et la tête au lieu de reposer, vue de bout, sur l'avant des épaules",
+    "Départ : Départ : rack dessiné de face (un montant devant, un derrière l'athlète) alors que le corps est de profil ; la barre heurterait les montants",
+    "Geste : Geste : cuisse environ 0,27 et tibia environ 0,23 du cadre contre 0,15 au Départ : jambes allongées de 55 à 80 % pour atteindre la parallèle",
+    "Geste : Geste : la barre traverse la tête et la nuque",
+    "Geste : Geste : buste incliné d'environ 37°, un peu penché pour un squat avant ; positif : cuisses parallèles, pieds à plat, coudes hauts",
+    "Retour : Retour : identique au Départ, la barre traverse le cou et la tête"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "ghd_hip_extension": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : athlète dessiné sur le dos (visage vers le plafond) alors que l'extension de hanche au GHD se fait ventre vers le bas",
+    "Départ : Départ : le coussin dépasse nettement l'articulation de la hanche, le bassin n'est pas « libre au bord du support »",
+    "Départ : Départ : bras pendants derrière le dos (épaule en extension d'environ 65°), mains ramenées vers les hanches : pose inhabituelle",
+    "Départ : Départ : pieds coupés par le bord du cadre ; le tibia traverse la plaque de pieds",
+    "Geste : Geste : le buste bascule tête en bas vers l'arrière, poitrine et visage tournés à l'opposé des jambes : c'est une hyperextension d'environ 67° sous l'horizontale, impossible à la hanche, et non une flexion de hanche",
+    "Geste : Geste : le haut du tronc chevauche l'extrémité du coussin (pénétration dans le support)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "ghd_situp": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "goblet_squat": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "good_morning": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Barre dessinée de face, par-dessus le haut du buste, au niveau du cou : elle se lit comme tenue devant la gorge ou les clavicules (position de front squat), pas posée sur les trapèzes",
+    "Départ : Tronc et épaules en semi-face, tête de profil : projection incohérente avec la vue de profil annoncée",
+    "Geste : Barre sous la ligne supérieure du dos, juste sous le menton et devant les épaules : elle semble portée devant le cou ou la poitrine, pas sur le haut du dos",
+    "Geste : Le disque avant passe devant le visage, ce qui renforce la confusion barre-cou",
+    "Geste : La charnière elle-même est correcte : hanches reculées, dos plat à environ 30° de l'horizontale, genoux souples, tibias presque verticaux",
+    "Geste : Pointe du maillot qui dépasse au-dessus du haut du dos (artefact de dessin)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hack_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Corps parfaitement vertical alors que le rail du chariot est incliné : le dos n'est pas en appui contre le chariot",
+    "Départ : Coussin dorsal qui flotte, détaché du rail (écart visible) ; aucun coussin d'épaule n'est dessiné malgré « épaules sous les coussins »",
+    "Départ : Pose identique à une station debout libre (mêmes coordonnées que le Départ du good morning) : on ne lit pas une position de machine",
+    "Geste : Seul le bas du coussin, au bassin, touche le rail ; le haut du dos s'en écarte et le tronc est plus incliné que le chariot",
+    "Geste : Les hanches reculent comme dans un squat libre au lieu de descendre le long du rail guidé",
+    "Geste : Cuisses parallèles, pieds à plat sur le plateau : profondeur correcte"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hammer_curl": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "handstand": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Jambe proche : tibia réduit à un moignon d'environ un tiers de la longueur de la cuisse, proportions absurdes",
+    "Départ : Jambe éloignée : genou replié très bas vers le sol sous le bassin, et pied (semelle verte) qui flotte à distance du mur au lieu d'y prendre appui",
+    "Départ : Les deux jambes sont dessinées de façon incohérente : on ne lit ni la planche pieds au mur annoncée par la consigne, ni une montée progressive le long du mur",
+    "Retour : Identique au Départ : mêmes jambes cassées (tibia en moignon, pied éloigné qui flotte)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "handstand_walk": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Bras étirés : l'humérus du bras proche et l'avant-bras du bras éloigné atteignent presque le double de leur longueur au Départ (proportions impossibles)",
+    "Geste : Les deux mains avancent ensemble d'environ 70 à 100 px alors que la légende dit « une main, puis l'autre »",
+    "Geste : Épaules, bassin et pieds ne bougent pas : le corps reste vertical, très en arrière des mains, ce qui donne un appui et un équilibre impossibles",
+    "Geste : Bras éloigné dessiné comme un seul long segment qui passe derrière la tête",
+    "Retour : Image identique au Départ avec une flèche vers l'arrière : aucune sortie n'est montrée (retour sur les pieds) et l'image suggère une marche à reculons"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "hang_power_clean": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 · Départ (suspension) : Barre dessinée sous les genoux, au haut des tibias (barre ≈ 0,77, genoux ≈ 0,71), alors que la légende dit « barre au-dessus des genoux » et la consigne 1 « barre à mi-cuisse ».",
+    "Étape 1 · Départ (suspension) : Buste presque horizontal (≈ 25° au-dessus de l'horizontale) : c'est une suspension sous les genoux ou un bas de soulevé de terre, pas le départ en suspension à mi-cuisse.",
+    "Étape 1 · Départ (suspension) : Barre dessinée de face (deux disques visibles) sur un corps de profil : projection mixte, la barre traverse les jambes."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hang_snatch": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 · Départ (prise large, suspension) : Barre au haut des tibias, sous les genoux, alors que la consigne 1 dit « à la suspension, au-dessus des genoux ».",
+    "Étape 1 · Départ (prise large, suspension) : Buste presque horizontal : position de bas de soulevé, pas de suspension.",
+    "Étape 1 · Départ (prise large, suspension) : La prise large n'est pas lisible : la barre est dessinée de face sur un corps de profil."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hanging_knee": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Pieds posés sur le sol alors que la figure est censée être suspendue à la barre.",
+    "Départ : Jambes beaucoup trop courtes : cuisse ≈ 0,13 et tibia ≈ 0,14, contre des bras ≈ 0,33 et un tronc ≈ 0,24, donc des jambes plus courtes que les bras.",
+    "Retour : Identique au Départ : pieds au sol et jambes atrophiées."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "hip90": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Bassin flottant à environ 0,18 au-dessus du sol : la figure n'est pas assise, elle semble accroupie.",
+    "Départ : Mains dessinées sur les côtés, en l'air, et non posées au sol derrière.",
+    "Départ : Pied droit flottant en l'air, chaussure à l'horizontale au-dessus du sol.",
+    "Départ : La configuration en 90/90 n'est pas lisible.",
+    "Geste : Les genoux basculent bien de l'autre côté, mais le bassin flotte toujours au-dessus du sol.",
+    "Geste : Pied gauche flottant en l'air."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hip_abduction": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Cuisses étalées presque à l'horizontale sur les côtés (environ 90° d'abduction par jambe) : amplitude de grand écart assis, bien au-delà de la course de la machine (environ 45°)",
+    "Geste : Les deux cuisses partent d'un point unique au centre du bassin plutôt que de chaque articulation de hanche",
+    "Geste : Pieds écartés jusqu'au bord du cadre, posés au sol, alors qu'ils devraient rester sur les repose-pieds de la machine"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hip_adduction": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Cuisses étalées presque à l'horizontale (environ 90° par jambe) : position d'écart maximal, contraire à « ouverture confortable »",
+    "Départ : Cuisses issues d'un point central unique du bassin (stylisation)",
+    "Départ : Pieds posés au sol tout au bord du cadre au lieu d'être sur les repose-pieds",
+    "Retour : Retour à la même ouverture maximale qu'au Départ, contraire à « sans forcer l'ouverture »"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hip_hinge": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Le genou de la jambe arrière plie vers l'arrière, derrière l'axe hanche-cheville : articulation inversée",
+    "Départ : Pieds en fente avant-arrière au lieu d'un appui parallèle",
+    "Départ : Genoux nettement fléchis plutôt que « souples »",
+    "Geste : Les deux pieds sont verticaux, en pointes : talons très levés, appui sur les orteils, ce qui contredit « poids réparti sur les pieds »",
+    "Geste : Flexion de genoux profonde : la pose se lit comme un squat sur la pointe des pieds plutôt qu'une charnière",
+    "Geste : Bras pendants au lieu des mains sur les plis des hanches"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "hip_stretch": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Pied arrière : forme en coin sous l'extrémité du tibia, lisible comme un pied replié vers l'avant sous la jambe (cheville impossible) ou comme une cale",
+    "Départ : Tibia arrière soulevé du sol par cette forme au lieu de reposer à plat",
+    "Départ : Coussin absent sous le genou arrière",
+    "Geste : Même pied arrière replié sous le tibia ; l'avancée du bassin (fantôme) est en revanche correcte",
+    "Retour : Même défaut du pied arrière qu'au Départ"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "hip_thrust": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Barre dessinée dans le sens de la longueur du corps : un disque se trouve sous le tronc, l'autre sous la cuisse ; en vue de profil on devrait voir un seul disque centré sur le pli de la hanche",
+    "Départ : On ne lit pas que la barre repose en travers du pli des hanches (consigne 1) : elle semble posée sous le corps, entre le tronc et les cuisses",
+    "Geste : Les disques traversent le corps : le disque gauche coupe le haut du tronc au niveau de la poitrine, le disque droit coupe la cuisse",
+    "Geste : La barre semble couchée le long du tronc, de la poitrine jusqu'aux cuisses : emplacement de la charge faux pour un exercice où il est déterminant",
+    "Geste : Corps en lui-même correct : tronc et cuisses alignés à l'horizontale, tibias verticaux, genoux à 90°, haut du dos sur le bord du banc",
+    "Retour : Identique au Départ, avec le même défaut d'orientation de la barre"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hollow_hold": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Bras proche : le coude passe sous la ligne du sol (le bras traverse le sol) avant que l'avant-bras ne remonte vers la hanche",
+    "Geste : Genoux pliés vers l'arrière : cuisses quasiment posées à plat, tibias relevés vers le haut (hyperextension d'environ 50°) au lieu de jambes tendues et basses",
+    "Geste : Bras non allongés : coudes pliés à 90°, avant-bras verticaux et poings au-dessus du visage, le bras recouvre la tête",
+    "Geste : Pieds dressés bien au-dessus des genoux",
+    "Retour : Identique au départ : coude sous le sol"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "hollow_rock": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Forme en cuillère correcte, mais le corps flotte au-dessus du sol (environ 13 px sur 320) : aucun point de contact sur lequel se balancer",
+    "Départ : Pieds coupés par le bord droit du cadre",
+    "Geste : Le balancement est montré comme une rotation en l'air autour du bassin, sans roulement du dos au sol",
+    "Geste : Pieds coupés par le cadre",
+    "Retour : Identique au départ : même corps qui flotte"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "hollow_tuck": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Bras proche : le coude passe nettement sous la ligne du sol (le bras traverse le sol) avant que l'avant-bras ne remonte vers la hanche",
+    "Geste : La silhouette fantôme du départ, coude sous le sol, reste visible",
+    "Geste : Bras éloigné laissé au sol au lieu d'être dirigé vers les pieds",
+    "Geste : Chevilles en flexion dorsale marquée, pieds dressés (défaut mineur) ; genoux fléchis, épaules décollées et bras proche vers les genoux corrects",
+    "Retour : Identique au départ : coude sous le sol"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "hspu": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Mains décalées l'une devant l'autre en vue de profil (bras proche oblique, bras éloigné vertical)",
+    "Départ : Pieds/semelles dessinés comme une lame horizontale qui traverse le mur",
+    "Geste : Bras en losange vus de face : coude proche vers l'avant, coude éloigné vers le mur ; en profil, cela équivaut à une hyperextension d'épaule impossible et suggère des coudes très écartés (faute classique du HSPU)",
+    "Geste : Avant-bras éloigné qui passe derrière la tête",
+    "Geste : Pieds qui traversent le mur ; la tête descend en revanche vers le support, entre les mains et le mur (conforme à « devant la ligne des mains »)",
+    "Retour : Identique au départ : mains décalées, pieds dans le mur"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "incline_bar_bench": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Les coudes passent derrière le dos, nettement sous le plan du dossier : le bras traverse le banc (environ 70° d'extension d'épaule dans le plan du profil)",
+    "Geste : Le coude est replié à plat : l'avant-bras se superpose au bras, main ramenée au niveau de l'épaule (flexion d'environ 170°, anatomiquement impossible ; il faudrait environ 90° avec l'avant-bras vertical)",
+    "Geste : Les mains et la barre arrivent à hauteur du cou et du menton, à la profondeur de l'articulation de l'épaule, donc dans le corps, au lieu de se poser sur le haut de la poitrine, devant le torse",
+    "Geste : Le disque gauche chevauche la tête et le haut du dossier"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "incline_curl": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "incline_db_bench": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Les coudes passent derrière le dos et sous le plan du dossier : le bras traverse le banc",
+    "Geste : Le coude est replié à plat : l'avant-bras se superpose au bras, mains au niveau de l'épaule (flexion d'environ 170°, impossible)",
+    "Geste : Les haltères arrivent à hauteur du cou et du menton, à la profondeur de l'articulation de l'épaule, donc dans le corps, au lieu de se placer au bord du haut de poitrine",
+    "Geste : L'haltère arrière chevauche la tête et le haut du dossier"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "incline_pushup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : L'avant-bras est couché à plat sur le plateau du banc et le coude repose sur son bord : l'image montre un appui sur les avant-bras, pas des mains qui poussent",
+    "Geste : Flexion de coude exagérée (environ 140°). En bas d'une pompe inclinée, le coude reste vers 90°, au-dessus du plateau, avec l'avant-bras incliné",
+    "Geste : Les épaules tombent presque au niveau du plateau et le haut du torse chevauche le coin du banc",
+    "Geste : Le corps est bien aligné et les coudes partent vers l'arrière : ces points sont corrects"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "inverted_row": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Tête orientée à l'envers : le visage regarde vers l'avant et le bas (vers le poteau) alors que le corps est sur le dos sous la barre. Il devrait regarder la barre ; rotation de cou d'environ 130°, impossible",
+    "Départ : Bassin légèrement affaissé (environ 10°) sous la ligne talons-épaules",
+    "Départ : Barre dessinée sur toute sa longueur, parallèle au corps (vue de face), alors qu'en profil elle devrait apparaître en bout",
+    "Geste : Genou en hyperextension : le tibia reste à plat au sol et la cuisse remonte en pente raide, donc le genou plie vers le sol, c'est-à-dire vers l'arrière pour un corps sur le dos",
+    "Geste : Le corps est cassé au genou au lieu de rester gainé des talons aux épaules",
+    "Geste : Coude replié à plat (environ 170°) : le bras est plaqué le long du tronc vers les pieds et l'avant-bras revient sur lui, mains cachées derrière la tête"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "kb_american": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 : La kettlebell descend presque au sol, à hauteur de tibia et derrière les talons, au lieu de rester haute entre les cuisses (poignets contre l'intérieur des cuisses, cloche vers la hauteur des genoux)",
+    "Étape 1 : Bras nettement trop longs (environ 1,5 fois le tronc, plus longs que les jambes)",
+    "Étape 1 : Silhouette environ 25 % plus grande qu'aux étapes 2 et 3 : hanches et genoux sont plus hauts en charnière, genoux fléchis, qu'en position debout, ce qui est impossible à taille constante",
+    "Étape 1 : Charnière correcte par ailleurs : dos plat, hanches en arrière, genoux légèrement fléchis vers l'avant",
+    "Étape 3 : La kettlebell est suspendue sous les mains et posée contre les avant-bras, comme une cloche qui retombe sur les poignets. Au sommet du swing américain, la cloche est retournée, fond vers le plafond, à l'aplomb des mains",
+    "Étape 3 : Bras légèrement en avant du visage plutôt qu'alignés avec les oreilles (mineur). Tronc vertical sans cambrure : conforme à « sans cambrer »"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "kb_clean": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Étape — Une main en prise, charge entre les jambes : Départ : le bras de travail est démesuré. De l'épaule à la main il mesure environ 1,6 fois l'autre bras de la même image et environ 1,5 fois le même bras debout (image 4). Proportion impossible.",
+    "1 · Étape — Une main en prise, charge entre les jambes : Départ : la kettlebell pend à mi-tibia, loin derrière les talons, bras tendu écarté des cuisses. Ce n'est pas une prise « entre les jambes, près du corps ».",
+    "1 · Étape — Une main en prise, charge entre les jambes : Départ : le tronc est étiré (épaule-hanche ≈ 0,32 contre 0,23 à 0,27 sur les figures debout).",
+    "2 · Étape — Étendre les hanches ; garder le coude proche : Geste : le genou avant passe derrière la ligne hanche-cheville, soit un recurvatum visible d'environ 15 à 20° (le genou plie vers l'arrière).",
+    "2 · Étape — Étendre les hanches ; garder le coude proche : Geste : l'humérus du bras de travail fait environ la moitié de celui de l'autre bras. Coude et cloche restent toutefois proches du corps, ce qui est acceptable.",
+    "3 · Étape — Passer la main autour de la poignée ; recevoir sans choc au front rack : Réception : le coude est levé à l'horizontale devant, à hauteur d'épaule, et l'avant-bras est replié sur le bras. Ce n'est pas le rack kettlebell (coude bas contre les côtes, avant-bras vertical, cloche posée sur l'extérieur de l'avant-bras contre la poitrine). L'image contredit aussi « gardez le coude près du corps »."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "kb_deadlift": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ — Barre près des tibias, dos stable, bras allongés : Départ : une seule main tient la poignée. La seconde main pend devant le tibia, nettement à distance de la poignée, alors que la consigne demande une prise à deux mains.",
+    "1 · Départ — Barre près des tibias, dos stable, bras allongés : Départ : la légende parle de « barre » alors que l'image montre une kettlebell.",
+    "1 · Départ — Barre près des tibias, dos stable, bras allongés : Départ : tronc étiré (environ 1,3 fois sa longueur debout). La charnière reste juste : dos plat, bras tendus, cloche au sol entre les pieds, genoux fléchis vers l'avant.",
+    "2 · Geste — Pousser le sol puis finir debout ; la barre reste près des jambes : Geste : la kettlebell est tenue d'une seule main devant la cuisse, l'autre main est posée à part sur la cuisse opposée. La prise à deux mains n'est pas montrée.",
+    "2 · Geste — Pousser le sol puis finir debout ; la barre reste près des jambes : Geste : la légende parle encore de « barre ».",
+    "2 · Geste — Pousser le sol puis finir debout ; la barre reste près des jambes : Geste : léger recurvatum des genoux (environ 7°), tolérable. Fin debout, hanches étendues : correct."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "kb_snatch": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Étape — Départ depuis le balancement à une main : Départ : pose identique à kb_clean. Le bras de travail mesure environ 1,6 fois l'autre bras de la même image, proportion impossible.",
+    "1 · Étape — Départ depuis le balancement à une main : Départ : la cloche pend sous les genoux, loin derrière les talons, et non près du corps.",
+    "2 · Étape — Accélérer par les hanches, coude souple près du corps : Geste : bras tendu verrouillé à l'horizontale, cloche à bout de bras à hauteur d'épaule. C'est le haut d'un swing, pas la traction d'arraché (coude fléchi, cloche qui monte près du corps). L'image contredit la légende et la consigne 2.",
+    "2 · Étape — Accélérer par les hanches, coude souple près du corps : Geste : la cloche pend verticalement sous la main au lieu de prolonger l'avant-bras.",
+    "4 · Étape — Redescendre par une trajectoire apprise, sans choc contre l'avant-bras : Retour : l'image reprend le rack fautif de l'épaulé (coude levé à l'horizontale devant, cloche au cou) au lieu de la descente depuis le bras tendu au-dessus de la tête jusqu'au balancement. Aucune trajectoire de descente n'est lisible, et le rack ne fait pas partie de l'arraché."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "kb_swing": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ — Reculer les hanches, kettlebell entre les cuisses : Départ : les deux bras sont étirés (environ 1,3 fois leur longueur en image 2), le tronc aussi (environ 1,3 fois).",
+    "1 · Départ — Reculer les hanches, kettlebell entre les cuisses : Départ : la cloche pend sous la hauteur des genoux, loin derrière les talons, bras écartés des cuisses. C'est contraire à « entre les cuisses, près du corps » : on attend un passage haut, avant-bras contre l'intérieur des cuisses. L'image enseigne un passage bas fautif.",
+    "3 · Retour — Laisser revenir, puis reculer les hanches ; les bras accompagnent : Retour : image identique au départ, avec les mêmes bras et tronc étirés et la cloche qui passe sous les genoux loin du corps."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "kip_swing": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "kipping_pullup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : la barre traverse la tête à hauteur des yeux, la tête passe à travers la barre et le menton reste sous la barre.",
+    "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : le bras proche est replié en triangle derrière le dos. Le coude est loin derrière le tronc, sous l'épaule, et la main remonte derrière la tête jusqu'à la barre. Cette configuration d'épaule est impossible en suspension et ne correspond pas à « tirez les coudes » (coudes vers le bas, contre les côtes).",
+    "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : le second bras est masqué, une seule main est visible sur la barre.",
+    "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : les tibias sont soudain beaucoup plus longs qu'aux images 1, 2 et 4 (environ 0,19 contre 0,12), d'où des proportions incohérentes d'une image à l'autre."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "kipping_toes_bar": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 — arc : Tibias très courts (environ 0,11, plus courts que l'avant-bras) : jambes tassées pour garder les pieds au-dessus du sol",
+    "Étape 1 — arc : Pieds à quelques pixels de la ligne de sol : barre trop basse pour une suspension",
+    "Étape 2 — creux : Bras et épaules figés à la verticale : la poussée de la barre vers le bas (consigne 2 et légende « repousser la barre ») n'est pas montrée",
+    "Étape 2 — creux : Mêmes tibias raccourcis, pieds proches du sol",
+    "Étape 3 — pieds à la barre : Jambes environ 70 % plus longues qu'aux étapes 1, 2 et 4 (cuisse 0,25 au lieu de 0,18, tibia 0,25 au lieu de 0,11) alors que le tronc raccourcit (0,20 au lieu de 0,26) : en enchaînant les images, les jambes s'allongent et le tronc se tasse",
+    "Étape 3 — pieds à la barre : Tronc presque caché derrière les cuisses, réduit à un petit trapèze violet ; les jambes recouvrent les bras et arrivent au niveau du visage, le bassin enroulé n'est pas lisible"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "knee_march": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Le genou de la jambe proche est derrière la ligne hanche-cheville : il plie vers l'arrière",
+    "Départ : Pieds écartés en fente de marche, genoux fléchis : pas la position « deux pieds sous le bassin, debout »",
+    "Geste : La jambe levée part tendue vers l'avant et vers le bas (cuisse environ 45° sous l'horizontale, pied loin devant) : lancer de jambe tendue, pas une montée de genou",
+    "Geste : La jambe d'appui garde son genou plié vers l'arrière",
+    "Retour : Identique au Départ : genou inversé, appuis en fente"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "knee_pushup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "knees_elbows": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Pieds posés sur la ligne de sol : le personnage est debout sous la barre et non suspendu, ce qui contredit « Suspension stable »",
+    "Départ : Jambes très courtes (cuisse 0,13, tibia 0,14) par rapport à la phase Geste",
+    "Retour : Identique au Départ : pieds au sol, pas de suspension, et la flèche descend jusqu'au sol"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "l_sit": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Les deux parallettes sont placées l'une derrière l'autre dans l'axe du corps au lieu d'être de chaque côté des hanches : une main est en arrière du bassin et l'autre en avant",
+    "Départ : Bassin et cuisses posés visuellement sur la parallette avant : l'athlète paraît assis dessus et non soutenu par les bras tendus",
+    "Départ : Flèche vers le bas sans rapport avec le groupé",
+    "Geste : Jambes tendues couchées le long de la parallette avant (cuisses sur la barre) : l'équerre semble assise au lieu d'être tenue en appui",
+    "Geste : Flèche vers le bas alors que le mouvement consiste à allonger les jambes vers l'avant",
+    "Retour : Montre le groupé avec une flèche vers le haut alors que la légende dit « reposer les pieds »"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "landmine_press": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Bras repliés à l'horizontale devant la poitrine, coude à hauteur d'épaule pointé vers l'avant, au lieu du coude bas devant les côtes",
+    "Départ : Les deux mains se trouvent sur l'extrémité de la barre alors que l'exercice se fait à un bras",
+    "Départ : Extrémité de barre collée au cou et au menton, sans prise de main nette",
+    "Geste : Bras libre tendu à la verticale au-dessus de la tête, geste absent des consignes",
+    "Geste : Barre presque verticale : le point d'ancrage est trop proche, donc l'arc diagonal vers l'avant et le haut est mal rendu",
+    "Geste : Le bras qui pousse est en revanche bien tendu vers l'avant-haut, côté opposé au genou avant"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "lat_pulldown": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Coude totalement replié (angle ≈ 0°) : l'avant-bras est superposé au bras et le dépasse jusqu'au menton, en traversant l'épaule ; le membre se lit comme un seul segment diagonal",
+    "Geste : Le coude passe derrière le dossier : le bras traverse le dossier du siège",
+    "Geste : Longueur de l'avant-bras incohérente : environ 0,15 au Départ contre 0,22 au Geste (+47 %)",
+    "Geste : La barre finit devant la bouche/le menton, pas au haut de la poitrine comme le disent la légende et la consigne 3 ; la barre passe derrière la tête",
+    "Geste : Les avant-bras ne sont pas verticaux sous la barre comme au bas d'un vrai tirage vertical"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "lateral_lunge": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [
+    "Départ : Mannequin de profil à genoux, tibias et pieds posés à plat au sol de part et d'autre : ce n'est pas la position debout pieds écartés",
+    "Départ : Cuisses verticales raccordées à des tibias couchés au sol vers l'avant et vers l'arrière : jambes cassées",
+    "Geste : Montre une fente avant basse de profil, tibia arrière au sol, sans aucun déplacement latéral",
+    "Geste : Silhouette fantôme superposée",
+    "Retour : Mêmes défauts que le Départ"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "lateral_raise": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "leg_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Le rouleau bas est posé sur le dessus des tibias (face antérieure) et non derrière les mollets, au-dessus des talons : c'est le placement d'une extension de jambes",
+    "Départ : Le rouleau est dessiné à cheval sur la jambe, comme s'il la traversait",
+    "Retour : Même défaut que le Départ : rouleau sur le dessus des tibias"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "leg_extension": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Le rouleau est majoritairement derrière les mollets (il dépasse du côté postérieur de la jambe) et non devant le bas du tibia : c'est le placement d'un leg curl",
+    "Départ : Le rouleau est dessiné en travers de la jambe",
+    "Départ : Axe de rotation au genou et flexion à 90° : correct",
+    "Retour : Même défaut que le Départ : rouleau derrière les mollets"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "leg_press": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Genoux fléchis d'environ 38° seulement : la position basse « jusqu'à la limite où le bassin reste posé » est très sous-représentée, les jambes sont presque tendues",
+    "Départ : Plateau orienté de travers par rapport au rail",
+    "Geste : Le tibia s'allonge d'environ 47 % par rapport au Départ (≈0,24 → ≈0,36) et la cuisse raccourcit (≈0,35 → ≈0,31) : proportions incohérentes entre phases, l'extension est obtenue en étirant le segment",
+    "Geste : Le plateau se déplace surtout à l'horizontale, pas le long du rail à 45°",
+    "Geste : La flèche au genou pointe vers le corps au lieu d'indiquer la poussée du plateau"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "leg_swing": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : pas montrable de profil sans matériel : l'appui latéral exigé par les consignes ne se dessine pas de profil ; aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : la jambe libre est tendue derrière alors que la légende demande de la faire avancer",
+    "Départ : Départ : les avant-bras sont croisés devant la poitrine, aucune main ne tient le support",
+    "Départ : Départ : le poteau passe derrière le tronc et le bassin, comme s'il traversait le corps",
+    "Geste : Geste : la jambe libre est montrée devant (un fantôme derrière), soit l'inverse de « reculer légèrement la jambe »",
+    "Geste : Geste : toujours aucune main au support",
+    "Retour : Retour : même pose que le Départ, jambe derrière et aucune main sur l'appui"
+   ],
+   "shipped047": "rig",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "low_row": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "lying_leg_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : la tête est orientée visage vers le haut (nez et œil vers le plafond) alors que le corps est couché sur le ventre, ce qui suppose une rotation du cou impossible",
+    "Départ : Départ : les bras pendent sous le banc jusqu'au niveau du sol, une lecture confuse de la prise",
+    "Geste : Geste : même tête retournée ; si on lit le corps sur le dos, la jambe qui monte à la verticale ferait plier le genou dans le mauvais sens",
+    "Retour : Retour : même tête retournée"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "medball_clean": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Geste : le ballon reste au niveau des cuisses, bras tendus : on ne voit pas la hauteur donnée au ballon par l'extension",
+    "Réception : Réception : le ballon est devant le visage et non devant la poitrine",
+    "Réception : Réception : les mains et avant-bras passent au-delà du ballon, qui n'est pas tenu",
+    "Relevé : Relevé : le ballon masque le visage, les mains sont tendues devant sans le soutenir"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "mountain_climber": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : le pied arrière est replié vers l'avant sous le tibia, une cheville impossible",
+    "Départ : Départ : la jambe arrière est fléchie, le tibia presque à plat au sol, au lieu d'être tendue sur la pointe du pied",
+    "Départ : Départ : les mains flottent au-dessus de l'ombre du sol, elles ne sont pas en appui",
+    "Départ : Départ : le bassin s'affaisse, le tronc n'est pas aligné",
+    "Geste : Geste : le genou avant descend presque au sol, pied à plat derrière lui : on lit une fente à genoux, pas un genou ramené en suspension",
+    "Geste : Geste : même pied arrière replié vers l'avant et mêmes mains sans appui"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "neutral_pullup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les pieds sont posés sur la ligne de sol, la figure est debout bras levés au lieu d'être en suspension",
+    "Départ : Départ : les poignées sont dessinées comme de petites barres parallèles à la barre principale (plan frontal), ce qui évoque une prise en pronation et non des paumes face à face",
+    "Départ : Départ : les mains se placent sur l'attache au-dessus des poignées plutôt que sur les poignées",
+    "Départ : Départ : jambes très courtes par rapport au tronc et aux bras",
+    "Geste : Geste : toute la silhouette grandit d'environ 25 % (tronc, avant-bras, jambes) par rapport au Départ",
+    "Geste : Geste : les pieds quittent le sol alors qu'ils y étaient au Départ, ce qui suggère un départ debout et non une suspension"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "overhead_lunge": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Geste : le bassin, la tête et l'haltère restent à la même hauteur qu'au Départ ; la fente est obtenue en allongeant les jambes d'environ 60 % au lieu de descendre",
+    "Geste : Geste : le pied arrière est en extension complète, pointe vers l'arrière et cou-de-pied presque au sol, avec un tibia arrière quasi horizontal ; il devrait être sur l'avant-pied, talon levé",
+    "Geste : Geste : les deux pieds se déplacent (le pied avant avance nettement) alors que la consigne demande de reculer un seul pied",
+    "Geste : Geste (positif) : tronc vertical, genou avant à environ 90° au-dessus de la cheville, bras chargé verrouillé au-dessus de l'épaule"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "overhead_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les deux mains sont serrées au centre de la barre (dessinée de face avec ses disques) : la prise paraît étroite alors que la consigne exige une prise large",
+    "Départ : Départ : barre dessinée de face alors que le corps est de profil",
+    "Départ : Départ : jambes courtes par rapport au tronc ; pieds décalés comme en stance fendue",
+    "Geste : Geste : cuisses et tibias s'allongent d'environ 50 à 80 % par rapport au Départ ; la barre ne descend que d'environ 9 % de la hauteur d'image alors que les cuisses atteignent l'horizontale",
+    "Geste : Geste : la prise reste serrée au centre de la barre",
+    "Geste : Geste : tronc penché d'environ 37° vers l'avant, beaucoup pour un squat barre au-dessus de la tête (peu démonstratif des « côtes contrôlées »)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "overhead_triceps": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "pallof": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : le montant de la poulie est derrière le dos et le câble arrive horizontalement dans le plan de l'image : il tire vers l'arrière, pas latéralement",
+    "Départ : Départ : le câble traverse le tronc pour atteindre les mains au sternum",
+    "Geste : Geste : la poussée suit l'axe du câble (vers l'avant, à l'opposé de la poulie) : c'est un développé poitrine à la poulie, pas une poussée antirotation perpendiculaire au câble",
+    "Geste : Geste : le câble traverse le buste",
+    "Geste : Geste : aucune résistance à la rotation n'est lisible",
+    "Retour : Retour : même configuration de câble erronée qu'au Départ"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "pec_deck": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Geste : le bras gauche de la figure (à droite de l'image) est entièrement masqué derrière le tronc : un seul bras traverse la poitrine, l'autre passe à travers le buste",
+    "Geste : Geste : les mains ne se rejoignent pas visiblement devant le sternum",
+    "Geste : Geste : les bras de la machine changent de forme (poignées verticales courtes au Départ, longues barres qui semblent s'arrêter aux épaules au Geste)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "pike_pushup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Coudes déjà fléchis à environ 90° ; la position haute bras tendus n'est pas montrée",
+    "Départ : Genoux fléchis d'environ 60°, talons à plat, cheville en dorsiflexion extrême",
+    "Départ : Tête déjà basse, presque au niveau des coudes",
+    "Geste : Bras éloigné incohérent : avant-bras qui part vers l'avant sous la tête et disparaît derrière le crâne, coude éloigné orienté vers l'avant (inverse du coude proche)",
+    "Geste : La tête repose sur ce segment de bras ou le traverse",
+    "Geste : Avant-bras proche presque à plat au sol"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "pistol": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Tête, pied porteur et muscles de face tournés vers la droite, mais bras et jambe libre partent vers la gauche : bras tendus derrière le dos (hyperextension d'épaule impossible) et jambe libre derrière",
+    "Départ : Pied libre replié sous la cheville au-delà du possible",
+    "Geste : Genou porteur derrière la hanche par rapport au sens du visage (figure à moitié en miroir)",
+    "Geste : Tête tournée à 180° par rapport au buste",
+    "Geste : Pied libre replié vers la hanche, impossible",
+    "Retour : Même pose cassée que le Départ"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "power_clean": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "power_snatch": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ au sol : Image identique au départ de l'épaulé : la prise large ne se voit pas et les hanches ne sont pas abaissées comme en arraché",
+    "1 · Départ au sol : Bras plus longs que les jambes (environ 0,43 contre 0,35)",
+    "2 · Extension des hanches : Image identique à l'épaulé : debout complètement tendu, bras droits, barre juste au-dessus des genoux, ce qui correspond à une prise serrée ; avec une prise large d'arraché la barre arriverait au pli de hanche : la position enseignée est celle de l'épaulé",
+    "2 · Extension des hanches : Tête basculée en arrière, regard vers le plafond ; pas de triple extension"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "preacher_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Bras de travail démesuré : le bras seul (épaule-coude ≈ 0,29) est aussi long que le tronc (épaule-hanche ≈ 0,29) et l'haltère descend sous le genou, à mi-tibia, en position assise",
+    "Départ : Buste incliné en arrière contre un haut dossier au lieu d'être penché vers le pupitre : la position de pupitre n'est pas montrée",
+    "Départ : Le pupitre sort du milieu du thorax (il naît dans le tronc) : l'aisselle n'est pas posée au bord du pupitre comme l'exige la consigne 1",
+    "Départ : Bras libre tendu à l'horizontale dans le vide, sans appui",
+    "Retour : Identique au Départ : mêmes défauts de proportions et de position du buste"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "pullover": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Coude plié dans le mauvais sens : l'avant-bras est plus vertical que le bras et la pointe du coude vise la tête (hyperextension d'environ 25°), alors qu'au pull-over le coude pointe vers le plafond pendant que l'haltère descend",
+    "Geste : Bras allongé d'environ 30 % par rapport au Départ",
+    "Geste : L'haltère reste à la même hauteur (trajectoire horizontale) : les bras ne descendent pas derrière la tête, amplitude d'épaule d'environ 30° seulement"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "pullup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste (Tirage) : Tête déjà basculée en arrière, cou en extension, regard vers le haut",
+    "Geste (Tirage) : Coudes portés devant la poitrine (schéma de traction en supination) plutôt que tirés vers le bas et sur les côtés",
+    "Retour (Menton au-dessus) : Tête fortement renversée en arrière (visage tourné vers le haut à environ 45°), cou tendu pour aller chercher la barre : contredit directement la consigne « sans tendre le cou »",
+    "Retour (Menton au-dessus) : Menton tout juste à hauteur des mains, obtenu par l'extension du cou plutôt que par le tirage",
+    "Retour (Menton au-dessus) : Coudes devant le thorax, schéma de traction en supination plutôt qu'en pronation"
+   ],
+   "shipped047": "guide",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "push_jerk": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "3 · Réception : Réception en demi-squat (genoux à environ 95°) bien plus profonde que la flexion d'appel : contredit « petite flexion des genoux »",
+    "3 · Réception : Buste nettement penché en avant (environ 27°) sous la barre, au lieu du buste vertical propre au jeté",
+    "3 · Réception : Image copiée telle quelle de la réception de l'arraché en puissance"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "push_press": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ (Front rack stable) : Barre dessinée dans sa longueur alors que le corps est de profil : elle traverse le cou à hauteur du menton, avec un disque derrière la nuque",
+    "1 · Départ (Front rack stable) : Bras tendus à l'horizontale devant le corps et avant-bras replié à plat sur le bras (angle du coude d'environ 10°, non physiologique) : se lit comme des bras tendus en avant, pas comme une barre posée sur les deltoïdes antérieurs",
+    "1 · Départ (Front rack stable) : Pieds décalés avant/arrière : évoque une légère fente",
+    "4 · Retour (Redescendre aux épaules) : Identique au Départ : barre à travers le cou, avant-bras replié à plat sur le bras"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "pushup": {
+   "show": "GUIDE",
+   "reasonFr": "Guide 2027 jugé défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "guide",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "reverse_crunch": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "reverse_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ (Pronation, paumes vers le sol) : Barre EZ dessinée dans sa longueur alors que le corps est de profil : elle traverse les cuisses et le bassin, disque arrière derrière le corps",
+    "1 · Départ (Pronation, paumes vers le sol) : Mains en blocs : la pronation (dos de la main vers l'avant) n'est pas visible alors que c'est l'objet de la légende de cette image",
+    "3 · Retour : Identique au Départ : barre à travers les cuisses, prise invisible"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "reverse_fly": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "2 · Geste (Ouvrir les bras sur les côtés) : Geste : le bras proche part vers le haut et vers l'arrière, main au-dessus du bassin (bien plus haut que l'épaule), tandis que le bras éloigné descend vers l'avant, main sous le niveau de l'épaule devant la tête : les deux bras forment une diagonale dans le plan du corps, pas une ouverture symétrique sur les côtés",
+    "2 · Geste (Ouvrir les bras sur les côtés) : Une abduction horizontale vue en oblique amènerait les deux mains à peu près à hauteur d'épaule ; ici le dessin se lit comme une rotation du tronc / moulinet (type windmill) ou un mouvement de nageur asymétrique",
+    "2 · Geste (Ouvrir les bras sur les côtés) : Coudes complètement verrouillés, alors que l'oiseau se fait coudes légèrement fléchis",
+    "2 · Geste (Ouvrir les bras sur les côtés) : Le tronc reste dessiné strictement de profil : le libellé « vue oblique » ne vaut que pour les bras, incohérence de projection"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "reverse_lunge": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "1 · Départ (Debout) : Figure censée être debout dessinée accroupie, genoux fléchis en V",
+    "1 · Départ (Debout) : Genou de la jambe arrière plié vers l'arrière (articulation inversée)",
+    "2 · Geste : Pied arrière à plat, talon au sol, sous un tibia presque horizontal : dorsiflexion de cheville impossible ; le pied arrière devrait être sur l'avant-pied",
+    "2 · Geste : Genou arrière loin du sol alors que la cuisse avant est parallèle",
+    "2 · Geste : Fantôme du Départ superposé, genou inversé visible",
+    "3 · Retour : Identique au Départ : non debout, genou arrière inversé"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "reverse_pec_deck": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ (Poitrine contre le dossier, poignées devant) : Visage (yeux) visible : figure vue de face alors que la vue annoncée est « de dos »",
+    "1 · Départ (Poitrine contre le dossier, poignées devant) : Coussin dessiné derrière le dos : la personne est adossée (pec deck classique), contraire à « poitrine contre le dossier »",
+    "1 · Départ (Poitrine contre le dossier, poignées devant) : Mains jointes devant la poitrine sans tenir les poignées ; les leviers finissent dans les coins supérieurs, sans lien avec les mains",
+    "2 · Geste (Écarter les bras vers l'arrière) : Bras écartés à hauteur d'épaules : amplitude correcte",
+    "2 · Geste (Écarter les bras vers l'arrière) : Même orientation inversée (adossé au coussin, visage visible)",
+    "2 · Geste (Écarter les bras vers l'arrière) : Géométrie des leviers de la machine différente du Départ"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "ring_dip": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Coudes ouverts à l'horizontale sur les côtés (bras en chandelier) : cela contredit « anneaux près des côtes » et enseigne l'écartement des coudes.",
+    "Geste : En vue de face, le recul des coudes vers l'arrière, repère clé du dip, n'est pas visible.",
+    "Geste : Jambes compressées par rapport au Départ (cuisse plus courte, pieds remontés)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "ring_muscleup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Suspension : Tronc écrasé : épaule-hanche environ 0,14 contre 0,25 sur les autres images.",
+    "1 · Suspension : Tibias et pieds passent sous la ligne de sol.",
+    "1 · Suspension : Le corps semble assis ou accroupi au sol au lieu d'être suspendu bras tendus, pieds décollés.",
+    "1 · Suspension : Bras démesurément longs par rapport au tronc.",
+    "3 · Transition : La transition (buste qui bascule vers l'avant au-dessus des anneaux, fausse prise) est invisible en vue de face.",
+    "3 · Transition : L'image montre seulement le corps plus haut, coudes écartés à l'horizontale, ce qui contredit « anneaux près des côtes »."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "ring_pushup": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "ring_row": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Genou plié à l'envers (hyperextension d'environ 40°) : tibia presque à plat au sol, cuisse redressée, genou poussé vers le sol.",
+    "Geste : Le corps casse au genou au lieu de pivoter d'un bloc autour des talons.",
+    "Geste : Mains tirées jusqu'au visage, l'anneau étant superposé à la tête, au lieu d'être amenées vers les côtes.",
+    "Geste : Bassin toujours sous la ligne pieds-épaules."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "rope_climb": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Prises et verrouillage : Jambe arrière (grise) au genou plié à l'envers : la cuisse part vers l'arrière, le tibia revient vers l'avant et le genou se trouve derrière la ligne hanche-pied.",
+    "1 · Prises et verrouillage : Le verrouillage des pieds se réduit à deux pieds superposés sur la corde : aucun enroulement lisible.",
+    "2 · Pousser avec les jambes : Bras haut : l'humérus est réduit à un moignon (environ 0,05 contre 0,14) et l'avant-bras sort de derrière la tête.",
+    "2 · Pousser avec les jambes : Mains inchangées alors que les épaules montent : le bras rétrécit au lieu de se plier.",
+    "3 · Remonter les genoux : Tronc écrasé de moitié : épaule-hanche environ 0,11 contre 0,24.",
+    "3 · Remonter les genoux : Avant-bras haut allongé (environ 0,22 contre 0,15)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "rower": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "run": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Genou arrière plié à l'envers (environ 55°) : la cuisse part vers l'arrière, le tibia est vertical et le mollet se trouve du côté opposé à l'angle du genou.",
+    "Départ : Deux pieds à plat très écartés, genoux fléchis : on dirait un plié vu de face transposé en profil.",
+    "Geste : Coude du bras proche plié à l'envers : l'avant-bras remonte vers l'arrière à hauteur d'épaule.",
+    "Geste : Fente profonde, deux pieds au sol, genou arrière très fléchi : la course est dessinée comme une fente.",
+    "Geste : Bras éloigné tendu vers le bas au lieu d'être fléchi vers l'avant.",
+    "Retour : Identique au Départ, avec le même genou arrière plié à l'envers et la même posture jambes écartées."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "scap_pull": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Personnage vu de face (deux yeux et ligne sternale visibles) alors que l'étiquette annonce « Vue de dos »",
+    "Départ : Épaules déjà basses et cou long dès le départ : la suspension passive, épaules remontées vers les oreilles, n'est pas montrée, donc rien ne contraste avec le Geste",
+    "Geste : Tête, cou et épaules au pixel près identiques au Départ : l'éloignement épaules-oreilles n'est pas dessiné",
+    "Geste : Seuls le bassin et les jambes remontent : le tronc raccourcit d'environ 10 %, ce qui se lit comme une remontée des genoux et non comme une dépression des omoplates",
+    "Geste : Les flèches vers le bas aux épaules sont identiques sur les trois images : elles n'indiquent pas de mouvement réel"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "scap_pushup": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [
+    "Départ : Coudes nettement fléchis (environ 100°) alors que la consigne exige des coudes tendus",
+    "Départ : Genoux légèrement décollés du sol, tibias relevés et appui sur la pointe des pieds : posture proche du gainage de l'ours, pas « genoux au sol »",
+    "Geste : Coudes toujours fléchis, ce qui contredit « sans plier les coudes »",
+    "Geste : Écartement des omoplates à peine lisible : le haut du dos bouge très peu, seule la silhouette fantôme signale un changement",
+    "Geste : Genoux toujours au-dessus du sol",
+    "Retour : Mêmes défauts qu'au Départ : coudes fléchis, genoux décollés du sol"
+   ],
+   "shipped047": "rig",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "shoulder_machine": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "shoulder_tap": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Mains en l'air, environ 60 px au-dessus du sol (seuls les pieds touchent l'ombre au sol) : il n'y a pas d'appui sur les mains",
+    "Départ : Pieds à plat, orteils vers l'avant sous un tibia presque horizontal : flexion de cheville impossible (environ 70°) au lieu d'un appui sur la pointe des pieds, talons en haut",
+    "Geste : La main libre est repliée sous le menton, devant le visage, coude projeté vers l'avant : elle ne touche pas l'épaule opposée",
+    "Geste : Main d'appui toujours au-dessus du sol, chevilles toujours impossibles",
+    "Retour : Mêmes défauts qu'au Départ : mains flottantes, chevilles impossibles"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "shrug": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Tête et épaules montent ensemble de la même hauteur (environ 13 px) : la longueur du cou ne change pas et les épaules ne se rapprochent pas des oreilles, donc le haussement n'est pas montré",
+    "Geste : Le tronc s'allonge d'environ 15 % avec les hanches fixes : c'est tout le haut du corps qui grandit, pas les épaules qui montent"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "side_plank": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Le personnage se lit couché sur le dos, appuyé sur le coude, visage tourné vers le plafond et nuque en extension : ce n'est pas une position allongée sur le côté",
+    "Départ : Genou au sol et tibia qui remonte, pied en l'air : genou plié dans le mauvais sens (hyperextension) ou flexion latérale impossible, alors que les jambes devraient reposer au sol derrière le corps",
+    "Départ : Avant-bras orienté vers l'arrière, au-delà de la tête, au lieu d'être devant le thorax",
+    "Geste : L'alignement épaules-hanches-genoux est juste, mais le bras s'allonge d'environ 25 % : l'épaule monte alors que le coude reste fixe au sol",
+    "Geste : Pieds toujours en l'air et tête toujours renversée",
+    "Retour : Mêmes défauts qu'au Départ"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "single_bridge": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "single_rdl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ : Départ : le genou de la jambe libre est en hyperextension d'environ 30°. La cuisse descend vers l'avant et le tibia part encore plus vers l'avant que l'axe de la cuisse, donc le genou plie à l'envers.",
+    "1 · Départ : Départ : la jambe libre est levée devant le corps alors que le mouvement l'emmène derrière, et la flèche le long de cette jambe pointe vers l'avant-bas, ce qui contredit la consigne.",
+    "3 · Retour : Retour : c'est une copie du Départ, avec le même genou libre plié à l'envers et la même jambe libre placée devant."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "single_under": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "sit_stand": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "2 · Geste : Geste : les pieds ont reculé d'environ 15 % de la largeur de l'image entre Départ et Geste. Le personnage debout se trouve dans l'emprise du banc : l'assise traverse les cuisses au-dessus des genoux, et un pied du banc apparaît entre ses pieds.",
+    "2 · Geste : Geste : aucune inclinaison du buste vers l'avant. L'image saute directement à la station debout, alors que la légende demande d'incliner le buste depuis les hanches puis de pousser dans les pieds."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "situp": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "1 · Départ : Départ : le bras passe sous le tronc et traverse le sol. Le coude est sous la ligne de sol, et l'avant-bras remonte vers la hanche.",
+    "1 · Départ : Départ : le tronc est arqué et suspendu au-dessus du sol, sans contact du dos ni du bassin. Ce n'est pas une position allongée sur le dos.",
+    "2 · Geste : Geste : la figure principale assise, bras vers les genoux, est plausible.",
+    "2 · Geste : Geste : la silhouette fantôme du Départ est superposée, avec son bras qui traverse toujours le sol. Les deux troncs se chevauchent, ce qui rend la lecture confuse.",
+    "3 · Retour : Retour : c'est une copie du Départ, avec le même bras sous le corps qui traverse le sol et le même dos décollé et arqué."
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "skierg": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 3 : Étape 3 : les deux coudes sont en hyperextension d'environ 35°. Le coude pointe vers l'avant et l'avant-bras repart vers l'arrière jusqu'aux genoux : le bras plie à l'envers.",
+    "Étape 3 : Étape 3 : les câbles passent visuellement à travers le cou et le visage (ambiguïté de profondeur)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "skullcrusher": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "slam_ball": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 : Étape 1 : les coudes sont repliés à environ 170°, l'avant-bras rabattu à plat sur le bras horizontal. Cette flexion est impossible.",
+    "Étape 1 : Étape 1 : le ballon est incrusté dans le menton, le cou et le haut du thorax. Les mains sont collées au cou au lieu de tenir le ballon devant la poitrine."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "sled_pull": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les genoux sont tendus et verrouillés, tronc vertical, au lieu des genoux souples demandés",
+    "Départ : Départ : le brin de mou part de la main arrière et descend au sol devant les pieds, vers le traîneau, dans la zone de passage de la corde",
+    "Geste : Geste : la corde tendue du traîneau aboutit à la main ramenée contre le buste, tandis que la main avancée tient un brin qui descend au sol : les deux brins se croisent devant les jambes, un trajet de corde impossible",
+    "Geste : Geste : le mou tombe entre le pratiquant et le traîneau, à l'opposé de « garder le mou hors des pieds » ; le traîneau ne se rapproche pas"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "sled_push": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Retour : Retour : l'image est identique au Départ avec une flèche dirigée vers l'arrière, ce qui suggère de tirer ou reculer le traîneau ; la consigne 4 demande au contraire de ralentir puis d'immobiliser le traîneau et de relâcher les poignées"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "smith_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : la barre traverse le corps d'avant en arrière, avec des disques devant et derrière, ce qui est physiquement incohérent en vue de profil",
+    "Départ : Départ : la barre n'est accrochée à aucun rail de la machine ; les montants sont vus de face alors que le corps est de profil",
+    "Départ : Départ : la barre est tenue à hauteur d'épaules devant le cou au lieu de reposer sur les trapèzes",
+    "Geste : Geste : la barre est toujours orientée d'avant en arrière et passe devant le visage, sans contact avec les trapèzes ni avec les guides",
+    "Geste : Geste : la position de squat elle-même (cuisses horizontales, hanches en arrière) est plausible",
+    "Retour : Retour : mêmes défauts de barre et de machine qu'au Départ"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "snatch_balance": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les mains sont collées aux épaules, alors que la prise large est annoncée",
+    "Départ : Départ : la barre est dessinée d'avant en arrière, avec des disques devant et derrière, au lieu d'être vue en bout",
+    "Réception en squat : Réception : les bras tendus partent du sommet de la tête au lieu des épaules (membre qui traverse la tête)",
+    "Réception en squat : Réception : les mains sont serrées, sans prise large ; le tronc est très penché alors que les bras restent verticaux",
+    "Stabiliser : Stabiliser : les bras sortent encore de la tête ; l'épaule n'est pas reliée aux bras"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "split_jerk": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les bras sont tendus vers l'avant à l'horizontale au lieu d'une barre en front rack posée sur les épaules",
+    "Départ : Départ : la barre traverse le cou et la tête d'avant en arrière, avec des disques devant et derrière",
+    "Impulsion : Impulsion : flexion des genoux plausible, mais même barre qui traverse le cou et mêmes bras tendus",
+    "Réception en fente : Réception : les bras tendus sortent du sommet de la tête au lieu des épaules",
+    "Réception en fente : Réception : la fente est trop profonde, cuisse avant horizontale et tibia arrière presque à plat au sol ; au jeté, la jambe arrière doit rester quasi tendue, sur l'avant du pied",
+    "Réception en fente : Réception : la légende parle d'appuis séparés « en largeur » alors que l'écart dessiné est avant-arrière"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "split_squat": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : le pied arrière est posé à plat, talon au sol, orteils vers l'avant, alors que la consigne demande talon arrière levé",
+    "Geste : Geste : le tibia arrière est couché à l'horizontale sur le sol et le genou arrière est posé au sol (position à genou, pas un genou qui frôle le sol)",
+    "Geste : Geste : le pied arrière est à plat sous le tibia, orteils vers l'avant : la cheville est repliée à environ 180°, anatomiquement impossible",
+    "Retour : Retour : même pied arrière à plat, talon au sol, qu'au Départ, contraire à la consigne"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "squat": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : genou de la jambe arrière plié à l'envers : la cuisse descend vers l'arrière, le tibia revient vers l'avant, et le genou se trouve derrière la ligne hanche-cheville (hyperextension)",
+    "Départ : Départ : les pieds sont décalés d'environ une longueur de pied, comme dans un pas de marche, au lieu d'être alignés",
+    "Retour : Retour : même genou arrière en hyperextension et même pas de marche qu'au Départ"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "squat_clean": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "squat_snatch": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "2 · Accélérer / extension des hanches : Geste : image identique au pixel près à l'étape 2 de l'épaulé. Buste vertical, bras tendus, barre suspendue juste au-dessus des genoux : position incompatible avec la prise large d'arraché (barre au pli de hanche en extension complète), donc on enseigne une prise étroite",
+    "2 · Accélérer / extension des hanches : Geste : position statique, pieds à plat, sans triple extension ni haussement d'épaules ; la consigne « accélérer près du corps » n'est pas illustrée",
+    "2 · Accélérer / extension des hanches : Geste : pieds décalés d'avant en arrière d'environ une longueur de pied"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "step_up": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ : Marche beaucoup trop haute : le pied posé est presque à hauteur de hanche et le genou avant monte au-dessus de la hanche, ce qui n'est pas une marche basse",
+    "1 · Départ : Le support ressemble à une table sur pieds plutôt qu'à une marche stable",
+    "2 · Geste (monter) : Le pied libre flotte au bord de la marche, à hauteur du plateau, sans être posé sur la marche ni au sol : il n'est pas « amené sur la marche » comme le dit la consigne 3",
+    "3 · Retour : Copie du Départ, avec la même marche trop haute et la même amplitude excessive"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "straight_pulldown": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "strict_press": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ : Bras et coudes horizontaux, projetés loin devant (rack de front squat), alors que la consigne demande les avant-bras sous la barre",
+    "1 · Départ : La barre, vue de face, traverse le cou et le menton : ses disques encadrent le visage",
+    "3 · Retour : Revient à la même position de départ erronée, coudes hauts devant"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "suitcase": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "1 · Départ : Écart des pieds démesuré, quasi en fente/grand écart, pour une marche lente",
+    "1 · Départ : Les deux mains sont réunies devant le bassin sur l'haltère : on lit une prise à deux mains et non une charge dans une seule main",
+    "1 · Départ : L'égalité de hauteur des épaules ne se voit pas de profil",
+    "2 · Geste (marcher) : Jambes simplement inversées dans la même grande fente statique : la marche n'est pas montrée",
+    "2 · Geste (marcher) : L'inclinaison latérale du tronc, cœur de la consigne, est invisible de profil",
+    "3 · Retour : Copie du Départ ; la légende « mêmes appuis » n'a pas de sens pour une marche"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "sumo_deadlift": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Les deux genoux s'effondrent fortement vers l'intérieur (genoux à 0,43/0,57 alors que les pieds restent à 0,18/0,82) : valgus marqué, contraire à « genoux suivant les pieds »",
+    "Geste : Proportions absurdes : cuisses très courtes, tibias beaucoup plus longs que les cuisses",
+    "Geste : La prise change de largeur : mains entre les genoux au départ, puis à l'extérieur des cuisses en position haute, bras écartés coudes pliés vers l'extérieur",
+    "Geste : La barre semble flotter devant les cuisses, mains aux extrémités des disques"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "sumo_high_pull": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste (extension) : Les pieds passent d'un écartement sumo (0,18/0,82) à un écartement étroit (0,40/0,60) : les appuis changent pendant le mouvement",
+    "Geste (extension) : La prise change : mains entre les genoux au départ puis à l'extérieur des cuisses, bras écartés",
+    "Geste (tirage haut) : Coudes hauts et vers l'extérieur, barre au niveau de la poitrine : tirage plausible",
+    "Geste (tirage haut) : Mais toujours debout pieds serrés, ce n'est plus un sumo"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "sumo_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Pieds serrés (0,40/0,60) alors que la consigne demande des pieds plus écartés que pour un squat : ce n'est pas un départ sumo",
+    "Départ : Bras dessinés comme en profil : les deux avant-bras partent horizontalement vers la droite en vue de face, asymétriques",
+    "Geste : Les pieds s'écartent brusquement (0,14/0,87) : l'appui change pendant la descente au lieu de rester fixe",
+    "Geste : Bras toujours tous deux orientés vers la droite, posture asymétrique incohérente avec une vue de face",
+    "Geste : Descente cuisses horizontales et kettlebell contre la poitrine : correctes",
+    "Retour : Retour pieds serrés, contraire à la légende « en gardant les mêmes appuis »"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "tbar_row": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Buste incliné, genoux légèrement fléchis, bras tendus : posture plausible",
+    "Départ : Mais l'ancrage de la barre est au sol devant l'athlète et la barre ne passe pas entre les jambes, contraire à « barre ancrée entre les pieds »",
+    "Départ : Aucun disque : la charge n'est pas lisible",
+    "Geste : Coudes reculés et mains vers le bas des côtes : tirage plausible",
+    "Geste : La barre traverse le bras supérieur et part vers l'avant, géométrie du landmine inversée"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "thoracic": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Tronc absent : la tête et les cuisses sont reliées par un simple trait fin, pas de buste",
+    "Départ : Bras pendant vers le bas et jambes pliées vers le haut : position illisible, ne ressemble pas à un couché sur le côté",
+    "Geste : Le bras supérieur part verticalement d'un trait sans tronc ; aucune rotation du thorax visible",
+    "Geste : Le regard ne suit pas le bras",
+    "Retour : Mêmes défauts qu'au départ (tronc manquant)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "thruster": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Barre : dessinée dans l'axe avant-arrière d'une vue de profil, elle traverse le cou/la gorge avec un disque derrière le dos et un disque devant les mains (barre qui passe à travers le corps au lieu d'être posée en travers des épaules, vue en bout)",
+    "Départ : Bras : silhouette lue comme bras tendus à l'horizontale devant soi (type élévation frontale) plutôt qu'un front rack, les coudes ne sont pas pointés vers l'avant-haut sous une barre visible sur les deltoïdes",
+    "Geste (front squat) : Même défaut de barre : la barre traverse le cou, disques devant et derrière le buste",
+    "Geste (front squat) : Buste incliné d'environ 35-40° vers l'avant, plus proche d'un back squat que d'un front squat ; cuisses horizontales et pieds à plat corrects",
+    "Geste (poussée) : Image strictement identique au Départ (même fichier) : aucune poussée des jambes ni amorce de la poussée des bras, la légende « Pousser dans les pieds et prolonger l'extension vers le haut » n'est pas illustrée",
+    "Geste (poussée) : Enseigne une pause debout en front rack entre le squat et le développé, soit un front squat suivi d'un développé, contraire à l'enchaînement continu du thruster décrit dans la consigne 3"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "toes_bar": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Départ : les pieds reposent à plat au sol alors que l'athlète doit être suspendu ; la barre est donc trop basse et la suspension n'est pas montrée",
+    "Départ : Départ : jambes beaucoup trop courtes (cuisse + tibia ≈ 0,27 de hauteur, plus courtes que le bras tendu), proportions absurdes",
+    "Geste : Geste : la longueur des jambes double par rapport au Départ (hanche-pied ≈ 0,50 contre 0,27) ; le segment jambes n'est pas cohérent d'une phase à l'autre",
+    "Geste : Geste : le corps forme un amas peu lisible, les jambes recouvrent bras et tête ; le bassin enroulé est difficile à distinguer",
+    "Retour : Retour : identique au Départ, mêmes pieds au sol et mêmes jambes trop courtes"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "trap_deadlift": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "triceps_kickback": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "triceps_pushdown": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "turkish_getup": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 : Étape 1 : les deux genoux sont fléchis alors que seul le genou du côté de la charge doit l'être ; la jambe libre devrait être allongée au sol",
+    "Étape 2 : Étape 2 : jambe libre toujours fléchie au lieu d'être allongée",
+    "Étape 3 : Étape 3 : bras d'appui nettement plus long que le bras chargé (≈0,52 contre 0,42), proportion incohérente",
+    "Étape 3 : Étape 3 : jambe libre encore fléchie",
+    "Étape 4 : Étape 4 : la jambe libre ne glisse pas depuis une position allongée ; le genou se pose quasi sous le pied d'appui, transition peu lisible",
+    "Étape 5 : Étape 5 : les deux bras sont levés et tiennent l'haltère à deux mains, alors que l'exercice est unilatéral (bras libre le long du corps)"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "vup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : coudes et avant-bras descendent sous la ligne du sol (les bras traversent le sol)",
+    "Départ : Départ : genoux fléchis et pieds relevés alors que les jambes doivent être allongées",
+    "Départ : Départ : bras repliés sous le dos au lieu d'être allongés derrière la tête",
+    "Geste : Geste : la silhouette fantôme du Départ, en transparence, traverse le sol et brouille la lecture",
+    "Geste : Geste : buste vertical, V peu marqué, sans inclinaison vers l'arrière",
+    "Retour : Retour : identique au Départ, bras sous le sol et jambes fléchies"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "walk": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : bassin très bas et jambes très écartées : c'est une fente, pas une marche",
+    "Départ : Départ : cheville arrière impossible : le pied arrière est à plat, orteils vers l'avant, sous un tibia presque horizontal (angle tibia-pied d'environ 30°, hors de toute amplitude de flexion dorsale)",
+    "Départ : Départ : tibia avant vertical sur un genou plié à environ 90° : position de fente statique",
+    "Geste : Geste : même posture que le Départ, avec la même cheville arrière impossible ; seul le coloriage des jambes change",
+    "Geste : Geste : les bras restent écartés symétriquement au lieu d'accompagner le pas",
+    "Retour : Retour : identique au Départ, en fente basse avec la cheville arrière impossible"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "walking_lunge": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : au lieu de la position debout, la figure est en demi-flexion, jambes arquées en losange",
+    "Départ : Départ : genou arrière plié dans le mauvais sens : la cuisse part vers l'arrière et le tibia revient vers l'avant jusqu'au pied",
+    "Départ : Départ : les deux genoux pointent dans des directions opposées",
+    "Geste : Geste : cheville arrière impossible : pied arrière à plat, orteils vers l'avant, sous un tibia arrière presque horizontal (angle tibia-pied d'environ 20-25°)",
+    "Geste : Geste : le fantôme du Départ, en transparence, reprend la posture au genou inversé",
+    "Geste : Geste : cuisse avant horizontale et genou arrière bas : plausible"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "wall_ball": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 (squat) : Étape 1 : le ballon recouvre la bouche, le menton et le cou (le visage passe derrière le ballon), alors que la légende dit « Ballon devant la poitrine »",
+    "Étape 1 (squat) : Étape 1 : bras à l'horizontale, coudes pointés vers le mur et avant-bras repliés à plat sur les bras (flexion du coude d'environ 170°, au-delà de l'amplitude possible) : les bras dépassent du ballon et les mains ne paraissent pas le tenir. En wall ball, les coudes sont sous le ballon",
+    "Étape 1 (squat) : Étape 1 : squat cuisses horizontales, talons au sol, buste incliné d'environ 37° : acceptable",
+    "Étape 2 (poussée) : Étape 2 : même prise erronée : ballon sur le menton et le cou, coudes pointés vers l'avant à hauteur d'épaule, avant-bras repliés à plat",
+    "Étape 2 (poussée) : Étape 2 : extension complète des jambes : correct",
+    "Étape 4 (réception) : Étape 4 : copie exacte de l'étape 1, avec le ballon sur le visage et les coudes vers l'avant ; l'amorti de réception n'est pas différencié de la descente"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "wall_pushup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Départ : cuisses verticales et tibias presque horizontaux vers l'arrière : la figure est accroupie à genoux fléchis, non gainée",
+    "Départ : Départ : cheville impossible : pied à plat, orteils vers l'avant, sous un tibia presque horizontal (angle tibia-pied d'environ 25°)",
+    "Départ : Départ : hanches cassées, le bassin sort de l'axe épaules-chevilles",
+    "Geste : Geste : visage écrasé contre la main et le mur, ce qui enseigne d'avancer la tête, alors que la consigne l'interdit",
+    "Geste : Geste : genoux toujours fléchis et même cheville impossible",
+    "Geste : Geste : coudes très bas sous les mains, avant-bras presque verticaux : amplitude exagérée"
+   ],
+   "shipped047": "rig",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "wall_slide": {
+   "show": "LEGACY",
+   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-17"
+  },
+  "wall_walk": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Étape 1 (planche) : Pied : la pointe du tibia et la chaussure passent à gauche de la ligne du mur, environ 10 px dans le mur au lieu d'être posées contre",
+    "Étape 1 (planche) : Pied posé à plat sous un tibia incliné à environ 35° au lieu d'être sur la pointe (orteils repliés), défaut mineur",
+    "Étape 1 (planche) : Bras tendus sous les épaules et corps aligné : ok",
+    "Étape 2 (montée) : Jambe éloignée : la cuisse, en bande grise translucide, est deux fois plus longue qu'à l'étape 1 et 1,5 fois plus longue que la cuisse proche, ce qui est impossible de profil",
+    "Étape 2 (montée) : Jambe éloignée : le genou pend très bas, sous le niveau des pieds, et le tibia remonte vers le mur en se superposant à la cuisse",
+    "Étape 2 (montée) : Jambe proche : le tibia est réduit à un moignon d'environ un tiers de la cuisse, et le pied paraît attaché directement au genou"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  },
+  "woodchop": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Le tronc et le bassin restent strictement de face : aucune rotation vers la poulie haute alors que les mains la saisissent en haut à gauche",
+    "Départ : Les pieds et les genoux sont figés, sans préparation au transfert de poids",
+    "Geste : Seuls les bras balayent la diagonale : les épaules et le tronc ne pivotent pas, alors que le mouvement repose sur la rotation du tronc (obliques)",
+    "Geste : Les pieds ne pivotent pas alors que la légende dit « laisser les pieds pivoter si nécessaire »",
+    "Geste : Les mains arrivent bas à côté de la hanche droite, ce qui correspond bien à la fin de la diagonale",
+    "Retour : Image identique au Départ : même absence de rotation du tronc"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "wrist_curl": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Avant-bras : il pivote en entier autour du coude (environ 16°) et décolle de la cuisse, avec un espace visible au-dessus du genou ; c'est une élévation de l'avant-bras, pas une flexion du poignet",
+    "Geste : Poignet : il reste dans l'axe de l'avant-bras et la main ne s'enroule pas, ce qui contredit « mobiliser seulement le poignet ; l'avant-bras reste posé »",
+    "Geste : Bras libre toujours en l'air"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "wrist_extension": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Geste : Avant-bras : il pivote en entier autour du coude et décolle de l'appui (espace visible au-dessus du genou) ; ce n'est pas le dos de la main qui se relève",
+    "Geste : Poignet : il reste dans l'axe, sans extension visible, ce qui contredit « avant-bras en appui » et « relever le dos de la main »"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "wrist_rocks": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape.",
+   "issuesFr": [
+    "Départ : Genoux décollés du sol d'environ 15 px sur une image de 480 px, avec un espace net entre la rotule et le sol",
+    "Départ : Tibias qui remontent vers les chevilles et pieds verticaux sur les orteils repliés : le poids repose sur les mains et les orteils, genoux en suspension, ce qui contredit « charge partagée avec les genoux »",
+    "Départ : Coudes fléchis d'environ 40° (sens de flexion correct, coude vers l'arrière), alors que le quadrupède se fait bras quasi tendus",
+    "Départ : Épaules déjà en avant des poignets au départ",
+    "Départ : Mains à plat, doigts vers l'avant, cuisses verticales, avant-bras colorés : ok",
+    "Geste : Genoux toujours en suspension au-dessus du sol"
+   ],
+   "shipped047": "rig",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-17"
+  },
+  "zercher_squat": {
+   "show": "NONE",
+   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "issuesFr": [
+    "Départ : Barre dessinée dans l'axe avant-arrière qui traverse le tronc (disque arrière derrière le dos, disque avant devant les mains), au lieu d'être vue en bout, devant le ventre, dans les plis des coudes",
+    "Départ : Coudes à mi-épaisseur du tronc, collés au flanc : une barre tenue dans leurs plis passerait dans l'abdomen, alors qu'au Zercher les coudes sont devant le corps",
+    "Départ : Pieds décalés d'avant en arrière d'environ une longueur de pied (jambe éloignée en diagonale) : posture fendue au lieu de pieds côte à côte",
+    "Départ : Jambes courtes : la cuisse (0,15) fait 0,6 fois le tronc",
+    "Départ : Mains rapprochées devant la poitrine : ok",
+    "Geste : Le disque arrière de la barre est dessiné sur le bas du dos et les fessiers : la barre traverse le corps"
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-17"
+  }
+ }
+}

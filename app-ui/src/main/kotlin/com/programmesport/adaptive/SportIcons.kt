@@ -319,6 +319,8 @@ object SportIcons {
         lineTo(13.5f, 16.5f)
     }
 
+    // ------------------------------------------------------------------ Outdoor 2027 (carte, panneaux)
+
     /** Couches de carte : trois feuilles superposées. */
     val Layers: ImageVector by lazy { stroked("layers") {
         moveTo(12f, 4f); lineTo(20f, 8.5f); lineTo(12f, 13f); lineTo(4f, 8.5f); close()
@@ -334,6 +336,16 @@ object SportIcons {
     /** Fermer. */
     val Close: ImageVector by lazy { stroked("close") {
         moveTo(6.5f, 6.5f); lineTo(17.5f, 17.5f); moveTo(17.5f, 6.5f); lineTo(6.5f, 17.5f)
+    } }
+
+    /** Zoom avant (carte). */
+    val ZoomIn: ImageVector by lazy { stroked("zoom-in") {
+        moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f)
+    } }
+
+    /** Zoom arrière (carte). */
+    val ZoomOut: ImageVector by lazy { stroked("zoom-out") {
+        moveTo(5f, 12f); lineTo(19f, 12f)
     } }
 
     /** Retour. */
