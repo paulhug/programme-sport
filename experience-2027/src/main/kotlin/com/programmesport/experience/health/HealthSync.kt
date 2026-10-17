@@ -47,6 +47,12 @@ data class SyncFacts(
      * fourni. Ce n’est ni une confirmation, ni la preuve que le journal est vide.
      */
     val confirmedAt: Long? = null,
+    /** Période dont la lecture a été confirmée, bornes incluses. Null : ce fait n’est pas fourni. */
+    val backfillTreatedFr: String? = null,
+    /** Période encore à lire, bornes incluses. Null : rien à dire, ou le fait n’est pas fourni. */
+    val backfillRemainingFr: String? = null,
+    /** Refus d’une partie du rattrapage. Ce n’est pas une lecture. */
+    val backfillRefusalFr: String? = null,
 )
 
 enum class SyncStage { UNAVAILABLE, NOT_CONNECTED, PERMISSION_LOST, READING, AWAITING_YOU, INTERRUPTED, PAUSED, UP_TO_DATE, STALE }
@@ -341,6 +347,9 @@ object HealthSync {
                 if (lost.isNotEmpty() && granted.isNotEmpty()) add(GlanceFact("lost", "Autorisation retirée",
                     lost.joinToString(", ") { inSentence(it.titleFr) } + " : plus lu", alert = true))
                 f.confirmedAt?.let { add(GlanceFact("confirmed", "Dernière confirmation", whenFr(it, f.now, f.zone))) }
+                f.backfillTreatedFr?.let { add(GlanceFact("backfill-treated", "Période déjà lue", it)) }
+                f.backfillRemainingFr?.let { add(GlanceFact("backfill-remaining", "Reste à lire", it)) }
+                f.backfillRefusalFr?.let { add(GlanceFact("backfill-refusal", "Rattrapage refusé", it, alert = true)) }
                 f.error?.let { add(GlanceFact("error", "Erreur", it, alert = true)) }
             },
         )
@@ -430,10 +439,11 @@ object HealthSync {
     }
 
     /**
-     * Début inclusif de l’instantané automatique. Les trois derniers jours restent le plancher.
-     * Le repère de lecture et la dernière mesure archivée de la source reculent ce début, sans
-     * dépasser 28 jours de fenêtre (limite déjà imposée au lecteur). Un trou du 5 au 15 octobre
-     * est donc demandé à la source. Cette date ne remplace aucune mesure affichée.
+     * Début inclusif de la fenêtre récente. Les trois derniers jours restent le plancher.
+     * Le repère de lecture et la dernière mesure archivée reculent ce début, sans dépasser
+     * 28 jours : une seule ouverture ne charge pas plusieurs mois. Un trou du 5 au 15 octobre
+     * est demandé ici. Les jours plus anciens passent par [planBackfill], une tranche à la fois.
+     * Cette date ne remplace aucune mesure affichée.
      */
     fun catchUpFrom(today: LocalDate, anchor: Instant?, archiveLastDay: LocalDate?, zone: ZoneId): LocalDate {
         val recent = today.minusDays(2)
@@ -482,7 +492,290 @@ object HealthSync {
         return Duration.between(instant, now) < Duration.ofMinutes(15)
     }
 
+    /** Réglage distinct par canal. Il ne remplace ni `auto_last` ni `hc_auto_last`. */
+    fun backfillSetting(channel: BackfillChannel): String = when (channel) {
+        BackfillChannel.SAMSUNG_DIRECT -> "auto_backfill"
+        BackfillChannel.HEALTH_CONNECT -> "hc_auto_backfill"
+    }
+
+    /**
+     * Premier jour local dont le début n’est pas antérieur à maintenant moins 30 jours.
+     * Health Connect refuse une lecture plus ancienne sans l’autorisation d’historique :
+     * la comparaison du connecteur porte sur l’instant, pas sur une date civile approximative.
+     */
+    fun historyPermissionFloor(now: Instant, zone: ZoneId): LocalDate {
+        val cutoff = now.minus(Duration.ofDays(30))
+        val local = cutoff.atZone(zone).toLocalDate()
+        return if (local.atStartOfDay(zone).toInstant().isBefore(cutoff)) local.plusDays(1) else local
+    }
+
+    fun encodeBackfill(cursor: BackfillCursor): String = listOf(
+        "1",
+        cursor.horizon?.toString().orEmpty(),
+        if (cursor.historyAuthorized) "1" else "0",
+        cursor.confirmedFrom?.toString().orEmpty(),
+        cursor.confirmedUntilExclusive?.toString().orEmpty(),
+        cursor.pendingFrom?.toString().orEmpty(),
+        cursor.pendingUntilExclusive?.toString().orEmpty(),
+        cursor.refusal.orEmpty(),
+    ).joinToString("|")
+
+    /** Une chaîne vide ou illisible donne un curseur vide. Elle ne fabrique aucune période lue. */
+    fun decodeBackfill(raw: String?): BackfillCursor {
+        val empty = BackfillCursor()
+        if (raw.isNullOrBlank()) return empty
+        val parts = raw.split('|')
+        if (parts.size != 8 || parts[0] != "1" || (parts[2] != "0" && parts[2] != "1")) return empty
+        fun day(value: String): LocalDate? = if (value.isEmpty()) null else runCatching { LocalDate.parse(value) }.getOrNull()
+        val horizon = if (parts[1].isEmpty()) null else day(parts[1]) ?: return empty
+        fun range(fromRaw: String, untilRaw: String, maxDays: Int?): Pair<LocalDate?, LocalDate?>? {
+            if (fromRaw.isEmpty() && untilRaw.isEmpty()) return null to null
+            val from = day(fromRaw) ?: return null
+            val until = day(untilRaw) ?: return null
+            if (!from.isBefore(until)) return null
+            if (maxDays != null && ChronoUnit.DAYS.between(from, until) > maxDays) return null
+            return from to until
+        }
+        val confirmed = range(parts[3], parts[4], null) ?: return empty
+        val pending = range(parts[5], parts[6], BACKFILL_WINDOW_DAYS) ?: return empty
+        return BackfillCursor(
+            horizon = horizon,
+            historyAuthorized = parts[2] == "1",
+            confirmedFrom = confirmed.first,
+            confirmedUntilExclusive = confirmed.second,
+            pendingFrom = pending.first,
+            pendingUntilExclusive = pending.second,
+            refusal = parts[7].ifEmpty { null },
+        )
+    }
+
+    /** Pose la tranche en cours sans toucher la période confirmée. Une tranche de plus de 28 jours est refusée. */
+    fun markBackfillPending(cursor: BackfillCursor, from: LocalDate, untilExclusive: LocalDate): BackfillCursor {
+        if (!from.isBefore(untilExclusive) || ChronoUnit.DAYS.between(from, untilExclusive) > BACKFILL_WINDOW_DAYS) return cursor
+        return cursor.copy(pendingFrom = from, pendingUntilExclusive = untilExclusive)
+    }
+
+    /**
+     * Avance le curseur seulement si la tranche confirmée est exactement celle en attente,
+     * et si elle touche la période déjà confirmée. Un trou n’est pas comblé. Un second appel
+     * sur une tranche déjà confirmée ne change rien.
+     */
+    fun confirmBackfillPending(cursor: BackfillCursor, from: LocalDate, untilExclusive: LocalDate): BackfillCursor {
+        if (!from.isBefore(untilExclusive) || ChronoUnit.DAYS.between(from, untilExclusive) > BACKFILL_WINDOW_DAYS) return cursor
+        if (cursor.pendingFrom != from || cursor.pendingUntilExclusive != untilExclusive) return cursor
+        val start = cursor.confirmedFrom
+        val end = cursor.confirmedUntilExclusive
+        val merged = when {
+            start == null || end == null -> from to untilExclusive
+            !from.isAfter(end) && !untilExclusive.isBefore(start) -> minOf(start, from) to maxOf(end, untilExclusive)
+            else -> return cursor
+        }
+        return cursor.copy(
+            confirmedFrom = merged.first,
+            confirmedUntilExclusive = merged.second,
+            pendingFrom = null,
+            pendingUntilExclusive = null,
+        )
+    }
+
+    /** Limite réelle signalée par l’hôte. N’avance pas le curseur et ne s’applique pas à une erreur réseau générique. */
+    fun noteProviderLimit(cursor: BackfillCursor): BackfillCursor = cursor.copy(refusal = REFUSAL_PROVIDER_LIMIT)
+
+    fun clearBackfillRefusal(cursor: BackfillCursor): BackfillCursor = cursor.copy(refusal = null)
+
+    /**
+     * Prochaine tranche autorisée, au plus [BACKFILL_WINDOW_DAYS] jours.
+     * La fenêtre récente reste celle de [catchUpFrom]. Les jours plus anciens ne sont demandés
+     * qu’après confirmation de la tranche qui les précède. [permissionFloor] null : pas de plancher
+     * (Samsung, ou Health Connect avec l’historique ancien accordé).
+     */
+    fun planBackfill(
+        today: LocalDate,
+        anchor: Instant?,
+        archiveLastDay: LocalDate?,
+        zone: ZoneId,
+        cursor: BackfillCursor,
+        requestedHorizon: LocalDate,
+        historyAuthorized: Boolean,
+        permissionFloor: LocalDate?,
+    ): BackfillPlan {
+        val freshUntil = catchUpUntil(today)
+        var freshFrom = catchUpFrom(today, anchor, archiveLastDay, zone)
+        if (ChronoUnit.DAYS.between(freshFrom, freshUntil) > BACKFILL_WINDOW_DAYS) {
+            freshFrom = freshUntil.minusDays(BACKFILL_WINDOW_DAYS.toLong())
+        }
+        var refusal = cursor.refusal
+        if (historyAuthorized && refusal == REFUSAL_HISTORY_PERMISSION) refusal = null
+        if (permissionFloor != null && requestedHorizon.isBefore(permissionFloor) && refusal != REFUSAL_PROVIDER_LIMIT) {
+            refusal = REFUSAL_HISTORY_PERMISSION
+        }
+        var pendingFrom = cursor.pendingFrom
+        var pendingUntil = cursor.pendingUntilExclusive
+        val pendingReadable = pendingFrom != null && pendingUntil != null && pendingFrom.isBefore(pendingUntil) &&
+            !pendingFrom.isBefore(requestedHorizon) &&
+            (permissionFloor == null || !pendingFrom.isBefore(permissionFloor)) &&
+            (refusal != REFUSAL_PROVIDER_LIMIT || pendingUntil.isAfter(freshFrom))
+        if (!pendingReadable) {
+            pendingFrom = null
+            pendingUntil = null
+        }
+        val working = cursor.copy(
+            horizon = requestedHorizon,
+            historyAuthorized = historyAuthorized,
+            refusal = refusal,
+            pendingFrom = pendingFrom,
+            pendingUntilExclusive = pendingUntil,
+        )
+        val readableStart = if (permissionFloor != null && permissionFloor.isAfter(requestedHorizon)) permissionFloor else requestedHorizon
+        if (pendingFrom != null && pendingUntil != null) {
+            return backfillPlan(working, BackfillWindow(pendingFrom, pendingUntil), BackfillKind.RETRY, today, freshFrom, freshUntil, readableStart, permissionFloor, requestedHorizon)
+        }
+        val confirmedFrom = working.confirmedFrom
+        val confirmedUntil = working.confirmedUntilExclusive
+        val freshnessCovered = confirmedFrom != null && confirmedUntil != null &&
+            !confirmedFrom.isAfter(freshFrom) && !confirmedUntil.isBefore(freshUntil)
+        if (!freshnessCovered) {
+            val window = clipBackfill(freshFrom, freshUntil, permissionFloor)
+            val kind = if (window == null) BackfillKind.BLOCKED else BackfillKind.FRESHNESS
+            return backfillPlan(working, window, kind, today, freshFrom, freshUntil, readableStart, permissionFloor, requestedHorizon)
+        }
+        val edge = checkNotNull(confirmedFrom)
+        if (refusal == REFUSAL_PROVIDER_LIMIT || !readableStart.isBefore(edge)) {
+            val kind = if (requestedHorizon.isBefore(readableStart) || refusal == REFUSAL_PROVIDER_LIMIT) BackfillKind.BLOCKED else BackfillKind.DONE
+            return backfillPlan(working, null, kind, today, freshFrom, freshUntil, readableStart, permissionFloor, requestedHorizon)
+        }
+        var start = edge.minusDays(BACKFILL_WINDOW_DAYS.toLong())
+        if (start.isBefore(readableStart)) start = readableStart
+        if (!start.isBefore(edge)) {
+            return backfillPlan(working, null, BackfillKind.DONE, today, freshFrom, freshUntil, readableStart, permissionFloor, requestedHorizon)
+        }
+        return backfillPlan(working, BackfillWindow(start, edge), BackfillKind.OLDER, today, freshFrom, freshUntil, readableStart, permissionFloor, requestedHorizon)
+    }
+
+    private fun clipBackfill(from: LocalDate, until: LocalDate, floor: LocalDate?): BackfillWindow? {
+        var start = from
+        if (floor != null && start.isBefore(floor)) start = floor
+        if (!start.isBefore(until)) return null
+        if (ChronoUnit.DAYS.between(start, until) > BACKFILL_WINDOW_DAYS) start = until.minusDays(BACKFILL_WINDOW_DAYS.toLong())
+        return BackfillWindow(start, until)
+    }
+
+    private fun backfillPlan(
+        cursor: BackfillCursor,
+        request: BackfillWindow?,
+        kind: BackfillKind,
+        today: LocalDate,
+        freshFrom: LocalDate,
+        freshUntil: LocalDate,
+        readableStart: LocalDate,
+        permissionFloor: LocalDate?,
+        requestedHorizon: LocalDate,
+    ): BackfillPlan {
+        val confirmedFrom = cursor.confirmedFrom
+        val confirmedUntil = cursor.confirmedUntilExclusive
+        val treatedFrom = confirmedFrom
+        val treatedUntilInclusive = confirmedUntil?.minusDays(1)
+        val providerBlocksOlder = cursor.refusal == REFUSAL_PROVIDER_LIMIT
+        val olderUnread = !providerBlocksOlder && confirmedFrom != null && readableStart.isBefore(confirmedFrom)
+        val remaining = when {
+            confirmedFrom == null && providerBlocksOlder && !freshFrom.isAfter(today) -> freshFrom to today
+            confirmedFrom == null && !readableStart.isAfter(today) -> readableStart to today
+            olderUnread -> readableStart to checkNotNull(confirmedFrom).minusDays(1)
+            confirmedUntil != null && confirmedUntil.isBefore(freshUntil) -> confirmedUntil to freshUntil.minusDays(1)
+            else -> null
+        }
+        val refusalFr = backfillRefusalFr(cursor.refusal, permissionFloor, requestedHorizon, confirmedFrom ?: freshFrom)
+        val phrase = backfillPhrase(kind, request, treatedFrom, treatedUntilInclusive, remaining?.first, remaining?.second, refusalFr)
+        return BackfillPlan(
+            cursor, request, kind, treatedFrom, treatedUntilInclusive,
+            remaining?.first, remaining?.second, refusalFr, phrase,
+        )
+    }
+
+    private fun backfillRefusalFr(code: String?, floor: LocalDate?, horizon: LocalDate, edge: LocalDate): String? {
+        val history = if (floor != null && horizon.isBefore(floor))
+            "Avant le ${backfillDay(floor)}, l’historique ancien n’est pas autorisé. Ces jours ne sont pas lus."
+        else null
+        val provider = if (code == REFUSAL_PROVIDER_LIMIT)
+            "Une limite du fournisseur empêche de lire avant le ${backfillDay(edge)}. Aucune lecture n’est simulée."
+        else null
+        val other = if (code != null && code != REFUSAL_HISTORY_PERMISSION && code != REFUSAL_PROVIDER_LIMIT)
+            "Une limite enregistrée empêche de présenter la période demandée comme lue. Aucune lecture n’est simulée."
+        else null
+        return listOfNotNull(provider, history, other).ifEmpty { null }?.joinToString(" ")
+    }
+
+    private fun backfillPhrase(
+        kind: BackfillKind,
+        request: BackfillWindow?,
+        treatedFrom: LocalDate?,
+        treatedUntilInclusive: LocalDate?,
+        remainingFrom: LocalDate?,
+        remainingUntilInclusive: LocalDate?,
+        refusalFr: String?,
+    ): String {
+        val next = when (kind) {
+            BackfillKind.FRESHNESS -> "Prochaine lecture : fenêtre récente ${backfillSpan(request!!)}."
+            BackfillKind.OLDER -> "Prochaine tranche de rattrapage ${backfillSpan(request!!)}."
+            BackfillKind.RETRY -> "Reprise de la tranche non confirmée ${backfillSpan(request!!)}. Le curseur n’a pas avancé."
+            BackfillKind.BLOCKED -> "Aucune nouvelle lecture n’est lancée."
+            BackfillKind.DONE -> "La sélection autorisée est couverte."
+        }
+        val treated = if (treatedFrom != null && treatedUntilInclusive != null)
+            "Période déjà lue du ${backfillDay(treatedFrom)} au ${backfillDay(treatedUntilInclusive)}."
+        else "Aucune période n’est encore confirmée comme lue."
+        val remaining = if (remainingFrom != null && remainingUntilInclusive != null)
+            "Reste à lire du ${backfillDay(remainingFrom)} au ${backfillDay(remainingUntilInclusive)}."
+        else "Rien d’autorisé ne reste à lire dans cette sélection."
+        return listOfNotNull(
+            next, treated, remaining, refusalFr,
+            "Une période confirmée peut être vide : aucune mesure n’est alors ajoutée.",
+        ).joinToString(" ")
+    }
+
+    private fun backfillSpan(window: BackfillWindow) =
+        "du ${backfillDay(window.from)} au ${backfillDay(window.untilExclusive.minusDays(1))}"
+
+    private fun backfillDay(day: LocalDate) = day.format(BACKFILL_DAY)
+
+    const val BACKFILL_WINDOW_DAYS = 28
+    const val REFUSAL_HISTORY_PERMISSION = "HISTORY_PERMISSION"
+    const val REFUSAL_PROVIDER_LIMIT = "PROVIDER_LIMIT"
+    private val BACKFILL_DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
     private const val CONFIRMED_ANCHOR_PREFIX = "confirmed:"
 }
+
+enum class BackfillChannel { SAMSUNG_DIRECT, HEALTH_CONNECT }
+
+enum class BackfillKind { FRESHNESS, OLDER, RETRY, BLOCKED, DONE }
+
+data class BackfillWindow(val from: LocalDate, val untilExclusive: LocalDate) {
+    init {
+        require(from.isBefore(untilExclusive))
+        require(ChronoUnit.DAYS.between(from, untilExclusive) <= HealthSync.BACKFILL_WINDOW_DAYS)
+    }
+}
+
+data class BackfillCursor(
+    val horizon: LocalDate? = null,
+    val historyAuthorized: Boolean = false,
+    val confirmedFrom: LocalDate? = null,
+    val confirmedUntilExclusive: LocalDate? = null,
+    val pendingFrom: LocalDate? = null,
+    val pendingUntilExclusive: LocalDate? = null,
+    val refusal: String? = null,
+)
+
+data class BackfillPlan(
+    val cursor: BackfillCursor,
+    val request: BackfillWindow?,
+    val kind: BackfillKind,
+    val treatedFrom: LocalDate?,
+    val treatedUntilInclusive: LocalDate?,
+    val remainingFrom: LocalDate?,
+    val remainingUntilInclusive: LocalDate?,
+    val refusalFr: String?,
+    val phraseFr: String,
+)
 
 data class AutomaticAnchor(val instant: Instant?, val confirmation: Boolean)
