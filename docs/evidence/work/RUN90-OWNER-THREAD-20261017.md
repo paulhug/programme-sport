@@ -18,6 +18,6 @@ Vérification sur les AAR officiels Compose 1.12.1 du cache contrôlé par Gradl
 
 Contre-vérification : en retirant le commentaire de diagnostic et en rétablissant le seul import v1, le fichier retrouve exactement le blob du socle #88 `d140cfd769bfba13bb6792ed9ee29964323f5cb3`. Les corps des huit tests sont donc conservés intégralement.
 
-## Qualification en cours
+## Qualification locale terminée
 
-Suite Android complète locale, avec AAR Samsung officiel et l'observateur CI réel : `SPORT_CI_TEST_MODE=full`, `:app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle`, fail-fast vrai et ignoreFailures faux. Résultat à consigner après fin ; aucune nouvelle qualification CI ou signature revendiquée à ce checkpoint. Les lots Sport48, Santé #91, Outdoor G47/G48 et L-CL-23 restent exclus. Après succès local : intégration normale sur Samsung et nouveau gate complet de la chaîne historique sur le SHA exact.
+Suite Android complète locale, avec AAR Samsung officiel et l'observateur CI réel : `SPORT_CI_TEST_MODE=full`, `:app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle`, fail-fast vrai et ignoreFailures faux. Résultat : **1359 tests, zéro échec/erreur/ignoré**, 271 classes, Gradle réussi en 15 min 44 s. Les huit cas Movement3D sont exécutés et verts, y compris le cas fautif et celui ignoré par le fail-fast distant. Contrôle imports Compose : OK, 483 fichiers. Reçu : [RUN90-OWNER-THREAD-LOCAL.json](RUN90-OWNER-THREAD-LOCAL.json). Aucune nouvelle qualification CI ou signature revendiquée à ce checkpoint. Aucun ajout des lots supplémentaires Sport48, Santé #91, Outdoor G47/G48 et L-CL-23 ; le portage produit figé est conservé. Après succès local : intégration normale sur Samsung et nouveau gate complet de la chaîne historique sur le SHA exact.

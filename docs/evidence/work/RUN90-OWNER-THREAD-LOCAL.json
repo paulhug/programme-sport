@@ -1,0 +1,28 @@
+{
+  "baseline": "67eccc05e3059a61a009c160cc46cee3b686abc9",
+  "code_fix": "0ae4705fa41b58a1ded4a351a7552f7f55d991d4",
+  "scope": "Complete app-ui Robolectric suite with real CI test observer and official Samsung AAR",
+  "counts": {
+    "tests": 1359,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "classes": 271,
+  "movement3d": {
+    "name": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-17T16:57:52.884Z",
+    "hostname": "5dff5ebbd7ba",
+    "time": "7.635"
+  },
+  "gradle": "BUILD SUCCESSFUL in 15m 44s",
+  "failFast": true,
+  "ignoreFailures": false,
+  "assertion_bodies_unchanged_original_blob": "d140cfd769bfba13bb6792ed9ee29964323f5cb3",
+  "native_or_galaxy_claim": false,
+  "sourceChanges": "Only the test-rule import and diagnostic comment; product and graphical data unchanged."
+}
