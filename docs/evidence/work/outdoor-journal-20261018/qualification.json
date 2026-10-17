@@ -1,0 +1,112 @@
+{
+  "base": "f77ba49b50f34ccf6626e7417ac8a3fbd5cd8f7a",
+  "source": "a08c02cf23732cf47ae63329cd8add5ad47b5f49",
+  "source_tree": "355c578b96d7af1c65c5dbcb47e4d58255a81b99",
+  "initial_source": "cac45dacab3399cde5149264abe6527623ea741d",
+  "distinct_tests": 47,
+  "jvm": 19,
+  "robolectric_api34": 28,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "stages": [
+    {
+      "source": "cac45dacab3399cde5149264abe6527623ea741d",
+      "runner_exit": 0,
+      "successful_executions": 45,
+      "command": "SPORT_TEST_JAVA_HOME=<JDK21> python run-convergence.py :engine-core:test --tests '*OutdoorJournalContractTest' --tests '*EnduranceProgressTest' :app-ui:testDebugUnitTest --tests '*OutdoorJournalJourneyTest' --tests '*OutdoorJournalUiTest' --tests '*OutdoorTraceBackupTest' --tests '*OutdoorRecordingRuntimeTest' -I <49-targeted.init.gradle> -PsamsungSdkAar=<SDK Samsung officiel 1.1.0>",
+      "log": "initial-qualified/gradle.log"
+    },
+    {
+      "source": "c269ab4d3608a890c4f6b63f31a2d69f8e3c6462",
+      "runner_exit": 0,
+      "successful_executions": 16,
+      "command": "SPORT_TEST_JAVA_HOME=<JDK21> python run-convergence.py :engine-core:test --tests '*OutdoorJournalContractTest' :app-ui:testDebugUnitTest --tests '*OutdoorJournalJourneyTest' -I <49-targeted.init.gradle> -PsamsungSdkAar=<SDK Samsung officiel 1.1.0>",
+      "raw_log": "legacy-qualified/gradle-legacy-raw.log",
+      "completion": "legacy-qualified/gradle-legacy-completion.log",
+      "note": "Le miroir du log CLI est partiel ; fin réelle extraite du daemon, BUILD SUCCESSFUL in 1m 6s et sortie du runner 0. Aucun cas final ignoré."
+    },
+    {
+      "source": "a08c02cf23732cf47ae63329cd8add5ad47b5f49",
+      "runner_exit": 0,
+      "successful_executions": 21,
+      "command": "SPORT_TEST_JAVA_HOME=<JDK21> python run-convergence.py :app-ui:testDebugUnitTest --tests '*OutdoorJournalJourneyTest' --tests '*OutdoorTraceBackupTest' --tests '*OutdoorJournalUiTest' -I <49-targeted.init.gradle> -PsamsungSdkAar=<SDK Samsung officiel 1.1.0>",
+      "log": "final/gradle-restore-association.log",
+      "reason": "Vérification atomique de l’empreinte centrale avant restauration, même après suppression de la trace privée."
+    }
+  ],
+  "suites": [
+    {
+      "class": "com.programmesport.OutdoorJournalContractTest",
+      "tests": 4,
+      "timestamp": "2026-10-17T23:14:14.375Z",
+      "layer": "JVM",
+      "stage": "legacy-correction",
+      "receipt": "final/TEST-com.programmesport.OutdoorJournalContractTest.xml"
+    },
+    {
+      "class": "com.programmesport.EnduranceProgressTest",
+      "tests": 15,
+      "timestamp": "2026-10-17T23:09:04.993Z",
+      "layer": "JVM",
+      "stage": "initial-qualified",
+      "receipt": "final/TEST-com.programmesport.EnduranceProgressTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "tests": 13,
+      "timestamp": "2026-10-17T23:21:02.214Z",
+      "layer": "Robolectric API34 / SQLite natif hôte",
+      "stage": "restore-association",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorJournalJourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "tests": 2,
+      "timestamp": "2026-10-17T23:21:08.425Z",
+      "layer": "Robolectric API34 / SQLite natif hôte",
+      "stage": "restore-association",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorJournalUiTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "tests": 6,
+      "timestamp": "2026-10-17T23:21:13.851Z",
+      "layer": "Robolectric API34 / SQLite natif hôte",
+      "stage": "restore-association",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorTraceBackupTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "tests": 7,
+      "timestamp": "2026-10-17T23:10:57.816Z",
+      "layer": "Robolectric API34 / SQLite natif hôte",
+      "stage": "initial-qualified",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    }
+  ],
+  "source_files": "final/source-files.json",
+  "historic_outdoor_tests_33": "acquis, non ajoutés à ce total ; seuls 7 cas runtime touchés sont réexécutés et identifiés ici",
+  "historic_manifest_checks_25": "non réexécutés",
+  "samsung_sdk_sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+  "dependency_verification": "strict",
+  "gradle": "9.6.0",
+  "toolchains": [
+    "17",
+    "21"
+  ],
+  "physical_gps": false,
+  "instrumented": false,
+  "sqlcipher_jni_on_device": false,
+  "galaxy": false,
+  "accepted": false,
+  "apk": false,
+  "signed": false,
+  "release": false,
+  "samsung_merge": false,
+  "notes": [
+    "Trois vérifications ciblées justifiées : 45 + 16 + 21 = 82 exécutions réussies, 47 cas distincts. Ne pas additionner les doublons de réexécution.",
+    "Métadonnées Git locales antérieures ; les empreintes des sources effectivement testées sont rapprochées des blobs publiés, pas du HEAD local. Aucun reçu de packaging APK déduit.",
+    "Portable : système de fichiers et clés synthétiques hôte ; SAF, lien physique Android et Keystore matériel à valider sur appareil."
+  ]
+}

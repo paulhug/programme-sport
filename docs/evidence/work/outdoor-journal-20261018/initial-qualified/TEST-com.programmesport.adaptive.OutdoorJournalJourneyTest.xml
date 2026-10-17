@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorJournalJourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-17T23:10:48.534Z" hostname="5dff5ebbd7ba" time="4.297">
+  <properties/>
+  <testcase name="failedThirdWriteRollsBackRawActivityAndAssociationTogether" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="2.978"/>
+  <testcase name="healthArrivalAfterOutdoorUsesExistingPossibleDuplicateReview" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.108"/>
+  <testcase name="finishedActualMeasurementFlowsToJournalProgressAndHostInputWithoutPlannedDistance" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.122"/>
+  <testcase name="voluntaryLongPauseIsReadableButNeverInflatesTheCoachTrainingDose" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.06"/>
+  <testcase name="laterHealthRevisionPreservesLinkedGpsAndAnExplicitlyClearedManualDuration" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.075"/>
+  <testcase name="changedFingerprintDoesNotRewriteAnExistingAssociation" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.049"/>
+  <testcase name="partialAndAbsentMeasurementsRemainReadableWithoutRecordsOrTrainingReferences" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.09"/>
+  <testcase name="deletionClearsCanonicalProjectionsWithoutDeletingOrResurrectingTheTrace" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.054"/>
+  <testcase name="repeatedConfirmationAndRepositoryReopenHaveOneStableAssociation" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.053"/>
+  <testcase name="plausibleHealthObservationRequiresExplicitChoiceAndRetainsBothProvenances" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.055"/>
+  <testcase name="conflictingMeasurementsCannotBeSilentlyLinkedAndSeparateChoiceIsExplicit" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.051"/>
+  <testcase name="manualCorrectionKeepsRawSourceAndTraceImmutableAndWinsLaterFusion" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

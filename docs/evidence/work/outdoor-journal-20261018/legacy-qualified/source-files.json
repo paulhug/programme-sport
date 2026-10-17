@@ -1,0 +1,112 @@
+{
+  "domain-model/src/main/kotlin/com/programmesport/ActivityFacts.kt": {
+    "bytes": 2900,
+    "sha256": "cc532104f8767647676c60591c0cbba0a56fe2550d7b89e365c5f590d18e32ed",
+    "blob": "6a1c8fc4098cafc1372f9890a61e190c05110328"
+  },
+  "domain-model/src/main/kotlin/com/programmesport/OutdoorActivityLink.kt": {
+    "bytes": 381,
+    "sha256": "1601106e4e7b508a9da094ae872bffa0370448d06805683aa17c0d5ad518c4d6",
+    "blob": "844f6c566d0a01c57ea1abb7f9b17d2d6b8c18b6"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt": {
+    "bytes": 5597,
+    "sha256": "865fb61a1c5199d4ce7a05f473f1eb66287c17afbd411f7506c3327bf6932da5",
+    "blob": "dabe3e6d7a16374dff3090e79f924860c3e9df5b"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/Journal.kt": {
+    "bytes": 18957,
+    "sha256": "877b6e9f9411d4de78f4052f3a2b15ee6745cb1bd37a6ac0a7e1b950397bf53e",
+    "blob": "185e1dc05067f7d292b27306a646693009a27ad1"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt": {
+    "bytes": 5383,
+    "sha256": "e89e90ca74d50c50dbafc64b92361c131b32a32963f89b11f2314b638694473d",
+    "blob": "d61998f47eaf5e5aa6948417a015b63c61639214"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandBridge.kt": {
+    "bytes": 5371,
+    "sha256": "4543da4997edb48490958ec4d8baae515b56185d87d42f37580923c7bfbe939c",
+    "blob": "0afbedf932e00e70468b8d506712c7c9f8aab366"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/outing/OutingStore.kt": {
+    "bytes": 6097,
+    "sha256": "9e792ec0cba1ab3b7f3c0d2079f4e1fba8e0a0f7385445144abeec638a6ae4e5",
+    "blob": "f79b180cadd3dc97fe87fbdeb3118d02a958b17e"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceBackup.kt": {
+    "bytes": 2143,
+    "sha256": "ffb488238d54404c756a7aa80e5397cf6e8ba52f795a40e3c79cba75ac9e2db5",
+    "blob": "9565823446ffacc7fb54f5c9f04d1f411f389c95"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt": {
+    "bytes": 3381,
+    "sha256": "b906ac7286a1534bf7445e0dda48fc6eaabb8da9cb3fa43b7cadec1f3cd43fd3",
+    "blob": "5b779524d952b58542b87d22148e28a6fe40881c"
+  },
+  "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": {
+    "bytes": 95903,
+    "sha256": "f04054c4446f3b4cd212d240f042c4ca7c97156c179ee8cef5f95e9968d98d1f",
+    "blob": "60dfa6f99178fe7101b717ae729e45d49fe9bc82"
+  },
+  "data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt": {
+    "bytes": 5834,
+    "sha256": "929275a6857c2bd2b07c75719b34729efbd7feee3bd26e1a85c7dd80a675a92e",
+    "blob": "20c2ba9b50a3caf0cd0eb56ee55b806693f38f30"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": {
+    "bytes": 57203,
+    "sha256": "01f0af8bcd35239ee582a85f2cfee685f37ddb595ea55937a5cab7132b36810f",
+    "blob": "b9f9593f3e88c4ae3504922bbd86cecf099e9012"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt": {
+    "bytes": 11302,
+    "sha256": "d1ba0a39e2d67a837ca80dd9defa463da134431b21256fa3b7887552afb21070",
+    "blob": "1507bc27fbaf80186a9468c8cc7751c9221b5423"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt": {
+    "bytes": 19636,
+    "sha256": "8abfe47a47afce2f9251dce3fac43e6438d9877919849e5a16ef91ba15582ba3",
+    "blob": "c0f1248a480a09ba4dc98060c501689a4bc37ec7"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt": {
+    "bytes": 65606,
+    "sha256": "b8c425aef06f7198b1565cc80b2fb1de19ee1c2d3b33cb6a862a6fcf1fdfacd9",
+    "blob": "4ccedd0bf628e61da15692e27e33752abe9e2315"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt": {
+    "bytes": 48855,
+    "sha256": "b81fa1ad7b3f4865c939605755b46489f45c49fc7be1e8f499de3acbcd08f97d",
+    "blob": "abeece826ff780e4edf2c410ea80cd9a85ef4e31"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": {
+    "bytes": 68674,
+    "sha256": "7a0c561f76f5573405d0c2c49504358b6320be78994e7e6bcbe1d41033f6267d",
+    "blob": "be40f0fc8ae912f7b2eabfd0edc8e83a46f89f23"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt": {
+    "bytes": 41005,
+    "sha256": "e7bc4804bdbba16b961c361abe051229d3f4c57fe2e70f265d025b94bbff2e7f",
+    "blob": "f28ef82377eb2f80e0066b230bca6572d8343903"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt": {
+    "bytes": 13908,
+    "sha256": "1f95898f6459677884cd63bb1cc445541424e5760490447498fb8181446efaf3",
+    "blob": "5fa029103fee32aa1c6aea9ebd9eac335d52c2a5"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt": {
+    "bytes": 4485,
+    "sha256": "084a6b598da3eaa40a602b6229567c9ced5400d4c6eb2e032056329c5fd79eff",
+    "blob": "59e865c62e32a931698011f1c2480de686332765"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt": {
+    "bytes": 7164,
+    "sha256": "e084cbc84e1ce5d79558addeea4d11d3d3ac867f19d75b8d1c51fa39a8ac33d4",
+    "blob": "f1d11a53b7f9ca037626c23dab3ac39ce031996f"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt": {
+    "bytes": 20661,
+    "sha256": "47fa3ff1ef13c046c2de488de859f4c6fe8981f8f7bf2c8e08aeb838b61fde08",
+    "blob": "b1dea812dba955288742c7bbbac6a54c91acda60"
+  }
+}

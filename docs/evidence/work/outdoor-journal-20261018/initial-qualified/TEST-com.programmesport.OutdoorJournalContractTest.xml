@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorJournalContractTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-17T23:09:05.133Z" hostname="5dff5ebbd7ba" time="0.024">
+  <properties/>
+  <testcase name="fusionCannotTurnAnUnqualifiedGpsSourceIntoAProgressReference" classname="com.programmesport.OutdoorJournalContractTest" time="0.001"/>
+  <testcase name="associationHasValidatedIdentityAndSurvivesTheExistingBackupFormatWithoutCoordinates" classname="com.programmesport.OutdoorJournalContractTest" time="0.022"/>
+  <testcase name="ordinaryPartialStrengthSetsAndVerifiedGpsKeepTheirExistingSemantics" classname="com.programmesport.OutdoorJournalContractTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

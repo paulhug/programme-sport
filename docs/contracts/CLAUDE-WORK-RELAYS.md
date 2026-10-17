@@ -787,3 +787,7 @@ GPU/Galaxy, TalkBack physique et relecture professionnelle toujours ouverts.
 ### Résultat Work M, checkpoint N
 
 Source d87c11bf : run 38166999008 vert, compilation stricte et 33 cas Robolectric exécutés (sept suites), dont trois 360 dp / police 200 %. Ce reçu clôt la compilation et les parcours hôte du report CW-A11Y-001 ; Galaxy, taille d'affichage et TalkBack réel restent ouverts. Le raccord legacy est qualifié, aucun adaptateur global SPORT adopté. Voir [M-CI-RESULTS](../evidence/resume-2027-20261011/M-CI-RESULTS.md).
+
+### Relais Work du 18 octobre 2026 — Outdoor → journal commun
+
+Source `a08c02cf23732cf47ae63329cd8add5ad47b5f49`, PR #95. Capacités et présentation candidate décrites dans [OUTDOOR-JOURNAL-WORK-20261018](OUTDOOR-JOURNAL-WORK-20261018.md) : ajout volontaire, rapprochement Santé explicite, lien source, corrections/retrait, qualification Progrès/Coach, sauvegarde chiffrée d’une trace et restauration sans remplacement. **Revue Experience Claude ouverte**, aucune décision graphique imposée. Dépendance métier Mistral explicitée pour durée active/pauses et projections multisport ; aucun nouveau moteur Work. 47 tests distincts ciblés verts ; aucun test Galaxy, APK ou acceptation produit déduits. HEAD Claude vérifié `0da9c8c0e27543b28a4148b0e387e65eff39107f`, L-CL-24 non importé.
