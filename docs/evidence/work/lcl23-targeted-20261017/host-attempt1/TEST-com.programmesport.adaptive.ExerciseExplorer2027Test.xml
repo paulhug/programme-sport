@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseExplorer2027Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:50:47.326Z" hostname="5dff5ebbd7ba" time="7.364">
+  <properties/>
+  <testcase name="otherExercisesKeepTheirPoses" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="5.429"/>
+  <testcase name="theTimelineIsScrubbable" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.592"/>
+  <testcase name="fromALiveSessionTheExplorerFollowsThePrescribedTempo" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.281"/>
+  <testcase name="guidedExerciseOpensTheExplorerWithStepsLayersAndErrors" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.506"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

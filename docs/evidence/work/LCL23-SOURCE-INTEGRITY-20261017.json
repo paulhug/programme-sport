@@ -1,0 +1,107 @@
+{
+  "source_claude": "6c92a791856a2d576ddd057d4e8d2535ed439935",
+  "work_source_checkpoint": "fe696f138613bc32a18d61a1de9a4f0f60a7b319",
+  "registry_total": 201,
+  "registry_counts": {
+    "NONE": 120,
+    "AUTHORED": 36,
+    "LEGACY": 40,
+    "GUIDE": 5
+  },
+  "unchanged_upstream_visual_files": [
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/Equipment2027.kt",
+      "git_blob_sha": "4b3ac7f8c63e5321b99e6c0aa7620e9121233bf5",
+      "sha256": "97efb4045bba05aee4201d76fd3489161ca8176907d2438f402e9b3bab6a7c7b",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt",
+      "git_blob_sha": "06cd11c861c78eff238989e967128c34ced716d0",
+      "sha256": "96138fdbe572094b319a28c3c10162e38c974a3a8a0dafa0deb3181091665f14",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseVisual2027.kt",
+      "git_blob_sha": "976fb8c94718ef56ff6c1ad587b7cbd72b10a276",
+      "sha256": "4f327aef318d21c3d6ff739a31d92bcba7ef913e6b53c5bc90115b3f8d506110",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/explorer/ExerciseExplorer.kt",
+      "git_blob_sha": "deeeb9c1492b73dd3ceaeb1fa04ae810eb36d7cd",
+      "sha256": "5e2c1a2d5e4435dc4a315fbdf03bcf129dd69cccc7b86f753440cda2825f8027",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/explorer/RepTimeline.kt",
+      "git_blob_sha": "a7b916be48e9d27c990fd62ad667acf6aa652021",
+      "sha256": "1a7f71917e534e0cabb0fb2e0eba2d518223474d3b55137d9dff8c58891330f0",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/ExerciseGuide2027.kt",
+      "git_blob_sha": "98415b434bc674fb3305d9ef889184c1c2df2a2e",
+      "sha256": "46d158b7e70f3c5598e403303f633c151fc9ac9dffe508d87a35f119edc7231d",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Figure3D.kt",
+      "git_blob_sha": "44cffaba223ff62458070ac0bcaed187d210bdfb",
+      "sha256": "14393c34222df340e939bb8adcdc3bc0c7558ed5bd4b044d481b4856ceefc2c5",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt",
+      "git_blob_sha": "487e7467e4be6160b479a8cb446d6b5012ecfacc",
+      "sha256": "9bcbddc51f3770f11accca80b1342d93c1d3701387b8e168c90de0505a77cacd",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/deadlift.json",
+      "git_blob_sha": "8532abfd8fdfbf2944139b848a19674aefc17063",
+      "sha256": "1dddf18c4abf6684e7094d1ad1602e544dd584344f32afd7e09624e24afd4900",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/pullup.json",
+      "git_blob_sha": "341207f173bd38427c8280ddc8a0766247a01718",
+      "sha256": "f5f80e41acdcee8327cb091c2443da4ba0fb5b6fd34021f4772b8c34c38c4fa8",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/illustration-review-2027.json",
+      "git_blob_sha": "b43535d0d616538b22a42095c6781b9867982b2b",
+      "sha256": "6fffbb6f3d8d43b7fb579d8a86288f63c6c3cd9125cc3eb8d7a1f9a3e9db6152",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/GuidePreviews.kt",
+      "git_blob_sha": "bb711c314dd9a6e90186da4e00ddfb71b33cd8fa",
+      "sha256": "80f61b26c54bccde2133630b6a119394a4f25ba65a31c228cbccff2a01624bda",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/explorer/ExplorerPrototype.kt",
+      "git_blob_sha": "e6391ab36f59e9de53e280c9a76f6a41edc07e21",
+      "sha256": "24bf209144f70de3053efdf9ba1f171c996f41b566f669e623eceb25ed12152f",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/ExerciseGuideTest.kt",
+      "git_blob_sha": "dad143363885ba0d339258f6b540add7d7582d46",
+      "sha256": "fa1a68c270750fe8f7f4b3bdd605f7ebb71acb8a89b83eb0d8515f1b91e89bc5",
+      "identical_to_claude": true
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/rig3d/FaultStudyTest.kt",
+      "git_blob_sha": "5083750ba18a37954aac203f937139f7a2ced3ba",
+      "sha256": "894a0623a223b508ede4d2809b0247ae1f5f32f38e247287ef0f4563bd19c21f",
+      "identical_to_claude": true
+    }
+  ],
+  "apk_produced": false,
+  "instrumented": false,
+  "galaxy": false,
+  "user_accepted": false
+}

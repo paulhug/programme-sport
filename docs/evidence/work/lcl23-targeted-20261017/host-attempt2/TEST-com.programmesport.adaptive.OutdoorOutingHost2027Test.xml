@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorOutingHost2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:54:01.854Z" hostname="5dff5ebbd7ba" time="6.975">
+  <properties/>
+  <testcase name="routeOutingAndStopKeepOneCameraAndStopLocationExplicitly" classname="com.programmesport.adaptive.OutdoorOutingHost2027Test" time="6.463"/>
+  <system-out><![CDATA[CONVERGENCE_ROBOLECTRIC planner_open_ms=1025
+CONVERGENCE_ROBOLECTRIC outing_route_back_stop_ms=421
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

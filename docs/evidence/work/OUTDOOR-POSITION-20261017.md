@@ -1,0 +1,11 @@
+# Outdoor — position sur un tracé et déplacement réellement enregistré
+
+Défaut de raccord démontré sur Work `fe696f13`, 17 octobre 2026 : `OutdoorScenes.live` affichait `Fait …` depuis `OutdoorRouteProgress.progressM`, qui ne mesure que l’abscisse d’une position projetée sur une géométrie. Une première position à mi-parcours pouvait donc être lue comme un déplacement déjà accompli. `OutdoorOuting` reprenait cette ambiguïté dans ses métriques. Le même lecteur remplaçait `remainingM == null` par zéro ; or `OutdoorProgress.calculate` laisse précisément cette valeur absente si une rupture de tracé empêche d’établir la suite.
+
+Correction : afficher la position sur le tracé et sa position relative, rappeler que la distance parcourue n’est pas mesurée, conserver explicitement la distance restante inconnue. La barre accessible décrit une position dans le tracé. Aucun historique GPS inventé, aucune métrique d’activité ou arrivée créée, aucun changement du calcul de Grok ou du contrôleur Android. L’écran, la carte et les commandes Claude restent les mêmes.
+
+Contre-épreuves ciblées : premier fix synthétique au milieu d’une vraie géométrie, puis même position avec un segment ultérieur disjoint ; calcul par `OutdoorProgress`, lecture par `OutdoorScenes`/`OutdoorOuting`, affichage dans le composant Android réel. Aucune preuve GPS matériel ni MapLibre natif déduite de ces fixtures.
+
+Relais Claude **WC-OUTDOOR-POSITION-001 — formulation de la mesure réellement disponible** : ces libellés corrigent une attribution de données fausse ; demander l’examen Experience des formulations et de la distinction suivi/enregistrement dans le produit assemblé. Work peut raccorder une autre formulation cohérente avec les deux garanties : position géométrique ≠ distance enregistrée ; absence de reste ≠ zéro. Ce correctif ne rend pas OutingCycle disponible. Enregistrement, pause/reprise durable et GPX d’une sortie enregistrée restent ouverts, à raccorder avec consentement explicite et stockage chiffré.
+
+G47/G48 : conserver la géométrie reçue et ses ruptures ; ne pas remplacer le lecteur GPX Android sécurisé et borné par le lecteur laboratoire qui aplatit les segments. La dépendance `osm-topology-lab` demeure explicitement hors produit. Les portes de fraîcheur de publication et de vérification du paquet WFS chiffré du premier lot restent acquises.

@@ -1,0 +1,282 @@
+{
+  "date": "2026-10-17",
+  "source_commit": "040da2c3a99476c64c2851a13c13ef6420d4df95",
+  "guide_source_checkpoint": "fe696f138613bc32a18d61a1de9a4f0f60a7b319",
+  "claude_source": "6c92a791856a2d576ddd057d4e8d2535ed439935",
+  "samsung_unchanged": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+  "runs": {
+    "visual-jvm": {
+      "reports": "visual-jvm",
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "outdoor-jvm": {
+      "reports": "outdoor-jvm",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "host-attempt1": {
+      "reports": "host-attempt1",
+      "tests": 41,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "host-attempt2": {
+      "reports": "host-attempt2",
+      "tests": 17,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "host-recovery": {
+      "reports": "host-recovery",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "final_distinct_jvm": 77,
+  "final_distinct_android_host_robolectric_api34": 57,
+  "residual_failures": 0,
+  "final_jvm_cases": {
+    "com.programmesport.visual.AuthoredPose2027Test.aSupineBodyLiesHeadLeftChestUp": "passed",
+    "com.programmesport.visual.AuthoredPose2027Test.everyAuthoredSpecBuildsWithoutBlockingIssues": "passed",
+    "com.programmesport.visual.AuthoredPose2027Test.anglesBeyondHumanLimitsAreRefusedNotClamped": "passed",
+    "com.programmesport.visual.AuthoredPose2027Test.declaredSupportsTouchTheFloorAndAFloatingOneIsReported": "passed",
+    "com.programmesport.visual.AuthoredPose2027Test.aPlantedFootDoesNotSlideBetweenImages": "passed",
+    "com.programmesport.visual.AuthoredPose2027Test.kneesAndElbowsBendOnlyTheHumanWay": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.anglesArePlausibleAndKneesBendForward": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.realConstraintsHoldAtEveryInstant": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.outOfPlaneJointsShowTravelNotAMisleadingAngle": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.optionsReducedMotionAndDeterminism": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible": "passed",
+    "com.programmesport.visual.ExerciseVisualsTest.boneLengthsNeverChangeOnlyForeshortenWithinBounds": "passed",
+    "com.programmesport.visual.GuideThumbnailsTest.anExerciseWithoutGuideKeepsItsSheetDrawing": "passed",
+    "com.programmesport.visual.GuideThumbnailsTest.everyGuideHasAThumbnailCutFromItsOwnFigure": "passed",
+    "com.programmesport.visual.IllustrationRegister2027Test.everyAdmittedAuthoredFigureBuildsAndNoUnreviewedSpecIsShipped": "passed",
+    "com.programmesport.visual.IllustrationRegister2027Test.everyExerciseOfTheCatalogueHasAnEntryAndAReason": "passed",
+    "com.programmesport.visual.SketchRig2027Test.groundedFeetStayOnTheFloorAndHandsStayOnTheWall": "passed",
+    "com.programmesport.visual.SketchRig2027Test.bonesKeepTheirCanonicalLength": "passed",
+    "com.programmesport.visual.SketchRig2027Test.aSupineBodyLiesChestUpAboveTheFloor": "passed",
+    "com.programmesport.visual.SketchRig2027Test.upsideDownIsNotConvertedAndOnlyKnownSettingsAre": "passed",
+    "com.programmesport.visual.SketchRig2027Test.theSceneIsTheGuideLanguageWithoutAddedTeaching": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.selectingAnErrorShowsItsFaultAtTheRightStep": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.corruptNativeEventsAreIgnored": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.explicitSelectionMatchesTouchAndRefusesHiddenTargets": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.viewportFollowsZoomAndPanAndStaysOnTheFigure": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.hapticsFollowGesturesNotPlayback": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.playbackUsesTheLightRenderingAndAPausedFrameTheFullOne": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.reducedMotionRefusesAutoplayButKeepsScrubAndSteps": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.theSessionTempoNotationIsReadWithoutGuessing": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.theFrameIsStableThroughTheRepAndHoldsEveryMarker": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.setupViewShowsTheBarInTheHooksWithSetupMarkers": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.jointsAreTouchableOnlyWhenTheirLayerIsVisible": "passed",
+    "com.programmesport.visual.explorer.ExerciseExplorerTest.timelineFollowsTheGuideTempoAndBreathing": "passed",
+    "com.programmesport.visual.guide.ExerciseGuideTest.everyGuideCoversEveryTopicOrSaysWhyNot": "passed",
+    "com.programmesport.visual.guide.ExerciseGuideTest.theDrawingObeysItsOwnCues": "passed",
+    "com.programmesport.visual.guide.ExerciseGuideTest.identifiersAreUniqueAndReferencesResolve": "passed",
+    "com.programmesport.visual.guide.ExerciseGuideTest.everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose": "passed",
+    "com.programmesport.visual.guide.ExerciseGuideTest.everyErrorHasACorrectionAndTheStopSignalsAreExplicit": "passed",
+    "com.programmesport.visual.rig3d.FaultStudyTest.whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid": "passed",
+    "com.programmesport.visual.rig3d.FaultStudyTest.everyDrawableGuideErrorIsAFaultOfTheRigWithTheGuideWords": "passed",
+    "com.programmesport.visual.rig3d.MuscleZonesTest.theFaceFollowsTheJointsNotTheScreen": "passed",
+    "com.programmesport.visual.rig3d.MuscleZonesTest.everyGuideMuscleHasAZoneOnItsSideOfTheBody": "passed",
+    "com.programmesport.visual.rig3d.ReadingCourseTest.theFaultIsDrawnBesideTheGuideAndAReadingThatStartsLateSaysSo": "passed",
+    "com.programmesport.visual.rig3d.ReadingCourseTest.aCourseFollowsTheGuideOrderAndSaysItsRange": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.profileViewIsExactlyThePlaneOfTheFigure": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.readingsAreMeasuredInTheJointPlane": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.touchPicksTheJointNearestTheEyeWhenTwoOverlap": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.whatThe3DMovedFromTheProfileIsMeasuredAndBounded": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.rendererIsStableDeterministicAndDescribed": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.standingMeansStraightKnees": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.pushUpElbowsAt45AndNeverTowardTheFloor": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.squatKneesFollowTheToesAndTheFaultDoesNot": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.identitiesMatchTheProfileGuides": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.benchGripFollowsTheGuideAndTheElbowsLandInItsRange": "passed",
+    "com.programmesport.visual.rig3d.Rig3DTest.everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges": "passed",
+    "com.programmesport.experience.outdoor.OutdoorOutingTest.aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes": "passed",
+    "com.programmesport.experience.outdoor.OutdoorOutingTest.anUncertainPositionGivesTheReasonAndNoProgress": "passed",
+    "com.programmesport.experience.outdoor.OutdoorOutingTest.aFirstFixInTheMiddleIsALocationAndAGeometryGapHasNoInventedRemainingDistance": "passed",
+    "com.programmesport.experience.outdoor.OutdoorOutingTest.withoutRouteOrProfileTheScreenSaysSo": "passed",
+    "com.programmesport.experience.outdoor.OutdoorOutingTest.theReliefAheadIsReadOnlyOnReceivedRelief": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.aLocalPackageIsNamedReadyMissingOrInterrupted": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.theCursorIsSharedBetweenProfileAndMap": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.statusesSayStalePartialAndOutdatedOffline": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.thisDeviceWithoutAFixDoesNotInventProgress": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.noLocalRouteIsInventedAndAnImportStaysTheFile": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.progressIsShownOnlyWhenReliableOtherwiseTheReason": "passed",
+    "com.programmesport.experience.outdoor.OutdoorRouteTest.withoutReliefTheAscentIsSaidUnknownOrSourceEstimated": "passed"
+  },
+  "final_host_cases": {
+    "com.programmesport.adaptive.ExerciseExplorer2027Test.otherExercisesKeepTheirPoses": "passed",
+    "com.programmesport.adaptive.ExerciseExplorer2027Test.theTimelineIsScrubbable": "passed",
+    "com.programmesport.adaptive.ExerciseExplorer2027Test.fromALiveSessionTheExplorerFollowsThePrescribedTempo": "passed",
+    "com.programmesport.adaptive.ExerciseExplorer2027Test.guidedExerciseOpensTheExplorerWithStepsLayersAndErrors": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.anAdmittedOriginalDrawingStaysTheOriginalDrawing": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedDeadliftGuideIsAccessible": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.theAutomaticConversionIsNeverShownAnyMore": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedBackSquatGuideIsAccessible": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible": "passed",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord": "passed",
+    "com.programmesport.adaptive.ExerciseSheet2027JourneyTest.anEssentialSheetTeachesAndSaysWhereItComesFrom": "passed",
+    "com.programmesport.adaptive.ExerciseSheet2027JourneyTest.aTechnicalLiftSaysToLearnItWithSomeoneFirst": "passed",
+    "com.programmesport.adaptive.ExerciseSheet2027JourneyTest.coachingAndSectionsRemainReadableAtFontScaleTwo": "passed",
+    "com.programmesport.adaptive.ExerciseSheet2027JourneyTest.aCatalogueSheetKeepsTheStructureWithoutInventingCorrections": "passed",
+    "com.programmesport.adaptive.ExerciseSheet2027JourneyTest.theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn": "passed",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest.actualHostRestoresTheScrubbedStatePausedWithoutReplayingSelection": "passed",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest.postedBindDoesNotAttachAfterDispose": "passed",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest.adoptedRuntimePausesOnDetachAndResumesWithNoCatchupOrEffectReplay": "passed",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest.selectionZoomScrubAndParentScrollUseTheActualAndroidHierarchy": "passed",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest.postedBindAttachesOnTheMainLooperUntilDispose": "passed",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest.admittedGuidesAndWithdrawalsKeepActionSemanticsAtThreeFontScalesInBothThemes": "passed",
+    "com.programmesport.adaptive.IllustrationAudit2027Capture.captureAll": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.musclesShowOnTheirSideAndTheGuideSaysTheirRole": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.aProfileFaultIsExplainedAtItsMomentAndABoundCrossedIsSaid": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.talkBackReachesEveryViewWithoutGestures": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.closedByDefaultThenViewsReadingsAndFault": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.reducedMotionOffersNoPlaybackButEveryPhase": "passed",
+    "com.programmesport.adaptive.Movement3D2027JourneyTest.horizontalDragOrbitsAndVerticalDragIsLeftToThePage": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.anotherStageCanBeReadAndTheJournalStageStaysSaid": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.atTwiceTheTextSizeOnANarrowScreenEverythingStaysReachable": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.aMissingLoadIsSaidNeverInvented": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.aBodyweightExerciseOpenedOutsideASessionHasNoDose": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.aLoadedExerciseOpenedFromASessionSaysItsPrescribedLoadAndItsMuscles": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.aGlossaryWordOpensInPlaceAndCloses": "passed",
+    "com.programmesport.adaptive.Pedagogy2027JourneyTest.aSessionExplainsItselfWithoutLeavingThePreview": "passed",
+    "com.programmesport.adaptive.OutdoorOutingHost2027Test.routeOutingAndStopKeepOneCameraAndStopLocationExplicitly": "passed",
+    "com.programmesport.adaptive.OutdoorPositionHonesty2027Test.firstFixShowsLocationWithoutClaimingAnAlreadyRecordedDistance": "passed",
+    "com.programmesport.adaptive.OutdoorPositionHonesty2027Test.disconnectedRemainderIsUnknownInTheRealOutingComponent": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.anInterruptedLocalDownloadKeepsTheOldPackage": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.passagesClimbsAndPreparationLeadToTheSamePoint": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.anUncertainOutingSaysWhyAndShowsNoProgress": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.touchingOrDraggingTheProfileReadsTheExactPoint": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.aReadyLocalPackageIsNotADownload": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.trackingGivesProgressOnlyWhenReliable": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.anImportedFileIsNotRecalculatedWhileTheCalculationRuns": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.theRouteSaysWhatItIsAndWhatIsMissing": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.withoutACalculatedRouteNothingIsDrawn": "passed",
+    "com.programmesport.adaptive.OutdoorRoute2027JourneyTest.aMissingLocalPackageIsSaid": "passed"
+  },
+  "tested_source_files": [
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
+      "sha256": "46fb976d5bb9891b4c2703c113ba3012897da54826e1f03acd8df007d10abfdc",
+      "git_blob_sha": "c622f1d3db15b80f575763670f24601dbbb5029b"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorOuting.kt",
+      "sha256": "9317a73593fde712214238df288ce95b4725563948cf1b99cfcc5f6693a1f505",
+      "git_blob_sha": "8667ca267a04e1b5fdf875727cd43b9e847f16ef"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+      "sha256": "a1e43b84d7426a2f24d3ef1ad9b8de3f36ff05c16c4bfd54ef42f91a94fcd402",
+      "git_blob_sha": "9e1badb91825752ea7d73fdff742c03c05bd1cb0"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt",
+      "sha256": "449d60cb9bb529664d7232f80fcad08dc98c00052b0ec55fc24829d364fd7924",
+      "git_blob_sha": "1f55e022128c1d8d36a5d4c74d57c89b82be8f0a"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorOutingTest.kt",
+      "sha256": "540a203eca213894d3c940727ae9853d931d103ad7bec734cf3ec4b2933692fd",
+      "git_blob_sha": "f9d79cf74c24bde98408f87b95181b051a461b13"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt",
+      "sha256": "31e557e9a4da87c8df216c8eecdd0fdecdbb63091b4b472bbb43d891b8701573",
+      "git_blob_sha": "1f086c1b161b46974064cde752f89196237a78c8"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+      "sha256": "bb8f8b24042c583b9484f40412329f81e71b73891d18943f578f5bd54f590dde",
+      "git_blob_sha": "e51a37729cbda26516f08b98869928e93ce0e6fa"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+      "sha256": "ced82ea64f349435006c070f433dd435c05afd8f690986455c343a2e3c4b6880",
+      "git_blob_sha": "d28c48c0b7e021c8969a24c10509ecc78fcbd95d"
+    }
+  ],
+  "native_synthetic_input_images": [
+    {
+      "file": "back_squat/guide-0.png",
+      "sha256": "3f325e112be758d91498d17423436bf8a0df51bb901980351cb838fc293d0dc7"
+    },
+    {
+      "file": "back_squat/guide-1.png",
+      "sha256": "b0a6a5a7c9d77b7e5c3f49b2ee061f422bec771d6c35a7d19aaaf9fdc55e262e"
+    },
+    {
+      "file": "back_squat/guide-2.png",
+      "sha256": "e5f89f8412c17ecf7028b6ee927c270b943a3f7e941942eb766d132d72adcdad"
+    },
+    {
+      "file": "deadlift/guide-0.png",
+      "sha256": "dfe6b94931effd8af441b66a9347cb9ef41a700a13e8e897154b17bd3f222ec6"
+    },
+    {
+      "file": "deadlift/guide-1.png",
+      "sha256": "7b5e85befcc415de2ca67b6c071f70395d48b0d6348e98f8ec97d80fea308ef6"
+    },
+    {
+      "file": "deadlift/guide-2.png",
+      "sha256": "4aa84b024434300735b9638f1da34ca80c78cc9e7e0e83be6ebc5e5343f19a82"
+    },
+    {
+      "file": "pullup/guide-0.png",
+      "sha256": "709c47d51755a2321e170b6220e5be434b3f98fcec21e3a2e3b07fe3db82c22d"
+    },
+    {
+      "file": "pullup/guide-1.png",
+      "sha256": "11bf1822ff5f046b8f444a025ad5ec935a14962823a458615474b52321011324"
+    },
+    {
+      "file": "pullup/guide-2.png",
+      "sha256": "4fe6f4c06c4d552133ca3ba634d7068a7db69a2ae3bc33a40ddb97e56e02fbc2"
+    }
+  ],
+  "compiled_android_with_official_samsung_aar": true,
+  "dependency_verification": "strict",
+  "compose_imports": "488 files OK",
+  "full_gate_run": false,
+  "new_actions_run": false,
+  "apk_built": false,
+  "signed": false,
+  "instrumented": false,
+  "galaxy_tested": false,
+  "user_accepted": false,
+  "limits": [
+    "MapLibre native and GPS hardware not proved by Robolectric",
+    "Live Samsung/HC provider IPC and private archives not tested by these fixtures",
+    "Initial guide placeholder can still cause a layout shift; Experience review requested",
+    "OutingCycle recording/recovery and PMTiles not available; no new foreground/background permissions",
+    "No repeat of earlier 202 targeted tests; no consolidated beta gate"
+  ]
+}

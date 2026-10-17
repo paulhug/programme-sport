@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.guide.ExerciseGuideTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:44:54.488Z" hostname="5dff5ebbd7ba" time="0.05">
+  <properties/>
+  <testcase name="everyGuideCoversEveryTopicOrSaysWhyNot" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.008"/>
+  <testcase name="theDrawingObeysItsOwnCues" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.016"/>
+  <testcase name="identifiersAreUniqueAndReferencesResolve" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.007"/>
+  <testcase name="everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.012"/>
+  <testcase name="everyErrorHasACorrectionAndTheStopSignalsAreExplicit" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.007"/>
+  <system-out><![CDATA[bench · setup-safeties : 42.1 mm (attendu 8…60)
+bench · setup-eyes : 0.0 mm (attendu -40…40)
+bench · setup-feet : 3.9 mm (attendu -90…50)
+bench · setup-grip : 0.0 ° (attendu 0…12)
+bench · setup-unrack : 15.3 mm (attendu -30…45)
+bench · cue-path : 118.7 mm (attendu 60…190)
+deadlift · setup-bar : 3.8 mm (attendu -25…25)
+deadlift · setup-pelvis : 154.6 mm (attendu 20…400)
+deadlift · setup-shoulders : 23.0 mm (attendu 0…70)
+deadlift · setup-arms : 13.2 mm (attendu 0…25)
+deadlift · cue-path : 3.8 mm (attendu -35…35)
+deadlift · cue-lockout : -3.8 mm (attendu -40…40)
+pullup · setup-hang : 1.6 mm (attendu 0…25)
+pullup · setup-body : 25.2 mm (attendu 0…60)
+pullup · cue-chin : 47.6 mm (attendu 0…150)
+pushup · setup-hands : 98.4 mm (attendu 20…130)
+pushup · setup-body : 2.4 mm (attendu 0…25)
+pushup · cue-forearms : 24.1 ° (attendu 0…30)
+pushup · cue-path : 2.4 mm (attendu 0…25)
+pushup · cue-depth : 143.5 mm (attendu 20…160)
+back_squat · cue-bar : -3.8 mm (attendu -30…30)
+back_squat · cue-depth : 5.0 mm (attendu -70…150)
+back_squat · cue-heels : 0.0 mm (attendu -6…8)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

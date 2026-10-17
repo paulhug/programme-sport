@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorOutingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:52:22.011Z" hostname="5dff5ebbd7ba" time="0.086">
+  <properties/>
+  <testcase name="aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes" classname="com.programmesport.experience.outdoor.OutdoorOutingTest" time="0.068"/>
+  <testcase name="anUncertainPositionGivesTheReasonAndNoProgress" classname="com.programmesport.experience.outdoor.OutdoorOutingTest" time="0.002"/>
+  <testcase name="aFirstFixInTheMiddleIsALocationAndAGeometryGapHasNoInventedRemainingDistance" classname="com.programmesport.experience.outdoor.OutdoorOutingTest" time="0.005"/>
+  <testcase name="withoutRouteOrProfileTheScreenSaysSo" classname="com.programmesport.experience.outdoor.OutdoorOutingTest" time="0.001"/>
+  <testcase name="theReliefAheadIsReadOnlyOnReceivedRelief" classname="com.programmesport.experience.outdoor.OutdoorOutingTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

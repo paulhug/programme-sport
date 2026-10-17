@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IllustrationAudit2027Capture" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:51:07.078Z" hostname="5dff5ebbd7ba" time="6.635">
+  <properties/>
+  <testcase name="captureAll" classname="com.programmesport.adaptive.IllustrationAudit2027Capture" time="5.963"/>
+  <system-out><![CDATA[AUDIT 3 exercices → /workspace/scratch/5490a1eb4288/cl23-captures
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

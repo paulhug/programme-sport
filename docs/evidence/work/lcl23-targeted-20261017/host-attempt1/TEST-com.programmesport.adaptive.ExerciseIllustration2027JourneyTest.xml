@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:50:54.696Z" hostname="5dff5ebbd7ba" time="1.69">
+  <properties/>
+  <testcase name="theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.247"/>
+  <testcase name="anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.116"/>
+  <testcase name="anAdmittedOriginalDrawingStaysTheOriginalDrawing" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.06"/>
+  <testcase name="aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.112"/>
+  <testcase name="newlyAdmittedDeadliftGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.412"/>
+  <testcase name="theAutomaticConversionIsNeverShownAnyMore" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.057"/>
+  <testcase name="newlyAdmittedBackSquatGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.247"/>
+  <testcase name="aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.094"/>
+  <testcase name="newlyAdmittedPullupGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.259"/>
+  <testcase name="atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.08"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

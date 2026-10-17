@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.AuthoredPose2027Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-17T20:44:51.836Z" hostname="5dff5ebbd7ba" time="0.759">
+  <properties/>
+  <testcase name="aSupineBodyLiesHeadLeftChestUp" classname="com.programmesport.visual.AuthoredPose2027Test" time="0.035"/>
+  <testcase name="everyAuthoredSpecBuildsWithoutBlockingIssues" classname="com.programmesport.visual.AuthoredPose2027Test" time="0.708"/>
+  <testcase name="anglesBeyondHumanLimitsAreRefusedNotClamped" classname="com.programmesport.visual.AuthoredPose2027Test" time="0.009"/>
+  <testcase name="declaredSupportsTouchTheFloorAndAFloatingOneIsReported" classname="com.programmesport.visual.AuthoredPose2027Test" time="0.004"/>
+  <testcase name="aPlantedFootDoesNotSlideBetweenImages" classname="com.programmesport.visual.AuthoredPose2027Test" time="0.0"/>
+  <testcase name="kneesAndElbowsBendOnlyTheHumanWay" classname="com.programmesport.visual.AuthoredPose2027Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

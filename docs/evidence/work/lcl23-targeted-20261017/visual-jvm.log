@@ -1,0 +1,53 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:231:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:231:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:405:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:411:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:470:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+
+> Task :exercise-visual-2027:compileTestKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/ExerciseVisualsTest.kt:133:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/GuidePreviews.kt:44:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FaultKind'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/GuidePreviews.kt:45:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FaultKind'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/ExerciseGuideTest.kt:13:30 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/scratch/5490a1eb4288/convergence/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/rig3d/ReadingCourseTest.kt:39:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Float?>'.
+
+> Task :exercise-visual-2027:compileTestJava NO-SOURCE
+> Task :exercise-visual-2027:processTestResources NO-SOURCE
+> Task :exercise-visual-2027:testClasses UP-TO-DATE
+> Task :exercise-visual-2027:test
+w: Detected multiple Kotlin daemon sessions at 
+
+[Incubating] Problems report is available at: file:///workspace/scratch/5490a1eb4288/convergence/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 30s
+13 actionable tasks: 5 executed, 8 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
