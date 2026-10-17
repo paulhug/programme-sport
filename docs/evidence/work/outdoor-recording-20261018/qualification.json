@@ -1,0 +1,173 @@
+{
+  "source_commit": "ce45b782b6d99b62222633bbc9d993496da45ad2",
+  "source_tree": "1dd9b2a0bf88edd594b5856b270f9cfa4bb40680",
+  "distinct_kotlin": 26,
+  "engine_jvm": 8,
+  "android_host_robolectric": 18,
+  "python_security_tests": 7,
+  "distinct_tests_total": 33,
+  "merged_preview_manifest_checks": 25,
+  "receipts": [
+    {
+      "path": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml",
+      "tests": 8,
+      "timestamp_utc": "2026-10-17T22:21:43.119Z"
+    },
+    {
+      "path": "final/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml",
+      "tests": 3,
+      "timestamp_utc": "2026-10-17T22:23:34.251Z"
+    },
+    {
+      "path": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml",
+      "tests": 7,
+      "timestamp_utc": "2026-10-17T22:28:42.742Z"
+    },
+    {
+      "path": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml",
+      "tests": 8,
+      "timestamp_utc": "2026-10-17T22:23:23.676Z"
+    }
+  ],
+  "cases": [
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "rejectedSamplesNeverAddDistance",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "signalGapRecoversWithANewAnchorAndAddsNoMissingMetres",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "exportedRealTracePreservesBreaksAndUsesTheExistingSecureReader",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "stopDuringPauseWritesNoInventedResume",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "pauseWithoutAnyPausedSampleNeverConnectsAcrossThePauseAfterRecovery",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "pauseAtTheSameMillisecondAsTheLastSamplePreservesItsAlreadyMeasuredLeg",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "measuredActivityIsIndependentOfPlannedDistanceAndAbsentAltitude",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.OutdoorRecordingJournalTest",
+      "name": "emptyRecordingHasNoPaceSpeedAscentOrSampleDerivedDuration",
+      "receipt": "final/TEST-com.programmesport.OutdoorRecordingJournalTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "name": "cancellingTheDistinctConsentNeverStartsARecording",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "name": "recordingIsReachableInTheExistingOutdoorPlannerHost",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "name": "visibleCommandsStartPauseRestoreTheInterfaceResumeAndFinishTheActualService",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "persistedJournalSurvivesNewRuntimeAndResumesWithoutJoiningTheUnobservedPeriod",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "incompletePowerLossTailRecoversTheCommittedPrefixAndNextWriteRemainsReadable",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "consentAndPermissionAreBothRequiredAndRefusalCreatesNoJournal",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "permissionWithdrawalInterruptsAndRefusesResumeUntilReauthorized",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "aSignalGapOrUnobservedActiveTailRemainsIncompleteAfterFinishing",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "aLongVoluntaryPauseIsNotMistakenForAnUnobservedActivePeriod",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "authenticatedCorruptionIsNotSilentlyReplacedByAnEmptyActivity",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt[34]",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance[34]",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved[34]",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "permissionRefusalNeverSubscribesAndRevocationRemovesAnExistingSubscription[34]",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "permissionRefusalNeverSubscribesAndRevocationRemovesAnExistingSubscription",
+      "receipt": "final/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml"
+    }
+  ],
+  "last_runtime_exit_code": 0,
+  "last_runtime_cli_log_partial": true,
+  "last_runtime_daemon_excerpt": "logs/coverage-final-daemon-excerpt.txt",
+  "physical_galaxy": false,
+  "instrumented": false,
+  "apk": false,
+  "signature": false,
+  "actions_runs_triggered": 0,
+  "historical_93_replayed": false
+}

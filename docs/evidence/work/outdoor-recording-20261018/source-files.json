@@ -1,0 +1,107 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/outing/ActivityRecorder.kt",
+    "git_blob": "024ae15d6573733e9ec5108f4c396c16bc34a3e8",
+    "sha256": "1cab8a0b53234320c461e1e731becdef1aa21afab2e6223b5fa4a95d2b99b7da"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorUse.kt",
+    "git_blob": "c4e59ede7d8a4fec39df5650f0d71e2ae7572e02",
+    "sha256": "5c1c9a3200606c0c96de0badf285de247629bb38d142953492f87363e3802f96"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutingStore.kt",
+    "git_blob": "3243c1cef1d69ca1858291494e1f164a0cb48b5c",
+    "sha256": "8cd2f16e29f2174b8faf023049b032ac9a8b55bf6280efe54e4f8175a488daec"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/outing/RecordedGpx.kt",
+    "git_blob": "267fa38e75e0270849b363c70df976aea576e2a9",
+    "sha256": "605b4ed22ec4e38286ce92c1fbc787de4c3664bb7f4c4d5118e8b38ee14ec52b"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/outing/RecordingRecovery.kt",
+    "git_blob": "a7b9251172cc607183aeb28af7bf84e25b77a846",
+    "sha256": "fc441bc0a8366d627b8f8f39cb877e3abd2b4cda549dff33497f7c542f8a0679"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt",
+    "git_blob": "768ae7fde299613bf133ce132c8a9a7c68c8da0d",
+    "sha256": "0db39c6548d0e24915ac9dc0a60691317d85a1c731e1a3b49dacdd28701e96ad"
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt",
+    "git_blob": "b28a9014dafaa5d5c1a9bbdd3bfed82c3c4960d0",
+    "sha256": "d8d7df1f0d08fdea8ea88df9da03564b65f13fa53b20493c150fb831caebd079"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+    "git_blob": "b9afa50b4f12e5cb643fc35defe333b8f927becc",
+    "sha256": "91db828c8a5b9b5a9a7706d18b3da0138019a8502a596a07a3cb9ebff7ab5ca1"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+    "git_blob": "3ea9889f92431f70f60e77c368d780fe1863016d",
+    "sha256": "3156acc6766f06ede9476c8017fc91cecced671b2dbd36c52d2bbf673dac8594"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+    "git_blob": "e723a6ab26738a63376e8393c31df5fde55cca27",
+    "sha256": "6d3ef32be0798091b9a6799d0c3cb1073400dcaa6466225f1f4869d0698bedf6"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+    "git_blob": "545f617aeaffc5811eff6863b0e9f88f3aa0779d",
+    "sha256": "a4efb8b8a47e14c26437c0bd416d0db6268d372cb9901012613c82212759f068"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+    "git_blob": "501273468f0e8148d00db7a8adba0481cc29a310",
+    "sha256": "68936302fec46a23cce71bbef80e1afc990825a499d8f2494c67c1e71b165c65"
+  },
+  {
+    "path": "app-ui/src/main/AndroidManifest.xml",
+    "git_blob": "07bfe3542cf6511c52658faae88f0142846ebc34",
+    "sha256": "848cd6248ea909da2b3169eee506509ba47c251c959cd858b3d9f80d9effe036"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt",
+    "git_blob": "e439905f07b8cd66c19bdcbf791c1bcb27774c13",
+    "sha256": "14abc73127ace582123bd5c6ff847a03c98354e9deba9945e55e2fed29dbbf28"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+    "git_blob": "384242a2c473ab9ac0749eabf9b2d91f4fde3c83",
+    "sha256": "c9006bed38db4bff50f3225dddd481aa208304ff7836531beb86dde4ea88d196"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+    "git_blob": "ed13f968931028aa333d0b2250dce6c1ac6ec2c9",
+    "sha256": "766a936bcb6734738825f65f93ac827577328cf80bf0b2e02ec42b412b65012e"
+  },
+  {
+    "path": "tools/audit_apk_security.py",
+    "git_blob": "89d8e6936a9e713286d3f6fffc6c1eac5a240db2",
+    "sha256": "de0254e8f18132b3bb7159670d69796eac91f96499db66c034b0bb9a2047ec9a"
+  },
+  {
+    "path": "tools/test_merged_manifest.py",
+    "git_blob": "0b385be9cd605e231831427468b7eb6491821fd1",
+    "sha256": "838136c1a1e6438012599df9d5e89a24d5a5ff4ce0593d0af11a1845c5895637"
+  },
+  {
+    "path": "PROJECT-LAWS.md",
+    "git_blob": "4ed7ca4124f1496596e31840b7d186541ca5a7d8",
+    "sha256": "089fce9d49470e464edeb120d6ffbf41878020e3f51192114d6232254d05501c"
+  },
+  {
+    "path": "docs/MODELE-DE-MENACE.md",
+    "git_blob": "63f02b38af1f89f6a9f62887baee5a2b08ed5d35",
+    "sha256": "2f49dab6535007ae8ad1fdf1592acc6392510ea7b4a0badb46c970e95c5fc273"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+    "git_blob": "e4794538d4285912989bdca0683f3730317f4983",
+    "sha256": "9b27f08eda1245f6d9515796418fcbfaa818a9788526665039ddf58b56c3cb6a"
+  }
+]
