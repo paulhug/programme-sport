@@ -1,6 +1,6 @@
 {
- "version": "L-CL-22 · 2026-10-17",
- "methodFr": "Revue visuelle de chaque étape (Départ, Geste, Retour) contre le nom, les consignes écrites, la vue et les muscles : un relecteur pour ce que montrait la bêta 0.47, puis un contradicteur pour chaque verdict favorable ; deux relecteurs indépendants pour chaque posture rédigée. Ce n'est pas une validation biomécanique professionnelle.",
+ "version": "L-CL-23 · 2026-10-17",
+ "methodFr": "Revue visuelle de chaque étape (Départ, Geste, Retour) contre le nom, les consignes écrites, la vue et les muscles : un relecteur pour ce que montrait la bêta 0.47, puis un contradicteur pour chaque verdict favorable ; deux relecteurs indépendants pour chaque posture rédigée et pour chaque guide corrigé. Ce n'est pas une validation biomécanique professionnelle.",
  "entries": {
   "airbike": {
    "show": "NONE",
@@ -85,8 +85,8 @@
    "reviewed": "2026-10-17"
   },
   "back_squat": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "GUIDE",
+   "reasonFr": "Guide 2027 corrigé (L-CL-23) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [
     "Départ : Disque centré au niveau du menton et de la nuque, environ une demi-tête au-dessus de la ligne des épaules : se lit « barre sur la nuque », contraire à la consigne 1.",
     "Départ : Disque translucide qui masque la tête et le cou : le placement de la barre est peu lisible.",
@@ -724,8 +724,8 @@
    "reviewed": "2026-10-17"
   },
   "deadlift": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "GUIDE",
+   "reasonFr": "Guide 2027 corrigé (L-CL-23) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [
     "Départ (verrouillage) : Étiquetée « Départ » alors que c'est le verrouillage debout ; les consignes 1-3 commencent au sol (ordre des phases inversé)",
     "Geste (passage des genoux) : Genoux nettement devant la barre, tibias inclinés d'environ 30° : position de squat ; au soulevé de terre les tibias sont presque verticaux et la barre passe devant les genoux",
@@ -1699,8 +1699,8 @@
    "reviewed": "2026-10-17"
   },
   "pullup": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "GUIDE",
+   "reasonFr": "Guide 2027 corrigé (L-CL-23) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur au tour 4 (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [
     "Geste (Tirage) : Tête déjà basculée en arrière, cou en extension, regard vers le haut",
     "Geste (Tirage) : Coudes portés devant la poitrine (schéma de traction en supination) plutôt que tirés vers le bas et sur les côtés",

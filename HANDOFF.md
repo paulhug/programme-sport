@@ -2,9 +2,9 @@
 
 **Décision propriétaire actuelle : `ac7ff70f` / Run92 est un jalon technique interne, pas une bêta à installer et pas une livraison acceptée. Aucune nouvelle APK ni signature avant autorisation explicite.** Version de travail inchangée 0.48.0/58 ; aucune campagne complète répétée.
 
-Work reste responsable exclusif de la convergence Android ; Cursor est hors quota. Branche active `work/substantial-convergence-20261017`, depuis la passation sauvegardée `37fa01361cc6aa6bbc5c1e418dceca735d6132d4`, elle-même descendante de Samsung `ac7ff70f8324823bb68102bea11d1cde6ddaf027`. Samsung et branches partenaires préservés.
+Claude dirige la convergence produit, la cohérence et la finition Experience ; Work reste responsable exclusif de l’intégration technique Android, de la qualification, des données, de la sécurité et du build. Cursor est hors quota. Branche active `work/substantial-convergence-20261017`, depuis la passation sauvegardée `37fa01361cc6aa6bbc5c1e418dceca735d6132d4`, elle-même descendante de Samsung `ac7ff70f8324823bb68102bea11d1cde6ddaf027`. Samsung et branches partenaires préservés.
 
-Reprise : Santé #91 (`7578a941`), Sport48 (`07afe554`), contrats Outdoor G47/G48 (`d5c3f0d3`) examinés ; raccords du premier lot qualifiés localement. Claude `ce6a6cc7` : L-CL-23 encore en retouches/relecture, pas admis automatiquement.
+Reprise : Santé #91 (`7578a941`), Sport48 (`07afe554`), contrats Outdoor G47/G48 (`d5c3f0d3`) examinés ; raccords du premier lot qualifiés localement. Claude `6c92a791856a2d576ddd057d4e8d2535ed439935` : L-CL-23 désormais livré et admis à la source ; raccord sélectif de ses trois guides en cours de qualification ciblée, sans modifier ses données graphiques. Voir [le relais produit](docs/evidence/work/LCL23-ANDROID-20261017.md).
 
 Travail actuel : rattrapage Santé par tranches confirmées, reprise et sélection distincte ; course à la demande typée dans Android/Assistant avec références réelles ; sûreté de publication Outdoor et intégrité du paquet chiffré à la réouverture. Statuts exacts et défauts d’intégration dans [le checkpoint](docs/evidence/work/SUBSTANTIAL-CONVERGENCE-20261017.md).
 

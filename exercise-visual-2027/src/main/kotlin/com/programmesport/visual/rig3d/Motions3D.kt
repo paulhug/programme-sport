@@ -317,8 +317,14 @@ internal const val BAR_HALF = 574f
 object PullUp3D : Motion3D {
     override val motion = PullUp
     private val BAR = Vec(520f, 118f)
-    /** 70 cm entre les centres des mains, ≈ 1,6 × l'écart des centres d'épaules. */
-    val gripHalf = 183f
+    /**
+     * ≈ 77 cm entre les centres des mains, ≈ 1,6 × la largeur des épaules. Sur ce gréement, c'est l'écart où, menton
+     * au-dessus de la barre, l'avant-bras reste proche de la verticale vu de face (≈ 15°) avec le coude sur le côté du
+     * buste et sous 140° de flexion ; plus serrée, le coude passerait loin à l'extérieur de la main.
+     */
+    val gripHalf = 200f
+    /** Le coude ne passe pas devant la poitrine : au plus ≈ 12 cm devant l'épaule (bord du buste vu de profil). */
+    private const val ELBOW_AHEAD_MAX = 64f
     private val feet = Solve3.Feet(half = 30f, toeOutDeg = 6f, free = true)
     override val only3DFaults = listOf(Fault3.GRIP_TOO_WIDE)
 
@@ -339,14 +345,18 @@ object PullUp3D : Motion3D {
     }
 
     /**
-     * « En haut, les avant-bras sont à peu près verticaux » : à la hauteur d'épaules du profil, ils ne
-     * peuvent pas l'être à la fois de face et de profil (constat 3D). Le coude se place là où l'avant-bras
-     * s'écarte le moins de la verticale dans les deux vues, sous la ligne épaule–main.
+     * Prise en pronation, « coudes vers les hanches » (L-CL-23, revue 0.47) : vu de face, l'avant-bras aussi proche de
+     * la verticale que le permet le gréement ; le coude reste sur le côté du buste, jamais porté devant la poitrine
+     * (schéma de la supination), jamais au-dessus de l'épaule.
      */
-    private val rule = Solve3.ElbowRule { s, reach, _, w, _ ->
+    private val rule = Solve3.ElbowRule { s, reach, sh, w, t ->
         reach.circle.argmin { e ->
-            val a = Angles3.fromVertical(e, w, Vec3.Z); val b = Angles3.fromVertical(e, w, Vec3.X)
-            a * a + b * b + if (e.y < reach.circle.center.y) 1e5f else 0f
+            // Inclinaison de l'avant-bras vu de face (y vers le bas) : 0 = vertical, > 0 = main à l'extérieur du coude.
+            val f = w - e
+            val tilt = Math.toDegrees(kotlin.math.atan2((f.z * s.sign).toDouble(), (-f.y).toDouble())).toFloat()
+            val ahead = (((e - sh) dot t.front) - ELBOW_AHEAD_MAX).coerceAtLeast(0f)
+            val above = (sh.y - 10f - e.y).coerceAtLeast(0f)
+            tilt * tilt + 200f * ahead * ahead + 1e4f * above * above
         }
     }
 

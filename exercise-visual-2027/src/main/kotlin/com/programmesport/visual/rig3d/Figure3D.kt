@@ -257,9 +257,17 @@ class Figure3D(val theme: AnatomyTheme) {
             val clear = v.project(c).depth > v.project(f.pose.pelvis).depth + 40f
             disc(c, bar.along, Equipment2027.PLATE_R, 26f, plate, v, out, if (clear) 0.32f else 1f)
         }
+        // Barre fixe murale, comme sur le profil : on fait face au mur ; à chaque bout, un bras horizontal vers le mur, et sa
+        // platine. Le côté proche de l'œil est en transparence, comme le disque proche.
         if (m.exerciseId == "pullup") for (s in listOf(-1f, 1f)) {
             val end = bar.center + bar.along * (s * (bar.halfLength + 8f))
-            box(end + Vec3.UP * 150f, Vec3.X * 9f, Vec3.UP * 150f, bar.along * 9f, Tone(eq.frame, eq.frame, eq.frame.mix(eq.ink, 0.4f)), v, out)
+            val reach = Equipment2027.PULL_UP_BAR_REACH
+            val frame = Tone(eq.frame, eq.frame, eq.frame.mix(eq.ink, 0.4f))
+            val arm = end + Vec3.X * (reach / 2); val plate = end + Vec3.X * (reach + 7f)
+            // Le côté du bout de barre le plus proche de l'œil, le même à toutes les étapes (la barre ne bouge pas).
+            val alpha = if (v.project(end).depth > v.project(bar.center).depth) 0.3f else 1f
+            box(arm, Vec3.X * (reach / 2), Vec3.UP * 6f, bar.along * 6f, frame, v, out, alpha)
+            box(plate, Vec3.X * 7f, Vec3.UP * 46f, bar.along * 30f, frame, v, out, alpha)
         }
     }
 

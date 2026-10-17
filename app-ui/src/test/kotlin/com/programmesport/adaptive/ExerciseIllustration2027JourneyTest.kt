@@ -54,10 +54,12 @@ class ExerciseIllustration2027JourneyTest {
                     assertEquals("$id : étapes de la fiche", ExerciseSketches.getValue(id).sequence.size, steps)
                     assertEquals(id, IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(id))
                 }
-                IllustrationShow.GUIDE -> assertTrue("$id : guide absent", ExplorerGuides.has(id))
+                IllustrationShow.GUIDE -> assertTrue("$id : guide absent", ExplorerGuides.has(id) && ExerciseIllustration2027.shows3D(id))
                 IllustrationShow.LEGACY -> assertTrue("$id : planche absente", id in ExerciseSketches)
                 IllustrationShow.NONE -> assertEquals(id, IllustrationKind.NONE, ExerciseIllustration2027.kind(id))
             }
+            // Un guide retiré par la revue ne revient pas par la 3D.
+            if (entry.show != IllustrationShow.GUIDE) assertTrue("$id : 3D d'un guide non admis", !ExerciseIllustration2027.shows3D(id))
         }
     }
 
@@ -147,12 +149,35 @@ class ExerciseIllustration2027JourneyTest {
         compose.waitForIdle()
         compose.onAllNodes(hasContentDescription("redessinée depuis la planche", substring = true)).assertCountEquals(0)
     }
-    @Test fun aWithdrawnGuideCannotReappearThroughTheFullDetailOrThePrototypeEntry() {
+    @Test fun aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry() {
         val pack=ContentPack.load()
-        val e=pack.exercises.first {it.id=="pullup"}
+        val e=pack.exercises.first { ExerciseIllustration2027.kind(it.id) == IllustrationKind.NONE }
         compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
         compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
         compose.onAllNodesWithTag("explorer-guide").assertCountEquals(0)
         compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
     }
+    private fun admittedGuideIsAccessible(id: String) {
+        val pack=ContentPack.load()
+        val e=pack.exercises.first {it.id==id}
+        org.junit.Assert.assertEquals(IllustrationKind.GUIDE, ExerciseIllustration2027.kind(id))
+        compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
+        compose.onNodeWithTag("explorer-guide").assertExists()
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().isNotEmpty() }
+        val before = compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config.toString()
+        compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue("$id : la description suit l’étape choisie", before != compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config.toString())
+        compose.onNodeWithTag("m3d-entry").performScrollTo().assertExists()
+        compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
+        compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-canvas").assertExists()
+        compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
+        compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
+        compose.onAllNodesWithText(ExerciseIllustration2027.WITHDRAWN_FR).assertCountEquals(0)
+    }
+    @Test fun newlyAdmittedPullupGuideIsAccessible() = admittedGuideIsAccessible("pullup")
+    @Test fun newlyAdmittedBackSquatGuideIsAccessible() = admittedGuideIsAccessible("back_squat")
+    @Test fun newlyAdmittedDeadliftGuideIsAccessible() = admittedGuideIsAccessible("deadlift")
+
 }

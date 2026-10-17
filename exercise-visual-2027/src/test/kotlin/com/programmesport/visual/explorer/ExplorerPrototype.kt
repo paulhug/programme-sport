@@ -95,7 +95,7 @@ object ExplorerPrototype {
         val execView = { at: Float -> GuideView(at = at, part = GuidePart.EXECUTION, ghostStart = false, trajectory = false, detail = false) }
         val setupView = GuideView(at = if (motion.setupPose() != null) GuideRig.SETUP else 0f, part = GuidePart.SETUP, ghostStart = false, trajectory = false, detail = false)
         val faultErrors = g.errors.filter { it.fault != null }
-        val faultAt = { e: com.programmesport.visual.guide.CommonError -> tl.momentOf(e.stages)?.let { tl.at(it).rigPhase } ?: 1f }
+        val faultAt = { e: com.programmesport.visual.guide.CommonError -> tl.momentOf(e.stages, e.moment)?.let { tl.at(it).rigPhase } ?: 1f }
         // Un cadre commun à toutes les images : rien ne saute pendant la lecture ni au changement de vue.
         val boxes = times.map { gv.render(g, motion, theme, execView(tl.at(it).rigPhase)).scene.viewBox } +
             gv.render(g, motion, theme, setupView).scene.viewBox

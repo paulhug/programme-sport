@@ -1,0 +1,116 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "Debout",
+   "ok": true,
+   "issues": [
+    "Genoux encore très légèrement fléchis : la cuisse est quasi verticale (environ 3°), mais le tibia penche d'environ 13° vers l'avant, soit une flexion résiduelle d'environ 10°. Sur téléphone, cela se lit comme des genoux simplement déverrouillés, ce qui reste compatible avec « sans verrouiller brutalement ».",
+    "Tout le corps penche d'environ 7° vers l'avant à partir de la cheville, et le buste d'environ 10 à 13°. Cette compensation est plausible avec une barre sur le dos, qui reste au-dessus du milieu du pied (x≈637 pour un milieu du pied à ≈645).",
+    "Petit artefact au genou : l'extrémité de la cuisse de la jambe éloignée finit en bloc rectangulaire qui dépasse du tibia, à l'avant du genou (x≈680-690, y≈700-720).",
+    "De profil, l'axe de la barre (moyeu) se trouve au bord du poing, au niveau du poignet, à environ 2 cm du centre du poing. Le poing recouvre bien le moyeu, l'écart ne se voit pas à taille de téléphone.",
+    "Jambe un peu courte et pied un peu haut : genou à environ 0,26 H du sol au lieu de ≈0,285 H, malléole haute. C'est une stylisation sans conséquence pédagogique."
+   ]
+  },
+  {
+   "phase": "Descente",
+   "ok": true,
+   "issues": [
+    "Le tibia a déjà exactement le même angle qu'en Bas : profil avant identique à y=800, et genou avant à 730 contre 722 en Bas. Entre Descente et Bas, seules les hanches bougent. Simplification acceptable, le geste « hanches en arrière, genoux en avant » reste lisible.",
+    "Barre au-dessus du milieu du pied, talons au sol, dos neutre, tête légèrement inclinée vers le bas dans le prolongement du tronc : conforme."
+   ]
+  },
+  {
+   "phase": "Bas",
+   "ok": true,
+   "issues": [
+    "Bras horizontaux, coudes orientés vers l'arrière plutôt que vers le sol. Par rapport au tronc, la position du bras est pourtant la même que debout (coude à environ 110 px vers le bassin et 25 px en arrière dans les deux cas), donc aucun « coude qui remonte » n'est enseigné. Sur petite vignette, la consigne « coudes vers le sol » est un peu moins évidente.",
+    "Pli de hanche au niveau du haut du genou (y≈692-695), talons au sol, dos plat sans arrondi lombaire, barre au-dessus du milieu du pied. La barre est environ 5 cm au-dessus du bras de sécurité, sans contact : conforme.",
+    "Le bras de sécurité proche, transparent, traverse visuellement les bras à hauteur de barre. Cela reste lisible, puisque la sécurité est latérale."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "heels_up",
+   "ok": true,
+   "issues": [
+    "La posture rouge montre bien les talons décollés, avec en conséquence logique le report vers l'avant : barre rouge environ 7 cm devant (x≈668 contre 637) et genoux avancés. Aucune autre erreur ajoutée (dos, profondeur et coudes restent semblables).",
+    "Soulèvement du talon très exagéré : environ 15 cm, pied à environ 36°, une demi-pointe complète. Les talons qui décollent en squat montent en général de quelques centimètres. Exagération pédagogique admissible.",
+    "Le pied rouge reste rigide et pivote sur la pointe des orteils, sans extension des orteils au sol : petit défaut anatomique de dessin.",
+    "Silhouette rouge des bras en caisson rectangulaire et extrémité de la cuisse rouge coupée à angle droit : artefacts de contour sans effet sur le message."
+   ]
+  },
+  {
+   "fault": "torso_collapse",
+   "ok": true,
+   "issues": [
+    "La posture rouge montre bien les hanches environ 13 cm plus hautes (cuisse inclinée, hanches au-dessus des genoux), la poitrine plus basse (buste à environ 55-60°) et la barre environ 11 cm devant le milieu du pied (x≈688). Pieds et tibias inchangés, dos rouge plat : seule l'erreur nommée est montrée.",
+    "La barre rouge reste au-dessus du bras de sécurité, à environ 8 cm.",
+    "Tête rouge à environ 7 px (≈1,5 cm) du montant du rack : quasi-contact visuel sur la planche, sans collision réelle.",
+    "Même silhouette de bras en caisson que pour heels_up."
+   ]
+  }
+ ],
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Cohérente avec le profil : barre derrière le cou (masquée par le cou de face et de trois quarts), trajectoire verticale en pointillés de la position debout à la position basse, genoux dans l'axe des pointes de pied (vérifié dans le plan de chaque pied en 3/4), talons au sol, pieds à largeur d'épaules, mains centrées et symétriques, avant-bras verticaux de face.",
+   "Prise d'environ 78 cm (mains à environ 20 cm à l'extérieur de chaque épaule) : prise moyenne et classique, plus large au sens strict, même si « aussi serrée que possible » serait encore plus étroit.",
+   "Rack et sécurités toujours absents en 3D. C'est un choix déclaré et le profil les montre, mais les deux vues ne sont pas homogènes.",
+   "Disques noirs et opaques en face-1, gris translucides en face-2 et face-3 : rendu irrégulier d'une étape à l'autre.",
+   "Vue de face en Bas : la tête est à hauteur de barre et l'on ne voit que de trois quarts que la barre est derrière le cou. C'est inhérent à la vue, sans faute.",
+   "Jambes parfaitement tendues debout en 3D, alors que le profil montre une légère flexion d'environ 10° : écart minime."
+  ]
+ },
+ "consistency": {
+  "name": "« Squat arrière à la barre » : la barre est bien sur le dos, sur le haut des trapèzes. Cohérent.",
+  "instructions": "Étapes écrites et consignes respectées : barre sur les trapèzes et non sur la nuque, crochet en J vide environ 5-6 cm sous la barre debout, sécurités environ 5 cm sous la barre en bas, recul de 2 ou 3 petits pas (environ 42 cm du crochet), pieds à plat, barre au-dessus du milieu du pied en ligne verticale, regard devant et un peu vers le bas, profondeur au niveau du genou, dos plat. Légère tension seulement sur « Debout, genoux tendus » (flexion résiduelle d'environ 10°) et sur « coudes vers le sol » en Bas (bras horizontaux).",
+  "view": "Profil, figure tournée vers la droite, rack devant le personnage avec le côté proche transparent : conforme au dossier.",
+  "muscles": "Conformes : quadriceps et grand fessier en rouge ; ischio-jambiers et adducteurs (arrière et dessous de la cuisse) et érecteurs du rachis en orange ; abdominaux (avant du tronc), soléaire (mollet) et trapèze supérieur (base du cou) en jaune.",
+  "captions": "Debout, Descente et Bas correspondent aux images step-0, 1 et 2 et à leurs légendes. Les erreurs sont montrées à l'étape Bas, ce qui convient à « en bas ou au départ de la remontée » et à « les hanches remontent avant les épaules »."
+ },
+ "prior": [
+  {
+   "defect": "Barre sur la nuque (0.47)",
+   "fixed": true,
+   "note": "La barre repose sur le haut des trapèzes, environ 3 cm sous la base du cou et en arrière (moyeu à y≈257 pour une base du cou à y≈242), jamais sur les vertèbres cervicales. Même chose dans les trois étapes."
+  },
+  {
+   "defect": "Disque masquant tête et cou (0.47)",
+   "fixed": true,
+   "note": "Disque translucide : visage, cou et trapèze se voient à travers. Il recouvre encore l'arrière du crâne, mais tout reste lisible à taille de téléphone."
+  },
+  {
+   "defect": "Rack et sécurités absents (0.47, tour 1)",
+   "fixed": true,
+   "note": "Profil : montant devant le personnage, crochet en J vide environ 5-6 cm sous la barre debout, bras de sécurité environ 5 cm sous la barre en bas, assez long vers l'arrière pour recevoir la barre."
+  },
+  {
+   "defect": "Genoux pliés debout (tour 1)",
+   "fixed": true,
+   "note": "Corrigé pour l'essentiel : il reste une flexion d'environ 10° (tibia penché d'environ 13°, cuisse d'environ 3°), qui se lit comme des genoux déverrouillés. À finir de tendre si l'on veut être strict."
+  },
+  {
+   "defect": "Main à côté de la barre (tour 1)",
+   "fixed": true,
+   "note": "Le poing recouvre le moyeu de la barre. L'axe reste au bord du poing, côté poignet, à environ 2 cm du centre : invisible à taille de téléphone."
+  },
+  {
+   "defect": "Talons levés sans report vers l'avant-pied (tour 1)",
+   "fixed": true,
+   "note": "Barre rouge avancée d'environ 7 cm et genoux rouges avancés : le poids part bien vers l'avant du pied. Le soulèvement est désormais exagéré (environ 15 cm)."
+  },
+  {
+   "defect": "« Buste qui plonge » sans remontée des hanches, barre à travers les sécurités (tour 2)",
+   "fixed": true,
+   "note": "Hanches rouges environ 13 cm plus hautes, buste plus incliné, barre rouge environ 11 cm devant le milieu du pied et environ 8 cm au-dessus du bras de sécurité."
+  },
+  {
+   "defect": "Prise large en 3D, rack absent en 3D (tours 1 et 2)",
+   "fixed": false,
+   "note": "Correction partielle. La prise est ramenée à une largeur moyenne (environ 78 cm, avant-bras verticaux) et n'est plus large. Le rack reste absent en 3D, par choix déclaré (« pas de rack dans la 3D »). Ce n'est pas trompeur puisque le profil le montre, mais ce n'est pas corrigé."
+  }
+ ],
+ "summary": "Relecture d'anatomiste du guide back_squat (étapes Debout, Descente et Bas, deux erreurs, 3D de face et de trois quarts, planche). Rien n'enseigne un geste ou un placement faux : l'illustration peut être montrée. Ce qui est juste : barre sur le haut des trapèzes et non sur la nuque ; trajectoire verticale au-dessus du milieu du pied (x≈637) dans toutes les étapes ; talons au sol ; dos plat ; pli de hanche au niveau du genou en Bas ; regard devant et un peu vers le bas ; rack devant le personnage avec crochet vide environ 5 cm sous la barre et sécurités environ 5 cm sous la barre en bas, sans collision ; muscles colorés conformes. Les deux erreurs montrent exactement ce qui est nommé : talons levés avec report vers l'avant-pied, puis hanches qui montent, poitrine qui plonge et barre devant le milieu du pied, au-dessus des sécurités. La 3D est cohérente avec le profil (barre derrière le cou, genoux dans l'axe des pieds, prise moyenne et centrée). Restent des défauts de dessin mineurs : flexion résiduelle d'environ 10° des genoux debout ; bras horizontaux, coudes vers l'arrière en Bas (relation bras/tronc pourtant inchangée) ; tibia figé entre Descente et Bas ; talon très exagéré et pied rigide dans heels_up ; contours rouges des bras en caisson ; tête rouge presque au contact du montant dans torso_collapse ; disques noirs puis gris d'une étape à l'autre en 3D de face ; rack toujours absent en 3D. Sur les défauts relevés aux versions précédentes, tout est corrigé sauf l'absence de rack en 3D, assumée par le dossier."
+}

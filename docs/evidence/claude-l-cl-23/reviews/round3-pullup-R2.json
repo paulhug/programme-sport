@@ -1,0 +1,123 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "Suspension",
+   "ok": true,
+   "issues": [
+    "Posture juste : coudes quasi tendus, cou dégagé entre menton et épaules (épaules engagées, pas haussées), jambes tendues (flexion du genou ≈ 7°) et à peine devant (≈ 10°), pieds joints et chevilles relâchées, barre vue en bout dans la main. Le bras proche recouvre la moitié avant de la tête, ce qui est normal de profil.",
+    "Mineur, carte musculaire : une bande rouge (biceps ?) court sur la face POSTÉRIEURE du bras levé, entre la tête et le bras, jusqu'aux deux tiers vers le coude. Au Tirage, le rouge du bras passe sur la face antérieure (dessus). Suspendu en pronation, le biceps devrait plutôt se voir en avant. Sans conséquence sur le geste.",
+    "Main en moufle : la pronation (paume vers l'avant, pouce sous la barre) ne se lit pas."
+   ]
+  },
+  {
+   "phase": "Tirage",
+   "ok": true,
+   "issues": [
+    "Posture juste et conforme à la légende : barre à hauteur du haut du front, tête neutre derrière la barre, coude à hauteur d'épaule sous la main, avant-bras quasi vertical, bras foreshorté (cohérent avec des coudes partis sur les côtés en 3D), corps presque vertical.",
+    "Mineur, lisibilité : le nez est à environ 1 cm de l'avant-bras proche. À la taille d'un téléphone, le visage semble toucher l'avant-bras. Ce n'est qu'une projection (la main est latérale), et le visage n'est plus caché derrière la main comme au tour 2."
+   ]
+  },
+  {
+   "phase": "Menton au-dessus",
+   "ok": true,
+   "issues": [
+    "Posture juste : menton environ 4 cm au-dessus de la barre et derrière elle, cou neutre (pas de tête renversée), barre devant la gorge, au niveau des clavicules, épaules basses, corps légèrement incliné en arrière, jambes tendues un peu devant.",
+    "Détail : de profil, le coude est sous la main, au ras de la face avant du tronc (le bras traverse la poitrine en diagonale). C'est acceptable et cohérent avec la 3D, mais cela ne dit pas visuellement « coudes vers les hanches, contre les côtes »."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "kipping",
+   "ok": true,
+   "issues": [
+    "Seules les jambes sont rouges : hanches fléchies d'environ 50° et genoux d'environ 80°, sur la posture juste en fin de tirage. L'erreur est isolée et lisible au téléphone.",
+    "Une image fixe ne montre que la phase « se plient ». Le lancer et le balancement du corps ne sont pas représentés, ce qui est inhérent au format."
+   ]
+  },
+  {
+   "fault": "half_rep_pull",
+   "ok": true,
+   "issues": [
+    "Le corps rouge s'arrête au milieu du tirage (posture du Tirage, mains bien sur la barre), superposé à la position haute : on voit le menton rester sous la barre. Lisible.",
+    "Seule la première variante est dessinée (menton sous la barre), pas « bras qui ne se tendent plus en bas ». Le visage rouge frôle l'avant-bras rouge en projection."
+   ]
+  },
+  {
+   "fault": "head_forward_chin",
+   "ok": false,
+   "issues": [
+    "La tête rouge ne part ni en avant ni vers le haut : elle pivote d'environ 30° en arrière (extension) autour du menton, qui reste au même point (≈ 600,186 contre ≈ 600,184 pour la tête juste). Son centre est environ 14 px (≈ 4 cm) PLUS BAS que la tête juste et seulement environ 3 px plus en avant. On lit « tête basculée en arrière, regard levé », pas « tête en avant et vers le haut ». La leçon reste juste (ne pas tendre le cou), mais le geste nommé est mal représenté.",
+    "Le cou rouge est un losange tourné de 45° (pointe basse posée sur le trapèze, pointe avant qui sort devant la gorge) et ne ressemble pas à un cou. Au téléphone, il se lit comme une petite flèche en V sous la tête.",
+    "Le visage rouge touche la main autour de la barre, à environ 0,7 cm du cylindre de la barre.",
+    "Au téléphone, l'écart entre la tête rouge et la tête juste est à peine visible : l'erreur se comprend mal."
+   ]
+  }
+ ],
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Cohérent avec le profil : la barre reste fixe et le corps monte ; tête sous la barre, puis barre en haut du front, puis menton au-dessus avec la barre devant le cou. La potence va vers le mur devant soi, les jambes passent légèrement devant (cuisses dessinées devant le bassin aux étapes 2 et 3), et les avant-bras sont à environ 12–13° de la verticale en haut, coudes environ 7 cm à l'extérieur des mains.",
+   "Prise large : environ 256 px entre les mains pour environ 117 px entre les centres des épaules, soit environ 2,1 fois la largeur bi-acromiale. Les consignes disent « un peu plus larges que les épaules ». En haut, les coudes sont à environ 25 cm du tronc, alors que la consigne dit « coudes contre les côtes ». Ce n'est pas faux pour une traction, mais c'est plus large que ce qui est écrit.",
+   "Vues de trois quarts : la potence gauche et sa platine, translucides, se projettent sur la tête (étape 1), le cou et l'épaule (étape 2) et la poitrine (étape 3). Ce n'est pas une collision (elles sont du côté du mur), mais au téléphone on croit voir une barre à travers le cou ou la poitrine.",
+   "Le tireté orange (trajectoire du sternum, fixe) passe sur le visage de face à l'étape 1 et sur la tête de trois quarts à l'étape 1, sans légende.",
+   "Les mains sont des sphères : la pronation ne se lit pas (limite connue)."
+  ]
+ },
+ "consistency": {
+  "name": "« Tractions pronation » : la traction prise par-dessus est cohérente, mais la pronation ne se voit ni sur le profil (main en moufle) ni en 3D (mains en sphères). Rien ne la contredit.",
+  "instructions": "L'étape écrite 3 dit « amenez le menton à HAUTEUR de barre », alors que la frise et les consignes disent « menton AU-DESSUS de la barre ». L'image montre le menton au-dessus, donc conforme au guide : c'est une incohérence de texte, pas d'image. La 3D montre une prise environ 2 fois plus large que les épaules et des coudes loin des côtes, face à « un peu plus larges que les épaules » et « coudes contre les côtes ». Jambes tendues légèrement devant, bassin neutre, tête qui suit le corps, sans élan : conforme.",
+  "view": "Profil tourné vers la droite, comme annoncé. La barre est vue en bout dans les mains, avec une potence horizontale d'environ 57 cm jusqu'à une platine murale devant la personne, ce qui est cohérent avec la 3D (mur devant, vue de face prise côté mur). Les étapes sont à la même échelle et la barre reste à la même hauteur.",
+  "muscles": "Rouge : grand dorsal (grande plage sur le côté du dos), biceps et grand rond sur le bras. Orange : deltoïde postérieur, trapèzes et rhomboïdes en haut du dos, brachial. Jaune : fléchisseurs de l'avant-bras et grand droit sur l'avant de l'abdomen. Placement plausible et constant d'une étape à l'autre, sauf la bande rouge sur la face postérieure du bras en Suspension.",
+  "captions": "Les légendes Suspension, Tirage et Menton au-dessus correspondent aux postures. Les noms des fichiers d'erreur correspondent aux erreurs décrites. Sur la planche, les panneaux « 3D face 3 » et « half_rep_pull » sont recadrés autrement que les autres : c'est un effet de mise en page de la planche, pas de l'application."
+ },
+ "prior": [
+  {
+   "defect": "Barre dessinée comme un anneau à câbles (0.47)",
+   "fixed": true,
+   "note": "De profil, la barre est vue en bout dans la main, avec une potence horizontale jusqu'à une platine murale. En 3D, c'est une barre droite avec deux potences. Plus aucun câble ni anneau."
+  },
+  {
+   "defect": "Tête renversée, cou en extension au tirage et en haut (0.47)",
+   "fixed": true,
+   "note": "Au Tirage et en haut, la tête est neutre, le regard droit devant et le cou dans l'axe. Cela vaut pour le profil comme pour la 3D."
+  },
+  {
+   "defect": "Coudes devant la poitrine (0.47)",
+   "fixed": true,
+   "note": "De profil, le coude est sous la main, au ras de la face avant du tronc, plus nettement en avant. En 3D, les coudes sont sur les côtes, environ 7 cm à l'extérieur des mains."
+  },
+  {
+   "defect": "Erreur « menton tendu » dessinant une tête renversée vers le mur (tour 1)",
+   "fixed": false,
+   "note": "Défaut atténué : la tête ne part plus vers l'arrière, à l'opposé du mur, comme au tour 1. Mais la tête rouge reste surtout une bascule d'environ 30° en arrière autour du menton, plus basse que la tête juste, avec un cou en losange. Elle ne montre pas « la tête en avant et vers le haut » décrite."
+  },
+  {
+   "defect": "Coudes 3D très écartés, avant-bras à 35° (tour 1)",
+   "fixed": true,
+   "note": "Les avant-bras sont à environ 12–13° de la verticale en haut. La prise reste large (environ 2 fois la largeur des épaules) et les coudes restent loin des côtes : voir la cohérence avec les consignes."
+  },
+  {
+   "defect": "Jambes en arrière, genoux souples (tour 1)",
+   "fixed": true,
+   "note": "Les jambes sont environ 10–15° devant le bassin à toutes les étapes, avec une flexion du genou d'environ 5–7° (pratiquement tendues). La 3D montre les cuisses devant le bassin."
+  },
+  {
+   "defect": "Potence derrière le cou (tour 1)",
+   "fixed": true,
+   "note": "La potence va désormais de la barre au mur devant la personne, de profil comme en 3D. Il reste un défaut de lisibilité : en trois quarts, la potence gauche translucide se projette sur le cou et la poitrine."
+  },
+  {
+   "defect": "Visage qui touche ou traverse la barre (tour 2)",
+   "fixed": true,
+   "note": "Pour les postures justes, environ 1 cm sépare le visage de la main au Tirage (le visage n'est plus caché derrière l'avant-bras), et en haut le menton passe au-dessus et derrière la barre. Seule la tête rouge de « menton tendu » touche encore la main autour de la barre."
+  },
+  {
+   "defect": "Pronation illisible (main en moufle) : limite connue du mannequin",
+   "fixed": false,
+   "note": "Toujours présent : main en moufle sur le profil, sphère en 3D. Paume vers l'avant et pouce fermé ne se voient pas. Limite connue, rien de contradictoire."
+  }
+ ],
+ "summary": "Relecture de dessinateur anatomiste. Les trois étapes sont justes et conformes à leurs légendes : suspension active et bras tendus, tirage avec la tête neutre derrière la barre, menton environ 4 cm au-dessus de la barre sans tendre le cou, jambes tendues un peu devant. La barre et sa potence sont cohérentes entre le profil et la 3D, avec le mur devant. Les erreurs « élan des jambes » et « demi-répétition » sont isolées et lisibles. Le point faible est l'erreur « menton tendu » : la tête rouge bascule d'environ 30° en arrière autour du menton et finit plus bas que la tête juste, au lieu de partir en avant et vers le haut ; son cou est un losange qui se lit comme une flèche, et le visage touche la main sur la barre. Elle reste peu lisible au téléphone, mais elle n'enseigne pas un geste faux, puisque renverser la tête est aussi à éviter. Défauts secondaires : prise 3D environ 2 fois la largeur des épaules et coudes loin des côtes, face à « un peu plus larges » et « contre les côtes » ; potence translucide projetée sur le cou en vue de trois quarts ; pronation illisible ; texte de l'étape 3 « à hauteur de barre » contre « au-dessus » dans le guide ; bande rouge sur la face postérieure du bras en suspension. Verdict : MINOR. Fichiers d'agrandissement : /tmp/claude-0/-home-user/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/pullrev/hfc-red.png et /tmp/claude-0/-home-user/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/pullrev/hfc-versions.png."
+}

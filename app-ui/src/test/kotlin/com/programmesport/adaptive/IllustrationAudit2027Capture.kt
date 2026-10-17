@@ -151,7 +151,8 @@ class IllustrationAudit2027Capture {
                 (0 until (fig.spec.sequence?.size ?: fig.spec.frames.size)).forEach { i -> authored(id, id, i)?.let { png(File(dir, "authored-$i.png"), it) } }
             }
             val motion = if (id in Guides.IDS) ExerciseMotions.of(id) else null
-            motion?.phases?.sortedBy { it.at }?.forEachIndexed { i, ph -> guide(id, ph.at)?.let { png(File(dir, "guide-$i.png"), it) } }
+            // Dans l'ordre du geste (le soulevé de terre part du sol).
+            motion?.phases?.forEachIndexed { i, ph -> guide(id, ph.at)?.let { png(File(dir, "guide-$i.png"), it) } }
             val anatomy = a.exercises[id]
             val meta = buildJsonObject {
                 put("id", id)
@@ -184,7 +185,7 @@ class IllustrationAudit2027Capture {
                     }
                 }
                 motion?.let { m ->
-                    putJsonArray("guidePhases") { m.phases.sortedBy { it.at }.forEach { ph -> addJsonObject { put("at", ph.at); put("label", ph.labelFr); put("cue", ph.cueFr) } } }
+                    putJsonArray("guidePhases") { m.phases.forEach { ph -> addJsonObject { put("at", ph.at); put("label", ph.labelFr); put("cue", ph.cueFr) } } }
                     put("guideView", m.viewFr)
                 }
             }

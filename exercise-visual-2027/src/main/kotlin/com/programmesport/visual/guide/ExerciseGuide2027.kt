@@ -231,6 +231,11 @@ data class CommonError(
     /** Posture fautive dessinable de profil (fantôme superposé), sinon vignette, sinon texte seul. */
     val fault: FaultKind? = null,
     val inset: InsetKind? = null,
+    /**
+     * Où, dans l'étape en mouvement, l'erreur se voit le mieux (fraction 0–1 de l'étape) ; 6/10 par défaut. Les hanches
+     * qui montent seules se voient au décollage, pas près du verrouillage.
+     */
+    val moment: Float? = null,
 )
 
 /** Fautes que le rig sait dessiner de profil, en fantôme contre la posture juste. */
