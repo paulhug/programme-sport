@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandVolumeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-17T12:24:43.211Z" hostname="7b08717b3ec7" time="0.14">
+  <properties/>
+  <testcase name="a late core supplement does not reject the whole session when the shoulder is already restricted" classname="com.programmesport.SessionOnDemandVolumeTest" time="0.006"/>
+  <testcase name="without history a long request does not stack the same moderate exercise far beyond the catalog" classname="com.programmesport.SessionOnDemandVolumeTest" time="0.013"/>
+  <testcase name="missing equipment is not reintroduced by a supplement" classname="com.programmesport.SessionOnDemandVolumeTest" time="0.005"/>
+  <testcase name="representative sessions and the duration range are measured without changing the ceilings" classname="com.programmesport.SessionOnDemandVolumeTest" time="0.116"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

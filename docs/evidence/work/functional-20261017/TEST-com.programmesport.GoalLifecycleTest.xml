@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.GoalLifecycleTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-17T12:24:42.610Z" hostname="7b08717b3ec7" time="0.151">
+  <properties/>
+  <testcase name="FrenchDatesAreStrictAndCalendarBasedAcrossDst" classname="com.programmesport.GoalLifecycleTest" time="0.099"/>
+  <testcase name="FreeDistancePreservesExactMetresWithoutBecomingAStandardizedTest" classname="com.programmesport.GoalLifecycleTest" time="0.037"/>
+  <testcase name="DueDateChangesVolumeButNeverCreatesCatchUpAndPauseBlocksAllPlans" classname="com.programmesport.GoalLifecycleTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

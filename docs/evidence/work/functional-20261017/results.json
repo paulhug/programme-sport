@@ -1,0 +1,99 @@
+{
+  "source": "4ea29a54d0c8e1d97bb1565d6cbb7b9a6e5c328f",
+  "uniqueTests": 89,
+  "executionsIncludingReruns": 116,
+  "failedUniqueTests": 1,
+  "androidWrittenOnly": 3,
+  "classes": [
+    {
+      "name": "com.programmesport.BenchmarkTest",
+      "tests": "12",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:30:56.608Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.318"
+    },
+    {
+      "name": "com.programmesport.EncryptedBackupTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:30:56.929Z",
+      "hostname": "7b08717b3ec7",
+      "time": "1.871"
+    },
+    {
+      "name": "com.programmesport.GoalLifecycleCleanupTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:24:42.556Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.05"
+    },
+    {
+      "name": "com.programmesport.GoalLifecycleTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:24:42.610Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.151"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandBridgeTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:24:42.764Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.061"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandQualificationTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:24:42.827Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.047"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandTest",
+      "tests": "39",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:24:42.880Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.328"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandVolumeTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:24:43.211Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.14"
+    },
+    {
+      "name": "com.programmesport.WorkFunctionalQualificationTest",
+      "tests": "9",
+      "skipped": "0",
+      "failures": "1",
+      "errors": "0",
+      "timestamp": "2026-10-17T12:29:15.616Z",
+      "hostname": "7b08717b3ec7",
+      "time": "0.87"
+    }
+  ]
+}
