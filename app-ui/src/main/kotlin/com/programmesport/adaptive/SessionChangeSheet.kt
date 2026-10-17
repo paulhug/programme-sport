@@ -61,6 +61,7 @@ internal fun SessionChangeSheetContent(
     var minutesText by remember { mutableStateOf("") }
     var withoutGear by remember { mutableStateOf(bodyweightOnly) }
     var sessionGear by remember { mutableStateOf(false) }
+    var otherGear by remember { mutableStateOf(false) }
     var selectedGear by remember { mutableStateOf(emptySet<String>()) }
     var starting by remember { mutableStateOf(false) }
     var startedId by remember { mutableStateOf<String?>(null) }
@@ -213,7 +214,9 @@ internal fun SessionChangeSheetContent(
         if (sessionGear) {
             Text("Cochez uniquement les équipements disponibles pour cette séance. Le profil reste inchangé ; les charges seront saisies après réalisation.")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pack.equipment.filter { it.kind != com.programmesport.LoadKind.BODYWEIGHT }.forEach { gear ->
+                pack.equipment.filter { otherGear || it.id in selectedGear ||
+                    it.id in setOf("lat_machine", "cable", "chest_press_machine", "leg_press_machine", "leg_curl_machine", "db", "bench", "pullbar")
+                }.forEach { gear ->
                     FilterChip(
                         selected = gear.id in selectedGear,
                         onClick = {
@@ -225,6 +228,9 @@ internal fun SessionChangeSheetContent(
                     )
                 }
             }
+        }
+        if (sessionGear) TextButton(onClick = { otherGear = !otherGear }) {
+            Text(if (otherGear) "Afficher le matériel courant" else "Afficher les autres équipements")
         }
         Text(
             if (sessionGear) "Seuls les équipements cochés sont confirmés pour cette séance."
@@ -366,4 +372,3 @@ private fun ProposalBlock(pack: Pack, view: SessionChangeView) {
         }
     }
 }
-

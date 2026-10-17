@@ -735,4 +735,3 @@ data class Point(
 
 @Serializable
 data class Forecast(val prudent: Int, val central: Int, val favorable: Int, val explanation: String)
-

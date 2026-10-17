@@ -863,4 +863,3 @@ fun BenchmarkCorrectionDialog(vm: AppModel, run: BenchmarkRun, dismiss: () -> Un
         }
     }
 }
-

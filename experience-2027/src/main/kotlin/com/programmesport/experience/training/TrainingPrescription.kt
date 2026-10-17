@@ -65,7 +65,7 @@ enum class PrescriptionIssue(val messageFr: String) {
 
 object Prescriptions {
     private val LOADED = setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE,
-        LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS)
+        LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS, LoadKind.EQUIPMENT_UNKNOWN)
 
     fun of(step: Step, exercise: Exercise?): Prescription {
         val issues = ArrayList<PrescriptionIssue>(2)
@@ -121,7 +121,7 @@ object Prescriptions {
         LoadKind.BODYWEIGHT -> "Poids du corps" to null
         LoadKind.BAND -> "Élastique" to (load.band ?: "non précisé")
         LoadKind.BAR_TOTAL -> (load.kg?.let(::kg) ?: "À choisir") to "au total, barre comprise"
-        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to load.kg?.let { "${kg(it)} par main" }
+        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to (load.kg?.let { "${kg(it)} par main" } ?: "par main, un seul haltère")
         LoadKind.OBJECT -> (load.kg?.let(::kg) ?: "À choisir") to null
         LoadKind.MACHINE -> (load.kg?.let(::kg) ?: "À choisir") to "affichés sur la machine"
         LoadKind.ADDED_UNKNOWN_TARE -> (load.kg?.let(::kg) ?: "À choisir") to "ajoutés, tare inconnue"
@@ -165,4 +165,3 @@ object PlanDurations {
     fun seconds(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.seconds(plan)
     fun minutes(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.minutes(plan)
 }
-

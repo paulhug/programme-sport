@@ -817,6 +817,7 @@ object SessionOnDemand {
             if (step.reps == null) return@map step
             val exposures = ExerciseProgress.exposures(input.activities, step.exercise, now)
                 .filter { it.usual && it.techniqueKnown }
+                .filter { step.load.kind != LoadKind.EQUIPMENT_UNKNOWN || it.key.load.equipment == step.load.equipment }
             val historical = exposures
                 .filter { e -> step.reps != null && e.sets.all { it.reps != null && it.reps!! >= step.reps!! } }
                 .maxByOrNull { it.at }
@@ -840,6 +841,13 @@ object SessionOnDemand {
                 }
             }
             val load = historical.key.load
+            if (step.load.kind == LoadKind.EQUIPMENT_UNKNOWN && input.equipment.none { it.allows(load) }) {
+                // A past performance proves what was lifted then, not which masses are available here.
+                // Keep the engine's transient prescription rather than invent inventory or block a first visit.
+                val reminder = "${step.exercise} : dernière charge observée ${load.label()}, mais cette masse n'est pas confirmée dans le matériel disponible aujourd'hui. Choisissez et saisissez la charge réellement utilisée."
+                notices += reminder
+                return@map step.copy(instruction = step.instruction + " " + reminder)
+            }
             notices += "${step.exercise} : charge reprise de votre dernière exposition réalisée comparable (${load.label()}${step.reps?.let { r -> " pour $r répétitions et plus" } ?: ""}). Ajustez à la baisse dès que la marge disparaît."
             step.copy(
                 load = load,
@@ -849,4 +857,3 @@ object SessionOnDemand {
         return candidate.copy(steps = steps)
     }
 }
-

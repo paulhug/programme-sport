@@ -272,4 +272,3 @@ internal fun TrainingHomeHost(
         )
     }
 }
-

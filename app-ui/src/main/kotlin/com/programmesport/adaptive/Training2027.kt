@@ -895,4 +895,3 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
         }
     }
 }
-

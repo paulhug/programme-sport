@@ -287,4 +287,3 @@ object SessionOnDemandConversation {
             "Je te propose ${offered.plan.name} : ${offered.estimatedMinutes} min en tout. Rien n'est enregistré sans ton accord."
     }
 }
-

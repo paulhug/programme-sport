@@ -184,4 +184,3 @@ object LoadSteps {
         return start.takeIf { it > 0.0 && it <= ceiling + 1e-9 }
     }
 }
-

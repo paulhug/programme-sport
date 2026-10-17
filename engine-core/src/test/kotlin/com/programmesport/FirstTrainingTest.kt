@@ -209,4 +209,3 @@ class FirstTrainingTest {
         assertTrue(ok.plan!!.reasons.any { it.contains("non strictes déclarées") })
     }
 }
-

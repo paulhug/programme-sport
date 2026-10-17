@@ -52,4 +52,23 @@ class SportLab46IntegrationTest {
         assertTrue(BenchmarkPlanning(pack, now).errors(strict, input, emptyList()).isNotEmpty())
         assertTrue(facts.activities.isEmpty())
     }
+    @Test fun observedLoadWithoutConfirmedCurrentMassesDoesNotBlockNextSession() {
+        val measured = Load(LoadKind.MACHINE, 12.5, "chest_press_machine")
+        val history = Activity("past", "strength", now - 2 * 86_400_000L, "normal", sources = emptyList(),
+            sets = (1..2).map { ordinal -> SetResult("r$ordinal", "od-gym-chestpress", "chest_press",
+                Block.MAIN, ordinal, now - 2 * 86_400_000L, measured, reps = 10, techniqueOk = true) })
+        val facts = OnDemandLocalFacts(activities = listOf(history), sessionEquipmentIds = machines)
+        val request = SessionOnDemandBridge.request(SessionKind.STRENGTH, 45, at = now, gymSetup = true)
+        val offered = SessionOnDemandBridge.propose(pack, facts, now, request)
+        assertTrue(offered.proposal.blockers.joinToString(), offered.canAccept())
+        assertTrue(offered.proposal.plan!!.plan.steps.filter { it.exercise == "chest_press" }
+            .all { it.load.kind == LoadKind.EQUIPMENT_UNKNOWN && it.load.kg == null })
+        val known = facts.copy(storedEquipment = pack.equipment.filter { it.id == "chest_press_machine" }
+            .map { it.copy(confirmed = true, values = listOf(12.5)) })
+        val reused = SessionOnDemandBridge.propose(pack, known, now, request)
+        assertTrue(reused.proposal.blockers.joinToString(), reused.canAccept())
+        assertTrue(reused.proposal.plan!!.plan.steps.filter { it.exercise == "chest_press" }
+            .all { it.load == measured })
+    }
+
 }

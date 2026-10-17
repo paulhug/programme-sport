@@ -872,7 +872,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         require(barConfirmed) { "Confirmez la barre disponible pour cette séance." }
         val snapshot = Snapshot(repo.current(), true)
         val input = snapshot.input(pack)
-        val now = System.currentTimeMillis()
+        val sessionClock = activeSession.runtime.clock.now()
+        val now = sessionClock.wall
         val report = FirstAssessment.build(pack, input.copy(equipment = input.equipment.map {
             if (it.id == "pullbar") it.copy(confirmed = true) else it
         }), now, grip, technique)
@@ -1319,4 +1320,3 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Données locales effacées"
     }
 }
-
