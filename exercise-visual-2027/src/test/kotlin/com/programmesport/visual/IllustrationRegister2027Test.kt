@@ -21,6 +21,11 @@ class IllustrationRegister2027Test {
         pack.exercises.forEach { e -> assertTrue("${e.id} absent du registre", e.id in register.entries) }
         register.entries.forEach { (id, e) ->
             assertTrue("$id : raison", e.reasonFr.isNotBlank())
+            if (e.shipped047 == "not-shipped") {
+                assertEquals("Un nouvel exercice sans image n’est pas une admission", IllustrationShow.NONE, e.show)
+                assertEquals("Aucun verdict de bêta fabriqué", "MISSING", e.verdict047)
+                return@forEach
+            }
             assertTrue("$id : verdict 0.47 « ${e.verdict047} »", e.verdict047 in verdicts)
             assertTrue("$id : livré 0.47 « ${e.shipped047} »", e.shipped047 in setOf("legacy", "rig", "guide"))
         }

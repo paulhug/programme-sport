@@ -1,6 +1,6 @@
 {
   "id": "base-fr",
-  "version": "1.6.0",
+  "version": "1.6.0-sport49b",
   "schema": 1,
   "glossary": [
     {
@@ -13354,6 +13354,69 @@
         "counting": "La durée cesse au lâcher, au contact des pieds ou à la perte de position.",
         "sources": []
       }
+    },
+    {
+      "id": "swim_freestyle",
+      "fr": "Crawl en piscine",
+      "en": "Pool freestyle swimming",
+      "aliases": [
+        "Natation",
+        "Crawl",
+        "Swim",
+        "swimming"
+      ],
+      "type": "cardio",
+      "zones": [
+        "epaule",
+        "dos"
+      ],
+      "transfers": {
+        "aerobic": 4,
+        "pull": 2
+      },
+      "fatigue": {
+        "aerobic": 4,
+        "pull": 2
+      },
+      "direct": [],
+      "equipment": [
+        "pool"
+      ],
+      "unilateral": false,
+      "impact": false,
+      "overhead": false,
+      "families": [
+        "Natation",
+        "Endurance"
+      ],
+      "version": "1.0.0",
+      "technique": {
+        "setup": "Bassin de natation avec ligne d'eau dégagée ; se placer dans un couloir libre, en tenant compte des autres nageurs.",
+        "execution": "Nager en crawl : corps allongé à la surface, rotation des épaules d'un côté puis de l'autre, bras qui s'allongent devant puis tracent l'eau vers l'arrière, jambes qui battent régulièrement depuis la hanche. Tourner la tête sur le côté pour respirer, sans la sortir entièrement de l'eau.",
+        "steps": [
+          "Se placer dans un couloir libre du bassin.",
+          "S'allonger à la surface, regard vers le bas, hanches proches de la surface.",
+          "Alterner les bras : s'allonger devant, tirer l'eau vers l'arrière, sortir le coude.",
+          "Battre des jambes régulièrement depuis la hanche, sans plier excessivement les genoux.",
+          "Respirer sur le côté tous les 2 ou 3 mouvements de bras, sans lever la tête."
+        ],
+        "checks": [
+          "Le regard reste vers le bas entre les respirations, pas vers l'avant.",
+          "Le corps reste proche de la surface ; les jambes ne s'enfoncent pas."
+        ],
+        "breathing": "Respirer sur le côté, de façon régulière ; expirer dans l'eau entre deux respirations. Aucun rythme imposé : rester à une intensité où la respiration reste contrôlée.",
+        "counting": "Suivre la durée totale de nage et renseigner le réalisé ; la distance est facultative et ne doit être déclarée que si elle est réellement mesurée.",
+        "errors": "Ne pas lever la tête vers l'avant (les jambes s'enfoncent) ; ne pas traverser la ligne médiane avec la main ; ne pas retenir sa respiration entre deux inspirations.",
+        "easier": "Raccourcir les séries de nage et s'appuyer sur une planche ou une pull-buoy pour se concentrer sur le geste ; des pauses debord sont acceptables.",
+        "safety": "Ne nager que dans un bassin surveillé, en tenant compte des autres nageurs. Interrompre en cas de douleur nouvelle (épaule notamment), de vertige ou de gêne respiratoire. Aucune séance en eau libre avec cette fiche.",
+        "progression": "Consolider d'abord le geste et la régularité de la respiration sur des durées courtes ; modifier une seule variable à la fois (durée des séries, nombre de séries). Aucune allure n'est prescrite tant qu'aucun repère mesuré n'existe.",
+        "sources": [
+          {
+            "title": "Consignes générales de natation sportive (crawl) ; aucune allusion à un protocole officiel.",
+            "url": "https://www.ffnatation.fr/espaces/natation-decouverte"
+          }
+        ]
+      }
     }
   ],
   "templates": [
@@ -14543,6 +14606,12 @@
       "name": "Banc à extensions de hanche à 45°",
       "kind": "BODYWEIGHT",
       "source": "Bibliothèque de variantes ; disponibilité, réglages et charges à confirmer sur place"
+    },
+    {
+      "id": "pool",
+      "name": "Accès à un bassin de natation",
+      "kind": "BODYWEIGHT",
+      "source": "Catalogue ; disponibilité du bassin à confirmer sur place"
     }
   ],
   "tests": [

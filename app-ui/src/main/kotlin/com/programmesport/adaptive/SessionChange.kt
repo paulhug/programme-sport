@@ -10,6 +10,7 @@ import com.programmesport.OnDemandHostState
 import com.programmesport.OnDemandLocalFacts
 import com.programmesport.Pack
 import com.programmesport.Session
+import com.programmesport.MultisportOnDemand
 import com.programmesport.SessionFocus
 import com.programmesport.RunSessionsOnDemand
 import com.programmesport.SessionKind
@@ -51,6 +52,7 @@ internal data class SessionChangeView(
     val sessionEquipmentIds: Set<String>? = null,
     val focus: SessionFocus? = null,
     val runKind: RunSessionsOnDemand.Kind? = null,
+    val multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
 ) {
     val estimatedMinutes: Int? get() = consultation.proposal.plan?.estimatedMinutes
     val blockers: List<String> get() = consultation.proposal.blockers
@@ -88,8 +90,9 @@ internal object SessionChange {
         excludedSports: Set<String> = emptySet(),
         focus: SessionFocus? = null,
         runKind: RunSessionsOnDemand.Kind? = null,
+        multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
     ): SessionChangeView {
-        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly, focus = focus, sessionEquipment = sessionEquipmentIds.orEmpty(), runKind = runKind)
+        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly, focus = focus, sessionEquipment = sessionEquipmentIds.orEmpty(), runKind = runKind, multisportKind = multisportKind)
         return SessionChangeView(
             SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = sessionEquipmentIds), now, request),
             minutes,
@@ -97,6 +100,7 @@ internal object SessionChange {
             sessionEquipmentIds,
             focus,
             runKind,
+            multisportKind,
         )
     }
 
@@ -138,10 +142,12 @@ internal data class SessionDemand(
     val excludedSports: Set<String> = emptySet(),
     val focus: SessionFocus? = null,
     val runKind: RunSessionsOnDemand.Kind? = null,
+    val multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
 )
 
 internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
     kind == demand.kind &&
+        multisportKind == demand.multisportKind && consultation.proposal.request.multisportKind == demand.multisportKind &&
         runKind == demand.runKind && consultation.proposal.request.runKind == demand.runKind &&
         requestedMinutes == demand.minutes &&
         consultation.proposal.request.kind == demand.kind &&
@@ -297,7 +303,7 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
     }
     return SessionPreview(
         title = plan.name,
-        typeFr = "${view.runKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${view.kind.label}",
+        typeFr = "${view.runKind?.label ?: view.multisportKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${view.kind.label}",
         estimatedMinutes = offered.estimatedMinutes,
         requestedMinutes = view.requestedMinutes,
         sections = sections,

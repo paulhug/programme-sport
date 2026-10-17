@@ -62,6 +62,7 @@ data class OnDemandConversationState(
     /** Matériel déclaré pour la séance courante (ids du catalogue) — ne touche pas l'inventaire permanent. */
     val sessionEquipment: Set<String> = emptySet(),
     val runKind: RunSessionsOnDemand.Kind? = null,
+    val multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
 )
 
 @kotlinx.serialization.Serializable
@@ -101,9 +102,18 @@ object SessionOnDemandConversation {
         "etirement" to SessionKind.MOBILITY,
         "assouplissement" to SessionKind.MOBILITY,
         "footing" to SessionKind.RUN,
-        "sortie" to SessionKind.RUN,
+
         "courir" to SessionKind.RUN,
         "course" to SessionKind.RUN,
+    )
+    private val MULTISPORT_WORDS = listOf(
+        "marche avec charge" to SessionKind.RUCK, "marche chargee" to SessionKind.RUCK,
+        "rucking" to SessionKind.RUCK, "ruck" to SessionKind.RUCK,
+        "randonnee" to SessionKind.WALK, "marche" to SessionKind.WALK, "marcher" to SessionKind.WALK,
+        "velo" to SessionKind.BIKE, "cyclisme" to SessionKind.BIKE,
+        "natation" to SessionKind.SWIM, "nage" to SessionKind.SWIM, "nager" to SessionKind.SWIM,
+        "hyrox" to SessionKind.HYROX, "hybride" to SessionKind.HYROX,
+        "escalade" to SessionKind.CLIMB, "grimpe" to SessionKind.CLIMB,
     )
     private val NO_ACCENTS = Regex("[àâäéèêëîïôöùûüç]")
     private fun String.unaccented(): String {
@@ -145,6 +155,10 @@ object SessionOnDemandConversation {
     /** Matériel de séance courant : mots simples → ids du catalogue. « Avec haltères » n'est pas « salle équipée ».
      *  Les élastiques sont reconnus mais absents du catalogue : le moteur le dira honnêtement. */
     private val EQUIPMENT_WORDS: List<Pair<String, List<String>>> = listOf(
+        "bassin surveille" to listOf("pool"),
+        "piscine surveillee" to listOf("pool"),
+        "velo stationnaire" to listOf("bike"),
+        "velo d appartement" to listOf("bike"),
         "halteres" to listOf("dumbbells"),
         "haltere" to listOf("dumbbells"),
         "barre et disques" to listOf("bar20"),
@@ -213,6 +227,7 @@ object SessionOnDemandConversation {
             gymSetup = merged.gymSetup,
             focus = merged.focus,
             runKind = merged.runKind,
+            multisportKind = merged.multisportKind,
             sessionEquipment = merged.sessionEquipment,
             excludedSports = merged.excludedSports,
             at = now,
@@ -240,7 +255,7 @@ object SessionOnDemandConversation {
 
         var kind = state.kind
         run {
-            for ((word, value) in KIND_WORDS) {
+            for ((word, value) in MULTISPORT_WORDS + KIND_WORDS) {
                 if (!flat.contains(" $word ")) continue
                 // « Pas de course » écarte la course même si le mot apparaît :
                 // la discipline exclue n'est pas retenue, la recherche continue.
@@ -292,9 +307,16 @@ object SessionOnDemandConversation {
         if (kind == null && focus != null && focus != SessionFocus.FULL_BODY) kind = SessionKind.STRENGTH
         // Type de séance de course (mission 48) : le DERNIER choix explicite remplace
         // l'acquis — une proposition périmée est refaite quand un paramètre change.
+        var multisportKind = if (kind == state.kind) state.multisportKind else null
+        val multi = kind in setOf(SessionKind.WALK, SessionKind.BIKE, SessionKind.RUCK, SessionKind.SWIM)
+        if (multi) {
+            if ("fractionne" in flat || "interval" in flat) multisportKind = MultisportOnDemand.MultisportSessionKind.INTERVALS
+            if ("vallonn" in flat) multisportKind = MultisportOnDemand.MultisportSessionKind.HILLY_WALK
+            if ("endurance" in flat) multisportKind = MultisportOnDemand.MultisportSessionKind.ENDURANCE
+        }
         var runKind = state.runKind
         for ((word, value) in RUN_KIND_WORDS) {
-            if (Regex("\\b${Regex.escape(word)}").containsMatchIn(flat)) {
+            if (!multi && Regex("\\b${Regex.escape(word)}").containsMatchIn(flat)) {
                 runKind = value
                 // Un type de course porte sa discipline : la course devient le souhait.
                 kind = SessionKind.RUN
@@ -303,7 +325,8 @@ object SessionOnDemandConversation {
             }
         }
         if (kind != SessionKind.RUN) runKind = null
-        if (kind == SessionKind.RUN) focus = null
+        if (kind?.sport != "strength") focus = null
+        if (!multi) multisportKind = null
         // Matériel de séance : cumulatif sur la conversation, borné au poids du corps
         // sur demande explicite (le changement prime sur l'acquis).
         var sessionEquipment = state.sessionEquipment
@@ -312,7 +335,7 @@ object SessionOnDemandConversation {
             if (Regex("\\b${Regex.escape(word)}\\b").containsMatchIn(flat)) sessionEquipment += ids
         }
 
-        return OnDemandConversationState(kind, minutes, fullEquipment, excluded, null, state.startedAt, gymSetup, focus, sessionEquipment, runKind)
+        return OnDemandConversationState(kind, minutes, fullEquipment, excluded, null, state.startedAt, gymSetup, focus, sessionEquipment, runKind, multisportKind)
     }
 
     /** Rendu intégral : blocs, exercices, doses, repos, charges avec provenance, allures, retours au calme. */

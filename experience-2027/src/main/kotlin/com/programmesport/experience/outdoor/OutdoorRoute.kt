@@ -43,6 +43,7 @@ data class OutdoorInputs(
     val tracking: Boolean = false,
     val progress: OutdoorRouteProgress? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
+    val planReading: com.programmesport.outing.OutdoorUse.Plan? = null,
 )
 
 enum class StatusTone { INFO, WARNING, DONE }
@@ -102,16 +103,14 @@ object OutdoorScenes {
         val legs = i.legs.map { leg(it) }
         if (r == null) return OutdoorRouteScene("Choisissez votre horizon.", "Une boucle près de vous, une traversée ou un trek par étapes.",
             emptyList(), statuses, legs, null, live(i), null, CAUTION)
+        val reading = i.planReading
         val facts = buildList {
             add(RouteFact("Distance", km(r.distanceM), r.requestedDistanceM?.takeIf { abs(it - r.distanceM) > it * 0.05 }?.let { "demandée : ${km(it)}" }))
-            add(ascentFact(r, profile))
-            add(RouteFact("Durée", r.durationEstimateSeconds?.let { HumanDuration.seconds(it.toLong()) } ?: "non estimée",
-                when {
-                    r.durationEstimateSeconds == null -> "estimation indisponible ; voir les limites du calcul"
-                    r.travel == TravelMode.WALK && r.notes.any { it.startsWith("Durée indicative de marche :") } -> "indicative, distance et montée ; voir les hypothèses"
-                    r.travel == TravelMode.WALK -> "estimation enregistrée ; méthode non documentée, à recalculer"
-                    else -> "repère d’allure ou vitesse, hors difficulté et pauses"
-                }))
+            add(reading?.ascent?.value?.let { RouteFact("Dénivelé +", "${it.roundToInt()} m", reading.ascent.textFr) } ?: ascentFact(r, profile))
+            val seconds = if (reading != null) reading.duration.value else r.durationEstimateSeconds?.toDouble()
+            add(RouteFact("Durée", seconds?.let { HumanDuration.seconds(it.toLong()) } ?: "non estimée",
+                reading?.duration?.textFr ?: "Estimation enregistrée ; voir les limites du calcul."))
+
             r.trailShare?.let { add(RouteFact("Chemins", "${(it * 100).roundToInt()} %", "part connue de la source")) }
             r.repeatedDistanceM?.takeIf { it > 0 }?.let { add(RouteFact("Parcouru deux fois", km(it), "aller et retour sur le même tracé")) }
         }

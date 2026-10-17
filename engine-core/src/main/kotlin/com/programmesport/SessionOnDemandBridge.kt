@@ -84,8 +84,9 @@ object SessionOnDemandBridge {
         focus: SessionFocus? = null,
         sessionEquipment: Set<String> = emptySet(),
         runKind: RunSessionsOnDemand.Kind? = null,
+        multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
     ) = SessionOnDemandRequest(kind = kind, minutes = minutes, bodyweightOnly = bodyweightOnly,
-        excludedSports = excludedSports, at = at, gymSetup = gymSetup, focus = focus, sessionEquipment = sessionEquipment, runKind = runKind)
+        excludedSports = excludedSports, at = at, gymSetup = gymSetup, focus = focus, sessionEquipment = sessionEquipment, runKind = runKind, multisportKind = multisportKind)
 
     /** Consulte le moteur. Ne copie pas la proposition dans le journal. */
     fun propose(

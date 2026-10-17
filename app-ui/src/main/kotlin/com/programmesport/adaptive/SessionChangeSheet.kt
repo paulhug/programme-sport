@@ -36,6 +36,7 @@ import com.programmesport.Pack
 import com.programmesport.Session
 import com.programmesport.SessionFocus
 import com.programmesport.RunSessionsOnDemand
+import com.programmesport.MultisportOnDemand
 import com.programmesport.SessionKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +66,7 @@ internal fun SessionChangeSheetContent(
     var withoutGear by remember { mutableStateOf(if (initialState?.sessionEquipment?.isNotEmpty() == true) false else initialState?.fullEquipment?.let { !it } ?: bodyweightOnly) }
     var focus by remember { mutableStateOf(initialState?.focus) }
     var runKind by remember { mutableStateOf(initialState?.runKind) }
+    var multisportKind by remember { mutableStateOf(initialState?.multisportKind) }
     var sessionGear by remember { mutableStateOf(initialState?.gymSetup == true || initialState?.sessionEquipment?.isNotEmpty() == true) }
     var otherGear by remember { mutableStateOf(false) }
     var selectedGear by remember { mutableStateOf(if (initialState?.sessionEquipment?.isNotEmpty() == true) initialState.sessionEquipment else if (initialState?.gymSetup == true) facts.storedEquipment.filter { it.confirmed }.map { it.id }.toSet() else emptySet<String>()) }
@@ -94,8 +96,8 @@ internal fun SessionChangeSheetContent(
         job = scope.launch {
             try {
                 val result = withContext(Dispatchers.Default) {
-                    if (selected.sessionEquipmentIds != null || selected.excludedSports.isNotEmpty() || selected.focus != null || selected.runKind != null) {
-                        SessionChange.consult(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly, selected.sessionEquipmentIds, selected.excludedSports, selected.focus, selected.runKind)
+                    if (selected.sessionEquipmentIds != null || selected.excludedSports.isNotEmpty() || selected.focus != null || selected.runKind != null || selected.multisportKind != null) {
+                        SessionChange.consult(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly, selected.sessionEquipmentIds, selected.excludedSports, selected.focus, selected.runKind, selected.multisportKind)
                     } else propose(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly)
                 }
                 controller.receive(token, selected, Result.success(result))
@@ -113,7 +115,7 @@ internal fun SessionChangeSheetContent(
         val initialMinutes = initial?.minutes
         if (initialKind != null && initialMinutes != null) {
             launchDemand(SessionDemand(initialKind, initialMinutes, withoutGear,
-                if (sessionGear) selectedGear else null, initial?.excludedSports.orEmpty(), initial?.focus, initial?.runKind))
+                if (sessionGear) selectedGear else null, initial?.excludedSports.orEmpty(), initial?.focus, initial?.runKind, initial?.multisportKind))
         }
     }
 
@@ -149,6 +151,7 @@ internal fun SessionChangeSheetContent(
                     selected = item.id == sportId,
                     onClick = {
                         if (!item.enabled) return@FilterChip
+                        if (sportId != item.id) { focus = null; runKind = null; multisportKind = null }
                         sportId = item.id
                         kindName = item.kinds.singleOrNull()?.name
                         dropPending()
@@ -209,6 +212,18 @@ internal fun SessionChangeSheetContent(
                         label = { Text(candidate.label) },
                         modifier = Modifier.testTag("session-change-run-${candidate.name}"),
                     )
+                }
+            }
+        }
+        if (kind in setOf(SessionKind.WALK, SessionKind.RUCK, SessionKind.BIKE, SessionKind.SWIM)) {
+            Text("Type de séance", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MultisportOnDemand.MultisportSessionKind.entries.filter {
+                    it != MultisportOnDemand.MultisportSessionKind.HILLY_WALK || kind in setOf(SessionKind.WALK, SessionKind.RUCK)
+                }.forEach { candidate ->
+                    FilterChip(selected = (multisportKind ?: MultisportOnDemand.MultisportSessionKind.ENDURANCE) == candidate,
+                        onClick = { multisportKind = candidate; dropPending() }, label = { Text(candidate.label) },
+                        modifier = Modifier.testTag("session-change-multi-${candidate.name}"))
                 }
             }
         }
@@ -275,7 +290,7 @@ internal fun SessionChangeSheetContent(
             Text("Cochez uniquement les équipements disponibles pour cette séance. Le profil reste inchangé ; les charges seront saisies après réalisation.")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pack.equipment.filter { otherGear || it.id in selectedGear ||
-                    it.id in setOf("lat_machine", "cable", "chest_press_machine", "leg_press_machine", "leg_curl_machine", "dumbbells", "bench", "pullbar")
+                    it.id in setOf("lat_machine", "cable", "chest_press_machine", "leg_press_machine", "leg_curl_machine", "dumbbells", "bench", "pullbar", "bike", "pool")
                 }.forEach { gear ->
                     FilterChip(
                         selected = gear.id in selectedGear,
@@ -299,7 +314,7 @@ internal fun SessionChangeSheetContent(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, withoutGear, if (sessionGear) selectedGear else null, initialState?.excludedSports.orEmpty() - kind.sport, if (kind.sport == "strength") focus else null, if (kind == SessionKind.RUN) runKind else null) else null
+        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, withoutGear, if (sessionGear) selectedGear else null, initialState?.excludedSports.orEmpty() - kind.sport, if (kind.sport == "strength") focus else null, if (kind == SessionKind.RUN) runKind else null, if (kind in setOf(SessionKind.WALK, SessionKind.RUCK, SessionKind.BIKE, SessionKind.SWIM)) multisportKind else null) else null
         Button(
             onClick = {
                 val selected = demand ?: return@Button

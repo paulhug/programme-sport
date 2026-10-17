@@ -65,6 +65,13 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         mutate { PlannerState() }
     }
 
+    /** G49 reads the selected immutable route off main; a stale read cannot replace current selection. */
+    suspend fun selectedPlanReading(): Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>? {
+        val route = synchronized(publicationBoundary) { mutableState.value.selected } ?: return null
+        val reading = withContext(Dispatchers.Default) { com.programmesport.outing.OutdoorUse.plan(route) }
+        return synchronized(publicationBoundary) { (route to reading).takeIf { mutableState.value.selected == route } }
+    }
+
     fun select(route: RunningRoute) {
         mutate { s ->
             s.routes.firstOrNull { it.id == route.id }?.let { s.copy(selected = it) } ?: s

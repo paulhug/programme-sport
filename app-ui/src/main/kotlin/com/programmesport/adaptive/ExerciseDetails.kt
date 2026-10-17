@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import com.programmesport.*
 import kotlin.math.*
 import kotlinx.coroutines.delay
@@ -84,15 +86,17 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
 fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null,
                          /** Famille 12 : catalogue, étape de la séance d'où l'on vient (sa dose) et journal (étape d'apprentissage). */
                          pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(), onBack: () -> Unit) {
+    val readingScroll = rememberScrollState()
+    var viewportTop by remember { mutableStateOf(0f) }
     val uri = LocalUriHandler.current
     val catalogue = pack ?: remember { ContentPack.load() }
     Column(Modifier.fillMaxSize()) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.onGloballyPositioned { viewportTop = it.positionInRoot().y + it.size.height }) {
             TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise")) {
                 Text("← $returnLabel")
             }
         }
-        Page(e.fr, e.en) {
+        Page(e.fr, e.en, scrollState = readingScroll) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(e.level, Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
@@ -102,9 +106,15 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                 }
             }
             // Ce que la revue visuelle a admis (L-CL-22) : guide, figure rédigée, planche juste, ou rien (consignes seules).
-            if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) ExerciseExplorer2027(e.id, tempo) {
-                key(e.id) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true) } }
-            else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr) }
+            if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) key(e.id) {
+                StableGuideReading2027(readingScroll, viewportTop) {
+                    ExerciseExplorer2027(e.id, tempo) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true) }
+                }
+            } else key(e.id) {
+                ExerciseSketches[e.id]?.let { SketchCard(it, e.id, e.fr) }
+                    ?: Text("Aucune illustration admise pour cet exercice. Les consignes écrites restent la référence.", modifier = Modifier.testTag("exercise-unillustrated"))
+            }
+
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
             if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
             // Pédagogie 2027 (PEDAGOGY-2027 §8 à §10) : dose de la séance, ce que l'exercice demande (et sa carte des

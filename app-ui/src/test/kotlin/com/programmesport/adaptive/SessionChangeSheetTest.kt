@@ -44,8 +44,9 @@ class SessionChangeSheetTest {
                 )
             }
         }
-        compose.onNodeWithTag("session-change-sport-swim").assertIsNotEnabled()
-        compose.onNodeWithTag("session-change-disabled-swim")
+        compose.onNodeWithTag("session-change-sport-swim").assertIsEnabled()
+        compose.onNodeWithTag("session-change-sport-other").assertIsNotEnabled()
+        compose.onNodeWithTag("session-change-disabled-other")
             .assertTextContains("ne propose pas cette discipline", substring = true)
         compose.onNodeWithTag("session-change-sport-run").performClick()
         compose.onNodeWithTag("session-change-minutes").performTextReplacement("75")

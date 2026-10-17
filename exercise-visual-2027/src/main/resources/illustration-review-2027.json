@@ -2516,6 +2516,14 @@
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
    "reviewed": "2026-10-17"
+  },
+  "swim_freestyle": {
+   "show": "NONE",
+   "reasonFr": "Ajout Sport49B : aucune illustration produite ou admise pour le crawl. Consignes écrites uniquement.",
+   "issuesFr": [],
+   "shipped047": "not-shipped",
+   "verdict047": "MISSING",
+   "reviewed": "2026-10-17"
   }
  }
 }

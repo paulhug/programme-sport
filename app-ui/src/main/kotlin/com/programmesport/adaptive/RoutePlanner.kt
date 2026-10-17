@@ -51,6 +51,11 @@ internal fun RoutePlannerScreen(
     openSavedRouteRequest: Long = 0L,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
+    val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
+        value = controller.selectedPlanReading()
+    }
+
+    val planReading = selectedPlanReading?.takeIf { it.first == state.selected }?.second
     val offline by offlineController.state.collectAsStateWithLifecycle()
     val location = rememberOutdoorLocationSession()
     val mapControls = remember { OutdoorMapControls() }
@@ -367,6 +372,12 @@ internal fun RoutePlannerScreen(
                         )
                     }
                 }
+                val modeReading = com.programmesport.outing.OutdoorUse.modes().let { modes ->
+                    modes.firstOrNull { it.travel.name == travel && it.mode.name == mode }
+                        ?: modes.firstOrNull { it.travel.name == travel }
+                }
+                modeReading?.let { Text(it.durationFr, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("outdoor-g49-mode-reading")) }
                 Secondary("Importer un fichier GPX") {
                     importer.launch(
                         arrayOf(
@@ -473,8 +484,8 @@ internal fun RoutePlannerScreen(
             // suivi, profil-instrument dont le curseur est partagé avec la carte (inspectedRoutePoint).
             if (state.selected != null || state.segments.isNotEmpty()) {
                 val readings = outdoorReadings
-                val outdoorScene = remember(state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
-                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs, profileCalc.value)
+                val outdoorScene = remember(planReading, state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
+                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs.copy(planReading = planReading), profileCalc.value)
                 }
                 val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
                     outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }

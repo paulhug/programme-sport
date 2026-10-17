@@ -56,7 +56,7 @@ class VisualComponentsTest {
                 }
             }
         }
-        org.junit.Assert.assertEquals(pack.exercises.map { it.id }.toSet(), ExerciseSketches.keys)
+        org.junit.Assert.assertEquals(pack.exercises.filter { it.illustration.isNotBlank() }.map { it.id }.toSet(), ExerciseSketches.keys)
         for ((key, sketch) in ExerciseSketches) {
             compose.runOnIdle { id = key }
             val kind = ExerciseIllustration2027.kind(key)

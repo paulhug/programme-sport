@@ -2802,11 +2802,12 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
     }
     val pack = ContentPack.load()
     return pack.exercises
+        .filter { it.illustration.isNotBlank() } // No drawing declared: keep written guidance, never invent a legacy pose.
         .associate { exercise ->
             val d =
                 if (exercise.illustration == "legacy") base.getValue(exercise.id)
                 else drawings.getValue(exercise.illustration)
             exercise.id to d
         }
-        .also { check(it.size == pack.exercises.size) }
+        .also { check(it.size == pack.exercises.count { exercise -> exercise.illustration.isNotBlank() }) }
 }
