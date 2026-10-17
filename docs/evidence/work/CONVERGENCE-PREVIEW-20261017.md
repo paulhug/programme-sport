@@ -47,3 +47,7 @@ Qualification élargie avec AAR Samsung, régressions Outdoor et lint Preview en
 Sources préparées localement depuis des blobs GitHub vérifiés, snapshot de compilation incomplet en historique Git : le contrôle d'historique complet appartient à la CI distante sur checkout complet. Le SHA du snapshot local n'est jamais présenté comme celui d'une APK.
 
 Une fois la qualification acquise : figer la candidate, avancer la version au-delà de 0.47.0/57, publier les preuves, relire les HEAD, intégrer sur Samsung sans force-push et lancer build-preview.yml sur cette branche avec source_ref égal au HEAD exact, diagnostic=none, publish_release=false. La signature reste subordonnée aux gates de la chaîne historique et à la clé Preview existante. Aucune Release publique.
+
+## Livraison partenaire arrivée après gel du périmètre
+
+Cursor #91 `cursor/health-backfill-bf5f`, SHA `7578a941235cfac5e328ff0ca63bf1e015caad7e`, relue le 17 octobre : rattrapage par tranches après longue absence. Auteur : 25 tests JVM HealthSync et compilations avec/sans SDK ; aucun parcours Room/Robolectric/SQLCipher/ART/Galaxy de ce rattrapage, centre de synchronisation pas encore raccordé aux nouvelles phrases. Hors de cette Preview figée ; elle ne bloque pas la livraison. La consultation multi-années de #87 est incluse ; l'ouverture automatique reste bornée à 28 jours, et ne prétend pas rattraper toute une absence ancienne. Aucune donnée manquante n'est inventée.

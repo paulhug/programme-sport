@@ -119,26 +119,33 @@ class AnatomyMediaV2Test {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(pack.exercises.single { it.id == exerciseId }.fr, style = MaterialTheme.typography.titleLarge)
-                            key(exerciseId) { SketchCard(ExerciseSketches.getValue(exerciseId)) }
+                            key(exerciseId) { SketchCard(ExerciseSketches.getValue(exerciseId), exerciseId, pack.exercises.single { it.id == exerciseId }.fr) }
                         }
                     }
                 }
             }
         }
-        // Pull-up variants inherit the authored top pose; review their native renders too.
-        val representatives = listOf("squat", "pushup", "pullup", "chinup", "neutral_pullup",
-            "chest_bar", "leg_press", "handstand")
+        // The reviewed register owns admission. Withdrawn variants retain text, never an inherited picture.
+        val representatives = listOf("pullup", "chinup", "leg_press", "handstand",
+            "squat", "run", "reverse_lunge", "front_plank", "cossack")
         for (id in representatives) {
             compose.runOnIdle { exerciseId = id }
             val sketch = ExerciseSketches.getValue(id)
             for (index in 0..1) {
                 compose.onNodeWithTag("sketch-phase-$index").performScrollTo().performClick().assertIsSelected()
                 compose.onNodeWithTag("sketch-caption").assertTextContains(sketch.sequence[index].text, substring = true)
-                compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
-                capture("exercise-$id-phase-${index + 1}-light", "exercise-sketch")
+                if (ExerciseIllustration2027.kind(id) in setOf(IllustrationKind.AUTHORED, IllustrationKind.LEGACY)) {
+                    compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
+                    capture("exercise-$id-phase-${index + 1}-light", "exercise-sketch")
+                } else {
+                    compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
+                    compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+                }
             }
             compose.runOnIdle { dark = true }
-            capture("exercise-$id-phase-2-dark", "exercise-sketch")
+            if (ExerciseIllustration2027.kind(id) in setOf(IllustrationKind.AUTHORED, IllustrationKind.LEGACY))
+                capture("exercise-$id-phase-2-dark", "exercise-sketch")
+            else compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
             compose.runOnIdle { dark = false }
         }
         compose.onNodeWithText("Animer les positions").performScrollTo().assertIsNotEnabled()

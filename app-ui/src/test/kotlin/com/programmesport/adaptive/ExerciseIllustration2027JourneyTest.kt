@@ -147,4 +147,12 @@ class ExerciseIllustration2027JourneyTest {
         compose.waitForIdle()
         compose.onAllNodes(hasContentDescription("redessinée depuis la planche", substring = true)).assertCountEquals(0)
     }
+    @Test fun aWithdrawnGuideCannotReappearThroughTheFullDetailOrThePrototypeEntry() {
+        val pack=ContentPack.load()
+        val e=pack.exercises.first {it.id=="pullup"}
+        compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
+        compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
+        compose.onAllNodesWithTag("explorer-guide").assertCountEquals(0)
+        compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+    }
 }

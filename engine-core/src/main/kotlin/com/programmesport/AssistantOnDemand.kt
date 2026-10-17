@@ -14,7 +14,7 @@ object AssistantOnDemand {
         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
         if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null
-        val explicit = Regex("\\b(seance|full body|footing|haut du corps|bas du corps|poussee|tirage|renforcement general|musculation|muscu|courir|entrainement)\\b").containsMatchIn(flat) &&
+        val explicit = Regex("\\b(seance|full body|footing|haut du corps|bas du corps|poussee|tirage|renforcement general|musculation|muscu|entrainement)\\b").containsMatchIn(flat) &&
             Regex("\\b(veux|voudrais|prepare|preparer|propose|proposer|faire|fais|svp|plait)\\b").containsMatchIn(flat)
         val last = previous.lastOrNull()?.actions?.firstOrNull { it.kind == AssistantActions.OPEN_ON_DEMAND }
             ?.let { decode(it.target) }

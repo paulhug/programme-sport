@@ -81,12 +81,12 @@ class GlobalSearchIntegrationJourneyTest {
         compose.awaitOrDump("carte du parcours") {
             vm.routeController.state.value.selected?.id==route.id &&
                 compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isEmpty() &&
-                compose.onAllNodesWithTag("outdoor-shell").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithTag("outdoor-map-screen").fetchSemanticsNodes().isNotEmpty()
         }
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
         compose.awaitOrDump("même résultat de recherche") {
             compose.onAllNodesWithTag("global-search-hit-route-${route.id}").fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodesWithTag("outdoor-shell").fetchSemanticsNodes().isEmpty()
+                compose.onAllNodesWithTag("outdoor-map-screen").fetchSemanticsNodes().isEmpty()
         }
         assertEquals("contre-test",vm.globalSearchContext.query)
         assertTrue(vm.globalSearchContext.personal)

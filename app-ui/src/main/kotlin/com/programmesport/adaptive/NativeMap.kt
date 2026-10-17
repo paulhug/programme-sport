@@ -464,6 +464,10 @@ internal fun NativeRouteMap(
         ) {
             Text("Topo 25 · ouvrir chez IGN ↗")
         }
+        TextButton({uri.openUri(if (!local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright" else "https://cartes.gouv.fr")},
+            Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
+            Text(if (!local && layer == MapLayer.OSM) "Crédits OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
+        }
         if (alternatives.size > 1) {
             FilterChip(
                 showAll,
@@ -610,7 +614,7 @@ internal fun NativeRouteMap(
         onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={} } }
     }
     if (bare && controls?.options == true) {
-        ModalBottomSheet(onDismissRequest = { controls.options=false }) {
+        ModalBottomSheet(onDismissRequest = { controls.options=false }, sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Text("Carte et position", style=MaterialTheme.typography.titleLarge)
                 MapOptionsTop()

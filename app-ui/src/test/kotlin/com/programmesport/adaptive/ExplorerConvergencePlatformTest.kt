@@ -82,7 +82,7 @@ class ExplorerConvergencePlatformTest {
     }
     @Test
     @Config(qualifiers="fr-rFR-w600dp-h891dp")
-    fun fiveGuidesKeepActionSemanticsAndTouchTargetsAtThreeFontScalesInBothThemes() {
+    fun admittedGuidesAndWithdrawalsKeepActionSemanticsAtThreeFontScalesInBothThemes() {
         var id by mutableStateOf("bench");var scale by mutableFloatStateOf(1f);var dark by mutableStateOf(false);var width by mutableIntStateOf(280)
         val pack=ContentPack.load()
         compose.setContent {
@@ -96,7 +96,18 @@ class ExplorerConvergencePlatformTest {
         val heapStart=Runtime.getRuntime().let { it.totalMemory()-it.freeMemory() }
         for(theme in listOf(false,true)) for(font in listOf(1f,1.5f,2f)) for(viewport in listOf(280,600)) for(guide in listOf("bench","pushup","back_squat","deadlift","pullup")) {
             val started=System.nanoTime()
-            compose.runOnIdle { id=guide;scale=font;dark=theme;width=viewport };ready()
+            compose.runOnIdle { id=guide;scale=font;dark=theme;width=viewport }
+            if (ExerciseIllustration2027.kind(guide) != IllustrationKind.GUIDE) {
+                compose.onNodeWithTag("exercise-explorer").assertDoesNotExist()
+                compose.onNodeWithTag("m3d-entry").assertDoesNotExist()
+                compose.onNodeWithTag("sketch-phase-1").performScrollTo().assertHasClickAction()
+                if (ExerciseIllustration2027.kind(guide) == IllustrationKind.NONE) {
+                    compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
+                    compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+                } else compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
+                continue
+            }
+            ready()
             println("CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms="+(System.nanoTime()-started)/1_000_000+" guide=$guide font=$font dark=$theme width=$viewport")
             for(tag in listOf("exercise-explorer-previous","exercise-explorer-play","exercise-explorer-next")) {
                 val node=compose.onNodeWithTag(tag).performScrollTo().assertHasClickAction().assertIsDisplayed().fetchSemanticsNode()

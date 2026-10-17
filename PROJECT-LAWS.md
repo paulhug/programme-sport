@@ -12,6 +12,8 @@ Hiérarchie : instruction utilisateur récente → lois de garanties ci-présent
 
 ## Répartition Experience 2027 — mandat actuel
 
+**Instruction explicite du propriétaire, 17 octobre 2026 : Work reprend la responsabilité exclusive de l'intégration finale Android, de la qualification consolidée et de la production des APK Preview.** Cette décision supersède la cessation Work et le transfert de l'intégration finale à Cursor du 12 octobre. Cursor reste développeur Android spécialisé, Claude propriétaire de l'Experience, Mistral du moteur Sport et Grok du moteur Outdoor. Le chantier de convergence part du socle vérifié #88, admet le raccord final #86 et les ports qualifiés, sur une branche Work indépendante, avant intégration autorisée sur Samsung et signature par sa chaîne historique. Le mandat précis et les preuves courantes sont dans HANDOFF et la PR #90 ; les états datés plus anciens restent historiques.
+
 Claude porte Anatomy Visual Renderer, Exercise Visuals, pédagogie, Experience Layer/UX/motion/Today, bibliothèque éditoriale/citations, direction visuelle et architecture interactive. Work porte Android/Compose réel, Samsung/HC, sécurité, SQLCipher/stockage/migrations, MapLibre/gestes/GPS/offline, performance, tests/CI/build/APK et intégration finale. [Mandat opérationnel](docs/WORK-PLATFORM-2027.md).
 
 **Instruction du propriétaire du 11 octobre 2026 : Work devient intégrateur et responsable qualité exclusif.** Il n'initie plus de grand chantier fonctionnel indépendant. Ses modifications fonctionnelles sont limitées aux raccordements et défauts transversaux ; les défauts internes des moteurs reviennent à leurs propriétaires. Préserver et documenter les développements partiels avant transfert. Claude conserve ses responsabilités jusqu'à redistribution explicite. [Périmètre et rythme](docs/WORK-INTEGRATOR-2027.md).
@@ -83,3 +85,4 @@ Pause/reprise conserve identité, horloges et réalisé sans résultats fictifs.
 Seules garanties et capacités ont autorité de conservation. Figma/Samsung sont des inspirations, les mannequins géométriques un état intermédiaire, Garmin propriétaire n’est pas prioritaire. Garder Work, prendre Claude ou combiner selon le gain réel ; jamais selon l’auteur ou la date. Branches séparées, revue sélective en lecture seule avant future candidate modifiée.
 
 Toute nouvelle loi permanente s’inscrit ici ; état et arbitrages ailleurs. [Archive intégrale et audit des anciennes règles](docs/archive/pre-experience-2027/README.md). Les gel/quotas/solutions de cycles antérieurs sont **SUPERSEDED** comme instructions actuelles ; les preuves datées restent intactes.
+

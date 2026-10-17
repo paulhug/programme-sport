@@ -970,7 +970,7 @@ internal fun RoutePlannerScreen(
                 onPrimary={plannerOpen=true;outdoorSheet=OutdoorSheet.HALF},
                 primaryFr=if(pickOnMap) null else "Tracer un parcours",
                 notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
-                    if(pickOnMap) OutdoorNotice2027("Touchez la carte pour placer le point", "Annuler", {pickOnMap=false;plannerOpen=true})
+                    if(pickOnMap) OutdoorNotice2027("Touchez la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
                     else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
                     else OutdoorNotice2027("Fond de carte désactivé", "Afficher", {online=true})
                 }) else null,
