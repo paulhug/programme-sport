@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantTurnPlannerTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-10-17T14:08:27.922Z" hostname="5dff5ebbd7ba" time="0.24">
+  <properties/>
+  <testcase name="sans seance compatible, aucun bouton n ouvre un ecran vide" classname="com.programmesport.AssistantTurnPlannerTest" time="0.089"/>
+  <testcase name="une salutation ne sollicite aucun calcul" classname="com.programmesport.AssistantTurnPlannerTest" time="0.003"/>
+  <testcase name="une seance qui prepare un objectif n est pas une course de cette distance" classname="com.programmesport.AssistantTurnPlannerTest" time="0.008"/>
+  <testcase name="hanche et epaule, la contrainte entiere part au moteur" classname="com.programmesport.AssistantTurnPlannerTest" time="0.013"/>
+  <testcase name="un objectif declare est compris, chiffre par le moteur, et jamais enregistre seul" classname="com.programmesport.AssistantTurnPlannerTest" time="0.006"/>
+  <testcase name="adapte ma seance exploite les contraintes du profil" classname="com.programmesport.AssistantTurnPlannerTest" time="0.007"/>
+  <testcase name="sans aucun objectif, le moteur demande distance et chrono au lieu d inventer" classname="com.programmesport.AssistantTurnPlannerTest" time="0.002"/>
+  <testcase name="la seance est decrite avec ses allures et ses blocs" classname="com.programmesport.AssistantTurnPlannerTest" time="0.001"/>
+  <testcase name="un objectif annonce s enregistre une fois, quelle que soit la formulation" classname="com.programmesport.AssistantTurnPlannerTest" time="0.021"/>
+  <testcase name="les faits parlent comme un coach, pas comme une mecanique" classname="com.programmesport.AssistantTurnPlannerTest" time="0.027"/>
+  <testcase name="la fatigue et le temps disponible deviennent des contraintes du moteur" classname="com.programmesport.AssistantTurnPlannerTest" time="0.002"/>
+  <testcase name="le profil envoye au modele est lisible" classname="com.programmesport.AssistantTurnPlannerTest" time="0.009"/>
+  <testcase name="un plan sans objectif dans la conversation prend l objectif unique du journal" classname="com.programmesport.AssistantTurnPlannerTest" time="0.003"/>
+  <testcase name="un accord bref execute la proposition precedente" classname="com.programmesport.AssistantTurnPlannerTest" time="0.0"/>
+  <testcase name="un oui sans proposition precedente n est pas une confirmation" classname="com.programmesport.AssistantTurnPlannerTest" time="0.005"/>
+  <testcase name="apres un objectif annonce, un oui prepare le plan" classname="com.programmesport.AssistantTurnPlannerTest" time="0.002"/>
+  <testcase name="alors designe l objectif du tour precedent, sous plusieurs formulations" classname="com.programmesport.AssistantTurnPlannerTest" time="0.016"/>
+  <testcase name="demain se calcule pour demain et le dit" classname="com.programmesport.AssistantTurnPlannerTest" time="0.003"/>
+  <testcase name="une douleur de hanche ouverte bloque la course, et le moteur le dit" classname="com.programmesport.AssistantTurnPlannerTest" time="0.002"/>
+  <testcase name="une question de fond sportive ne recoit plus de bilan proactif ni de plan" classname="com.programmesport.AssistantTurnPlannerTest" time="0.003"/>
+  <testcase name="aucun objectif n est cree d une question sur une performance" classname="com.programmesport.AssistantTurnPlannerTest" time="0.002"/>
+  <testcase name="la seance du jour vient du moteur et tient compte du profil" classname="com.programmesport.AssistantTurnPlannerTest" time="0.006"/>
+  <testcase name="l assistant dit clairement son acces aux donnees sans refourguer un programme" classname="com.programmesport.AssistantTurnPlannerTest" time="0.005"/>
+  <testcase name="le calcul est celui du moteur, sous toutes ses formes" classname="com.programmesport.AssistantTurnPlannerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

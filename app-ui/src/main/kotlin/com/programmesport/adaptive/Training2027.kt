@@ -142,7 +142,8 @@ internal fun TrainingLive2027(
     // La série en cours de réglage : survit à la rotation, repart de la cible à chaque nouvelle série.
     val work = focus as? Focus.Work
     val draftKey = work?.let { "${it.step.id}:${it.ordinal}:${scene.lastSet?.result?.id}" } ?: "none"
-    var draft by rememberSaveable(draftKey, saver = draftSaver(work?.draft)) { mutableStateOf(work?.draft) }
+    val seed = work?.draft?.resolveEquipment(inventory)
+    var draft by rememberSaveable(draftKey, saver = draftSaver(seed)) { mutableStateOf(seed) }
 
     // Texte agrandi : l'en-tête et le rail défilent avec la séance ; seule l'action principale reste fixe
     // (sinon, à 200 % sur 360 dp, ils occupaient tout l'écran et la série n'avait plus de place).
@@ -214,7 +215,7 @@ private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any
             (v[0] as Int?)?.let { x = x.withReps(it) }
             (v[1] as Int?)?.let { x = x.withSeconds(it) }
             (v[2] as Double?)?.let { x = x.withDistance(it) }
-            (v[3] as Double?)?.let { if (it != s.load.kg) x = x.withLoad(it) }
+            x = x.copy(load = x.load.copy(kg = v[3] as Double?))
             x.copy(rir = v[4] as Int?, rpe = v[5] as Double?, technique = v[6] as Boolean?, context = v[7] as String, realRest = v[8] as Int?)
         } ?: seed
         mutableStateOf(d)
@@ -472,6 +473,22 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                     hint = d.targetDistanceM?.takeIf { it != m }?.let { "cible ${Prescriptions.distanceFr(it)}" })
             }
             if (d.loadAdjustable) {
+                var enteredKg by remember(d.stepId, d.ordinal, d.load.kg) {
+                    mutableStateOf(d.load.kg?.let { com.programmesport.number(it) } ?: "")
+                }
+                androidx.compose.material3.OutlinedTextField(
+                    value = enteredKg,
+                    onValueChange = { raw ->
+                        enteredKg = raw
+                        val kg = raw.trim().replace(',', '.').toDoubleOrNull()
+                        change(d.copy(load = d.load.copy(kg = kg), loadFromPrevious = false))
+                    },
+                    label = { Text("Charge réellement utilisée (kg)") },
+                    supportingText = { Text(Prescriptions.loadParts(d.load).second ?: "Poids de l’objet utilisé") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("training-load-input"),
+                )
                 val down = LoadSteps.next(d.load, inventory, up = false)
                 val up = LoadSteps.next(d.load, inventory, up = true)
                 val (amount, convention) = Prescriptions.loadParts(d.load)

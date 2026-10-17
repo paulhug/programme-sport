@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FirstPullupAssessmentUiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-17T14:00:05.671Z" hostname="5dff5ebbd7ba" time="6.493">
+  <properties/>
+  <testcase name="widerGripWithoutCentimetersStartsAnEmptySubmaximalSession" classname="com.programmesport.adaptive.FirstPullupAssessmentUiTest" time="5.737"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

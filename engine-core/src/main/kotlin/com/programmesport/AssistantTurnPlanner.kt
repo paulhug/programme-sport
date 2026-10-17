@@ -73,6 +73,7 @@ object AssistantActions {
     const val REVIEW = "review"
     const val OPEN_GOAL = "open_goal"
     const val OPEN_COACH = "open_coach"
+    const val OPEN_ON_DEMAND = "open_on_demand"
     const val OPEN_PROGRAM = "open_program"
     const val OPEN_ACTIVITY = "open_activity"
     const val OPEN_OBSERVATION = "open_observation"
@@ -81,7 +82,7 @@ object AssistantActions {
     const val ASK = "ask"
     const val CONFIGURE = "configure"
     val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
-    val kinds = setOf(REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
+    val kinds = setOf(REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)
@@ -152,7 +153,8 @@ object AssistantTurnPlanner {
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn> = emptyList()): AssistantTurnPlan {
         require(text.isNotBlank() && text.length <= 4000)
-        val planned = relevance(decide(text, world, previous), text, world, previous)
+        val planned = AssistantOnDemand.plan(text, world, previous)
+            ?: relevance(decide(text, world, previous), text, world, previous)
         // Un recalibrage en cours survit à un message qui parle d'autre chose : la série suivante
         // reprendra là où elle en était. Un message court qu'on n'a pas su lire est redemandé.
         val ongoing = previous.lastOrNull()?.recalibration?.takeIf { !it.done }

@@ -8,7 +8,7 @@ object ResultValidation {
             r.step.isNotBlank() &&
             r.exercise.isNotBlank() &&
             r.ordinal > 0 &&
-            r.load.valid() &&
+            r.load.valid() && r.load.kind != LoadKind.EQUIPMENT_UNKNOWN &&
             dose.isNotEmpty() &&
             dose.all { it.isFinite() && it > 0 } &&
             (r.rir == null || r.rir in 0..10) &&

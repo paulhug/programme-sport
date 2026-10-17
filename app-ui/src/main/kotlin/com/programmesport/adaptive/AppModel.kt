@@ -860,6 +860,33 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onSaved()
         }
 
+    /** First submaximal assessment uses the ordinary session journal, never a maximal score. */
+    internal fun startFirstAssessment(
+        shown: Plan,
+        grip: FirstAssessment.GripWidth,
+        technique: FirstAssessment.DeclaredTechnique,
+        barConfirmed: Boolean,
+        onError: (String) -> Unit = {},
+        onSaved: () -> Unit = {},
+    ) = run(onError) {
+        require(barConfirmed) { "Confirmez la barre disponible pour cette séance." }
+        val snapshot = Snapshot(repo.current(), true)
+        val input = snapshot.input(pack)
+        val sessionClock = activeSession.runtime.clock.now()
+        val now = sessionClock.wall
+        val report = FirstAssessment.build(pack, input.copy(equipment = input.equipment.map {
+            if (it.id == "pullbar") it.copy(confirmed = true) else it
+        }), now, grip, technique)
+        val approved = requireNotNull(report.plan) { report.blockers.joinToString("\n") }
+        require(approved == shown) { "Le contexte a changé. Consultez à nouveau la première évaluation." }
+        val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
+        val decision = Decision(UUID.randomUUID().toString(), now, approved.id,
+            listOf("Première évaluation sous-maximale démarrée explicitement ; aucun score maximal créé."), applied = true)
+        repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+        if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
+        onSaved()
+    }
+
     private val onDemandGate = OnDemandStartGate()
 
     /**

@@ -61,14 +61,22 @@ data class SessionOnDemandRequest(
     val minutes: Int? = null,
     /** Filtre explicite « sans matériel » demandé par l'utilisateur. */
     val bodyweightOnly: Boolean = false,
+    /** Composition avec matériel demandée explicitement ; seuls les équipements confirmés dans Input sont utilisables. */
+    val gymSetup: Boolean = false,
     /** Disciplines que l'utilisateur refuse explicitement de pratiquer aujourd'hui. */
     val excludedSports: Set<String> = emptySet(),
     val at: Long,
 ) {
+    /** Compatibility for existing hosts using the pre-46 positional constructor. */
+    constructor(kind: SessionKind, minutes: Int?, bodyweightOnly: Boolean, excludedSports: Set<String>, at: Long)
+        : this(kind, minutes, bodyweightOnly, false, excludedSports, at)
+
     fun valid(): Boolean =
-        (minutes == null || minutes in 10..180) && kind.sport !in excludedSports
+        (minutes == null || minutes in 10..180) && kind.sport !in excludedSports &&
+            !(bodyweightOnly && gymSetup)
 }
 
+@kotlinx.serialization.Serializable
 enum class SessionKind(val sport: String, val label: String) {
     STRENGTH("strength", "Musculation"),
     RUN("run", "Course"),
@@ -168,7 +176,8 @@ object SessionOnDemand {
         // 1. Squelette disciplinaire : étapes réelles du catalogue, sélection fondée sur
         //    les expositions (un exercice difficile exige une référence réelle).
         val skeleton: Plan? = when (request.kind) {
-            SessionKind.STRENGTH, SessionKind.CALISTHENICS -> strengthSkeleton(pack, input, now)
+            SessionKind.STRENGTH, SessionKind.CALISTHENICS ->
+                if (request.gymSetup) gymSkeleton(strengthSkeleton(pack, input, now)) else strengthSkeleton(pack, input, now)
             SessionKind.RUN -> runTemplate(input, budget, now)
             SessionKind.MOBILITY -> pack.templates.firstOrNull { it.id == "mobility" }
         }
@@ -406,6 +415,54 @@ object SessionOnDemand {
             else "Full Body à la demande · prise de repères",
             sport = "strength",
             steps = warmup + mains + core + mobility + cooldown,
+        )
+    }
+
+    /**
+     * Socle SALLE ÉQUIPÉE (demande explicite `gymSetup`, cf. recette « Full Body,
+     * 45 minutes, salle équipée »). Le raccord confirme chaque équipement pour cette
+     * séance ; aucune disponibilité globale ne se déduit du mot « salle ». Les étapes
+     * à matériel n'entrent QUE sur cette demande explicite,
+     * jamais par défaut : sans elle, la séance sans historique reste le socle poids du
+     * corps inchangé (aucune loi affaiblie pour couvrir une recette).
+     *
+     * Ce socle ajoute, aux côtés des exercices du squelette de base : un TIRAGE à
+     * machine ou haltères (le catalogue n'a aucun tirage modéré sans matériel) et,
+     * selon l'équipement confirmé, une poussée et un travail de jambes à matériel.
+     * Toutes les étapes restent MODÉRÉES (aucune `hard`, doses prudentes 2 × 8-10,
+     * RIR explicite, repos complet) : une série ordinaire n'est pas un test maximal.
+     *
+     * CHARGES : sans exposition réalisée comparable, la charge est INCONNUE et TYPÉE
+     * par équipement ([LoadKind.EQUIPMENT_UNKNOWN], kg null, interdit comme
+     * résultat réalisé par ResultValidation) — elle est DITE inconnue dans
+     * l'instruction avec saisie possible de la charge réellement utilisée. Le 0 kg,
+     * la charge fictive et l'estimation déguisée en mesure sont exclus.
+     */
+    internal fun gymSkeleton(base: Plan?): Plan? {
+        if (base == null) return null
+        val extra = mutableListOf<Step>()
+        fun step(
+            id: String, exercise: String, sets: Int, reps: Int, rest: Int,
+            load: Load, equipment: String,
+        ) = Step(
+            id = id, exercise = exercise, block = Block.MAIN, sets = sets, reps = reps,
+            load = load, rest = rest, rir = 3,
+            instruction = "Matériel confirmé pour cette séance : charge INCONNUE — aucune exposition réalisée comparable. " +
+                "Choisissez la première charge qui laisse au moins 3 répétitions en réserve sur toutes les séries, " +
+                "et saisissez la charge réellement utilisée ; elle ne sera jamais estimée ni remplacée par 0 kg.",
+            purpose = "Prise de repères à $equipment : dose prudente, marge large, arrêt au premier changement technique.",
+        )
+        // Tirage : le catalogue n'a AUCUN tirage modéré sans matériel — la salle en offre.
+        extra += step("od-gym-pulldown", "lat_pulldown", 2, 10, 90, Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "lat_machine"), "machine")
+        extra += step("od-gym-lowrow", "low_row", 2, 10, 90, Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "cable"), "poulie")
+        // Poussée et jambes : mêmes doses prudentes que le socle corps, à matériel.
+        extra += step("od-gym-chestpress", "chest_press", 2, 10, 90, Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "chest_press_machine"), "machine")
+        extra += step("od-gym-legpress", "leg_press", 2, 10, 120, Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "leg_press_machine"), "machine")
+        extra += step("od-gym-legcurl", "leg_curl", 2, 10, 90, Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "leg_curl_machine"), "machine")
+        return base.copy(
+            id = "on-demand-full-body-gym",
+            name = "Full Body à la demande · selon le matériel confirmé",
+            steps = base.steps + extra,
         )
     }
 
@@ -762,17 +819,37 @@ object SessionOnDemand {
             if (step.reps == null) return@map step
             val exposures = ExerciseProgress.exposures(input.activities, step.exercise, now)
                 .filter { it.usual && it.techniqueKnown }
+                .filter { step.load.kind != LoadKind.EQUIPMENT_UNKNOWN || it.key.load.equipment == step.load.equipment }
             val historical = exposures
                 .filter { e -> step.reps != null && e.sets.all { it.reps != null && it.reps!! >= step.reps!! } }
                 .maxByOrNull { it.at }
             if (historical == null) {
-                notices += "${step.exercise} : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR ${step.rir ?: 3}) ; aucune performance supposée."
-                return@map step.copy(
-                    load = Load(LoadKind.BODYWEIGHT),
-                    instruction = step.instruction + " Charge : poids du corps. Aucune charge n'est présumée faute d'exposition réalisée comparable — choisissez la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, ou revenez au poids du corps dès que la technique change.",
-                )
+                return@map if (exercise.equipment.isNotEmpty()) {
+                    // Charge INCONNUE TYPÉE : l'exercice exige un équipement (salle) et sans
+                    // exposition la charge ne peut être ni connue ni estimée. Le type porte
+                    // l'équipement, le kg reste null ; l'instruction dit l'inconnue et la
+                    // saisie possible. 0 kg, une charge fictive ou une estimation déguisée
+                    // en mesure sont exclus ; le moteur n'apprendra que d'une valeur saisie.
+                    notices += "${step.exercise} : charge INCONNUE (équipement ${exercise.equipment.joinToString()}) — aucune exposition réalisée comparable ; la charge réellement utilisée sera saisie, jamais estimée ni remplacée par 0 kg."
+                    step.copy(
+                        instruction = step.instruction + " Charge : inconnue — aucune donnée initiale sur ce mouvement. Choisissez la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, puis saisissez la charge réellement utilisée.",
+                    )
+                } else {
+                    notices += "${step.exercise} : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR ${step.rir ?: 3}) ; aucune performance supposée."
+                    step.copy(
+                        load = Load(LoadKind.BODYWEIGHT),
+                        instruction = step.instruction + " Charge : poids du corps. Aucune charge n'est présumée faute d'exposition réalisée comparable — choisissez la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, ou revenez au poids du corps dès que la technique change.",
+                    )
+                }
             }
             val load = historical.key.load
+            if (step.load.kind == LoadKind.EQUIPMENT_UNKNOWN && input.equipment.none { it.allows(load) }) {
+                // A past performance proves what was lifted then, not which masses are available here.
+                // Keep the engine's transient prescription rather than invent inventory or block a first visit.
+                val reminder = "${step.exercise} : dernière charge observée ${load.label()}, mais cette masse n'est pas confirmée dans le matériel disponible aujourd'hui. Choisissez et saisissez la charge réellement utilisée."
+                notices += reminder
+                return@map step.copy(instruction = step.instruction + " " + reminder)
+            }
             notices += "${step.exercise} : charge reprise de votre dernière exposition réalisée comparable (${load.label()}${step.reps?.let { r -> " pour $r répétitions et plus" } ?: ""}). Ajustez à la baisse dès que la marge disparaît."
             step.copy(
                 load = load,
