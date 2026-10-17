@@ -1,0 +1,56 @@
+{
+  "id": "bear_crawl",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 88,
+      "neck": 0,
+      "near": {
+        "hip": 95,
+        "knee": 110,
+        "ankle": 0,
+        "shoulder": 88,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 88,
+      "neck": 0,
+      "near": {
+        "hip": 125,
+        "knee": 125,
+        "ankle": -45,
+        "shoulder": 88,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 95,
+        "knee": 110,
+        "ankle": 0,
+        "shoulder": 105,
+        "elbow": 15,
+        "wrist": 55
+      },
+      "contacts": [
+        "near_hand",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : à quatre pattes sur les mains et la pointe des pieds, genoux décollés de quelques centimètres, dos plat ; Geste : petit pas du pied proche vers l'avant avec la main opposée avancée, dos stable ; Retour : main et pied reposés, genoux toujours décollés."
+}

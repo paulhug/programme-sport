@@ -1,0 +1,24 @@
+{
+  "id": "wrist_rocks",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": 79,
+      "neck": 0,
+      "near": {"hip": 83, "knee": 96, "ankle": -70, "shoulder": 87, "elbow": 0},
+      "contacts": ["near_hand", "far_hand", "near_knee", "far_knee"],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 76.7,
+      "neck": 0,
+      "near": {"hip": 58.7, "knee": 74, "ankle": -70, "shoulder": 67.9, "elbow": 0},
+      "contacts": ["near_hand", "far_hand", "near_knee", "far_knee"],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ à quatre pattes, mains à plat doigts vers l'avant et épaules un peu en arrière des poignets, poids partagé avec les genoux ; Geste : bassin et épaules avancés doucement jusqu'au-dessus et légèrement au-delà des poignets, mains et genoux immobiles ; Retour : recul vers le départ pour diminuer l'appui."
+}

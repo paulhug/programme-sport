@@ -1,0 +1,25 @@
+{
+  "id": "bird_dog",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": 82,
+      "neck": 0,
+      "near": {"hip": 82, "knee": 95, "ankle": -70, "shoulder": 82, "elbow": 0},
+      "contacts": ["near_hand", "far_hand", "near_knee", "far_knee"],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 82,
+      "neck": 0,
+      "near": {"hip": -6, "knee": 0, "ankle": 5, "shoulder": 82, "elbow": 0},
+      "far": {"hip": 82, "knee": 95, "ankle": -70, "shoulder": 172, "elbow": 0},
+      "contacts": ["near_hand", "far_knee"],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ à quatre pattes, mains sous les épaules et genoux sous les hanches ; Geste : jambe proche allongée vers l'arrière à hauteur du bassin et bras opposé allongé devant, dos plat ; Retour : main et genou reposés."
+}

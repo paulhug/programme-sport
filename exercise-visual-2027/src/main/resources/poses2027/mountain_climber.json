@@ -1,0 +1,56 @@
+{
+  "id": "mountain_climber",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 75,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 75,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 75,
+      "neck": 0,
+      "near": {
+        "hip": 130,
+        "knee": 135,
+        "ankle": -50,
+        "shoulder": 75,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 75,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : planche sur les mains, épaules au-dessus des poignets, tronc aligné ; Geste : genou proche ramené vers la poitrine, pied décollé, l'autre jambe tendue sur la pointe du pied et bassin à hauteur ; Retour : pied reposé en planche."
+}

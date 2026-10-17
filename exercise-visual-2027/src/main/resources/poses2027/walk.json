@@ -1,0 +1,23 @@
+{
+  "id": "walk",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 2,
+      "neck": -2,
+      "near": {"hip": 20, "knee": 13, "ankle": 0, "shoulder": -18, "elbow": 18},
+      "far": {"hip": -16, "knee": 30, "ankle": -5, "shoulder": 20, "elbow": 22},
+      "contacts": ["near_foot", "far_toes"]
+    },
+    {
+      "trunk": 2,
+      "neck": -2,
+      "near": {"hip": -16, "knee": 30, "ankle": -5, "shoulder": 20, "elbow": 22},
+      "far": {"hip": 20, "knee": 13, "ankle": 0, "shoulder": -18, "elbow": 18},
+      "contacts": ["far_foot", "near_toes"],
+      "dx": 383
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Marche facile : Départ pied avant posé à plat et pied arrière qui déroule sur l'avant-pied, bras opposés relâchés ; Geste : l'autre pied passe devant et les bras s'inversent ; Retour : la première foulée."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "front_plank",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": 75,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 40,
+        "ankle": -60,
+        "shoulder": 75,
+        "elbow": 90
+      },
+      "contacts": [
+        "near_forearm",
+        "far_forearm",
+        "near_knee",
+        "far_knee"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 78,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 78,
+        "elbow": 90
+      },
+      "contacts": [
+        "near_forearm",
+        "far_forearm",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : avant-bras posés, coudes sous les épaules, genoux au sol ; Geste : jambes tendues sur la pointe des pieds, épaules, bassin et talons alignés, nuque dans le prolongement ; Retour : genoux reposés au sol."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "hollow_hold",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 45,
+        "knee": 112,
+        "shoulder": -8,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -72,
+      "neck": 15,
+      "near": {
+        "hip": 43,
+        "knee": 0,
+        "ankle": -60,
+        "shoulder": 175,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "x"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "crunch",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 40,
+        "knee": 99,
+        "shoulder": 22,
+        "elbow": 150
+      },
+      "contacts": [
+        "back",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -68,
+      "neck": 12,
+      "near": {
+        "hip": 62,
+        "knee": 99,
+        "shoulder": 22,
+        "elbow": 150
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ allongé sur le dos, genoux fléchis, pieds à plat et mains légères sur la poitrine ; Geste : seul le haut du dos se décolle, côtes rapprochées du bassin, bassin et pieds restent au sol."
+}

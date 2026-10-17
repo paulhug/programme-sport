@@ -1,0 +1,20 @@
+{
+  "id": "squat",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 2, "knee": 4, "ankle": 0, "shoulder": 0, "elbow": 10},
+      "contacts": ["near_foot", "far_foot"]
+    },
+    {
+      "trunk": 40,
+      "neck": -12,
+      "near": {"hip": 130, "knee": 120, "ankle": 30, "shoulder": 125, "elbow": 5},
+      "contacts": ["near_foot", "far_foot"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ debout pieds à plat, bras le long du corps ; Geste : hanches reculées, genoux fléchis vers l'avant, cuisses proches de l'horizontale, talons au sol, buste incliné dos droit et bras tendus devant pour l'équilibre."
+}

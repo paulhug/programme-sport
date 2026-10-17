@@ -1,0 +1,44 @@
+{
+  "id": "hollow_tuck",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 50,
+        "knee": 128,
+        "shoulder": -8,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -76,
+      "neck": 15,
+      "near": {
+        "hip": 105,
+        "knee": 100,
+        "ankle": -40,
+        "shoulder": 20,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "x"
+}

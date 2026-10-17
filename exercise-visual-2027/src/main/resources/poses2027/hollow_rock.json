@@ -1,0 +1,42 @@
+{
+  "id": "hollow_rock",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -72,
+      "neck": 15,
+      "near": {
+        "hip": 43,
+        "knee": 0,
+        "ankle": -60,
+        "shoulder": 175,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -61,
+      "neck": 15,
+      "near": {
+        "hip": 43,
+        "knee": 0,
+        "ankle": -60,
+        "shoulder": 175,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "x"
+}

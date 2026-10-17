@@ -1,0 +1,57 @@
+{
+  "id": "shoulder_tap",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 75,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 75,
+        "elbow": 0
+      },
+      "contacts": [
+        "far_hand",
+        "near_hand",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 75,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 52,
+        "elbow": 152,
+        "wrist": 58
+      },
+      "far": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 75,
+        "elbow": 0
+      },
+      "contacts": [
+        "far_hand",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : planche sur les mains tendues, mains sous les épaules, corps aligné ; Geste : la main proche se lève et vient toucher l'épaule opposée, l'autre main porte et le bassin reste fixe ; Retour : main reposée sous l'épaule."
+}
