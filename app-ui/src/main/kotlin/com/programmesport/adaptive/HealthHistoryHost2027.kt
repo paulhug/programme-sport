@@ -17,7 +17,7 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
     val range = HealthMetricRange(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
     val ctx = currentCoroutineContext()
     suspend fun stamp() = withContext(Dispatchers.IO) {
-        data.streamingProjectionStamp(range.from, range.until, HealthBrowseProjection.dashboardTypes) { ctx.ensureActive() }
+        data.streamingProjectionStamp(range.from, range.until, HealthBrowseProjection.dashboardTypes, progress) { ctx.ensureActive() }
     }
     val receipt = stamp() ?: return@withContext HistoryRead.Refused
     val needsDays = HealthCatalog.spec(key.metric).nature == MetricNature.SAMPLES || key.metric in HealthIntervalTotals.metrics

@@ -28,7 +28,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     fun refused()=HealthSummaryRead(emptyList(),emptyList(),true,range,resolution)
     if(Duration.between(range.from,range.until)>Duration.ofDays(36600))return@withContext refused()
     val reader=currentCoroutineContext()
-    suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes) {reader.ensureActive()}}
+    suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes,progress) {reader.ensureActive()}}
     val receipt=stamp() ?: return@withContext refused()
     val search=query?.take(200)
     val cacheKey="summary:$range:$zone:$resolution:$search:$receipt"

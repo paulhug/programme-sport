@@ -27,6 +27,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         const val SCHEMA_VERSION = 4
         private const val COVERAGE_PRODUCER_RULE = "source-provenance-application-1"
         private const val COVERAGE_PAGE_UNREADABLE = "COVERAGE_SOURCE_PAGE_UNREADABLE"
+        /** Hard stop for one streamed receipt. A lower test ceiling can only refuse sooner. */
+        const val STREAMING_STAMP_CEILING = 50_000_000
+        private const val STREAMING_STAMP_CHUNK = 1_024
         fun configureDatabase(db: SupportSQLiteDatabase) {
             // Assignment returns a row. execSQL rejects SQLITE_ROW on Android/SQLCipher;
             // Robolectric's legacy SQLite shadow used to conceal this startup failure.
@@ -547,13 +550,54 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     /** Receipt for a streamed multi-year metric, with constant memory and a separate work
      * budget. Never loads raw records and never changes the overview/fine-window limits.
-     * Cancellation is checked while scanning IDs, including on a dense archive. */
-    fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,checkActive:()->Unit):String?=synchronized(gate) {
-        require(from<until && types.isNotEmpty() && types.size<=80)
-        // Constant memory. Several years of per-record samples must still obtain a receipt.
-        // Past this ceiling the receipt is withheld: a partial stamp is not published.
-        projectionIndexStamp(from,until,types,50_000_000,checkActive)
+     * The store gate is released between index pages. Cancellation is checked on each page
+     * and every 512 identifiers. Past [ceiling], or if a write lands during the scan, the
+     * receipt is withheld: a partial stamp is not published. */
+    fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},ceiling:Int=STREAMING_STAMP_CEILING,checkActive:()->Unit):String? {
+        require(from<until && types.isNotEmpty() && types.size<=80 && ceiling in 1..STREAMING_STAMP_CEILING)
+        val digest=java.security.MessageDigest.getInstance("SHA-256")
+        var after=""
+        var count=0
+        var baseline:Long?=null
+        while(true) {
+            checkActive()
+            val page=synchronized(gate) {
+                prepareWindowIndex()
+                val changes=sql("SELECT total_changes()").use { it.moveToFirst();it.getLong(0) }
+                if(baseline==null)baseline=changes else if(changes!=baseline)return@synchronized null
+                val room=ceiling-count
+                val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+listOf(after,minOf(STREAMING_STAMP_CHUNK,room)+1)
+                sql("SELECT r.id,${revisionEvidence("r")} FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) AND r.id>? ORDER BY r.id LIMIT ?",*args.toTypedArray()).use { c ->
+                    val rows=ArrayList<Pair<String,Byte>>(minOf(STREAMING_STAMP_CHUNK,room))
+                    var overflow=false
+                    while(c.moveToNext()) {
+                        if(count+rows.size>=ceiling) { overflow=true;break }
+                        if((count+rows.size+1)%512==1)checkActive()
+                        rows.add(c.getString(0) to if(c.isNull(1))2.toByte() else c.getInt(1).toByte())
+                        if(rows.size==STREAMING_STAMP_CHUNK)break
+                    }
+                    StampChunk(rows,overflow,!overflow && c.moveToNext())
+                }
+            } ?: return null
+            if(page.overflow)return null
+            for((id,evidence) in page.rows) {
+                digest.update(id.toByteArray());digest.update(0.toByte());digest.update(evidence)
+            }
+            count+=page.rows.size
+            if(count>0)progress(count.toLong())
+            if(!page.more)break
+            if(page.rows.isEmpty())return null
+            after=page.rows.last().first
+        }
+        val corrections=synchronized(gate) {
+            val changes=sql("SELECT total_changes()").use { it.moveToFirst();it.getLong(0) }
+            if(changes!=baseline)null else setting("personal_corrections") ?: "[]"
+        } ?: return null
+        digest.update(corrections.toByteArray())
+        checkActive()
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
+    private class StampChunk(val rows:List<Pair<String,Byte>>,val overflow:Boolean,val more:Boolean)
     private fun projectionIndexStamp(from:Instant,until:Instant,types:Set<String>,limit:Int,checkActive:()->Unit):String? {
         prepareWindowIndex()
         val digest=java.security.MessageDigest.getInstance("SHA-256")
