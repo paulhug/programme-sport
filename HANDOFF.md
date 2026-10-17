@@ -54,6 +54,7 @@ n'est pas lisible par Cursor : la coordination passe par `handoff/experience-202
 | L-CL-20 Accueil Santé réel : tête qui nomme l'attente, valeur la plus récente, silences en jours, manques dépliables (CL-21) | `3bacf32` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 ter](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
 | L-CL-21 Accueil Santé terminé : cause de lecture typée, source dite une fois, courbe arrêtée et dite, « Tout voir », mention unique (CL-22) | `acc0df0` | aucun | aucune ; [HANDOFF-CLAUDE-BETA-REELLE §2 quater](docs/cursor/HANDOFF-CLAUDE-BETA-REELLE.md) |
 | L-CL-22 Retour Galaxy 0.47 : illustrations admises par revue (36 postures rédigées, 2 guides, 41 planches, 122 retraits honnêtes), Outdoor « la carte d'abord » (CL-23), kit v2.5 | `f4f9141` | aucun | aucune ; [illustrations](docs/cursor/HANDOFF-CLAUDE-ILLUSTRATIONS-V2.md), [Outdoor](docs/cursor/HANDOFF-CLAUDE-OUTDOOR-V2.md), [checkpoint](docs/evidence/claude-l-cl-22/README.md) ; contrôle visuel Galaxy exigé avant d'annoncer l'intégration |
+| L-CL-23 Guides corrigés et admis par revue : tractions, squat arrière, soulevé de terre (5 `GUIDE`, 120 retraits), 3D réservée aux guides admis, phases dans l'ordre du geste (CL-24), kit v2.6 | `1f8eab6` | aucun | aucune ; destinataire **Work** ; [illustrations §5](docs/cursor/HANDOFF-CLAUDE-ILLUSTRATIONS-V2.md), [checkpoint](docs/evidence/claude-l-cl-23/README.md) ; test Work `f1d8e327` à adapter, contrôle visuel Galaxy exigé avant d'annoncer l'intégration |
 
 Un descendant n'hérite d'aucun verdict.
 
