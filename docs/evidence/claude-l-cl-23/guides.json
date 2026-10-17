@@ -1,0 +1,5 @@
+{
+ "deadlift": {"status": "ACCEPTED", "round": 3, "verdicts": ["MINOR", "MINOR"], "lot": "L-CL-23"},
+ "back_squat": {"status": "ACCEPTED", "round": 3, "verdicts": ["MINOR", "MINOR"], "lot": "L-CL-23"},
+ "pullup": {"status": "ACCEPTED", "round": 4, "verdicts": ["MINOR", "MINOR"], "lot": "L-CL-23"}
+}

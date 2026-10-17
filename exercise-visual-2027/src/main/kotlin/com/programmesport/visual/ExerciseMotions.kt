@@ -338,8 +338,8 @@ object PullUp : ExerciseMotion {
         // Demi-répétition : la montée s'arrête menton sous la barre.
         FaultKind.HALF_REP_PULL -> solve(minOf(phase, 0.5f))
         // Menton tendu vers la barre : même corps, poitrine encore basse ; le cou part en avant et la tête bascule : le menton
-        // avance d'environ 3 cm et monte d'environ 3 cm vers la barre, sans la toucher. Avec un cou d'un seul segment, la tête
-        // ne peut pas monter : c'est le menton qui le dit (revue L-CL-23 : à 52°, le menton ne bougeait presque pas).
+        // monte d'environ 5 cm et avance d'environ 1 cm (mesuré par la relecture), de 7 à 3 cm de la barre, sans la toucher.
+        // Avec un cou d'un seul segment, la tête ne peut pas monter : c'est le menton qui le dit (à 52°, il ne bougeait pas).
         FaultKind.HEAD_FORWARD_CHIN -> solve(phase, neckD = deg(35f), headD = deg(-32f))
         else -> null
     }

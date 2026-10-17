@@ -79,8 +79,9 @@ def main():
         if a and a.get("status") == "ACCEPTED":
             show, reason = "AUTHORED", "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape."
         elif g and g.get("status") == "ACCEPTED":
-            verdicts = " et ".join(VERDICT_FR[v] for v in g["verdicts"])
-            show, reason = "GUIDE", (f"Guide 2027 corrigé ({g.get('lot', lot)}) après la revue 0.47, admis par deux relecteurs indépendants "
+            given = [VERDICT_FR[v] for v in g["verdicts"]]
+            verdicts = f"tous deux : {given[0]}" if len(set(given)) == 1 else " et ".join(given)
+            show, reason = "GUIDE", (f"Guide 2027 corrigé ({g.get('lot', lot)}) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur "
                                      f"au tour {g.get('round', 1)} ({verdicts}) : étapes, erreurs dessinées et 3D.")
         elif ok047 and not skeptic:
             show, reason = "NONE", "Démonstration retirée : le verdict favorable de la revue n'a pas encore été soumis au contradicteur."
