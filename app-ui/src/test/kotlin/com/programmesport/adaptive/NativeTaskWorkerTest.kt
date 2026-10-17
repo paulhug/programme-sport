@@ -24,6 +24,9 @@ class NativeTaskWorkerTest {
             assertEquals(1, loads.get()); assertEquals(1L, closed.count)
             finish.countDown(); assertTrue(closed.await(2, TimeUnit.SECONDS))
             assertSame(owner, closeOwner)
+            // The callback signals entry, before NativeTaskWorker clears quarantine.
+            // FIFO on this injected owner proves the whole preceding call has returned.
+            executor.submit { }.get(2, TimeUnit.SECONDS)
             assertEquals("recovered", worker.run(2000) { "recovered" })
         } finally { finish.countDown(); executor.shutdownNow() }
     }
@@ -31,7 +34,8 @@ class NativeTaskWorkerTest {
     @Test fun cancellationAndLifecycleReleaseDoNotCloseWhileNativeCallStillRuns() = runBlocking {
         val executor = Executors.newSingleThreadExecutor()
         val started = CountDownLatch(1); val finish = CountDownLatch(1); val closed = CountDownLatch(1)
-        val worker = NativeTaskWorker({ closed.countDown() }, executor)
+        val cleanupMayReturn = CountDownLatch(1)
+        val worker = NativeTaskWorker({ closed.countDown(); cleanupMayReturn.await() }, executor)
         try {
             val request = async(Dispatchers.Default) { worker.run(5000) { started.countDown(); finish.await(); 1 } }
             assertTrue(started.await(2, TimeUnit.SECONDS))
@@ -40,8 +44,13 @@ class NativeTaskWorkerTest {
             try { worker.run(100) { 2 }; fail("Cancellation does not stop JNI") }
             catch (_: LocalInferenceUnavailable) { }
             finish.countDown(); assertTrue(closed.await(2, TimeUnit.SECONDS))
+            // Entering cleanup is not completing it: quarantine must still refuse work.
+            try { worker.run(100) { 2 }; fail("Cleanup has not returned yet") }
+            catch (_: LocalInferenceUnavailable) { }
+            cleanupMayReturn.countDown()
+            executor.submit { }.get(2, TimeUnit.SECONDS)
             assertEquals(3, worker.run(2000) { 3 })
-        } finally { finish.countDown(); executor.shutdownNow() }
+        } finally { finish.countDown(); cleanupMayReturn.countDown(); executor.shutdownNow() }
     }
 
     @Test fun ordinaryFailureDoesNotQuarantineOwnerOrInventSuccess() = runBlocking {
