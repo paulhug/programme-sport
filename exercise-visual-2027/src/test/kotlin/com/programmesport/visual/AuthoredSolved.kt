@@ -11,14 +11,13 @@ import kotlin.math.roundToInt
 
 /**
  * Écrit la spec RÉSOLUE d'une posture rédigée avec des angles libres (atelier L-CL-24) : chaque angle libre reçoit sa
- * valeur résolue (au demi-degré), `free` disparaît. C'est elle qui est livrée : l'app ne résout rien, et l'image
- * admise correspond à des angles écrits. Le reste du texte (familles, notes, consignes, appuis) est conservé.
+ * valeur résolue (au demi-degré), `free` disparaît ; l'héritage est développé (`family` garde la provenance). C'est elle
+ * qui est livrée : l'app ne résout rien, et l'image admise correspond à des angles écrits.
  */
 object AuthoredSolved {
     private val json = Json { prettyPrint = true; prettyPrintIndent = "  " }
 
-    fun write(text: String, figure: AuthoredFigure): String {
-        val src = Json.parseToJsonElement(text).jsonObject
+    fun write(src: JsonObject, figure: AuthoredFigure): String {
         val frames = (src["frames"] as? JsonArray) ?: error("${figure.spec.id} : « frames » doit être une liste pour être résolue (pas un correctif d'héritage)")
         val out = frames.mapIndexed { i, fe ->
             val f = fe.jsonObject; val spec = figure.spec.frames[i]

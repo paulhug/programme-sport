@@ -90,6 +90,8 @@ data class AuthoredSpec(
     val supports: List<SupportSpec> = emptyList(),
     /** Consignes rendues vérifiables, image par image. */
     val checks: List<CheckSpec> = emptyList(),
+    /** Famille dont la spec a été déclinée (provenance ; la spec livrée est développée, sans héritage). */
+    val family: String? = null,
 )
 
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */

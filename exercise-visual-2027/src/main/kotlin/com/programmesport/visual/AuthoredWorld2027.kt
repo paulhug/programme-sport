@@ -354,7 +354,13 @@ object AuthoredWorld2027 {
             val base = go(json.parseToJsonElement(ptext).jsonObject, seen + parent)
             return merge(base, JsonObject(o - "extends"), top = true)
         }
-        return go(json.parseToJsonElement(text).jsonObject, emptySet()).let { JsonObject(it - "extends" - "abstract") }
+        val root = json.parseToJsonElement(text).jsonObject
+        // La famille d'origine (la parente la plus lointaine) reste nommée pour la provenance.
+        fun origin(o: JsonObject, seen: Set<String>): String? = (o["extends"] as? JsonPrimitive)?.content?.let { p ->
+            if (p in seen) null else load(p)?.let { origin(json.parseToJsonElement(it).jsonObject, seen + p) } ?: p
+        }
+        val family = origin(root, emptySet())
+        return go(root, emptySet()).let { JsonObject(it - "extends" - "abstract" + (if (family != null) mapOf("family" to JsonPrimitive(family)) else emptyMap())) }
     }
 
     private fun merge(a: JsonObject, b: JsonObject, top: Boolean): JsonObject {

@@ -29,7 +29,9 @@ object AuthoredPreviews {
             val dir = File(out, id).apply { mkdirs() }
             val report = StringBuilder()
             try {
-                val spec = AuthoredPose2027.parse(file.readText()) { File(specs, AuthoredPose2027.specPath(it)).takeIf { f -> f.exists() }?.readText() }
+                val load = { parent: String -> File(specs, AuthoredPose2027.specPath(parent)).takeIf { f -> f.exists() }?.readText() }
+                val resolved = AuthoredWorld2027.resolve(file.readText(), load)
+                val spec = AuthoredWorld2027.decode(resolved)
                 require(spec.id == id) { "id « ${spec.id} » ≠ nom de fichier « $id »" }
                 val figure = AuthoredPose2027.build(spec)
                 val steps = spec.sequence?.size ?: spec.frames.size
@@ -53,7 +55,7 @@ object AuthoredPreviews {
                         "$n ${AuthoredWorld2027.specAngle(n, spec.frames[i])?.toInt()}→${figure.solved.getOrNull(i)?.let { AuthoredWorld2027.specAngle(n, it) }?.let { "%.1f".format(it) }}°" }
                 }
                 // Angles libres résolus : la spec à livrer, en angles explicites (aucune résolution dans l'app).
-                if (spec.frames.any { it.free.isNotEmpty() }) File(dir, "solved.json").writeText(AuthoredSolved.write(file.readText(), figure))
+                if (spec.frames.any { it.free.isNotEmpty() || it.solveTrunk } || spec.family != null) File(dir, "solved.json").writeText(AuthoredSolved.write(resolved, figure))
                 println("$id : ${steps} étapes, ${figure.issues.size} écart(s), tronc ${trunks.joinToString(" / ") { "${it}°" }}" + freeFr + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
             } catch (e: Exception) {
                 report.setLength(0)
