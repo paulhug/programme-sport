@@ -1,0 +1,74 @@
+{
+ "verdict": "CORRECT",
+ "phases": [
+  {
+   "phase": "step-0 · Planche (rigAt 0.0) : « Bras tendus, corps en ligne, ventre et fessiers serrés » + installation (mains sous le haut de la poitrine, pointe des pieds, planche)",
+   "ok": true,
+   "issues": [
+    "Remarque non bloquante : le bras lointain n'est plus qu'une lisière de 5 à 10 px à droite du bras proche (avant-bras compris), avec les doigts lointains environ 15 px devant. Il est droit et parallèle au bras proche, et la main lointaine touche le sol. AVANT, il était nettement visible et plié (coude lointain 26,3°). Le pli artificiel a disparu.",
+    "Remarque non bloquante : la jambe lointaine est entièrement cachée derrière la jambe proche (pieds joints de profil). Il ne reste qu'un double trait de 1 à 3 px sur le bord supérieur de la jambe. Ce n'est pas faux, la consigne admet les pieds joints. AVANT, une seconde jambe pendait sous la jambe proche, genou plié à environ 27°. Ce défaut est supprimé.",
+    "Conformité vérifiée : poignet environ 55 px (≈ 10 cm) en arrière de l'épaule (« légèrement en arrière des épaules »). Coude dessiné 2,6°, donc bras tendus sans verrouillage visible. Talons au-dessus des orteils, orteils posés sur le sol. Talons, bassin, épaules et tête en ligne. Regard vers le sol devant les mains."
+   ]
+  },
+  {
+   "phase": "step-1 · Descente (rigAt 0.5) : « Coudes à 45°, le corps descend d'un bloc »",
+   "ok": true,
+   "issues": [
+    "Remarque non bloquante : l'avant-bras lointain est maintenant parallèle à l'avant-bras proche, environ 15 px côté tête. Son coude est caché sous le bras proche et sa main est posée au sol. AVANT, il convergeait vers le coude proche.",
+    "Jambe tendue (genou 1,8°) ; la jambe lointaine qui pendait AVANT a disparu. Corps rectiligne, descente d'un bloc lisible."
+   ]
+  },
+  {
+   "phase": "step-2 · Bas (rigAt 1.0) : « Poitrine à un poing du sol, ligne tenue » ; coudes au-dessus des poignets ou un peu derrière",
+   "ok": true,
+   "issues": [
+    "Mesure sur l'image : poitrine à environ 45 px du sol (≈ 8 cm, un poing, la tête faisant ≈ 125 px). Avant-bras proche à environ 26° de la verticale, coude environ 55 px (≈ 10 cm) côté pieds par rapport au poignet. C'est dans la consigne (« ou un peu derrière ») et dans le contrôle (≤ 30°). Bras proche identique AVANT/APRÈS.",
+    "Remarque non bloquante : en haut du mollet, la jambe lointaine dépasse de 4 à 6 px au-dessus de la jambe proche. Cela se lit comme un contour un peu plus épais et donne une légère profondeur, sans gêne. La jambe lointaine pliée et pendante d'AVANT a disparu.",
+    "Bras lointain presque entièrement caché par le buste et l'avant-bras proche, main lointaine au sol. Ordre de profondeur correct : rien ne traverse le corps."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "SAGGING_HIPS · Bassin qui s'affaisse (montré à 0.60) : « Le ventre descend vers le sol avant la poitrine ; le bas du dos se creuse »",
+   "ok": true,
+   "issues": [
+    "Nette amélioration : AVANT, la jambe rouge lointaine se pliait vers le haut (genou à environ 25°) pendant que la jambe grise lointaine pendait. Le croisement rendait l'erreur confuse. APRÈS, les jambes rouges sont droites (0,3°) et pivotent vers le bas autour des orteils. Le bassin rouge est environ 50 px sous le bassin juste, et le ventre est plus bas que la poitrine : l'erreur se lit tout de suite, y compris en vignette de 300 px.",
+    "Remarque non bloquante : on voit à l'intérieur de la silhouette rouge des contours doublés (jambes rouges proche et lointaine presque superposées, traits décalés de quelques pixels). C'est un peu chargé, mais la lecture reste bonne.",
+    "Remarque, antérieure au lot : la tête rouge est environ 25 px plus haut que la tête juste. Elle suit la rotation du haut du tronc (cou dans l'axe du tronc rouge), ce qui est cohérent avec un affaissement. Ce n'est pas une erreur de tête ajoutée."
+   ]
+  },
+  {
+   "fault": "PIKED_HIPS · Fesses en l'air (montré à 0.60) : « Le bassin est plus haut que la ligne épaules–talons ; V renversé »",
+   "ok": true,
+   "issues": [
+    "Nette amélioration : AVANT, la jambe rouge lointaine faisait un genou cassé vers le haut au-dessus de la jambe proche, avec une silhouette rouge en W, et la jambe grise lointaine pendait. APRÈS, les jambes rouges sont droites des orteils au bassin surélevé et le V renversé se lit bien.",
+    "Mains rouges et grises superposées et posées au sol. Avant-bras rouge lointain désormais parallèle au proche (il convergeait AVANT). La tête rouge descend avec le tronc incliné, ce qui est cohérent."
+   ]
+  },
+  {
+   "fault": "HEAD_DROPPED · Tête qui tombe (montré à 0.60) : « Le menton ou le front descend vers le sol avant la poitrine »",
+   "ok": true,
+   "issues": [
+    "Tête et cou rouges nettement abaissés et fléchis : l'erreur est lisible. Seul le corps juste a changé : la jambe lointaine pendante a disparu et la jambe est droite. La tête rouge est identique AVANT/APRÈS."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Correction confirmée à l'image. Jambe lointaine : genou de 26 à 27,5° AVANT (seconde jambe qui pendait sous la jambe proche dans toutes les étapes et toutes les erreurs), 1,8° APRÈS (0,3° dans les erreurs de bassin), désormais superposée à la jambe proche. Bras lointain : coude de 26,3° en haut et 65,4° en descente AVANT, 2,6° et 56,9° APRÈS, identiques au bras proche. Il est décalé en bloc, parallèle au proche.",
+   "Aucun membre lointain ne flotte. Mains et pieds lointains restent posés au sol, et rien ne traverse le corps : le bras lointain passe bien derrière le buste.",
+   "Remarque non bloquante : la profondeur des jambes est presque perdue, la jambe lointaine étant cachée à l'exception d'un liseré de 1 à 6 px. Ce n'est pas faux (pieds joints de profil, admis par la consigne), mais le personnage se lit avec une seule jambe en petit format. Le bras lointain garde un léger décalage visible."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Changement 3D imperceptible (genou de 5,6 à 1,8°, coude 3D inchangé à 9,4° en haut, 88,7° en descente, 126° en bas). Les planches AVANT/APRÈS de face et de trois quarts sont visuellement identiques.",
+   "Face : mains un peu plus larges que les épaules. En bas, les bras partent vers l'extérieur et les avant-bras convergent vers les mains (environ 40° de la verticale vus de face). Vérifié par l'ordre de grandeur, c'est compatible avec des coudes à environ 45° : la composante vers l'arrière ne se voit pas de face, et ce ne sont pas des coudes en T. Je ne le retiens pas comme défaut. Trois quarts : coudes vers l'arrière en diagonale, pieds écartés de la largeur des hanches (admis), poitrine proche du tapis en bas."
+  ]
+ },
+ "regressions": [],
+ "summary": "Guide « Pompes au sol » relu après L-CL-24 : la correction a supprimé le défaut et n'en a pas introduit.\n\n**Défaut supprimé**\n- AVANT, toutes les vues de profil montraient une seconde jambe pliée (≈ 27°) qui pendait sous la jambe proche, et un bras lointain plié (≈ 26° en haut).\n- Dans les erreurs « bassin qui s'affaisse » et « fesses en l'air », ces jambes lointaines pliées se croisaient en rouge et en gris et rendaient l'erreur confuse.\n- APRÈS, les membres lointains sont droits et parallèles aux proches. Mains et pieds restent au sol, rien ne flotte ni ne traverse le corps.\n- Les trois erreurs se lisent mieux qu'avant, y compris en vignette de 300 px.\n\n**Consignes des étapes** : toutes respectées à l'image.\n- Planche : poignet ≈ 10 cm en arrière de l'épaule, bras tendus (2,6°), talons au-dessus des orteils, corps en ligne.\n- Descente : le corps descend d'un bloc.\n- Bas : poitrine à environ un poing du sol (≈ 8 cm), avant-bras à ≈ 26° de la verticale, coude un peu côté pieds par rapport au poignet.\n\n**Vue 3D** : changement imperceptible et cohérent.\n\n**Remarques non bloquantes** (aucune n'enseigne quelque chose de faux)\n- La jambe lointaine est maintenant presque entièrement cachée (pieds joints de profil, admis par la consigne). La profondeur des jambes se réduit à un liseré de 1 à 6 px, et le personnage paraît n'avoir qu'une jambe en petit format.\n- Quelques contours rouges doublés dans les silhouettes fautives.\n- Antérieur au lot : la tête rouge de l'erreur « bassin qui s'affaisse » monte d'environ 25 px avec le tronc, ce qui est cohérent.\n\n**Verdict : CORRECT.**\n\nRecadrages et différences AVANT/APRÈS : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r2-pushup/"
+}

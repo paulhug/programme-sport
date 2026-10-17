@@ -1,0 +1,77 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 · Départ au sol (rigAt 1.0)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, l'avant-bras lointain dépassait derrière le bras proche (à gauche) avec un coude visiblement cassé (≈ 26° dessinés). APRÈS, le bras lointain est droit. Il est presque entièrement caché par le bras proche ; il n'en reste qu'une fine bande plus sombre devant l'avant-bras (≈ 5 à 8 px à 1280), qui finit sur le manchon de la barre. Il ne flotte pas et ne traverse pas le disque.",
+    "La consigne est respectée : barre à l'aplomb du milieu du pied (manchon vers x≈653, pied ≈597–722), tibia au contact de la barre, hanches au-dessus des genoux et sous les épaules, épaules un peu devant la barre, bras quasi verticaux, dos plat, nuque dans l'axe. Disque posé au sol, pieds à plat et inchangés."
+   ]
+  },
+  {
+   "phase": "step-1 · Montée / passage des genoux (rigAt 0.5)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, l'avant-bras lointain apparaissait derrière, en oblique, coude plié (≈ 26° dessinés). APRÈS, il est droit, parallèle et presque masqué.",
+    "Le tibia lointain se lit comme une bande sombre juste devant le tibia proche, du genou à la cheville, sous le disque translucide : c'est une profondeur cohérente.",
+    "Barre à hauteur du genou, contre la jambe ; tibia vertical ; buste plus redressé qu'au départ (56° contre 66°), donc hanches et épaules montent ensemble. Rien de faux."
+   ]
+  },
+  {
+   "phase": "step-2 · Verrouillage (rigAt 0.0)",
+   "ok": true,
+   "issues": [
+    "C'est l'étape qui gagne le plus. AVANT, la jambe lointaine avait le genou plié (≈ 21° dessinés) : le tibia lointain ressortait en avant du genou, ce qui contredisait « hanches et genoux tendus ». APRÈS, les deux jambes sont tendues (≈ 1,8°). La jambe lointaine ne dépasse plus que d'un liseré de ≈ 5 à 8 px devant le genou et le tibia, et ses orteils sont un peu en avant et au-dessus de ceux du pied proche : ils touchent toujours le sol.",
+    "Détail infime, sans portée : au genou lointain, la rotule fait un petit cran d'environ 5 px. On ne le voit qu'en zoomant.",
+    "Épaules à l'aplomb des hanches, barre contre le haut des cuisses, bras légèrement obliques vers l'avant (≈ 11°, normal puisque la barre repose sur les cuisses), épaules non haussées. C'est conforme à la consigne."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "fault-hips_shoot_up · Hanches qui montent seules (montré à la phase 0.72, au décollage)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, le bras rouge lointain était plié (≈ 26°) et en retrait. APRÈS, les deux bras rouges sont droits et quasi superposés, au-dessus de la barre.",
+    "L'erreur reste lisible, même en vignette : hanches rouges nettement plus hautes, buste rouge couché, tête plus basse, barre rouge pratiquement à la même place (déplacée de 11 px, toujours au-dessus du milieu du pied), jambes plus tendues. C'est exactement « les jambes se tendent mais la barre et les épaules restent en bas ».",
+    "Réserve MINOR, antérieure au lot et inchangée : les tibias rouges penchent vers l'arrière d'environ 15°. Le genou passe derrière le talon et à ≈ 75 px (≈ 15 à 17 cm) derrière la barre. C'est exagéré, mais cela montre bien le genou qui recule et n'enseigne pas un placement juste qui serait faux.",
+    "Autre réserve MINOR, également antérieure : dans la zone cuisse–tibia, les contours rouges proche et lointain et celui du bassin se chevauchent en longues lignes presque parallèles à travers le disque, et le genou rouge se repère mal. Cela reste lisible."
+   ]
+  },
+  {
+   "fault": "fault-bar_away_from_legs · Barre qui s'éloigne des jambes (montré à la phase 0.49)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, le bras rouge lointain était plié (≈ 22°). APRÈS, les deux bras rouges sont droits et parallèles, inclinés vers l'avant depuis l'épaule.",
+    "La barre rouge est à ≈ 60 px devant les genoux, et le cercle pointillé du disque fautif est bien détaché : l'erreur se lit immédiatement. Les mains rouges tiennent la barre du côté paume, ce qui est juste de profil. Le disque fautif ne touche pas le sol."
+   ]
+  },
+  {
+   "fault": "fault-lockout_hyperextension · Se pencher en arrière en haut (montré à la phase 0.00)",
+   "ok": true,
+   "issues": [
+    "Correction réussie et utile. AVANT, la jambe rouge lointaine gardait un genou plié (≈ 23° dessinés), ce qui brouillait la lecture « bassin en avant ». APRÈS, les deux jambes rouges sont tendues et parallèles, les tibias inclinés vers l'avant : le bassin part bien en avant.",
+    "Le buste et la tête rouges se renversent derrière les hanches. Les bras rouges descendent en oblique jusqu'à la barre, qui reste plaquée sur les cuisses avancées. Les pieds rouges sont au sol. C'est conforme à la description de l'erreur.",
+    "Réserve cosmétique MINOR : devant le genou lointain, quelques fragments de contour rouge courts (3 ou 4 traits de ≈ 8 px), visibles seulement au zoom."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Le défaut visé a disparu dans les 6 images. Il ne reste nulle part de coude ni de genou lointain cassé. Les plis dessinés passent de 11–28° à la même valeur que le membre proche (genou 1,8°, coude ≈ 2,1°), ce qui correspond à ce que j'ai vu en zoomant.",
+   "Le décalage en bloc est cohérent d'une image à l'autre : il va toujours vers l'avant et un peu vers le haut, de ≈ 5 à 8 px à 1280. Cela se lit comme une vue de profil très légèrement de trois quarts avant, en surplomb. Je n'ai vu ni membre lointain qui flotte, ni main lointaine décollée du manchon, ni pied lointain décollé du sol, ni membre lointain dessiné devant le disque. Les membres lointains sont tous sous le disque translucide.",
+   "Simple constat, pas un défaut : de profil, le bras lointain est maintenant presque entièrement caché par le bras proche aux étapes 0 et 1. L'indice de profondeur repose surtout sur le genou, le tibia et les orteils lointains. C'est anatomiquement juste et ça ne nuit pas à la lecture en petite taille."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "De face et de trois quarts, pour les 3 étapes : les changements sont minimes (coude 6,7° → 2,1°, genou 5,6° → 1,8° ; écarts limités aux bras et aux jambes). Les bras sont tendus. Les mains tiennent la barre juste à l'extérieur des tibias. Au départ, les disques et les pieds sont au même niveau de sol, avec la barre ≈ 22 à 23 cm au-dessus. Barre au niveau des genoux à l'étape 1, contre les cuisses au verrouillage, jambes tendues.",
+   "La silhouette debout estompée, en arrière-plan des vues 3D de face aux étapes 0 et 1, existait déjà avant le lot. C'est une convention du prototype, pas une régression."
+  ]
+ },
+ "regressions": [],
+ "summary": "Guide « Soulevé de terre » après L-CL-24 : MINOR. La correction remplit son objectif sans régression visible. Sur les planches, chaque pli artificiel des membres lointains présent AVANT a disparu : coude lointain cassé aux étapes 0 et 1, genou lointain plié et saillant au verrouillage, bras rouge lointain plié dans les erreurs « hanches » et « barre éloignée », jambe rouge lointaine pliée dans l'erreur « se pencher en arrière ». Les membres tendus le sont vraiment (≈ 2° au genou et au coude). Le membre lointain, décalé en bloc, reste discret et cohérent (≈ 5 à 8 px vers l'avant et un peu vers le haut). Les mains restent sur le manchon et les pieds au sol, sans silhouette dédoublée ni passage à travers le matériel. Chaque étape montre fidèlement sa consigne : barre à l'aplomb du milieu du pied et au contact des tibias, hanches entre genoux et épaules, barre contre les jambes au passage des genoux, épaules à l'aplomb des hanches au verrouillage. Les trois erreurs se lisent bien, même en vignette. Les seules réserves sont mineures, antérieures au lot ou purement cosmétiques, et n'enseignent rien de faux : dans l'erreur « hanches », tibias rouges penchés vers l'arrière d'environ 15° (genou derrière le talon) et contours de jambes rouges denses ; dans l'erreur « se pencher en arrière », quelques fragments de contour rouge de ≈ 8 px devant le genou lointain ; au verrouillage, un petit cran de la rotule lointaine. Les recadrages de contrôle sont dans /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r2-deadlift/."
+}

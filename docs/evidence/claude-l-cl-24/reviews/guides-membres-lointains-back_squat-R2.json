@@ -1,0 +1,67 @@
+{
+ "verdict": "CORRECT",
+ "phases": [
+  {
+   "phase": "step-0 · Debout (rigAt 0.0 ; sert aussi pour « Debout / reprendre de l'air », LOCKOUT)",
+   "ok": true,
+   "issues": [
+    "Correction confirmée : AVANT, la jambe lointaine était pliée de 23° (son tibia partait en biais derrière le tibia proche, ce qui donnait un genou fléchi sur une position « tendue ») et le bras lointain dépassait sous le coude proche. APRÈS, le genou est à 1,7° des deux côtés et le coude à 159,8°/159,8°. La cuisse lointaine ne se voit plus que comme une bande rouge plus sombre, parallèle au bord avant de la cuisse proche, avec un mince liseré au genou et des orteils qui dépassent d'environ 5 px. Le bras lointain est entièrement caché derrière le bras proche, ce qui est juste de profil.",
+    "Appuis : talon, plante et orteils posés au sol ; barre au-dessus du milieu du pied (moyeu à x≈635, pied de 585 à 710). La barre est sur le haut du dos, derrière la nuque, et le coude reste sous la barre ou un peu derrière dans le repère du tronc. Les crochets sont à hauteur du haut de la poitrine. Rien de faux.",
+    "Remarque sans conséquence : le corps entier penche d'environ 6 à 7° vers l'avant à partir de la cheville (tibia à 7,4°), ce qui met la masse au-dessus du milieu du pied. C'est plausible pour une position debout avec la barre sur le dos, et ce n'est pas une régression."
+   ]
+  },
+  {
+   "phase": "step-1 · Descente / Montée (rigAt 0.5)",
+   "ok": true,
+   "issues": [
+    "La cuisse lointaine est maintenant une bande parallèle juste au-dessus de la cuisse proche, au lieu d'une bande qui convergeait vers la hanche. Les deux genoux sont à 88,8°. Le genou lointain dépasse de quelques pixels devant le genou proche, ce qui suffit à donner la profondeur. Le pied lointain est caché, ses orteils dépassent à peine ; les deux talons sont au sol.",
+    "Le 2e avant-bras visible AVANT (plus bas, plus plié) a disparu : le bras est lisible d'un seul tenant. La barre reste au-dessus du milieu du pied, les hanches reculent et les genoux avancent : l'image est fidèle à la consigne."
+   ]
+  },
+  {
+   "phase": "step-2 · Bas (rigAt 1.0)",
+   "ok": true,
+   "issues": [
+    "Pli de hanche au niveau du haut du genou (hanche-genou −2,6), talons au sol, dos plat, barre au-dessus du milieu du pied et environ 30 px au-dessus des sécurités : l'image est fidèle à la consigne.",
+    "Remarque cosmétique, non bloquante : le genou lointain dépasse d'environ 10 à 13 px devant le genou proche avec une face avant plate, ce qui fait un petit « palier » carré à l'avant du genou (déjà présent AVANT, à peine plus marqué de 3 à 5 px). C'est le décalage voulu pour la profondeur. Il n'enseigne rien de faux et disparaît à petite taille.",
+    "Le coude est à environ 105 px derrière la barre et 60 px dessous. Projeté dans le repère du tronc incliné de 44°, il se trouve sous la barre le long du dos et à peine en arrière (environ 34 px), comme à l'étape debout : c'est conforme à « coudes vers le sol, sous la barre ou légèrement derrière ». Le 2e avant-bras lointain visible AVANT est supprimé."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "HEELS_UP · Talons qui décollent (montrée au Bas, phase 1.00)",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit toujours nettement : les deux pieds rouges (proche et lointain) sont sur la pointe, talon levé d'environ 40 px (≈ 8 cm à l'échelle du pied, exagéré mais volontaire pour la lisibilité), orteils au sol. Les genoux rouges partent loin devant les orteils, la barre rouge en pointillés passe devant le milieu du pied, et le pied juste en gris reste à plat dessous.",
+    "Les bras rouges proche et lointain sont maintenant superposés ; AVANT, il y avait deux contours d'avant-bras rouges dont un plié de travers. Le genou lointain rouge dépasse de quelques pixels devant le proche, ce qui est cohérent. La tête rouge ne touche pas le montant du rack (x max 812, montant à 852). Aucune régression."
+   ]
+  },
+  {
+   "fault": "TORSO_COLLAPSE · Buste qui plonge (montrée au Bas, phase 1.00)",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit : hanches rouges plus hautes et reculées, poitrine et tête qui tombent vers l'avant, genoux moins fléchis (108° contre 127°), barre rouge déplacée devant le milieu du pied, au-dessus des orteils, et pieds rouges à plat. C'est fidèle à « la poitrine tombe vers l'avant et les hanches remontent avant les épaules ».",
+    "Les bras rouges sont superposés (AVANT : deux contours dont un mal plié). La tête rouge passe à 8 px du montant (x 844 contre 852) sans le toucher, comme AVANT. Aucune régression."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Le pli artificiel du membre lointain a disparu : sur toutes les étapes et les deux erreurs, le genou et le coude lointains dessinés ont la même valeur que les proches (par exemple debout : genou 1,7°/1,7° contre 5,2°/23,1° AVANT ; coude 159,8°/159,8° contre 159,8°/162,5°).",
+   "Le décalage en bloc est cohérent d'une image à l'autre : le membre lointain est déplacé un peu vers l'avant et vers le haut, ce qui correspond à une caméra légèrement devant et au-dessus du profil. On le voit à la bande sombre du quadriceps lointain, au genou lointain un peu en avant et aux orteils lointains qui dépassent d'environ 5 à 8 px. Les orteils lointains sont environ 4 px plus haut que la semelle proche : avec cette convention de profondeur, le pied ne paraît pas flotter.",
+   "Je n'ai vu nulle part de silhouette dédoublée ou confuse, de membre lointain qui flotte, de main hors de la barre, de pied hors du sol, ni de membre lointain qui traverse la barre, les disques, les sécurités ou le montant. La contrepartie : la profondeur est très discrète debout (bras lointain invisible), ce qui est juste de profil et n'enseigne rien de faux."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "La 3D a presque pas changé : genou debout 5,6° → 1,8° et différence de pixels négligeable ; front-1 est identique au pixel près, front-2 diffère d'une ligne d'environ 3 px sur la barre. De face, les genoux restent au-dessus des pieds dans l'axe des pointes en descente et au bas ; debout, les jambes sont tendues, sans valgus. Les pieds sont un peu plus larges que les épaules, et la barre passe derrière la nuque, masquée par le cou et la tête au bas.",
+   "Vue de trois quarts : la barre passe derrière la tête à toutes les étapes, les mains sont sur la barre, les genoux suivent les pointes et les pieds sont au sol.",
+   "Remarque antérieure à L-CL-24, cosmétique : de face, les disques sont noirs à l'étape 0 et gris translucides aux étapes 1 et 2. C'est sans effet sur ce qu'enseigne l'image."
+  ]
+ },
+ "regressions": [],
+ "summary": "Guide « Squat arrière » après L-CL-24 : la correction a supprimé à la source le défaut visible AVANT. Debout, la jambe lointaine n'est plus pliée (genou 23,1° → 1,7°). Le bras lointain ne sort plus en un 2e avant-bras mal plié sous le coude proche ; c'était le cas aux étapes 0, 1 et 2 et dans les deux erreurs, et il est maintenant superposé au bras proche. Les membres lointains, décalés en bloc, montrent une profondeur discrète et cohérente : bande du quadriceps lointain, genou et orteils lointains un peu en avant. Je n'ai trouvé aucune silhouette dédoublée, aucun pied flottant, aucune main hors de la barre et aucun croisement avec le rack. Les postures, la trajectoire de la barre au-dessus du milieu du pied, la profondeur (pli de hanche au niveau du genou), les talons au sol, le dos plat et le placement des coudes sont inchangés et fidèles aux consignes. Les deux erreurs (talons qui décollent, buste qui plonge) se lisent toujours clairement, au Bas, là où l'app les montre, y compris à petite taille. La 3D est cohérente et presque inchangée. Il ne reste que des remarques cosmétiques sans enseignement faux, déjà présentes AVANT : petit palier carré du genou lointain au Bas, disques gris en 3D de face. Verdict : CORRECT. Recadrages de contrôle dans /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r2-anatomiste-bs/"
+}

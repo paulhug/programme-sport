@@ -1,0 +1,76 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 — Debout (START et LOCKOUT, rigAt 0.0) : « Inspirer, gainer, regard devant » / « Hanches et genoux tendus »",
+   "ok": true,
+   "issues": [
+    "Correction confirmée à l'image. AVANT, la jambe lointaine faisait un V visible au genou : cuisse et tibia lointains plus sombres qui divergent sous la rotule (flexion dessinée 23,1° contre 5,2° pour la jambe proche). APRÈS, les deux genoux sont à 1,7°, la jambe lointaine est cachée derrière la proche et ne laisse voir qu'une fine bande de quadriceps et de tibia devant. La jambe se lit tendue, ce que demande « genoux tendus ».",
+    "L'avant-bras lointain, qui dépassait AVANT sous l'avant-bras proche vers le bord du disque, est maintenant caché derrière le bras proche : un seul bras se lit, la main sur la barre.",
+    "Placements justes : barre environ 20 px sous C7, sur le haut des trapèzes, pas sur la nuque. Elle est au-dessus du milieu du pied (moyeu à x ≈ 632, pied de 585 à 712). Hanche au-dessus du milieu du pied, sans bassin poussé en avant. Talons et orteils au sol. Crochets à hauteur du haut de la poitrine. Le pratiquant fait face au rack, ce qui correspond au décrochage suivi de 2 ou 3 pas en arrière.",
+    "MINOR, déjà présent AVANT et inchangé : le coude est assez loin derrière (111 derrière l'épaule et 93,5 dessous, soit un bras à environ 50° de la verticale et environ 40° en arrière de la ligne du tronc). L'avant-bras fait environ 31° avec la verticale. C'est la limite haute de « sous la barre ou légèrement derrière », plutôt une position de barre basse alors que la barre est dessinée haute. Rien de faux n'est enseigné : le coude reste sous la main et pointé vers le bas et l'arrière."
+   ]
+  },
+  {
+   "phase": "step-1 — Descente / Montée (rigAt 0.5) : « Hanches en arrière, genoux dans l'axe des pieds, barre au-dessus du milieu du pied »",
+   "ok": true,
+   "issues": [
+    "Correction confirmée : AVANT, l'avant-bras lointain sortait au-dessus du proche en éventail sombre. APRÈS, il est aligné derrière le proche. Le genou lointain dépasse d'environ 5 px vers l'avant du genou proche, un repère de profondeur cohérent avec les orteils lointains. Ni dédoublement ni pli.",
+    "Le geste se lit bien : hanches qui reculent, genoux qui avancent, barre verticale au-dessus du milieu du pied, dos plat, regard devant et un peu vers le bas, talons au sol.",
+    "Même remarque MINOR sur les coudes (environ 40° derrière la ligne du tronc), sans conséquence trompeuse."
+   ]
+  },
+  {
+   "phase": "step-2 — Bas (rigAt 1.0) : « Pli de hanche au niveau du genou, talons au sol, gainage tenu »",
+   "ok": true,
+   "issues": [
+    "Profondeur juste : pli de hanche à la hauteur du haut du genou (hanche-genou −2,6). Talons au sol. Barre au-dessus du milieu du pied. Bas du dos plat, sans arrondi.",
+    "Sécurités justes : le moyeu de la barre (y ≈ 520) est environ 30 px (environ 6 à 7 cm) au-dessus du bras de sécurité (y ≈ 550), soit « quelques centimètres sous la barre au bas ». La sécurité proche passe devant les bras en transparence, ce qui est correct puisque le pratiquant est entre les deux bras.",
+    "Changement de la correction : seuls les contours du genou et du tibia lointains (environ 1°) et de l'avant-bras lointain ont bougé. Le genou lointain dépasse d'environ 6 px vers l'avant et vers le haut : on voit un double contour au genou, qui se lit comme le genou de derrière et non comme une silhouette confuse.",
+    "MINOR, déjà présent AVANT : avec un tronc à 44°, le bras est presque horizontal vers l'arrière (coude 144 derrière l'épaule et 15,5 seulement dessous, toujours environ 40° en arrière du tronc). Le coude reste environ 50 px sous la main. Un débutant peut y lire des « coudes hauts derrière », ce que la consigne setup-elbows déconseille. Ce n'est pas faux pour une barre basse et ce n'est pas une remontée des coudes pendant le geste, puisque l'angle par rapport au tronc est le même qu'en haut."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "HEELS_UP (« Talons qui décollent », montré à l'étape Bas 1.0)",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit sans ambiguïté. Les talons rouges sont décollés, la semelle va d'environ y 866 au talon à 908 aux orteils. L'avant-pied rouge reste posé à la même pointe que la posture juste. Les genoux rouges sont plus avancés. La barre rouge (point rouge à environ 668,493) est avancée d'environ 32 px et montée d'environ 27 px par rapport au moyeu juste (environ 636,520) : « le poids part sur l'avant du pied » est bien montré.",
+    "La correction nettoie la posture fautive : les contours rouges du bras lointain ne forment plus le grand rectangle qui dédoublait les bras AVANT, et le tibia lointain rouge ne croise plus le proche en V.",
+    "MINOR : l'élévation du talon (environ 40 px, soit 5 % de la hauteur du personnage, environ 8 à 9 cm) est une caricature : un talon qui décolle en vrai, c'est 1 à 3 cm. C'est acceptable pour la lisibilité et n'enseigne rien de faux.",
+    "MINOR : avant-bras et bras rouges superposés, avec leurs contours proche et lointain, forment encore un paquet de contours dense autour de la barre. C'est lisible comme un bras plié et ce n'est pas le sujet de l'erreur."
+   ]
+  },
+  {
+   "fault": "TORSO_COLLAPSE (« Buste qui plonge », montré à l'étape Bas 1.0)",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit sans ambiguïté. Les hanches rouges sont plus hautes que les justes (fesses environ 70 px plus haut, genou 108° contre 127°). Poitrine et tête rouges plongent vers l'avant et le bas, regard vers le sol. La barre rouge (environ 690,510) est environ 50 px devant le moyeu juste, au-dessus de l'avant-pied : « les hanches remontent avant les épaules : la barre passe devant le milieu du pied » est bien montré. Les pieds rouges restent à plat.",
+    "Aucun contact faux avec le matériel : la tête rouge s'arrête à environ 8 px du montant du rack (x 844 contre 852) et la barre rouge ne touche pas la sécurité.",
+    "Correction : seuls les contours des membres lointains rouges (bras, cuisse et tibia) ont bougé, et le paquet de contours des bras est moins large qu'AVANT.",
+    "MINOR : comme pour HEELS_UP, contours rouges denses autour des bras pliés. Les semelles lointaines rouges apparaissent environ 4 à 5 px au-dessus de la semelle proche (double semelle) : c'est le décalage de profondeur, ce qui ne fait pas flotter le pied."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Le pli artificiel est supprimé. Debout, le genou lointain dessiné passe de 23,1° à 1,7°, égal au proche. Le coude lointain passe de 162,5° à 159,8°, égal au proche. À 0,5 et 1,0, les écarts proche/lointain (1 à 2°) disparaissent aussi. À l'image, le V du genou lointain debout et l'avant-bras lointain en éventail (étapes 0 et 1) ont disparu.",
+   "Le décalage en bloc est cohérent partout : orteils lointains environ 8 px devant et environ 4 à 5 px au-dessus, genou lointain environ 5 à 6 px devant, second disque décalé dans le même sens vers le haut et la droite. Il se lit comme de la profondeur, sans dédoublement.",
+   "Je n'ai vu aucun membre lointain qui flotte, qui traverse la barre, le disque, la sécurité ou le montant, ni de pied lointain qui quitte le sol : il est caché derrière le pied proche, seules les pointes dépassent au niveau du sol. La main lointaine est cachée derrière la main proche, sur la barre.",
+   "Seul résidu : dans les postures fautives, où les contours rouges sont dessinés par-dessus, la semelle lointaine se voit en double environ 4 à 5 px au-dessus de la proche. C'est négligeable."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Vue de face : debout, barre cachée derrière le cou, donc sur le haut du dos. Mains juste à l'extérieur des épaules, coudes sous les mains, jambes tendues (genou 1,8°). En descente et en bas, la barre reste derrière la tête et le cou, et les genoux sont au-dessus des pieds, sans valgus.",
+   "Vue trois-quarts : barre derrière le cou à toutes les étapes, jambes tendues debout, cuisses et tibias parallèles deux à deux en flexion. Le fantôme debout, estompé, ne gêne pas la lecture.",
+   "Différences AVANT/APRÈS en 3D : quelques centaines à quelques milliers de pixels (genou debout de 5,6° à 1,8°) ; je n'y vois pas de nouveau défaut.",
+   "Remarque sans conséquence visible, inchangée : le coude dessiné de profil (159,8°) est plus fermé que le coude 3D (136,9°). C'est cohérent avec une projection de profil d'un bras écarté et ça ne crée pas de contradiction visible entre les vues."
+  ]
+ },
+ "regressions": [],
+ "summary": "Relecture R1 (entraîneur de force) du guide back_squat APRÈS L-CL-24. J'ai regardé en pleine taille, puis zoomé ×2 à ×5, les étapes 0, 1 et 2, les deux erreurs et les 6 vues 3D. J'ai comparé avec les planches et images AVANT et calculé la différence pixel par pixel entre AVANT et APRÈS. Les changements se limitent aux contours des membres lointains et à l'extension du genou debout.\n\nLa correction tient sa promesse. Le pli artificiel du genou lointain debout (23,1°) et l'avant-bras lointain en éventail ont disparu. Proche et lointain sont maintenant identiques (genou 1,7°, coude 159,8°), et le décalage en bloc se lit comme de la profondeur. Je n'ai vu aucune régression : pas de silhouette dédoublée, pas de membre qui flotte ou traverse le matériel, pas d'appui perdu, et les deux erreurs restent nettes.\n\nChaque image montre sa consigne :\n- barre sur les trapèzes et au-dessus du milieu du pied ;\n- hanches en arrière et genoux en avant ;\n- pli de hanche au niveau du genou, talons au sol, dos plat ;\n- sécurités quelques centimètres sous la barre en bas, crochets à hauteur du haut de la poitrine ;\n- talons qui décollent avec la barre qui part vers l'avant ;\n- hanches qui montent avant les épaules avec la barre devant le milieu du pied.\n\nDéfauts MINOR qui restent, déjà présents AVANT et non introduits par le lot :\n- coudes assez loin derrière (environ 40° en arrière du tronc), d'où un bras presque horizontal en bas : c'est la limite de « légèrement derrière » ;\n- talon décollé exagéré dans HEELS_UP (environ 8 à 9 cm) ;\n- contours rouges denses autour des bras pliés dans les deux erreurs.\n\nAucun de ces points n'enseigne un placement, une trajectoire ou un ordre faux. Verdict : MINOR.\n\nRecadrages et différences : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r1-backsquat/"
+}

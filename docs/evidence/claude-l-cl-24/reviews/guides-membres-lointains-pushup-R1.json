@@ -1,0 +1,78 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 — Planche / Bras tendus (rigAt 0.0, ph-top et ph-lock)",
+   "ok": true,
+   "issues": [
+    "Conforme à la consigne « Bras tendus, corps en ligne ». Le bras proche est tendu (coude dessiné à 2,6°, sans verrouillage visible, ce qui va avec « sans bloquer brutalement ») et la jambe est tendue (genou à 1,8°). Talons, bassin, épaules et tête sont alignés à environ 2° près. Le poignet est environ 40 px en arrière de l'épaule, ce qui correspond à « mains sous le haut de la poitrine, légèrement en arrière des épaules ». Talon au-dessus des orteils.",
+    "AVANT, on voyait derrière le bras proche un bras lointain plié d'environ 26° et un genou lointain qui pendait d'environ 27° sous la jambe proche. APRÈS, le bras et la jambe lointains sont superposés au proche, avec un léger décalage. Le pli artificiel a disparu.",
+    "Défaut MINOR déjà présent avant le lot (zoom identique avant/après) : les orteils proches descendent jusqu'à y≈849, soit environ 11 px sous le bord bas de la bande de sol (826–838). La main proche repose exactement sur ce bord (≈838). Le contact du pied paraît donc enfoncé dans le sol. Cela n'enseigne rien de faux."
+   ]
+  },
+  {
+   "phase": "step-1 — Descente / Poussée (rigAt 0.5, ph-down et ph-up)",
+   "ok": true,
+   "issues": [
+    "Conforme à « le corps descend d'un bloc » : pente talon→bassin ≈ 11°, bassin→épaule ≈ 9,5°, donc pas de cassure. Le coude part vers l'arrière, la main reste à plat sur le sol et la tête est dans l'axe.",
+    "AVANT, le genou lointain était plié d'environ 27° et la jambe lointaine se décrochait sous la proche. APRÈS, la jambe est droite et seul un mince liseré de la jambe lointaine dépasse au-dessus du mollet et de la cuisse. L'avant-bras lointain est maintenant parallèle au proche, alors qu'il divergeait avant."
+   ]
+  },
+  {
+   "phase": "step-2 — Bas (rigAt 1.0, ph-bottom)",
+   "ok": true,
+   "issues": [
+    "Conforme à « Poitrine à un poing du sol, ligne tenue » : le point bas de la poitrine est à environ 40–50 px du sol, soit environ 8–10 cm à l'échelle de la tête. L'avant-bras penche d'environ 25° par rapport à la verticale, coude un peu derrière le poignet (côté pieds), ce qui respecte le seuil de 30° et la consigne « coude au-dessus du poignet ou un peu derrière ». Les épaules sont environ 14 cm devant les mains : un peu devant, pas « loin devant ». Jambes et tronc forment une ligne quasi horizontale.",
+    "AVANT, le genou lointain pendait presque jusqu'au sol (y≈790), ce qui pouvait laisser croire à un genou qui frôle ou touche le sol en bas de pompe. APRÈS, ce défaut a disparu : la jambe lointaine est cachée derrière la proche, à peine décalée vers le haut."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "SAGGING_HIPS (Bassin qui s'affaisse, montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "Se lit bien et sans ambiguïté : le bassin fantôme rouge descend bien sous la posture juste, les jambes fantômes vont droit des orteils au bassin affaissé et le bas du dos se creuse. Cela correspond à « le ventre descend vers le sol avant la poitrine ; le bas du dos se creuse ».",
+    "AVANT, le fantôme était confus : la jambe lointaine fantôme, pliée, montait au-dessus de la proche et croisait ses contours en X au niveau du genou. APRÈS, les deux jambes fantômes sont droites et quasi superposées. Les doubles contours rouges sont parallèles et ne prêtent pas à confusion.",
+    "Hors périmètre, inchangé : la tête fantôme est un peu plus haute que la tête de référence (environ 25 px, nuque légèrement en extension). La description ne le mentionne pas, mais c'est plausible avec un dos creusé et cela n'enseigne rien de faux."
+   ]
+  },
+  {
+   "fault": "PIKED_HIPS (Fesses en l'air, montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "Se lit bien : le bassin fantôme est environ 60–70 px au-dessus de la ligne de référence, les jambes fantômes sont droites et le corps forme un V renversé modéré. Les pieds et les mains fantômes restent sur leurs appuis (zoom 4x : les mains rouges posées sur la bande de sol).",
+    "AVANT, la jambe lointaine fantôme gardait un genou plié qui faisait une cassure et croisait la jambe proche. APRÈS, elle est droite. Aucun nouveau défaut."
+   ]
+  },
+  {
+   "fault": "HEAD_DROPPED (Tête qui tombe, montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "La tête fantôme descend d'environ 70 px, menton vers le sol, plus bas que la poitrine. Cela correspond à « le menton ou le front descend vers le sol avant la poitrine ». Le fantôme lui-même est inchangé.",
+    "La posture de référence en dessous a perdu son genou lointain pendant, qui parasitait l'image AVANT. Mains et pieds sont posés."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Correction confirmée à l'œil. Le bras lointain plié derrière le proche (step-0 AVANT) et le genou lointain qui pendait sous la jambe proche (les trois étapes et les trois erreurs AVANT) ont disparu. Bras et jambe lointains sont désormais parallèles au proche, avec la même racine décalée, ce qui concorde avec limbs-after (dessin proche/lointain identiques : 1,8/1,8 au genou, 2,6/2,6 puis 56,9/56,9 puis 104,9/104,9 au coude).",
+   "Aucun membre lointain qui flotte, ne touche plus son appui ou traverse le sol. Les doigts lointains dépassent du bout des doigts proches et se posent sur le bord haut de la bande de sol (y≈828). Les orteils lointains sont aussi dans la bande. Les racines lointaines (épaule, hanche) restent attachées au tronc, sans rien qui dépasse au-dessus du dos ou des fessiers.",
+   "MINOR (cosmétique) : sous le genou, une petite bosse d'environ 10×4 px est désormais visible dans les trois étapes (vers x≈320–330, y≈690 à step-0). Avant, elle était masquée par la jambe lointaine. On peut la lire comme la rotule ; elle n'enseigne rien.",
+   "MINOR : le repère de profondeur est désormais réduit à un mince liseré plus sombre au-dessus de la jambe et à la main lointaine. C'est fidèle à une vue de profil, et la silhouette n'est pas dédoublée."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "La 3D n'a quasiment pas bougé : seul le genou passe de 5,6° à 1,8°, avec un très léger changement du galbe des cuisses dans les vues de face. Les coudes 3D sont inchangés (9,4° / 88,7° / 126,0°). Jambes tendues, mains et pieds posés sur le tapis dans les vues de face et de trois quarts. Le coude 3D à 9,4° en haut contre 2,6° dessiné est cohérent avec « sans claquer les coudes ».",
+   "MINOR, déjà présent avant le lot et hors périmètre : dans la vue de face en bas (3d-front-2), les coudes sont environ 90 px à l'extérieur des mains (mesure « 79.2 à l'extérieur de la main ») et les avant-bras penchent d'environ 40° vers l'intérieur. Vu de face, le geste peut paraître « coudes écartés ». La vue de trois quarts montre pourtant le coude qui part en arrière, et la géométrie mesurée (coude 122,7 en arrière de l'épaule) correspond à environ 45° vu de dessus. Ce n'est donc pas faux, mais c'est à surveiller pour l'erreur « Coudes en T »."
+  ]
+ },
+ "regressions": [
+  "Aucune régression qui enseigne quelque chose de faux. Postures, trajectoire, profondeur, position des mains et des pieds et fantômes d'erreur sont identiques à l'AVANT, membres lointains mis à part.",
+  "Seul effet visible nouveau, cosmétique : une petite bosse (environ 10×4 px) sous le genou proche, désormais exposée parce que la jambe lointaine ne la couvre plus."
+ ],
+ "summary": "Le guide « Pompes » est MINOR après L-CL-24, et la correction est une nette amélioration. J'ai vu moi-même l'AVANT : un bras lointain plié d'environ 26° derrière le bras proche en planche, et un genou lointain pendant d'environ 27° sous la jambe proche sur toutes les images. En bas de pompe, ce genou frôlait presque le sol. Sur les fautes « bassin affaissé » et « fesses en l'air », la jambe lointaine fantôme croisait la proche en X et brouillait la lecture. APRÈS, bras et jambes lointains sont droits, parallèles au proche et posés sur leurs appuis. Les trois étapes montrent fidèlement leur consigne : planche bras tendus, corps qui descend d'un bloc, poitrine à environ un poing du sol avec le coude un peu derrière le poignet. Les trois erreurs se lisent mieux qu'avant. Défauts restants, tous MINOR et sans rien enseigner de faux : les orteils proches dépassent d'environ 11 px sous la bande de sol alors que la main repose dessus (déjà présent avant) ; une petite bosse de rotule désormais visible sous le genou ; dans la vue 3D de face en bas, les coudes sont nettement à l'extérieur des mains (déjà présent avant), ce qui peut évoquer des coudes écartés vus de face. Images relues : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/slack-after/pushup/. Recadrages : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r1-pushup/."
+}
