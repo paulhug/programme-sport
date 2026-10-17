@@ -25,8 +25,17 @@ object FigureScene2027 {
         val emphasis = runCatching { visual.emphasis(exerciseId) }.getOrDefault(emptyMap()).filterValues { it.role in shown }
         val resolved = painter.resolve(emphasis)
         val bounds = poses.map { BodyBounds.of(it) }
-        var l = bounds.minOf { it.left } - 40f; val t = bounds.minOf { it.top } - 40f
+        var l = bounds.minOf { it.left } - 40f; var t = bounds.minOf { it.top } - 40f
         var r = bounds.maxOf { it.right } + 40f; val b = FLOOR_Y + 60f
+        // Le contour dessiné dépasse parfois les articulations (bassin en haut d'une pompe piquée) : le cadre le contient.
+        val drawn = poses.mapNotNull { p ->
+            mutableListOf<DrawOp>().also { painter.paint(p, emptyMap(), FigureStyle(fibers = false), it) }
+                .mapNotNull { (it as? DrawOp.FillPath)?.path?.bounds }.takeIf { it.isNotEmpty() }
+        }.flatten()
+        if (drawn.isNotEmpty()) {
+            t = minOf(t, drawn.minOf { it.top } - 24f)
+            l = minOf(l, drawn.minOf { it.left } - 24f); r = maxOf(r, drawn.maxOf { it.right } + 24f)
+        }
         wallX?.let { r = maxOf(r, it + 60f) }
         val ops = mutableListOf<DrawOp>()
         val focusPose = poses[focus.coerceIn(poses.indices)]

@@ -3,7 +3,7 @@
   "setting": "mat",
   "frames": [
     {
-      "trunk": -81,
+      "trunk": -76,
       "neck": 30,
       "near": {
         "hip": 38,
@@ -18,7 +18,7 @@
       "flatHands": true
     },
     {
-      "trunk": -88,
+      "trunk": -90,
       "neck": 32,
       "near": {
         "hip": 38,
