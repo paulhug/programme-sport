@@ -110,7 +110,8 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             if (ExerciseIllustration2027.shows3D(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
             // Pédagogie 2027 (PEDAGOGY-2027 §8 à §10) : dose de la séance, ce que l'exercice demande (et sa carte des
             // muscles, R22), étape d'apprentissage, même fiche pour tout le catalogue et mots du lexique ouverts sur place.
-            ExercisePedagogy2027(e, catalogue, ExplorerGuides.has(e.id), sessionStep, activities, anatomy = rememberExerciseAnatomyFigure(e.id))
+            // « Guide complet » seulement si le guide est montré : un guide retiré par la revue ne s'annonce pas.
+            ExercisePedagogy2027(e, catalogue, ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE, sessionStep, activities, anatomy = rememberExerciseAnatomyFigure(e.id))
             if (e.technique.sources.isNotEmpty())
                 Panel("Références du geste") {
                     Text("Les illustrations et consignes de cette fiche restent disponibles hors ligne.", style = MaterialTheme.typography.bodyMedium)
