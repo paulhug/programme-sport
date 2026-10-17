@@ -1,6 +1,6 @@
 # Sport Lab 46 — raccord Android Work
 
-Statut intermédiaire : code candidat, qualification Android en cours. Ne pas fusionner ni signer.
+Statut : lots A/B/C développés ; compilation Debug et 169 tests ciblés réussis. Revue et intégration finales réservées à Cursor. Aucun droit de signature accordé par ce banc.
 
 ## Périmètre et références
 
@@ -67,3 +67,42 @@ SDK public officiel : API 37.0 et Build Tools 36 ; archives vérifiées contre l
 Preuves : `docs/evidence/work/lab46/engine-ab/`, `android-ab/`, `presentation-ab/`, `android-initial/`, `counterexamples/`, `build-ab.log`.
 
 Lots A/B qualifiés à ce niveau local, revue Cursor et recette appareil encore nécessaires. Lot C en préparation séparée ; aucun moteur Gemma réel exécuté, aucune APK construite/signée.
+
+## Handoff final A/B/C — 17 octobre 2026
+
+Les sections précédentes conservent les étapes et échecs intermédiaires ; le présent résultat les remplace pour le verdict courant. Référence publiée précédente : `4651f7d77c8678f6ac97bb5e6908da6de0ec3b99`. SHA fonctionnel final testé et publié : `785c03c1cc1df45063b786e186fba5ec21576135`. Le commit de preuves complémentaire est référencé dans la PR #86.
+
+### Parcours livrés
+
+| Lot | Action et résultat | Preuve exécutée |
+|---|---|---|
+| A | Choisir le matériel pour cette séance sans modifier le profil ; proposition moteur, acceptation et départ conservent ce choix | SportLab46IntegrationTest, SessionChangeGuardTest |
+| A | Sans historique, durées 20/45/60/90 ; machines confirmées uniquement ; charge inconnue distincte de zéro | SportLab46IntegrationTest, FirstTrainingTest |
+| A | Saisir 12,5 kg selon la convention de l'équipement, valider, sauvegarder et relire le résultat ; prescription initiale inconnue conservée | SportLab46LoadUiTest, SportLab46PersistenceTest, UnknownLoadIntegrationTest |
+| A | Réutilisation prudente de l'historique : une masse non confirmée disponible ne bloque plus la séance et reste à renseigner | SportLab46IntegrationTest ; reproduction antérieure conservée |
+| B | Depuis Tests physiques, première évaluation, prise plus large que les épaules, barre confirmée ; protocole moteur ordinaire | FirstPullupAssessmentUiTest |
+| B | Répétitions réellement effectuées persistées, réouverture ; aucun score maximal fabriqué et test maximal toujours protégé | SportLab46PersistenceTest, FirstTrainingTest |
+| C | Demande complète → proposition moteur déterministe → formulaire existant prérempli ; changement de durée invalide et recalcule | AssistantOnDemandIntegrationTest, AssistantSessionPrefillTest |
+| Cursor | Annulation, suppression, choix et données authentiques : scénarios existants conservés et rejoués | UsabilityControlJourneyTest, UsabilityControlSheetTest, SessionChangeGuardTest, Training2027JourneyTest |
+
+Le lot C ajoute AssistantOnDemand, raccorde AssistantTurnPlanner/Runner et AssistantScreen à SessionChangeSheet. L'action transporte une demande, jamais une prescription Android inventée. Le formulaire recalcule avec les faits courants et le départ revalide. Les anciennes actions conversationnelles de ce type ne démarrent pas une proposition périmée. Les demandes générales et de sécurité restent dans leur circuit existant. Les nombres de prescription ne passent pas par une génération Gemma.
+
+### Exécution finale unique
+
+JDK 17, Gradle 9.6.0, SDK public officiel API 37.0/Build Tools 36, dépendances strictes. **169 tests exécutés, 0 échec, 0 erreur, 0 ignoré** : engine-core 115, experience-2027 12, app-ui 42. Les XML ont été retirés avant l'exécution pour exclure tout rapport périmé. Compilation réelle des sources Android et tests Debug réussie. Android ici signifie Robolectric, pas instrumentation sur appareil.
+
+Commande complète et paramètres locaux : `docs/evidence/work/lab46/final/COMMANDS.md`. XML par module dans ce même répertoire ; journal `build.log`. `git diff --check` réussi sur les 29 fichiers Kotlin livrés. Lint Debug réussi : 0 erreur, 46 avertissements, 3 indications ; détail dans `final/LINT.md`. Campagne complète terminée en 9 min 15 s.
+
+### Fichiers et contrats
+
+Moteur reporté sélectivement depuis Lab46 : domain-model/Model.kt (Load), engine-core/Engine.kt (Validator), SessionOnDemand.kt, FirstAssessment.kt, SessionOnDemandConversation.kt. Ajouts/adaptations Work : ResultValidation.kt, SessionOnDemandBridge.kt, AssistantOnDemand.kt, AssistantTurnPlanner.kt, AssistantTurnRunner.kt. Les règles de volume, récupération et maximal ne sont pas assouplies. Nouveau contrat transitoire EQUIPMENT_UNKNOWN accepté dans une prescription, refusé dans une performance réalisée.
+
+Adaptateurs Android : AppModel.kt, BenchmarkScreens.kt, FirstPullupAssessment.kt, SessionChange.kt, SessionChangeSheet.kt, Training2027.kt, Training2027Host.kt, AssistantScreen.kt. Présentation : SetDraft.kt et TrainingPrescription.kt. Les fichiers de tests ajoutés/portés sont énumérés dans `final/FILES.txt` avec les sources livrées.
+
+### Limites et reprise Cursor
+
+Pas d'instrumentation, Galaxy, APK, signature, SDK Samsung privé, SQLCipher sur appareil ni inférence Gemma réelle exécutés. Le banc Room vérifie les écritures/relectures mais ne prouve pas le cycle de vie complet après destruction OS. La lisibilité, clavier décimal et conventions de charge doivent être vérifiés sur appareil. Ce résultat local n'est pas un gate de livraison.
+
+Cursor PR84 et Samsung revérifiés : SHA inchangés par rapport aux références ci-dessus. Mistral a avancé vers checkpoint47 `e938d5dc6e1641b32bfa335c75bf426cfe0dd349` : diff comparé, non intégré. Il ajoute SessionFocus et sessionEquipment ; rapprocher ces contrats avec le choix par séance de ce lot avant une future reprise47, sans double définition.
+
+**Avis : lots A/B/C qualifiés localement pour revue et reprise par Cursor**, avec les limites ci-dessus. Cursor doit examiner la PR #86 vers sa branche, intégrer explicitement, puis vérifier les parcours sur appareil lors de sa préqualification habituelle. Aucune fusion automatique. Retour arrière : retirer les commits de cette PR avant livraison ; après données EQUIPMENT_UNKNOWN persistées, vérifier la compatibilité du lecteur précédent avant tout downgrade. Aucun secret, identité, illustration, Outdoor, workflow de signature ou mécanisme de publication modifié.

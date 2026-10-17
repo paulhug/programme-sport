@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantSessionPrefillTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-17T14:09:34.708Z" hostname="5dff5ebbd7ba" time="6.065">
+  <properties/>
+  <testcase name="aCompleteConversationOpensItsProposalAndDurationChangeInvalidatesIt" classname="com.programmesport.adaptive.AssistantSessionPrefillTest" time="5.596"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
