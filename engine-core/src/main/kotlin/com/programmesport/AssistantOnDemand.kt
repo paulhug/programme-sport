@@ -1,0 +1,42 @@
+package com.programmesport
+
+import java.text.Normalizer
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+
+/** Narrow deterministic route for requested sessions; unrelated conversation stays with Gemma. */
+object AssistantOnDemand {
+    fun decode(target: String?): OnDemandConversationState? = target?.takeIf { it.length <= 2000 }?.let {
+        runCatching { Codec.json.decodeFromString<OnDemandConversationState>(it) }.getOrNull()
+    }
+
+    fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan? {
+        if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
+        val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null
+        val explicit = Regex("\\b(seance|full body|footing)\\b").containsMatchIn(flat) &&
+            Regex("\\b(veux|voudrais|prepare|preparer|propose|proposer|faire|fais|svp|plait)\\b").containsMatchIn(flat)
+        val last = previous.lastOrNull()?.actions?.firstOrNull { it.kind == AssistantActions.OPEN_ON_DEMAND }
+            ?.let { decode(it.target) }
+        val followUp = last != null && Regex("\\b(min|minutes?|heure|heures|musculation|muscu|course|mobilite|calisthenics|materiel|machines|halteres|corps|salle|oui|finalement|plutot)\\b")
+            .containsMatchIn(flat)
+        if (!explicit && !followUp) return null
+        val initial = last ?: OnDemandConversationState(startedAt = world.now)
+        val (state, turn) = SessionOnDemandConversation.turn(world.pack, world.input, world.now, initial, text)
+        val carried = state.copy(minutes = state.minutes ?: world.input.settings.coachMaxMinutes)
+        val action = AssistantAction(AssistantActions.OPEN_ON_DEMAND, "Voir et préparer cette séance", Codec.json.encodeToString(carried))
+        val facts: List<String>
+        val answer: String
+        when (turn) {
+            is OnDemandConversationTurn.Ask -> { facts = listOf(turn.reason); answer = turn.question.label }
+            is OnDemandConversationTurn.Refused -> { facts = turn.blockers; answer = turn.summary }
+            is OnDemandConversationTurn.Offered -> {
+                facts = turn.facts
+                answer = turn.summary + "\n\n" + turn.facts.joinToString("\n") +
+                    "\n\nLa proposition n'enregistre aucun entraînement. Vérifiez le matériel puis choisissez Commencer."
+            }
+        }
+        return AssistantTurnPlan(AssistantTopic.ADAPT_SESSION, AssistantProposal(text, emptyList(), emptyList()),
+            facts, listOf(action), answer)
+    }
+}

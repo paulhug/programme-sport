@@ -80,8 +80,9 @@ internal object SessionChange {
         minutes: Int,
         bodyweightOnly: Boolean,
         sessionEquipmentIds: Set<String>? = null,
+        excludedSports: Set<String> = emptySet(),
     ): SessionChangeView {
-        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, emptySet(), now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly)
+        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly)
         return SessionChangeView(
             SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = sessionEquipmentIds), now, request),
             minutes,
@@ -125,6 +126,7 @@ internal data class SessionDemand(
     val minutes: Int,
     val bodyweightOnly: Boolean,
     val sessionEquipmentIds: Set<String>? = null,
+    val excludedSports: Set<String> = emptySet(),
 )
 
 internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
@@ -133,7 +135,8 @@ internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
         consultation.proposal.request.kind == demand.kind &&
         consultation.proposal.request.minutes == demand.minutes &&
         consultation.proposal.request.bodyweightOnly == demand.bodyweightOnly &&
-        sessionEquipmentIds == demand.sessionEquipmentIds
+        sessionEquipmentIds == demand.sessionEquipmentIds &&
+        consultation.proposal.request.excludedSports == demand.excludedSports
 
 /** Empreinte des faits qui invalident une proposition déjà affichée. */
 internal fun sessionContextFingerprint(facts: OnDemandLocalFacts, bodyweightOnly: Boolean): String =

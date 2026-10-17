@@ -126,6 +126,14 @@ object AssistantTurnRunner {
         val plan = AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld)
         val intent = plan.topic.label
 
+        if (plan.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND }) {
+            // Exact prescription, including unknown loads, never rewritten by a language model.
+            return Outcome(plan.fallback, plan, AssistantEngineReport(
+                engine = AssistantEngine.DETERMINISTIC, reason = AssistantFallbackReason.COMPUTED_ANSWER,
+                detail = "Séance calculée par le moteur sportif ; aucune écriture avant confirmation.", intent = intent,
+            ))
+        }
+
         if (backend == null || !modelEnabled) {
             val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED else AssistantFallbackReason.LOCAL_MODEL_DISABLED
             return Outcome(plan.fallback, plan, AssistantEngineReport(

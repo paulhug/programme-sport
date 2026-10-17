@@ -76,6 +76,7 @@ data class SessionOnDemandRequest(
             !(bodyweightOnly && gymSetup)
 }
 
+@kotlinx.serialization.Serializable
 enum class SessionKind(val sport: String, val label: String) {
     STRENGTH("strength", "Musculation"),
     RUN("run", "Course"),
@@ -419,8 +420,9 @@ object SessionOnDemand {
 
     /**
      * Socle SALLE ÉQUIPÉE (demande explicite `gymSetup`, cf. recette « Full Body,
-     * 45 minutes, salle équipée ») : le sportif déclare un accès complet — machines,
-     * haltères, bancs. Les étapes à matériel n'entrent QUE sur cette revendication,
+     * 45 minutes, salle équipée »). Le raccord confirme chaque équipement pour cette
+     * séance ; aucune disponibilité globale ne se déduit du mot « salle ». Les étapes
+     * à matériel n'entrent QUE sur cette demande explicite,
      * jamais par défaut : sans elle, la séance sans historique reste le socle poids du
      * corps inchangé (aucune loi affaiblie pour couvrir une recette).
      *
@@ -431,8 +433,8 @@ object SessionOnDemand {
      * RIR explicite, repos complet) : une série ordinaire n'est pas un test maximal.
      *
      * CHARGES : sans exposition réalisée comparable, la charge est INCONNUE et TYPÉE
-     * par équipement ([Load] MACHINE/PAIR/OBJECT à kg null, refusée par `Load.valid`
-     * volontairement pour l'entraînement réel) — elle est DITE inconnue dans
+     * par équipement ([LoadKind.EQUIPMENT_UNKNOWN], kg null, interdit comme
+     * résultat réalisé par ResultValidation) — elle est DITE inconnue dans
      * l'instruction avec saisie possible de la charge réellement utilisée. Le 0 kg,
      * la charge fictive et l'estimation déguisée en mesure sont exclus.
      */
@@ -459,7 +461,7 @@ object SessionOnDemand {
         extra += step("od-gym-legcurl", "leg_curl", 2, 10, 90, Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "leg_curl_machine"), "machine")
         return base.copy(
             id = "on-demand-full-body-gym",
-            name = "Full Body à la demande · matériel confirmé",
+            name = "Full Body à la demande · selon le matériel confirmé",
             steps = base.steps + extra,
         )
     }

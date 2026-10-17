@@ -54,15 +54,16 @@ internal fun SessionChangeSheetContent(
     onRestToday: ((Boolean) -> Unit)? = null,
     now: () -> Long = { System.currentTimeMillis() },
     catalog: List<SessionChangeSport> = sessionChangeSports(),
+    initialState: com.programmesport.OnDemandConversationState? = null,
     propose: suspend (Pack, OnDemandLocalFacts, Long, SessionKind, Int, Boolean) -> SessionChangeView = { p, f, n, k, m, b -> SessionChange.consult(p, f, n, k, m, b) },
 ) {
-    var sportId by remember { mutableStateOf<String?>(null) }
-    var kindName by remember { mutableStateOf<String?>(null) }
-    var minutesText by remember { mutableStateOf("") }
-    var withoutGear by remember { mutableStateOf(bodyweightOnly) }
-    var sessionGear by remember { mutableStateOf(false) }
+    var sportId by remember { mutableStateOf(initialState?.kind?.sport) }
+    var kindName by remember { mutableStateOf(initialState?.kind?.name) }
+    var minutesText by remember { mutableStateOf(initialState?.minutes?.toString().orEmpty()) }
+    var withoutGear by remember { mutableStateOf(initialState?.fullEquipment?.let { !it } ?: bodyweightOnly) }
+    var sessionGear by remember { mutableStateOf(initialState?.gymSetup == true) }
     var otherGear by remember { mutableStateOf(false) }
-    var selectedGear by remember { mutableStateOf(emptySet<String>()) }
+    var selectedGear by remember { mutableStateOf(if (initialState?.gymSetup == true) facts.storedEquipment.filter { it.confirmed }.map { it.id }.toSet() else emptySet<String>()) }
     var starting by remember { mutableStateOf(false) }
     var startedId by remember { mutableStateOf<String?>(null) }
     val controller = remember { SessionChangeController() }
@@ -81,6 +82,35 @@ internal fun SessionChangeSheetContent(
         controller.invalidate()
         starting = false
         startedId = null
+    }
+
+    fun launchDemand(selected: SessionDemand) {
+        val token = controller.begin(selected)
+        job?.cancel()
+        job = scope.launch {
+            try {
+                val result = withContext(Dispatchers.Default) {
+                    if (selected.sessionEquipmentIds != null || selected.excludedSports.isNotEmpty()) {
+                        SessionChange.consult(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly, selected.sessionEquipmentIds, selected.excludedSports)
+                    } else propose(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly)
+                }
+                controller.receive(token, selected, Result.success(result))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (thrown: Exception) {
+                controller.receive(token, selected, Result.failure(thrown))
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val initial = initialState
+        val initialKind = initial?.kind
+        val initialMinutes = initial?.minutes
+        if (initialKind != null && initialMinutes != null) {
+            launchDemand(SessionDemand(initialKind, initialMinutes, withoutGear,
+                if (sessionGear) selectedGear else null, initial?.excludedSports.orEmpty()))
+        }
     }
 
     LaunchedEffect(fingerprint) {
@@ -239,26 +269,11 @@ internal fun SessionChangeSheetContent(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, withoutGear, if (sessionGear) selectedGear else null) else null
+        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, withoutGear, if (sessionGear) selectedGear else null, initialState?.excludedSports.orEmpty() - kind.sport) else null
         Button(
             onClick = {
                 val selected = demand ?: return@Button
-                val token = controller.begin(selected)
-                job?.cancel()
-                job = scope.launch {
-                    try {
-                        val result = withContext(Dispatchers.Default) {
-                            if (selected.sessionEquipmentIds != null) {
-                                SessionChange.consult(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly, selected.sessionEquipmentIds)
-                            } else propose(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly)
-                        }
-                        controller.receive(token, selected, Result.success(result))
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (thrown: Exception) {
-                        controller.receive(token, selected, Result.failure(thrown))
-                    }
-                }
+                launchDemand(selected)
             },
             enabled = demand != null && !controller.preparing && !starting,
             modifier = Modifier.heightIn(min = 48.dp).testTag("session-change-consult"),

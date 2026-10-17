@@ -61,12 +61,14 @@ class SportLab46IntegrationTest {
         val request = SessionOnDemandBridge.request(SessionKind.STRENGTH, 45, at = now, gymSetup = true)
         val offered = SessionOnDemandBridge.propose(pack, facts, now, request)
         assertTrue(offered.proposal.blockers.joinToString(), offered.canAccept())
+        assertTrue(offered.proposal.plan!!.plan.steps.any { it.exercise == "chest_press" })
         assertTrue(offered.proposal.plan!!.plan.steps.filter { it.exercise == "chest_press" }
             .all { it.load.kind == LoadKind.EQUIPMENT_UNKNOWN && it.load.kg == null })
         val known = facts.copy(storedEquipment = pack.equipment.filter { it.id == "chest_press_machine" }
             .map { it.copy(confirmed = true, values = listOf(12.5)) })
         val reused = SessionOnDemandBridge.propose(pack, known, now, request)
         assertTrue(reused.proposal.blockers.joinToString(), reused.canAccept())
+        assertTrue(reused.proposal.plan!!.plan.steps.any { it.exercise == "chest_press" })
         assertTrue(reused.proposal.plan!!.plan.steps.filter { it.exercise == "chest_press" }
             .all { it.load == measured })
     }

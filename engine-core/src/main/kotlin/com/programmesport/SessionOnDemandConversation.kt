@@ -40,6 +40,7 @@ package com.programmesport
  */
 
 /** Ce que la conversation a déjà établi. Pur transport, immutable, fusionnable. */
+@kotlinx.serialization.Serializable
 data class OnDemandConversationState(
     /** Discipline demandée, si elle a été dite. */
     val kind: SessionKind? = null,
@@ -57,6 +58,7 @@ data class OnDemandConversationState(
     val gymSetup: Boolean = false,
 )
 
+@kotlinx.serialization.Serializable
 enum class OnDemandQuestion(val label: String) {
     KIND("Quelle discipline veux-tu travailler aujourd'hui ?"),
     MINUTES("Combien de temps as-tu disponibles ?"),
@@ -110,7 +112,7 @@ object SessionOnDemandConversation {
     private val ONE_HOUR = Regex("\\b(?:une|1)\\s+heure\\b")
     private val TWO_HOURS = Regex("\\b(?:deux|2)\\s+heures\\b")
     private val NO_RUN = Regex("\\b(?:pas de course|pas courir|pas envie de courir|je ne veux pas courir|sans courir|pas la course)\\b")
-    private val HAS_ALL = Regex("\\b(?:j ai tout|jai tout|tout le materiel|j ai tout le materiel|tout est dispo|tout est disponible|j ai acces a tout|j ai acces au materiel|tout le necessaire)\\b")
+    private val HAS_ALL = Regex("\\b(?:j ai tout|jai tout|tout le materiel|j ai tout le materiel|tout est dispo|tout est disponible|j ai acces a tout|j ai acces au materiel|tout le necessaire|avec mon materiel|avec du materiel)\\b")
     private val GYM_SETUP = Regex("\\b(?:salle equipee|salle de sport|salle de musculation|acces aux machines|acces aux halteres|machines et halteres|materiel complet)\\b")
     private val BODYWEIGHT_CHANGE = Regex("\\b(?:poids du corps|sans materiel|pas de materiel|rien du tout|juste mon corps)\\b")
 
@@ -132,7 +134,7 @@ object SessionOnDemandConversation {
         text: String,
         settingsBudget: Int? = input.settings.coachMaxMinutes,
     ): Pair<OnDemandConversationState, OnDemandConversationTurn> {
-        val flat = " " + text.lowercase().replace(Regex("\\s+"), " ").unaccented().trim() + " "
+        val flat = " " + text.lowercase().replace(Regex("[^\\p{L}\\p{N}\\s-]"), " ").replace(Regex("\\s+"), " ").unaccented().trim() + " "
         val merged = merge(state, flat)
 
         // Il manque la discipline : UNE question, jamais une série. Les éléments déjà
@@ -178,29 +180,30 @@ object SessionOnDemandConversation {
 
     /**
      * Fusion d'un tour dans l'état. Chaque information déjà donnée est conservée :
-     * un terme de discipline ne remplace pas une discipline déjà posée, une durée
-     * déjà dite n'est pas réécrasée, une exclusion explicite l'est durablement
+     * une discipline ou une durée explicitement redonnée remplace la précédente ;
+     * les champs absents du nouveau message restent conservés, une exclusion explicite l'est durablement
      * pour aujourd'hui.
      */
     internal fun merge(state: OnDemandConversationState, flat: String): OnDemandConversationState {
-        val excluded = if (NO_RUN.containsMatchIn(flat)) state.excludedSports + "run" else state.excludedSports
+        var excluded = if (NO_RUN.containsMatchIn(flat)) state.excludedSports + "run" else state.excludedSports
 
         var kind = state.kind
-        if (kind == null) {
+        run {
             for ((word, value) in KIND_WORDS) {
                 if (!flat.contains(" $word ")) continue
                 // « Pas de course » écarte la course même si le mot apparaît :
                 // la discipline exclue n'est pas retenue, la recherche continue.
-                if (value == SessionKind.RUN && "run" in excluded) continue
+                if (value == SessionKind.RUN && NO_RUN.containsMatchIn(flat)) continue
+                if (value == SessionKind.RUN) excluded = excluded - "run"
                 kind = value
                 break
             }
         }
 
         var minutes = state.minutes
-        if (minutes == null) {
-            MINUTES.find(flat)?.let { m -> m.groupValues[1].toIntOrNull()?.let { if (it in 10..180) minutes = it } }
-            if (minutes == null) {
+        run {
+            MINUTES.find(flat)?.let { m -> m.groupValues[1].toIntOrNull()?.let { minutes = it } }
+            if (!MINUTES.containsMatchIn(flat)) {
                 when {
                     HALF_HOUR.containsMatchIn(flat) -> minutes = 30
                     ONE_HOUR.containsMatchIn(flat) -> minutes = 60
@@ -212,7 +215,7 @@ object SessionOnDemandConversation {
         var fullEquipment = state.fullEquipment
         if (BODYWEIGHT_CHANGE.containsMatchIn(flat)) {
             fullEquipment = false
-        } else if (fullEquipment == null && HAS_ALL.containsMatchIn(flat)) {
+        } else if (HAS_ALL.containsMatchIn(flat) || GYM_SETUP.containsMatchIn(flat)) {
             fullEquipment = true
         }
         var gymSetup = state.gymSetup
