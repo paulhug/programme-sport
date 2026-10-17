@@ -46,7 +46,18 @@
 
 ## Tests exécutés
 
-RÉSULTATS_TESTS
+| Contrôle | Niveau | Résultat |
+| --- | --- | --- |
+| `exercise-visual-2027` : `AuthoredPose2027Test` (limites, sens des articulations, appuis, pieds plantés, chaque posture admise sans écart bloquant et avec des images distinctes) et `IllustrationRegister2027Test` (registre complet, posture admise = posture embarquée) | JVM (banc `harness.sh`) | 63 / 63 |
+| `harness.sh test` complet (`CLEAN=1`) | JVM | 396 / 396 |
+| `ExerciseIllustration2027JourneyTest` (registre et catalogue, figure à chaque étape avec sa description honnête, retrait sans image, planche gardée, conversion jamais montrée, **360 dp × 200 %** : étapes dans l'écran, boutons sans mot coupé) | Robolectric SDK 34 | 6 / 6 |
+| `IllustrationAudit2027Capture` (201 exercices, chaque étape), `ExperienceCaptures2027Test` section L-CL-22 (5 fiches) | Robolectric | 1 / 1, 5 / 5 ; captures relues |
+| `OutdoorMap2027JourneyTest` (matrice 6 tailles × 3 textes × 4 états), `OutdoorShell2027JourneyTest`, `OutdoorMap2027Capture` | Robolectric | 9 / 9, 4 / 4, 1 / 1 |
+| `VisualComponentsTest`, `UiJourneyTest.lexiconSearch…` (alignés sur le registre dans ce lot) | Robolectric SDK 34–36 | 2 / 2, 3 / 3 |
+| Non-régression `*2027*`, `*Exercise*`, `*Pedagogy*`, `*Library*`, `*Today*`, `*Outdoor*`, `*Route*`, `*LiveSession*`, `*Sketch*`, `*Health*`, `*Sync*` | Robolectric | 359 cas, 38 ignorés. **15 échecs** au premier passage, attribués par rejeu sur la base `520f1c3b` : <ul><li>2 dus au lot, corrigés (ci-dessus) ;</li><li>`NavigationRoutesTest` (2) et `UiJourneyTest` (9 dans le filtre ; 19 sur la base pour la classe entière) : **préexistants**, rouges sur la base ;</li><li>`AuditResetIntegrationTest` (1) et `PerformanceReviewJourneyTest` (2) : verts seuls sur la base et sur ce lot (2 / 2, 8 / 8) ; échec d'ordre ou de charge dans le lot de 359.</li></ul> |
+| Banc desktop `compose-check.sh journeys` | banc desktop | 63 / 63 |
+| Compilation `:app-ui:compileDebugUnitTestKotlin`, `:exercise-visual-2027:compileKotlin` | Gradle | OK |
+| `ProductChartGapsTest` | — | non rejoué dans ce lot (rouge préexistant, lots L-CL-18 à L-CL-21) |
 
 ## Contrôles visuels
 
