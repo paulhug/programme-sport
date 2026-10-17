@@ -98,5 +98,38 @@
     "Warning": 47,
     "Hint": 3
   },
-  "replay_gradle_result": "BUILD SUCCESSFUL in 7m 54s"
+  "replay_gradle_result": "BUILD SUCCESSFUL in 7m 54s",
+  "capture_execution": {
+    "results": [
+      {
+        "name": "com.programmesport.adaptive.IllustrationAudit2027Capture",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-10-17T16:12:36.295Z",
+        "hostname": "5dff5ebbd7ba",
+        "time": "30.76"
+      },
+      {
+        "name": "com.programmesport.adaptive.OutdoorMap2027Capture",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-10-17T16:13:07.854Z",
+        "hostname": "5dff5ebbd7ba",
+        "time": "6.282"
+      }
+    ],
+    "illustration_pngs": 924,
+    "outdoor_pngs": 8,
+    "note": "Real exporter execution with default output paths. No pose data or admission changed."
+  },
+  "app_final_consolidated_by_class": [
+    1359,
+    0,
+    0,
+    0
+  ]
 }

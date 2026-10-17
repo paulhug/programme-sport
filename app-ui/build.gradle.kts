@@ -17,6 +17,13 @@ samsungAar?.let {
     check(digest == "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654") { "Samsung AAR checksum mismatch" }
 }
 tasks.withType<Test>().configureEach {
+ // The signing receipt requires zero skipped tests. Run the two synthetic capture
+ // exporters in the full suite as well; keep explicit review destinations overridable.
+ // No illustration admission, pose data, assertion or signing rule changes here.
+ environment("AUDIT_DIR", providers.environmentVariable("AUDIT_DIR")
+     .orElse(layout.buildDirectory.dir("reports/illustration-audit").map { it.asFile.absolutePath }).get())
+ environment("CAPTURES_DIR", providers.environmentVariable("CAPTURES_DIR")
+     .orElse(layout.buildDirectory.dir("reports/outdoor-captures").map { it.asFile.absolutePath }).get())
  // Les causes des echecs termines restent lues dans les rapports JUnit XML
  // (tools/report_test_failures.py), pas dans un tail de log. Le timeout du run63 n'a
  // produit ni rapport complet ni nom du cas bloque : conserver aussi les seuls
