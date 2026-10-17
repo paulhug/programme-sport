@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -38,17 +39,19 @@ class VisualComponentsTest {
 
     @Test
     fun everyCatalogueExerciseHasAllItsIllustratedPhases() {
+        // L-CL-22 : chaque exercice garde toutes ses étapes écrites ; l'image n'apparaît que si le registre de revue
+        // l'admet (figure rédigée ou planche), sinon la fiche dit que la démonstration est retirée.
         var id by mutableStateOf("walk")
         val pack = ContentPack.load()
         compose.setContent {
             MaterialTheme {
                 Surface {
-                    Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp)) {
                         Text(
                             pack.exercises.first { it.id == id }.fr,
                             style = MaterialTheme.typography.titleLarge,
                         )
-                        key(id) { SketchCard(ExerciseSketches.getValue(id)) }
+                        key(id) { SketchCard(ExerciseSketches.getValue(id), id, pack.exercises.first { it.id == id }.fr) }
                     }
                 }
             }
@@ -56,11 +59,20 @@ class VisualComponentsTest {
         org.junit.Assert.assertEquals(pack.exercises.map { it.id }.toSet(), ExerciseSketches.keys)
         for ((key, sketch) in ExerciseSketches) {
             compose.runOnIdle { id = key }
+            val kind = ExerciseIllustration2027.kind(key)
+            val pictured = kind == IllustrationKind.AUTHORED || kind == IllustrationKind.LEGACY
             for ((index, frame) in sketch.sequence.withIndex()) {
                 compose.onNodeWithTag("sketch-phase-$index").performScrollTo().performClick()
                 compose
                     .onNodeWithTag("sketch-caption")
                     .assertTextContains(frame.text, substring = true)
+                if (!pictured) {
+                    compose.onNodeWithTag("exercise-sketch-withdrawn").assertExists()
+                    continue
+                }
+                if (kind == IllustrationKind.AUTHORED) compose.waitUntil(15_000) {
+                    compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().isNotEmpty()
+                }
                 val file = File("build/screenshots/croquis-$key-${index+1}.png")
                 file.parentFile!!.mkdirs()
                 file.outputStream().use { output ->
