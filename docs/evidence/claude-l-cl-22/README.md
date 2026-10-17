@@ -73,6 +73,9 @@ Captures et rendus non versionnés (données synthétiques ; régénérables par
 
 ## Branches relues (sans fusion)
 
+- `cursor/android-convergence-bf5f` (`db30753d`, 17 octobre, 14:34) : branche d'intégration qui admet la séance libre
+  (#84) et l'historique Santé multi-années (#87). Ne touche aucun fichier de ce lot.
+- `cursor/health-multiyear-history-bf5f` (`cffebf6`) : Santé, sans rapport.
 - `cursor/usability-data-control-bf5f` (`8225d4e`, 17 octobre) : séance libre, annulation, choix d'objectif. Ne touche
   aucun fichier de ce lot (`Screens.kt` : deux lignes sans rapport).
 - `cursor/search-route-back-bf5f` (`a54f857`) : retour d'un parcours ouvert depuis la recherche ; règle reprise dans le
