@@ -44,19 +44,43 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
         tails[id] = Tail(tail.count+1,tail.offset+4+frame.size)
         FileChannel.open(root.toPath(),StandardOpenOption.READ).use {it.force(true)}
     }
-    @Synchronized override fun lines(id: String): List<String> {
-        val f = file(id); val lines = arrayListOf<String>(); var offset=0L
+    @Synchronized override fun lines(id: String): List<String> = read(id,Long.MAX_VALUE,Int.MAX_VALUE)
+    @Synchronized override fun boundedLines(id: String,maxBytes:Int,maxFrames:Int): List<String> = read(id,maxBytes.toLong(),maxFrames)
+    private fun read(id: String,maxBytes:Long,maxFrames:Int): List<String> {
+        val f = file(id); val lines = arrayListOf<String>(); var offset=0L;var bytes=0L
         if (f.exists()) RandomAccessFile(f,"r").use { input ->
             while (input.length()-input.filePointer >= 4) {
                 val size=input.readInt(); require(size in 28..262144) { "Journal Outdoor illisible." }
                 if (input.length()-input.filePointer < size) break // Incomplete power-loss tail, not a fabricated sample.
                 val frame=ByteArray(size);input.readFully(frame)
-                lines += String(crypt(Cipher.DECRYPT_MODE,id,lines.size,frame),Charsets.UTF_8)
+                val plaintext=crypt(Cipher.DECRYPT_MODE,id,lines.size,frame)
+                bytes+=plaintext.size
+                require(lines.size<maxFrames && bytes<=maxBytes) {"Trace trop volumineuse pour cette sauvegarde portable ; aucun export partiel."}
+                lines += String(plaintext,Charsets.UTF_8)
                 offset=input.filePointer
             }
         }
         tails[id]=Tail(lines.size,offset)
         return lines
+    }
+    @Synchronized override fun importAbsent(id: String,lines:List<String>) {
+        val destination=file(id)
+        require(!destination.exists()) {"Cette identité Outdoor existe déjà."}
+        val pending=File.createTempFile("restore-",".pending",root)
+        try {
+            RandomAccessFile(pending,"rw").use {out ->
+                lines.forEachIndexed {index,line ->
+                    require(line.length<=65536)
+                    val frame=crypt(Cipher.ENCRYPT_MODE,id,index,line.toByteArray(Charsets.UTF_8))
+                    out.writeInt(frame.size);out.write(frame)
+                }
+                out.fd.sync()
+            }
+            // Atomic no-replace publication. If hard links are unsupported, fail safely rather than overwrite.
+            Files.createLink(destination.toPath(),pending.toPath())
+            FileChannel.open(root.toPath(),StandardOpenOption.READ).use {it.force(true)}
+            tails.remove(id)
+        } finally {pending.delete()}
     }
     @Synchronized override fun ids(): List<String> = root.listFiles().orEmpty().filter {it.name.endsWith(".outdoor") && !Files.isSymbolicLink(it.toPath())}.map {it.name.removeSuffix(".outdoor")}
     @Synchronized override fun delete(id: String): Boolean { tails.remove(id); val removed=Files.deleteIfExists(file(id).toPath())

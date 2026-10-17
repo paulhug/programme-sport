@@ -652,6 +652,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                         returnFromRoutes,
                         onOutingVisibilityChanged = { routeOutingVisible = it },
                         openSavedRouteId = routeOpenSavedId, openSavedRouteRequest = routeOpenSavedRequest,
+                        onOpenActivity = {saved -> activity=saved;modal="activity"},
                     )
                 }
             } else if (detailId != null) {
@@ -1048,7 +1049,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
         "csv-export" ->
             Confirm(
                 "Exporter un CSV non chiffré ?",
-                "Le tableur pourra lire vos données personnelles et de santé sans mot de passe. Choisissez un emplacement privé. Pour une sauvegarde complète protégée, utilisez la sauvegarde chiffrée.",
+                "Le tableur pourra lire vos données personnelles et de santé sans mot de passe. Choisissez un emplacement privé. La sauvegarde chiffrée du journal exclut les points des traces Outdoor enregistrées ; sauvegardez volontairement chaque trace depuis Outdoor.",
                 "Exporter le CSV lisible",
                 { modal = null },
             ) {
@@ -1056,7 +1057,10 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                 csvExport.launch("programme-sport-${LocalDate.now()}.csv")
             }
         "activity" ->
-            ActivityForm(activity, state.activities, { modal = null; restoreSearch() }) { a ->
+            ActivityForm(activity, state.activities, openTrace={id ->
+                vm.run { (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+                    modal=null;showRoutes(null) }
+            }, dismiss={ modal = null; restoreSearch() }) { a ->
                 vm.saveActivity(a) { modal = null; restoreSearch() }
             }
         "observation" ->
@@ -1137,7 +1141,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
         "reset" ->
             Confirm(
                 "Effacer le journal local ?",
-                "Sans sauvegarde, ces données ne pourront pas être récupérées. Cette action efface aussi les corrections et les séances en cours.",
+                "Sans sauvegarde, ces données ne pourront pas être récupérées. Cette action efface aussi les corrections et les séances en cours. Les traces GPS restent dans Outdoor, où elles se suppriment séparément.",
                 "Effacer",
                 { modal = null },
             ) {

@@ -49,6 +49,7 @@ internal fun RoutePlannerScreen(
     onOutingVisibilityChanged: (Boolean) -> Unit = {},
     openSavedRouteId: String? = null,
     openSavedRouteRequest: Long = 0L,
+    onOpenActivity: (Activity) -> Unit = {},
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -349,7 +350,7 @@ internal fun RoutePlannerScreen(
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
             recordingControls = if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) ({
-                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()})
+                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity)
             }) else null,
             map = { retainedMap(it, true, PaddingValues(0.dp)) })
     } else {
@@ -365,7 +366,7 @@ internal fun RoutePlannerScreen(
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
-                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()})
+                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     travelModes.forEach { (key, label) ->
                         FilterChip(

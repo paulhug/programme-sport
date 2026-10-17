@@ -18,6 +18,13 @@ import kotlinx.serialization.json.Json
 interface OutingPersistence {
     fun append(id: String, line: String)
     fun lines(id: String): List<String>
+    fun boundedLines(id: String, maxBytes: Int, maxFrames: Int): List<String> {
+        val result=lines(id)
+        require(result.size<=maxFrames && result.sumOf {it.toByteArray(Charsets.UTF_8).size.toLong()}<=maxBytes)
+        return result
+    }
+    /** Must publish atomically, refuse an existing identity, and encrypt with the destination device key. */
+    fun importAbsent(id: String, lines: List<String>): Unit = error("Restauration atomique non disponible sur cet hôte.")
     fun ids(): List<String>
     fun delete(id: String): Boolean
 }
@@ -30,6 +37,41 @@ class OutingStore(private val storage: OutingPersistence) {
         require(metadata.plannedM == null || metadata.plannedM.isFinite() && metadata.plannedM >= 0)
         check(storage.lines(metadata.id).isEmpty()) { "Cet enregistrement existe déjà." }
         storage.append(metadata.id, json.encodeToString(OutingFrame(metadata = metadata)))
+    }
+    fun portableFrames(id: String) = storage.boundedLines(id,OutdoorTraceBackup.MAX_SOURCE_BYTES,OutdoorTraceBackup.MAX_FRAMES)
+    fun validatePortable(id: String, lines: List<String>) {
+        require(id.matches(Regex("[a-zA-Z0-9-]{1,100}")))
+        require(lines.size in 3..OutdoorTraceBackup.MAX_FRAMES &&
+            lines.sumOf {it.toByteArray(Charsets.UTF_8).size.toLong()} <= OutdoorTraceBackup.MAX_SOURCE_BYTES)
+        val decoded=lines.map {
+            com.programmesport.InputLimits.json(it,65536)
+            com.programmesport.Codec.json.decodeFromString<OutingFrame>(it)
+        }
+        val meta=requireNotNull(decoded.first().metadata)
+        require(meta.id==id && meta.title.length<=300 && meta.consentedAt>=0 &&
+            (meta.plannedM==null || meta.plannedM.isFinite() && meta.plannedM>=0))
+        require(decoded.count {it.metadata!=null}==1 && decoded.all {
+            listOf(it.metadata,it.sample,it.mark).count {value->value!=null}==1
+        })
+        val marks=orderedMarks(decoded)
+        require(marks.firstOrNull()?.kind==OutingMarkKind.START && marks.lastOrNull()?.kind==OutingMarkKind.STOP &&
+            marks.count {it.kind==OutingMarkKind.START}==1 && marks.count {it.kind==OutingMarkKind.STOP}==1 &&
+            marks.zipWithNext().all {(a,b)->b.timeMs>=a.timeMs} && marks.all {it.timeMs>=0})
+        decoded.mapNotNull {it.sample}.forEach {p ->
+            require(p.lat.isFinite() && p.lon.isFinite() && p.timeMs>=0 &&
+                (p.elevationM==null || p.elevationM.isFinite()) && (p.accuracyM==null || p.accuracyM.isFinite()))
+            if(p.use in setOf(SampleUse.ACCEPTED,SampleUse.STILL)) require(p.lat in -90.0..90.0 && p.lon in -180.0..180.0 &&
+                (p.accuracyM==null || p.accuracyM in 0.0..40.0))
+        }
+    }
+    fun restorePortable(id: String, lines: List<String>): Boolean {
+        validatePortable(id,lines)
+        if(id in storage.ids()) {
+            require(portableFrames(id)==lines) {"Identité Outdoor déjà présente avec un contenu différent. Aucune trace remplacée."}
+            return false
+        }
+        storage.importAbsent(id,lines)
+        return true
     }
     fun ids() = storage.ids()
     private fun frames(id: String) = storage.lines(id).map { json.decodeFromString<OutingFrame>(it) }

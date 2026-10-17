@@ -57,7 +57,7 @@ object SessionOnDemandBridge {
      * direct si une séance ou un benchmark est ouvert.
      */
     fun input(pack: Pack, facts: OnDemandLocalFacts): Input = Input(
-        activities = facts.activities.filter { ActivityFacts.isObserved(it) },
+        activities = facts.activities.filter { ActivityFacts.isTrainingInput(it) },
         goals = GoalPrograms.trainingGoals(facts.programs, facts.goals),
         pain = facts.pain,
         equipment = pack.equipment.map { catalog ->

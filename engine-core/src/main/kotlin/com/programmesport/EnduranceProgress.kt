@@ -94,7 +94,7 @@ object EnduranceProgress {
     }
 
     private fun point(activity: Activity): EndurancePoint {
-        if (activity.reviewState == ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty())
+        if (ActivityFacts.outdoorNeedsReview(activity) || activity.reviewState == ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty())
             return EndurancePoint(activity.id, activity.at, null, null, null, null, null,
                 activity.context, reviewRequired = true)
         val distance = activity.distanceM?.takeIf { it.isFinite() && it > 0 }

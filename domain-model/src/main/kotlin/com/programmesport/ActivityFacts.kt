@@ -28,6 +28,14 @@ object ActivityFacts {
         a.state == ActivityState.COMPLETED || a.state == ActivityState.PARTIAL
 
     /** L'activité est une intention (prévue ou proposée), jamais un fait. */
+    fun outdoorNeedsReview(a: Activity): Boolean = a.sources.any {
+        it.recordId?.startsWith("outdoor:") == true
+    } && (a.state != ActivityState.COMPLETED || a.reviewState != ReviewState.VERIFIED ||
+        a.conflicts.isNotEmpty() || a.sources.any {it.name == "Outdoor GPS · trace incomplète ou non qualifiée"})
+
+    /** Technical host boundary; ordinary partial strength sets keep their existing semantics. */
+    fun isTrainingInput(a: Activity): Boolean = isObserved(a) && !outdoorNeedsReview(a)
+
     fun isIntent(a: Activity): Boolean =
         a.state == ActivityState.PLANNED || a.state == ActivityState.PROPOSED
 

@@ -1,0 +1,96 @@
+package com.programmesport
+
+import com.programmesport.outing.*
+import java.security.MessageDigest
+import kotlinx.serialization.encodeToString
+
+/** Android integration contract, not a second recorder or a prescription engine. */
+data class OutdoorPublication(val raw: RawActivityObservation, val fingerprint: String, val qualified: Boolean) {
+    val recordingId get() = raw.id.removePrefix("outdoor:")
+}
+
+data class OutdoorJournalReview(
+    val publication: OutdoorPublication,
+    val candidates: List<Activity>,
+    val link: OutdoorActivityLink? = null,
+    val activity: Activity? = null,
+)
+
+data class OutdoorJournalReceipt(val link: OutdoorActivityLink, val activity: Activity?) {
+    val removed get() = activity == null
+}
+
+object OutdoorJournal {
+    const val SOURCE = "Outdoor GPS"
+    const val INCOMPLETE_SOURCE = "Outdoor GPS · trace incomplète ou non qualifiée"
+
+    /** Only durable terminal journals can be published. Recovery owns elapsed time. */
+    fun publication(store: OutingStore, id: String, incomplete: Boolean, receivedAt: Long): OutdoorPublication {
+        val meta = requireNotNull(store.metadata(id))
+        val saved = requireNotNull(store.loadRecording(id))
+        require(saved.phase == RecorderPhase.STOPPED) { "Terminez la sortie avant de l’ajouter au journal." }
+        val marks = store.readMarks(id)
+        val report = requireNotNull(store.recover(id))
+        val start = marks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs
+            ?: error("Départ non établi : sortie conservée dans Outdoor.")
+        val good = saved.samples.filter { it.use in setOf(SampleUse.ACCEPTED, SampleUse.STILL) }
+        val measured = good.size >= 2 && report.movingMs > 0
+        val distance = report.distanceM.takeIf { measured && it.isFinite() && it > 0 }
+        val duration = report.elapsedMs?.let { it / 1000 }?.takeIf { it > 0 }
+        var windowStart:Long?=null
+        var uncovered=false
+        for(mark in marks) when(mark.kind) {
+            OutingMarkKind.START,OutingMarkKind.RESUME -> windowStart=mark.timeMs
+            else -> {
+                windowStart?.let {from ->
+                    val window=good.filter {it.timeMs>=from && it.timeMs<=mark.timeMs}
+                    if(window.isEmpty() || window.first().timeMs-from>30_000 || mark.timeMs-window.last().timeMs>30_000) uncovered=true
+                }
+                windowStart=null
+            }
+        }
+        val complete = !uncovered && !incomplete && marks.none { it.kind == OutingMarkKind.INTERRUPT } &&
+            saved.samples.none { it.use == SampleUse.GAP }
+        // Activity.duration is start-to-stop, including pauses. Existing sport engines do not
+        // distinguish active time: a paused trace must not inflate training dose or a reference.
+        val qualified = complete && marks.none {it.kind==OutingMarkKind.PAUSE} &&
+            good.all {it.accuracyM != null} && distance != null && duration != null
+        val rawId = "outdoor:$id"
+        val source = Source(Origin.MEASURED, if (qualified) SOURCE else INCOMPLETE_SOURCE, rawId, start)
+        val sport = when(meta.kind) {
+            OutdoorKind.RUN, OutdoorKind.TRAIL -> "run"
+            OutdoorKind.WALK -> "walk"
+            OutdoorKind.HIKE -> "hike"
+            OutdoorKind.BIKE, OutdoorKind.MTB, OutdoorKind.LONG_DISTANCE -> "bike"
+        }
+        val activity = Activity("outdoor-$id", sport, start, "UTC", duration=duration,
+            distanceM=distance, sources=listOf(source),
+            context=if(meta.kind==OutdoorKind.TRAIL) "trail" else "normal",
+            notes=meta.title,
+            state=if(complete) ActivityState.COMPLETED else ActivityState.PARTIAL,
+            fieldSources=buildMap { if(distance!=null) put("distanceM",source); if(duration!=null) put("duration",source) },
+            rawObservationIds=setOf(rawId), reviewState=if(qualified) ReviewState.VERIFIED else ReviewState.TO_REVIEW)
+        // Canonical serialization includes all samples and ordered lifecycle marks; no coordinates leave this digest.
+        val digest=MessageDigest.getInstance("SHA-256")
+        listOf(Codec.json.encodeToString(meta),Codec.json.encodeToString(saved.samples),Codec.json.encodeToString(marks))
+            .forEach { digest.update(it.toByteArray(Charsets.UTF_8)); digest.update(0.toByte()) }
+        val fingerprint=digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+        return OutdoorPublication(RawActivityObservation(rawId,activity,application="Programme Sport Outdoor",receivedAt=receivedAt),fingerprint,qualified)
+    }
+
+    /** A validated correction may also deliberately clear a value. Null must not be refilled by a later source. */
+    fun preserveCorrections(old:Activity,merged:Activity):Activity {
+        val manual=old.fieldSources.filterValues {it.name=="Arbitrage utilisateur" && it.origin==Origin.MANUAL}
+        return merged.copy(
+            duration=if("duration" in manual) old.duration else merged.duration,
+            distanceM=if("distanceM" in manual) old.distanceM else merged.distanceM,
+            rpe=if("rpe" in manual) old.rpe else merged.rpe,
+            carriedKg=if("carriedKg" in manual) old.carriedKg else merged.carriedKg,
+            notes=if("notes" in manual) old.notes else merged.notes,
+            fieldSources=merged.fieldSources+manual,corrected=old.corrected || merged.corrected)
+    }
+
+    /** Temporal proximity is a review proposal, never proof that two activities are identical. */
+    fun plausible(a: Activity, b: Activity): Boolean = a.sport == b.sport &&
+        kotlin.math.abs(a.at-b.at) <= 10*60*1000L
+}

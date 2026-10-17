@@ -101,7 +101,7 @@ object ActivityWhen {
 object ProgressUniverse {
     private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRANCE)
     private fun dateFr(at: Long, zone: ZoneId) = DATE.format(Instant.ofEpochMilli(at).atZone(zone))
-    private fun needsReview(a: Activity) = a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()
+    private fun needsReview(a: Activity) = ActivityFacts.outdoorNeedsReview(a) || a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()
     fun paceFr(secondsPerKm: Double): String = Math.round(secondsPerKm).toInt().let { "%d:%02d /km".format(it / 60, it % 60) }
 
     /** « 3 activités réalisées · 1 partielle » : une partielle n'est jamais comptée réalisée. */

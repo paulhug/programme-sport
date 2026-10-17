@@ -197,6 +197,7 @@ fun ActivityForm(
     old: Activity?,
     history: List<Activity>,
     dismiss: () -> Unit,
+    openTrace: ((String) -> Unit)? = null,
     save: (Activity) -> Unit,
 ) {
     var sport by rememberSaveable { mutableStateOf(old?.sport ?: "strength") }
@@ -212,6 +213,16 @@ fun ActivityForm(
     var error by remember { mutableStateOf<String?>(null) }
     var candidate by remember { mutableStateOf<Activity?>(null) }
     FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
+        old?.sources?.firstOrNull {it.recordId?.startsWith("outdoor:")==true}?.let {source ->
+            Empty("Source GPS conservée séparément. Corriger cette fiche ne modifie pas les positions enregistrées.")
+            Empty("Provenances : ${old.sources.joinToString {it.name}}")
+            Empty("La durée GPS va du départ à la fin, pauses incluses. Une durée ou une distance corrigée ici reste une déclaration distincte des mesures source.")
+            old.fieldSources.filterKeys {it in setOf("distanceM","duration")}.forEach {(field,provenance) ->
+                Empty("${if(field=="distanceM") "Distance" else "Durée"} : ${provenance.name}")
+            }
+            if(ActivityFacts.outdoorNeedsReview(old)) Empty("Mesures à relire ou trace non qualifiée : exclues des repères de progression et des références du Coach.")
+            openTrace?.let {open -> TextButton({open(source.recordId!!.removePrefix("outdoor:"))}) {Text("Consulter la trace source")}}
+        }
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
         Empty("Fuseau : ${ZoneId.systemDefault().id}")
@@ -282,9 +293,10 @@ fun ActivityForm(
                         note.takeIf { it.isNotBlank() },
                         old?.targets ?: emptyList(),
                         state = old?.state ?: ActivityState.COMPLETED,
+                        corrected = old != null,
                         rawObservationIds = old?.rawObservationIds ?: emptySet(),
                         fieldSources = (old?.fieldSources ?: emptyMap()) + buildMap {
-                            val manual=Source(Origin.MANUAL,"correction manuelle",at=System.currentTimeMillis())
+                            val manual=Source(Origin.MANUAL,"Arbitrage utilisateur",at=System.currentTimeMillis())
                             if(duration?.let {(it*60).toLong()} != old?.duration) put("duration",manual)
                             if(distance?.times(1000) != old?.distanceM) put("distanceM",manual)
                             if(effort != old?.rpe) put("rpe",manual)

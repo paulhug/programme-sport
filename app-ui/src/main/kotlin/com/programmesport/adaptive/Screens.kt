@@ -489,12 +489,12 @@ fun ProfileScreen(
         }
         Panel("Sauvegardes") {
             Empty(
-                "La sauvegarde complète est chiffrée avec votre mot de passe et peut être restaurée sur un autre téléphone. Sans ce mot de passe, elle est irrécupérable. Les anciens fichiers JSON restent importables. Le CSV pour tableur est un export distinct, non chiffré. Aucun secret de connexion n’est exporté."
+                "La sauvegarde du journal sportif est chiffrée avec votre mot de passe et peut être restaurée sur un autre téléphone. Les points des traces Outdoor enregistrées sont exclus de ce fichier : sauvegardez séparément chaque trace depuis Outdoor. Sans ce mot de passe, elle est irrécupérable. Les anciens fichiers JSON restent importables. Le CSV pour tableur est un export distinct, non chiffré. Aucun secret de connexion n’est exporté."
             )
             WideButton("Créer une sauvegarde chiffrée", onClick = export)
             Secondary("Exporter un CSV non chiffré", csv)
             Secondary("Vérifier et restaurer une sauvegarde", restore)
-            TextButton(reset) { Text("Effacer toutes les données locales") }
+            TextButton(reset) { Text("Effacer le journal local (hors traces Outdoor)") }
         }
         Panel("À propos de cette version") {
             Text("Programme Sport · essai ${BuildConfig.VERSION_NAME}")

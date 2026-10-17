@@ -115,9 +115,26 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         check(mutable.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))
         positionMutable.value=OutdoorLocationState()
         val meta=requireNotNull(metadata);val at=now()
+        if(session==null && marks.lastOrNull()?.kind!=OutingMarkKind.INTERRUPT) {
+            // A recovered UI can finish immediately; persist the interruption before STOP so
+            // source quality does not become "complete" after a later process/backup restore.
+            store.appendMark(meta.id,OutingMark(OutingMarkKind.INTERRUPT,at.toEpochMilli(),store.readJournal(meta.id).size))
+        }
         val current=session ?: OutdoorUse.Session.restore(requireNotNull(store.loadRecording(meta.id)).copy(phase=RecorderPhase.PAUSED),store.readMarks(meta.id),meta.plannedM,store)
         current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null
         mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED)
+    }
+    suspend fun publication(id: String): com.programmesport.OutdoorPublication = io {
+        check(metadata?.id==id && mutable.value.phase==OutdoorRecordingPhase.FINISHED)
+        com.programmesport.OutdoorJournal.publication(store,id,mutable.value.incomplete,now().toEpochMilli())
+    }
+    suspend fun backupTrace(id:String,password:CharArray):ByteArray = io {
+        OutdoorTraceBackup.export(store,id,password)
+    }
+    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray):Boolean = io {
+        val restored=OutdoorTraceBackup.restore(store,encrypted,password)
+        historyMutable.value=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
+        restored
     }
     suspend fun export(id: String): String = io {
         check(store.loadRecording(id)?.phase==RecorderPhase.STOPPED) { "Terminez la sortie avant l’export." }

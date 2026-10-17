@@ -12,6 +12,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.decodeFromString
@@ -120,7 +122,7 @@ data class RouteSummary(val id:String,val name:String,val distanceM:Double,val c
 
 @Dao
 interface EventDao {
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','assistant_turn','editorial_shown','editorial_favorite') ORDER BY j.at DESC,j.kind,j.entity")
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','outdoor_activity_link','assistant_turn','editorial_shown','editorial_favorite') ORDER BY j.at DESC,j.kind,j.entity")
     fun observeDashboard(): Flow<List<EventRow>>
 
     @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='raw_activity'")
@@ -160,6 +162,9 @@ interface EventDao {
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE j.deleted=0 ORDER BY j.at DESC, j.kind, j.entity"
     )
     fun observe(): Flow<List<EventRow>>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.kind=:kind AND j.entity=:entity LIMIT 1")
+    fun observeEntity(kind:String,entity:String): Flow<EventRow?>
 
     @Query("SELECT h.event FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity")
     fun observeSessionRevisions(): Flow<List<String>>
@@ -656,6 +661,64 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
         }
         count
+    }
+
+    /** Watch current canonical revisions, including tombstones; never replays GPS for a journal edit. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun outdoorAssociation(id:String):Flow<OutdoorJournalReceipt?> = dao.observeEntity("outdoor_activity_link",id)
+        .distinctUntilChanged().flatMapLatest {row ->
+            if(row==null || row.deleted) flowOf(null) else {
+                val link=Codec.json.decodeFromString<OutdoorActivityLink>(row.payload)
+                dao.observeEntity("activity",link.activityId).map {activity ->
+                    OutdoorJournalReceipt(link,activity?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Activity>(it.payload)})
+                }
+            }
+        }.distinctUntilChanged()
+
+    private suspend fun outdoorReview(publication: OutdoorPublication): OutdoorJournalReview {
+        val link=dao.head("outdoor_activity_link:${publication.recordingId}")?.takeUnless {it.deleted}
+            ?.let {Codec.json.decodeFromString<OutdoorActivityLink>(it.payload)}
+        val activity=link?.let {dao.head("activity:${it.activityId}")}?.takeUnless {it.deleted}
+            ?.let {Codec.json.decodeFromString<Activity>(it.payload)}
+        val candidates=if(link!=null) emptyList() else dao.currentKinds(listOf("activity"))
+            .map {Codec.json.decodeFromString<Activity>(it.payload)}
+            .filter {OutdoorJournal.plausible(it,publication.raw.activity)}.sortedBy {it.id}
+        return OutdoorJournalReview(publication,candidates,link,activity)
+    }
+
+    suspend fun reviewOutdoor(publication: OutdoorPublication) = mutex.withLock {
+        db.withTransaction {outdoorReview(publication)}
+    }
+
+    /** Explicit confirmation. Linking a plausible observation is always an explicit user choice. */
+    suspend fun confirmOutdoor(publication: OutdoorPublication, target: String? = null,
+        keepSeparate: Boolean = false): OutdoorJournalReceipt = mutex.withLock {
+        db.withTransaction {
+            val review=outdoorReview(publication)
+            review.link?.let {
+                require(it.fingerprint==publication.fingerprint) {"La trace source a changé. Aucun doublon créé."}
+                return@withTransaction OutdoorJournalReceipt(it,review.activity) // Includes a deleted projection: never resurrect.
+            }
+            val raw=publication.raw
+            require(raw.id=="outdoor:${publication.recordingId}" && raw.activity.rawObservationIds==setOf(raw.id))
+            require(dao.head("raw_activity:${raw.id}")==null) {"Observation déjà présente ; association à vérifier."}
+            val old=target?.let {id -> review.candidates.singleOrNull {it.id==id}
+                ?: error("Correspondance modifiée : examinez de nouveau le journal.")}
+            require(old!=null || review.candidates.isEmpty() || keepSeparate) {"Une activité proche exige votre choix."}
+            val canonical=if(old==null) raw.activity else {
+                require(ActivityFusion.compatible(RawActivityObservation("canonical:${old.id}",old,receivedAt=old.at),raw)) {
+                    "Les données ne permettent pas ce rapprochement. Conservez les sorties distinctes et examinez leurs mesures."
+                }
+                OutdoorJournal.preserveCorrections(old,ActivityFusion.merge(listOf(RawActivityObservation("canonical:${old.id}",old,receivedAt=old.at),raw),preferFirst=true)
+                    .copy(id=old.id,rawObservationIds=old.rawObservationIds+raw.id))
+            }
+            require(dao.head("activity:${canonical.id}")?.deleted!=true) {"Cette activité a été retirée du journal."}
+            val link=OutdoorActivityLink(publication.recordingId,raw.id,canonical.id,publication.fingerprint,clock.millis(),publication.qualified)
+            append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source="outdoor",sourceId=raw.id)
+            append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="outdoor",sourceId=raw.id)
+            append("outdoor_activity_link",link.recordingId,Codec.json.encodeToString(link),link.confirmedAt,source="outdoor",sourceId=raw.id)
+            OutdoorJournalReceipt(link,canonical)
+        }
     }
 
     /** Manual activities enter through the same raw-to-canonical reconciliation path. */
@@ -1297,15 +1360,20 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         setOf(HealthImportAction.SKIP, HealthImportAction.PREFER_SAMSUNG)
                 )
                     return@forEach
-                if (choice.action == HealthImportAction.LINK) {
-                    val previous = requireNotNull(dao.head("activity:${choice.target}"))
+                val outdoorPrevious=if(r.kind=="activity") dao.head("activity:${r.entity}")?.takeUnless {it.deleted}
+                    ?.let {Codec.json.decodeFromString<Activity>(it.payload)}?.takeIf {a->a.sources.any {it.recordId?.startsWith("outdoor:")==true}} else null
+                if (choice.action == HealthImportAction.LINK || outdoorPrevious!=null) {
+                    val previous = requireNotNull(dao.head("activity:${choice.target ?: outdoorPrevious!!.id}"))
                     val a = Codec.json.decodeFromString<Activity>(previous.payload)
                     val incoming = Codec.json.decodeFromString<Activity>(r.payload)
                     val raw=RawActivityObservation("health:${r.entity}",incoming,application=incoming.sources.firstOrNull()?.name,receivedAt=clock.millis())
                     append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source=HealthImport.SOURCE,sourceId=r.sourceId)
-                    val linked = ActivityFusion.merge(listOf(
+                    val hasOutdoor=a.sources.any {it.recordId?.startsWith("outdoor:")==true}
+                    if(hasOutdoor) require(a.sport==incoming.sport && a.state==incoming.state) {"Une révision Santé ne peut pas changer silencieusement la discipline ou l’état de la sortie liée."}
+                    val merged = ActivityFusion.merge(listOf(
                         RawActivityObservation("canonical:${a.id}",a,receivedAt=a.at),raw
                     ),preferFirst=true).copy(id=a.id,rawObservationIds=(a.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                    val linked=if(hasOutdoor) OutdoorJournal.preserveCorrections(a,merged) else merged
                     append("activity", a.id, Codec.json.encodeToString(linked), a.at)
                 } else
                     append(

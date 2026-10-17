@@ -8,6 +8,7 @@ object Journal {
         setOf(
             "activity",
             "raw_activity",
+            "outdoor_activity_link",
             "observation",
             "goal",
             "goal_program",
@@ -71,6 +72,13 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "outdoor_activity_link" -> {
+                            val link = Codec.json.decodeFromString<OutdoorActivityLink>(e.payload)
+                            require(link.recordingId.matches(Regex("[a-zA-Z0-9-]{1,100}")) &&
+                                e.entity == link.recordingId && link.rawId == "outdoor:${link.recordingId}" &&
+                                link.activityId.isNotBlank() && link.activityId.length <= 200 &&
+                                link.fingerprint.matches(Regex("[a-f0-9]{64}")) && link.confirmedAt >= 0)
+                        }
                         "editorial_shown" -> {
                             val shown = Codec.json.decodeFromString<EditorialShown>(e.payload)
                             require(EditorialUserData.valid(shown) && e.entity == shown.key && e.at ==
