@@ -319,6 +319,8 @@ object PullUp3D : Motion3D {
     private val BAR = Vec(520f, 118f)
     /** 70 cm entre les centres des mains, ≈ 1,6 × l'écart des centres d'épaules. */
     val gripHalf = 183f
+    /** Coude un peu devant le plan des épaules (≈ 6 cm, plan de l'omoplate), jamais devant la poitrine. */
+    private const val ELBOW_AHEAD = 32f
     private val feet = Solve3.Feet(half = 30f, toeOutDeg = 6f, free = true)
     override val only3DFaults = listOf(Fault3.GRIP_TOO_WIDE)
 
@@ -339,14 +341,14 @@ object PullUp3D : Motion3D {
     }
 
     /**
-     * « En haut, les avant-bras sont à peu près verticaux » : à la hauteur d'épaules du profil, ils ne
-     * peuvent pas l'être à la fois de face et de profil (constat 3D). Le coude se place là où l'avant-bras
-     * s'écarte le moins de la verticale dans les deux vues, sous la ligne épaule–main.
+     * Prise en pronation, « coudes vers les hanches » (L-CL-23, revue 0.47) : le coude descend sur le côté du buste,
+     * dans le plan des épaules, jamais porté devant la poitrine (schéma de la supination) ; sous la ligne
+     * épaule–main.
      */
-    private val rule = Solve3.ElbowRule { s, reach, _, w, _ ->
+    private val rule = Solve3.ElbowRule { _, reach, sh, _, t ->
         reach.circle.argmin { e ->
-            val a = Angles3.fromVertical(e, w, Vec3.Z); val b = Angles3.fromVertical(e, w, Vec3.X)
-            a * a + b * b + if (e.y < reach.circle.center.y) 1e5f else 0f
+            val f = ((e - sh) dot t.front) - ELBOW_AHEAD
+            f * f + if (e.y < reach.circle.center.y) 1e7f else 0f
         }
     }
 

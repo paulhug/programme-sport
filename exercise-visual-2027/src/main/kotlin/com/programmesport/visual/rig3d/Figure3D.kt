@@ -257,9 +257,13 @@ class Figure3D(val theme: AnatomyTheme) {
             val clear = v.project(c).depth > v.project(f.pose.pelvis).depth + 40f
             disc(c, bar.along, Equipment2027.PLATE_R, 26f, plate, v, out, if (clear) 0.32f else 1f)
         }
+        // Barre fixe murale, comme sur le profil : à chaque bout, un bras horizontal vers le mur, derrière le dos, et sa platine.
         if (m.exerciseId == "pullup") for (s in listOf(-1f, 1f)) {
             val end = bar.center + bar.along * (s * (bar.halfLength + 8f))
-            box(end + Vec3.UP * 150f, Vec3.X * 9f, Vec3.UP * 150f, bar.along * 9f, Tone(eq.frame, eq.frame, eq.frame.mix(eq.ink, 0.4f)), v, out)
+            val reach = Equipment2027.PULL_UP_BAR_REACH
+            val frame = Tone(eq.frame, eq.frame, eq.frame.mix(eq.ink, 0.4f))
+            box(end - Vec3.X * (reach / 2), Vec3.X * (reach / 2), Vec3.UP * 6f, bar.along * 6f, frame, v, out)
+            box(end - Vec3.X * (reach + 7f), Vec3.X * 7f, Vec3.UP * 46f, bar.along * 30f, frame, v, out)
         }
     }
 

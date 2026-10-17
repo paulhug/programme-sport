@@ -53,10 +53,12 @@ class ExerciseIllustration2027JourneyTest {
                     assertEquals("$id : étapes de la fiche", ExerciseSketches.getValue(id).sequence.size, steps)
                     assertEquals(id, IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(id))
                 }
-                IllustrationShow.GUIDE -> assertTrue("$id : guide absent", ExplorerGuides.has(id))
+                IllustrationShow.GUIDE -> assertTrue("$id : guide absent", ExplorerGuides.has(id) && ExerciseIllustration2027.shows3D(id))
                 IllustrationShow.LEGACY -> assertTrue("$id : planche absente", id in ExerciseSketches)
                 IllustrationShow.NONE -> assertEquals(id, IllustrationKind.NONE, ExerciseIllustration2027.kind(id))
             }
+            // Un guide retiré par la revue ne revient pas par la 3D.
+            if (entry.show != IllustrationShow.GUIDE) assertTrue("$id : 3D d'un guide non admis", !ExerciseIllustration2027.shows3D(id))
         }
     }
 

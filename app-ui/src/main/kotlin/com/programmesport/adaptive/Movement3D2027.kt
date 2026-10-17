@@ -147,8 +147,10 @@ internal fun Movement3DEntry2027(exerciseId: String, reducedMotion: Boolean, pai
 internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: Scene3DPainter) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     val figure = remember(dark) { Figure3D(if (dark) AnatomyTheme.DARK else AnatomyTheme.LIGHT) }
-    val phases = motion.motion.phases.sortedBy { it.at }
-    var phase by rememberSaveable(motion.exerciseId) { mutableStateOf(phases.last().at) }
+    // Dans l'ordre du geste (le soulevé de terre part du sol) ; on ouvre sur la position la plus exigeante (phase 1).
+    val phases = motion.motion.phases
+    val forward = if (phases.last().at >= phases.first().at) 1f else -1f
+    var phase by rememberSaveable(motion.exerciseId) { mutableStateOf(phases.maxOf { it.at }) }
     var yaw by rememberSaveable(motion.exerciseId) { mutableStateOf(NamedView.THREE_QUARTER.view.yawDeg) }
     var pitch by rememberSaveable(motion.exerciseId) { mutableStateOf(NamedView.THREE_QUARTER.view.pitchDeg) }
     var readingKey by rememberSaveable(motion.exerciseId) { mutableStateOf<String?>(null) }
@@ -231,8 +233,8 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
                 stateDescription = named?.labelFr ?: orbit.describeFr()
                 customActions = listOf(
                     CustomAccessibilityAction("Vue suivante") { goTo(NamedView.entries[((named?.ordinal ?: -1) + 1) % NamedView.entries.size]); true },
-                    CustomAccessibilityAction("Phase suivante") { playing = false; phase = phases.firstOrNull { it.at > phase + 1e-3f }?.at ?: phase; true },
-                    CustomAccessibilityAction("Phase précédente") { playing = false; phase = phases.lastOrNull { it.at < phase - 1e-3f }?.at ?: phase; true },
+                    CustomAccessibilityAction("Phase suivante") { playing = false; phase = phases.firstOrNull { (it.at - phase) * forward > 1e-3f }?.at ?: phase; true },
+                    CustomAccessibilityAction("Phase précédente") { playing = false; phase = phases.lastOrNull { (it.at - phase) * forward < -1e-3f }?.at ?: phase; true },
                 )
             }
             .testTag("m3d-canvas")) {

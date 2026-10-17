@@ -51,6 +51,9 @@ internal object ExerciseIllustration2027 {
         }
     }
 
+    /** La 3D (prototype) d'un guide ne se montre que si la revue a admis ce guide : un guide retiré l'est aussi en 3D. */
+    fun shows3D(exerciseId: String) = kind(exerciseId) == IllustrationKind.GUIDE
+
     /** Pourquoi rien n'est montré, en une phrase pour la fiche (jamais une caution). */
     const val WITHDRAWN_FR = "Démonstration retirée : l'illustration de ce mouvement ne le montrait pas fidèlement. Les consignes écrites restent la référence."
 }

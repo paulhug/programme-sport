@@ -78,11 +78,14 @@ object Equipment2027 {
     }
 
     /** Barre fixe vue en coupe, fixée au plafond par deux montants. */
+    /**
+     * Barre fixe murale vue de bout (L-CL-23, revue 0.47 : deux sangles en V se lisaient comme un anneau) : potence
+     * horizontale d'environ 58 cm vers le mur, derrière le corps, et platine murale.
+     */
     fun pullUpBar(center: Vec, c: Colors, ops: MutableList<DrawOp>) {
-        listOf(-1f, 1f).forEach { s ->
-            val x = center.x + s * 30f
-            ops += DrawOp.FillPath(Smooth.polygon(listOf(Vec(x - 4f, 0f), Vec(x + 4f, 0f), Vec(center.x + s * 6f + 3f, center.y), Vec(center.x + s * 6f - 3f, center.y))), Fill.Solid(c.frame), 0.8f)
-        }
+        val wallX = center.x - PULL_UP_BAR_REACH
+        ops += DrawOp.FillPath(rect(wallX, center.y - 6f, center.x, center.y + 6f), Fill.Solid(c.frame), 0.85f)
+        ops += DrawOp.FillPath(rect(wallX - 14f, center.y - 46f, wallX, center.y + 46f), Fill.Solid(c.frame), 0.9f)
         ops += DrawOp.FillPath(Smooth.circle(center, 10f), radial(center, 10f, c.chrome))
         ops += DrawOp.StrokePath(Smooth.circle(center, 10f), c.chrome.third, 1.2f, 0.9f)
     }
@@ -96,6 +99,9 @@ object Equipment2027 {
         ops += DrawOp.StrokePath(Smooth.circle(center, 10f), c.chrome.third, 1.2f, 0.9f * alpha)
         ops += DrawOp.FillPath(Smooth.circle(center + Vec(-3f, -3f), 3f), Fill.Solid(c.chrome.first), 0.8f * alpha)
     }
+
+    /** Potence de la barre fixe murale, du mur à la barre (≈ 58 cm). */
+    const val PULL_UP_BAR_REACH = 300f
 
     /** Longueur des bras de sécurité, depuis le montant vers les pieds (≈ 63 cm). */
     const val SAFETY_LENGTH = 330f
