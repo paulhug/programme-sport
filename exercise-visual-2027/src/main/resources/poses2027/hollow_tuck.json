@@ -23,10 +23,10 @@
       "trunk": -76,
       "neck": 15,
       "near": {
-        "hip": 105,
-        "knee": 100,
-        "ankle": -40,
-        "shoulder": 20,
+        "hip": 118,
+        "knee": 112,
+        "ankle": -35,
+        "shoulder": 22,
         "elbow": 0
       },
       "contacts": [
@@ -40,5 +40,5 @@
     1,
     0
   ],
-  "noteFr": "Départ allongé sur le dos, genoux fléchis, pieds à plat et nuque relâchée ; Geste : épaules légèrement décollées, bras tendus vers les pieds, genoux ramenés au-dessus des hanches, pieds décollés, bas du dos au sol ; Retour : épaules et pieds reposés."
+  "noteFr": "Départ allongé sur le dos, genoux fléchis, pieds à plat et nuque relâchée ; Geste : épaules légèrement décollées, bras tendus vers les pieds, genoux rapprochés du ventre et pieds décollés, bas du dos au sol ; Retour : épaules et pieds reposés."
 }
