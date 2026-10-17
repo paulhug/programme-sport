@@ -154,15 +154,15 @@ class ExerciseIllustration2027JourneyTest {
         val e=pack.exercises.first { ExerciseIllustration2027.kind(it.id) == IllustrationKind.NONE }
         compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
         compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
-        compose.onAllNodesWithTag("explorer-guide").assertCountEquals(0)
+        compose.onAllNodesWithTag("exercise-explorer").assertCountEquals(0)
         compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
     }
     private fun admittedGuideIsAccessible(id: String) {
         val pack=ContentPack.load()
         val e=pack.exercises.first {it.id==id}
         org.junit.Assert.assertEquals(IllustrationKind.GUIDE, ExerciseIllustration2027.kind(id))
-        compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
-        compose.onNodeWithTag("explorer-guide").assertExists()
+        var returned = false
+        compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={returned = true})} }
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().isNotEmpty() }
         val before = compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config.toString()
         compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
@@ -175,6 +175,8 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
         compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
         compose.onAllNodesWithText(ExerciseIllustration2027.WITHDRAWN_FR).assertCountEquals(0)
+        compose.onNodeWithTag("return-from-exercise").performClick()
+        assertTrue("$id : retour à la destination appelante", returned)
     }
     @Test fun newlyAdmittedPullupGuideIsAccessible() = admittedGuideIsAccessible("pullup")
     @Test fun newlyAdmittedBackSquatGuideIsAccessible() = admittedGuideIsAccessible("back_squat")

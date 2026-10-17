@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -107,14 +108,30 @@ class ExerciseSheet2027JourneyTest {
         }
         listOf("bench","db_bench","leg_press","dips","ankle","bike_easy","run","power_snatch","front_plank").forEach { next ->
             compose.runOnIdle { id=next }
-            compose.onNodeWithTag("exercise-sheet-tier").performScrollTo().assertIsDisplayed()
+            println("EXERCISE_SHEET_REAL_DETAIL id=$next")
+            if (ExerciseIllustration2027.kind(next) == IllustrationKind.GUIDE) {
+                // The guide is built off main. Its placeholder has a different height;
+                // await the published frame before scrolling to the sections below it.
+                compose.awaitOrDump("$next : guide prêt avant lecture de la fiche") {
+                    compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().firstOrNull()
+                        ?.config?.getOrNull(androidx.compose.ui.semantics.SemanticsActions.CustomActions)
+                        ?.any { it.label.startsWith("Voir : ") } == true
+                }
+            }
+            compose.onNodeWithTag("exercise-sheet-tier").performScrollTo()
+            compose.awaitOrDump("$next : en-tête de fiche visible après transition") {
+                compose.onNodeWithTag("exercise-sheet-tier").isDisplayed()
+            }
+            compose.onNodeWithTag("exercise-sheet-tier").assertIsDisplayed()
             // Inspect the actual readable text, rather than requiring its entire tinted
             // container to fit inside the viewport after a long guide.
             val exercise = pack.exercises.first { it.id == next }
             val sheet = ExerciseSheets.of(exercise, EssentialGuides.of(next), ExplorerGuides.has(next))
             // The discovery stage quotes the same stop rule. Assert the sheet's own block, once.
             compose.onNodeWithTag("exercise-sheet-stop").performScrollTo().assertIsDisplayed()
-            compose.onNode(hasAnyAncestor(hasTestTag("exercise-sheet-stop")) and hasText(sheet.stopFr)).assertIsDisplayed()
+            // The stop block can intersect the viewport while its own paragraph is below it.
+            // Scroll the actual safety text into view, retaining both display assertions.
+            compose.onNode(hasAnyAncestor(hasTestTag("exercise-sheet-stop")) and hasText(sheet.stopFr)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("exercise-sheet-provenance").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("return-from-exercise").performClick()
         }

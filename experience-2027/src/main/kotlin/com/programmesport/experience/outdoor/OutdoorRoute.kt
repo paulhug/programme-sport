@@ -166,9 +166,14 @@ object OutdoorScenes {
         }
         val p = i.progress ?: return LiveLine("En attente d’une position…", null, false)
         return when (p.reason) {
-            OutdoorProgressReason.RELIABLE -> LiveLine(
-                "Fait ${km(p.progressM ?: 0.0)} · reste ${km(p.remainingM ?: 0.0)}",
-                p.nextWaypoint?.let { w -> "Prochaine étape : ${w.label}" + (p.distanceToNextWaypointM?.let { " à ${km(it)}" } ?: "") }, true)
+            OutdoorProgressReason.RELIABLE -> {
+                // G47 : une abscisse sur le tracé n’est pas une distance réellement enregistrée.
+                // Une rupture de géométrie peut laisser le reste inconnu, jamais égal à zéro.
+                val position = p.progressM?.let { "Position à ${km(it)} sur le tracé" } ?: "Position sur le tracé"
+                val remaining = p.remainingM?.let { "reste ${km(it)}" } ?: "distance restante inconnue"
+                LiveLine("$position · $remaining",
+                    p.nextWaypoint?.let { w -> "Prochaine étape : ${w.label}" + (p.distanceToNextWaypointM?.let { " à ${km(it)}" } ?: "") }, true)
+            }
             OutdoorProgressReason.NO_ROUTE -> LiveLine("Aucun tracé à suivre.", null, false)
             OutdoorProgressReason.NO_FIX -> LiveLine("En attente d’une position…", null, false)
             OutdoorProgressReason.STALE -> LiveLine("Position trop ancienne : progression suspendue.", null, false)

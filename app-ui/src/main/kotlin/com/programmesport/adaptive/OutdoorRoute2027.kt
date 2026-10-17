@@ -394,7 +394,7 @@ internal fun OutdoorOuting2027(
                 }
                 scene.doneFraction?.let { f ->
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                        .semantics { progressBarRangeInfo = ProgressBarRangeInfo(f.toFloat(), 0f..1f) }.testTag("outing-progress")) {
+                        .semantics { contentDescription = "Position dans le tracé"; progressBarRangeInfo = ProgressBarRangeInfo(f.toFloat(), 0f..1f) }.testTag("outing-progress")) {
                         Box(Modifier.fillMaxWidth(f.toFloat()).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
                     }
                 }

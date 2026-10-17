@@ -32,13 +32,40 @@ class OutdoorOutingTest {
             progressFraction = 1 / 3.0, nextWaypoint = route.waypoints.first(), distanceToNextWaypointM = 0.0, reason = OutdoorProgressReason.RELIABLE)))
         assertEquals("Reste 2 km", s.headlineFr)
         assertTrue(s.reliable)
-        assertEquals(listOf("Fait", "Avancement", "Prochaine étape"), s.metrics.map { it.labelFr })
+        assertEquals(listOf("Sur le tracé", "Position relative", "Prochaine étape"), s.metrics.map { it.labelFr })
         assertEquals("33 %", s.metrics[1].valueFr)
         assertEquals(profile.totalM / 3, s.hereM!!, 0.01)
         assertEquals(1 / 3.0, s.doneFraction!!, 1e-9)
         assertEquals("la fenêtre tombe sur le tronçon sans relief : rien n'est comblé",
             "Prochain kilomètre : relief inconnu sur cette partie du tracé.", s.aheadFr)
         assertEquals("pas de carte hors ligne : dit dehors", listOf("offline"), s.warnings.map { it.key })
+    }
+
+    @Test fun aFirstFixInTheMiddleIsALocationAndAGeometryGapHasNoInventedRemainingDistance() {
+        val points = listOf(com.programmesport.GeoPoint(45.0, 6.0), com.programmesport.GeoPoint(45.01, 6.0))
+        val far = points.map { it.copy(lat = it.lat + 1.0) }
+        val fix = com.programmesport.OutdoorLocationFix(com.programmesport.GeoPoint(45.006, 6.0), 3.0, 1_000_000_000L)
+        listOf(false, true).forEach { gap ->
+            val segments = if (gap) listOf(points, far) else listOf(points)
+            val r = route.copy(points = segments.flatten(), segments = segments, elevationSegments = emptyList())
+            val p = com.programmesport.OutdoorProgress.calculate(r, fix, 1_000_000_001L, OutdoorLocationPermission.PRECISE)
+            assertTrue(p.reliable)
+            val input = OutdoorInputs(r, tracking = true, location = precise.copy(fix = fix), progress = p)
+            val scene = OutdoorOuting.scene(input)
+            assertTrue(scene.metrics.none { it.labelFr == "Fait" || it.labelFr == "Distance parcourue" })
+            assertEquals("Position projetée sur le tracé ; distance parcourue non mesurée.", scene.detailFr)
+            assertTrue(scene.metrics.any { it.labelFr == "Sur le tracé" })
+            if (gap) {
+                assertNull(p.remainingM)
+                val live = OutdoorScenes.live(input)!!
+                assertTrue(live.textFr, live.textFr.contains("distance restante inconnue"))
+                assertTrue(scene.headlineFr, scene.headlineFr.contains("distance restante inconnue"))
+                assertTrue(!scene.headlineFr.contains("reste 0"))
+            } else {
+                assertTrue(p.remainingM!! > 0)
+                assertTrue(scene.headlineFr.startsWith("Reste "))
+            }
+        }
     }
 
     @Test fun anUncertainPositionGivesTheReasonAndNoProgress() {

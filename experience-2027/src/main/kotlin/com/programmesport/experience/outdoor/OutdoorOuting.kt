@@ -18,7 +18,7 @@ data class OutingScene(
     val detailFr: String?,
     val reliable: Boolean,
     val metrics: List<OutingMetric>,
-    /** Part faite (0..1), seulement si fiable. */
+    /** Position relative sur le tracé (0..1), pas une fraction de déplacement enregistré. */
     val doneFraction: Double?,
     val profile: RouteProfileScene?,
     /** Position sur l'axe du profil, seulement si fiable ; aucune altitude n'est déduite du GPS. */
@@ -42,8 +42,8 @@ object OutdoorOuting {
         }
         val hereM = if (profile != null && fraction != null) fraction.coerceIn(0.0, 1.0) * profile.totalM else null
         val metrics = if (p == null) emptyList() else buildList {
-            p.progressM?.let { add(OutingMetric("Fait", OutdoorScenes.km(it))) }
-            fraction?.let { add(OutingMetric("Avancement", "${(it * 100).roundToInt()} %")) }
+            p.progressM?.let { add(OutingMetric("Sur le tracé", OutdoorScenes.km(it))) }
+            fraction?.let { add(OutingMetric("Position relative", "${(it * 100).roundToInt()} %")) }
             p.nextWaypoint?.let { w -> add(OutingMetric("Prochaine étape", w.label + (p.distanceToNextWaypointM?.let { " · ${OutdoorScenes.km(it)}" } ?: ""))) }
         }
         val headline = when {
@@ -53,7 +53,7 @@ object OutdoorOuting {
         }
         val detail = when {
             r == null -> "Choisissez ou importez un parcours avant de démarrer le suivi."
-            p != null -> null
+            p != null -> "Position projetée sur le tracé ; distance parcourue non mesurée."
             else -> live.detailFr
         }
         val ahead = when {
