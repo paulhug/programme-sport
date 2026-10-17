@@ -482,6 +482,28 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             start<until && if(end==start)start>=from else end>from
         },ids.size>limit)
     }
+    /** Keyset page of current heads that overlap [from, until). Raw records, not a detail slice:
+     * a multi-year fold must not copy every sample into a projection just to count them.
+     * One page is decoded per call; the caller releases it. Cursor advances by index order. */
+    fun overlappingRecords(from: Instant, until: Instant, types: Set<String>, afterPage: String, afterItem: Int,
+        limit: Int = 32, session: HealthFineReadSession? = null): HealthOverlapPage = synchronized(gate) {
+        require(from<until && limit in 1..64 && types.isNotEmpty() && types.size<=80)
+        require(afterPage.length<=180 && afterItem>=-1)
+        session?.checkOwner(this)
+        val args=listOf<Any?>(until.epochSecond+1, from.epochSecond)+types.toList()+listOf(afterPage, afterPage, afterItem, limit+1)
+        data class Located(val id: String, val page: String, val item: Int)
+        val located=sql("SELECT r.id,r.pageId,r.item FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) AND (r.pageId>? OR (r.pageId=? AND r.item>?)) ORDER BY r.pageId,r.item LIMIT ?",
+            *args.toTypedArray()).use { c -> buildList { while(c.moveToNext()) add(Located(c.getString(0), c.getString(1), c.getInt(2))) } }
+        if(located.isEmpty())return@synchronized HealthOverlapPage(emptyList(), afterPage, afterItem, true)
+        val more=located.size>limit
+        val page=if(more)located.dropLast(1) else located
+        val records=sources(page.map { it.id }, null, null, session).filter { record ->
+            val start=Instant.parse(record.raw.time.start);val end=Instant.parse(record.raw.time.end ?: record.raw.time.start)
+            start<until && if(end==start)start>=from else end>from
+        }
+        val last=page.last()
+        HealthOverlapPage(records, last.page, last.item, !more)
+    }
     /** One historical page at a time; commit its compact projections atomically. Cancellation
      * between pages can resume without re-decoding already indexed years of raw samples. */
     fun indexBrowsePage(from:Instant?=null,until:Instant?=null): Boolean = tx {
@@ -528,7 +550,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
      * Cancellation is checked while scanning IDs, including on a dense archive. */
     fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,checkActive:()->Unit):String?=synchronized(gate) {
         require(from<until && types.isNotEmpty() && types.size<=80)
-        projectionIndexStamp(from,until,types,2_000_000,checkActive)
+        // Constant memory. Several years of per-record samples must still obtain a receipt.
+        // Past this ceiling the receipt is withheld: a partial stamp is not published.
+        projectionIndexStamp(from,until,types,50_000_000,checkActive)
     }
     private fun projectionIndexStamp(from:Instant,until:Instant,types:Set<String>,limit:Int,checkActive:()->Unit):String? {
         prepareWindowIndex()

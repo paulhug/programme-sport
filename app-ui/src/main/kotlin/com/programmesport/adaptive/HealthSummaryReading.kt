@@ -54,7 +54,9 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
             ensureActive()
             val page=withContext(Dispatchers.IO) {data.overviewPage(range.from,range.until,cursor)}
             scanned+=page.scanned
-            if(scanned>2_000_000)return@withContext refused()
+            // Pages are released. Only bucket statistics stay. The ceiling still discards an
+            // unfinished scan; it is not a reason to stop a multi-year fold that can finish.
+            if(scanned>50_000_000)return@withContext refused()
             for(record in page.records) {
                 ensureActive()
                 if(record.navigationIssue!=null || !HealthTimeAudit.inspect(record.raw).coherent)return@withContext refused()

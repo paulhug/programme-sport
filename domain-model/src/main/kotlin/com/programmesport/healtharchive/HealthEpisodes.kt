@@ -104,7 +104,16 @@ object HealthEpisodes {
         else->emptySet()
     }
     fun points(source: VersionedHealthRecord): List<EpisodeMetricPoint> {
-        val raw=source.raw;val result=ArrayList<EpisodeMetricPoint>()
+        val result=ArrayList<EpisodeMetricPoint>()
+        visitPoints(source) { point ->
+            result.add(point)
+            check(result.size<=200_000) { "HEALTH_CONTEXT_POINT_LIMIT" }
+        }
+        return result
+    }
+    /** One point at a time. Callers that only need a fold must not retain the series. */
+    fun visitPoints(source: VersionedHealthRecord, each: (EpisodeMetricPoint) -> Unit) {
+        val raw=source.raw
         val hasSeries=(raw.fields["SERIES_DATA"] as? JsonArray)?.isNotEmpty()==true || (raw.fields["samples"] as? JsonArray)?.isNotEmpty()==true
         fun walk(element: JsonElement, path: String, start: Instant, end: Instant, series: Boolean) {
             when(element) {
@@ -116,10 +125,8 @@ object HealthEpisodes {
                         val m=metric(field,raw.key.type) ?: if(field=="value" && text(element,"operation")=="DataType.StepsType.TOTAL")"steps" else null
                         if(m!=null && value is JsonObject && (!hasSeries || path!="fields" || series)) {
                             val e=TrustedHealthDisplay.quantity(raw,"$path.$field",value,at.toString())
-                            if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(m,e.normalizedUnit) && to>=at) {
-                                result.add(EpisodeMetricPoint(source.revision,raw.key,"$path.$field",m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
-                                check(result.size<=200_000) { "HEALTH_CONTEXT_POINT_LIMIT" }
-                            }
+                            if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(m,e.normalizedUnit) && to>=at)
+                                each(EpisodeMetricPoint(source.revision,raw.key,"$path.$field",m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
                         }
                         if(value is JsonArray || value is JsonObject && !value.containsKey("unit"))
                             walk(value,"$path.$field",at,to,series || field in setOf("SERIES_DATA","samples","log","route","deltas"))
@@ -130,7 +137,6 @@ object HealthEpisodes {
             }
         }
         walk(raw.fields,"fields",Instant.parse(raw.time.start),Instant.parse(raw.time.end ?: raw.time.start),false)
-        return result
     }
     private fun seed(record: VersionedHealthRecord): HealthEpisode? {
         val r=record.raw;val start=Instant.parse(r.time.start);val end=instant(r.time.end) ?: return null
