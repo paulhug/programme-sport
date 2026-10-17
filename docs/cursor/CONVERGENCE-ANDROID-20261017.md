@@ -20,7 +20,7 @@ Les deux livraisons Cursor sont entrées par fusion `--no-ff`, donc réversibles
 | Cursor #84, séance libre, annulation, suppression, choix d'objectif, captures privées | `8225d4e9195f3064028627f1408835dedcc930c0` | `105ced023ed19212e6a45104c4abcbc7f7194b6c` |
 | Cursor #87, historique Santé multi-années | `cffebf6a859476a933fb467cec27a17a8799fa22` | `30840a074ba1049810b25f351595ece3081ae679` |
 
-Le plafond de lecture de 50 millions est traité dans le commit qui suit `30840a07` sur cette branche.
+Le plafond de lecture de 50 millions est traité dans `a36ff114cf28ed7cafbab7694c34d07da0d8d341`, au-dessus de `30840a07`.
 
 ## Point de raccord Work #86 — non admis
 
