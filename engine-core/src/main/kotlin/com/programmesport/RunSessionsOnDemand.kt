@@ -217,12 +217,20 @@ object RunSessionsOnDemand {
         blockers: MutableList<String>,
         notices: MutableList<String>,
     ): Step? {
+        // A total activity duration can contain rests or intervals. It does not
+        // demonstrate one continuous run. Only a confirmed, recent main running
+        // effort is applicable; never add separate repetitions into a longer run.
         val demonstratedSeconds = input.activities
-            .filter { it.at <= now && it.sport == "run" && (it.duration ?: 0) > 0 }
-            .maxByOrNull { it.at }?.duration
+            .filter { ActivityFacts.isCompleted(it) && ActivityFacts.isObserved(it) && it.sport == "run" && it.context == "normal" &&
+                it.at in (now - 28 * DAY)..now && it.reviewState == ReviewState.VERIFIED }
+            .sortedByDescending { it.at }
+            .firstNotNullOfOrNull { activity -> activity.sets.filter { effort ->
+                effort.exercise == "run" && effort.block == Block.MAIN && effort.context == "normal" &&
+                    effort.at in (now - 28 * DAY)..now && effort.techniqueOk == true && (effort.seconds ?: 0) > 0
+            }.maxOfOrNull { it.seconds!!.toLong() } }
         if (demonstratedSeconds == null || demonstratedSeconds < LONG_RUN_MIN_DEMONSTRATED_SECONDS) {
             blockers += if (demonstratedSeconds == null)
-                "Sortie longue : aucune sortie continue démontrée dans votre historique. Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée."
+                "Sortie longue : aucun effort continu récent de course confirmé dans votre historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée."
             else
                 "Sortie longue : votre dernière sortie continue démontrée est de ${demonstratedSeconds / 60} min. Une sortie longue demande une base d'endurance d'au moins ${LONG_RUN_MIN_DEMONSTRATED_SECONDS / 60} min déjà réalisées ; allongez d'abord la course facile — aucune longue distance n'est inventée."
             return null

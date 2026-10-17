@@ -46,6 +46,8 @@ class RunSessionsOnDemandTest {
     private fun runActivity(minutes: Long, at: Long = now - 2 * day) = Activity(
         "a-run-$minutes-$at", "run", at, "normal", duration = minutes * 60,
         sources = listOf(Source(Origin.MANUAL, "test", at = at)),
+        sets = listOf(SetResult("run-effort", "run-main", "run", Block.MAIN, 1, at,
+            Load(LoadKind.BODYWEIGHT), seconds = (minutes * 60).toInt(), techniqueOk = true)),
     )
 
     private fun mainStep(proposal: SessionOnDemandProposal) =
@@ -272,4 +274,16 @@ class RunSessionsOnDemandTest {
         )
         assertEquals("Course facile à la demande", easy.plan!!.plan.name)
     }
+    @Test fun `aggregate duration partial workout and stale effort never demonstrate a continuous long run`() {
+        val activity = runActivity(50)
+        val invalid = listOf(activity.copy(sets = emptyList()), activity.copy(state = ActivityState.PARTIAL),
+            activity.copy(reviewState = ReviewState.TO_REVIEW), runActivity(50, now - 40 * day),
+            activity.copy(sets = (1..5).map { activity.sets.single().copy(id = "rep-$it", ordinal = it, seconds = 600) }))
+        invalid.forEach { value ->
+            val p = SessionOnDemand.propose(pack, input(listOf(value)), now, request(RunSessionsOnDemand.Kind.LONG_RUN, 90))
+            assertNull("must not infer continuity from ${value.id}", p.plan)
+            assertTrue(p.blockers.isNotEmpty())
+        }
+    }
+
 }

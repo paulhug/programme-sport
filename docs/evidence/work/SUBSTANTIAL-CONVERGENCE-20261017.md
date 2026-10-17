@@ -1,4 +1,4 @@
-# Convergence substantielle Work — en cours, sans APK
+# Convergence substantielle Work — premier lot qualifié localement, sans APK
 
 Base réelle Samsung ac7ff70f, passation 37fa0136. Branche work/substantial-convergence-20261017. Aucune nouvelle version, APK, signature, Release ou secret modifié. Le jalon antérieur est interne et non accepté.
 
@@ -10,4 +10,14 @@ Outdoor G47/G48 examinés sur d5c3f0d3. RouteFreshness repris et raccordé à la
 
 Claude ce6a6cc7 examiné : L-CL-23 en corrections et deux premiers tours de relecture, sans livraison finale/admission nouvelle. Aucun fichier graphique validé ou retrait modifié.
 
-Tests ciblés et compilation Android/Samsung à consigner après achèvement. Les échecs de portage ne sont pas des preuves vertes. Le gate complet/signature Run92 ne qualifie pas ce nouvel arbre.
+Première qualification ciblée du checkpoint : 105 tests moteur, 26 Santé, 11 magasin chiffré, 16 contrôleur Outdoor, tous verts. Ne pas compter les anciens XML conservés par Gradle comme réexécutés. Compilation Android avec AAR Samsung officiel et 32 tests hôte/Robolectric ciblés réussis : HealthBackfillHostTest 3, RunSessionHostTest 2, RunSessionSheetJourneyTest 1, OutdoorOfflineCoverage2027Test 1, SessionChangeGuardTest 15, SessionChangeTest 5, HealthSync2027JourneyTest 5. Aucun SQLCipher natif, provider IPC ou Galaxy déduit de ces fixtures.
+
+Complément de sûreté en qualification : la sortie longue exige un seul effort MAIN de course confirmé, récent (28 jours), dans une activité complète vérifiée et normale. La durée totale seule, les intervalles additionnés, une partielle et un effort périmé ne démontrent pas la continuité. Le palier Luc Léger de calibration est le dernier entièrement terminé. Une question générale sur les zones ne crée aucune séance.
+
+Dernier rejeu ciblé réussi en 2 min 51 s : moteur RunSessionsOnDemand 14, RunZoneUnitsIntegration 3, RouteFreshness 5 et AssistantOnDemandIntegration 6 ; reprise Android RunSessionHost 2 et RunSessionSheetJourney 1 verte. **Union de 202 tests distincts exécutés pendant ce lot : 117 moteur, 26 Santé, 11 magasin chiffré, 16 contrôleur et 32 hôte Android. Zéro échec/erreur/ignoré résiduel.** Ce total n’est pas une nouvelle campagne complète. [Reçu avec suites, heures et empreintes de sources](SUBSTANTIAL-QUALIFICATION-20261017.json). Contrôles statiques imports (487 fichiers) et claviers (34 fichiers) verts ; scanner des seuls fichiers changés sans finding.
+
+Les défauts Sport48 sont documentés avec les valeurs physiques et les refus dans [le retour d’intégration](SPORT48-INTEGRATION-DEFECTS-20261017.md). Le checkpoint brut du laboratoire reste une preuve historique ; ses exemples d’unités/formule Cooper sont supersédés par ces corrections.
+
+Commandes réellement exécutées : wrapper local `run-convergence.py` (JDK21/17, Gradle9.6, vérification stricte) avec `:engine-core:test --tests` sur les suites du reçu ; `:experience-2027:test --tests com.programmesport.experience.health.HealthSyncTest` ; `:data-local:testDebugUnitTest --tests com.programmesport.OfflineMapStoreTest` ; `:connectors:testDebugUnitTest --tests com.programmesport.RouteControllerTest` ; `:app-ui:testDebugUnitTest --tests` sur les sept suites hôte du reçu, avec l’AAR Samsung officiel SHA256 f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654. Aucune tâche assemble/signature ni nouveau run Actions. Local Git ancien n’est pas revendiqué comme source du CI : les fichiers qualifiés sont liés par empreintes au commit Work poussé.
+
+Suite utile du chantier : raccord Android réel et stockage adapté de G47/G48, en traitant la dépendance osm-topology-lab avant d’annoncer ses capacités ; requalifier les arrivées Claude seulement lorsqu’elles sont livrées ; relier davantage de parcours et défauts 0.47 avant la future candidate autorisée. La PR #95 reste un chantier d’intégration, pas une autorisation de bêta. Les échecs de portage ne sont pas des preuves vertes. Le gate complet/signature Run92 ne qualifie pas ce nouvel arbre.

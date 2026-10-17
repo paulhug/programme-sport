@@ -1,0 +1,261 @@
+{
+  "scope": "union of distinct targeted suites across local development batches; not a consolidated full gate",
+  "base_commit": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+  "checkpoint_commit": "15a154237a3819f1952864a1f66b020141a49616",
+  "summary": {
+    "tests": 202,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RunSessionsOnDemandTest",
+      "timestamp": "2026-10-17T18:40:19.271Z",
+      "xml_sha256": "46c994b4d73aedc54f032295086503caa9f89654b74b07be6319545639a17e0c",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RunZoneUnitsIntegrationTest",
+      "timestamp": "2026-10-17T18:40:19.460Z",
+      "xml_sha256": "790514a59cbc3d55872bdd8a0ee42724f5fe6a49790d1dcc2aac5ca839f4b843",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteFreshnessTest",
+      "timestamp": "2026-10-17T18:40:19.251Z",
+      "xml_sha256": "1a79f2ecfb38e16d37f033552225e77256063fc45dd56bf3fe73f4ea9ae412ce",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.AssistantOnDemandIntegrationTest",
+      "timestamp": "2026-10-17T18:40:18.917Z",
+      "xml_sha256": "36e7822f0d969326ab282ec38c356092cd7a0ebdb9c3fdcd16a690ae48b9ee29",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionOnDemandTest",
+      "timestamp": "2026-10-17T18:35:16.731Z",
+      "xml_sha256": "60b62350cc1fb5286fd7f1949af14b378b8f921dc2499c8e46f705d5df9d2b3a",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.FirstTrainingTest",
+      "timestamp": "2026-10-17T18:35:16.336Z",
+      "xml_sha256": "5354b55fa04f6a88e839d56679e1e25686fce62e33ada77348f5e2fc380bf80e",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionOnDemandBridgeTest",
+      "timestamp": "2026-10-17T18:35:16.546Z",
+      "xml_sha256": "a4758394d948068317d70245ad2b62bd31302c738fdad0b1f800bf357b6623ab",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionOnDemandConversationTest",
+      "timestamp": "2026-10-17T18:35:16.584Z",
+      "xml_sha256": "3a077b3f50933c1fef84c3a7511eecbc8897917bf4e25d8bdb3afbdd2017f02c",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionFocusTest",
+      "timestamp": "2026-10-17T18:35:16.420Z",
+      "xml_sha256": "9268ddd558ff91c3a70fe4895c6f66dbea1a86e59735c4861631b87762206c88",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionEquipmentSelectionTest",
+      "timestamp": "2026-10-17T18:35:16.224Z",
+      "xml_sha256": "0272618d75329044ea2166cd72290d6a980ae4c096492c2f2666382d230c5d48",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.health.HealthSyncTest",
+      "timestamp": "2026-10-17T18:35:31.361Z",
+      "xml_sha256": "4657809c77ce7f2536f3ce1377976a2d528368efc4e3c13bf01e49f7dfb48b6c",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "data-local",
+      "class": "com.programmesport.OfflineMapStoreTest",
+      "timestamp": "2026-10-17T18:35:47.670Z",
+      "xml_sha256": "4ffa0c0411f3c639d19acb9fa25e283f24ef35a136fe730f2f3aa3dc2f15cbda",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteControllerTest",
+      "timestamp": "2026-10-17T18:35:55.475Z",
+      "xml_sha256": "0f45197954927b320043833e2f7f28a00dece4b85c5a9cef9d8d39745874fe9b",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthBackfillHostTest",
+      "timestamp": "2026-10-17T18:38:37.339Z",
+      "xml_sha256": "5475ba1d9fc1c60a6b4467ebe37ac4ab0e9cae293564b2bdb0e3b2275ed65dc7",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunSessionHostTest",
+      "timestamp": "2026-10-17T18:42:08.742Z",
+      "xml_sha256": "91668e8151faa7c5840ea02e32a9e69975a99fb6b419574e448920c01c341838",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "timestamp": "2026-10-17T18:42:09.178Z",
+      "xml_sha256": "dcd62421c0cd62b233da4ebbf7d481c95b70cec0c29c302764a666d1a808c728",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "timestamp": "2026-10-17T18:38:46.800Z",
+      "xml_sha256": "67c8b84ecd9da6c9ea2d169bcbd7e09cc9996ddd7bc1057766e0d52935a71b72",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SessionChangeGuardTest",
+      "timestamp": "2026-10-17T18:38:51.695Z",
+      "xml_sha256": "f44ee7b2d1c428c3ce448badecb74e5a661bcf4f5bb84fcb3a34a948a0f0d90e",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SessionChangeTest",
+      "timestamp": "2026-10-17T18:38:51.979Z",
+      "xml_sha256": "51f82971d6f14acb7eb779b5ef72789ad026edfcccda6c92a0678358d1fc4475",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "timestamp": "2026-10-17T18:38:41.634Z",
+      "xml_sha256": "4a8ac00bcf0a9337eddc2d36f0cd0f7eb96da3b6f9b77cdabc56fd055242faa6",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "android_compiled": true,
+  "official_samsung_aar": true,
+  "apk_assembled": false,
+  "signed": false,
+  "instrumented": false,
+  "galaxy_tested": false,
+  "user_accepted": false,
+  "source_hashes": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt": "45030a4da40814e7829326ab8bc94d3fa66f058d046cbcadaa65fbc9bdf78ff2",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt": "5ad33b9c064fb96390ccfa4fe900219d02fa3009fdbc813fe64ad9d94a370ae5",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt": "b27ab1233ac3cd0e3c3f3bd6bfe8750094ca8c6708c8b223d5ab8d4f671ab436",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt": "e501482fe94b3b822934fee59ec21a7ad1b04ae14905ce87e29eef843e27dfe9",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt": "0eea8525de725f00dc0f241631f508872c16eb3f1fabafb793cff63aa3837df9",
+    "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt": "e5f31615fb0e3b0e9c8720a8a92a7695264574e10f9be51fac58e1cd4cfbea80",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt": "8eb32c9f97179d09687f59332ac814c8e5383c31ef9e09664f23bbc268fd397b",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt": "4c5abd17c5a324913b18c2a05dc2d1c1fb204cd91aff6b3057b5a1e948e7cd59",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionHostTest.kt": "2fe1a83a6a43af9a7dea61b484205f01fe29029cd064d3f83aaca87f028fd564",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt": "e3ac372c228c83fdbdd9560b942b7ab07c1d28e21cdc68fdf385a9a22b43a770",
+    "connectors/src/main/kotlin/com/programmesport/RouteController.kt": "56bbfa7beabba0e112590e525fc1a9013c7bfe47c62f308dfff4fb4f406bd8b1",
+    "data-local/src/main/kotlin/com/programmesport/OfflineMapStore.kt": "2bc3c9014de57c76d8ab383cc009474cc0f5c2ede8319350659bdc8441f2305c",
+    "data-local/src/test/kotlin/com/programmesport/OfflineMapStoreTest.kt": "d141b1b5afedb07abb42e878dd82b496a586e6ea0829a0cda9b213acfee6eec5",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt": "d10929c61062530bc8ff473f0541e7cd1a6c06093fa5b4ca608920d28a2c867a",
+    "engine-core/src/main/kotlin/com/programmesport/RouteFreshness.kt": "c146525519ee1c2c4b85d67e441830c94d1bd2805da536c3e81fbdaa9cd28862",
+    "engine-core/src/main/kotlin/com/programmesport/RunSessionsOnDemand.kt": "4df33ed698b1fe31c1ce24535e9c45e4715d2ec9209b922eb07d1d1aa9f9b06d",
+    "engine-core/src/main/kotlin/com/programmesport/RunTrainingZones.kt": "c848a68299b111b1ea2387edfa18890e1a8a5bae40c5173a327fdec4ec4d1b16",
+    "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt": "4821e4e7a117c6b314b18242f55af17b87cd8e74e946d3674c0737787571a57f",
+    "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandBridge.kt": "444d82178464407eacbf207b310b50f24e0b9a07590bcd90f93f240ec259ddcc",
+    "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt": "2bc570d5ce916a8e1b5e171ff5b32ce23565d30a0016fe74b2f37df2ce7b61e1",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantOnDemandIntegrationTest.kt": "8d9f7e62a9fbc9cfebc7a6f9a7950be45d02dc0acc5ac708321eea7efb32d692",
+    "engine-core/src/test/kotlin/com/programmesport/RouteFreshnessTest.kt": "c8ce324f0775c8a12eac61234871b23215700f8cb5038d2bd3e1618546c8e6a0",
+    "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt": "d6b486566f5c29b6f5841b970e7df323521397e0c16af35ec6f69f36489f9d9a",
+    "engine-core/src/test/kotlin/com/programmesport/RunZoneUnitsIntegrationTest.kt": "e253973f9fe1aa0dd0148f7e9142c3baa230d3ab4855c80760b05c06254ee2eb",
+    "engine-core/src/test/kotlin/com/programmesport/SessionEquipmentSelectionTest.kt": "00bb59a8e1249e1d3eadf8f66c2153103a903417596cfac37e8ccbdc71895463",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt": "ab598dcad6ca8cb21e914260744bd8d73d3a56d8b412867f412b5d2f584352fd",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt": "dc79b5976e7fa3a3fcdee91005b7b284f045cfbc98551e860a2a46db6e2ab4a7"
+  },
+  "final_targeted_run": "BUILD SUCCESSFUL in 2m 51s; engine four suites + Android run host and sheet replay",
+  "static_checks": {
+    "compose_imports": "487 files, OK",
+    "field_keyboards": "34 files, OK",
+    "explicit_changed_source_secret_scan": "no findings; not a full history audit"
+  },
+  "partner_heads": {
+    "samsung": "ac7ff70f8324823bb68102bea11d1cde6ddaf027",
+    "sport48": "07afe55449af00f83763f411560d1ca02c8b488e",
+    "outdoor": "d5c3f0d3b2730ddcbe3687cb676b8de731df9ba5",
+    "claude": "ce6a6cc75b1192fe4f206080a07ee24ef2fccfdd"
+  }
+}

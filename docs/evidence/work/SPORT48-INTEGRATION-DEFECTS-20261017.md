@@ -1,0 +1,13 @@
+# Retour d’intégration Sport48 — unités et preuve de continuité
+
+Source laboratoire `07afe55449af00f83763f411560d1ca02c8b488e`, Android base `ac7ff70f`, intégration Work PR #95. Aucun nouveau moteur et aucune APK.
+
+## Défauts démontrés, sans toucher aux résultats réels
+
+1. `ShuttleBenchmark.speed(8)` vaut 12 **km/h**. La cadence utilise `72000 / speed` millisecondes par navette de 20 m. `RunTrainingZones.fromShuttle` utilisait cette valeur en m/s : 43,2 km/h, 83 s/km, impossibles comme résultat de ce palier. Conversion Work `/ 3.6` : 12 km/h, 300 s/km ; fenêtre VMA 0,92–1,05 : 286–326 s/km. Un palier partiel ne prouve que le palier précédent complet ; rien extrapolé avant le premier palier complet.
+2. `fromCooper(2800)` produisait `2800 * 105 / 12000 = 24,5 m/s` soit 88,2 km/h. La formule et son attribution ne sont pas qualifiées par le lot. Work ne substitue aucune formule de prescription : conversion Cooper en zones indisponible explicitement ; les résultats Cooper du journal et les autres parcours existants restent conservés. Le moteur reste utilisable via Luc Léger pour les types qui exigent des zones, ou via course facile sans ce repère.
+3. La durée totale d’une activité peut inclure plusieurs efforts et leurs repos. Elle ne démontre pas une sortie continue. La progression longue utilise désormais un seul effort MAIN de course confirmé, récent, dans une activité complète vérifiée ; ne pas sommer les répétitions. Une partielle, une activité à revoir, la seule durée globale et une ancienne exposition ne permettent pas ce départ long.
+4. Le test laboratoire d’allure tempo exigeait une vitesse plus rapide que le réglage facile déclaré, même lorsque le test réel prouvait une VMA moindre. L’assertion est remplacée par deux nombres calculables indépendamment : palier 6 complet = 11 km/h ; fenêtre tempo 0,72–0,82 = 399–455 s/km. Un réglage utilisateur ne change pas le résultat du test.
+5. Le test de charge équipée utilisait un inventaire non confirmé mais attendait des kg repris. La contre-épreuve conserve l’inconnu dans ce cas ; la même performance donne bien les kg si les masses disponibles sont réellement confirmées. Les gardes Work de charge applicable ne sont pas affaiblis.
+
+Les erreurs initiales de compilation dues aux contrats positionnels sont résolues en ajoutant runKind à la fin des contrats existants, avec paramètres nommés dans les nouveaux appelants. Les constructeurs hôte 46/47B restent utilisables. Les huit scénarios de corps de SessionOnDemand et de contrôle de données ne sont pas supprimés. Les sorties des tests initiaux refusés sont conservées localement ; le reçu de qualification final distingue les reprises.

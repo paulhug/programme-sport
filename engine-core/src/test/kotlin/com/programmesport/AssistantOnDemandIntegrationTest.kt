@@ -62,4 +62,21 @@ class AssistantOnDemandIntegrationTest {
         assertTrue(result.facts.joinToString().contains("Séance calculée par le moteur"))
         assertNull(AssistantOnDemand.plan("Pourquoi travailler le haut du corps avec des haltères ?", world, emptyList()))
     }
+    @Test fun typedRunningWithoutTheSessionWordCarriesTypeDurationAndMeasuredTests() {
+        val protocol = pack.tests.first { it.id == "leger_20m" }
+        val score = ShuttleBenchmark.result(8, ShuttleBenchmark.count(8))
+        val test = TestResult("ll", protocol.id, score.total.toDouble(), now - 86400000,
+            true, true, attempt = "ll", context = "standardized", version = protocol.version,
+            seconds = ShuttleBenchmark.legs[score.total - 1].endMs / 1000.0, distanceM = score.total * 20.0,
+            shuttle = score, audio = ShuttleBenchmark.VERSION,
+            conditions = BenchmarkConditions("Piste synthétique", warmupDose = 2, sound = true, audioVersion = ShuttleBenchmark.VERSION))
+        val result = requireNotNull(AssistantOnDemand.plan("Je veux faire du fractionné court pendant 40 minutes", world.copy(tests = listOf(test)), emptyList()))
+        val state = requireNotNull(AssistantOnDemand.decode(result.actions.single().target))
+        assertEquals(SessionKind.RUN, state.kind)
+        assertEquals(RunSessionsOnDemand.Kind.SHORT_INTERVALS, state.runKind)
+        assertEquals(40, state.minutes)
+        assertTrue(result.facts.any { it.contains("Séance calculée par le moteur") })
+        assertNull(AssistantOnDemand.plan("Explique les différences entre tempo et fractionné", world, emptyList()))
+    }
+
 }

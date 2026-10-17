@@ -113,6 +113,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         null
     }
     suspend fun showBackfill(launch: Boolean): HealthBackfillSlice? {
+        // Archive-only navigation must stay local and must not initialise provider IPC.
+        if(browseOnly) { backfillPhrase=null;backfillFrom=null;return null }
         val d=data ?: return null
         val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: run {
             backfillPhrase=null;backfillFrom=null;return null
