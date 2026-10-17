@@ -6,7 +6,7 @@ Branche : `work/convergence-preview-20261017`, [PR #90](https://github.com/paulh
 
 Code de portage publié : `2d33ecf5ee566054c1ea5c222a4a7de477a599b1` ; corrections de qualification suivantes référencées dans la PR. [État consolidé, périmètre et niveaux de preuve](docs/evidence/work/CONVERGENCE-PREVIEW-20261017.md).
 
-Sport47B, matériel/type/durée, Assistant, registre d'illustrations L-CL-22, hôte carte d'abord et durée Outdoor portés sélectivement. Qualification élargie avec AAR Samsung et lint Preview en cours. Version inchangée : aucune nouvelle APK ni signature à ce checkpoint. Samsung demeure à `4ea29a54d0c8e1d97bb1565d6cbb7b9a6e5c328f` tant que la qualification préalable n'est pas acquise.
+Sport47B, matériel/type/durée, Assistant, registre d'illustrations L-CL-22, hôte carte d'abord et durée Outdoor portés sélectivement. Qualification locale consolidée : 3 144 tests distincts après reprise de 97 tests, aucun échec/erreur résiduel, deux captures optionnelles ignorées ; lint Preview 0 erreur / 47 avertissements / 3 hints avec AAR officiel Samsung. Candidate figée : **0.48.0 / code 58**. Gate CI, APK et signature encore à acquérir. Samsung demeure à `4ea29a54d0c8e1d97bb1565d6cbb7b9a6e5c328f` tant que la qualification préalable n'est pas acquise.
 
 Dernière livraison utilisateur vérifiée dans Actions : Run87 `38641952902`, source `a54f85745a0cc31a20a7e96987516532bdfcf8ed` ; les preuves de recette 0.47 viennent du propriétaire. Cette convergence n'est ni testée Galaxy ni acceptée.
 

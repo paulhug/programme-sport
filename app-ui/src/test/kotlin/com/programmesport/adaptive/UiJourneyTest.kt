@@ -25,7 +25,10 @@ class UiJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     /** Use the real Run52 hubs and feature search; retain the historical business assertions. */
-    private fun openSurface(id: String) { compose.openProductDestination(id) }
+    private fun openSurface(id: String) {
+        compose.openProductDestination(id)
+        if (id == "routes") openOutdoorPlannerForTest(compose)
+    }
 
     private fun openSessionPreview() {
         val open = compose.onNodeWithTag("today-open-session")
@@ -414,7 +417,8 @@ class UiJourneyTest {
             .onNodeWithText("Voir le geste : Tractions supination")
             .performScrollTo()
             .performClick()
-        compose.onNodeWithTag("exercise-sketch").assertExists()
+        compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
+        compose.onNodeWithTag("exercise-sketch-withdrawn").assertExists()
         compose.onNodeWithTag("return-from-exercise").performClick()
         compose.onNodeWithText("Lexique des sports").assertExists()
         compose

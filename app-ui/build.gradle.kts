@@ -50,8 +50,8 @@ android {
         applicationId = "com.programmesport.adaptive"
         minSdk = 34
         targetSdk = 37
-        versionCode = 57
-        versionName = "0.47.0"
+        versionCode = 58
+        versionName = "0.48.0"
         buildConfigField("boolean", "SAMSUNG_HEALTH_SDK", (samsungAar != null).toString())
         buildConfigField("boolean", "PRIVATE_RECIPE", "false")
         buildConfigField("String", "SOURCE_REVISION", "\"$recipeSource\"")

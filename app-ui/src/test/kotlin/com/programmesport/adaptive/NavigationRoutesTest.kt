@@ -109,7 +109,15 @@ class NavigationRoutesTest {
 
     @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
 
-    @Test fun `the product hub opens routes`() = assertDestinationOpens("routes", "À ciel ouvert · préparez votre prochaine sortie")
+    @Test fun `the product hub opens routes`() {
+        ready()
+        compose.openProductDestination("routes")
+        compose.awaitOrDump("la carte Outdoor affichée") {
+            compose.onAllNodesWithTag("outdoor-map-screen").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("outdoor-map-screen").assertExists()
+        compose.onNodeWithText("Tracer un parcours").assertExists()
+    }
 
     @Test fun `the product hub opens the local health destination and keeps imports in the source hub`() {
         // Native SQLCipher/Keystore remain a device check. Install only the existing
