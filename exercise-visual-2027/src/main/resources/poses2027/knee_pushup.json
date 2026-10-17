@@ -3,7 +3,7 @@
  "setting": "mat",
  "frames": [
   {
-   "trunk": 65,
+   "trunk": 55.5,
    "neck": 0,
    "near": {
     "hip": 0,
@@ -22,7 +22,7 @@
    "solveTrunk": true
   },
   {
-   "trunk": 72,
+   "trunk": 71.5,
    "neck": 0,
    "near": {
     "hip": 0,
@@ -46,5 +46,5 @@
   1,
   0
  ],
- "noteFr": "Départ : genoux au tapis, mains sous les épaules, bras tendus, genoux, hanches et tête alignés ; Geste : coudes pliés vers l'arrière, buste descendu entre les mains d'un bloc ; Retour : bras tendus."
+ "noteFr": "Départ : genoux posés sur le tapis, mains au sol juste devant les épaules, bras tendus, genoux, hanches et tête alignés ; Geste : coudes pliés vers l'arrière, le buste descend d'un bloc entre les mains, genoux et mains fixes ; Retour : bras tendus."
 }

@@ -1,0 +1,37 @@
+{
+  "id": "burpee",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0, "neck": 0,
+      "near": {"hip": 2, "knee": 4, "ankle": 0, "shoulder": 0, "elbow": 10},
+      "contacts": ["near_foot", "far_foot"]
+    },
+    {
+      "trunk": 50, "neck": -10,
+      "near": {"hip": 135, "knee": 125, "ankle": 30, "shoulder": 75, "elbow": 0},
+      "contacts": ["near_foot", "far_foot", "near_hand", "far_hand"],
+      "flatHands": true, "solveTrunk": true
+    },
+    {
+      "trunk": 75, "neck": 0,
+      "near": {"hip": 0, "knee": 0, "ankle": 0, "shoulder": 90, "elbow": 0},
+      "contacts": ["near_hand", "far_hand", "near_toes", "far_toes"],
+      "flatHands": true, "solveTrunk": true
+    },
+    {
+      "trunk": 90, "neck": -10,
+      "near": {"hip": 0, "knee": 0, "ankle": 0, "shoulder": 10, "elbow": 115},
+      "contacts": ["near_hand", "far_hand", "chest", "near_toes", "far_toes"],
+      "flatHands": true, "solveTrunk": true
+    },
+    {
+      "trunk": -2, "neck": 0,
+      "near": {"hip": 2, "knee": 6, "ankle": -45, "shoulder": 165, "elbow": 10},
+      "contacts": [],
+      "dx": 300
+    }
+  ],
+  "sequence": [0, 2, 3, 1, 4],
+  "noteFr": "draft"
+}

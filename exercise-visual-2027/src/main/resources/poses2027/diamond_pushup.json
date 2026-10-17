@@ -1,0 +1,50 @@
+{
+ "id": "diamond_pushup",
+ "setting": "floor",
+ "frames": [
+  {
+   "trunk": 73,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 0,
+    "shoulder": 62,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  },
+  {
+   "trunk": 86,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 13,
+    "shoulder": 12,
+    "elbow": 115
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "noteFr": "Départ : planche sur les mains tendues, mains rapprochées sous la poitrine, corps aligné sur la pointe des pieds ; Geste : coudes pliés vers l'arrière, serrés le long du buste, le corps descend d'un bloc ; Retour : bras tendus."
+}

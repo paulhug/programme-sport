@@ -3,7 +3,7 @@
  "setting": "floor",
  "frames": [
   {
-   "trunk": 147,
+   "trunk": 138.5,
    "neck": 0,
    "near": {
     "hip": 125,
@@ -22,14 +22,14 @@
    "solveTrunk": true
   },
   {
-   "trunk": 153,
+   "trunk": 142,
    "neck": 0,
    "near": {
-    "hip": 114,
+    "hip": 108,
     "knee": 10,
-    "ankle": 17,
-    "shoulder": 113,
-    "elbow": 94
+    "ankle": 20.5,
+    "shoulder": 101,
+    "elbow": 98.8
    },
    "contacts": [
     "near_hand",
