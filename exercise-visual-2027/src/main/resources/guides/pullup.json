@@ -147,7 +147,7 @@
   },
   "errors": [
     {
-      "id": "err-kipping", "titleFr": "Élan des jambes", "region": "PELVIS", "stages": ["CONCENTRIC"], "severity": "CORRECT", "fault": "KIPPING",
+      "id": "err-kipping", "titleFr": "Élan des jambes", "region": "PELVIS", "stages": ["CONCENTRIC"], "severity": "CORRECT", "fault": "KIPPING", "moment": 0.45,
       "seeFr": "Les genoux et les hanches se plient puis se lancent pour aider à monter ; le corps se balance.",
       "riskFr": "Le travail passe des dorsaux à l'élan, et l'épaule encaisse l'à-coup.",
       "fixFr": "Jambes serrées et gainées, légèrement devant ; si l'élan revient, terminer la série en version assistée."
@@ -159,7 +159,7 @@
       "fixFr": "Compter seulement menton au-dessus et bras tendus ; utiliser une aide pour garder l'amplitude."
     },
     {
-      "id": "err-chin", "titleFr": "Menton tendu vers la barre", "region": "HEAD", "stages": ["CONCENTRIC", "TOP_PAUSE"], "severity": "CORRECT", "fault": "HEAD_FORWARD_CHIN",
+      "id": "err-chin", "titleFr": "Menton tendu vers la barre", "region": "HEAD", "stages": ["CONCENTRIC", "TOP_PAUSE"], "severity": "CORRECT", "fault": "HEAD_FORWARD_CHIN", "moment": 0.5,
       "seeFr": "La tête part en avant et vers le haut pour « passer » la barre, alors que la poitrine reste basse.",
       "riskFr": "Nuque en tension et répétition raccourcie.",
       "fixFr": "Monter la poitrine vers la barre ; la tête suit le corps."

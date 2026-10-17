@@ -39,7 +39,7 @@ class FaultStudyTest {
             assertEquals(NamedView.TOP, it.view); assertEquals("flare", it.readingKey)
             assertTrue(it.measureFr, it.measureFr.contains("67° selon le guide, 90° avec la faute"))
         }
-        assertTrue(study("pullup", "GRIP_TOO_WIDE").measureFr.contains("largeur entre les mains : 70 cm selon le guide, 98 cm avec la faute"))
+        assertTrue(study("pullup", "GRIP_TOO_WIDE").measureFr.contains("largeur entre les mains : 77 cm selon le guide, 107 cm avec la faute"))
         study("bench", "HIPS_OFF_BENCH").let {
             assertTrue(it.measureFr, it.measureFr.contains("bassin : 8 cm plus haut que selon le guide"))
             assertTrue("${it.beyondFr}", it.beyondFr!!.contains("angle tronc–cuisse -31° (borne -25°)"))

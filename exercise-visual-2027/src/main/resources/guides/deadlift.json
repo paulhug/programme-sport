@@ -168,7 +168,7 @@
       "fixFr": "Pousser le sol avec les jambes, hanches et épaules qui montent ensemble ; partir avec les hanches un peu plus basses."
     },
     {
-      "id": "err-bar-away", "titleFr": "Barre qui s'éloigne des jambes", "region": "BAR", "stages": ["CONCENTRIC", "ECCENTRIC"], "severity": "CORRECT", "fault": "BAR_AWAY_FROM_LEGS",
+      "id": "err-bar-away", "titleFr": "Barre qui s'éloigne des jambes", "region": "BAR", "stages": ["CONCENTRIC", "ECCENTRIC"], "severity": "CORRECT", "fault": "BAR_AWAY_FROM_LEGS", "moment": 0.3,
       "seeFr": "La barre part devant les genoux ou les cuisses ; elle décrit un arc au lieu d'une ligne droite.",
       "riskFr": "Plus de levier sur le bas du dos, déséquilibre vers l'avant.",
       "fixFr": "Omoplates basses, barre « cassée » vers l'extérieur : la garder contre les jambes à la montée comme à la descente."

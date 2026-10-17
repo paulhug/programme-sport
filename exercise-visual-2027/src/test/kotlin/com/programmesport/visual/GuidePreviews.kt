@@ -36,7 +36,12 @@ object GuidePreviews {
                 val tl = com.programmesport.visual.explorer.RepTimeline.of(g)
                 g.errors.filter { it.fault != null }.forEach { e ->
                     val at = tl.at(tl.momentOf(e.stages, e.moment)!!).rigPhase
-                    println(String.format(java.util.Locale.ROOT, "  erreur %s montrée à la phase %.2f", e.fault, at))
+                    val m3 = com.programmesport.visual.rig3d.Motions3D.of(m.exerciseId)
+                    val f3 = m3?.faults?.firstOrNull { it.sagittal == e.fault }?.let { m3.frame(at, it).pose }
+                    val wrong = m.faultPose(e.fault!!, at)!!; val right = m.pose(at)
+                    println(String.format(java.util.Locale.ROOT, "  erreur %s montrée à la phase %.2f : coude 3D %.1f°, barre déplacée de %.1f", e.fault, at,
+                        f3?.let { com.programmesport.visual.rig3d.Angles3.elbow(it, com.programmesport.visual.rig3d.Side.RIGHT) } ?: Float.NaN,
+                        ((m.faultTracked(e.fault!!, at) ?: m.tracked(wrong)) - m.tracked(right)).length))
                     write("fault-${e.fault!!.name.lowercase()}", guides.render(g, m, AnatomyTheme.LIGHT, com.programmesport.visual.guide.GuideView(at = at,
                         ghostStart = false, markers = false, alignment = false, trajectory = false, fault = e.fault)).scene)
                 }
@@ -74,6 +79,11 @@ object GuidePreviews {
                     "  %4.2f %-22s tronc %6.1f° tête/vert %6.1f° cou/tronc %6.1f° | hanche-genou %6.1f | genou-barre x %6.1f | tibia %5.1f° | barre-C7 y %6.1f x %6.1f | menton-barre y %6.1f | coude-épaule x %6.1f | coude 3D %5.1f° genou 3D %5.1f°",
                     ph.at, ph.labelFr, d(p.trunk) + 90f, headFromVertical, neckFromTrunk, knee.y - hip.y, knee.x - bar.x, shin,
                     bar.y - c7.y, bar.x - c7.x, bar.y - chin.y, elbow.x - p.shoulder.x, elbow3, knee3))
+                f3?.arm(com.programmesport.visual.rig3d.Side.RIGHT)?.let { arm ->
+                    val f = arm.wrist - arm.elbow
+                    println(String.format(java.util.Locale.ROOT, "       3D : avant-bras vu de face %.1f° (> 0 main à l'extérieur), coude %.1f devant l'épaule, %.1f sous l'épaule, %.1f à l'extérieur de la main",
+                        d(atan2(f.z, -f.y)), arm.elbow.x - arm.shoulder.x, arm.elbow.y - arm.shoulder.y, arm.elbow.z - arm.wrist.z))
+                }
             }
             if (m === BackSquat) {
                 // Barre posée sur le dos : distance du centre de la barre au contour arrière du tronc, moins le rayon de la barre.

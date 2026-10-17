@@ -294,18 +294,26 @@ object PullUp : ExerciseMotion {
 
     private class Legs(val hip: Float, val knee: Float)
 
+    /** Bras tendu, main écartée de l'épaule de la largeur de prise : hauteur de l'épaule sous la main, en suspension. */
+    private val hangReach by lazy {
+        val lateral = com.programmesport.visual.rig3d.PullUp3D.gripHalf - com.programmesport.visual.rig3d.Body3D.SHOULDER_HALF
+        sqrt((Bones.UPPER_ARM + Bones.FOREARM - 0.6f).let { it * it } - lateral * lateral)
+    }
+
     private fun solve(phase: Float, legs: Legs? = null, neckD: Float? = null, headD: Float? = null): Pose {
         val p = ease(phase)
         val trunk = deg(lerp(-90f, -96f, p))
         // En bas, bras tendus (suspension active : épaules engagées, coudes droits) ; l'épaule est à
         // l'allonge complète du bras sous la prise. En haut (L-CL-23, revue 0.47), le corps monte assez pour que
-        // le menton passe la barre tête neutre, sans tendre le cou ; le coude reste sous 140° de flexion.
-        val shoulder = lerp(Vec(bar.x - 10f, bar.y + 18f + Bones.UPPER_ARM + Bones.FOREARM - 0.6f), Vec(bar.x - 44f, bar.y + 70f), p)
+        // le menton passe nettement la barre (≈ 3 cm au-dessus) tête neutre, sans tendre le cou ; la poitrine vient
+        // sous la barre, le visage reste derrière elle ; le coude reste sous 140° de flexion.
+        val shoulder = lerp(Vec(bar.x - 10f, bar.y + 18f + hangReach), Vec(bar.x - 64f, bar.y + 58f), p)
         val hip = hipForShoulder(shoulder, trunk)
-        // Jambes tendues, légèrement devant (gainage creux), chevilles en extension modérée (pied
-        // relâché, ≈ 30° d'extension) : une pointe tendue à fond se lirait comme une palme.
-        val knee = hip + Vec.dir(legs?.hip ?: deg(lerp(96f, 100f, p))) * Bones.THIGH
-        val ankle = knee + Vec.dir(legs?.knee ?: deg(lerp(97f, 102f, p))) * Bones.SHANK
+        // Jambes tendues et serrées, légèrement devant la ligne du tronc (gainage creux), chevilles en extension
+        // modérée (pied relâché, ≈ 30° d'extension) : une pointe tendue à fond se lirait comme une palme.
+        val thigh = legs?.hip ?: (trunk + deg(180f - 6f))
+        val knee = hip + Vec.dir(thigh) * Bones.THIGH
+        val ankle = knee + Vec.dir(legs?.knee ?: (thigh + deg(2f))) * Bones.SHANK
         return solvePose(
             // Tête neutre, regard devant (« cou long ») : elle ne bascule jamais en arrière pour aller chercher la barre.
             hip = hip, trunk = trunk, neck = trunk + (neckD ?: deg(lerp(0f, 4f, p))), head = trunk + (headD ?: deg(lerp(2f, 8f, p))),
@@ -326,9 +334,10 @@ object PullUp : ExerciseMotion {
         // Élan : hanches et genoux fléchis, jambes lancées vers l'avant pour aider le tirage.
         FaultKind.KIPPING -> solve(phase, legs = Legs(deg(42f), deg(118f)))
         // Demi-répétition : la montée s'arrête menton sous la barre.
-        FaultKind.HALF_REP_PULL -> solve(minOf(phase, 0.62f))
-        // Menton tendu vers la barre : la tête passe devant au lieu que la poitrine monte.
-        FaultKind.HEAD_FORWARD_CHIN -> solve(minOf(phase, 0.78f), neckD = deg(-34f), headD = deg(-48f))
+        FaultKind.HALF_REP_PULL -> solve(minOf(phase, 0.55f))
+        // Menton tendu vers la barre : même corps, poitrine encore basse ; seuls le cou, qui part en avant, et la tête, qui
+        // bascule en arrière, poussent le menton vers la barre (jamais une tête simplement renversée vers le mur).
+        FaultKind.HEAD_FORWARD_CHIN -> solve(phase, neckD = deg(72f), headD = deg(-18f))
         else -> null
     }
     override fun faultTracked(kind: FaultKind, phase: Float): Vec? = null
@@ -363,8 +372,12 @@ object BackSquat : ExerciseMotion {
      * `trunkD` incline le buste (faute « le buste s'effondre ») ; `footAngle` > 0 décolle les talons, le
      * pied pivotant sur les orteils. La barre reste au-dessus du milieu du pied sauf faute.
      */
-    /** Le buste s'incline tôt (les hanches partent en arrière d'abord), puis descend : les genoux n'avancent pas seuls. */
-    private fun trunkAt(p: Float) = deg(lerp(-86f, -46f, 1f - (1f - p) * (1f - p)))
+    /**
+     * Le buste s'incline tôt (les hanches partent en arrière d'abord), puis descend : les genoux n'avancent pas seuls.
+     * Debout, il penche de 10° : la barre posée derrière les épaules reste au-dessus du milieu du pied sans que les
+     * jambes, tendues, partent en avant (revue L-CL-23 : penché de 4°, les jambes inclinées se lisaient genoux pliés).
+     */
+    private fun trunkAt(p: Float) = deg(lerp(-80f, -46f, 1f - (1f - p) * (1f - p)))
 
     private fun solve(phase: Float, trunkD: Float = 0f, footAngle: Float = 0f, keepBarOverFoot: Boolean = true): Pose {
         val p = ease(phase)
@@ -375,7 +388,9 @@ object BackSquat : ExerciseMotion {
             toe - Vec(100f, Bones.ANKLE_HEIGHT - 6f).rot(footAngle)
         }
         val barOffset = axis * barOnBack.y + axis.rot(deg(90f)) * barOnBack.x
-        val right = Vec(midfoot, 0f) - Vec(barOffset.x, 0f)
+        // Talons levés (faute) : le poids part sur l'avant du pied, la barre au-dessus de la tête des métatarses.
+        val over = if (footAngle == 0f) midfoot else midfoot + 38f
+        val right = Vec(over, 0f) - Vec(barOffset.x, 0f)
         val hipX = if (keepBarOverFoot) right.x else (midfoot - (Vec.dir(trunkAt(p)) * barOnBack.y + Vec.dir(trunkAt(p)).rot(deg(90f)) * barOnBack.x).x)
         // Debout, genoux tendus (le guide le dit) : jambe à l'allonge, à moins de 5° de flexion (constat 3D, §12).
         val standY = a.y - sqrt(STRAIGHT_LEG.let { it * it } - (a.x - hipX).let { it * it })
@@ -385,7 +400,8 @@ object BackSquat : ExerciseMotion {
             // Regard devant, légèrement vers le bas : la nuque reste dans le prolongement du dos (consigne du guide).
             hip = hip, trunk = trunk, neck = trunk + deg(lerp(-2f, -4f, p)), head = trunk + deg(lerp(-4f, -12f, p)),
             ankle = a, footAngle = footAngle, knee = { it.x },
-            wrist = bar + axis * (-4f) + axis.rot(deg(90f)) * 22f, handAngle = null, elbow = { -it.x }, armScale = 0.7f,
+            // La main tient la barre, juste devant son axe (revue L-CL-23 : 4 cm devant, elle semblait à côté).
+            wrist = bar + axis * (-4f) + axis.rot(deg(90f)) * 10f, handAngle = null, elbow = { -it.x }, armScale = 0.7f,
         )
     }
 
@@ -405,7 +421,19 @@ object BackSquat : ExerciseMotion {
     }
 
     override fun tracked(pose: Pose) = pose.trunkPoint(barOnBack)
-    override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) = Equipment2027.floor(930f, 160f, 860f, c, ops)
+
+    /**
+     * Rack devant le personnage (étape écrite 1 : « rack et sécurités à la bonne hauteur ») : crochet ≈ 5 cm sous la barre
+     * debout, sécurités ≈ 5 cm sous la barre en position basse, jusqu'en arrière de sa trajectoire.
+     */
+    private val rackX = midfoot + 260f
+    private val hookY by lazy { tracked(sagittal(0f)).y + 26f }
+    private val safetyY by lazy { tracked(sagittal(1f)).y + Equipment2027.BAR_R + 26f }
+    override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
+        Equipment2027.floor(930f, 160f, 860f, c, ops)
+        Equipment2027.squatRack(930f, rackX, hookY, safetyY, 400f, near = false, c, ops)
+    }
+    override fun settingTop(c: Equipment2027.Colors, ops: MutableList<DrawOp>) = Equipment2027.squatRack(930f, rackX, hookY, safetyY, 400f, near = true, c, ops)
     override fun equipmentBehind(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) = Equipment2027.barbellFar(tracked(pose), c, alpha, ops)
     override fun equipmentFront(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) = Equipment2027.barbellNear(tracked(pose), c, alpha * 0.5f, ops)
 }
@@ -537,15 +565,52 @@ object Deadlift : ExerciseMotion {
         }
         val s = (u - 0.5f) / 0.5f
         val t = lerp(KNEE_TRUNK, 0f, ease(s))
-        val ahead = lerp(6f, 0f, s)
         val reach = lerp(kneeReach, STRAIGHT_LEG, 1f - (1f - s) * (1f - s))
-        var lo = 300f; var hi = KNEE_BAR_Y
-        repeat(48) {
-            val mid = (lo + hi) / 2
-            if ((fromBar(t, mid, ahead).first - ankle).length > reach) lo = mid else hi = mid
+        fun at(ahead: Float): Pair<Vec, Vec> {
+            var lo = 300f; var hi = KNEE_BAR_Y
+            repeat(48) {
+                val mid = (lo + hi) / 2
+                if ((fromBar(t, mid, ahead).first - ankle).length > reach) lo = mid else hi = mid
+            }
+            return fromBar(t, (lo + hi) / 2, ahead)
         }
-        val (hip, wrist) = fromBar(t, (lo + hi) / 2, ahead)
+        // La barre glisse contre l'avant des cuisses (L-CL-23, revue : elle entrait dans la cuisse au verrouillage) : si
+        // elle y entre, les épaules passent derrière la barre, le corps recule, la barre reste au-dessus du milieu du pied.
+        var ahead = lerp(6f, 0f, s)
+        if ((at(ahead).let { (h, w) -> thighGap(h, w + Vec(0f, 18f)) } ?: 1f) < 0f) {
+            var lo = -120f; var hi = ahead
+            repeat(32) {
+                val mid = (lo + hi) / 2
+                if ((at(mid).let { (h, w) -> thighGap(h, w + Vec(0f, 18f)) } ?: 1f) < 0f) hi = mid else lo = mid
+            }
+            ahead = lo
+        }
+        val (hip, wrist) = at(ahead)
         return Triple(hip, deg(t - 90f), wrist)
+    }
+
+    /**
+     * Écart entre la barre et l'avant de la cuisse (jambe tendue de la hanche à la cheville, genou vers l'avant),
+     * négatif si la barre entre dans la cuisse ; null quand la barre n'est pas à hauteur de cuisse.
+     */
+    private fun thighGap(hip: Vec, bar: Vec): Float? {
+        val thigh = listOf(1, -1).map { IK.twoBone(hip, ankle, Bones.THIGH, Bones.SHANK, it).first }.maxBy { (hip + Vec.dir(it) * Bones.THIGH).x }
+        val axis = Vec.dir(thigh)
+        val front = Vec(-axis.y, axis.x).let { if (it.x < 0f) it * -1f else it }
+        val rel = bar - hip
+        val along = (rel.x * axis.x + rel.y * axis.y) / Bones.THIGH
+        if (along < 0f || along > 1f) return null
+        return rel.x * front.x + rel.y * front.y - ProfileBody.THIGH.front(along) - Equipment2027.BAR_R
+    }
+
+    /** Bras tendu qui pivote vers l'avant autour de l'épaule jusqu'à poser la barre sur l'avant des cuisses. */
+    private fun onThighs(hip: Vec, shoulder: Vec, wrist: Vec): Vec {
+        fun hand(dx: Float) = Vec(shoulder.x + dx, shoulder.y + sqrt(ARM * ARM - dx * dx))
+        val dx0 = (wrist.x - shoulder.x).coerceIn(-ARM, ARM)
+        if ((thighGap(hip, wrist + Vec(0f, 18f)) ?: 1f) >= 0f) return wrist
+        var lo = dx0; var hi = ARM * 0.7f
+        repeat(32) { val mid = (lo + hi) / 2; if ((thighGap(hip, hand(mid) + Vec(0f, 18f)) ?: 1f) < 0f) lo = mid else hi = mid }
+        return hand(hi)
     }
 
     /**
@@ -578,7 +643,7 @@ object Deadlift : ExerciseMotion {
             // d'autant que le buste penche, plus [hipDx] ; bras pendants sous les épaules.
             val x = rightHip.x + shoulderOffset(rightTrunk).x - off.x + hipDx
             hip = Vec(x, ankle.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (ankle.x - x).let { it * it }))
-            wrist = hip + off + Vec(0f, ARM)
+            wrist = onThighs(hip, hip + off, hip + off + Vec(0f, ARM))
         } else hip = rightHip
         if (barDx != 0f) {
             // Barre éloignée des jambes : le bras tendu pivote vers l'avant autour de l'épaule.
@@ -606,9 +671,11 @@ object Deadlift : ExerciseMotion {
         // Les hanches montent seules en quittant le sol ; vers le verrouillage, elles ne montent qu'autant que la jambe
         // tendue le permet (au-delà, le talon décollerait, mesuré par la 3D).
         FaultKind.HIPS_SHOOT_UP -> solve(phase, trunkD = deg(16f) * ((phase / 0.4f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }), hipsFirst = true)
-        FaultKind.BAR_AWAY_FROM_LEGS -> solve(phase, barDx = 34f)
+        // Barre qui part devant : le bras reste tendu et pivote depuis l'épaule ; ≈ 11 cm devant sa place (revue L-CL-23 : un
+        // écart de 6 cm se lisait comme une barre bien collée).
+        FaultKind.BAR_AWAY_FROM_LEGS -> solve(phase, barDx = 60f)
         // Verrouillage en arrière : bassin projeté, buste penché derrière les hanches.
-        FaultKind.LOCKOUT_HYPEREXTENSION -> solve(0f, trunkD = deg(-15f), hipDx = 16f)
+        FaultKind.LOCKOUT_HYPEREXTENSION -> solve(0f, trunkD = deg(-15f), hipDx = 50f)
         else -> null
     }
 

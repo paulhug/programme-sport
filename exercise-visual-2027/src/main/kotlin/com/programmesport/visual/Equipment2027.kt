@@ -77,15 +77,15 @@ object Equipment2027 {
         ops += DrawOp.StrokePath(Smooth.polygon(listOf(Vec(x0 + 10f, top + 6f), Vec(x1 - 10f, top + 6f))), c.pad.first, 1.2f, 0.45f)
     }
 
-    /** Barre fixe vue en coupe, fixée au plafond par deux montants. */
     /**
-     * Barre fixe murale vue de bout (L-CL-23, revue 0.47 : deux sangles en V se lisaient comme un anneau) : potence
-     * horizontale d'environ 58 cm vers le mur, derrière le corps, et platine murale.
+     * Barre fixe murale vue de bout (L-CL-23, revue 0.47 : deux sangles en V se lisaient comme un anneau) : on fait face
+     * au mur ; potence horizontale d'environ 58 cm, de la barre au mur devant soi, et platine murale. Rien ne passe
+     * derrière le cou.
      */
     fun pullUpBar(center: Vec, c: Colors, ops: MutableList<DrawOp>) {
-        val wallX = center.x - PULL_UP_BAR_REACH
-        ops += DrawOp.FillPath(rect(wallX, center.y - 6f, center.x, center.y + 6f), Fill.Solid(c.frame), 0.85f)
-        ops += DrawOp.FillPath(rect(wallX - 14f, center.y - 46f, wallX, center.y + 46f), Fill.Solid(c.frame), 0.9f)
+        val wallX = center.x + PULL_UP_BAR_REACH
+        ops += DrawOp.FillPath(rect(center.x, center.y - 6f, wallX, center.y + 6f), Fill.Solid(c.frame), 0.85f)
+        ops += DrawOp.FillPath(rect(wallX, center.y - 46f, wallX + 14f, center.y + 46f), Fill.Solid(c.frame), 0.9f)
         ops += DrawOp.FillPath(Smooth.circle(center, 10f), radial(center, 10f, c.chrome))
         ops += DrawOp.StrokePath(Smooth.circle(center, 10f), c.chrome.third, 1.2f, 0.9f)
     }
@@ -100,7 +100,7 @@ object Equipment2027 {
         ops += DrawOp.FillPath(Smooth.circle(center + Vec(-3f, -3f), 3f), Fill.Solid(c.chrome.first), 0.8f * alpha)
     }
 
-    /** Potence de la barre fixe murale, du mur à la barre (≈ 58 cm). */
+    /** Potence de la barre fixe murale, de la barre au mur qu'on a devant soi (≈ 58 cm). */
     const val PULL_UP_BAR_REACH = 300f
 
     /** Longueur des bras de sécurité, depuis le montant vers les pieds (≈ 63 cm). */
@@ -140,6 +140,29 @@ object Equipment2027 {
         val arm = rect(uprightX, safetyY, uprightX + SAFETY_LENGTH, safetyY + 14f)
         ops += DrawOp.FillPath(arm, Fill.Solid(c.frame), 0.12f)
         ops += DrawOp.StrokePath(arm, c.frame, 1.2f, 0.55f)
+    }
+
+    /**
+     * Rack de squat devant le personnage (on a décroché la barre puis reculé d'un pas) : montant, crochet en J vide un peu
+     * sous la barre debout, ouvert vers le personnage, et bras de sécurité qui court vers lui, réglé sous la barre en
+     * position basse. Côté lointain derrière le corps ; côté proche ([near]) devant, en transparence.
+     */
+    fun squatRack(floorY: Float, uprightX: Float, hookY: Float, safetyY: Float, length: Float, near: Boolean, c: Colors, ops: MutableList<DrawOp>) {
+        val o = if (near) Vec(0f, 0f) else Vec(7f, -5f)
+        val post = rect(uprightX - 10f + o.x, hookY - 150f + o.y, uprightX + 10f + o.x, floorY - 8f)
+        val hook = Smooth.polygon(listOf(Vec(uprightX - 10f, hookY + 10f), Vec(uprightX - 40f, hookY + 10f), Vec(uprightX - 40f, hookY - 6f),
+            Vec(uprightX - 47f, hookY - 6f), Vec(uprightX - 47f, hookY + 18f), Vec(uprightX - 10f, hookY + 18f)).map { it + o })
+        val arm = rect(uprightX - length + o.x, safetyY + o.y, uprightX + o.x, safetyY + 14f + o.y)
+        if (near) {
+            ops += DrawOp.FillPath(post, Fill.Solid(c.frame), 0.16f); ops += DrawOp.StrokePath(post, c.frame, 1.4f, 0.6f)
+            ops += DrawOp.FillPath(hook, Fill.Solid(c.ink), 0.35f); ops += DrawOp.StrokePath(hook, c.ink, 1.2f, 0.7f)
+            ops += DrawOp.FillPath(arm, Fill.Solid(c.frame), 0.12f); ops += DrawOp.StrokePath(arm, c.frame, 1.2f, 0.55f)
+        } else {
+            ops += DrawOp.FillPath(Smooth.roundRect(Vec(uprightX, floorY - 6f), 120f, 12f, 4f), Fill.Solid(c.frame), 0.9f)
+            ops += DrawOp.FillPath(post, Fill.Solid(c.frame), 0.75f)
+            ops += DrawOp.FillPath(hook, Fill.Solid(c.ink), 0.6f)
+            ops += DrawOp.FillPath(arm, Fill.Solid(c.frame), 0.75f)
+        }
     }
 
     fun floor(y: Float, x0: Float, x1: Float, c: Colors, ops: MutableList<DrawOp>) {
