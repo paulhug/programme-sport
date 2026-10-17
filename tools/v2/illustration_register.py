@@ -7,10 +7,15 @@ verdicts des deux relecteurs indépendants des postures rédigées, écrit :
   - l'inventaire lisible (Markdown) des démonstrations incorrectes, trompeuses ou invérifiables de 0.47.
 
     python3 tools/v2/illustration_register.py <revues.json> <redaction.json> <pack.json> <registre.json> <inventaire.md> <date> [url de la planche]
+        [--guides <guides.json> --lot <L-CL-xx>]
 
-Règle de décision, dans l'ordre : posture rédigée admise par les deux relecteurs → AUTHORED ; guide admis → GUIDE ;
-planche d'origine jugée CORRECT ou MINOR par le contradicteur → LEGACY ; sinon NONE (aucune image, consignes seules).
+Règle de décision, dans l'ordre : posture rédigée admise par les deux relecteurs → AUTHORED ; guide corrigé admis par
+deux relecteurs indépendants (--guides) → GUIDE ; guide admis → GUIDE ; planche d'origine jugée CORRECT ou MINOR par le
+contradicteur → LEGACY ; sinon NONE (aucune image, consignes seules).
 Sans passage du contradicteur, rien de ce que montrait la bêta 0.47 n'est admis.
+
+`guides.json` (L-CL-23) : pour chaque guide corrigé puis relu, {"status": "ACCEPTED" | "REJECTED", "round": n,
+"verdicts": ["MINOR", "CORRECT"], "lot": "L-CL-23"} ; ACCEPTED exige deux verdicts CORRECT ou MINOR au même tour.
 """
 import json
 import sys
@@ -36,9 +41,24 @@ def issues_of(v, limit=6):
     return [o for o in out if o][:limit]
 
 
+def option(args, name):
+    if name not in args:
+        return None
+    i = args.index(name)
+    value = args[i + 1]
+    del args[i:i + 2]
+    return value
+
+
 def main():
-    reviews_p, authoring_p, pack_p, register_p, inventory_p, date = sys.argv[1:7]
-    sheet_url = sys.argv[7] if len(sys.argv) > 7 else None
+    args = sys.argv[1:]
+    guides_p, lot = option(args, "--guides"), option(args, "--lot") or "L-CL-22"
+    reviews_p, authoring_p, pack_p, register_p, inventory_p, date = args[0:6]
+    sheet_url = args[6] if len(args) > 6 else None
+    corrected = json.load(open(guides_p, encoding="utf-8")) if guides_p else {}
+    for gid, g in corrected.items():
+        ok = [v for v in g.get("verdicts", []) if v in OK]
+        assert g.get("status") != "ACCEPTED" or len(ok) >= 2, f"{gid} : ACCEPTED sans deux verdicts favorables"
     reviews = json.load(open(reviews_p, encoding="utf-8"))
     authoring = json.load(open(authoring_p, encoding="utf-8"))
     pack = json.load(open(pack_p, encoding="utf-8"))
@@ -55,8 +75,13 @@ def main():
         skeptic = bool((r or {}).get("skeptic"))
         ok047 = (shipped == "guide" and guide and guide.get("verdict") in OK) or (legacy and legacy.get("verdict") in OK)
         issues047 = issues_of(sv) if sv else ["non relu"]
+        g = corrected.get(tid)
         if a and a.get("status") == "ACCEPTED":
             show, reason = "AUTHORED", "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape."
+        elif g and g.get("status") == "ACCEPTED":
+            verdicts = " et ".join(VERDICT_FR[v] for v in g["verdicts"])
+            show, reason = "GUIDE", (f"Guide 2027 corrigé ({g.get('lot', lot)}) après la revue 0.47, admis par deux relecteurs indépendants "
+                                     f"au tour {g.get('round', 1)} ({verdicts}) : étapes, erreurs dessinées et 3D.")
         elif ok047 and not skeptic:
             show, reason = "NONE", "Démonstration retirée : le verdict favorable de la revue n'a pas encore été soumis au contradicteur."
         elif shipped == "guide" and guide and guide.get("verdict") in OK:
@@ -73,11 +98,12 @@ def main():
             show, reason = "NONE", "Démonstration retirée : " + " ; ".join(w.strip() for w in why if w) + "."
         entries[tid] = {"show": show, "reasonFr": reason, "issuesFr": issues047, "shipped047": shipped,
                         "verdict047": verdict047, "reviewed": date}
-        rows.append((tid, names[tid], shipped, verdict047, show, issues047, skeptic or not ok047))
-    register = {"version": f"L-CL-22 · {date}",
+        rows.append((tid, names[tid], shipped, verdict047, show + (f" (corrigé, {g.get('lot', lot)})" if g and g.get("status") == "ACCEPTED" else ""),
+                     issues047, skeptic or not ok047))
+    register = {"version": f"{lot} · {date}",
                 "methodFr": "Revue visuelle de chaque étape (Départ, Geste, Retour) contre le nom, les consignes écrites, la vue et les muscles : "
                             "un relecteur pour ce que montrait la bêta 0.47, puis un contradicteur pour chaque verdict favorable ; deux relecteurs indépendants pour chaque "
-                            "posture rédigée. Ce n'est pas une validation biomécanique professionnelle.",
+                            "posture rédigée" + (" et pour chaque guide corrigé" if corrected else "") + ". Ce n'est pas une validation biomécanique professionnelle.",
                 "entries": entries}
     json.dump(register, open(register_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     count = lambda pred: sum(1 for row in rows if pred(row))
@@ -98,7 +124,7 @@ def main():
         for v in ["CORRECT", "MINOR", "MISLEADING", "INCORRECT", "UNVERIFIABLE"]:
             md.write(f"| Verdict sur la bêta 0.47 : {VERDICT_FR[v]} | {count(lambda r: r[3] == v)} |\n")
         for s in ["AUTHORED", "GUIDE", "LEGACY", "NONE"]:
-            md.write(f"| Montré désormais : {s} | {count(lambda r: r[4] == s)} |\n")
+            md.write(f"| Montré désormais : {s} | {count(lambda r: r[4].split(' ')[0] == s)} |\n")
         md.write(f"| Verdict favorable non soumis au contradicteur | {count(lambda r: not r[6])} |\n")
         md.write("\n## Exercice par exercice\n\n| Exercice | Livré 0.47 | Verdict 0.47 | Défauts relevés | Montré désormais |\n| --- | --- | --- | --- | --- |\n")
         for tid, fr, shipped, v, show, issues, skeptic in rows:
