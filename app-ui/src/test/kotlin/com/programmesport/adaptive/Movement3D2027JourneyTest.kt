@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.programmesport.visual.rig3d.Scene3D
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,6 +29,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Movement3D2027JourneyTest {
+    // Run90: v1 resumed recomposition on DefaultDispatcher after async preparation.
+    // v2 queues it on the Android owner, as MovementPreparationPlatformTest already does.
+    // Keep every interaction, reduced-motion assertion and off-main preparation intact.
     @get:Rule val compose = createComposeRule()
     private val painted = mutableListOf<Scene3D>()
     private val painter = Scene3DPainter { _, scene -> painted += scene }
