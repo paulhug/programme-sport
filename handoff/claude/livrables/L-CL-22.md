@@ -57,7 +57,7 @@ aucune persistance, aucune donnée Santé ; `SessionReducer` et `ActivityFacts` 
 | `ExerciseIllustration2027JourneyTest`, dont 360 dp × 200 % | Robolectric SDK 34 | 6 / 6 |
 | `IllustrationAudit2027Capture` (201 exercices), `ExperienceCaptures2027Test` (5 fiches) | Robolectric | verts ; captures relues |
 | `OutdoorMap2027JourneyTest` (matrice 6 × 3 × 4), `OutdoorShell2027JourneyTest` | Robolectric | 9 / 9, 4 / 4 |
-| Non-régression (359 cas) | Robolectric | 15 échecs au premier passage : 2 dus au lot et corrigés ; 11 préexistants (rouges sur `520f1c3b`) ; 3 verts seuls sur la base et sur le lot (ordre ou charge) |
+| Non-régression (359 cas) | Robolectric | 15 cas en échec au premier passage : 4 dus au lot (2 tests, dont un sur 3 SDK), corrigés ; 8 préexistants (rouges sur `520f1c3b`) ; 3 verts seuls sur la base et sur le lot (ordre ou charge) |
 | Banc desktop `journeys` | banc desktop | 63 / 63 |
 | Galaxy, TalkBack | non | non exécuté |
 
