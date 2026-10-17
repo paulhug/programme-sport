@@ -131,10 +131,13 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     suspend fun backupTrace(id:String,password:CharArray):ByteArray = io {
         OutdoorTraceBackup.export(store,id,password)
     }
-    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray):Boolean = io {
-        val restored=OutdoorTraceBackup.restore(store,encrypted,password)
-        historyMutable.value=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
-        restored
+    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val trace=OutdoorTraceBackup.inspect(encrypted,password)
+            val restored=repository.installOutdoorTrace(trace.recordingId,trace.fingerprint) {trace.restoreTo(store)}
+            historyMutable.value=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
+            restored
+        }
     }
     suspend fun export(id: String): String = io {
         check(store.loadRecording(id)?.phase==RecorderPhase.STOPPED) { "Terminez la sortie avant l’export." }

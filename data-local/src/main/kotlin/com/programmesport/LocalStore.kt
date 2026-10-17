@@ -663,6 +663,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         count
     }
 
+    /** No source may be restored under an identity already linked to a different sporting fact. */
+    suspend fun installOutdoorTrace(id:String,fingerprint:String,install:()->Boolean):Boolean = mutex.withLock {
+        db.withTransaction {
+            val link=dao.head("outdoor_activity_link:$id")?.takeUnless {it.deleted}
+                ?.let {Codec.json.decodeFromString<OutdoorActivityLink>(it.payload)}
+            require(link==null || link.fingerprint==fingerprint) {"Cette identité est liée à une autre trace dans le journal sportif. Aucune trace remplacée."}
+            require(link!=null || dao.head("raw_activity:outdoor:$id")==null) {"Association existante non vérifiable ; restauration refusée."}
+            // Hold the journal boundary until atomic private-file publication: concurrent confirmations cannot race it.
+            install()
+        }
+    }
+
     /** Watch current canonical revisions, including tombstones; never replays GPS for a journal edit. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun outdoorAssociation(id:String):Flow<OutdoorJournalReceipt?> = dao.observeEntity("outdoor_activity_link",id)

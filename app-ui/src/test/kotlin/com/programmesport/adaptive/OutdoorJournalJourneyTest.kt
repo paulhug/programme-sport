@@ -11,6 +11,7 @@ import java.util.UUID
 import javax.crypto.KeyGenerator
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -194,6 +195,30 @@ class OutdoorJournalJourneyTest {
             assertTrue(input.activities.isEmpty())
             assertNull(EnduranceProgress.build(listOf(a),"run",now.toEpochMilli()).longest)
         } finally {db.close()}
+    }
+
+    @Test fun portableRestoreChecksAnExistingCentralFingerprintEvenAfterThePrivateTraceWasDeleted()=runBlocking {
+        val (r,p)=recorded();val db=open();val repo=Repository(db)
+        val password="SYNTHETIC portable journal passphrase".toCharArray()
+        try {
+            val a=repo.confirmOutdoor(p).activity!!
+            val encrypted=r.backupTrace(p.recordingId,password)
+            val original=EncryptedBackup.decrypt(encrypted,password)
+            val archive=Codec.json.parseToJsonElement(InputLimits.utf8(original)).jsonObject
+            val frames=archive.getValue("frames").jsonArray.toMutableList()
+            val frame=Codec.json.parseToJsonElement(frames.first().jsonPrimitive.content).jsonObject
+            val meta=frame.getValue("metadata").jsonObject
+            frames[0]=JsonPrimitive(JsonObject(frame+("metadata" to JsonObject(meta+("title" to JsonPrimitive("SYNTHETIC another source under same identity"))))).toString())
+            val different=JsonObject(archive+("frames" to JsonArray(frames))).toString().toByteArray()
+            r.delete(p.recordingId);assertNull(r.store.metadata(p.recordingId))
+            assertTrue(runCatching {r.restoreTrace(EncryptedBackup.encrypt(different,password),password,repo)}.isFailure)
+            assertNull(r.store.metadata(p.recordingId));assertEquals(a,activities(repo).single())
+            assertTrue(r.restoreTrace(encrypted,password,repo));assertFalse(r.restoreTrace(encrypted,password,repo))
+            assertEquals(a,repo.confirmOutdoor(p).activity);assertEquals(1,activities(repo).size)
+            r.delete(p.recordingId);repo.deleteWorkout(a.id)
+            assertTrue(r.restoreTrace(encrypted,password,repo));assertTrue(repo.confirmOutdoor(p).removed)
+            assertTrue(activities(repo).isEmpty());original.fill(0)
+        } finally {password.fill('\u0000');db.close()}
     }
 
     @Test fun changedFingerprintDoesNotRewriteAnExistingAssociation()=runBlocking {

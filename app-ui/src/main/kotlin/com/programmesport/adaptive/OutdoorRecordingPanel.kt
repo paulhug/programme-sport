@@ -183,7 +183,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                         portable=runtime.backupTrace(requireNotNull(backupId),password)
                         backupFile.launch("programme-sport-trace.psoutdoor")
                     } else {
-                        val added=runtime.restoreTrace(requireNotNull(encrypted),password)
+                        val added=runtime.restoreTrace(requireNotNull(encrypted),password,repository)
                         hint=if(added) "Trace restaurée et chiffrée sur cet appareil ; consultez-la dans les activités Outdoor." else "Trace identique déjà présente ; aucune duplication."
                     }
                 } catch(_:Exception) {portable?.fill(0);portable=null;hint="Sauvegarde ou restauration non confirmée : mot de passe, intégrité, identité ou limites à vérifier. Aucune trace existante remplacée."}

@@ -70,12 +70,16 @@ object OutdoorJournal {
             state=if(complete) ActivityState.COMPLETED else ActivityState.PARTIAL,
             fieldSources=buildMap { if(distance!=null) put("distanceM",source); if(duration!=null) put("duration",source) },
             rawObservationIds=setOf(rawId), reviewState=if(qualified) ReviewState.VERIFIED else ReviewState.TO_REVIEW)
-        // Canonical serialization includes all samples and ordered lifecycle marks; no coordinates leave this digest.
+        return OutdoorPublication(RawActivityObservation(rawId,activity,application="Programme Sport Outdoor",receivedAt=receivedAt),
+            sourceFingerprint(meta,saved.samples,marks),qualified)
+    }
+
+    /** Same normalized source identity for publication and authenticated portable restoration. */
+    internal fun sourceFingerprint(meta:OutingMetadata,samples:List<GpsSample>,marks:List<OutingMark>):String {
         val digest=MessageDigest.getInstance("SHA-256")
-        listOf(Codec.json.encodeToString(meta),Codec.json.encodeToString(saved.samples),Codec.json.encodeToString(marks))
-            .forEach { digest.update(it.toByteArray(Charsets.UTF_8)); digest.update(0.toByte()) }
-        val fingerprint=digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
-        return OutdoorPublication(RawActivityObservation(rawId,activity,application="Programme Sport Outdoor",receivedAt=receivedAt),fingerprint,qualified)
+        listOf(Codec.json.encodeToString(meta),Codec.json.encodeToString(samples),Codec.json.encodeToString(marks))
+            .forEach {digest.update(it.toByteArray(Charsets.UTF_8));digest.update(0.toByte())}
+        return digest.digest().joinToString("") {"%02x".format(it.toInt() and 255)}
     }
 
     /** A validated correction may also deliberately clear a value. Null must not be refilled by a later source. */
