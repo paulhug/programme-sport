@@ -23,6 +23,18 @@ class OutdoorJournalContractTest {
         assertTrue(ActivityFacts.isTrainingInput(recorded(true)))
         assertFalse(ActivityFacts.isTrainingInput(recorded(true).copy(reviewState=ReviewState.TO_REVIEW)))
     }
+    @Test fun legacyValidatedManualCorrectionKeepsAnExplicitlyClearedValueUnknown() {
+        val original=recorded(true)
+        val manual=Source(Origin.MANUAL,"correction manuelle",at=2000)
+        val corrected=original.copy(duration=null,corrected=true,fieldSources=mapOf("duration" to manual))
+        val raw=RawActivityObservation("outdoor:synthetic",original,receivedAt=1000)
+        val merged=ActivityFusion.merge(listOf(RawActivityObservation("canonical:${corrected.id}",corrected,receivedAt=1000),raw),preferFirst=true)
+        assertEquals(60L,merged.duration) // Existing engine rules stay unchanged.
+        val safe=OutdoorJournal.preserveCorrections(corrected,merged)
+        assertNull(safe.duration);assertEquals(manual,safe.fieldSources["duration"]);assertTrue(safe.corrected)
+        assertEquals(60L,raw.activity.duration)
+    }
+
     @Test fun associationHasValidatedIdentityAndSurvivesTheExistingBackupFormatWithoutCoordinates() {
         val link=OutdoorActivityLink("synthetic","outdoor:synthetic","activity","a".repeat(64),1000,true)
         val payload=kotlinx.serialization.json.Json.encodeToString(OutdoorActivityLink.serializer(),link)

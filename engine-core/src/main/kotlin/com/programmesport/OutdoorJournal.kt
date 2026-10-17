@@ -80,7 +80,7 @@ object OutdoorJournal {
 
     /** A validated correction may also deliberately clear a value. Null must not be refilled by a later source. */
     fun preserveCorrections(old:Activity,merged:Activity):Activity {
-        val manual=old.fieldSources.filterValues {it.name=="Arbitrage utilisateur" && it.origin==Origin.MANUAL}
+        val manual=old.fieldSources.filterValues {it.origin==Origin.MANUAL}
         return merged.copy(
             duration=if("duration" in manual) old.duration else merged.duration,
             distanceM=if("distanceM" in manual) old.distanceM else merged.distanceM,
