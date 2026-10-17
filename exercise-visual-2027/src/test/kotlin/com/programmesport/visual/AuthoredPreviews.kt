@@ -41,13 +41,14 @@ object AuthoredPreviews {
                 File(dir, "thumb.svg").writeText(AnatomySvg2027.ops(listOf(thumb.ops), listOf(0f to 0f), thumb.viewBox, thumb.background, 320, 320, id))
                 report.append("{\"id\":\"$id\",\"steps\":$steps,\"issues\":[")
                 report.append(figure.issues.joinToString(",") { "{\"frame\":${it.frame},\"code\":\"${it.code}\",\"blocking\":${it.blocking},\"detail\":\"${AnatomySvg2027.escape(it.detailFr)}\"}" })
+                val trunks = AuthoredPose2027.solvedTrunks(spec)
                 report.append("],\"frames\":[")
                 report.append(figure.poses.mapIndexed { i, p ->
                     val k = Near.entries.joinToString(",") { s -> "\"knee_${s.name.lowercase()}\":${p.jointAngle(Joint.KNEE, s).toInt()},\"elbow_${s.name.lowercase()}\":${p.jointAngle(Joint.ELBOW, s).toInt()}" }
-                    "{\"frame\":$i,$k}"
+                    "{\"frame\":$i,\"trunk\":${trunks[i]},$k}"
                 }.joinToString(","))
                 report.append("]}")
-                println("$id : ${steps} étapes, ${figure.issues.size} écart(s)" + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
+                println("$id : ${steps} étapes, ${figure.issues.size} écart(s), tronc ${trunks.joinToString(" / ") { "${it}°" }}" + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
             } catch (e: Exception) {
                 report.setLength(0)
                 report.append("{\"id\":\"$id\",\"error\":\"${AnatomySvg2027.escape(e.message ?: e.toString())}\"}")

@@ -20,7 +20,7 @@
         "elbow": 85
       },
       "contacts": [
-        "near_foot"
+        "near_toes"
       ]
     },
     {
@@ -41,7 +41,7 @@
         "elbow": 92
       },
       "contacts": [
-        "far_foot"
+        "far_toes"
       ],
       "dx": 210
     }

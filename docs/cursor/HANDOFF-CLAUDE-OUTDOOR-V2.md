@@ -126,6 +126,7 @@ parcours ou une position sans la cacher sous une commande.
 | Composition (« Tracer un parcours ») | `OutdoorPanel2027(HALF, header = OutdoorPanelTitle2027("Tracer un parcours", fermer), body = OutdoorPlanBody2027, actions = « Calculer le parcours »)` | <ul><li>déplié → moitié</li><li>moitié → fermé</li></ul> |
 | Parcours choisi | `OutdoorPanel2027(PEEK, header = RouteSummary2027, body = profil, praticabilité, avant de partir, propositions, actions = Télécharger · Commencer)` | <ul><li>déplié → moitié → réduit</li><li>réduit → fermé</li></ul> |
 | Lieu choisi par la recherche | `OutdoorPanel2027(PEEK, header = nom du lieu, actions = « Partir d'ici » · « Y aller »)` | fermé |
+| Parcours ouvert depuis la recherche globale (`openSavedRouteId`) | comme « Parcours choisi » | referme tout de suite et réaffiche le résultat de recherche ; le panneau ne consomme pas ce retour (règle de Cursor `a54f8574`, à garder) |
 | Sortie en cours | `OutdoorOuting2027` (inchangé) | — |
 
 ### 3.5 Critères d'acceptation (à contrôler visuellement, pas seulement par test)

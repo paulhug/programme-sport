@@ -43,12 +43,21 @@ data class FrameSpec(
     val neck: Float = 0f,
     val near: LimbSpec = LimbSpec(),
     val far: LimbSpec? = null,
-    /** Appuis : near_foot, far_foot, near_toes, far_toes, near_knee, far_knee, near_hand, far_hand, near_forearm, far_forearm, seat, back, chest, wall_hands. */
+    /**
+     * Appuis : near_foot / far_foot (pied à plat : la cheville se déduit, refusée hors limites), near_toes / far_toes
+     * (avant-pied, talon levé ; orteils retournés si le corps est couché), near_knee, far_knee, near_hand, far_hand
+     * (main à plat si [flatHands]), near_forearm, far_forearm, seat, back, chest, head, wall_hands (mains au mur).
+     */
     val contacts: List<String> = listOf("near_foot", "far_foot"),
     /** Main à plat (appui) plutôt que poing. */
     val flatHands: Boolean = false,
     /** Déplacement horizontal libre quand aucun appui n'est commun avec l'image précédente (unités du gréement). */
     val dx: Float = 0f,
+    /**
+     * Inclinaison du tronc ajustée (± 45° autour de [trunk]) pour que tous les appuis déclarés touchent ensemble
+     * (planche, pompe, pont) ; l'écart restant, s'il y en a un, est rapporté comme d'habitude.
+     */
+    val solveTrunk: Boolean = false,
 )
 
 /**
@@ -79,7 +88,7 @@ object AuthoredPose2027 {
     const val PENETRATION_TOLERANCE = 4f
 
     val LIMITS = mapOf(
-        "hip" to -35f..145f, "knee" to 0f..160f, "ankle" to -55f..40f,
+        "hip" to -35f..145f, "knee" to 0f..160f, "ankle" to -70f..40f,
         "shoulder" to -70f..185f, "elbow" to 0f..155f, "wrist" to -80f..80f,
     )
     val NECK_LIMIT = -60f..75f
@@ -87,10 +96,23 @@ object AuthoredPose2027 {
     private val json = Json { ignoreUnknownKeys = false }
     fun parse(text: String): AuthoredSpec = json.decodeFromString(AuthoredSpec.serializer(), text)
 
+    /** Cheville d'un pied d'appui à plat, déduite de l'inclinaison du tibia (degrés ; + flexion dorsale). */
+    fun impliedAnkles(f: FrameSpec): Map<String, Float> {
+        val p = fk(f)
+        return listOf("near" to Near.NEAR, "far" to Near.FAR).filter { (side, _) -> "${side}_foot" in f.contacts }.associate { (side, s) ->
+            var d = ((p.shank.getValue(s) - deg(90f)) * 180f / Math.PI.toFloat()) % 360f
+            if (d > 180f) d -= 360f; if (d < -180f) d += 360f
+            side to d
+        }
+    }
+
     /** Les angles hors des limites humaines : refusés, jamais corrigés en silence. */
     fun limitViolations(spec: AuthoredSpec): List<PoseIssue> = spec.frames.flatMapIndexed { i, f ->
+        val ankles = impliedAnkles(f).filterValues { it !in LIMITS.getValue("ankle") }.map { (side, a) ->
+            PoseIssue(i, "LIMIT", "$side : pied à plat impossible, la cheville devrait faire ${a.toInt()}° (hors de ${LIMITS.getValue("ankle")})", true)
+        }
         val sides = listOf("near" to f.near, "far" to (f.far ?: f.near))
-        sides.flatMap { (side, l) ->
+        ankles + sides.flatMap { (side, l) ->
             listOf("hip" to l.hip, "knee" to l.knee, "ankle" to l.ankle, "shoulder" to l.shoulder, "elbow" to l.elbow, "wrist" to l.wrist)
                 .filter { (k, v) -> v !in LIMITS.getValue(k) }
                 .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de ${LIMITS.getValue(k)}", true) }
@@ -106,20 +128,27 @@ object AuthoredPose2027 {
         val near = f.near; val far = f.far ?: f.near
         fun thigh(l: LimbSpec) = down - rad(l.hip)
         fun shank(l: LimbSpec) = thigh(l) + rad(l.knee)
-        fun foot(l: LimbSpec) = shank(l) - rad(90f) - rad(l.ankle)
+        // Pied d'appui à plat : il est horizontal, la cheville en découle (vérifiée par [impliedAnkles]).
+        fun foot(l: LimbSpec, side: String) = if ("${side}_foot" in f.contacts) 0f else shank(l) - rad(90f) - rad(l.ankle)
         fun upper(l: LimbSpec) = down - rad(l.shoulder)
         fun fore(l: LimbSpec) = upper(l) - rad(l.elbow)
-        fun hand(l: LimbSpec) = fore(l) - rad(l.wrist)
+        // Main à plat : au sol, doigts vers l'avant ; au mur, doigts vers le haut.
+        fun hand(l: LimbSpec, side: String) = when {
+            f.flatHands && "wall_hands" in f.contacts -> rad(-90f)
+            f.flatHands && "${side}_hand" in f.contacts -> 0f
+            else -> fore(l) - rad(l.wrist)
+        }
         val neck = trunk + rad(f.neck)
-        val toes = f.contacts.any { it.endsWith("_toes") }
+        // Orteils retournés seulement corps couché (planche, pompe) ; debout, l'avant-pied garde la forme du pied.
+        val toes = f.contacts.any { it.endsWith("_toes") } && f.trunk > 45f
         return Pose(
             hip = hip, trunk = trunk, neck = neck, head = neck,
             thigh = mapOf(Near.NEAR to thigh(near), Near.FAR to thigh(far)),
             shank = mapOf(Near.NEAR to shank(near), Near.FAR to shank(far)),
-            foot = mapOf(Near.NEAR to foot(near), Near.FAR to foot(far)),
+            foot = mapOf(Near.NEAR to foot(near, "near"), Near.FAR to foot(far, "far")),
             upperArm = mapOf(Near.NEAR to upper(near), Near.FAR to upper(far)),
             forearm = mapOf(Near.NEAR to fore(near), Near.FAR to fore(far)),
-            hand = mapOf(Near.NEAR to hand(near), Near.FAR to hand(far)),
+            hand = mapOf(Near.NEAR to hand(near, "near"), Near.FAR to hand(far, "far")),
             grip = if (f.flatHands) Pose.Grip.FLAT else Pose.Grip.FIST,
             tucked = toes,
         )
@@ -164,9 +193,10 @@ object AuthoredPose2027 {
         val issues = limitViolations(spec).toMutableList()
         val wall = spec.setting == "wall"
         val placed = mutableListOf<Pose>()
-        spec.frames.forEachIndexed { i, f ->
+        spec.frames.forEachIndexed { i, f0 ->
+            val floorContacts = f0.contacts.filter { it != "wall_hands" }
+            val f = if (f0.solveTrunk && floorContacts.size >= 2) solveTrunk(f0, floorContacts) else f0
             var pose = fk(f)
-            val floorContacts = f.contacts.filter { it != "wall_hands" }
             // Vertical : la partie portante la plus basse touche le sol ; les autres appuis déclarés flottent de leur écart.
             if (floorContacts.isNotEmpty()) {
                 val dy = floorContacts.minOf { c -> FLOOR_Y - outline(pose, c).maxOf { it.y } }
@@ -206,6 +236,31 @@ object AuthoredPose2027 {
         spec.sequence?.forEach { if (it !in spec.frames.indices) issues += PoseIssue(-1, "SEQUENCE", "étape vers une image absente ($it)", true) }
         if (n == 0) issues += PoseIssue(-1, "EMPTY", "aucune image", true)
         return AuthoredFigure(spec, placed, issues, wallX)
+    }
+
+    /** Le plus grand écart des appuis quand la partie la plus basse touche le sol. */
+    private fun worstGap(f: FrameSpec, contacts: List<String>): Float {
+        val p = fk(f)
+        val lows = contacts.map { c -> outline(p, c).maxOf { it.y } }
+        val deepest = lows.max()
+        return lows.maxOf { deepest - it }
+    }
+
+    private fun solveTrunk(f: FrameSpec, contacts: List<String>): FrameSpec {
+        var best = f; var bestGap = worstGap(f, contacts)
+        var t = f.trunk - 45f
+        while (t <= f.trunk + 45f) {
+            val c = f.copy(trunk = t); val g = worstGap(c, contacts)
+            if (g < bestGap - 0.01f) { best = c; bestGap = g }
+            t += 0.5f
+        }
+        return best
+    }
+
+    /** L'inclinaison retenue pour chaque image (après ajustement éventuel) : pour le rapport et la relecture. */
+    fun solvedTrunks(spec: AuthoredSpec): List<Float> = spec.frames.map { f ->
+        val c = f.contacts.filter { it != "wall_hands" }
+        if (f.solveTrunk && c.size >= 2) solveTrunk(f, c).trunk else f.trunk
     }
 
     /** Écarts d'angle entre deux images : sert à vérifier que Départ et Geste diffèrent vraiment. */
