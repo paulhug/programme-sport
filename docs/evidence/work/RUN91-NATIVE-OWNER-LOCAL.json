@@ -1,0 +1,48 @@
+{
+  "source_baseline": "a4040310377873916daa0ef58e6f7afc9ba2d642",
+  "run_failed": 39052156794,
+  "test_artifact_id": 12108322805,
+  "artifact_sha256": "9d68ab70423e661972ac95e9c3333354f86411fdfa1f28b80b958c2b8cb8372c",
+  "local_counts": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "local_suites": [
+    {
+      "name": "com.programmesport.adaptive.MovementPreparationPlatformTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T17:35:48.151Z",
+      "hostname": "5dff5ebbd7ba",
+      "time": "0.226"
+    },
+    {
+      "name": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T17:35:38.624Z",
+      "hostname": "5dff5ebbd7ba",
+      "time": "9.515"
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-17T17:35:48.400Z",
+      "hostname": "5dff5ebbd7ba",
+      "time": "0.147"
+    }
+  ],
+  "gradle_result": "BUILD SUCCESSFUL in 1m 27s",
+  "product_worker_blob_unchanged": "fe2d49dab3181923a9875e174152c58223b2f193",
+  "guards": "failFast=true; ignoreFailures=false; original timeouts; no exclusion or weakened signing receipt",
+  "counterproof": "Cleanup is held open after entry and a new call must be refused; owner FIFO completion is then awaited before successful recovery. No retry loop or sleep."
+}
