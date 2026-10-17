@@ -297,4 +297,33 @@ class HealthSyncTest {
         assertFalse(HealthSync.sourceWasReadEmpty(october5, today.plusDays(1), today, today, true))
         assertFalse(HealthSync.sourceWasReadEmpty(october5, today.plusDays(1), october5, today, false))
     }
+
+    @Test fun twentyDaysAreRereadFromTheArchivedDayAndAFailedAttemptIsNotAConfirmedSync() {
+        val today = LocalDate.parse("2026-10-25")
+        val october5 = LocalDate.parse("2026-10-05")
+        assertEquals(20, java.time.temporal.ChronoUnit.DAYS.between(october5, today))
+        assertEquals(october5, HealthSync.catchUpFrom(today, Instant.parse("2026-10-05T07:12:00Z"), october5, zone))
+        assertEquals(october5, HealthSync.catchUpFrom(today, null, october5, zone))
+        assertEquals(today.plusDays(1), HealthSync.catchUpUntil(today))
+        val samsung = LocalDate.parse("2026-10-08")
+        val connect = LocalDate.parse("2026-10-05")
+        assertEquals(samsung, HealthSync.catchUpFrom(today, null, samsung, zone))
+        assertEquals(connect, HealthSync.catchUpFrom(today, null, connect, zone))
+        assertNotEquals(samsung, connect)
+        val failed = HealthSync.scene(facts(
+            status = HealthAutoStatus.RETRY,
+            lastSuccess = at("2026-10-05T09:12:00"),
+            lastAttempt = at("2026-10-11T08:00:00"),
+        ).copy(error = "réseau interrompu", now = at("2026-10-25T10:00:00")))
+        assertEquals(SyncStage.INTERRUPTED, failed.stage)
+        assertTrue(failed.glance.facts.single { it.key == "attempt" }.valueFr.contains("échouée"))
+        assertFalse(failed.glance.facts.single { it.key == "attempt" }.valueFr.contains("réussie"))
+        assertFalse(failed.glance.facts.any { it.key == "confirmed" })
+        assertFalse(failed.headlineFr.contains("confirm"))
+        val empty = HealthSync.scene(facts(status = HealthAutoStatus.NO_CHANGES, pending = 0))
+        assertEquals(SyncStage.UP_TO_DATE, empty.stage)
+        assertTrue(empty.headlineFr.contains("Aucun nouvel élément n’a été confirmé"))
+        assertFalse(HealthSync.sourceWasReadEmpty(october5, today, october5, today, true))
+        assertTrue(HealthSync.sourceWasReadEmpty(october5, today.plusDays(1), october5, today, true))
+    }
 }
