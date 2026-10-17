@@ -112,6 +112,16 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
             OfflineMapGeometry.validate(it);require(it.features.size==ref.features && it.features.all { f->f.layer==ref.layer && ref.bounds.contains(f.bounds) })
         } } finally { plain.fill(0) }
     }
+    /** Revalidate the committed encrypted pages after reopening, not just their manifest.
+     * This verifies the stored vector extract; it does not certify missing base-map tiles,
+     * offline routing, or the current accuracy of the source data. */
+    fun verify(m:OfflineMapManifest,checkActive:()->Unit={}):Int=synchronized(gate) {
+        validate(m)
+        require(manifest(m.route.id)==m) { "Le paquet a changé pendant la vérification" }
+        var count=0
+        for(ref in m.pages) { checkActive();page(m.route.id,ref);count++ }
+        count
+    }
     /** Verify every page before publishing. No partial map can acquire a ready manifest. */
     fun publish(m:OfflineMapManifest)=synchronized(gate) {
         validate(m);m.pages.forEach { page(m.route.id,it) }

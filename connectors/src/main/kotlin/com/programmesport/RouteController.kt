@@ -115,6 +115,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest, published: MutableSet<String>) =
         update(token) { s ->
+            val current = RouteFreshness.Request(request.origin, request.waypoints, request.shape, request.travel)
+            require(routes.all { RouteFreshness.publishable(it, current) != null }) {
+                "Le résultat ne correspond plus au départ, aux étapes ou au mode demandés. Aucun ancien tracé n’est publié."
+            }
             val merged = if(request.shape!=RouteShape.GENERATED_LOOP) routes else RouteCollection.merge(s.routes, routes, request)
             val bounded = if (request.shape == RouteShape.GENERATED_LOOP) {
                 routes.filter { published.add(it.id) }.forEach { incoming ->

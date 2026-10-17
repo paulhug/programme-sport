@@ -109,6 +109,9 @@
   "receipt_hashes_verified": true,
   "instrumented_tests": false,
   "galaxy_tested": false,
-  "acceptance": "pending user Galaxy recipe",
-  "signed_attestation": false
+  "acceptance": "not accepted; next beta requires new explicit owner authorization",
+  "signed_attestation": false,
+  "milestone_status": "internal technical milestone only",
+  "user_beta_authorized": false,
+  "install_recommendation": false
 }

@@ -22,6 +22,10 @@ L'interruption temporaire de Claude n'arrête pas Work et ne lui transfère pas 
 
 **Toute préparation Work destinée à Claude est candidate et non normative jusqu’à adoption explicite par Claude. Claude peut l’utiliser, la modifier ou la rejeter sans considération du coût déjà engagé.** Privilégier primitives/interfaces/adaptateurs paramétrables lorsque le contrat est encore ouvert ; une hypothèse ne devient pas une contrainte technique de fait. Tests verts, performances et finition ne valent ni adoption ni obligation d’intégration. Le coût déjà investi est interdit comme argument. Documenter le statut : CANDIDAT — NON INTÉGRÉ ; PRÉPARATION PLATEFORME — NON NORMATIVE ; VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE ; ADOPTÉ PAR CLAUDE ; ADAPTÉ PAR CLAUDE ; REJETÉ / SUPERSEDED. Seul un arbitrage explicite Claude permet les deux statuts d’adoption.
 
+## Calendrier rectifié — instruction propriétaire du 17 octobre 2026
+
+Le jalon Samsung `ac7ff70f` et le Run92 réussi sont internes, non une livraison utilisateur acceptée. Work poursuit convergence générale puis développement substantiel, avec Santé #91, Sport48 et Outdoor G47/G48 après examen, et livraisons Claude quand prêtes. Cursor est hors quota ; Work reste intégrateur final. **Aucune nouvelle APK ni signature maintenant. La véritable bêta consolidée requiert une nouvelle autorisation explicite après ces travaux.** Préserver le jalon, utiliser les tests ciblés pendant le développement, sans répéter les campagnes complètes. Toute ancienne mention de l’APK du jalon comme prochaine bêta à installer est supersédée.
+
 ## Mémoire et livraison — lois I à VI, X
 
 - Sauvegarder tout travail substantiel par un commit poussé sur la branche autorisée. Une session et un dossier temporaire ne sont pas une sauvegarde. Ne pas dire « fait » avant le push.

@@ -8,7 +8,8 @@ import kotlinx.coroutines.sync.withLock
 
 internal data class OfflineRouteState(val route:RunningRoute?=null,val manifest:OfflineMapManifest?=null,
     val estimate:OfflineMapEstimate?=null,val busy:Boolean=false,val progress:String?=null,val error:String?=null,
-    val summaries:List<OfflineMapSummary> = emptyList(),val viewport:OfflineMapViewport?=null) {
+    val summaries:List<OfflineMapSummary> = emptyList(),val viewport:OfflineMapViewport?=null,
+    val verifiedPages:Int=0,val integrityFailure:Boolean=false) {
     val outdated get()=manifest!=null && route?.let { it.points!=manifest.route.points || it.segments!=manifest.route.segments }==true
 }
 
@@ -16,6 +17,8 @@ internal data class OfflineRouteState(val route:RunningRoute?=null,val manifest:
  * Failed opens have no manifest; uncommitted downloads never supply one. Page-read errors
  * remain explicit in viewport.message, independently of the published coverage metadata. */
 internal fun OfflineRouteState.coverage2027(): com.programmesport.experience.outdoor.OfflineCoverage = when {
+    integrityFailure -> com.programmesport.experience.outdoor.OfflineCoverage.FAILED
+    manifest != null && (manifest.pages.isEmpty() || verifiedPages != manifest.pages.size) -> com.programmesport.experience.outdoor.OfflineCoverage.FAILED
     manifest != null && !outdated -> com.programmesport.experience.outdoor.OfflineCoverage.CURRENT
     manifest != null -> com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED
     busy -> com.programmesport.experience.outdoor.OfflineCoverage.DOWNLOADING
@@ -45,11 +48,13 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
     fun select(route:RunningRoute?,force:Boolean=false) {
         if(!force && mutable.value.route==route)return
         viewTask?.cancel();viewGeneration++
-        mutable.update { it.copy(route=route,manifest=null,estimate=null,viewport=null) }
+        mutable.update { it.copy(route=route,manifest=null,estimate=null,viewport=null,verifiedPages=0,integrityFailure=false) }
         execute { token->
             val manifest=withContext(Dispatchers.IO) { route?.let { store.manifest(it.id) } }
+            val context=currentCoroutineContext()
+            val pages=withContext(Dispatchers.IO) { manifest?.let { store.verify(it) { context.ensureActive() } } ?: 0 }
             val summaries=withContext(Dispatchers.IO) { store.summaries() }
-            update(token) { it.copy(manifest=manifest,summaries=summaries) }
+            update(token) { it.copy(manifest=manifest,summaries=summaries,verifiedPages=pages,integrityFailure=false) }
         }
     }
     fun refresh() { select(mutable.value.route,force=true) }
@@ -72,7 +77,7 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
                 currentCoroutineContext().ensureActive()
                 withContext(NonCancellable+Dispatchers.IO) { store.publish(m);saveRoute(m.route) } // also findable in the normal route hub, not just in the package list
                 val summaries=withContext(Dispatchers.IO) { store.summaries() }
-                update(token) { it.copy(manifest=m,estimate=null,summaries=summaries,viewport=null) }
+                update(token) { it.copy(manifest=m,estimate=null,summaries=summaries,viewport=null,verifiedPages=m.pages.size,integrityFailure=false) }
             } finally {
                 withContext(NonCancellable+Dispatchers.IO) { store.discardUncommitted(estimate.route.id) }
             }
@@ -90,12 +95,12 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
             } catch(c:CancellationException) { throw c }
             catch(t:Throwable) {
                 if(ScreenFailures.fatal(t))throw t
-                if(token==viewGeneration)mutable.update { it.copy(viewport=OfflineMapViewport(emptyList(),message=error(t))) }
+                if(token==viewGeneration)mutable.update { it.copy(viewport=OfflineMapViewport(emptyList(),message=error(t)),integrityFailure=true,error=error(t)) }
             }
         }
     }
     fun openSaved(id:String,onOpen:(RunningRoute)->Unit) {
-        execute { _->val m=withContext(Dispatchers.IO) { requireNotNull(store.manifest(id)) { "Ce paquet n’est plus disponible" } };onOpen(m.route) }
+        execute { token->val m=withContext(Dispatchers.IO) { requireNotNull(store.manifest(id)) { "Ce paquet n’est plus disponible" }.also { store.verify(it) } };update(token) { s->onOpen(m.route);s } }
     }
     fun delete(id:String) {
         viewGeneration++;viewTask?.cancel()

@@ -33,6 +33,7 @@ data class OnDemandLocalFacts(
     val declinedToday: Boolean = false,
     /** Explicit equipment available for this session only; null uses the profile. */
     val sessionEquipmentIds: Set<String>? = null,
+    val tests: List<TestResult> = emptyList(),
 )
 
 enum class OnDemandHostState { PROPOSED, ACCEPTED, REFUSED }
@@ -82,8 +83,9 @@ object SessionOnDemandBridge {
         gymSetup: Boolean = false,
         focus: SessionFocus? = null,
         sessionEquipment: Set<String> = emptySet(),
+        runKind: RunSessionsOnDemand.Kind? = null,
     ) = SessionOnDemandRequest(kind = kind, minutes = minutes, bodyweightOnly = bodyweightOnly,
-        excludedSports = excludedSports, at = at, gymSetup = gymSetup, focus = focus, sessionEquipment = sessionEquipment)
+        excludedSports = excludedSports, at = at, gymSetup = gymSetup, focus = focus, sessionEquipment = sessionEquipment, runKind = runKind)
 
     /** Consulte le moteur. Ne copie pas la proposition dans le journal. */
     fun propose(
@@ -92,7 +94,7 @@ object SessionOnDemandBridge {
         now: Long,
         request: SessionOnDemandRequest,
     ): OnDemandConsultation = OnDemandConsultation(
-        proposal = SessionOnDemand.propose(pack, input(pack, facts), now, request),
+        proposal = SessionOnDemand.propose(pack, input(pack, facts), now, request, facts.tests),
         hostState = OnDemandHostState.PROPOSED,
     )
 

@@ -76,6 +76,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var pendingIssue by remember { mutableStateOf<String?>(null) }
     var autoEnabled by remember { mutableStateOf(false) }
     var autoAnchor by remember { mutableStateOf<String?>(null) }
+    var backfillPhrase by remember { mutableStateOf<String?>(null) }
+    var backfillFrom by remember { mutableStateOf<String?>(null) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
     var imports by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
     var inspectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -100,6 +102,40 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             pendingIssue="Impossible de vérifier les imports Health Connect en attente. Réessayez ; les données restent conservées."
         }
     }
+    /** Null : la permission n’a pas pu être lue. Ce n’est pas un refus d’historique. */
+    suspend fun historyAccess(zone: ZoneId): Pair<Boolean, LocalDate?>? = try {
+        val granted=androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in
+            client.value.permissionController.getGrantedPermissions()
+        if(granted) true to null else false to com.programmesport.experience.health.HealthSync.historyPermissionFloor(Instant.now(), zone)
+    } catch(c: CancellationException) { throw c }
+    catch(t: Throwable) {
+        if(com.programmesport.ScreenFailures.fatal(t))throw t
+        null
+    }
+    suspend fun showBackfill(launch: Boolean): HealthBackfillSlice? {
+        val d=data ?: return null
+        val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: run {
+            backfillPhrase=null;backfillFrom=null;return null
+        }
+        val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
+        val zone=ZoneId.of(saved.zone)
+        val anchor=com.programmesport.experience.health.HealthSync.automaticAnchor(withContext(Dispatchers.IO) { d.setting("hc_auto_last") }).instant
+        val archiveLast=withContext(Dispatchers.IO) { d.sourceBounds(HealthImportSource.HEALTH_CONNECT)?.second?.atZone(zone)?.toLocalDate() }
+        val access=historyAccess(zone) ?: run {
+            backfillFrom=null
+            backfillPhrase="Impossible de vérifier l’autorisation d’historique. Aucune lecture de rattrapage n’est lancée."
+            return null
+        }
+        val (authorized, floor)=access
+        val slice=d.prepareBackfill(
+            com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,
+            LocalDate.parse(saved.from),zone,anchor,archiveLast,authorized,floor,launch,
+            "${saved.zone}|${saved.types.sorted().joinToString(",")}",
+        )
+        backfillPhrase=slice.plan.phraseFr
+        backfillFrom=slice.from?.toString()
+        return slice
+    }
     suspend fun refresh() {
         refreshPending()
         val d=requireNotNull(data);val zone=ZoneId.systemDefault()
@@ -112,6 +148,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
         autoAnchor=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
         imports=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT } }
+        showBackfill(false)
     }
     fun action(block: suspend ()->Unit) {
         if(busy)return
@@ -143,10 +180,35 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         run=completed
         if(auto && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(completed.partial)) {
             val saved=importer().confirm(id)
-            withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
+            val choice=HealthConnectImportChoice.decode(completed.request)
+            withContext(Dispatchers.IO) {
+                val store=requireNotNull(data)
+                store.setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
+                store.confirmBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT, LocalDate.parse(choice.from), LocalDate.parse(choice.until), "${choice.zone}|${choice.types.sorted().joinToString(",")}")
+            }
             refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
-        } else if(auto) completionStatus="Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique."
+        } else if(auto) {
+            showBackfill(false)
+            completionStatus="Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique."
+        }
         else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
+    }
+    suspend fun launchAutomatic(ignoreQuiet: Boolean) {
+        val d=requireNotNull(data)
+        refreshPending()
+        val stored=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
+        val blocked=pendingIssue!=null || pendingState?.item!=null
+        val quiet=com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)
+        if(blocked || (!ignoreQuiet && quiet)) { showBackfill(false);return }
+        val slice=showBackfill(true) ?: return
+        val from=slice.from ?: return
+        val until=slice.untilExclusive ?: return
+        val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return
+        val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
+        val changesFrom=com.programmesport.experience.health.HealthSync.automaticChangesFrom(
+            LocalDate.parse(saved.from),saved.changesFrom?.let(LocalDate::parse),from)
+        val recent=saved.copy(from=from.toString(),until=until.toString(),changesFrom=changesFrom.toString())
+        val started=importer().begin(recent);run=started;collect(started.id,true)
     }
     val permissions=rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted->
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
@@ -167,24 +229,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         val d=data ?: return@LaunchedEffect
         if(busy || autoAttempt==tick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=tick
-        action {
-            refreshPending()
-            val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return@action
-            val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
-            if(!com.programmesport.experience.health.HealthSync.automaticCatchUpAllowed(
-                    pendingIssue!=null || pendingState?.item!=null,
-                    com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(last)))return@action
-            val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(),encoded)
-            val zone=ZoneId.of(saved.zone)
-            val today=LocalDate.now(zone)
-            val archiveLast=withContext(Dispatchers.IO) { d.sourceBounds(HealthImportSource.HEALTH_CONNECT)?.second?.atZone(zone)?.toLocalDate() }
-            val anchor=com.programmesport.experience.health.HealthSync.automaticAnchor(last).instant
-            val from=com.programmesport.experience.health.HealthSync.catchUpFrom(today,anchor,archiveLast,zone)
-            val changesFrom=com.programmesport.experience.health.HealthSync.automaticChangesFrom(
-                LocalDate.parse(saved.from),saved.changesFrom?.let(LocalDate::parse),from)
-            val recent=saved.copy(from=from.toString(),until=com.programmesport.experience.health.HealthSync.catchUpUntil(today).toString(),changesFrom=changesFrom.toString())
-            val started=importer().begin(recent);run=started;collect(started.id,true)
-        }
+        action { launchAutomatic(false) }
     }
     LaunchedEffect(inspectedId,inspectedPage,inspectedRecord,data,tick) {
         val id=inspectedId ?: return@LaunchedEffect
@@ -215,6 +260,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             onSources?.let { Secondary("Gérer les sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
+        backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
         HealthSourceState(if(browseOnly)"Votre archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
             retry=if(!busy && actionFailure && (browseOnly || data==null))({action {
                 if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
@@ -231,7 +277,16 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             resume={ id->action { collect(id) } },
             confirm={ pending->action {
                 val saved=HealthConnectImportChoice.decode(pending.request);importer().confirm(pending.id)
-                if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor()) }
+                if(saved.automatic)withContext(Dispatchers.IO) {
+                    val store=requireNotNull(data)
+                    val cursor=com.programmesport.experience.health.HealthSync.decodeBackfill(store.setting(com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT)))
+                    if(cursor.pendingFrom?.toString()!=saved.from || cursor.pendingUntilExclusive?.toString()!=saved.until || store.setting("hc_auto_choice")==null)
+                        store.setting("hc_auto_choice",saved.json().toString())
+                    if(!pending.partial) {
+                        store.setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
+                        store.confirmBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT, LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.types.sorted().joinToString(",")}")
+                    }
+                }
                 refreshPending();form=false;completionStatus="Import conservé. Sources et événements recalculés localement.";refresh()
             } },
             cancel={ id->action {
@@ -274,7 +329,14 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             TextButton(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice(),true);run=started;collect(started.id) }}) { Text("Relire après expiration du suivi") }
             Text("Cette relecture réserve un suivi neuf, conserve les anciennes données et signale une lacune possible dans les suppressions passées. Elle ne réinitialise pas la base.",style=MaterialTheme.typography.bodySmall)
         }
-        if(autoEnabled)TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",null) };automatic=false;autoEnabled=false }}) { Text("Désactiver la synchronisation automatique Health Connect") }
+        if(autoEnabled) {
+            Text("Synchronisation automatique à l’ouverture de cet écran, une fenêtre d’au plus 28 jours à la fois. Les jours plus anciens attendent la confirmation de la fenêtre précédente. Sans l’historique ancien, la lecture s’arrête à la limite Health Connect.",style=MaterialTheme.typography.bodySmall)
+            if(backfillFrom!=null) TextButton(
+                enabled=!busy && pendingState?.item==null && pendingIssue==null,
+                onClick={action { launchAutomatic(true) }},
+            ) { Text("Lire la fenêtre de rattrapage") }
+            TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",null) };automatic=false;autoEnabled=false;backfillPhrase=null;backfillFrom=null }}) { Text("Désactiver la synchronisation automatique Health Connect") }
+        }
         }
         imports.filter { it.status==HealthImportStatus.CONFIRMED }.maxByOrNull { it.finishedAt ?: it.startedAt }?.let { last ->
             com.programmesport.experience.health.HealthSync.closureMoments(

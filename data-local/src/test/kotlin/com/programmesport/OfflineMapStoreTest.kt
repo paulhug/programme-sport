@@ -26,7 +26,7 @@ class OfflineMapStoreTest {
         assertTrue(root.walkTopDown().filter { it.isFile }.all { !it.readText(Charsets.ISO_8859_1).contains("SYNTHETIC") })
         // A new store has no HTTP client at all: reopening cannot silently refill a cache.
         val offline=reopen();val reopened=offline.manifest(route.id)!!
-        assertEquals(m,reopened);assertEquals(points,offline.viewport(reopened,reopened.bounds).features.single().paths.single())
+        assertEquals(m,reopened);assertEquals(m.pages.size,offline.verify(reopened));assertEquals(points,offline.viewport(reopened,reopened.bounds).features.single().paths.single())
         val narrow=MapBounds(a.lon+(b.lon-a.lon)*.49,a.lat-.0001,a.lon+(b.lon-a.lon)*.51,a.lat+.0001)
         val zoomed=offline.viewport(reopened,narrow)
         assertFalse(zoomed.limited);assertTrue(zoomed.features.single().paths.single().size>=20)
@@ -48,6 +48,7 @@ class OfflineMapStoreTest {
         try { OfflineMapStore(root) { badKey }.manifest(route.id);fail("Wrong key") } catch(_:java.security.GeneralSecurityException){}
         assertNotNull(store.manifest(route.id))
         val file=root.walkTopDown().single { it.name==m.pages.single().name };val bytes=file.readBytes();bytes[bytes.lastIndex]=(bytes.last().toInt() xor 1).toByte();file.writeBytes(bytes)
+        assertThrows(IllegalArgumentException::class.java) { store.verify(m) }
         try { store.viewport(m,m.bounds);fail("Corrupt page") } catch(_:IllegalArgumentException){}
         assertTrue(file.exists())
     }

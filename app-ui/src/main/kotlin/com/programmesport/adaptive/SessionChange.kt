@@ -11,6 +11,7 @@ import com.programmesport.OnDemandLocalFacts
 import com.programmesport.Pack
 import com.programmesport.Session
 import com.programmesport.SessionFocus
+import com.programmesport.RunSessionsOnDemand
 import com.programmesport.SessionKind
 import com.programmesport.SessionOnDemandBridge
 import com.programmesport.Step
@@ -22,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal const val SESSION_CHANGE_UNSUPPORTED =
     "Le moteur de séance à la demande ne propose pas cette discipline."
 
-/** Un seul type par discipline du moteur. Pas de découpage haut / bas / full body. */
+/** Libellé de repli quand aucun type de séance distinct n’est demandé. */
 internal const val SESSION_CHANGE_TYPE = "Séance proposée par le moteur"
 
 internal val sessionChangeShortcuts = listOf(20, 45, 60, 90)
@@ -49,6 +50,7 @@ internal data class SessionChangeView(
     val kind: SessionKind,
     val sessionEquipmentIds: Set<String>? = null,
     val focus: SessionFocus? = null,
+    val runKind: RunSessionsOnDemand.Kind? = null,
 ) {
     val estimatedMinutes: Int? get() = consultation.proposal.plan?.estimatedMinutes
     val blockers: List<String> get() = consultation.proposal.blockers
@@ -67,6 +69,7 @@ internal fun onDemandFacts(state: Snapshot, declinedToday: Boolean) = OnDemandLo
     sessions = state.sessions,
     liveBenchmark = state.liveBenchmark != null,
     declinedToday = declinedToday,
+    tests = state.tests,
 )
 
 /**
@@ -84,14 +87,16 @@ internal object SessionChange {
         sessionEquipmentIds: Set<String>? = null,
         excludedSports: Set<String> = emptySet(),
         focus: SessionFocus? = null,
+        runKind: RunSessionsOnDemand.Kind? = null,
     ): SessionChangeView {
-        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly, focus = focus, sessionEquipment = sessionEquipmentIds.orEmpty())
+        val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly, focus = focus, sessionEquipment = sessionEquipmentIds.orEmpty(), runKind = runKind)
         return SessionChangeView(
             SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = sessionEquipmentIds), now, request),
             minutes,
             kind,
             sessionEquipmentIds,
             focus,
+            runKind,
         )
     }
 
@@ -132,10 +137,12 @@ internal data class SessionDemand(
     val sessionEquipmentIds: Set<String>? = null,
     val excludedSports: Set<String> = emptySet(),
     val focus: SessionFocus? = null,
+    val runKind: RunSessionsOnDemand.Kind? = null,
 )
 
 internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
     kind == demand.kind &&
+        runKind == demand.runKind && consultation.proposal.request.runKind == demand.runKind &&
         requestedMinutes == demand.minutes &&
         consultation.proposal.request.kind == demand.kind &&
         consultation.proposal.request.minutes == demand.minutes &&
@@ -153,6 +160,7 @@ internal fun sessionContextFingerprint(facts: OnDemandLocalFacts, bodyweightOnly
         append("|b").append(facts.liveBenchmark)
         append("|s")
         facts.sessions.filter { it.finished == null }.sortedBy { it.id }.forEach { append(it.id).append(',') }
+        append("|t").append(facts.tests.sortedBy { it.id })
         append("|p")
         facts.pain.filter { it.status != "resolved" }.sortedBy { it.id }.forEach {
             append(it.id).append(':').append(it.zone).append(':').append(it.intensity)
@@ -289,7 +297,7 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
     }
     return SessionPreview(
         title = plan.name,
-        typeFr = "${view.focus?.label ?: SESSION_CHANGE_TYPE} · ${view.kind.label}",
+        typeFr = "${view.runKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${view.kind.label}",
         estimatedMinutes = offered.estimatedMinutes,
         requestedMinutes = view.requestedMinutes,
         sections = sections,
