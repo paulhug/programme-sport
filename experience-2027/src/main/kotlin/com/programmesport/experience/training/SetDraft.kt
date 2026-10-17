@@ -56,6 +56,17 @@ data class SetDraft(
     val matchesTarget: Boolean get() = reps == targetReps && seconds == targetSeconds &&
         distanceM == targetDistanceM && load.kg == targetLoad.kg
 
+    /** Resolve only the unit convention; never infer a measured kilogram value. */
+    fun resolveEquipment(inventory: List<Equipment>): SetDraft {
+        if (load.kind != LoadKind.EQUIPMENT_UNKNOWN) return this
+        val gear = inventory.firstOrNull { it.id == load.equipment } ?: return this
+        if (gear.kind in setOf(LoadKind.EQUIPMENT_UNKNOWN, LoadKind.BODYWEIGHT, LoadKind.BAND)) return this
+        val physicalKind = if (gear.kind == LoadKind.BAR_TOTAL && gear.tare == null)
+            LoadKind.ADDED_UNKNOWN_TARE else gear.kind
+        return copy(load = Load(physicalKind, equipment = gear.id,
+            tare = gear.tare.takeIf { physicalKind == LoadKind.BAR_TOTAL }))
+    }
+
     fun withReps(n: Int) = copy(reps = n.coerceIn(1, 999))
     fun stepReps(delta: Int) = reps?.let { withReps(it + delta) } ?: this
     fun withSeconds(n: Int) = copy(seconds = n.coerceIn(1, 86_400))
@@ -111,7 +122,10 @@ data class SetDraft(
             originId = r.id, originAt = r.at)
 
         fun seed(step: Step, ordinal: Int, previous: SetResult?): SetDraft {
-            val prevLoad = previous?.load?.takeIf { it.kind == step.load.kind && it.kg != null }
+            val prevLoad = previous?.load?.takeIf {
+                it.valid() && it.kg != null && it.equipment == step.load.equipment &&
+                    (it.kind == step.load.kind || step.load.kind == LoadKind.EQUIPMENT_UNKNOWN)
+            }
             return SetDraft(step.id, step.exercise, step.block, ordinal, step.sets, step.perSide,
                 step.reps, step.seconds, step.distanceM, step.load,
                 step.reps, step.seconds, step.distanceM,
@@ -127,14 +141,15 @@ object LoadSteps {
         LoadKind.MACHINE -> 5.0
         LoadKind.PAIR, LoadKind.OBJECT -> 1.0
         LoadKind.BODYWEIGHT_PLUS, LoadKind.ADDED_UNKNOWN_TARE -> 1.25
-        LoadKind.BODYWEIGHT, LoadKind.BAND -> 0.0
+        LoadKind.BODYWEIGHT, LoadKind.BAND, LoadKind.EQUIPMENT_UNKNOWN -> 0.0
     }
 
     fun next(load: Load, inventory: List<Equipment>, up: Boolean): Double? {
-        if (load.kind == LoadKind.BODYWEIGHT || load.kind == LoadKind.BAND) return null
+        if (load.kind in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND, LoadKind.EQUIPMENT_UNKNOWN)) return null
+        if (load.kg == null) return firstRealKilogram(load, inventory, up)
         val current = load.kg ?: return null
         val gear = inventory.firstOrNull { it.id == load.equipment }
-        val values = gear?.values?.filter { it.isFinite() && it >= 0 }?.sorted().orEmpty()
+        val values = gear?.values?.filter { it.isFinite() && it > 0.0 }?.sorted().orEmpty()
         if (values.isNotEmpty()) {
             return if (up) values.firstOrNull { it > current + 1e-9 } else values.lastOrNull { it < current - 1e-9 }
         }
@@ -147,5 +162,25 @@ object LoadSteps {
         val target = if (abs(snapped - current) < 1e-9) raw else snapped
         val clamped = target.coerceIn(floor, ceiling)
         return clamped.takeIf { abs(it - current) > 1e-9 }?.let { (it * 100).roundToInt() / 100.0 }
+    }
+
+    /**
+     * Première charge réellement saisissable. L'inconnu ne devient pas 0 kg.
+     * Une barre sans tare connue ne reçoit pas un poids inventé.
+     */
+    private fun firstRealKilogram(load: Load, inventory: List<Equipment>, up: Boolean): Double? {
+        if (!up) return null
+        val tare = load.tare
+        if (load.kind == LoadKind.BAR_TOTAL && (tare == null || tare <= 0.0)) return null
+        val gear = inventory.firstOrNull { it.id == load.equipment }
+        val positives = gear?.values?.filter { it.isFinite() && it > 0.0 }?.sorted().orEmpty()
+        val floor = maxOf(tare ?: 0.0, gear?.minKg ?: 0.0)
+        if (positives.isNotEmpty()) return positives.firstOrNull { it + 1e-9 >= floor }
+        if (gear != null && gear.values.any { it.isFinite() }) return null
+        val step = increment(load.kind)
+        if (step <= 0.0) return null
+        val start = maxOf(floor, step)
+        val ceiling = gear?.maxKg ?: 1000.0
+        return start.takeIf { it > 0.0 && it <= ceiling + 1e-9 }
     }
 }

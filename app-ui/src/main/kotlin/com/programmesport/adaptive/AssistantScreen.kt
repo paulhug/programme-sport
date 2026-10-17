@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.programmesport.adaptive
 
@@ -80,6 +80,7 @@ fun AssistantScreen(
     val runtime = vm.localAssistant
     val settings = state.settings
     val conversation by vm.assistantConversation.collectAsState()
+    var onDemandState by remember(conversation) { mutableStateOf<OnDemandConversationState?>(null) }
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
     val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
     // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
@@ -225,6 +226,11 @@ fun AssistantScreen(
         when (action.kind) {
             AssistantActions.REVIEW -> openReview(turn)
             AssistantActions.ASK -> send(action.target ?: action.label)
+            AssistantActions.OPEN_ON_DEMAND -> {
+                val latest = history.lastOrNull { item -> item.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND } }
+                if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvrez la proposition la plus récente."
+                else onDemandState = AssistantOnDemand.decode(action.target)
+            }
             AssistantActions.OPEN_COACH -> navigate(AssistantNavigation("coach"))
             AssistantActions.OPEN_GOAL -> navigate(AssistantNavigation("goal", action.target))
             AssistantActions.OPEN_PROGRAM -> navigate(AssistantNavigation("program",action.target))
@@ -327,6 +333,20 @@ fun AssistantScreen(
     completing?.let { activity ->
         ActivityForm(activity, state.activities, { completing = null }) { confirmed ->
             vm.saveActivity(confirmed) { completing = null }
+        }
+    }
+    onDemandState?.let { demand ->
+        ModalBottomSheet(onDismissRequest = { onDemandState = null }) {
+            SessionChangeSheetContent(
+                pack = vm.pack, facts = onDemandFacts(state, false), bodyweightOnly = demand.fullEquipment == false,
+                initialState = demand,
+                onClose = { onDemandState = null },
+                onStart = { session, view, done ->
+                    vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
+                        view.consultation.proposal.request.bodyweightOnly,
+                        onError = { done(false, it) }, onSaved = { done(true, null); navigate(AssistantNavigation("coach")) })
+                },
+            )
         }
     }
     review?.let { (turn, proposal) ->

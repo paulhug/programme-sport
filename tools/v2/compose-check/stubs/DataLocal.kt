@@ -31,7 +31,9 @@ class HealthDataStore(initial: List<VersionedHealthRecord> = emptyList(), privat
                         checkActive: () -> Unit = {}): List<LocalDate>? = null
     /** Reçus de projection de la base Work U (lecteurs Santé de la branche d'intégration) : changent avec l'archive. */
     fun projectionStamp(from: Instant, until: Instant, types: Set<String>, limit: Int = 20_000): String? = stamp()
-    fun streamingProjectionStamp(from: Instant, until: Instant, types: Set<String>, checkActive: () -> Unit): String? { checkActive(); return stamp() }
+    fun streamingProjectionStamp(from: Instant, until: Instant, types: Set<String>, progress: (Long) -> Unit = {}, ceiling: Int = 50_000_000, checkActive: () -> Unit): String? {
+        checkActive(); progress(0); return stamp()
+    }
     /** Lecture brute réservée aux ajouts de la base d'intégration (stubs-integration), même module au banc. */
     internal fun benchRecords(): List<VersionedHealthRecord> = records
     private fun stamp() = "banc:${records.size}:${records.hashCode()}:${corr.history.size}"

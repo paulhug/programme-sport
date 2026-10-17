@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.OnDemandLocalFacts
 import com.programmesport.Pack
 import com.programmesport.Session
+import com.programmesport.SessionFocus
 import com.programmesport.SessionKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -49,13 +50,22 @@ internal fun SessionChangeSheetContent(
     bodyweightOnly: Boolean,
     onClose: () -> Unit,
     onStart: (Session, SessionChangeView, (Boolean, String?) -> Unit) -> Unit,
+    onEquipmentChoice: (Boolean) -> Unit = {},
+    resting: Boolean = false,
+    onRestToday: ((Boolean) -> Unit)? = null,
     now: () -> Long = { System.currentTimeMillis() },
     catalog: List<SessionChangeSport> = sessionChangeSports(),
-    propose: suspend (Pack, OnDemandLocalFacts, Long, SessionKind, Int, Boolean) -> SessionChangeView = SessionChange::consult,
+    initialState: com.programmesport.OnDemandConversationState? = null,
+    propose: suspend (Pack, OnDemandLocalFacts, Long, SessionKind, Int, Boolean) -> SessionChangeView = { p, f, n, k, m, b -> SessionChange.consult(p, f, n, k, m, b) },
 ) {
-    var sportId by remember { mutableStateOf<String?>(null) }
-    var kindName by remember { mutableStateOf<String?>(null) }
-    var minutesText by remember { mutableStateOf("") }
+    var sportId by remember { mutableStateOf(initialState?.kind?.sport) }
+    var kindName by remember { mutableStateOf(initialState?.kind?.name) }
+    var minutesText by remember { mutableStateOf(initialState?.minutes?.toString().orEmpty()) }
+    var withoutGear by remember { mutableStateOf(if (initialState?.sessionEquipment?.isNotEmpty() == true) false else initialState?.fullEquipment?.let { !it } ?: bodyweightOnly) }
+    var focus by remember { mutableStateOf(initialState?.focus) }
+    var sessionGear by remember { mutableStateOf(initialState?.gymSetup == true || initialState?.sessionEquipment?.isNotEmpty() == true) }
+    var otherGear by remember { mutableStateOf(false) }
+    var selectedGear by remember { mutableStateOf(if (initialState?.sessionEquipment?.isNotEmpty() == true) initialState.sessionEquipment else if (initialState?.gymSetup == true) facts.storedEquipment.filter { it.confirmed }.map { it.id }.toSet() else emptySet<String>()) }
     var starting by remember { mutableStateOf(false) }
     var startedId by remember { mutableStateOf<String?>(null) }
     val controller = remember { SessionChangeController() }
@@ -64,7 +74,8 @@ internal fun SessionChangeSheetContent(
     val sport = catalog.firstOrNull { it.id == sportId }
     val kind = sport?.kinds?.firstOrNull { it.name == kindName }
     val minutes = minutesText.toIntOrNull()
-    val fingerprint = sessionContextFingerprint(facts, bodyweightOnly)
+    LaunchedEffect(withoutGear) { onEquipmentChoice(withoutGear) }
+    val fingerprint = sessionContextFingerprint(facts, withoutGear)
     var seenContext by remember { mutableStateOf(fingerprint) }
 
     fun dropPending() {
@@ -73,6 +84,35 @@ internal fun SessionChangeSheetContent(
         controller.invalidate()
         starting = false
         startedId = null
+    }
+
+    fun launchDemand(selected: SessionDemand) {
+        val token = controller.begin(selected)
+        job?.cancel()
+        job = scope.launch {
+            try {
+                val result = withContext(Dispatchers.Default) {
+                    if (selected.sessionEquipmentIds != null || selected.excludedSports.isNotEmpty() || selected.focus != null) {
+                        SessionChange.consult(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly, selected.sessionEquipmentIds, selected.excludedSports, selected.focus)
+                    } else propose(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly)
+                }
+                controller.receive(token, selected, Result.success(result))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (thrown: Exception) {
+                controller.receive(token, selected, Result.failure(thrown))
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val initial = initialState
+        val initialKind = initial?.kind
+        val initialMinutes = initial?.minutes
+        if (initialKind != null && initialMinutes != null) {
+            launchDemand(SessionDemand(initialKind, initialMinutes, withoutGear,
+                if (sessionGear) selectedGear else null, initial?.excludedSports.orEmpty(), initial?.focus))
+        }
     }
 
     LaunchedEffect(fingerprint) {
@@ -144,6 +184,19 @@ internal fun SessionChangeSheetContent(
                 modifier = Modifier.testTag("session-change-kind-${kind.name}"),
             )
         }
+        if (kind?.sport == "strength") {
+            Text("Type de séance", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SessionFocus.entries.forEach { candidate ->
+                    FilterChip(
+                        selected = (focus ?: SessionFocus.FULL_BODY) == candidate,
+                        onClick = { focus = candidate; dropPending() },
+                        label = { Text(candidate.label) },
+                        modifier = Modifier.testTag("session-change-focus-${candidate.name}"),
+                    )
+                }
+            }
+        }
         Text("Durée disponible, de 10 à 180 minutes", style = MaterialTheme.typography.titleSmall)
         OutlinedTextField(
             value = minutesText,
@@ -172,27 +225,70 @@ internal fun SessionChangeSheetContent(
                 )
             }
         }
-        if (bodyweightOnly) {
-            Text("Réglage du jour : sans matériel.", style = MaterialTheme.typography.bodySmall)
+        Text("Matériel pour cette séance", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !withoutGear && !sessionGear,
+                onClick = {
+                    if (!withoutGear && !sessionGear) return@FilterChip
+                    withoutGear = false
+                    sessionGear = false
+                    dropPending()
+                },
+                label = { Text("Avec mon matériel") },
+                modifier = Modifier.testTag("session-change-gear-equipped"),
+            )
+            FilterChip(
+                selected = withoutGear,
+                onClick = {
+                    if (withoutGear) return@FilterChip
+                    withoutGear = true
+                    sessionGear = false
+                    dropPending()
+                },
+                label = { Text("Sans matériel") },
+                modifier = Modifier.testTag("session-change-gear-bodyweight"),
+            )
         }
-        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, bodyweightOnly) else null
+        FilterChip(
+            selected = sessionGear,
+            onClick = { sessionGear = !sessionGear; withoutGear = false; dropPending() },
+            label = { Text("Choisir le matériel sur place") },
+            modifier = Modifier.testTag("session-change-gear-local"),
+        )
+        if (sessionGear) {
+            Text("Cochez uniquement les équipements disponibles pour cette séance. Le profil reste inchangé ; les charges seront saisies après réalisation.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pack.equipment.filter { otherGear || it.id in selectedGear ||
+                    it.id in setOf("lat_machine", "cable", "chest_press_machine", "leg_press_machine", "leg_curl_machine", "dumbbells", "bench", "pullbar")
+                }.forEach { gear ->
+                    FilterChip(
+                        selected = gear.id in selectedGear,
+                        onClick = {
+                            selectedGear = if (gear.id in selectedGear) selectedGear - gear.id else selectedGear + gear.id
+                            dropPending()
+                        },
+                        label = { Text(gear.name) },
+                        modifier = Modifier.testTag("session-equipment-${gear.id}"),
+                    )
+                }
+            }
+        }
+        if (sessionGear) TextButton(onClick = { otherGear = !otherGear }) {
+            Text(if (otherGear) "Afficher le matériel courant" else "Afficher les autres équipements")
+        }
+        Text(
+            if (sessionGear) "Seuls les équipements cochés sont confirmés pour cette séance."
+            else if (withoutGear) "Séance au poids du corps : le moteur n'ajoute pas d'équipement."
+            else "Le moteur utilise le matériel déjà confirmé. Une charge inconnue n'est pas remplacée par 0 kg.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val demand = if (kind != null && minutes != null) SessionDemand(kind, minutes, withoutGear, if (sessionGear) selectedGear else null, initialState?.excludedSports.orEmpty() - kind.sport, if (kind.sport == "strength") focus else null) else null
         Button(
             onClick = {
                 val selected = demand ?: return@Button
-                val token = controller.begin(selected)
-                job?.cancel()
-                job = scope.launch {
-                    try {
-                        val result = withContext(Dispatchers.Default) {
-                            propose(pack, facts, now(), selected.kind, selected.minutes, selected.bodyweightOnly)
-                        }
-                        controller.receive(token, selected, Result.success(result))
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (thrown: Exception) {
-                        controller.receive(token, selected, Result.failure(thrown))
-                    }
-                }
+                launchDemand(selected)
             },
             enabled = demand != null && !controller.preparing && !starting,
             modifier = Modifier.heightIn(min = 48.dp).testTag("session-change-consult"),
@@ -238,7 +334,15 @@ internal fun SessionChangeSheetContent(
                 onClose()
             },
             modifier = Modifier.testTag("session-change-keep"),
-        ) { Text(if (shown == null) "Retour" else "Garder la séance prévue") }
+        ) { Text(if (shown == null) "Fermer sans créer de séance" else "Garder la séance prévue") }
+        if (onRestToday != null) TextButton(
+            onClick = {
+                dropPending()
+                onRestToday(!resting)
+                onClose()
+            },
+            modifier = Modifier.testTag("session-change-rest"),
+        ) { Text(if (resting) "Revoir les propositions" else "Pas aujourd'hui") }
     }
 }
 

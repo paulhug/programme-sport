@@ -128,6 +128,7 @@ class OutdoorDepartureRetentionTest {
         }
         val routeController = controller!!
         compose.setContent { MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}, routeController) } } }
+        openOutdoorPlannerForTest(compose)
     }
 
     private fun feature(name: String, city: String, lon: Double, lat: Double, type: String, category: String?): String {

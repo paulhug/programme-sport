@@ -30,7 +30,9 @@ object RouteSegments {
             computedAt=legs.maxOf { it.computedAt },terrain=legs.flatMap { it.terrain },
             repeatedDistanceM=legs.mapNotNull { it.repeatedDistanceM }.sum(),
             notes=buildList {
-                add("${legs.size} tronçons validés dans l’ordre. Distances et durées additionnées à partir de leurs tracés.")
+                val durations = if (legs.all { it.durationEstimateSeconds != null }) " Durées additionnées à partir de leurs tracés."
+                else " Durées non additionnées : au moins un tronçon n'en a pas."
+                add("${legs.size} tronçons validés dans l’ordre. Distances additionnées à partir de leurs tracés.$durations")
                 gaps.forEachIndexed { i,gap->if(gap>10)add("Étape ${i+1} : ${gap.toInt()} m séparent les accès calculés. Aucune liaison n’est dessinée ni comptée ; vérifiez le passage sur place.") }
                 legs.flatMap { it.notes }.distinct().forEach(::add)
             })

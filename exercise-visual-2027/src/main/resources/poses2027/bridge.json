@@ -1,0 +1,51 @@
+{
+  "id": "bridge",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": -6,
+      "near": {
+        "hip": 45,
+        "knee": 120,
+        "shoulder": -10,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "back",
+        "head",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -110,
+      "neck": 30,
+      "near": {
+        "hip": 2,
+        "knee": 105,
+        "shoulder": -28,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "back",
+        "head",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ allongé sur le dos, genoux fléchis, pieds à plat près des fesses, bras posés au sol ; Geste : bassin soulevé jusqu'à aligner épaules, hanches et genoux, haut du dos, bras et pieds au sol, sans cambrer ; Retour : bassin reposé lentement au sol."
+}

@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,6 +89,24 @@ fun SettingsScreen(
             ListRow("", "Test brut du modèle · diagnostic isolé", "Une vérification indépendante du fil", icon = SportIcons.Tests,
                 onClick = openRawModelSmokeTest)
             ListRow("", "Informations de diagnostic", "Version et état de l’appareil", icon = SportIcons.Settings, onClick = openDiagnostics)
+        }
+        if (BuildConfig.PRIVATE_RECIPE) {
+            val context = LocalContext.current
+            val capture by RecipeCapture.allowed.collectAsState()
+            SectionHeader("Version privée de recette")
+            SettingsGroup {
+                SettingsToggle(
+                    title = if (capture) "Captures d'écran autorisées" else "Captures d'écran protégées",
+                    detail = "Uniquement sur cette APK privée. Le verrouillage de l'application les bloque encore. La version publique, le chiffrement, les permissions et les exports ne changent pas.",
+                    checked = capture,
+                    modifier = Modifier.testTag("settings-recipe-capture"),
+                ) { RecipeCapture.set(context, it) }
+            }
+            if (capture) Text(
+                "Captures autorisées sur cette version privée, y compris Santé. Elles se referment dès que l'application est verrouillée.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("settings-recipe-capture-notice"),
+            )
         }
         Text(RecipeIdentity.label, style = MaterialTheme.typography.titleSmall)
         Text("Moteur ${Versions.ENGINE} · pack ${vm.pack.version} · paramètres ${vm.pack.policy.version}.",

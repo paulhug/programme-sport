@@ -1,0 +1,22 @@
+{
+  "id": "pistol",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 4,
+      "neck": 0,
+      "near": {"hip": 6, "knee": 6, "ankle": 0, "shoulder": 88, "elbow": 5},
+      "far": {"hip": 55, "knee": 8, "ankle": 10, "shoulder": 88, "elbow": 5},
+      "contacts": ["near_foot"]
+    },
+    {
+      "trunk": 38,
+      "neck": -12,
+      "near": {"hip": 135, "knee": 134, "ankle": 37, "shoulder": 125, "elbow": 5},
+      "far": {"hip": 132, "knee": 4, "ankle": 10, "shoulder": 125, "elbow": 5},
+      "contacts": ["near_foot"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ debout sur le pied porteur à plat, jambe libre tendue devant, bras devant ; Geste : descente profonde sur la jambe porteuse, talon au sol, jambe libre allongée devant sans toucher le sol, buste incliné vers l'avant."
+}

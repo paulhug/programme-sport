@@ -44,6 +44,7 @@ class NearbyVenueJourneyTest {
                     RoutePlannerScreen(vm, snapshot, null, "Retour", {}, controller)
                 } }
             }
+            openOutdoorPlannerForTest(compose)
             compose.onNodeWithTag("choice-Type de parcours").performScrollTo().performClick()
             compose.onNode(hasText("Luc Léger · navettes 20 m") and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
             compose.onNodeWithText("Trouver des terrains autour du départ").performScrollTo().assertIsEnabled().performClick()

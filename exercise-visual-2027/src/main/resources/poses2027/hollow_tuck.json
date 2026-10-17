@@ -1,0 +1,44 @@
+{
+  "id": "hollow_tuck",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 50,
+        "knee": 128,
+        "shoulder": -8,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -82,
+      "neck": 45,
+      "near": {
+        "hip": 112,
+        "knee": 110,
+        "ankle": -30,
+        "shoulder": 28,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ allongé sur le dos, genoux fléchis, pieds à plat et nuque relâchée ; Geste : bas du dos au tapis, épaules légèrement décollées dans l'axe de la tête, regard vers les genoux, bras tendus vers les pieds, genoux rapprochés du ventre et pieds décollés ; Retour : épaules et pieds reposés."
+}

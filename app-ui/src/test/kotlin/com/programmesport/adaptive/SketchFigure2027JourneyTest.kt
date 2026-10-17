@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Planches redessinées avec le personnage 2027 (L-CL-17). Prouvé : chaque exercice converti se dessine (fiche et
  * vignette, chaque image, clair et sombre) ; la fiche montre la figure 2027 avec sa description ; les étapes de la
- * planche restent (texte, puces, animation) ; un exercice non converti garde sa planche d'origine.
+ * planche restent (texte, puces, animation) ; une planche LEGACY admise conserve son dessin. La conversion historique reste testée comme outil de relecture.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h1600dp", application = TestSportApplication::class)
@@ -55,7 +55,7 @@ class SketchFigure2027JourneyTest {
         compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription("Pompe au mur, vue de profil.", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         val said = compose.onAllNodes(hasContentDescription("Pompe au mur, vue de profil.", substring = true)).fetchSemanticsNodes().first()
             .config[SemanticsProperties.ContentDescription].single()
-        assertTrue(said, said.endsWith("Illustration synthétique, redessinée depuis la planche de poses, non relue par un professionnel."))
+        assertTrue(said, said.endsWith("Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel."))
         compose.onNodeWithText("Position de départ en transparence", substring = true).assertExists()
         compose.onNodeWithTag("sketch-phase-1").performClick()
         compose.onNodeWithTag("sketch-caption").assertTextContains("2/", substring = true)
@@ -63,8 +63,8 @@ class SketchFigure2027JourneyTest {
         compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription("Pompe au mur", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    @Test fun anExerciseOutsideTheLotKeepsItsOriginalDrawing() {
-        val id = ExerciseSketches.keys.first { !SketchFigureCache.covers(it) }
+    @Test fun anAdmittedLegacyExerciseKeepsItsOriginalDrawing() {
+        val id = ExerciseSketches.keys.first { ExerciseIllustration2027.kind(it) == IllustrationKind.LEGACY && !SketchFigureCache.covers(it) }
         compose.setContent {
             MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
                 androidx.compose.foundation.layout.Column { SketchCard(ExerciseSketches.getValue(id), id, "Exercice") }

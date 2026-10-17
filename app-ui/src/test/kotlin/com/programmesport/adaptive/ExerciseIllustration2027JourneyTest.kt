@@ -1,0 +1,158 @@
+package com.programmesport.adaptive
+
+import kotlin.collections.getValue
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import com.programmesport.ContentPack
+import com.programmesport.visual.IllustrationReview2027
+import com.programmesport.visual.IllustrationShow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Illustrations admises (L-CL-22, retour Galaxy 0.47). Prouvé :
+ * - le registre de revue couvre tout le catalogue ;
+ * - la conversion automatique des planches n'est plus jamais montrée ;
+ * - une figure rédigée admise se dessine à chaque étape (fiche et vignette, clair et sombre) avec autant d'étapes que sa
+ *   fiche, et se dit « relue visuellement, pas validée par un professionnel » ;
+ * - une planche admise reste la planche ;
+ * - un exercice sans démonstration fidèle ne montre aucune image : ses étapes écrites restent, la fiche le dit, la
+ *   vignette est neutre.
+ * Ces tests ne valident pas les images : la revue visuelle l'a fait (registre, planche de contrôle).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h1600dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ExerciseIllustration2027JourneyTest {
+    @get:Rule val compose = createComposeRule()
+    private val register = IllustrationReview2027.register.entries
+
+    private fun idOf(kind: IllustrationKind) = ExerciseSketches.keys.sorted().firstOrNull { ExerciseIllustration2027.kind(it) == kind }
+
+    @Test fun theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds() {
+        val pack = ContentPack.load()
+        pack.exercises.forEach { e -> assertTrue("${e.id} absent du registre", e.id in register) }
+        register.forEach { (id, entry) ->
+            assertTrue("$id : raison", entry.reasonFr.isNotBlank())
+            when (entry.show) {
+                IllustrationShow.AUTHORED -> {
+                    val fig = IllustrationReview2027.authored(id)
+                    assertTrue("$id : posture rédigée absente ou bloquée", fig != null)
+                    val steps = fig!!.spec.sequence?.size ?: fig.spec.frames.size
+                    assertEquals("$id : étapes de la fiche", ExerciseSketches.getValue(id).sequence.size, steps)
+                    assertEquals(id, IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(id))
+                }
+                IllustrationShow.GUIDE -> assertTrue("$id : guide absent", ExplorerGuides.has(id))
+                IllustrationShow.LEGACY -> assertTrue("$id : planche absente", id in ExerciseSketches)
+                IllustrationShow.NONE -> assertEquals(id, IllustrationKind.NONE, ExerciseIllustration2027.kind(id))
+            }
+        }
+    }
+
+    @Test fun anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription() {
+        val id = idOf(IllustrationKind.AUTHORED) ?: return
+        val name = ContentPack.load().exercises.first { it.id == id }.fr
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column { SketchCard(ExerciseSketches.getValue(id), id, name); ExerciseSketchPreview(id, Modifier.size(96.dp)) }
+            }
+        }
+        compose.waitUntil(15_000) { compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().size >= 2 }
+        val said = compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().first()
+            .config[SemanticsProperties.ContentDescription].single()
+        assertTrue(said, said.startsWith("$name, vue de profil.") && said.contains("pas validée par un professionnel"))
+        compose.onNodeWithText("Vue de profil").assertExists()
+        compose.onAllNodes(hasContentDescription("redessinée depuis la planche", substring = true)).assertCountEquals(0)
+        ExerciseSketches.getValue(id).sequence.indices.forEach { i ->
+            compose.onNodeWithTag("sketch-phase-$i").performClick()
+            compose.onNodeWithTag("sketch-caption").assertTextContains("${i + 1}/", substring = true)
+        }
+    }
+
+    /** 360 dp, texte à 200 % : toutes les étapes restent dans l'écran et les deux boutons passent l'un sous l'autre. */
+    @Test fun atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord() {
+        val id = idOf(IllustrationKind.AUTHORED) ?: return
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
+                MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
+                    Column(Modifier.size(width = 360.dp, height = 2400.dp)) { SketchCard(ExerciseSketches.getValue(id), id, "Exercice") }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val width = compose.onRoot().getUnclippedBoundsInRoot().right
+        ExerciseSketches.getValue(id).sequence.indices.forEach { i ->
+            val b = compose.onNodeWithTag("sketch-phase-$i").getUnclippedBoundsInRoot()
+            assertTrue("étape $i hors de l'écran : $b", b.right <= width + 1.dp)
+        }
+        val animate = compose.onNodeWithTag("sketch-animate").getUnclippedBoundsInRoot()
+        val enlarge = compose.onNodeWithTag("sketch-enlarge").getUnclippedBoundsInRoot()
+        assertTrue("boutons côte à côte à 200 % sur 360 dp", enlarge.top >= animate.bottom)
+    }
+
+    @Test fun aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps() {
+        val id = idOf(IllustrationKind.NONE) ?: return
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column { SketchCard(ExerciseSketches.getValue(id), id, "Exercice"); ExerciseSketchPreview(id, Modifier.size(96.dp)) }
+            }
+        }
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("exercise-sketch").assertCountEquals(0)
+        compose.onNodeWithTag("exercise-sketch-withdrawn").assertTextContains("Démonstration retirée", substring = true)
+        compose.onNodeWithText("Les étapes du mouvement").assertExists()
+        compose.onAllNodesWithText("Animer les positions").assertCountEquals(0)
+        compose.onNodeWithTag("sketch-phase-1").performClick()
+        compose.onNodeWithTag("sketch-caption").assertTextContains("2/", substring = true)
+        compose.onNodeWithTag("exercise-thumb-neutral").assertContentDescriptionEquals("Pas d’illustration validée pour cet exercice")
+    }
+
+    @Test fun anAdmittedOriginalDrawingStaysTheOriginalDrawing() {
+        val id = idOf(IllustrationKind.LEGACY) ?: return
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column { SketchCard(ExerciseSketches.getValue(id), id, "Exercice") }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("exercise-sketch").assertExists()
+        compose.onNodeWithText("Athlète violet", substring = true).assertExists()
+        compose.onAllNodes(hasContentDescription("vue de profil.", substring = true)).assertCountEquals(0)
+    }
+
+    @Test fun theAutomaticConversionIsNeverShownAnyMore() {
+        // Les 35 exercices convertis en 0.47 : aucun ne montre plus la conversion (figure rédigée, planche admise ou rien).
+        val converted = ExerciseSketches.keys.filter(SketchFigureCache::covers)
+        assertTrue(converted.isNotEmpty())
+        converted.forEach { id -> assertTrue(id, ExerciseIllustration2027.kind(id) in setOf(IllustrationKind.AUTHORED, IllustrationKind.LEGACY, IllustrationKind.NONE, IllustrationKind.GUIDE)) }
+        val id = converted.first { ExerciseIllustration2027.kind(it) != IllustrationKind.AUTHORED }
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column { SketchCard(ExerciseSketches.getValue(id), id, "Exercice") }
+            }
+        }
+        compose.waitForIdle()
+        compose.onAllNodes(hasContentDescription("redessinée depuis la planche", substring = true)).assertCountEquals(0)
+    }
+    @Test fun aWithdrawnGuideCannotReappearThroughTheFullDetailOrThePrototypeEntry() {
+        val pack=ContentPack.load()
+        val e=pack.exercises.first {it.id=="pullup"}
+        compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
+        compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
+        compose.onAllNodesWithTag("explorer-guide").assertCountEquals(0)
+        compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+    }
+}

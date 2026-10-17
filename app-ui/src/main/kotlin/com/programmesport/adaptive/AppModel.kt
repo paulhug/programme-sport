@@ -402,6 +402,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Supprimé de l’affichage ; correction conservée dans le journal"
     }
 
+    /** Retire un entraînement de l'historique affiché et des calculs, pas les objectifs. */
+    fun deleteWorkout(id: String) = run {
+        repo.deleteWorkout(id)
+        message.value = "Entraînement retiré des calculs. Le journal garde la trace de la suppression. Les objectifs et les autres séances restent."
+    }
+
+    /**
+     * « Pas aujourd'hui » : une décision, aucune activité.
+     * Les objectifs restent. Une séance libre explicitement demandée ensuite n'est pas bloquée.
+     */
+    fun declineToday(declined: Boolean) = run {
+        val now = System.currentTimeMillis()
+        val decision = Decision(
+            UUID.randomUUID().toString(),
+            now,
+            null,
+            listOf(if (declined) DayChoice.REST_REASON else DayChoice.RESUME_REASON),
+        )
+        repo.put("decision", decision.id, Codec.json.encodeToString(decision), now)
+        message.value = if (declined)
+            "Aucune séance imposée aujourd’hui. Vos objectifs restent. Une séance libre reste possible."
+        else "Les propositions du jour sont de nouveau visibles."
+    }
+
     /**
      * Supprime un objectif et les références qui le désignent.
      *
@@ -835,6 +859,33 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()
         }
+
+    /** First submaximal assessment uses the ordinary session journal, never a maximal score. */
+    internal fun startFirstAssessment(
+        shown: Plan,
+        grip: FirstAssessment.GripWidth,
+        technique: FirstAssessment.DeclaredTechnique,
+        barConfirmed: Boolean,
+        onError: (String) -> Unit = {},
+        onSaved: () -> Unit = {},
+    ) = run(onError) {
+        require(barConfirmed) { "Confirmez la barre disponible pour cette séance." }
+        val snapshot = Snapshot(repo.current(), true)
+        val input = snapshot.input(pack)
+        val sessionClock = activeSession.runtime.clock.now()
+        val now = sessionClock.wall
+        val report = FirstAssessment.build(pack, input.copy(equipment = input.equipment.map {
+            if (it.id == "pullbar") it.copy(confirmed = true) else it
+        }), now, grip, technique)
+        val approved = requireNotNull(report.plan) { report.blockers.joinToString("\n") }
+        require(approved == shown) { "Le contexte a changé. Consultez à nouveau la première évaluation." }
+        val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
+        val decision = Decision(UUID.randomUUID().toString(), now, approved.id,
+            listOf("Première évaluation sous-maximale démarrée explicitement ; aucun score maximal créé."), applied = true)
+        repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+        if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
+        onSaved()
+    }
 
     private val onDemandGate = OnDemandStartGate()
 

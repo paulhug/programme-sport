@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandTest" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-10-17T14:08:28.879Z" hostname="5dff5ebbd7ba" time="0.256">
+  <properties/>
+  <testcase name="strength planned but light mobility requested fits 20 minutes" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="accepting produces a session start, not a completed activity" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="recovery notice appears only when a hard step was actually removed" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="filterHardWork removes only the hard step that serves the suspended goal" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="one hundred twenty minute full body without history refuses to fill the clock" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="hard exercises enter the session only with a recent real main exposure" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="bodyweight only request keeps only equipment free exercises" classname="com.programmesport.SessionOnDemandTest" time="0.012"/>
+  <testcase name="proposal states distinguish consultation acceptance and refusal" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="run explicitly excluded today never appears in the produced session" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="ninety minute full body without history stays at the catalog dose and says the gap" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="the program of fond is untouched by a one-off request" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="active pain removes every concerned step including warmup without inventing a variant" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="sampling the whole duration range never exceeds the budget" classname="com.programmesport.SessionOnDemandTest" time="0.009"/>
+  <testcase name="mobility long request keeps the catalog dose instead of stretching" classname="com.programmesport.SessionOnDemandTest" time="0.013"/>
+  <testcase name="no equipment produces an equipment free session without inventing substitutes" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="run without observed history keeps a prudent main volume and says the gap" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="restricted equipment composes within the safe subset" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="shoulder pain keeps the compatible session and filters supplements before insertion" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="full body 45 without history produces a complete session aiming the requested duration" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="invalid minute budget is refused, not silently clamped" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="a partially aborted session creates no fictitious performance" classname="com.programmesport.SessionOnDemandTest" time="0.01"/>
+  <testcase name="a demand that excludes its own discipline is refused with a named blocker" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="a live context suspends the on-demand request rather than double-booking the day" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="run request produces a run session with pace, aiming the budget" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="known historical load is reused and said, never extrapolated" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="twenty minute full body is a real twenty minute session not a truncated ninety" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="no calibration means bodyweight and an explicit load-choice method, never a guessed max" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="partial exposures boost only the demonstrated exercises and keep rounds at one" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="ninety minute full body with demonstrated exposures composes justified rounds" classname="com.programmesport.SessionOnDemandTest" time="0.009"/>
+  <testcase name="stability between neighbouring budgets never drops a structure" classname="com.programmesport.SessionOnDemandTest" time="0.026"/>
+  <testcase name="nothing is written to the journal when the alternative is only proposed" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="hard step serving a suspended goal is removed with a named notice" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <testcase name="announced minimum at refusal is a budget that actually succeeds" classname="com.programmesport.SessionOnDemandTest" time="0.013"/>
+  <testcase name="too small a budget is an honest refusal with the real minimum, not a truncated session" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="volume never exceeds the demonstrated ceiling even at one hundred eighty minutes" classname="com.programmesport.SessionOnDemandTest" time="0.007"/>
+  <testcase name="full body 45 without history states a shorter session honestly with both numbers" classname="com.programmesport.SessionOnDemandTest" time="0.005"/>
+  <testcase name="refusing the alternative leaves everything untouched" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="red flag pain refuses any session with a named justification" classname="com.programmesport.SessionOnDemandTest" time="0.004"/>
+  <testcase name="a suspended legs goal keeps a recent pushup beside a moderate squat" classname="com.programmesport.SessionOnDemandTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

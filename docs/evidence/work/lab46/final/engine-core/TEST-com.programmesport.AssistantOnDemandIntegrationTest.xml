@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantOnDemandIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-17T14:08:27.567Z" hostname="5dff5ebbd7ba" time="0.295">
+  <properties/>
+  <testcase name="explicitChangesReplaceTheOldRequestWithoutAnotherConfirmationLoop" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.228"/>
+  <testcase name="completeRequestProducesAnEnginePrescriptionAndAnAction" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.032"/>
+  <testcase name="anInvalidNewDurationDoesNotReuseThePreviousFortyFiveMinutes" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.015"/>
+  <testcase name="generalQuestionsAndNewPainKeepTheirExistingRoutes" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -90,7 +90,7 @@ class SessionChangeGuardSheetTest {
         }
         compose.onNodeWithTag("session-change-sport-run").performClick()
         compose.onNodeWithTag("session-change-minutes").performTextReplacement("30")
-        compose.onNodeWithTag("session-change-consult").performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) { textExists("km/h") }
         assertText("/km")
         assertText("Allure")
@@ -115,12 +115,12 @@ class SessionChangeGuardSheetTest {
             }
         }
         chooseStrength(45)
-        compose.onNodeWithTag("session-change-consult").performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 5_000) { textExists("Préparation…") }
         compose.onNodeWithTag("session-change-minutes").performTextReplacement("20")
         compose.waitUntil(timeoutMillis = 5_000) { textExists("Voir la séance") }
         assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-estimated")).fetchSemanticsNodes().size)
-        compose.onNodeWithTag("session-change-consult").performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) { textExists("20 min") }
         hold.complete(Unit)
         compose.waitForIdle()
@@ -161,10 +161,12 @@ class SessionChangeGuardSheetTest {
         }
         compose.onNodeWithTag("session-change-sport-run").performClick()
         compose.onNodeWithTag("session-change-shortcut-45").performClick()
-        compose.onNodeWithTag("session-change-consult").performClick()
-        compose.waitUntil(timeoutMillis = 5_000) { entered.get() == 1 }
-        open = false
-        compose.waitUntil(timeoutMillis = 5_000) { cancelled.get() == 1 }
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
+        compose.waitUntil(timeoutMillis = 10_000) { entered.get() == 1 }
+        // The consultation is still suspended. Applying the close on the UI thread disposes the
+        // sheet without waiting for that coroutine to become idle.
+        compose.runOnUiThread { open = false }
+        compose.waitUntil(timeoutMillis = 10_000) { cancelled.get() == 1 }
         hold.complete(Unit)
         compose.waitForIdle()
         assertEquals(0, started.get())
@@ -193,14 +195,14 @@ class SessionChangeGuardSheetTest {
         }
         compose.onNodeWithTag("session-change-sport-run").performClick()
         compose.onNodeWithTag("session-change-shortcut-45").performClick()
-        compose.onNodeWithTag("session-change-consult").performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-error")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("session-change-error").assertTextContains("calcul interrompu", substring = true)
         compose.onNodeWithTag("session-change-consult").assertTextContains("Voir la séance", substring = true)
         fail.set(false)
-        compose.onNodeWithTag("session-change-consult").performClick()
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-estimated")).fetchSemanticsNodes().isNotEmpty()
         }

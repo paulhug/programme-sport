@@ -428,7 +428,8 @@ class Validator(private val pack: Pack) {
             errors += "Dose absente ou invalide"
         if (
             !s.load.valid() ||
-                (s.load.kind != LoadKind.BODYWEIGHT && equipment.none { it.allows(s.load) })
+                (s.load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.EQUIPMENT_UNKNOWN) && equipment.none { it.allows(s.load) }) ||
+                (s.load.kind == LoadKind.EQUIPMENT_UNKNOWN && equipment.none { it.id == s.load.equipment && it.confirmed })
         )
             errors += "Charge inconnue ou indisponible"
         if (e != null && e.equipment.any { id -> equipment.none { it.id == id && it.confirmed } })

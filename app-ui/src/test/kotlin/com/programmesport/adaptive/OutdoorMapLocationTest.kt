@@ -44,6 +44,7 @@ class OutdoorMapLocationTest {
         }
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
         compose.onNodeWithTag("outdoor-live-network-paused").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-layers-button").performClick()
         compose.onNodeWithTag("outdoor-location-activate").performScrollTo().performClick()
         compose.onNodeWithTag("outdoor-live-network-paused").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("outdoor-location-stop").performScrollTo().performClick()

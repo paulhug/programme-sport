@@ -14,6 +14,7 @@ import com.programmesport.experience.training.TrainingDemo.upper
 import com.programmesport.experience.training.TrainingDemo.zone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -241,6 +242,16 @@ class TrainingEngineTest {
         assertEquals(12.5, LoadSteps.next(Load(LoadKind.PAIR, 10.0, "db"), listOf(gear), up = true)!!, 0.0)
         assertNull(LoadSteps.next(Load(LoadKind.PAIR, 15.0, "db"), listOf(gear), up = true))
         assertNull(LoadSteps.next(Load(LoadKind.BODYWEIGHT), emptyList(), up = true))
+        val unknownPair = Load(LoadKind.PAIR, null, "db")
+        assertEquals(8.0, LoadSteps.next(unknownPair, listOf(gear), up = true)!!, 0.0)
+        assertNull("Descendre une charge inconnue ne fabrique pas 0 kg", LoadSteps.next(unknownPair, listOf(gear), up = false))
+        assertNull("Un inventaire de zéros ne devient pas une charge", LoadSteps.next(unknownPair, listOf(gear.copy(values = listOf(0.0, 0.0))), up = true))
+        assertNull("Une barre sans tare ne reçoit pas un poids inventé", LoadSteps.next(Load(LoadKind.BAR_TOTAL, null, "bar"), emptyList(), up = true))
+        assertEquals(5.0, LoadSteps.next(Load(LoadKind.MACHINE, null, "cable"), emptyList(), up = true)!!, 0.0)
+        assertEquals(20.0, LoadSteps.next(Load(LoadKind.BAR_TOTAL, null, "bar20", 20.0), emptyList(), up = true)!!, 0.0)
+        val entered = SetDraft.seed(upper.steps[2].copy(load = unknownPair), 1, null).withLoad(12.5).build("entered", 0)
+        assertEquals(12.5, entered!!.load.kg!!, 0.0)
+        assertNotEquals(0.0, entered.load.kg)
         // Une saisie incomplète dit ce qui manque et ne fabrique rien.
         val draft = SetDraft.seed(upper.steps[2].copy(load = Load(LoadKind.BAR_TOTAL, null, "bar20", 20.0)), 1, null)
         assertEquals("Indiquez la charge réellement utilisée.", draft.blockerFr)

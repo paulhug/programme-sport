@@ -36,6 +36,7 @@ class RouteItineraryJourneyTest {
         val restore=StateRestorationTester(compose)
         try {
             restore.setContent { MaterialTheme { Surface { RoutePlannerScreen(vm,snapshot,null,"Retour",{},controller) } } }
+        openOutdoorPlannerForTest(compose)
             compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Circuit et aller-retour").performScrollTo().performClick()
             compose.onNodeWithTag("route-shape-CIRCUIT").performScrollTo().performClick()

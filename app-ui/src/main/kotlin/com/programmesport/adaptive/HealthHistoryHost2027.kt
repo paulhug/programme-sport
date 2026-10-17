@@ -17,29 +17,34 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
     val range = HealthMetricRange(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
     val ctx = currentCoroutineContext()
     suspend fun stamp() = withContext(Dispatchers.IO) {
-        data.streamingProjectionStamp(range.from, range.until, HealthBrowseProjection.dashboardTypes) { ctx.ensureActive() }
+        data.streamingProjectionStamp(range.from, range.until, HealthBrowseProjection.dashboardTypes, progress) { ctx.ensureActive() }
     }
     val receipt = stamp() ?: return@withContext HistoryRead.Refused
-    val summary = readHealthSummary(data, range, zone, HealthSummaryResolution.valueOf(resolution.name), progress = progress)
-    if (receipt != stamp()) return@withContext HistoryRead.Refused
-    if (summary.limited) return@withContext HistoryRead.TooDense
-    val targets = summary.buckets.filter { it.series.metric == key.metric && it.series.unit == key.unit }
-    val sources = (targets.map { it.series.sourceKey } + summary.descriptors.filter {
-        it.metric == key.metric && it.unit == key.unit
-    }.map { it.sourceKey }).distinct()
     val needsDays = HealthCatalog.spec(key.metric).nature == MetricNature.SAMPLES || key.metric in HealthIntervalTotals.metrics
     fun start(d: LocalDate) = when (resolution) {
         HistoryResolution.DAY -> d
         HistoryResolution.MONTH -> d.withDayOfMonth(1)
         HistoryResolution.YEAR -> d.withDayOfYear(1)
     }
-    val result = if (!needsDays) targets.map { b -> HistoryBucket(
-        SeriesKey(b.series.metric, b.series.unit, b.series.sourceKey), b.latest.source, b.from, b.through,
-        b.count, b.sum, b.minimum.value, b.maximum.value, b.latest.value, b.latest.at)
+    val result = if (!needsDays) {
+        val summary = readHealthSummary(data, range, zone, HealthSummaryResolution.valueOf(resolution.name), progress = progress)
+        if (receipt != stamp()) return@withContext HistoryRead.Refused
+        if (summary.limited) return@withContext HistoryRead.TooDense
+        summary.buckets.filter { it.series.metric == key.metric && it.series.unit == key.unit }.map { b -> HistoryBucket(
+            SeriesKey(b.series.metric, b.series.unit, b.series.sourceKey), b.latest.source, b.from, b.through,
+            b.count, b.sum, b.minimum.value, b.maximum.value, b.latest.value, b.latest.at)
+        }
     } else buildList {
+        var seen = 0L
+        val first = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone) {
+            progress(++seen)
+        }
+        if (receipt != stamp()) return@withContext HistoryRead.Refused
+        if (first.limited) return@withContext HistoryRead.TooDense
+        val sources = (first.sources + key.sourceKey).distinct()
         for (source in sources) {
             ensureActive()
-            val read = readHealthMetricAggregation(data, key.metric, key.unit, source, range, zone)
+            val read = if (source == key.sourceKey) first else readHealthMetricAggregation(data, key.metric, key.unit, source, range, zone)
             if (receipt != stamp()) return@withContext HistoryRead.Refused
             if (read.limited) return@withContext HistoryRead.TooDense
             for ((period, days) in read.days.groupBy { start(it.day) }) {

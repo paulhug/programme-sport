@@ -1,0 +1,72 @@
+package com.programmesport.visual
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
+
+/*
+ * Registre de revue des illustrations (L-CL-22, après la bêta Galaxy 0.47).
+ *
+ * Une illustration d'exercice n'est montrée que si une revue visuelle l'a admise, phase par phase (Départ, Geste,
+ * Retour), contre le nom, les consignes écrites, la vue annoncée et les muscles. Un test qui passe ne suffit jamais.
+ * Ce qui n'est pas admis n'est pas montré — ni en figure 2027, ni par l'ancienne planche si elle est fausse elle aussi :
+ * la fiche garde alors ses consignes écrites, et dit que la démonstration est retirée.
+ *
+ * Ce registre est une revue VISUELLE (relecteurs et contradicteur), pas une validation biomécanique professionnelle.
+ */
+
+/** Ce que la fiche peut montrer pour un exercice. */
+enum class IllustrationShow {
+    /** Le guide 2027 dédié (cinq exercices). */
+    GUIDE,
+    /** La posture rédigée en angles articulaires (`poses2027/<id>.json`). */
+    AUTHORED,
+    /** L'ancienne planche de poses, admise telle quelle. */
+    LEGACY,
+    /** Rien : aucune démonstration fidèle n'existe encore ; les consignes écrites restent. */
+    NONE,
+}
+
+@Serializable
+data class IllustrationEntry(
+    val show: IllustrationShow,
+    /** Pourquoi, en une phrase (lisible par l'audit ; jamais montré comme une caution médicale). */
+    val reasonFr: String,
+    /** Défauts relevés sur ce qui était livré en 0.47 (inventaire). */
+    val issuesFr: List<String> = emptyList(),
+    /** Ce qui était montré en 0.47 : guide, rig (figure convertie) ou legacy (planche). */
+    val shipped047: String = "legacy",
+    /** Verdict de la revue sur ce qui était livré en 0.47 : CORRECT, MINOR, MISLEADING, INCORRECT, UNVERIFIABLE. */
+    val verdict047: String = "UNVERIFIABLE",
+    /** Date de la revue (AAAA-MM-JJ). */
+    val reviewed: String,
+)
+
+@Serializable
+data class IllustrationRegister(val version: String, val methodFr: String, val entries: Map<String, IllustrationEntry>)
+
+object IllustrationReview2027 {
+    private val json = Json { ignoreUnknownKeys = false }
+
+    val register: IllustrationRegister by lazy {
+        val text = IllustrationReview2027::class.java.getResourceAsStream("/illustration-review-2027.json")?.bufferedReader()?.use { it.readText() }
+            ?: error("illustration-review-2027.json absent")
+        json.decodeFromString(IllustrationRegister.serializer(), text)
+    }
+
+    /** Ce que la revue admet pour [exerciseId] ; un exercice absent du registre n'est pas montré. */
+    fun show(exerciseId: String): IllustrationShow = register.entries[exerciseId]?.show ?: IllustrationShow.NONE
+
+    fun entry(exerciseId: String): IllustrationEntry? = register.entries[exerciseId]
+
+    private val figures = ConcurrentHashMap<String, Result<AuthoredFigure>>()
+
+    /** La planche rédigée, si elle existe et ne bloque sur rien (limites, appuis, sol). */
+    fun authored(exerciseId: String): AuthoredFigure? = figures.getOrPut(exerciseId) {
+        runCatching {
+            val text = IllustrationReview2027::class.java.getResourceAsStream("/poses2027/$exerciseId.json")?.bufferedReader()?.use { it.readText() }
+                ?: error("aucune posture rédigée pour $exerciseId")
+            AuthoredPose2027.build(AuthoredPose2027.parse(text)).also { require(it.blocking.isEmpty()) { "posture bloquée : ${it.blocking}" } }
+        }
+    }.getOrNull()
+}

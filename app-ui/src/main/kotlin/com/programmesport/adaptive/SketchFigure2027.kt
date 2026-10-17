@@ -1,22 +1,7 @@
 package com.programmesport.adaptive
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import kotlin.collections.getValue
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.AnatomyV2
 import com.programmesport.anatomy.AnatomyPalette2027
@@ -27,37 +12,12 @@ import com.programmesport.visual.SketchPosture
 import com.programmesport.visual.SketchRig2027
 import com.programmesport.visual.Vec
 import java.util.concurrent.ConcurrentHashMap
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
-/**
- * Planche de poses redessinée avec le personnage 2027 (redressement après la bêta 0.46) : même corps, mêmes os, même
- * sol et mêmes teintes de muscles que les cinq guides, pour les exercices dont le décor est converti (sol, tapis,
- * mur). Les autres décors, ou un échec, rendent la main à [fallback] — la planche d'origine —, jamais à une autre pose.
+/*
+ * Conversion des planches de poses vers le personnage 2027 (L-CL-17). Depuis le retour Galaxy 0.47 (L-CL-22), elle
+ * n'est plus montrée : elle pliait des genoux à l'envers et dessinait la course en marche. Elle reste pour la relecture
+ * (`IllustrationAudit2027Capture`) ; ce que la fiche montre est décidé par `ExerciseIllustration2027.kind`.
  */
-@Composable
-internal fun SketchFigure2027(exerciseId: String, nameFr: String, modifier: Modifier, thumbnail: Boolean, focus: Int = 1,
-                              fallback: @Composable () -> Unit) {
-    val dark = MaterialTheme.colorScheme.surface.luminance() < .2f
-    val key = SketchFigureCache.Key(exerciseId, dark, thumbnail, focus, nameFr)
-    val figure by produceState(SketchFigureCache.peek(key)?.let { Result.success(it) }, key) {
-        if (value == null) value = withContext(Dispatchers.Default) {
-            try { SketchFigureCache.get(key)?.let { Result.success(it) } ?: Result.failure(NoSuchElementException(exerciseId)) }
-            catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
-        }
-    }
-    val shape = RoundedCornerShape(percent = if (thumbnail) 24 else 8)
-    when (val r = figure) {
-        null -> Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f)))
-        else -> r.getOrNull()?.let { t ->
-            Canvas(modifier.clip(shape).background(Color(t.background)).semantics { contentDescription = t.descriptionFr }) {
-                drawIntoCanvas { t.ops.draw(it.nativeCanvas, size.width, size.height) }
-            }
-        } ?: fallback()
-    }
-}
-
 internal fun Offset.vec() = Vec(x, y)
 internal fun SketchPose.points() = SketchPoints(head.vec(), shoulder.vec(), hip.vec(), elbow.vec(), hand.vec(), knee.vec(), foot.vec(),
     otherElbow.vec(), otherHand.vec(), otherKnee.vec(), otherFoot.vec())

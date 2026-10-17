@@ -1,0 +1,42 @@
+{
+  "id": "hip_hinge",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 4,
+        "knee": 10,
+        "ankle": 6,
+        "shoulder": -25,
+        "elbow": 105
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 50,
+      "neck": -6,
+      "near": {
+        "hip": 78,
+        "knee": 30,
+        "ankle": 6,
+        "shoulder": -12,
+        "elbow": 110
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ debout genoux souples, mains sur les plis des hanches ; Geste : hanches reculées, buste incliné dos droit, tibias presque verticaux."
+}

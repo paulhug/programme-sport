@@ -109,6 +109,7 @@ class ExperienceConvergenceJourneyTest {
             listOf(a,a.copy(lat=45.01,elevation=1020.0)),1110.0,null,null,mode=com.programmesport.RunMode.TRAIL,computedAt=1,imported=true,closed=false)
         compose.openProductDestination("routes")
         compose.runOnIdle { vm.routeController.showSaved(route) }
+        openOutdoorPlannerForTest(compose)
         compose.onNodeWithTag("outdoor-track-route").performScrollTo().performClick()
         waitTag("outing")
         compose.onNodeWithTag("nav-training").assertDoesNotExist()

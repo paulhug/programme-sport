@@ -26,7 +26,10 @@ class SecurityAudit027IntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     /** Voir UiJourneyTest.openFromMore : « Carte » n'est plus un onglet depuis la 0.34. */
-    private fun openSurface(id: String) { compose.openProductDestination(id) }
+    private fun openSurface(id: String) {
+        compose.openProductDestination(id)
+        if (id == "routes") openOutdoorPlannerForTest(compose)
+    }
 
     @Test fun aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]

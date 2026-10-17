@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
         input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
     }
+    val roadmapGoals=remember(activeGoals,focusedGoalIds) { coachRoadmapGoals(activeGoals,focusedGoalIds) }
     val matchingGoals=remember(state.goals,search,statusFilter,sort) {
         val filtered=state.goals.filter { (statusFilter=="all" || it.status.name==statusFilter) && it.name.contains(search.trim(),ignoreCase=true) }
         if(sort=="deadline") filtered.sortedWith(compareBy<Goal> {it.deadline ?: Long.MAX_VALUE}.thenBy {it.name}.thenBy {it.id})
@@ -112,12 +114,13 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             label={Text("$kind · ${goal.name}")},
                             modifier=Modifier.heightIn(min=48.dp).semantics { stateDescription=if(goal.id in focusedGoalIds) "Objectif suivi" else "Objectif non suivi" },
                         )
+                        TextButton({ managing = goal.id }, Modifier.testTag("coach-goal-manage-${goal.id}")) { Text("Gérer ${goal.name}") }
                     }
                     Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
-                    if(activeGoals.isNotEmpty()) {
-                        WideButton("Feuille de route adaptative : ${activeGoals.first().name}") { activeGoalRoadmapId = activeGoals.first().id }
-                    } else {
-                        WideButton("Créer mon premier objectif") { section = "goals" }
+                    if(roadmapGoals.isEmpty()) {
+                        WideButton(if (activeGoals.isEmpty()) "Créer mon premier objectif" else "Choisir l'objectif à ouvrir") { section = "goals" }
+                    } else roadmapGoals.forEach { goal ->
+                        WideButton("Feuille de route : ${goal.name}", modifier = Modifier.testTag("coach-roadmap-${goal.id}")) { activeGoalRoadmapId = goal.id }
                     }
                 }
                 if(state.settings.interfaceLevel=="expert") Panel("Traçabilité de l’analyse") {

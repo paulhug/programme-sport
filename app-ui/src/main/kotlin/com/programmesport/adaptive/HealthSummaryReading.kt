@@ -28,7 +28,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     fun refused()=HealthSummaryRead(emptyList(),emptyList(),true,range,resolution)
     if(Duration.between(range.from,range.until)>Duration.ofDays(36600))return@withContext refused()
     val reader=currentCoroutineContext()
-    suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes) {reader.ensureActive()}}
+    suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes,progress) {reader.ensureActive()}}
     val receipt=stamp() ?: return@withContext refused()
     val search=query?.take(200)
     val cacheKey="summary:$range:$zone:$resolution:$search:$receipt"
@@ -54,7 +54,9 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
             ensureActive()
             val page=withContext(Dispatchers.IO) {data.overviewPage(range.from,range.until,cursor)}
             scanned+=page.scanned
-            if(scanned>2_000_000)return@withContext refused()
+            // Pages are released. Only bucket statistics stay. The ceiling still discards an
+            // unfinished scan; it is not a reason to stop a multi-year fold that can finish.
+            if(scanned>50_000_000)return@withContext refused()
             for(record in page.records) {
                 ensureActive()
                 if(record.navigationIssue!=null || !HealthTimeAudit.inspect(record.raw).coherent)return@withContext refused()

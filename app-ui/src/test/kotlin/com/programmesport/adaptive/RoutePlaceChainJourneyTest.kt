@@ -86,7 +86,8 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("place-on-map").performScrollTo().performClick()
         compose.onNodeWithText("Touchez la carte pour placer", substring = true).assertExists()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
-        compose.onNodeWithTag("place-cancel").performScrollTo().performClick()
+        compose.onNodeWithText("Annuler", substring=false).performClick()
+        compose.onNodeWithTag("place-cancel").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         assertTrue(runBlocking { app.repo.current() }.none { it.kind in setOf("route", "activity", "session") })
     }
@@ -121,6 +122,7 @@ class RoutePlaceChainJourneyTest {
         }
         val routeController = controller!!
         compose.setContent { MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}, routeController) } } }
+        openOutdoorPlannerForTest(compose)
     }
 
     private fun feature(name: String, city: String, lon: Double, lat: Double, type: String, kind: String, category: String?): String {

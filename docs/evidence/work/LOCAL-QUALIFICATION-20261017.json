@@ -1,0 +1,102 @@
+{
+  "modules": {
+    "domain-model": [
+      96,
+      0,
+      0,
+      0
+    ],
+    "engine-core": [
+      1168,
+      0,
+      0,
+      0
+    ],
+    "content": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "experience-2027": [
+      232,
+      0,
+      0,
+      0
+    ],
+    "exercise-visual-2027": [
+      63,
+      0,
+      0,
+      0
+    ],
+    "editorial-2027": [
+      40,
+      0,
+      0,
+      0
+    ],
+    "connectors": [
+      148,
+      0,
+      0,
+      0
+    ],
+    "data-local": [
+      35,
+      0,
+      0,
+      0
+    ]
+  },
+  "app_full_first": [
+    1359,
+    18,
+    0,
+    2
+  ],
+  "app_replay": [
+    97,
+    0,
+    0,
+    0
+  ],
+  "app_consolidated_by_class": [
+    1359,
+    0,
+    0,
+    2
+  ],
+  "replayed_classes": [
+    "com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest",
+    "com.programmesport.adaptive.OutdoorMapFirstHostTest",
+    "com.programmesport.adaptive.AnatomyMediaV2Test",
+    "com.programmesport.adaptive.NavigationRoutesTest",
+    "com.programmesport.adaptive.SketchFigure2027JourneyTest",
+    "com.programmesport.adaptive.UiJourneyTest",
+    "com.programmesport.adaptive.OutdoorMapLocationTest",
+    "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+    "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+    "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest"
+  ],
+  "proof_level": "JVM and Robolectric; no instrumented or Galaxy claim",
+  "consolidation": "Full app first pass plus complete class replacements from 97-test replay; separate full suites for other modules",
+  "counts_order": [
+    "tests",
+    "failures",
+    "errors",
+    "skipped"
+  ],
+  "optional_capture_skips": [
+    "AUDIT_DIR absent",
+    "CAPTURES_DIR absent"
+  ],
+  "claude_graphical_blobs_checked": 37,
+  "claude_graphical_blob_differences": 0,
+  "lint_preview": {
+    "Warning": 47,
+    "Hint": 3
+  },
+  "replay_gradle_result": "BUILD SUCCESSFUL in 7m 54s"
+}

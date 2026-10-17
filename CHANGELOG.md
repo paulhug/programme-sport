@@ -1,5 +1,11 @@
 # Changements
 
+## 17 octobre 2026 — candidate Preview 0.48.0 / code 58
+
+Lot consolidé Work, PR #90 : socle #88 (dont #84/#87) et raccord final #86, Sport 47B avec types de séance et matériel ponctuel, demande Assistant sans mot imposé, charges inconnues conservées, registre Claude L-CL-22 et retraits respectés jusque dans les fiches 3D, vraie carte Outdoor plein écran avec commandes raccordées et départ retenu, estimation de durée Grok sans extrapolation de plat en montagne.
+
+Qualification locale : 3 144 tests distincts après reprise de 97 tests, zéro échec/erreur résiduel, deux captures optionnelles ignorées ; lint Preview zéro erreur, 47 avertissements et 3 hints. Aucun test instrumenté ou Galaxy nouveau, aucune acceptation acquise. La construction/signature reste conditionnée au gate complet historique sur Samsung, même SHA et clé Preview existante. Pas de Release publique. `osm-topology-lab`, enregistrement G47 et rattrapage Santé #91 restent hors périmètre. [Preuves et limites](docs/evidence/work/CONVERGENCE-PREVIEW-20261017.md).
+
 ## 8 octobre 2026 — APK Run57 récupéré et octets vérifiés, recette Galaxy ouverte
 
 Reprise depuis le HEAD distant **`b33b9101cad20cc7fcf9215ad07aa4488eff4c30`**.

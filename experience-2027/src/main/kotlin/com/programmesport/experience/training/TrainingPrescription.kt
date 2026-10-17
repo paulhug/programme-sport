@@ -65,7 +65,7 @@ enum class PrescriptionIssue(val messageFr: String) {
 
 object Prescriptions {
     private val LOADED = setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE,
-        LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS)
+        LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS, LoadKind.EQUIPMENT_UNKNOWN)
 
     fun of(step: Step, exercise: Exercise?): Prescription {
         val issues = ArrayList<PrescriptionIssue>(2)
@@ -101,6 +101,7 @@ object Prescriptions {
     }
 
     fun loadFr(load: Load): String = when (load.kind) {
+        LoadKind.EQUIPMENT_UNKNOWN -> "Charge inconnue · à saisir après réalisation"
         LoadKind.BODYWEIGHT -> "Poids du corps"
         LoadKind.BAND -> "Élastique ${load.band ?: "non précisé"}"
         LoadKind.BAR_TOTAL -> load.kg?.let { "${kg(it)} au total, barre comprise" } ?: "Charge totale à choisir, barre comprise"
@@ -116,10 +117,11 @@ object Prescriptions {
      * « 57,5 kg » + « au total, barre comprise » ; le poids du corps n'a pas de chiffre.
      */
     fun loadParts(load: Load): Pair<String, String?> = when (load.kind) {
+        LoadKind.EQUIPMENT_UNKNOWN -> "Inconnue" to "équipement à identifier"
         LoadKind.BODYWEIGHT -> "Poids du corps" to null
         LoadKind.BAND -> "Élastique" to (load.band ?: "non précisé")
         LoadKind.BAR_TOTAL -> (load.kg?.let(::kg) ?: "À choisir") to "au total, barre comprise"
-        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to load.kg?.let { "${kg(it)} par main" }
+        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to (load.kg?.let { "${kg(it)} par main" } ?: "par main, un seul haltère")
         LoadKind.OBJECT -> (load.kg?.let(::kg) ?: "À choisir") to null
         LoadKind.MACHINE -> (load.kg?.let(::kg) ?: "À choisir") to "affichés sur la machine"
         LoadKind.ADDED_UNKNOWN_TARE -> (load.kg?.let(::kg) ?: "À choisir") to "ajoutés, tare inconnue"
