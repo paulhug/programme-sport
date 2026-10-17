@@ -3,10 +3,10 @@
   "setting": "mat",
   "frames": [
     {
-      "trunk": -76,
-      "neck": 30,
+      "trunk": -84,
+      "neck": 34,
       "near": {
-        "hip": 38,
+        "hip": 30,
         "knee": 0,
         "ankle": -60,
         "shoulder": 170,
@@ -18,10 +18,10 @@
       "flatHands": true
     },
     {
-      "trunk": -90,
-      "neck": 32,
+      "trunk": -99,
+      "neck": 34,
       "near": {
-        "hip": 38,
+        "hip": 30,
         "knee": 0,
         "ankle": -60,
         "shoulder": 170,
@@ -38,5 +38,5 @@
     1,
     0
   ],
-  "noteFr": "Départ en forme de cuillère tenue, bas du dos au tapis, omoplates décollées, bras au-dessus de la tête et jambes allongées levées ; Geste : tout le corps roule d'un bloc vers l'arrière le long du dos, épaules plus basses et pieds plus hauts, la forme ne change pas ; Retour : roulé inverse jusqu'à la cuillère de départ."
+  "noteFr": "Départ : forme en cuillère tenue, appui au tapis sous le bassin (sacrum), omoplates et tête décollées menton rentré, bras tendus au-dessus de la tête près des oreilles, jambes tendues levées pointes tendues ; Geste : tout le corps bascule d'un bloc vers l'arrière, l'appui roule le long du dos jusqu'au haut du dos, bassin décollé et pieds plus hauts, tête et bras toujours décollés, angles inchangés sans coup de jambes ; Retour : roulé inverse jusqu'à la cuillère de départ."
 }
