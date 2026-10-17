@@ -68,6 +68,11 @@ relus sur les cinq guides :
 
 Hors des limites, une spec est **refusée**, jamais corrigée en silence.
 
+**Écart hors du plan** (`upperArmOut`, `forearmOut`, `thighOut`, `shankOut`, de 0 à 80°) : un segment qui sort du plan
+du profil paraît plus court (cos de l'écart). C'est le cas d'un bras écarté pour une prise large sur le dos, des
+coudes ouverts d'un développé ou d'une cuisse ouverte. L'os ne s'allonge jamais ; la revue vérifie que l'écart déclaré
+est celui du geste. `supinated` (dans l'image) retourne le poing pour une prise en supination.
+
 **Appuis** (`contacts`) : `near_foot` (pied à plat), `near_toes`, `near_heel`, `near_knee`, `near_hand`,
 `near_forearm`, `seat`, `back`, `upper_back`, `lower_back`, `chest`, `head`, `wall_hands`, `hands` (la prise).
 Chaque appui existe aussi côté `far_`.
@@ -80,15 +85,23 @@ Chaque appui existe aussi côté `far_`.
 | --- | --- |
 | `barbell` (disques de 45 cm), `ez_bar` | `hands`, `back` (≈ 6 cm sous C7), `front_rack`, `hips` (pli de hanche), `chest` |
 | `dumbbell` | un haltère par main ; `grip` : `pronated` ou `supinated` (vu en bout), `neutral` (vu de côté) |
-| `kettlebell` | la boule prolonge l'axe de la main |
+| `kettlebell` | la boule prolonge l'axe de la main ; `pendulum` : elle pend à la verticale dans les images immobiles |
 | `medball` | contre la poitrine |
+
+`atByFrame` (`{"1": "hands"}`) change la place d'un objet d'une image à l'autre (barre des épaules aux mains). Un
+objet posé au sol (`onFloor`) ne compte pas dans le centre de masse.
 
 **Supports** (`supports`) :
 - `bench` : 43 cm ; `across` = vu en travers.
 - `incline_bench` : `angle` du dossier.
 - `box` : `height`.
 - `pullbar` : barre fixe murale, comme le guide des tractions.
-- `rings`, `dip_bars`, `low_bar`.
+- `rings` :
+  - suspendu, sangles verticales ;
+  - pieds au sol (tirage), l'anneau suit la main et la sangle pivote autour de son ancrage : sa longueur ne doit pas
+    changer d'une image à l'autre (contrôle `STRAP`).
+- `dip_bars`, `low_bar`.
+- `height` : hauteur d'une barre au-dessus du sol (barres parallèles, barre fixe), ou de l'ancrage des anneaux.
 
 Un support est placé par la première image qui l'utilise : `anchor` = `center` (centré sous l'appui) ou `beyond` (part
 de l'appui, à l'opposé des hanches), plus un `offset` éventuel. Une barre de suspension est placée par l'image debout
@@ -113,8 +126,10 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
   - `over` (aplomb horizontal de deux points) ;
   - `above` (hauteur d'un point sur un autre) ;
   - `gap` (distance).
-- Points nommés : `hip`, `shoulder`, `neck_base`, `head`, `chin`, `head_top`, `com`, `midfoot`, `near_knee`,
-  `near_ankle`, `near_elbow`, `near_wrist`, `near_hand`, un objet tenu, un support.
+- Points nommés : `hip`, `shoulder`, `neck_base`, `head`, `chin`, `head_top`, `chest`, `com`, `midfoot`, `near_toe`,
+  `near_heel`, `near_knee`, `near_ankle`, `near_elbow`, `near_wrist`, `near_hand`, `floor`, un objet tenu, un support.
+- `signed` (pour `over`) : écart signé, positif quand le sujet est devant la référence.
+- Le rapport donne la valeur de chaque contrôle, réussi ou non.
 - La revue vérifie que le contrôle dit bien la consigne qu'il cite.
 
 **Familles** (`extends`) : la spec enfant reprend la parente (`family/<nom>` pour `poses2027/families/<nom>.json`, ou
@@ -127,9 +142,10 @@ l'id d'une autre posture) et n'écrit que ses différences. Les objets sont fusi
 | --- | --- |
 | Limites articulaires | un angle hors des limites humaines |
 | Appuis | un appui déclaré qui flotte (> 2 cm), une prise hors de sa barre (> 4 cm), un appui hors de son support |
-| Pénétrations | le corps sous le sol ; le tronc ou la tête dans un banc, une caisse ou un dossier (et les jambes dans une caisse ou un banc en travers) ; la tête ou le tronc dans une barre fixe |
+| Pénétrations | le corps sous le sol ; le tronc ou la tête dans un banc (ou dessous), une caisse ou un dossier (et les jambes dans une caisse ou un banc en travers) ; la tête ou le tronc dans une barre fixe ou une barre basse (les barres parallèles et les anneaux sont de côté) |
+| Glissement | mains tenues à une barre, un pied au sol qui glisse depuis l'image précédente |
 | Objets tenus | les deux mains pas sur la même barre ; une barre portée par le corps sans les mains ; une barre ou un médecine-ball qui traverse le tronc, la tête, les cuisses ou les jambes ; disque, haltère ou kettlebell sous le sol ; objet « au sol » qui ne le touche pas |
-| Équilibre (image immobile) | le centre de masse, charge comprise (masses de Winter, charges nominales), tombe à plus de ≈ 6 cm hors de l'appui ; suspendu, il est à plus de ≈ 6 cm de l'aplomb de la prise. Exception : allongé sur le tronc seul, on ne tombe pas, et le tronc rigide ne s'enroule pas. |
+| Équilibre (image immobile) | le centre de masse, charge comprise (masses de Winter, charges nominales), tombe à plus de ≈ 6 cm hors de l'appui ; suspendu, il est à plus de ≈ 6 cm de l'aplomb de la prise ; mains à une barre et pieds au sol, il n'est pas entre les deux appuis. Exception : allongé sur le tronc seul, on ne tombe pas, et le tronc rigide ne s'enroule pas. |
 | Consignes déclarées | la valeur sort de ses bornes |
 | Spec | un matériel, un support, un appui ou un contrôle inconnu ; un appui sur un support non déclaré |
 

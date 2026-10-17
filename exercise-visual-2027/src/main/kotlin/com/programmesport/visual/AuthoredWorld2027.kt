@@ -45,6 +45,10 @@ data class HeldSpec(
     val onFloor: List<Int> = emptyList(),
     /** Barre posée sur le corps : les mains la tiennent (contrôlé). */
     val handsOn: Boolean = true,
+    /** Position par image quand l'objet change de place (barre des épaules aux mains) : { "indice": "hands" }. */
+    val atByFrame: Map<String, String> = emptyMap(),
+    /** Kettlebell : l'anse pivote dans la main, la boule pend à la verticale dans les images immobiles. */
+    val pendulum: Boolean = false,
 )
 
 /** Ce qui porte le corps, en plus du sol et du mur. */
@@ -82,23 +86,29 @@ data class CheckSpec(
     val reference: String? = null,
     val min: Float? = null,
     val max: Float? = null,
+    /** over : écart signé (+ le sujet devant la référence, du côté où regarde le personnage). */
+    val signed: Boolean = false,
 )
 
 /** Un objet tenu, placé dans une image. */
-data class HeldPlacement(val kind: String, val center: Vec, val angle: Float, val far: Boolean, val grip: String) {
+data class HeldPlacement(val kind: String, val center: Vec, val angle: Float, val far: Boolean, val grip: String,
+                         /** Posé au sol dans cette image : il ne pèse pas sur le corps. */
+                         val resting: Boolean = false) {
     val radius get() = AuthoredWorld2027.radius(kind, grip, angle)
 }
 
 /** Un support placé (le même pour toutes les images). */
 data class SupportPlacement(val kind: String, val x0: Float, val x1: Float, val top: Float, val point: Vec? = null, val angle: Float = 0f,
-                            val across: Boolean = false) {
+                            val across: Boolean = false,
+                            /** Anneaux à sangles inclinées (pieds au sol) : [point] est l'ancrage, la sangle a cette longueur. */
+                            val strap: Float? = null) {
     /** Banc incliné : pied du dossier (arrière de l'assise) et direction du dossier. */
     val backrestFoot get() = Vec(x0, top)
     val backrestDir get() = Vec.dir(deg(-180f + angle))
 }
 
-/** Le monde d'une planche : supports placés, objets tenus par image. */
-data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>) {
+/** Le monde d'une planche : supports placés, objets tenus par image, anneau tenu par image (sangles inclinées). */
+data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList()) {
     fun support(kind: String) = supports.firstOrNull { it.kind == kind }
     companion object { val EMPTY = AuthoredWorld(emptyList(), emptyList()) }
 }
@@ -110,6 +120,8 @@ object AuthoredWorld2027 {
     /** Les barres « en suspension » : leur hauteur laisse les pieds au-dessus du sol (≈ 12 cm au plus bas). */
     val HANGING = setOf("pullbar", "rings", "dip_bars")
     const val HANG_CLEARANCE = 60f
+    /** Ancrage des sangles d'anneaux au-dessus du sol (≈ 2,2 m), quand aucune hauteur n'est déclarée. */
+    const val RING_ANCHOR = 1150f
     const val BENCH_LENGTH = 620f
     const val BENCH_ACROSS = 160f
     const val BOX_WIDTH = 300f
@@ -174,8 +186,11 @@ object AuthoredWorld2027 {
     // ---------------------------------------------------------------- objets tenus
 
     fun place(spec: AuthoredSpec, p: Pose, frame: Int): List<HeldPlacement> = spec.held.flatMap { h ->
-        fun handAxis(s: Near) = p.hand.getValue(s)
-        when (h.at) {
+        val resting = frame in h.onFloor
+        val still = spec.frames.getOrNull(frame)?.dynamic != true
+        fun handAxis(s: Near) = if (h.kind == "kettlebell" && h.pendulum && still) deg(90f) else p.hand.getValue(s)
+        val at = h.atByFrame[frame.toString()] ?: h.at
+        when (at) {
             "hands", "near_hand", "far_hand" -> {
                 val sides = when {
                     h.at == "near_hand" -> listOf(Near.NEAR)
@@ -186,19 +201,19 @@ object AuthoredWorld2027 {
                 sides.map { s ->
                     val g = grip(p, s)
                     when (h.kind) {
-                        // Kettlebell : la boule prolonge l'axe de la main (pendue bras tendus, au bout du bras en élan).
-                        "kettlebell" -> HeldPlacement(h.kind, g + Vec.dir(handAxis(s)) * KB_REACH, handAxis(s), s == Near.FAR, h.grip)
+                        // Kettlebell : la boule prolonge l'axe de la main (au bout du bras en élan), ou pend à la verticale.
+                        "kettlebell" -> HeldPlacement(h.kind, g + Vec.dir(handAxis(s)) * KB_REACH, handAxis(s), s == Near.FAR, h.grip, resting)
                         // Haltère en prise neutre : manche perpendiculaire à l'axe de la main, dans le plan du profil.
-                        "dumbbell" -> HeldPlacement(h.kind, g, handAxis(s) + deg(90f), s == Near.FAR, h.grip)
-                        else -> HeldPlacement(h.kind, g, 0f, s == Near.FAR, h.grip)
+                        "dumbbell" -> HeldPlacement(h.kind, g, handAxis(s) + deg(90f), s == Near.FAR, h.grip, resting)
+                        else -> HeldPlacement(h.kind, g, 0f, s == Near.FAR, h.grip, resting)
                     }
                 }
             }
-            "back" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = true, r = Equipment2027.BAR_R), 0f, false, h.grip))
-            "front_rack" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = false, r = Equipment2027.BAR_R), 0f, false, h.grip))
-            "hips" -> listOf(HeldPlacement(h.kind, hipCrease(p, Equipment2027.BAR_R), 0f, false, h.grip))
-            "chest" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.72f, back = false, r = radius(h.kind, h.grip, 0f)), 0f, false, h.grip))
-            else -> error("held.at inconnu : ${h.at}")
+            "back" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = true, r = Equipment2027.BAR_R), 0f, false, h.grip, resting))
+            "front_rack" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = false, r = Equipment2027.BAR_R), 0f, false, h.grip, resting))
+            "hips" -> listOf(HeldPlacement(h.kind, hipCrease(p, Equipment2027.BAR_R), 0f, false, h.grip, resting))
+            "chest" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.72f, back = false, r = radius(h.kind, h.grip, 0f)), 0f, false, h.grip, resting))
+            else -> error("held.at inconnu : $at")
         }
     }
 
@@ -242,7 +257,7 @@ object AuthoredWorld2027 {
             parts += (p.knee(s) + (p.ankle(s) - p.knee(s)) * 0.433f) to 0.0465f
             parts += (p.ankle(s) + Vec.dir(p.foot.getValue(s)) * 40f) to 0.0145f
         }
-        held.forEach { h -> parts += h.center to (LOAD_KG[h.kind] ?: 0f) / BODY_KG }
+        held.filter { !it.resting }.forEach { h -> parts += h.center to (LOAD_KG[h.kind] ?: 0f) / BODY_KG }
         val m = parts.sumOf { it.second.toDouble() }.toFloat()
         return Vec(parts.sumOf { (it.first.x * it.second).toDouble() }.toFloat() / m, parts.sumOf { (it.first.y * it.second).toDouble() }.toFloat() / m)
     }
@@ -296,6 +311,11 @@ object AuthoredWorld2027 {
             "head_top" -> headPoint(p, Vec(4f, 108f))
             "com" -> centerOfMass(p, held)
             "midfoot", "near_midfoot" -> midfoot(p, Near.NEAR)
+            // Le sol (pour une hauteur : « genou arrière près du sol »), la pointe et le talon d'un pied, la poitrine.
+            "floor" -> Vec(p.hip.x, AuthoredPose2027.FLOOR_Y)
+            "near_toe", "far_toe" -> AuthoredPose2027.outline(p, if (name.startsWith("far")) "far_foot" else "near_foot").maxBy { it.x * p.facing }
+            "near_heel", "far_heel" -> AuthoredPose2027.outline(p, if (name.startsWith("far")) "far_foot" else "near_foot").minBy { it.x * p.facing }
+            "chest" -> onTorso(p, 0.75f, back = false, r = 0f)
             "far_midfoot" -> midfoot(p, Near.FAR)
             "near_knee", "far_knee" -> p.knee(side(name))
             "near_ankle", "far_ankle" -> p.ankle(side(name))

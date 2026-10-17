@@ -97,7 +97,7 @@ object EquipmentKit2027 {
     }
 
     /** Un support, côté derrière le corps ([front] = false) ou devant ([front] = true). */
-    fun support(sp: SupportPlacement, front: Boolean, frameTop: Float, c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
+    fun support(sp: SupportPlacement, front: Boolean, frameTop: Float, c: Equipment2027.Colors, ops: MutableList<DrawOp>, ring: Vec? = null, alpha: Float = 1f) {
         val floorY = AuthoredPose2027.FLOOR_Y
         when (sp.kind) {
             "bench" -> if (!front) { if (sp.across) benchAcross(sp, floorY, c, ops) else Equipment2027.bench(floorY, sp.x0, sp.x1, c, ops) }
@@ -105,12 +105,19 @@ object EquipmentKit2027 {
             "incline_bench" -> if (!front) inclineBench(sp, floorY, c, ops)
             // Barre fixe murale vue de bout, comme le guide des tractions admis en L-CL-23 : potence vers le mur devant soi.
             "pullbar" -> sp.point?.let { b -> if (!front) Equipment2027.pullUpBar(b, c, ops) else Equipment2027.pullUpBarEnd(b, c, 1f, ops) }
-            "rings" -> sp.point?.let { g ->
-                val rr = 58f; val center = g + Vec(0f, -(rr - 8f))
-                if (!front) ops += DrawOp.FillPath(rect(g.x - 9f, frameTop, g.x + 9f, center.y - rr + 4f), Fill.Solid(c.pad.second), 0.9f)
-                else {
-                    ops += DrawOp.StrokePath(Smooth.circle(center, rr - 8f), c.plate.second, 14f, 0.55f)
-                    ops += DrawOp.StrokePath(Smooth.circle(center, rr - 8f), c.rim, 1.2f, 0.8f)
+            "rings" -> sp.point?.let { p0 ->
+                val rr = 58f
+                // Sangle inclinée (ancrage fixe, l'anneau suit la main) ou verticale (suspendu, l'anneau ne bouge pas).
+                val grip = if (sp.strap != null) ring ?: return@let else p0
+                val anchor = if (sp.strap != null) p0 else Vec(p0.x, frameTop)
+                val up = (anchor - grip).let { it * (1f / it.length) }
+                val center = grip + up * (rr - 8f)
+                if (!front) {
+                    val top = center + up * (rr - 4f); val n = up.rot(deg(90f)) * 9f
+                    ops += DrawOp.FillPath(Smooth.polygon(listOf(anchor - n, anchor + n, top + n, top - n)), Fill.Solid(c.pad.second), 0.9f * alpha)
+                } else {
+                    ops += DrawOp.StrokePath(Smooth.circle(center, rr - 8f), c.plate.second, 14f, 0.55f * alpha)
+                    ops += DrawOp.StrokePath(Smooth.circle(center, rr - 8f), c.rim, 1.2f, 0.8f * alpha)
                 }
             }
             "dip_bars" -> sp.point?.let { g ->

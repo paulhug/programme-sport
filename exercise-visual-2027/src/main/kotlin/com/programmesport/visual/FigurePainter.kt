@@ -202,7 +202,8 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
 
     private fun hand(pose: Pose, s: Near, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>) {
         val axis = Vec.dir(pose.hand.getValue(s))
-        val down = axis.rot(deg(90f) * pose.facing)
+        // Supination : le poing est retourné autour de son axe (pouce et jointures de l'autre côté de la barre).
+        val down = axis.rot(deg(90f) * pose.facing * (if (pose.supinated && pose.grip == Pose.Grip.FIST) -1 else 1))
         val (shape, details) = if (pose.grip == Pose.Grip.FIST) ProfileBody.FIST to ProfileBody.FIST_DETAILS else ProfileBody.FLAT to ProfileBody.FLAT_DETAILS
         val at = pose.wrist(s)
         skin(Smooth.closed(ProfileBody.map(shape, at, axis, down)), far, style, ops, details.map { ProfileBody.map(it, at, axis, down) })

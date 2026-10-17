@@ -44,6 +44,8 @@ object AuthoredPreviews {
                 report.append("{\"id\":\"$id\",\"steps\":$steps,\"issues\":[")
                 report.append(figure.issues.joinToString(",") { "{\"frame\":${it.frame},\"code\":\"${it.code}\",\"blocking\":${it.blocking},\"detail\":\"${AnatomySvg2027.escape(it.detailFr)}\"}" })
                 val trunks = AuthoredPose2027.solvedTrunks(spec)
+                report.append("],\"checks\":[")
+                report.append(AuthoredChecks2027.measures(figure).joinToString(",") { (ch, i, v) -> "{\"frame\":$i,\"cue\":\"${AnatomySvg2027.escape(ch.cueFr)}\",\"kind\":\"${ch.kind}\",\"value\":${v ?: "null"},\"min\":${ch.min ?: "null"},\"max\":${ch.max ?: "null"}}" })
                 report.append("],\"frames\":[")
                 report.append(figure.poses.mapIndexed { i, p ->
                     val k = Near.entries.joinToString(",") { s -> "\"knee_${s.name.lowercase()}\":${p.jointAngle(Joint.KNEE, s).toInt()},\"elbow_${s.name.lowercase()}\":${p.jointAngle(Joint.ELBOW, s).toInt()}" }
@@ -56,7 +58,9 @@ object AuthoredPreviews {
                 }
                 // Angles libres résolus : la spec à livrer, en angles explicites (aucune résolution dans l'app).
                 if (spec.frames.any { it.free.isNotEmpty() || it.solveTrunk } || spec.family != null) File(dir, "solved.json").writeText(AuthoredSolved.write(resolved, figure))
-                println("$id : ${steps} étapes, ${figure.issues.size} écart(s), tronc ${trunks.joinToString(" / ") { "${it}°" }}" + freeFr + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
+                val checksFr = AuthoredChecks2027.measures(figure).joinToString("") { (ch, i, v) ->
+                    "\n  ✓ image $i « ${ch.cueFr} » ${ch.kind} ${ch.subject}${ch.reference?.let { "/$it" } ?: ""} = ${v?.let { "%.1f".format(it) } ?: "non mesurable"} (bornes ${ch.min ?: "−∞"} ; ${ch.max ?: "+∞"})" }
+                println("$id : ${steps} étapes, ${figure.issues.size} écart(s), tronc ${trunks.joinToString(" / ") { "${it}°" }}" + freeFr + checksFr + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
             } catch (e: Exception) {
                 report.setLength(0)
                 report.append("{\"id\":\"$id\",\"error\":\"${AnatomySvg2027.escape(e.message ?: e.toString())}\"}")

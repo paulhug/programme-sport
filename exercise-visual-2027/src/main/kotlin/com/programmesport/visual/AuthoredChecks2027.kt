@@ -72,8 +72,10 @@ object AuthoredChecks2027 {
             val body = if (sp.kind == "box" || sp.across) core + legs else core
             when (sp.kind) {
                 "bench", "box", "incline_bench" -> {
-                    val bottom = if (sp.kind == "box") AuthoredPose2027.FLOOR_Y else sp.top + 56f
-                    val inside = body.filter { it.x > sp.x0 + PEN && it.x < sp.x1 - PEN && it.y > sp.top + PEN && it.y < bottom }
+                    // Le coussin d'un banc (≈ 11 cm) arrête les jambes à cheval ; le tronc et la tête ne passent pas non plus dessous.
+                    val pad = sp.top + 56f
+                    val inside = body.filter { q -> q.x > sp.x0 + PEN && q.x < sp.x1 - PEN && q.y > sp.top + PEN &&
+                        q.y < (if (sp.kind == "box" || q in core) AuthoredPose2027.FLOOR_Y else pad) }
                     if (inside.isNotEmpty()) add(PoseIssue(i, "PENETRATION", "le corps entre de ${(inside.maxOf { it.y } - sp.top).toInt()} unités dans ${sp.kind}", true, inside.maxOf { it.y } - sp.top))
                     if (sp.kind == "incline_bench") {
                         val n = sp.backrestDir.rot(deg(90f)); val len = AuthoredWorld2027.INCLINE_BACK
@@ -84,12 +86,15 @@ object AuthoredChecks2027 {
                         if (behind.isNotEmpty()) add(PoseIssue(i, "PENETRATION", "le dos traverse le dossier", true, 20f))
                     }
                 }
-                else -> sp.point?.let { b ->
+                // Barre fixe et barre basse passent au milieu du corps ; barres parallèles et anneaux sont de côté (de profil, les
+                // mains à leur hauteur se superposent au tronc sans le traverser).
+                "pullbar", "low_bar" -> sp.point?.let { b ->
                     AuthoredWorld2027.midlineParts(p).filterKeys { it in setOf("tronc", "tête", "cou") }.forEach { (name, outline) ->
                         val depth = 10f - AuthoredWorld2027.signedDistance(b, outline)
                         if (depth > PEN) add(PoseIssue(i, "BAR_COLLISION", "${sp.kind} : $name traverse la barre de ${depth.toInt()} unités", true, depth - PEN))
                     }
                 }
+                else -> {}
             }
         }
     }
@@ -104,8 +109,17 @@ object AuthoredChecks2027 {
         val com = AuthoredWorld2027.centerOfMass(p, held)
         val bars = contacts.filter { it.target in AuthoredWorld2027.BARS }
         if (bars.isNotEmpty()) {
-            if (bars.size != contacts.size) return null // barre et sol (rangée inversée) : appui à deux, indéterminé
             val g = AuthoredWorld2027.grip(p, Near.NEAR)
+            if (bars.size != contacts.size) {
+                // Appui à deux (mains à la barre, talons au sol) : les deux portent seulement si le centre de masse tombe entre
+                // la prise et l'appui au sol ; au-delà, l'un des deux tirerait vers le bas.
+                val floor = contacts.filter { it.target !in AuthoredWorld2027.BARS }.flatMap { AuthoredWorld2027.points(p, it.part) }
+                val lo = minOf(g.x, floor.minOf { it.x }) - AuthoredWorld2027.BALANCE_TOLERANCE
+                val hi = maxOf(g.x, floor.maxOf { it.x }) + AuthoredWorld2027.BALANCE_TOLERANCE
+                if (com.x >= lo && com.x <= hi) return null
+                val out = if (com.x < lo) lo - com.x else com.x - hi
+                return PoseIssue(i, "BALANCE", "appui à deux : le centre de masse tombe ${out.toInt()} unités hors de l'intervalle entre la prise et l'appui au sol", true, out)
+            }
             val d = com.x - g.x
             return if (abs(d) > AuthoredWorld2027.HANG_TOLERANCE)
                 PoseIssue(i, "BALANCE", "suspendu, le centre de masse est à ${d.toInt()} unités de l'aplomb de la prise", true, abs(d) - AuthoredWorld2027.HANG_TOLERANCE) else null
@@ -124,13 +138,31 @@ object AuthoredChecks2027 {
         return PoseIssue(i, "BALANCE", "le centre de masse tombe ${(out + tol).toInt()} unités hors de l'appui ($side ; appui de ${(lo + tol).toInt()} à ${(hi - tol).toInt()}, centre de masse à ${com.x.toInt()})", true, out)
     }
 
+    /** Valeur mesurée de chaque contrôle déclaré, image par image (passé ou non) : pour le rapport et la relecture. */
+    fun measures(fig: AuthoredFigure): List<Triple<CheckSpec, Int, Float?>> = fig.spec.checks.flatMap { ch ->
+        (ch.frames ?: fig.poses.indices.toList()).filter { it in fig.poses.indices }.map { i ->
+            val held = fig.world.held.getOrElse(i) { emptyList() }
+            fun pt(n: String?) = n?.let { AuthoredWorld2027.point(it, fig.poses[i], held, fig.world.supports) }
+            val p = fig.poses[i]
+            val v = when (ch.kind) {
+                "angle" -> AuthoredWorld2027.specAngle(ch.subject, fig.solved.getOrElse(i) { fig.spec.frames[i] })
+                "vertical" -> AuthoredWorld2027.segmentAngle(ch.subject, p)?.let { AuthoredWorld2027.fromVertical(it) }
+                "over" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> if (ch.signed) (a.x - b.x) * p.facing else abs(a.x - b.x) } }
+                "above" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> b.y - a.y } }
+                "gap" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (a - b).length } }
+                else -> null
+            }
+            Triple(ch, i, v)
+        }
+    }
+
     private fun declared(ch: CheckSpec, i: Int, f: FrameSpec, p: Pose, held: List<HeldPlacement>, supports: List<SupportPlacement>): PoseIssue? {
         fun pt(n: String?) = n?.let { AuthoredWorld2027.point(it, p, held, supports) }
         fun range(v: Float) = (ch.min == null || v >= ch.min) && (ch.max == null || v <= ch.max)
         val (value, ok) = when (ch.kind) {
             "angle" -> AuthoredWorld2027.specAngle(ch.subject, f)?.let { it to range(it) }
             "vertical" -> AuthoredWorld2027.segmentAngle(ch.subject, p)?.let { AuthoredWorld2027.fromVertical(it) }?.let { it to range(it) }
-            "over" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> abs(a.x - b.x).let { it to range(it) } } }
+            "over" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (if (ch.signed) (a.x - b.x) * p.facing else abs(a.x - b.x)).let { it to range(it) } } }
             "above" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (b.y - a.y).let { it to range(it) } } }
             "gap" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (a - b).length.let { it to range(it) } } }
             else -> null

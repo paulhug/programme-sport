@@ -32,6 +32,15 @@ data class LimbSpec(
     val elbow: Float = 0f,
     /** Poignet : + paume vers l'avant-bras ; l'axe de la main suit l'avant-bras à 0. */
     val wrist: Float = 0f,
+    /**
+     * Écart hors du plan du profil (atelier L-CL-24), en degrés (0 à 80) : un bras écarté sur le côté (prise large sur
+     * le dos, coudes ouverts d'un développé), une cuisse ouverte, paraissent plus courts de profil (cos de l'écart).
+     * L'os ne s'allonge jamais ; la revue vérifie que l'écart déclaré est celui du geste.
+     */
+    val upperArmOut: Float = 0f,
+    val forearmOut: Float = 0f,
+    val thighOut: Float = 0f,
+    val shankOut: Float = 0f,
 )
 
 /** Une image : le tronc, le cou, les deux côtés, les appuis déclarés. */
@@ -60,6 +69,8 @@ data class FrameSpec(
     val solveTrunk: Boolean = false,
     /** Image en mouvement (saut, élan, réception) : l'équilibre statique n'y est pas exigé. */
     val dynamic: Boolean = false,
+    /** Prise en supination (paumes vers soi) : le poing est dessiné retourné. */
+    val supinated: Boolean = false,
     /**
      * Appui qui ne glisse pas depuis l'image précédente (par défaut le premier appui commun) ; « none » : aucun (un pas,
      * un saut : la hanche avance de [dx]).
@@ -143,11 +154,16 @@ object AuthoredPose2027 {
         ankles + sides.flatMap { (side, l) ->
             listOf("hip" to l.hip, "knee" to l.knee, "ankle" to l.ankle, "shoulder" to l.shoulder, "elbow" to l.elbow, "wrist" to l.wrist)
                 .filter { (k, v) -> v !in LIMITS.getValue(k) }
-                .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de ${LIMITS.getValue(k)}", true) }
+                .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de ${LIMITS.getValue(k)}", true) } +
+                listOf("upperArmOut" to l.upperArmOut, "forearmOut" to l.forearmOut, "thighOut" to l.thighOut, "shankOut" to l.shankOut)
+                    .filter { (_, v) -> v !in 0f..80f }.map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de 0..80", true) }
         } + (if (f.neck !in NECK_LIMIT) listOf(PoseIssue(i, "LIMIT", "neck = ${f.neck}° hors de $NECK_LIMIT", true)) else emptyList())
     }
 
     private fun rad(d: Float) = deg(d)
+
+    /** Longueur projetée d'un segment écarté du plan du profil. */
+    private fun outScale(deg: Float) = kotlin.math.cos(Math.toRadians(deg.coerceIn(0f, 80f).toDouble())).toFloat()
 
     /** Les parties en appui d'une image, quelle que soit la cible (sol, banc, caisse, barre). */
     private fun parts(f: FrameSpec) = f.contacts.map { it.substringBefore('@') }.toSet()
@@ -183,6 +199,11 @@ object AuthoredPose2027 {
             hand = mapOf(Near.NEAR to hand(near, "near"), Near.FAR to hand(far, "far")),
             grip = if (f.flatHands) Pose.Grip.FLAT else Pose.Grip.FIST,
             tucked = toes,
+            upperArmScale = mapOf(Near.NEAR to outScale(near.upperArmOut), Near.FAR to outScale(far.upperArmOut)),
+            forearmScale = mapOf(Near.NEAR to outScale(near.forearmOut), Near.FAR to outScale(far.forearmOut)),
+            thighScale = mapOf(Near.NEAR to outScale(near.thighOut), Near.FAR to outScale(far.thighOut)),
+            shankScale = mapOf(Near.NEAR to outScale(near.shankOut), Near.FAR to outScale(far.shankOut)),
+            supinated = f.supinated,
         )
     }
 
@@ -255,6 +276,8 @@ object AuthoredPose2027 {
     private fun hangingBars(spec: AuthoredSpec): Map<String, Float> = AuthoredWorld2027.HANGING.mapNotNull { kind ->
         val frames = spec.frames.filter { f -> f.contacts.any { AuthoredWorld2027.parse(it).target == kind } }
         if (frames.isEmpty()) return@mapNotNull null
+        // Hauteur déclarée (barres parallèles, barre fixe basse) : au-dessus du sol, telle quelle.
+        spec.supports.firstOrNull { it.kind == kind }?.height?.let { return@mapNotNull kind to FLOOR_Y - it }
         frames.firstOrNull { f -> f.contacts.map { AuthoredWorld2027.parse(it) }.any { it.onFloor && !it.held } }?.let { f ->
             val p = fk(f); val floor = f.contacts.map { AuthoredWorld2027.parse(it) }.filter { it.onFloor && !it.held }
             val dy = floor.minOf { c -> FLOOR_Y - AuthoredWorld2027.points(p, c.part).maxOf { it.y } }
@@ -311,7 +334,9 @@ object AuthoredPose2027 {
         fun pts(p: Pose, c: AuthoredWorld2027.Contact) = AuthoredWorld2027.points(p, c.part)
         var pose = fk(f)
         var anchoredX = false
-        if (bar != null && (supports[bar.target] != null || bar.target in hanging)) {
+        // Anneaux, pieds au sol (tirage aux anneaux) : l'anneau suit la main, la sangle pivote autour de son ancrage.
+        val swing = bar?.target == "rings" && floor.isNotEmpty()
+        if (bar != null && !swing && (supports[bar.target] != null || bar.target in hanging)) {
             // Suspendu (ou en appui sur des barres) : la prise est sur la barre, la barre ne bouge pas d'une image à l'autre.
             val g = pts(pose, bar).first()
             val at = supports[bar.target]?.point ?: Vec((prev?.hip?.x ?: 0f) + f.dx + (g.x - pose.hip.x), hanging.getValue(bar.target))
@@ -342,7 +367,17 @@ object AuthoredPose2027 {
         }
         // Premiers usages : banc, caisse, barre basse placés par cette image.
         surf.forEach { c -> if (supports[c.target] == null && fresh.none { it.kind == c.target }) fresh += surfacePlacement(c.target, spec, pts(pose, c), pose, c.part) }
-        if (bar != null && supports[bar.target] == null && fresh.none { it.kind == bar.target }) fresh += barPlacement(bar.target, pts(pose, bar).first())
+        if (bar != null && supports[bar.target] == null && fresh.none { it.kind == bar.target }) fresh += if (swing) {
+            val g = pts(pose, bar).first(); val s = spec.supports.first { it.kind == "rings" }
+            val anchor = Vec(g.x + s.offset, FLOOR_Y - (s.height ?: AuthoredWorld2027.RING_ANCHOR))
+            SupportPlacement("rings", anchor.x, anchor.x, anchor.y, point = anchor, strap = (anchor - g).length)
+        } else barPlacement(bar.target, pts(pose, bar).first())
+        // Mains à une barre fixe, pieds déjà au sol à l'image précédente : ils ne doivent pas glisser (le corps pivote).
+        if (anchoredX && prev != null && prevSpec != null) f.contacts.filter { it in prevSpec.contacts }.map { AuthoredWorld2027.parse(it) }
+            .filter { it.onFloor && !it.held }.forEach { c ->
+                val slide = abs(pts(prev, c).minOf { it.x } - pts(pose, c).minOf { it.x })
+                if (slide > CONTACT_TOLERANCE) issues += PoseIssue(i, "SLIDE", "${c.part} glisse de ${slide.toInt()} unités depuis l'image précédente", true, slide - CONTACT_TOLERANCE)
+            }
         // Écarts de chaque appui.
         var worst = 0f
         contacts.forEach { c ->
@@ -352,6 +387,11 @@ object AuthoredPose2027 {
                 c.onFloor -> {
                     val gap = FLOOR_Y - p.maxOf { it.y }; worst = maxOf(worst, gap)
                     if (gap > CONTACT_TOLERANCE) issues += PoseIssue(i, "CONTACT_GAP", "${c.part} flotte de ${gap.toInt()} unités au-dessus du sol", true, gap - CONTACT_TOLERANCE)
+                }
+                swing && c.target == "rings" -> {
+                    val sp = supports["rings"] ?: fresh.first { it.kind == "rings" }
+                    val dev = abs((p.first() - sp.point!!).length - sp.strap!!); worst = maxOf(worst, dev)
+                    if (dev > AuthoredWorld2027.GRIP_TOLERANCE) issues += PoseIssue(i, "STRAP", "la sangle devrait s'allonger de ${dev.toInt()} unités pour suivre la main", true, dev - AuthoredWorld2027.GRIP_TOLERANCE)
                 }
                 c.target in AuthoredWorld2027.BARS -> {
                     val b = (supports[c.target] ?: fresh.first { it.kind == c.target }).point!!
@@ -420,7 +460,8 @@ object AuthoredPose2027 {
         val n = spec.sequence?.size ?: spec.frames.size
         spec.sequence?.forEach { if (it !in spec.frames.indices) issues += PoseIssue(-1, "SEQUENCE", "étape vers une image absente ($it)", true) }
         if (n == 0) issues += PoseIssue(-1, "EMPTY", "aucune image", true)
-        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) })
+        val rings = placed.mapIndexed { i, p -> if (spec.frames[i].contacts.any { it.substringAfter('@', "") == "rings" }) AuthoredWorld2027.grip(p, Near.NEAR) else null }
+        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings)
         issues += AuthoredChecks2027.issues(spec, solved, placed, world)
         // Les angles ajustés restent dans les limites humaines (refusés sinon, jamais corrigés en silence).
         if (spec.frames.any { it.free.isNotEmpty() }) issues += limitViolations(spec.copy(frames = solved)).filter { v -> issues.none { it.detailFr == v.detailFr } }

@@ -57,9 +57,14 @@ object FigureScene2027 {
         val focusPose = poses[focus.coerceIn(poses.indices)]
         BodyBounds.of(focusPose).let { fb -> ops += DrawOp.GroundShadow((fb.left + fb.right) / 2, FLOOR_Y + 2f, (fb.width / 2).coerceAtMost(330f), 10f, palette.shadow, 0.22f) }
         Equipment2027.floor(FLOOR_Y, l + 20f, r - 20f, colors, ops)
-        if (setting == SketchSetting.MAT || poses.any { abs(sin(it.trunk)) < 0.5f }) Equipment2027.mat(FLOOR_Y, l + 40f, (wallX ?: r) - 40f, colors, ops)
+        // Tapis : au sol seulement (un corps suspendu à l'horizontale, relevé de genoux, n'en a pas).
+        val hanging = world.supports.any { it.kind in AuthoredWorld2027.HANGING }
+        if (setting == SketchSetting.MAT || (!hanging && poses.any { abs(sin(it.trunk)) < 0.5f })) Equipment2027.mat(FLOOR_Y, l + 40f, (wallX ?: r) - 40f, colors, ops)
         wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops) }
-        world.supports.forEach { EquipmentKit2027.support(it, front = false, frameTop = t, c = colors, ops = ops) }
+        // Haut du cadre final (après le recadrage 4:3 ou carré) : les sangles des anneaux y montent.
+        val frameTop = (r - l).let { w -> (b - t).let { h -> if (thumbnail) b - maxOf(w, h) else if (w / h < 4f / 3f) t else b - w * 3f / 4f } }
+        fun ringOf(i: Int) = world.rings.getOrNull(i)
+        world.supports.forEach { EquipmentKit2027.support(it, front = false, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focus.coerceIn(poses.indices))) }
         val focusIndex = focus.coerceIn(poses.indices)
         fun heldOf(i: Int) = world.held.getOrElse(i) { emptyList() }
         // Un seul fantôme, la position de départ (comme les guides) : plusieurs superposés brouillaient le geste.
@@ -74,7 +79,7 @@ object FigureScene2027 {
         painter.paint(focusPose, resolved, FigureStyle(fibers = !thumbnail, innerEdges = !thumbnail), ops) {
             heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = 1f, ops = ops, head = focusPose.headPivot + Vec.dir(focusPose.head) * 50f) }
         }
-        world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = t, c = colors, ops = ops) }
+        world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focusIndex)) }
         // Cadre 4:3 (fiche) ou carré (vignette), centré.
         val w = r - l; val h = b - t
         val vb = if (thumbnail) {
