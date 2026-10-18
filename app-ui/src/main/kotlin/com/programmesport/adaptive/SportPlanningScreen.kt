@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -20,16 +22,10 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val busy by vm.busy.collectAsState()
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
-    val current = snapshot
-    if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
-    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
-    val ready = projection.value
-    if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
-    val input = ready.first
-    val scene = remember(input) { PlanningAgenda.scene(input) }
-    val rows = scene.days.flatMap { it.rows }
-    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
+    // D-824-02 : les états de l'écran sont déclarés avant tout retour anticipé. Chaque écriture change la révision du
+    // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
+    // placés après ce retour sortaient de la composition : le reçu et « Annuler la modification » étaient perdus.
+    // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
     var rowKey by remember { mutableStateOf<String?>(null) }
     var form by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
@@ -43,6 +39,16 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var receipt by remember { mutableStateOf<String?>(null) }
     var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
     var undoAfter by remember { mutableStateOf<List<SportEngagement>?>(null) }
+    val current = snapshot
+    if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
+    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
+    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
+    val ready = projection.value
+    if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
+    val input = ready.first
+    val scene = remember(input) { PlanningAgenda.scene(input) }
+    val rows = scene.days.flatMap { it.rows }
+    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
     fun write(intent: PlanningIntent) {
         if (busy) return
         val expected = current.engagements
@@ -90,7 +96,9 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             onResume = { write(PlanningIntent.Resume(it.engagementId)) },
             modifier = Modifier.testTag("sport-planning-live"))
         receipt?.let { Text(it, Modifier.testTag("planning-receipt")) }
-        if (undoBefore != null && undoAfter != null) TextButton({
+        // L'annulation ne vaut que pour l'état exact écrit par cet écran : si le journal a changé ailleurs, elle disparaît.
+        val undoable = undoBefore != null && undoAfter?.associateBy { it.id } == current.engagements.associateBy { it.id }
+        if (undoable) TextButton({
             val before = undoBefore ?: return@TextButton
             val expected = undoAfter ?: return@TextButton
             vm.run {
@@ -101,7 +109,9 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             }
         }, enabled = !busy) { Text("Annuler la modification") }
     }
-    if (form) ModalBottomSheet(onDismissRequest = { form = false }) {
+    // D-824-01 : le formulaire dépasse la hauteur de la feuille développée (« Fermer » hors écran en 411×891 dp ;
+    // « Enregistrer » inatteignable en 360×640 dp, texte 130 %). L'hôte le rend défilant ; le composant Claude est inchangé.
+    if (form) ModalBottomSheet(onDismissRequest = { form = false }) { Column(Modifier.verticalScroll(rememberScrollState())) {
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         EngagementForm2027(if (editing == null) PlanningForm.TITLE_ADD else PlanningForm.TITLE_EDIT,
             draft, { draft = it }, if (attempted) PlanningForm.check(draft, today, editing != null) else null,
@@ -112,7 +122,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                     else PlanningForm.toEdit(draft, original, today)
                 if (intent != null) write(intent)
             }, onClose = { form = false }, editing = editing != null)
-    }
+    } }
     val selected = rows.firstOrNull { it.key == rowKey }
     if (selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
         CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->
