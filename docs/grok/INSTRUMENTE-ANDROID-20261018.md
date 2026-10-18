@@ -35,8 +35,8 @@ Procédure et limites : [tools/grok-instrumented/README.md](../../tools/grok-ins
 | --- | --- | --- |
 | `OutdoorJournalDeviceTest` (6 cas : Keystore réel et réouverture, trame finale déchirée, chiffré altéré, clé Keystore perdue, restauration SELinux, non-remplacement) | 6/6 PASSED après correction (1 échec avant) | `03-emulateur-journal/` |
 | `OutdoorLocationDeniedDeviceTest#startWithoutLocationPermission…` | PASSED (crash avant correction) | `04-…`, `05-…` |
-| `OutdoorLocationServiceDeviceTest#duplicateStartWhileRecordingCreatesNoSecondRecording` | PASSED | `05-…` |
-| `OutdoorLocationServiceDeviceTest#recordingContinuesInBackgroundAndScreenOff…` | voir `06-…` | `06-…` |
+| `OutdoorLocationServiceDeviceTest#duplicateStartWhileRecordingCreatesNoSecondRecording` | PASSED | `05-…`, `08-…` |
+| `OutdoorLocationServiceDeviceTest#recordingContinuesInBackgroundAndScreenOff…` (premier plan, HOME, écran éteint, pause avec libération GPS, reprise, fin, aucune requête après la fin, persistance, suppression) | PASSED (passe 5, 2/2 dans la classe) | `08-emulateur-service-vert/` |
 | `OutdoorProcessDeathDeviceTest` writer → `kill -9` du PID (run-as) → reader | reader PASSED : aucun service relancé, aucune requête GPS, trace persistée INTERRUPTED, fin explicite sans point inventé | `05-…` |
 | `OutdoorProcessDeathDeviceTest` writer → `pm revoke` localisation → reader | reader PASSED (Android tue le processus à la révocation) | `05-…` |
 
@@ -50,7 +50,7 @@ Les tests JVM/Robolectric ciblés (41 cas, 7 classes) sont verts après correcti
   piloter DocumentsUI sous TCG n'est pas fiable. À faire par Work : extraire l'écriture/lecture
   (`openOutputStream(uri,"wt")`, `InputLimits.read`) dans une fonction testable, puis un
   `DocumentsProvider` de test (révocation → `SecurityException`, ENOSPC → `IOException`).
-- Rotation physique (`user_rotation`) : seulement `ActivityScenario.recreate()`.
+- Rotation / recréation d'Activity : non exécutée sur l'émulateur (`ActivityScenario` perd son Activity après écran éteint sous TCG) ; couverte seulement par Robolectric. `ActivityScenario.close()` est toléré dans ce scénario, jamais ses assertions.
 - Doze profond, App Standby, restrictions d'énergie Samsung, GPS réel, perte de signal réelle,
   coupure électrique, reboot, KeyMint matériel : **Galaxy physique requis**.
 - Suites Work existantes (`tools/native-durability`) non relancées : hors périmètre de ce lot.
