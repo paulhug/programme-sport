@@ -37,7 +37,10 @@ class OutdoorLocationServiceDeviceTest {
     }
 
     @Test fun recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation() {
-        ActivityScenario.launch(MainActivity::class.java).use {scenario ->
+        // close() d'ActivityScenario échoue après écran éteint sous TCG (« Current state was null ») ;
+        // la fermeture est donc tolérée, jamais les assertions du scénario.
+        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        try {
             OutdoorRecordingService.command(D.context,OutdoorRecordingService.START,OutdoorKind.RUN,"SYNTHETIC instrumenté")
             D.waitUntil("phase RECORDING") {phase()==OutdoorRecordingPhase.RECORDING}
             D.waitUntil("service location au premier plan",30_000) {D.foregroundLocationService()}
@@ -87,7 +90,7 @@ class OutdoorLocationServiceDeviceTest {
             assertEquals(RecorderPhase.STOPPED,persisted.phase)
             runBlocking {D.runtime.delete(id)}
             assertFalse(java.io.File(D.recordings,"$id.outdoor").exists())
-        }
+        } finally {runCatching {scenario.close()}}
     }
 
     @Test fun duplicateStartWhileRecordingCreatesNoSecondRecording() {
