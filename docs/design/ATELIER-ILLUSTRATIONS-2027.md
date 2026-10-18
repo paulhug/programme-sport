@@ -89,7 +89,15 @@ Chaque appui existe aussi côté `far_`.
 | `medball` | contre la poitrine |
 
 `atByFrame` (`{"1": "hands"}`) change la place d'un objet d'une image à l'autre (barre des épaules aux mains). Un
-objet posé au sol (`onFloor`) ne compte pas dans le centre de masse.
+objet posé au sol (`onFloor`) ne compte pas dans le centre de masse. `pad` dessine le manchon de mousse d'une barre posée
+sur les hanches (hip thrust) et entre dans son rayon de collision.
+
+**Prise en loupe** (`grip` : `pronated` ou `supinated`) : de profil, le poing ne mesure que ≈ 14 px et ne dit pas la
+prise. Quand la prise fait l'exercice (curl en pronation, tractions en supination), la spec la déclare : une loupe agrandit
+la main proche autour de la barre, dans la même orientation que la figure, reliée à la main par un trait. En pronation,
+on voit la main côté auriculaire (dos de la main, jointure) ; en supination, côté pouce (le pouce referme la prise).
+`supinated` s'applique alors à toutes les images. La loupe se place dans le vide le plus proche de la main ; elle n'est
+pas dessinée en vignette. Sans `grip`, rien ne change.
 
 **Supports** (`supports`) :
 - `bench` : 43 cm ; `across` = vu en travers.
@@ -109,7 +117,8 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
 
 **Images** :
 - `dx` : déplacement de la hanche.
-- `anchor` : appui qui ne glisse pas depuis l'image précédente ; `none` pour un pas ou un saut.
+- `anchor` : appui qui ne glisse pas depuis l'image précédente ; `none` pour un pas ou un saut. Par défaut, le premier
+  appui commun aux deux images, sauf le dos, le siège et la poitrine, qui roulent sur leur appui (hip thrust).
 - `dynamic` : image en mouvement, sans exigence d'équilibre statique.
 - `sequence` : l'image montrée à chaque étape.
 
@@ -143,7 +152,7 @@ l'id d'une autre posture) et n'écrit que ses différences. Les objets sont fusi
 | Limites articulaires | un angle hors des limites humaines |
 | Appuis | un appui déclaré qui flotte (> 2 cm), une prise hors de sa barre (> 4 cm), un appui hors de son support |
 | Pénétrations | le corps sous le sol ; le tronc ou la tête dans un banc (ou dessous), une caisse ou un dossier (et les jambes dans une caisse ou un banc en travers) ; la tête ou le tronc dans une barre fixe ou une barre basse (les barres parallèles et les anneaux sont de côté) |
-| Glissement | mains tenues à une barre, un pied au sol qui glisse depuis l'image précédente |
+| Glissement | un pied posé à plat qui glisse depuis l'image précédente, même s'il n'ancre pas l'image ; mains à une barre fixe, tout appui au sol (orteils, genoux et dos roulent sur leur appui ailleurs) |
 | Objets tenus | les deux mains pas sur la même barre ; une barre portée par le corps sans les mains ; une barre ou un médecine-ball qui traverse le tronc, la tête, les cuisses ou les jambes ; disque, haltère ou kettlebell sous le sol ; objet « au sol » qui ne le touche pas |
 | Équilibre (image immobile) | le centre de masse, charge comprise (masses de Winter, charges nominales), tombe à plus de ≈ 6 cm hors de l'appui ; suspendu, il est à plus de ≈ 6 cm de l'aplomb de la prise ; mains à une barre et pieds au sol, il n'est pas entre les deux appuis. Exception : allongé sur le tronc seul, on ne tombe pas, et le tronc rigide ne s'enroule pas. |
 | Consignes déclarées | la valeur sort de ses bornes |

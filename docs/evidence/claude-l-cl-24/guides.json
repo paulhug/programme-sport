@@ -1,0 +1,52 @@
+{
+ "deadlift": {
+  "status": "ACCEPTED",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "lot": "L-CL-24",
+  "reasonFr": "Guide 2027 corrigé en L-CL-23, relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D."
+ },
+ "back_squat": {
+  "status": "ACCEPTED",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "lot": "L-CL-24",
+  "reasonFr": "Guide 2027 corrigé en L-CL-23, relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (défauts mineurs et correcte) : étapes, erreurs dessinées et 3D."
+ },
+ "pullup": {
+  "status": "ACCEPTED",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "lot": "L-CL-24",
+  "reasonFr": "Guide 2027 corrigé en L-CL-23, relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D."
+ },
+ "pushup": {
+  "status": "ACCEPTED",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "lot": "L-CL-24",
+  "reasonFr": "Guide 2027 relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (défauts mineurs et correcte) : étapes, erreurs dessinées et 3D."
+ },
+ "bench": {
+  "status": "ACCEPTED",
+  "round": 2,
+  "verdicts": [
+   "CORRECT",
+   "MINOR"
+  ],
+  "lot": "L-CL-24",
+  "reasonFr": "Guide 2027 relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Au premier tour, les contradicteurs ont réfuté l'erreur « barre trop basse », montrée à mi-descente avec un avant-bras vertical ; elle est redessinée au contact et relue seule au tour 2 (correcte et défauts mineurs), les autres images étant identiques au pixel. Admis : étapes, erreurs dessinées et 3D."
+ }
+}

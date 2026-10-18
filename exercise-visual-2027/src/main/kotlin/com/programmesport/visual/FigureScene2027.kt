@@ -5,6 +5,7 @@ import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.Bounds
 import com.programmesport.anatomy.DrawOp
 import com.programmesport.anatomy.MuscleRole
+import com.programmesport.anatomy.Point
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -22,6 +23,9 @@ object FigureScene2027 {
         "bench" to "banc", "incline_bench" to "banc incliné", "box" to "caisse", "pullbar" to "barre fixe", "rings" to "anneaux",
         "dip_bars" to "barres parallèles", "low_bar" to "barre basse",
     )
+
+    /** La prise montrée en loupe, dite par TalkBack. */
+    val GRIP_FR = mapOf("pronated" to "prise en pronation, dos de la main et jointures", "supinated" to "prise en supination, le pouce referme la prise")
 
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, exerciseId: String, nameFr: String, poses: List<Pose>,
               setting: SketchSetting, theme: AnatomyTheme, focus: Int, thumbnail: Boolean, wallX: Float?, descriptionTail: String,
@@ -53,8 +57,17 @@ object FigureScene2027 {
         }
         // Barre fixe et anneaux pendent d'une traverse au haut du cadre.
         if (world.supports.any { it.kind == "rings" }) t = minOf(t, world.supports.filter { it.kind == "rings" }.mapNotNull { it.point?.y }.min() - 120f)
-        val ops = mutableListOf<DrawOp>()
         val focusPose = poses[focus.coerceIn(poses.indices)]
+        // Loupe de prise : dans le vide le plus proche de la main (corps, fantôme, matériel évités), le cadre l'inclut.
+        val loupe = if (thumbnail || world.grip == null) null else {
+            val obstacles = (listOf(focusPose) + listOfNotNull(poses.first().takeIf { focus != 0 })).flatMap { p ->
+                mutableListOf<DrawOp>().also { painter.paint(p, emptyMap(), FigureStyle(fibers = false), it) }.mapNotNull { (it as? DrawOp.FillPath)?.path?.polygons }.flatten()
+            } + (gear.chunked(2).map { (a, z) -> listOf(Point(a.x, a.y), Point(z.x, a.y), Point(z.x, z.y), Point(a.x, z.y)) })
+            GripInset2027.place(focusPose, obstacles, l, t, r, FLOOR_Y).also { c ->
+                l = minOf(l, c.x - GripInset2027.R - 16f); r = maxOf(r, c.x + GripInset2027.R + 16f); t = minOf(t, c.y - GripInset2027.R - 16f)
+            }
+        }
+        val ops = mutableListOf<DrawOp>()
         BodyBounds.of(focusPose).let { fb -> ops += DrawOp.GroundShadow((fb.left + fb.right) / 2, FLOOR_Y + 2f, (fb.width / 2).coerceAtMost(330f), 10f, palette.shadow, 0.22f) }
         Equipment2027.floor(FLOOR_Y, l + 20f, r - 20f, colors, ops)
         // Tapis : au sol seulement (un corps suspendu à l'horizontale, relevé de genoux, n'en a pas).
@@ -80,6 +93,7 @@ object FigureScene2027 {
             heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = 1f, ops = ops, head = focusPose.headPivot + Vec.dir(focusPose.head) * 50f) }
         }
         world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focusIndex)) }
+        loupe?.let { GripInset2027.draw(focusPose, it, world.grip!!, palette, colors, ops) }
         // Cadre 4:3 (fiche) ou carré (vignette), centré.
         val w = r - l; val h = b - t
         val vb = if (thumbnail) {
@@ -88,7 +102,7 @@ object FigureScene2027 {
         else { val nh = w * 3f / 4f; Bounds(l, b - nh, r, b) }
         val primary = runCatching { visual.primaryNamesFr(exerciseId) }.getOrDefault(emptyList())
         val gearFr = (world.held.flatten().map { it.kind }.distinct().map { GEAR_FR.getValue(it) } + world.supports.map { GEAR_FR.getValue(it.kind) }).distinct()
-        val description = "$nameFr, vue de profil." + (if (gearFr.isNotEmpty()) " Matériel : ${gearFr.joinToString(", ")}." else "") + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
+        val description = "$nameFr, vue de profil." + (if (gearFr.isNotEmpty()) " Matériel : ${gearFr.joinToString(", ")}." else "") + (GRIP_FR[world.grip]?.let { " Loupe sur la main : $it." } ?: "") + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
         return ExerciseScene(exerciseId, vb, palette.background, ops, emptyList(), emptyList(), emptyList(), description)
     }
 }

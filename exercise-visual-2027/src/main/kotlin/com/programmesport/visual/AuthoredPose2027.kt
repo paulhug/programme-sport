@@ -105,6 +105,12 @@ data class AuthoredSpec(
     val checks: List<CheckSpec> = emptyList(),
     /** Famille dont la spec a été déclinée (provenance ; la spec livrée est développée, sans héritage). */
     val family: String? = null,
+    /**
+     * Prise montrée en loupe ([GripInset2027]) : « pronated » ou « supinated » (toutes les images en supination). À
+     * déclarer quand la prise fait l'exercice (curl en pronation, tractions en supination) : de profil, le poing ne la
+     * dit pas.
+     */
+    val grip: String? = null,
 )
 
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */
@@ -292,6 +298,7 @@ object AuthoredPose2027 {
             }
         }
         spec.checks.forEach { ch -> if (ch.kind !in setOf("angle", "vertical", "over", "above", "gap")) add(PoseIssue(-1, "DECLARATION", "contrôle inconnu : ${ch.kind}", true)) }
+        spec.grip?.let { if (it !in setOf("pronated", "supinated")) add(PoseIssue(-1, "DECLARATION", "prise inconnue : $it", true)) }
     }
 
     private class Settled(val pose: Pose, val issues: List<PoseIssue>, val worst: Float, val fresh: List<SupportPlacement>)
@@ -450,7 +457,9 @@ object AuthoredPose2027 {
     }
 
     /** La spec entière : limites, posture de chaque image, appuis, alignement des appuis communs d'une image à l'autre. */
-    fun build(spec: AuthoredSpec): AuthoredFigure {
+    fun build(declared: AuthoredSpec): AuthoredFigure {
+        // Prise en supination déclarée pour l'exercice : chaque image a le poing retourné.
+        val spec = if (declared.grip == "supinated") declared.copy(frames = declared.frames.map { it.copy(supinated = true) }) else declared
         val issues = (limitViolations(spec) + declarationIssues(spec)).toMutableList()
         if (issues.any { it.code == "DECLARATION" }) return AuthoredFigure(spec, emptyList(), issues, null)
         val wall = spec.setting == "wall"
@@ -494,7 +503,7 @@ object AuthoredPose2027 {
         spec.sequence?.forEach { if (it !in spec.frames.indices) issues += PoseIssue(-1, "SEQUENCE", "étape vers une image absente ($it)", true) }
         if (n == 0) issues += PoseIssue(-1, "EMPTY", "aucune image", true)
         val rings = placed.mapIndexed { i, p -> if (spec.frames[i].contacts.any { it.substringAfter('@', "") == "rings" }) AuthoredWorld2027.grip(p, Near.NEAR) else null }
-        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings)
+        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip)
         issues += AuthoredChecks2027.issues(spec, solved, placed, world)
         // Les angles ajustés restent dans les limites humaines (refusés sinon, jamais corrigés en silence).
         if (spec.frames.any { it.free.isNotEmpty() }) issues += limitViolations(spec.copy(frames = solved)).filter { v -> issues.none { it.detailFr == v.detailFr } }
