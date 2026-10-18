@@ -29,7 +29,7 @@ class NativeSportJournalTest {
     private fun day(value: String) = LocalDate.parse(value).atStartOfDay(ZoneId.of("Europe/Paris")).toInstant().toEpochMilli()
 
     @Test fun engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities() = runBlocking {
-        withTimeout(120_000) {
+        val original = withTimeout(120_000) {
             var repo = Repository(h.open())
             val regular = SportEngagement("club", "SYNTHETIC_PRIVATE_MARKER", "swim", SportEngagement.Recurrence.RECURRENT,
                 dayIso = 1, startMinute = 1080, minutes = 60, zoneId = "Europe/Paris")
@@ -49,18 +49,24 @@ class NativeSportJournalTest {
             assertNotNull(occurrence.movedTo)
             assertEquals(day("2027-01-12") + 1140L * 60_000, occurrence.movedTo!!.startAt)
             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
-            val original = repo.backup()
-            val password = CharArray(20) { ('a'.code + it % 20).toChar() } // fixture publique, jamais une clé produit
+            repo.backup()
+        }
+        // Le budget borne les opérations du dépôt, pas le coût CPU des deux PBKDF2.
+        // Témoin TCG : environ 158 s de chiffrement/déchiffrement, sans défaut fonctionnel.
+        val password = CharArray(20) { ('a'.code + it % 20).toChar() } // fixture publique
+        try {
             val encrypted = EncryptedBackup.encrypt(Codec.json.encodeToString(original).toByteArray(), password)
             val restored = Codec.json.decodeFromString<Backup>(EncryptedBackup.decrypt(encrypted, password).decodeToString())
-            password.fill('\u0000')
-            repo.reset(); repo.restore(restored)
-            repo = Repository(h.reopen())
-            assertEquals(original.entries, repo.backup().entries)
-            assertEquals(2, repo.sportSnapshot(pack).engagements.size)
-            assertTrue(repo.sportSnapshot(pack).tests.isEmpty())
-            h.assertEncrypted(); h.assertNoPlaintextFiles()
-        }
+            withTimeout(120_000) {
+                var repo = Repository(h.open())
+                repo.reset(); repo.restore(restored)
+                repo = Repository(h.reopen())
+                assertEquals(original.entries, repo.backup().entries)
+                assertEquals(2, repo.sportSnapshot(pack).engagements.size)
+                assertTrue(repo.sportSnapshot(pack).tests.isEmpty())
+                h.assertEncrypted(); h.assertNoPlaintextFiles()
+            }
+        } finally { password.fill('\u0000') }
     }
 
     @Test fun batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure() = runBlocking {
