@@ -34,5 +34,6 @@ Voir `docs/evidence/grok/outdoor-android-2027/RECU.md`. Résumé :
 ## Prochaine étape exacte
 1. Mettre à jour la description de la PR #102 (`/workspace/q99/oa/pr102.md`).
 2. Domaines restants de l'inventaire, tous P (déjà dans le produit) :
-   - vérifier que le guidage fonctionne sur un tracé GPX importé et sur un itinéraire conservé hors ligne ;
+   - FAIT (OutdoorGuidanceGpxTest 2/2) : guidage sur tracé GPX importé, segments non raccordés ;
+   - vérifier le guidage sur un itinéraire conservé hors ligne (relu depuis le dépôt local) ;
    - la phase `service` du banc avec le guidage (même position via le fournisseur de test).
