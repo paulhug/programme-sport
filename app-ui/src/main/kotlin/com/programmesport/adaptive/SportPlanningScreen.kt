@@ -20,16 +20,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val busy by vm.busy.collectAsState()
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
-    val current = snapshot
-    if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
-    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
-    val ready = projection.value
-    if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
-    val input = ready.first
-    val scene = remember(input) { PlanningAgenda.scene(input) }
-    val rows = scene.days.flatMap { it.rows }
-    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
+    // DIAGNOSTIC : états UI déclarés avant les retours anticipés (slot table stable pendant le recalcul).
     var rowKey by remember { mutableStateOf<String?>(null) }
     var form by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
@@ -43,6 +34,16 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var receipt by remember { mutableStateOf<String?>(null) }
     var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
     var undoAfter by remember { mutableStateOf<List<SportEngagement>?>(null) }
+    val current = snapshot
+    if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
+    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
+    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
+    val ready = projection.value
+    if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
+    val input = ready.first
+    val scene = remember(input) { PlanningAgenda.scene(input) }
+    val rows = scene.days.flatMap { it.rows }
+    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
     fun write(intent: PlanningIntent) {
         if (busy) return
         val expected = current.engagements
