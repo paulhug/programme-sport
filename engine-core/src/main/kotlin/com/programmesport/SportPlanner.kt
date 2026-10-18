@@ -174,6 +174,27 @@ object SportPlanner {
                 }
                 date = date.plusDays(1)
             }
+            // 1 bis. Occurrences dont l'ORIGINE est hors horizon (semaine précédente ou
+            // suivante, au-delà de la borne) mais DÉPLACÉES dans l'horizon : elles
+            // apparaissent à leur date de déplacement (movedTo), avec leur origine
+            // (startAt) conservée comme référence. Aucun doublon : seules les
+            // origines que la passe précédente n'a pas retenues sont examinées.
+            e.exceptions.filter { it.kind == EngagementException.Kind.MOVED }
+                .map { localDate(it.day, eZone) }.distinct().sorted()
+                .forEach { originDate ->
+                    val matches = when (e.recurrence) {
+                        SportEngagement.Recurrence.RECURRENT -> e.dayIso != null && originDate.dayOfWeek.value == e.dayIso
+                        SportEngagement.Recurrence.ONE_OFF -> e.dayAt?.let { localDate(it, eZone) == originDate } == true
+                    }
+                    val dayStartMs = CivilInstant.startOfDay(originDate, eZone)
+                    val nextDayStartMs = CivilInstant.startOfDay(originDate.plusDays(1), eZone)
+                    // Validité (fromAt/untilAt) évaluée sur le jour d'ORIGINE ; la règle
+                    // « jour entièrement passé » ne s'applique pas à une origine passée
+                    // dont le déplacement tombe dans l'horizon (qui commence aujourd'hui).
+                    if (matches && inValidityRange(e, dayStartMs, nextDayStartMs)) {
+                        buildOccurrence(e, originDate, eZone, horizonStart, horizonEnd, occurrences, unresolved, movedInOnly = true)
+                    }
+                }
         }
         unresolved.forEach { discarded += it.reason }
 
@@ -181,7 +202,12 @@ object SportPlanner {
         // (déplacement inclus, annulées exclues) se CHEVAUCHENT en instants réels —
         // dit, jamais résolu silencieusement (l'utilisateur décide), et le
         // placement continue ailleurs.
-        val effective = occurrences.filter { !it.cancelled }.map { it.movedTo ?: it }
+        // Cibles EXACTES de déplacement dont l'origine est non résolue : effectives,
+        // donc incluses dans les conflits et les occupations (jamais masquées).
+        val exactTargetsOfUnresolved = unresolved
+            .filter { it.subject == UnresolvedOccurrence.Subject.ORIGIN && it.resolvedMovedStartAt != null }
+            .map { EngagementOccurrence(it.engagementId, it.label, it.sport, it.resolvedMovedStartAt!!, it.minutes, cancelled = false, movedTo = null) }
+        val effective = occurrences.filter { !it.cancelled }.map { it.movedTo ?: it } + exactTargetsOfUnresolved
         val conflicts = mutableListOf<String>()
         for (i in effective.indices) {
             for (j in i + 1 until effective.size) {
@@ -205,7 +231,8 @@ object SportPlanner {
         val busy = occurrences.filter { !it.cancelled && it.movedTo == null }.map { it.startAt to it.startAt + it.minutes * 60_000L }
         val movedBusy = occurrences.mapNotNull { it.movedTo }.map { it.startAt to it.startAt + it.minutes * 60_000L }
         val uncertainBusy = unresolved.mapNotNull { u -> u.blockedFrom?.let { f -> u.blockedUntil?.let { t -> f to t } } }
-        val allBusy = busy + movedBusy + uncertainBusy
+        val targetBusy = exactTargetsOfUnresolved.map { it.startAt to it.startAt + it.minutes * 60_000L }
+        val allBusy = busy + movedBusy + uncertainBusy + targetBusy
         val freeSlots = mutableListOf<FreeSlot>()
         for (offset in 0 until horizonDays) {
             val dayLocal = today.plusDays(offset.toLong())
@@ -227,7 +254,9 @@ object SportPlanner {
                 if (slotStart == null) {
                     // Heure inexistante ou ambiguë : aucun créneau inventé à cette heure.
                     skipped += formatHm(minute)
-                } else if (slotStart < windowEnd) {
+                } else if (slotStart < windowEnd && slotStart >= nowAt) {
+                    // Seules les propositions NOUVELLES sont filtrées : aucun créneau
+                    // commençant avant nowAt ; les occurrences passées restent au plan.
                     val overlapsStart = allBusy.any { (start, end) -> slotStart < end && start <= slotStart }
                     if (!overlapsStart) {
                         val nextBusyStart = allBusy.filter { (start, _) -> start > slotStart }.minOfOrNull { it.first }
@@ -330,20 +359,25 @@ object SportPlanner {
         horizonEnd: Long,
         out: MutableList<EngagementOccurrence>,
         unresolvedOut: MutableList<UnresolvedOccurrence>,
+        movedInOnly: Boolean = false,
     ) {
         val origin = CivilInstant.resolve(date, e.startMinute, eZone)
         // Appartenance à l'horizon : instant d'origine (ou sa première lecture possible).
-        val anchor = when (origin) {
-            is CivilInstant.Resolution.Exact -> origin.at
-            is CivilInstant.Resolution.Ambiguous -> origin.earlier
-            is CivilInstant.Resolution.Nonexistent -> origin.transitionAt
-        }
-        if (anchor < horizonStart || anchor >= horizonEnd) return
+        val anchor = anchorOf(origin)
+        val originInHorizon = anchor >= horizonStart && anchor < horizonEnd
+        if (!movedInOnly && !originInHorizon) return
+        if (movedInOnly && originInHorizon) return // déjà traitée par la passe de l'horizon
         val cancelled = e.exceptions.any { it.kind == EngagementException.Kind.CANCELLED && localDate(it.day, eZone) == date }
         val moved = e.exceptions.firstOrNull { it.kind == EngagementException.Kind.MOVED && localDate(it.day, eZone) == date }
         val movedDate = moved?.let { m -> m.movedDay?.let { localDate(it, eZone) } ?: date }
         val movedMinute = moved?.let { m -> m.movedStartMinute ?: e.startMinute }
         val target = if (moved != null) CivilInstant.resolve(movedDate!!, movedMinute!!, eZone) else null
+        if (movedInOnly) {
+            // Origine hors horizon : retenue seulement si le déplacement tombe DANS l'horizon.
+            if (target == null) return
+            val t = anchorOf(target)
+            if (t < horizonStart || t >= horizonEnd) return
+        }
 
         val originAt = (origin as? CivilInstant.Resolution.Exact)?.at
         val targetAt = (target as? CivilInstant.Resolution.Exact)?.at
@@ -390,13 +424,23 @@ object SportPlanner {
 
     private fun localDate(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
 
-    private fun inValidity(e: SportEngagement, dayStartMs: Long, nextDayStartMs: Long, nowAt: Long): Boolean {
+    private fun inValidity(e: SportEngagement, dayStartMs: Long, nextDayStartMs: Long, nowAt: Long): Boolean =
+        // Les jours entièrement passés ne sont pas planifiés.
+        inValidityRange(e, dayStartMs, nextDayStartMs) && nextDayStartMs > nowAt
+
+    private fun inValidityRange(e: SportEngagement, dayStartMs: Long, nextDayStartMs: Long): Boolean {
         val from = e.fromAt
         if (from != null && nextDayStartMs < from) return false
         val until = e.untilAt
         if (until != null && dayStartMs > until) return false
-        // Les jours entièrement passés ne sont pas planifiés.
-        return nextDayStartMs > nowAt
+        return true
+    }
+
+    /** Instant d'appartenance à l'horizon : exact, première lecture ambiguë, ou instant du saut. */
+    private fun anchorOf(r: CivilInstant.Resolution): Long = when (r) {
+        is CivilInstant.Resolution.Exact -> r.at
+        is CivilInstant.Resolution.Ambiguous -> r.earlier
+        is CivilInstant.Resolution.Nonexistent -> r.transitionAt
     }
 
     // — petites aides —

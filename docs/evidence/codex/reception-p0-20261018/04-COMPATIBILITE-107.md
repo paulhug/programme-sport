@@ -32,3 +32,9 @@ Qualification indépendante demandée sur le SHA exact de #107, indiqué dans la
 ```
 
 Puis NativeSportJournalTest entier sur ART/SQLCipher avec lanceur borné autorisant le coût PBKDF2. Ne pas interpréter `withTimeout` comme une accélération cryptographique. Réception à arbitrer après les XML sur le bon SHA, pas de fusion automatique, APK utilisateur, clé Preview ni Release. Claude conserve la revue Experience du bilan et du retour Programmes ; aucune décision de ses écrans n'est annulée.
+
+## Complément — réception des défauts démontrés du checkpoint 05
+
+Second raccord sur le premier `2f4512824db87cb54f745f56dd119700062cccdd`, avec #106 `b8855496fb32f990a96d20981aea28d1422291c3`. Rapprochement sans conflit ; blobs du parcours FirstPullup et des quatre suites encore identiques. Ajout sélectif du correctif laboratoire #28 déjà examiné et tracé au checkpoint 05. Aucun test du parcours réécrit, aucune PR fusionnée.
+
+Ajouter `--tests com.programmesport.SportPlannerHorizonPastSlotsTest` au groupe moteur de qualification indiqué ci-dessus. Aucun nouvel essai Gradle identique lancé et aucun Kotlin/Robolectric/ART revendiqué : le blocage de résolution précompilation reste documenté au checkpoint 03. Le SHA final à qualifier est indiqué dans la description de #107, sans réattribution des résultats antérieurs.

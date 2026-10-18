@@ -150,7 +150,7 @@ object PlanningAgenda {
         val unused = input.activities.sortedBy { it.at }.toMutableList()
         val placed = mutableListOf<Pair<LocalDate, PlanningRow>>()
 
-        for (o in input.occurrences.sortedBy { it.startAt }) {
+        for (o in input.occurrences.sortedBy { (if (it.cancelled) it else it.movedTo ?: it).startAt }) {
             val e = byId[o.engagementId]
             val eZone = e?.let { runCatching { ZoneId.of(it.zoneId) }.getOrNull() } ?: zone
             val originDate = PlanningWords.localDate(o.startAt, eZone)
