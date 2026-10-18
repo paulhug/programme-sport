@@ -84,7 +84,8 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         val current=session ?: return@io
         if(current.phase!=RecorderPhase.RECORDING) return@io
         current.accept(lat,lon,at,accuracy,elevation)
-        guidance?.onFix(lat,lon,at.toEpochMilli(),accuracy)
+        // Le guidage ne doit jamais interrompre l'enregistrement : une erreur de guidage reste dans le guidage.
+        guidance?.let {g-> runCatching {g.onFix(lat,lon,at.toEpochMilli(),accuracy)}.onFailure {g.failed(it)}}
         mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
     }
     suspend fun pause() = io {

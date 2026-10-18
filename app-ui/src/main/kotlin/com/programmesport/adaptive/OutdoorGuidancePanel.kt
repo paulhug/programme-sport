@@ -23,7 +23,8 @@ import java.util.UUID
  * stables (`guidance-*`) pour que l'Experience (Claude) puisse le restyler. Chaque action appelle [OutdoorGuidanceRuntime].
  */
 @Composable
-internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind, here: com.programmesport.OutdoorLocationFix?) {
+internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind, here: com.programmesport.OutdoorLocationFix?,
+    vibration: Boolean = true, onVibration: ((Boolean) -> Unit)? = null) {
     val view by guidance.state.collectAsStateWithLifecycle()
     val app = LocalContext.current.applicationContext as? SportApplication
     val hostView = LocalView.current
@@ -61,6 +62,11 @@ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: Runni
             voice == AndroidGuidanceOutput.Voice.STARTING -> "Préparation de la voix…"
             else -> "Annonces vocales actives"
         }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("guidance-voice"))
+        // Préférence du guidage, persistée dans les réglages chiffrés existants ; indépendante de la voix.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("Vibrations du guidage (téléphone en poche)", Modifier.weight(1f))
+            Switch(vibration, { onVibration?.invoke(it) }, Modifier.testTag("guidance-vibration"), enabled = onVibration != null)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (view.announcing) OutlinedButton({ guidance.stopAnnouncements() }, Modifier.testTag("guidance-mute")) { Text("Couper les annonces") }
             OutlinedButton({ guidance.close() }, Modifier.testTag("guidance-stop")) { Text("Arrêter le guidage") }

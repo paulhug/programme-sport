@@ -33,6 +33,7 @@ crash ou une instrumentation incomplète ne sont jamais comptés réussis (code 
 | `death-kill` | `OutdoorProcessDeathDeviceTest` writer → `kill -9` (run-as) → reader | idem |
 | `death-revoke` | writer → `pm revoke` localisation → reader | idem |
 | `guidance` | `OutdoorGuidanceDeviceTest` (roadbook chiffré par l'AndroidKeyStore réel, voix française réelle ou absence déclarée) | aucune |
+| `guidance-service` | `OutdoorGuidanceServiceDeviceTest` (service location réel, écran éteint, mêmes positions pour le guidage) | idem `service` |
 
 ## Limites
 

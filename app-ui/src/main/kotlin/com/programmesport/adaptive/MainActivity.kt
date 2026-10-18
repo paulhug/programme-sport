@@ -167,6 +167,9 @@ class MainActivity : ComponentActivity() {
             // That is why three recettes in a row asked for a redesign and got adjustments.
             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
                 CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics) {
+                    // Guidage Outdoor : le réglage haptique suit aussi les vibrations écran éteint (VIBRATE).
+                    LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
+                        it.hapticsAllowed=state.settings.haptics; it.vibrationAllowed=state.settings.guidanceVibration } }
                     // A reset/restore invalidates all old forms; a simple app lock preserves them.
                     key(dataEpoch) {
                         val contentHolder = rememberSaveableStateHolder()

@@ -40,7 +40,9 @@ class OutdoorGuidanceChainTest {
         val spoken=ArrayList<CourseCues.Cue>(); val haptics=ArrayList<CourseCues.Haptic>()
         override fun speak(cue: CourseCues.Cue) { spoken+=cue }
         override fun haptic(pattern: CourseCues.Haptic) { haptics+=pattern }
-        override fun silence() {}
+        var silenced=0; var paused=0
+        override fun silence() { silenced++ }
+        override fun pause() { paused++ }
     }
 
     private fun guidance(out:Heard)=OutdoorGuidanceRuntime(resumeDir,{time},{LocalDate.of(2027,6,21)}).also {it.output=out}
@@ -111,6 +113,49 @@ class OutdoorGuidanceChainTest {
         feed(r,walk(0,150))
         assertTrue(out.spoken.isEmpty()); assertTrue(out.haptics.isEmpty())
         assertNotNull("le guidage visuel continue",g.state.value.update)
+    }
+
+    /**
+     * Sémantique définie : la pause de l'enregistrement n'est pas l'arrêt des annonces. Elle interrompt une vibration en cours,
+     * rien n'est dit ni vibré pendant la pause (aucune position), les annonces reprennent à la reprise sans répéter de clé ;
+     * la fin de sortie coupe la voix et annule la vibration.
+     */
+    @Test fun pauseKeepsAnnouncementsResumeContinuesAndFinishCancels()=runBlocking {
+        val out=Heard(); val g=guidance(out); val r=recording(g)
+        r.refresh(); r.start(OutdoorKind.WALK,"Sortie guidée synthétique",route.distanceM,route.id,true,true)
+        assertTrue(g.open(route,OutdoorKind.WALK))
+        feed(r,walk(0,60))
+        val before=out.spoken.size
+        r.pause()
+        assertEquals("vibration en cours interrompue",1,out.paused)
+        assertTrue("annonces toujours lancées",g.state.value.announcing)
+        feed(r,walk(60,70))
+        assertEquals("rien pendant la pause",before,out.spoken.size)
+        time=time.plusSeconds(60); r.resume(true,true)
+        feed(r,walk(70,150))
+        assertTrue("la manœuvre de l'angle est annoncée après la reprise",out.spoken.drop(before).any {it.maneuver!=null})
+        assertEquals(out.spoken.map {it.key}.distinct(),out.spoken.map {it.key})
+        r.finish()
+        assertTrue("fin de sortie : voix coupée et vibration annulée",out.silenced>=1)
+        assertFalse(g.state.value.active)
+    }
+
+    /** Constaté sur grok-ps34 : une annonce qui lève (TTS hors fil principal) ne doit ni arrêter l'enregistrement ni le guidage. */
+    @Test fun aFailingVoiceNeverStopsTheRecordingNorTheGuidance()=runBlocking {
+        val g=OutdoorGuidanceRuntime(resumeDir,{time},{LocalDate.of(2027,6,21)}).also {it.output=object:GuidanceOutput {
+            override fun speak(cue: CourseCues.Cue) { throw IllegalStateException("voix indisponible") }
+            override fun haptic(pattern: CourseCues.Haptic) { throw IllegalStateException("haptique indisponible") }
+            override fun silence() {}
+        }}
+        val r=recording(g)
+        r.refresh(); r.start(OutdoorKind.WALK,"Sortie guidée synthétique",route.distanceM,route.id,true,true)
+        assertTrue(g.open(route,OutdoorKind.WALK))
+        val fixes=walk(0,150); feed(r,fixes)
+        assertEquals(OutdoorRecordingPhase.RECORDING,r.state.value.phase)
+        assertEquals(fixes.size,r.state.value.samples+r.state.value.rejected)
+        assertEquals(LiveGuidance.State.ON_ROUTE,g.state.value.update!!.state)
+        assertNotNull("le texte de l'annonce reste affiché",g.state.value.lastCue)
+        assertEquals("Annonce non rendue ; le texte reste affiché.",g.state.value.message)
     }
 
     companion object {

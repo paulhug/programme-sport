@@ -350,7 +350,8 @@ internal fun RoutePlannerScreen(
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
             recordingControls = if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) ({
-                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity)
+                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity,
+                    guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={on->vm.save("settings","preferences",Codec.json.encodeToString(snapshot.settings.copy(guidanceVibration=on)))})
             }) else null,
             map = { retainedMap(it, true, PaddingValues(0.dp)) })
     } else {
@@ -366,7 +367,8 @@ internal fun RoutePlannerScreen(
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
-                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity)
+                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
+                    guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={on->vm.save("settings","preferences",Codec.json.encodeToString(snapshot.settings.copy(guidanceVibration=on)))})
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     travelModes.forEach { (key, label) ->
                         FilterChip(

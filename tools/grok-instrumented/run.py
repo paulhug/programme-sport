@@ -17,7 +17,7 @@ APP = "com.programmesport.adaptive.debug"
 TEST = APP + ".test"
 RUNNER = TEST + "/androidx.test.runner.AndroidJUnitRunner"
 PKG = "com.programmesport.adaptive."
-PHASES = ["journal", "denied", "service", "death-kill", "death-revoke", "guidance"]
+PHASES = ["journal", "denied", "service", "death-kill", "death-revoke", "guidance", "guidance-service"]
 STATUS = {"0": "PASSED", "-1": "ERROR", "-2": "FAILED", "-3": "IGNORED", "-4": "ASSUMPTION_FAILED"}
 
 
@@ -205,6 +205,8 @@ def main():
             b.death("death-revoke", "revoke")
         elif phase == "guidance":
             b.instrument("guidance", "OutdoorGuidanceDeviceTest")
+        elif phase == "guidance-service":
+            b.grant(); b.instrument("guidance-service", "OutdoorGuidanceServiceDeviceTest")
         else:
             raise SystemExit(f"phase inconnue {phase}")
     bad = [c for r in b.results for c in r.get("cases", []) if c["status"] != "PASSED"]

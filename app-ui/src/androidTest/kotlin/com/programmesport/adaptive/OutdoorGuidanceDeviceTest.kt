@@ -69,6 +69,17 @@ class OutdoorGuidanceDeviceTest {
         out.silence()
     }
 
+    /** Décision du propriétaire (18/10/2026 19:38) : VIBRATE, permission normale accordée à l'installation ; chemin vibreur sans vue. */
+    @Test fun vibratePermissionIsGrantedAndTheScreenOffPathNeverThrows() {
+        assertEquals(android.content.pm.PackageManager.PERMISSION_GRANTED, app.checkSelfPermission(android.Manifest.permission.VIBRATE))
+        val out = AndroidGuidanceOutput(app)
+        CourseCues.Haptic.entries.forEach { out.haptic(it) }
+        out.hapticsAllowed = false
+        out.haptic(CourseCues.Haptic.WARN)
+        val vibrator = app.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+        instrumentation.sendStatus(0, Bundle().apply { putString("grok_has_vibrator", vibrator.hasVibrator().toString()) })
+    }
+
     private companion object {
         fun densify(points: List<GeoPoint>, stepM: Double = 20.0): List<GeoPoint> {
             val out = ArrayList<GeoPoint>()

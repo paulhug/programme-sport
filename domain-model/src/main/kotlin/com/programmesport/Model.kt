@@ -564,6 +564,8 @@ data class Settings(
     val easyPace: Int? = null,
     val keepScreen: Boolean = true,
     val haptics: Boolean = true,
+    /** Vibrations du guidage Outdoor (poche, écran éteint), indépendantes de la voix. Décision du propriétaire du 18/10/2026. */
+    val guidanceVibration: Boolean = true,
     val availability: Map<String, String> = emptyMap(),
     val windows: List<String> = listOf("15:00", "23:00"),
     val departure: GeoPoint? = null,

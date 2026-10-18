@@ -36,6 +36,8 @@ interface GuidanceOutput {
     fun speak(cue: CourseCues.Cue)
     fun haptic(pattern: CourseCues.Haptic)
     fun silence()
+    /** Pause de l'enregistrement : interrompt une vibration en cours, sans couper les annonces. */
+    fun pause() {}
 }
 
 /**
@@ -89,15 +91,20 @@ class OutdoorGuidanceRuntime(
         val f = follow ?: return
         val tick = f.onFix(lat, lon, timeMs, accuracyM)
         val cue = tick.hearing.cues.firstOrNull()
-        if (cue != null) say(cue)
         mutable.value = mutable.value.copy(update = tick.update, lastCue = cue ?: mutable.value.lastCue,
-            quietFr = tick.hearing.quietFr, roadbook = tick.roadbook, message = null)
+            quietFr = tick.hearing.quietFr, roadbook = tick.roadbook, message = mutable.value.message?.takeIf { it in STICKY })
+        if (cue != null) say(cue)
         if (tick.update.state == LiveGuidance.State.FINISHED) { close(arrived = true); return }
         save(force = cue != null)
     }
 
     /** Pause de l'enregistrement : le curseur ne compte pas le temps arrêté. */
-    @Synchronized fun hold() { follow?.holdGuidance() ?: return; save(force = true) }
+    /**
+     * Pause de l'enregistrement : le curseur ne compte pas le temps arrêté. Ce n'est PAS l'arrêt des annonces :
+     * elles restent lancées (aucune position n'arrive pendant la pause, donc rien n'est dit ni vibré) et reprennent
+     * à la reprise de l'enregistrement. Une vibration en cours est seulement interrompue.
+     */
+    @Synchronized fun hold() { follow?.holdGuidance() ?: return; output?.pause(); save(force = true) }
 
     /** Coupe les annonces vocales et haptiques ; le guidage visuel continue. */
     @Synchronized fun stopAnnouncements() {
@@ -166,8 +173,16 @@ class OutdoorGuidanceRuntime(
     private fun say(cue: CourseCues.Cue) {
         val out = output ?: return
         if (!mutable.value.announcing) return
-        if (CourseCues.Channel.SPEECH in cue.channels) out.speak(cue)
-        if (CourseCues.Channel.HAPTIC in cue.channels) cue.haptic?.let(out::haptic)
+        // Une sortie vocale ou haptique défaillante n'arrête ni le guidage ni l'enregistrement : le texte reste affiché.
+        runCatching {
+            if (CourseCues.Channel.SPEECH in cue.channels) out.speak(cue)
+            if (CourseCues.Channel.HAPTIC in cue.channels) cue.haptic?.let(out::haptic)
+        }.onFailure { mutable.value = mutable.value.copy(message = ANNOUNCE_FAILED) }
+    }
+
+    /** Erreur inattendue du moteur de guidage : l'enregistrement continue ; le guidage le dit, sans rien inventer. */
+    fun failed(error: Throwable) {
+        mutable.value = mutable.value.copy(message = GUIDANCE_FAILED)
     }
 
     private fun save(force: Boolean) {
@@ -178,4 +193,11 @@ class OutdoorGuidanceRuntime(
     }
 
     private fun fail(message: String) { mutable.value = mutable.value.copy(message = message) }
+
+    companion object {
+        const val ANNOUNCE_FAILED = "Annonce non rendue ; le texte reste affiché."
+        const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relancez le guidage."
+        /** Messages d'échec qui restent visibles jusqu'au prochain lancement ou arrêt du guidage. */
+        private val STICKY = setOf(ANNOUNCE_FAILED, GUIDANCE_FAILED)
+    }
 }
