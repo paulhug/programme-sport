@@ -78,6 +78,17 @@ object FigureScene2027 {
         }
         loupes.forEach { c -> l = minOf(l, c.x - GripInset2027.R - 16f); r = maxOf(r, c.x + GripInset2027.R + 16f); t = minOf(t, c.y - GripInset2027.R - 16f) }
         val loupe = loupes.getOrNull(focus.coerceIn(poses.indices))
+        // Loupe d'appui, vue de dessus : une seule place pour toutes les images (les pieds ne bougent pas), à l'écart du corps
+        // et du matériel de chaque image et des loupes de prise ; vignette comprise (l'appui y distingue l'exercice).
+        val stance = world.stance?.let {
+            val obstacles = poses.indices.flatMap { i ->
+                mutableListOf<DrawOp>().also { painter.paint(poses[i], emptyMap(), FigureStyle(fibers = false), it) }.mapNotNull { (it as? DrawOp.FillPath)?.path?.polygons }.flatten() +
+                    (world.held.getOrNull(i).orEmpty().flatMap { EquipmentKit2027.extent(it) } + world.supports.flatMap { EquipmentKit2027.extent(it) })
+                        .chunked(2).map { (a, z) -> listOf(Point(a.x, a.y), Point(z.x, a.y), Point(z.x, z.y), Point(a.x, z.y)) }
+            } + loupes.flatMap { c -> Smooth.circle(c, GripInset2027.R + 12f).polygons }
+            StanceInset2027.place(poses.first(), obstacles, base.first, base.second, base.third, FLOOR_Y)
+        }
+        stance?.let { c -> l = minOf(l, c.x - StanceInset2027.R - 16f); r = maxOf(r, c.x + StanceInset2027.R + 16f); t = minOf(t, c.y - StanceInset2027.R - 16f) }
         val ops = mutableListOf<DrawOp>()
         BodyBounds.of(focusPose).let { fb -> ops += DrawOp.GroundShadow((fb.left + fb.right) / 2, FLOOR_Y + 2f, (fb.width / 2).coerceAtMost(330f), 10f, palette.shadow, 0.22f) }
         Equipment2027.floor(FLOOR_Y, l + 20f, r - 20f, colors, ops)
@@ -116,6 +127,7 @@ object FigureScene2027 {
         world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focusIndex)) }
         machineSpec?.let { MachineKit2027.draw(world.machine, it, focusIndex, front = true, c = colors, ops = ops) }
         loupe?.let { GripInset2027.draw(focusPose, it, world.grip!!, palette, colors, ops) }
+        stance?.let { StanceInset2027.draw(focusPose, it, world.stance!!, StanceInset2027.barForward(poses.first(), heldOf(0)), palette, colors, ops) }
         // Cadre 4:3 (fiche) ou carré (vignette), centré.
         val w = r - l; val h = b - t
         val vb = if (thumbnail) {
@@ -125,7 +137,7 @@ object FigureScene2027 {
         val primary = runCatching { visual.primaryNamesFr(exerciseId) }.getOrDefault(emptyList())
         val gearFr = (world.held.flatten().map { it.kind }.distinct().map { GEAR_FR.getValue(it) } + world.supports.map { GEAR_FR.getValue(it.kind) } +
             (machineSpec?.held.orEmpty().map { it.kind }.filter { it in AuthoredWorld2027.CABLE_HANDLES } + world.machine.map { it.kind }).map { GEAR_FR.getValue(it) }).distinct()
-        val description = "$nameFr, vue de profil." + (if (gearFr.isNotEmpty()) " Matériel : ${gearFr.joinToString(", ")}." else "") + (GRIP_FR[world.grip]?.let { " Loupe sur la main : $it." } ?: "") + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
+        val description = "$nameFr, vue de profil." + (if (gearFr.isNotEmpty()) " Matériel : ${gearFr.joinToString(", ")}." else "") + (GRIP_FR[world.grip]?.let { " Loupe sur la main : $it." } ?: "") + (world.stance?.let { " ${StanceInset2027.describeFr(it)}" } ?: "") + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
         return ExerciseScene(exerciseId, vb, palette.background, ops, emptyList(), emptyList(), emptyList(), description)
     }
 }

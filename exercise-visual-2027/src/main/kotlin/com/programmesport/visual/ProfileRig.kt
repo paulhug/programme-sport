@@ -100,6 +100,8 @@ data class Pose(
     val farShift: Vec = Vec(0f, 0f),
     /** Prise en supination : le poing fermé sur la barre est dessiné retourné (pouce et jointures de l'autre côté). */
     val supinated: Boolean = false,
+    /** Mains entre les genoux (soulevé sumo) : la jambe proche, à l'extérieur de la main, passe devant le bras proche. */
+    val armsInside: Boolean = false,
 ) {
     init {
         listOf(upperArmScale, forearmScale, thighScale, shankScale).forEach { m ->
@@ -153,7 +155,7 @@ data class Pose(
         return Pose(hip + (o.hip - hip) * t, la(trunk, o.trunk), la(neck, o.neck), la(head, o.head), lm(thigh, o.thigh), lm(shank, o.shank),
             lm(foot, o.foot), lm(upperArm, o.upperArm), lm(forearm, o.forearm), lm(hand, o.hand), facing, if (t < 0.5f) grip else o.grip, tucked,
             ls(upperArmScale, o.upperArmScale), ls(forearmScale, o.forearmScale), ls(thighScale, o.thighScale), ls(shankScale, o.shankScale),
-            farShift + (o.farShift - farShift) * t, if (t < 0.5f) supinated else o.supinated)
+            farShift + (o.farShift - farShift) * t, if (t < 0.5f) supinated else o.supinated, if (t < 0.5f) armsInside else o.armsInside)
     }
 
     companion object {

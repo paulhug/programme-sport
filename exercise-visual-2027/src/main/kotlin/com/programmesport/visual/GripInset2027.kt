@@ -59,21 +59,8 @@ object GripInset2027 {
      * Le centre de la loupe : à [DIST] de la main, dans la direction où elle recouvre le moins le corps et le matériel
      * ([obstacles], contours remplis) et sort le moins du cadre [l]–[r], au-dessus de [t] ; jamais sous le sol.
      */
-    fun place(pose: Pose, obstacles: List<List<Point>>, l: Float, t: Float, r: Float, floorY: Float): Vec {
-        val hand = frame(pose).first
-        val boxes = obstacles.filter { it.size >= 3 }.map { poly -> Triple(poly, Vec(poly.minOf { it.x }, poly.minOf { it.y }), Vec(poly.maxOf { it.x }, poly.maxOf { it.y })) }
-        fun inside(p: Vec) = boxes.any { (poly, lo, hi) -> p.x in lo.x..hi.x && p.y in lo.y..hi.y && contains(poly, p) }
-        val samples = (-3..3).flatMap { i -> (-3..3).map { j -> Vec(i / 3f, j / 3f) } }.filter { it.length <= 1f }
-        // Vers le haut et l'avant d'abord, à égalité.
-        val candidates = (0 until 16).map { k -> deg(-90f + 22.5f * k * pose.facing) }
-        return candidates.map { a -> hand + Vec.dir(a) * DIST }
-            .filter { it.y + R + 12f <= floorY }
-            .minBy { c ->
-                val covered = samples.count { inside(c + it * (R + 8f)) }
-                val out = maxOf(0f, l - (c.x - R)) + maxOf(0f, (c.x + R) - r) + maxOf(0f, t - (c.y - R))
-                covered * 10f + out * 0.15f
-            }
-    }
+    fun place(pose: Pose, obstacles: List<List<Point>>, l: Float, t: Float, r: Float, floorY: Float): Vec =
+        Insets2027.place(frame(pose).first, pose.facing, listOf(DIST), R, obstacles, l, t, r, floorY)
 
     fun draw(pose: Pose, center: Vec, grip: String, palette: AnatomyPalette2027, c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
         val (hand, axis, down) = frame(pose)
@@ -109,16 +96,5 @@ object GripInset2027 {
             ops += DrawOp.StrokePath(Smooth.closed(map(NAIL)), palette.edge, 1f, 0.55f)
         }
         ops += DrawOp.StrokePath(disc, palette.edge, 1.6f, 0.7f)
-    }
-
-    private fun contains(poly: List<Point>, p: Vec): Boolean {
-        var inside = false
-        var j = poly.size - 1
-        for (i in poly.indices) {
-            val a = poly[i]; val b = poly[j]
-            if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside
-            j = i
-        }
-        return inside
     }
 }

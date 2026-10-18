@@ -29,7 +29,8 @@ data class FigureStyle(
 /**
  * Dessine le personnage de profil en opérations neutres (mêmes types que l'atlas 2027, donc même
  * rendu Compose/SVG). Ordre de profondeur : bras lointain, jambe lointaine, tronc, cou, tête, jambe
- * proche, bras proche ; les membres lointains sont assombris (lumière et profondeur).
+ * proche, bras proche (bras proche puis jambe proche, mains entre les genoux) ; les membres lointains sont assombris
+ * (lumière et profondeur).
  */
 class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: AnatomyPalette2027) {
 
@@ -58,7 +59,10 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         return out
     }
 
-    /** `beforeNearArm` : appelé juste avant le bras proche (disque de barre proche, par exemple). */
+    /**
+     * `beforeNearArm` : appelé juste avant le bras proche (disque de barre proche, par exemple) ; mains entre les genoux
+     * ([Pose.armsInside]), après la jambe proche.
+     */
     fun paint(pose: Pose, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>,
               parts: Set<BodyPart> = BodyPart.entries.toSet(), beforeNearArm: () -> Unit = {}) {
         val f = pose.facing
@@ -83,6 +87,13 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         if (BodyPart.HEAD in parts) {
             segment(SegmentFrame(pose.neckBase, pose.neck, Bones.NECK, ProfileBody.NECK, -f), ProfileBody.NECK_BANDS, emphasis, style, false, ops)
             head(pose, style, ops)
+        }
+        if (pose.armsInside) {
+            // Mains entre les genoux : le bras proche passe derrière la jambe proche ; le matériel proche (disque) reste devant.
+            if (BodyPart.NEAR_ARM in parts) arm(Near.NEAR)
+            if (BodyPart.NEAR_LEG in parts) leg(Near.NEAR)
+            beforeNearArm()
+            return
         }
         if (BodyPart.NEAR_LEG in parts) leg(Near.NEAR)
         beforeNearArm()

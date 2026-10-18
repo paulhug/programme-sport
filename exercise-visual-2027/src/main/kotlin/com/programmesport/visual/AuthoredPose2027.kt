@@ -74,6 +74,11 @@ data class FrameSpec(
     /** Prise en supination (paumes vers soi) : le poing est dessiné retourné. */
     val supinated: Boolean = false,
     /**
+     * Mains entre les genoux : la jambe proche est dessinée devant le bras proche (soulevé sumo). Mis sur chaque image
+     * quand l'appui déclaré ([AuthoredSpec.stance]) a les mains plus serrées que les pieds.
+     */
+    val armsInside: Boolean = false,
+    /**
      * Appui qui ne glisse pas depuis l'image précédente (par défaut le premier appui commun) ; « none » : aucun (un pas,
      * un saut : la hanche avance de [dx]).
      */
@@ -125,6 +130,11 @@ data class AuthoredSpec(
      * d'où il revient.
      */
     val ghosts: List<Int?>? = null,
+    /**
+     * Appui du départ montré en loupe, vu de dessus ([StanceInset2027]) : écart des pieds, ouverture des pointes, écart
+     * des mains (cm). À déclarer quand l'appui fait l'exercice (soulevé sumo) : de profil, le pied lointain est caché.
+     */
+    val stance: StanceSpec? = null,
 )
 
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */
@@ -252,6 +262,7 @@ object AuthoredPose2027 {
             thighScale = mapOf(Near.NEAR to outScale(near.thighOut), Near.FAR to outScale(far.thighOut)),
             shankScale = mapOf(Near.NEAR to outScale(near.shankOut), Near.FAR to outScale(far.shankOut)),
             supinated = f.supinated,
+            armsInside = f.armsInside,
         )
     }
 
@@ -319,6 +330,11 @@ object AuthoredPose2027 {
             g.filterNotNull().forEach { if (it !in spec.frames.indices) add(PoseIssue(-1, "DECLARATION", "fantôme vers une image absente ($it)", true)) }
         }
         spec.thumb?.let { if (it !in 0 until (spec.sequence?.size ?: spec.frames.size)) add(PoseIssue(-1, "DECLARATION", "vignette vers une étape absente ($it)", true)) }
+        spec.stance?.let { st ->
+            if (st.feet !in 15f..120f) add(PoseIssue(-1, "DECLARATION", "appui : écart des pieds ${st.feet} cm hors de 15..120", true))
+            if (st.toesOut !in 0f..60f) add(PoseIssue(-1, "DECLARATION", "appui : ouverture des pointes ${st.toesOut}° hors de 0..60", true))
+            st.hands?.let { if (it !in 10f..120f) add(PoseIssue(-1, "DECLARATION", "appui : écart des mains $it cm hors de 10..120", true)) }
+        }
     }
 
     private class Settled(val pose: Pose, val issues: List<PoseIssue>, val worst: Float, val fresh: List<SupportPlacement>)
@@ -484,7 +500,10 @@ object AuthoredPose2027 {
     /** La spec entière : limites, posture de chaque image, appuis, alignement des appuis communs d'une image à l'autre. */
     fun build(declared: AuthoredSpec): AuthoredFigure {
         // Prise en supination déclarée pour l'exercice : chaque image a le poing retourné.
-        val spec = if (declared.grip == "supinated") declared.copy(frames = declared.frames.map { it.copy(supinated = true) }) else declared
+        // Mains plus serrées que les pieds : chaque image a les bras entre les genoux.
+        val spec = declared.copy(frames = declared.frames.map {
+            it.copy(supinated = it.supinated || declared.grip == "supinated", armsInside = it.armsInside || declared.stance?.handsInside == true)
+        })
         val issues = (limitViolations(spec) + declarationIssues(spec)).toMutableList()
         if (issues.any { it.code == "DECLARATION" }) return AuthoredFigure(spec, emptyList(), issues, null)
         val wall = spec.setting == "wall"
@@ -533,7 +552,7 @@ object AuthoredPose2027 {
         val rings = placed.mapIndexed { i, p -> if (spec.frames[i].contacts.any { it.substringAfter('@', "") == "rings" }) AuthoredWorld2027.grip(p, Near.NEAR) else null }
         val machine = MachineKit2027.place(spec, placed)
         issues += MachineKit2027.issues(spec, placed, machine)
-        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip, spec.ghost, machine)
+        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip, spec.ghost, machine, spec.stance)
         issues += AuthoredChecks2027.issues(spec, solved, placed, world)
         // Les angles ajustés restent dans les limites humaines (refusés sinon, jamais corrigés en silence).
         if (spec.frames.any { it.free.isNotEmpty() }) issues += limitViolations(spec.copy(frames = solved)).filter { v -> issues.none { it.detailFr == v.detailFr } }

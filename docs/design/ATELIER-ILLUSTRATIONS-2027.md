@@ -142,6 +142,11 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
 - `ghosts` (dans la spec) : l'image en fantôme à chaque étape (alignée sur `sequence`, `null` : le départ). Une étape
   qui dit deux temps (« incliner le buste puis se relever ») montre l'arrivée avec le premier temps en fantôme ; un
   retour peut montrer d'où il revient. Absent, rien ne change.
+- `stance` (dans la spec) : loupe d'appui, le sol vu de dessus (`StanceInset2027`) : `{feet, toesOut, hands}` en cm et
+  degrés (écart des pieds, ouverture des pointes, écart des mains sur la barre). Avant de la figure du côté où elle
+  regarde, côté proche en bas, côté lointain plus sombre ; barre du départ et mains dessus ; même place à chaque étape,
+  vignette comprise. Mains plus serrées que les pieds : `armsInside` sur chaque image (la jambe proche passe devant le
+  bras proche). Pour les appuis qui font l'exercice et que le profil cache (soulevé sumo) ; pieds immobiles seulement.
 
 **Angles libres** (`free`, par exemple `"near.knee:-20..10"`) : l'outil les ajuste dans les limites humaines.
 - Coût : 100 par écart bloquant, plus l'excès au carré, plus 0,02 × l'écart à la valeur rédigée au carré. Il corrige

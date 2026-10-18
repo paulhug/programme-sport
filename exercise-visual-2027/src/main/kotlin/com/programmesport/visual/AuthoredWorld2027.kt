@@ -140,7 +140,7 @@ data class SupportPlacement(val kind: String, val x0: Float, val x1: Float, val 
 
 /** Le monde d'une planche : supports placés, objets tenus par image, anneau tenu par image (sangles inclinées). */
 data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList(), val grip: String? = null, val ghost: String? = null,
-                         val machine: List<MachineKit2027.Part> = emptyList()) {
+                         val machine: List<MachineKit2027.Part> = emptyList(), val stance: StanceSpec? = null) {
     fun support(kind: String) = supports.firstOrNull { it.kind == kind }
     companion object { val EMPTY = AuthoredWorld(emptyList(), emptyList()) }
 }
