@@ -88,4 +88,17 @@ class PlanningDstBoundaryTest {
             }
         }
     }
+    @Test fun originOutsideHorizonIsDisplayedAtItsMovedInstantAndKeepsItsOriginDay() {
+        val today = "2026-11-01"
+        val origin = "2026-11-16"
+        val e = course(origin).copy(exceptions = listOf(EngagementException("incoming", day(origin),
+            EngagementException.Kind.MOVED, 600, day(today))))
+        val (experience, plan) = SportPlanningBinding.input(pack, snapshot(e, day(today)), day(today), zone.id)
+        val occurrence = plan.occurrences.single()
+        assertTrue(occurrence.startAt > day(today) + 14L * 86_400_000)
+        assertEquals(Instant.parse("2026-11-01T09:00:00Z").toEpochMilli(), occurrence.movedTo!!.startAt)
+        val row = PlanningAgenda.scene(experience).days.flatMap { it.rows }.filterIsInstance<PlannedRow>().single()
+        assertEquals(occurrence.movedTo!!.startAt, row.startAt)
+        assertEquals(day(origin), row.occurrenceDay)
+    }
 }
