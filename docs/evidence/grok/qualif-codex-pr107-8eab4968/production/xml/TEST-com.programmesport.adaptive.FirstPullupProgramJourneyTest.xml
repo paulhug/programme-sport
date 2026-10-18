@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FirstPullupProgramJourneyTest" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-10-18T23:10:48.346Z" hostname="grok-bot-vm-478409253" time="19.83">
+  <properties/>
+  <testcase name="naturalProgramEntryOffersAssessmentAndReturnsWithoutWritingASession" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="2.987"/>
+  <testcase name="completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="16.261">
+    <failure message="java.lang.AssertionError: engagement de VALIDATE : toujours faux après 15000 ms.&#10;— fenêtre 1 sur 1 —&#10;Text = '[Séance en cours]'&#10;Text = '[Tractions · première prise de repères]'&#10;Text = '[Mettre en pause]'&#10;Text = '[Séries 3/8 · étapes 2/6 · Durée non mesurée · commencée à 01:10]'&#10;Text = '[1 · Échauff., Marche facile]'&#10;Text = '[2 · Échauff., Glissement des bras au mur]'&#10;Text = '[3 · Échauff., Traction scapulaire]'&#10;Text = '[4 · Travail, Tractions pronation]'&#10;Text = '[5 · Mobilité, Suspension à la barre]'&#10;Text = '[6 · Calme, Respiration calme]'&#10;Text = '[ÉCHAUFFEMENT]'&#10;Text = '[Traction scapulaire]'&#10;Text = '[Série 2 sur 2]'&#10;Text = '[Fiche]'&#10;Text = '[5 répétitions, Poids du corps, Repos 45 s entre les séries]'&#10;Text = '[Consigne · toucher pour lire, Depuis la suspension bras tendus, rétracter doucement les omoplates puis relâcher, sans tirer. Prise : plus large que les épaules.]'&#10;Text = '[Série 1 : 5 rép. · poids du corps]'&#10;Text = '[RÉALISÉ · SÉRIE 2]'&#10;Text = '[Répétitions, 5]'&#10;Text = '[−]'&#10;Text = '[+]'&#10;Text = '[Poids du corps]'&#10;Text = '[Technique, contexte, repos réel]'&#10;Text = '[Matériel occupé · plus tard]'&#10;Text = '[Arrêter cet exercice ici]'&#10;Text = '[Adapter ou signaler…]'&#10;… 7 autre(s)." type="java.lang.AssertionError">java.lang.AssertionError: engagement de VALIDATE : toujours faux après 15000 ms.
+— fenêtre 1 sur 1 —
+Text = '[Séance en cours]'
+Text = '[Tractions · première prise de repères]'
+Text = '[Mettre en pause]'
+Text = '[Séries 3/8 · étapes 2/6 · Durée non mesurée · commencée à 01:10]'
+Text = '[1 · Échauff., Marche facile]'
+Text = '[2 · Échauff., Glissement des bras au mur]'
+Text = '[3 · Échauff., Traction scapulaire]'
+Text = '[4 · Travail, Tractions pronation]'
+Text = '[5 · Mobilité, Suspension à la barre]'
+Text = '[6 · Calme, Respiration calme]'
+Text = '[ÉCHAUFFEMENT]'
+Text = '[Traction scapulaire]'
+Text = '[Série 2 sur 2]'
+Text = '[Fiche]'
+Text = '[5 répétitions, Poids du corps, Repos 45 s entre les séries]'
+Text = '[Consigne · toucher pour lire, Depuis la suspension bras tendus, rétracter doucement les omoplates puis relâcher, sans tirer. Prise : plus large que les épaules.]'
+Text = '[Série 1 : 5 rép. · poids du corps]'
+Text = '[RÉALISÉ · SÉRIE 2]'
+Text = '[Répétitions, 5]'
+Text = '[−]'
+Text = '[+]'
+Text = '[Poids du corps]'
+Text = '[Technique, contexte, repos réel]'
+Text = '[Matériel occupé · plus tard]'
+Text = '[Arrêter cet exercice ici]'
+Text = '[Adapter ou signaler…]'
+… 7 autre(s).
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump$default(JourneySupport.kt:35)
+	at com.programmesport.adaptive.FirstPullupProgramJourneyTest.completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms$act(FirstPullupProgramJourneyTest.kt:90)
+	at com.programmesport.adaptive.FirstPullupProgramJourneyTest.completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms(FirstPullupProgramJourneyTest.kt:95)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+	... 61 more
+</failure>
+  </testcase>
+  <testcase name="admissibleRecordedReferenceOpensTheActualPreparationForm" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="0.576"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

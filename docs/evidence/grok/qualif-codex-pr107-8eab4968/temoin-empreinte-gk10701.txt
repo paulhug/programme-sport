@@ -1,0 +1,4 @@
+attendu (base-fr.sha256) : f3a3723e42929234b4fcd2d891f8e4b927e0d733bebc1c464f25036e66c7dc39
+réel    (base-fr.json)   : f3a3723e42929234b4fcd2d891f8e4b927e0d733bebc1c464f25036e66c7dc39
+5a20352b Relier la première prise de repères au test de tractions et préserver les déclarations
+8eab4968 Rétablir l'empreinte exacte du catalogue sans affaiblir le contrôle de chargement

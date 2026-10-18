@@ -1,0 +1,8 @@
+Assertion du test (FirstTrainingTest.kt:160) :
+        assertTrue(main.instruction.contains("N'EST PAS un test maximal"))
+Texte produit (FirstAssessment.kt) :
+18: *    ordinaire à marge large (RIR élevé) N'EST PAS un test maximal. La charge y est
+83:     * changement technique. Ce n'est PAS un test maximal : aucune répétition n'y est
+118:        val hardNote = "Ce n'est pas un test maximal : arrêtez chaque série dès que la technique change, " +
+5a20352b Relier la première prise de repères au test de tractions et préserver les déclarations
+5a20352b Relier la première prise de repères au test de tractions et préserver les déclarations
