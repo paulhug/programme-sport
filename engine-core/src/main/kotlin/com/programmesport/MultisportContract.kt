@@ -183,4 +183,3 @@ object MultisportContract {
     fun disciplinesContributing(session: MultisportSession): List<String> =
         session.orderedPhases.map { it.discipline }.distinct()
 }
-

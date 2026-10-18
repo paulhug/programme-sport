@@ -123,4 +123,3 @@ object MultisportJournal {
      */
     fun journal(activity: Activity): Activity = activity
 }
-
