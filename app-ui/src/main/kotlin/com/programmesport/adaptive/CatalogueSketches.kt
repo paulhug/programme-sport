@@ -1486,7 +1486,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         scene(
             seat.copy(elbow = p(54, 64), hand = p(79, 66)),
             seat.copy(elbow = p(54, 64), hand = p(78, 59)),
-            "Paume vers le plafond, avant-bras posé sur le support, main libre au bord.",
+            "Paume vers le plafond, avant-bras posé sur le support, la main dépasse du bord.",
             "Mobiliser seulement le poignet ; l’avant-bras reste posé.",
             "seat|wristbench|single_db|supination",
         ),
@@ -1722,6 +1722,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                 backdrop = "single_db",
                 startText = "Une charge dans une main ; épaules à la même hauteur.",
                 endText = "Marcher sans incliner le tronc ; changer de côté après la dose.",
+                cue = "S’arrêter debout, buste droit, charge toujours tenue ; changer de main ensuite.",
             ),
     )
     bind(
@@ -2792,6 +2793,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                                     .replace("la barre", "les haltères")
                                     .replace("Barre", "Haltères")
                                     .replace("barre", "haltères")
+                                    .replace("haltères stabilisée", "haltères stabilisés")
                         )
                     }
             )
