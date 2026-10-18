@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorOfflineCoverage2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-18T10:02:33.248Z" hostname="1fc68678b4f1" time="0.008">
+  <properties/>
+  <testcase name="aPublishedPackageSurvivesFailedOrPendingReplacementButAPartialNeverBecomesReady" classname="com.programmesport.adaptive.OutdoorOfflineCoverage2027Test" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

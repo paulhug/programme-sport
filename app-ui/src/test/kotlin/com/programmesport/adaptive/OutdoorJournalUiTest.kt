@@ -91,6 +91,16 @@ class OutdoorJournalUiTest {
         capture("03-recu-retiree-360dp-200")
         compose.onNodeWithTag("recording-journal-add").assertDoesNotExist()
         assertNotNull(r.store.metadata(corrected.sources.first {it.recordId?.startsWith("outdoor:")==true}.recordId!!.removePrefix("outdoor:")))
+        // Switching to another finished source must not retain the previous receipt or GPS commands.
+        runBlocking {
+            now=now.plusSeconds(60)
+            deterministic.start(OutdoorKind.RUN,"Autre sortie de démonstration",null,null,true,true)
+            deterministic.accept(45.0,6.0,now,4.0,null);now=now.plusSeconds(10)
+            deterministic.accept(45.0001,6.0,now,4.0,null);deterministic.finish()
+        }
+        compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-add").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("recording-journal-open").assertDoesNotExist()
+        compose.onNodeWithTag("recording-trace-backup").assertDoesNotExist()
     }
     @Test fun nearbyHealthActivityHasReadableSourceAndAnExplicitSeparateChoice() {
         var now=Instant.ofEpochMilli(1_800_000_000_000L)
@@ -133,7 +143,7 @@ class OutdoorJournalUiTest {
         compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {OutdoorRecordingPanel(runtime,null,{})}}}
         compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-open").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText("À relire").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(OutdoorPresentation.REVIEW).assertExists()
+        compose.onNodeWithText(OutdoorPresentation.REVIEW).performScrollTo().assertIsDisplayed()
         capture("05-recu-a-relire-360dp-200")
     }
     @Test fun deletedSourceDoesNotOfferABrokenTraceLinkAndRemovalNeedsConfirmation() {

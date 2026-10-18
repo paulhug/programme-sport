@@ -1,4 +1,54 @@
-# Work — état courant du 18 octobre 2026
+# Work — état courant du 18 octobre 2026 : cartographie longue et Après la sortie
+
+Branche `work/substantial-convergence-20261017`, PR [#95](https://github.com/paulhug/programme-sport/pull/95).
+Socle réel `1e126ae860140425baacab6d27b05bee7e13ea1e`. Checkpoints publiés :
+cartographie **cab0c6019aa0f3e99238bd63f38593a8d4a35a08**, Experience
+**f53ddb0a2b972a75f3f00d121ba336479e801918**, formulaire borné
+**10c0afc79cb25b0325274146eca1c4554330ac09**. Le présent checkpoint ajoute le repli
+au changement de source et les preuves finales ; les 19 blobs source qualifiés sont identifiés
+exactement dans le [reçu](docs/evidence/work/outdoor-experience-20261018/qualification.json).
+
+**Aucune APK Preview/installable, signature, Release, version ou fusion Samsung.** Aucun dispatch
+Actions ; Samsung reste au jalon interne `ac7ff70f`. 0.48.0/58 inchangée. Claude dirige
+Experience, Work le raccord Android/données/sécurité/qualification. Aucune acceptation utilisateur
+ou validation Galaxy déduite de ces tests.
+
+Le code annoncé du lot hors ligne antérieur n'était pas récupérable dans les éléments accessibles :
+aucun autre SHA trouvé. Les copies locales anciennes ont été préservées et le socle distant restauré
+par empreintes. Le raccord manquant a été complété puis publié à `cab0c601` : sections IGN suivant
+les longs tracés, ruptures GPX et antiméridien, couverture réelle sans trous masqués par l'enveloppe,
+paquets v2 et lecture des v1, stockage chiffré et publication atomique inchangés.
+[Reprise, limites et 33 tests JVM ciblés](docs/evidence/work/OFFLINE-CORRIDOR-20261018.md).
+
+**CW-OUTDOOR-005 appliqué** depuis les décisions Claude `549616e3` : « Après la sortie », ajout
+principal et reçu persistant, commandes GPS repliées, lien canonique, sources/dates/unités lisibles,
+rapprochements Santé explicites et formulaire défilant borné. Retrait du journal avec confirmation,
+trace conservée ; suppression GPS indépendante. La fiche dit quand les points ont disparu et ne
+prend pas une erreur de lecture pour une suppression. Les formulations de conservation n'inventent
+pas une activité ou une trace présente. À relire explicite, durées distinctes, sauvegardes séparées.
+Aucune transaction, identité, règle métier, donnée source, illustration ou garantie cryptographique
+modifiée. [Parcours assemblé, captures et relais de finition](docs/evidence/work/OUTDOOR-EXPERIENCE-20261018.md).
+
+**47 cas distincts du présent chantier verts : 42 JVM et 5 Robolectric API34**, aucun échec/ignoré
+dans les reçus retenus. 33 JVM cartographiques, puis 9 JVM de style/couverture/formatage et 5 parcours
+Compose. Les reprises ciblées ne sont pas additionnées comme de nouveaux cas. Les essais initiaux
+en échec sont conservés avec leur résolution ; aucun test ni garde neutralisé. Compilation Android
+avec l'AAR Samsung officiel et vérification stricte des dépendances. Cinq captures Skia synthétiques
+360 dp / police système 200 %, inspectées ; reçu et en-tête candidat sans débordement sur deux lignes.
+Les 47 tests du précédent lot journal ci-dessous sont historiques, distincts et non recomptés.
+
+Claude revérifié avant checkpoint : ec68cde441db6eb767b2d253a92381a8c33b531d. Les nouveautés depuis `f12493bf` concernent
+L-CL-24, dont CW-PEDAGOGY-006 reçu pour un lot séparé ; aucune nouvelle décision Outdoor contradictoire.
+Aucun import ni verrou d'illustration régénéré. Le relais de finition est concret, sans demande de
+reprise des décisions depuis zéro.
+
+Limites : pas d'instrumentation, GPS/GPU/MapLibre réels, téléchargement IGN de 200 km, mode avion,
+SAF physique, restrictions énergétiques, TalkBack ou Galaxy. Les captures prouvent un rendu hôte,
+pas l'expérience physique. Suite : revue de finition Claude sur ces cinq états ; validation physique
+lors d'une vraie bêta expressément autorisée. Ne pas relancer les anciennes campagnes ni signer.
+
+## État acquis avant ce checkpoint — journal Outdoor (historique conservé)
+
 
 Branche autorisée `work/substantial-convergence-20261017`, PR [#95](https://github.com/paulhug/programme-sport/pull/95). Nouveau lot journal Outdoor : source **a08c02cf23732cf47ae63329cd8add5ad47b5f49**, arbre **355c578b96d7af1c65c5dbcb47e4d58255a81b99**, après `cac45dacab3399cde5149264abe6527623ea741d` puis `c269ab4d3608a890c4f6b63f31a2d69f8e3c6462`, depuis `f77ba49b50f34ccf6626e7417ac8a3fbd5cd8f7a`.
 

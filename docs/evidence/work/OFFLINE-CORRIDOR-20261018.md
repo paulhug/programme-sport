@@ -48,8 +48,7 @@ Pas de routage/recalcul hors ligne, de relief ombré ni de garantie sur l'état 
 **33 tests JVM ciblés réussis, aucun échec ni ignoré** : géométrie corridor (6),
 antiméridien (10), service IGN (5), stockage chiffré et reprise (12).
 
-Les reçus ciblés sont conservés dans `offline-corridor-20261018/` ; les résultats sont mis
-à jour après la fin des tâches concernées. Les tests historiques d'autres lots ne sont pas
-comptés ici. La compilation du rendu Android et les tests de style font partie du lot
-Experience qui suit ce checkpoint. Aucun téléchargement IGN réel de 200 km, GPU, mode avion
+Les reçus ciblés finaux sont conservés dans `offline-corridor-20261018/`. Les tests historiques d'autres lots ne sont pas
+comptés ici. La compilation du rendu Android et les sept contrôles de style/couverture sont confirmés
+dans le [lot Experience](OUTDOOR-EXPERIENCE-20261018.md) qui suit ce checkpoint. Aucun téléchargement IGN réel de 200 km, GPU, mode avion
 sur Galaxy, GPS, instrumentation ou acceptation utilisateur n'est revendiqué.

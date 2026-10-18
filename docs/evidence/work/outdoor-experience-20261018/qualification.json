@@ -1,0 +1,212 @@
+{
+  "base": "1e126ae860140425baacab6d27b05bee7e13ea1e",
+  "offlineCommit": "cab0c6019aa0f3e99238bd63f38593a8d4a35a08",
+  "experienceCommits": [
+    "f53ddb0a2b972a75f3f00d121ba336479e801918",
+    "10c0afc79cb25b0325274146eca1c4554330ac09"
+  ],
+  "sourceSnapshot": {
+    "domain-model/src/main/kotlin/com/programmesport/OfflineMaps.kt": {
+      "gitBlob": "c99f0156b3f304f3791692e5bda0b151050a25f0",
+      "sha256": "ca294165200f6fe56d52f50c0ad77bd828c83d8c471e84ae76501f7e58c530bc"
+    },
+    "engine-core/src/main/kotlin/com/programmesport/OfflineMapGeometry.kt": {
+      "gitBlob": "dc43e7c807acb38abbb9074b5ec6565e1217ba3f",
+      "sha256": "b2a39cfe392d336389e5b1db14ac7a36f84ab2b07a80785b77f3670d4acbd993"
+    },
+    "engine-core/src/test/kotlin/com/programmesport/OfflineCorridorTest.kt": {
+      "gitBlob": "86afad8363caeef0a6a27d6a07d684000cfa974f",
+      "sha256": "01a408a31cd703ee28a717458a92900259fad40476f62de7d717d96109df2f8d"
+    },
+    "connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt": {
+      "gitBlob": "5f82502e2ba8639f6dd5a267553e4344512379db",
+      "sha256": "a46faad274a51f6ffe3e481e214cdff7ec52518ad3f1e00b1a86ecc123dcd34f"
+    },
+    "connectors/src/test/kotlin/com/programmesport/OfflineMapServiceTest.kt": {
+      "gitBlob": "8198dea54840da65b629ece4f7050b8b40914c03",
+      "sha256": "b30a07b4fbd731f7dfec5a640e4d0d7b5989c712d8423558030af71e82bcd3f0"
+    },
+    "data-local/src/main/kotlin/com/programmesport/OfflineMapStore.kt": {
+      "gitBlob": "af2d27ebb542f70f97f21f9cf9e57c53f26daf57",
+      "sha256": "60178a591829eb812a1b2c86a3c791e1455939581322e724f35a9bffe681b63b"
+    },
+    "data-local/src/test/kotlin/com/programmesport/OfflineMapStoreTest.kt": {
+      "gitBlob": "c74b0811cc52164b1cd46f3e408bcc09448e3ea4",
+      "sha256": "9b92d4508d0857088b3b83d69e2ec63719c257a8410213573e6b96ca3efa60cc"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": {
+      "gitBlob": "d6a4e6b489e1a6eaec2d123599bb69300428e1d6",
+      "sha256": "d483ef09a9845cba6a50092bcabc06e0d940e5cd719620b2102ed59c51db8d40"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt": {
+      "gitBlob": "f2266b9a594a07e8946d45094d1090c2948ddd2d",
+      "sha256": "72a737419255969ee16bafab4450c38d2c3170dee02b0de3dedd0d1fb88a7a80"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt": {
+      "gitBlob": "6033b978ee4dd9f8965026e8b691dd6875392344",
+      "sha256": "f152b6ce7f22f990f0400c9d1722ee3e7118d65e7c3dfb378152b78b22228c45"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": {
+      "gitBlob": "84eaffd09503b922c30c9d22b75a5b169849c8e5",
+      "sha256": "1bbe8a0a2217c7eeb4238a38bf8273a0858725e2a6c752437c025b4112e3f9f8"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": {
+      "gitBlob": "8e41e127d12439548a6c9012f8d855db1fefde01",
+      "sha256": "1f6e9a50c94f15860d36a6382ea17d1b4b75bbcd046e462831ba4ac7effef3ad"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt": {
+      "gitBlob": "09235e5b442ff6f6b8bf32bd1ffd0661a266b33c",
+      "sha256": "54044df2997b4732f07e59c161eed0339ab6ce3c3a2f7b6c3bcbac4f6344aeb6"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapPanel.kt": {
+      "gitBlob": "1f987037ef0801ffa92817e0caf3cec9c769854d",
+      "sha256": "af40c52ab827b61264ffeb147f35232bdf67803d6ef1df7eb2bde9262c19ea26"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": {
+      "gitBlob": "27019d34e6ced2a631a7d8ae952d0dd10d3247d2",
+      "sha256": "2029ad897b436885b2549e5147771cb08438876d1cd8c8fa9540787edd2ed07a"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPresentation.kt": {
+      "gitBlob": "6218edf8725bf26fff378047017b6915281d9936",
+      "sha256": "51ea70751d453bd42c8e1894595fa6880b3232b830aa1b446b6523a8c003c6e7"
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt": {
+      "gitBlob": "47ce67db3a7c66ea9ed17dca194da00563ef5011",
+      "sha256": "3221b157f323c07dd46a022d97c63d97fe84418c81e175870934992dd3a4051f"
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPresentationTest.kt": {
+      "gitBlob": "d8364ad2dbbe7756928a79c78a8c96bdb93b1b69",
+      "sha256": "839fd1a049712ac7ea57c021998886acbe587c9514ea9fdc22f711b30c59393b"
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt": {
+      "gitBlob": "cce44e5b2743798df98384d152df6527e2601045",
+      "sha256": "116594343a21e6a142c2987f2c6b78d97c5ad741c739a728f27c96cb8fc34b79"
+    }
+  },
+  "distinctHostTests": 14,
+  "distinctHostJvm": 9,
+  "distinctRobolectricApi34": 5,
+  "offlineJvmSeparate": 33,
+  "totalDistinctThisWork": 47,
+  "executedRetainedHostCases": 17,
+  "suites": [
+    {
+      "file": "TEST-OutdoorJournalUiTest-captures-final.xml",
+      "name": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T10:13:14.075Z",
+      "hostname": "1fc68678b4f1",
+      "time": "6.761",
+      "sha256": "0ac8ae0b547b38ba9b9b054b2f4b8e64754582abb404f737be16b0eb878e02f3"
+    },
+    {
+      "file": "TEST-OutdoorJournalUiTest-switch-final.xml",
+      "name": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T10:12:22.503Z",
+      "hostname": "1fc68678b4f1",
+      "time": "6.709",
+      "sha256": "4371158420668acf1ace3c2f41ddde7bae337f785263f73af1fa3ae3f5664686"
+    },
+    {
+      "file": "TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+      "name": "com.programmesport.adaptive.MapLibreStyleTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T10:02:10.452Z",
+      "hostname": "1fc68678b4f1",
+      "time": "0.48",
+      "sha256": "a7a0f86df65ae17b1882ecdde6fb7bd2600c769fb96ed078c1524a9915a61f39"
+    },
+    {
+      "file": "TEST-com.programmesport.adaptive.OutdoorJournalUiTest.xml",
+      "name": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T10:09:42.440Z",
+      "hostname": "1fc68678b4f1",
+      "time": "8.001",
+      "sha256": "10de14734ab8d64f9174c5da76f97310a70d32c3b9a14cb39bd48e8322da9fb5"
+    },
+    {
+      "file": "TEST-com.programmesport.adaptive.OutdoorOfflineCoverage2027Test.xml",
+      "name": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T10:02:33.248Z",
+      "hostname": "1fc68678b4f1",
+      "time": "0.008",
+      "sha256": "850041d4c87b916f9a8517e308c526883877c9a361a045d72300267ff1a8cde9"
+    },
+    {
+      "file": "TEST-com.programmesport.adaptive.OutdoorPresentationTest.xml",
+      "name": "com.programmesport.adaptive.OutdoorPresentationTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T10:02:33.278Z",
+      "hostname": "1fc68678b4f1",
+      "time": "0.003",
+      "sha256": "9ef50387bcf88607ed4f9aaf8984af33415d771d7f5855071f31a198aa5d32b4"
+    }
+  ],
+  "captures": [
+    {
+      "file": "captures/01-apres-sortie-non-ajoutee-360dp-200.png",
+      "sha256": "b69335316ed55c46cb256a53801196ba7fc3ef56c2ace3ee28b59f699b9b8f21",
+      "synthetic": true,
+      "widthDp": 360,
+      "fontScale": 2,
+      "sdk": 34
+    },
+    {
+      "file": "captures/02-recu-ajoutee-360dp-200.png",
+      "sha256": "0d9a528e47bf85eac57a1739517710b14ba45b9ade570129d4652c8e76055f50",
+      "synthetic": true,
+      "widthDp": 360,
+      "fontScale": 2,
+      "sdk": 34
+    },
+    {
+      "file": "captures/03-recu-retiree-360dp-200.png",
+      "sha256": "d85be9e18ec1c9e0ea3de2f9f31afa45319565cef05fb32d030e87e777a20ea5",
+      "synthetic": true,
+      "widthDp": 360,
+      "fontScale": 2,
+      "sdk": 34
+    },
+    {
+      "file": "captures/04-rapprochement-sante-360dp-200.png",
+      "sha256": "ff965f11daec4e7aea910c298d6b66bed41dab4345ba34619abe789399b80639",
+      "synthetic": true,
+      "widthDp": 360,
+      "fontScale": 2,
+      "sdk": 34
+    },
+    {
+      "file": "captures/05-recu-a-relire-360dp-200.png",
+      "sha256": "794cc794862101a19328607adce468568d6d537b491d2ea7a75000d205512c19",
+      "synthetic": true,
+      "widthDp": 360,
+      "fontScale": 2,
+      "sdk": 34
+    }
+  ],
+  "historicalTestsNotRecounted": true,
+  "noDeviceValidation": true,
+  "noInstallableApkOrSigning": true,
+  "strictDependencyVerification": true
+}

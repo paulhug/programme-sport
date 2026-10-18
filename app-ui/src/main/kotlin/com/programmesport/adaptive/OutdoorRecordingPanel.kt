@@ -115,7 +115,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         }
     }
     LaunchedEffect(runtime) {runCatching {runtime.refresh()}.onFailure {hint="Journal illisible : aucune donnée remplacée ou effacée."}}
-    LaunchedEffect(view.metadata?.id,view.phase) {journalReview=null}
+    LaunchedEffect(view.metadata?.id,view.phase) {journalReview=null;prepareNext=false;traceExpanded=false}
     LaunchedEffect(view.phase,view.message) {pending=false}
     LaunchedEffect(pending) {if(pending) {delay(10000);pending=false;hint="Commande non confirmée ; vérifiez l’état du service avant de réessayer."}}
     Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
