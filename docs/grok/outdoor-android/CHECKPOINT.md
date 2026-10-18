@@ -1,9 +1,9 @@
 # CHECKPOINT Outdoor Android (Grok)
 
-Mis à jour le 18/10/2026 à 20:10 (heure de Paris).
+Mis à jour le 18/10/2026 à 22:10 (heure de Paris). **État : livré pour revue (brouillon), qualification finale faite au SHA exact.**
 
 - Branche : `grok/outdoor-android-2027`. Base `ec3874e8` (22b3f3ab + 53a675ec + reçu de la #101). PR brouillon #102.
-- Dernier SHA poussé : `9c2d25af201ba755944c98ace219451097147fa7`.
+- **SHA testé exact : `318cb3eeacc795ffaacbeafee3f8141271193fba`**. Après lui, seulement des documents (preuves, reçu, checkpoint).
 - Laboratoire consommé : `grok/g55-chaine-outdoor` @ 381f4a59. Le code est 75a1eb37 ; après lui, le laboratoire n'a ajouté que des documents (vérifié le 18/10 à 17:58).
 
 ## Fait
@@ -20,11 +20,22 @@ Commit suivant (ce checkpoint) :
 - Reçu `docs/evidence/grok/outdoor-android-2027/RECU.md`.
 
 ## Tests exécutés
-Voir `docs/evidence/grok/outdoor-android-2027/RECU.md`. Résumé :
-- `:outdoor-follow:test` 52/52.
-- Guidage Robolectric 8/8, `OutdoorRoute2027JourneyTest` 13/13, `V2InteractionsTest` 2/2.
-- Échecs hérités de la base 53a675ec : 2 engine-core et 12 app-ui, identiques sur la base. Ils sont réglés comme hors périmètre.
-- Émulateur grok-ps34 (TCG) : `journal` 6/6 ; `guidance` 2/2 après correctif (le run 1 a révélé le bogue TTS). La voix est `UNAVAILABLE` sur l'image AOSP : aucun moteur, rien n'est lu. Aucun test sur un Galaxy.
+Le détail et les commandes sont dans `docs/evidence/grok/outdoor-android-2027/RECU.md`.
+- **grok-ps34, run10 au SHA exact 318cb3ee** (APK d’un arbre propre, debug `8de76714…`, test `1660ade6…`) : **8/8**.
+
+  | Phase | Résultat |
+  |---|---|
+  | `guidance` | 3/3 |
+  | `guidance-service` | 1/1 (vibration WARN créée pendant le test, écran éteint) |
+  | `service` | 2/2 |
+  | `death-kill` | rédacteur tué, lecteur 1/1 |
+
+- **JVM** : production et tests inchangés depuis d9862edf.
+  - `:outdoor-follow` 52/52 ; tests Outdoor de app-ui tous réussis.
+  - Large : engine-core 1313 tests, 2 échecs ; app-ui 1197 tests, 14 échecs.
+  - **14 hérités**, identiques sur la base 53a675ec.
+  - 2 instables rejoués seuls avec succès : `SessionChangeGuardSheetTest` 7/7, `V2InteractionsTest` 2/2.
+- `duplicateStart…` (runs 6 et 8) : démarrage à froid sous TCG après installation neuve. Hypothèses de la charge et du verrou réfutées (`instrumented/LISEZMOI.md`). Ce n’est pas la logique produit.
 
 ## Décision du propriétaire (18/10/2026, 19:38 puis 19:42)
 Périmètre : `android.permission.VIBRATE` **uniquement** pour le guidage Outdoor activé volontairement. Aucune autre permission, aucun service indépendant. But : guidage utilisable téléphone en poche (randonnée, trail, vélo).
@@ -46,12 +57,12 @@ Périmètre : `android.permission.VIBRATE` **uniquement** pour le guidage Outdoo
 6. **Preuves** : voir ci-dessous. **Un émulateur n’a pas de moteur de vibration** : la preuve logicielle (appel au vibreur, historique `vibrator_manager`) n’est pas une validation physique, qui reste à faire sur un Galaxy.
 
 ## Ouvert
-- Voix réellement lue non prouvée : il faudrait un appareil ou une image avec un moteur TTS.
-- Les 14 échecs hérités relèvent de la branche de Codex (catalogue, sports, manifeste, libellé « extraits »).
+- Validation physique sur un Galaxy : ressenti des vibrations en poche, Ne pas déranger et mode silencieux réels, voix française.
+- Pause du guidage et reprise du guidage après mort du processus : sur l’appareil, non jouées (prouvées en JVM).
+- Premier lancement à froid sous TCG : à comparer avec la base en installation neuve. Piste de banc : un lancement d’échauffement chronométré.
+- #105 (Codex, d3e3ef11) qualifiée : compilation KO au SHA exact ; diagnostic JVM 90/90, natif 4/5 ; commentaire publié. À requalifier sur le prochain SHA de Codex.
 
 ## Prochaine étape exacte
-1. Mettre à jour la description de la PR #102 (`/workspace/q99/oa/pr102.md`).
-2. Domaines restants de l'inventaire, tous P (déjà dans le produit) :
-   - FAIT (OutdoorGuidanceGpxTest 2/2) : guidage sur tracé GPX importé, segments non raccordés ;
-   - FAIT : un parcours conservé est relu avec la même clé ; le retirer efface son roadbook (`AppModel.delete`, `forgetStored`) ;
-   - la phase `service` du banc avec le guidage (même position via le fournisseur de test).
+1. Revue du propriétaire sur la PR #102 (brouillon ; pas de fusion automatique). Pas de nouveau code prévu de mon côté.
+2. Dès que Codex publie un SHA corrigé de #105 : la requalifier dans un clone propre (`grok/qualif-codex-pr105-<sha>`), avec les mêmes commandes.
+3. Si le propriétaire fournit un Galaxy : jouer la validation physique de la section « Ouvert ».
