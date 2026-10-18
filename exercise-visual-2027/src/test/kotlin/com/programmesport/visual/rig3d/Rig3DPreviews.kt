@@ -79,6 +79,30 @@ object Rig3DPreviews {
         return sb.toString()
     }
 
+    /** Les muscles au travail sur les volumes (§12.9) : chaque guide de trois-quarts avant, de trois-quarts arrière et de profil. */
+    fun muscles(theme: AnatomyTheme): String {
+        val fig = Figure3D(theme)
+        val ink = if (theme == AnatomyTheme.LIGHT) "#2A221D" else "#E8ECF2"
+        val bg = fig.render(Bench3D, 0f, NamedView.PROFILE.view).background.hex
+        val views = listOf("Trois-quarts avant" to NamedView.THREE_QUARTER.view, "Trois-quarts arrière" to View3D(218f, 16f), "Profil" to NamedView.PROFILE.view)
+        val cw = 360; val ch = 300; val top = 40; val left = 150
+        val w = left + cw * views.size + 10; val h = top + ch * Motions3D.ALL.size + 10
+        val font = "font-family=\"Inter, Arial, sans-serif\""
+        val sb = StringBuilder("""<svg xmlns="http://www.w3.org/2000/svg" width="$w" height="$h" viewBox="0 0 $w $h"><rect width="$w" height="$h" fill="$bg"/>""")
+        views.forEachIndexed { c, (t, _) -> sb.append("""<text x="${left + c * cw + 8}" y="26" $font font-size="15" font-weight="700" fill="$ink">$t</text>""") }
+        val catalog = com.programmesport.anatomy.AnatomyV2.default.exercises
+        Motions3D.ALL.forEachIndexed { r, m ->
+            val roles = catalog[m.exerciseId]!!.muscles.mapKeys { it.key.value }
+            sb.append("""<text x="12" y="${top + r * ch + ch / 2}" $font font-size="15" font-weight="700" fill="$ink">${AnatomySvg2027.escape(m.motion.nameFr)}</text>""")
+            views.forEachIndexed { c, (_, v) ->
+                sb.append(svg(fig.render(m, PHASE.getValue(m.exerciseId), v, Figure3D.Options(trace = false, muscles = roles)), cw - 10, theme, ch - 10, "m${r}c$c")
+                    .replaceFirst("<svg ", """<svg x="${left + c * cw}" y="${top + r * ch}" """))
+            }
+        }
+        sb.append("</svg>")
+        return sb.toString()
+    }
+
     fun faults(theme: AnatomyTheme): String {
         val fig = Figure3D(theme)
         val ink = if (theme == AnatomyTheme.LIGHT) "#2A221D" else "#E8ECF2"
@@ -127,6 +151,7 @@ object Rig3DPreviews {
             File(out, "sheet-${theme.name.lowercase()}.svg").writeText(sheet(theme))
             File(out, "faults-${theme.name.lowercase()}.svg").writeText(faults(theme))
             File(out, "faults-all-${theme.name.lowercase()}.svg").writeText(allFaults(theme))
+            File(out, "muscles-${theme.name.lowercase()}.svg").writeText(muscles(theme))
         }
         val ms = (System.nanoTime() - t0) / 1e6 / count
         val fig = Figure3D(AnatomyTheme.DARK)

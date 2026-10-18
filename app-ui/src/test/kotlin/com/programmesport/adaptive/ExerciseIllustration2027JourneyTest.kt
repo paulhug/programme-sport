@@ -43,6 +43,9 @@ class ExerciseIllustration2027JourneyTest {
 
     @Test fun theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds() {
         val pack = ContentPack.load()
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 80, IllustrationShow.GUIDE to 5,
+            IllustrationShow.LEGACY to 40, IllustrationShow.NONE to 76),
+            register.values.groupingBy { it.show }.eachCount())
         pack.exercises.forEach { e -> assertTrue("${e.id} absent du registre", e.id in register) }
         register.forEach { (id, entry) ->
             assertTrue("$id : raison", entry.reasonFr.isNotBlank())

@@ -21,6 +21,8 @@ data class GoalAnalysis(
     val dataIssues: List<String> = emptyList(),
     val remainingToTarget: Double? = null,
     val observedProgress: Double? = null,
+    /** Unité de cette série lorsque celle-ci ne mesure pas la cible globale. */
+    val valueUnit: String? = null,
 )
 object GoalProgress {
     private const val DAY = 86400000L
@@ -38,8 +40,49 @@ object GoalProgress {
                 val review = analyze(pack,goal,input,emptyList(),observations,now,GoalChannel.OBSERVATIONS,key)
                 if(review.facts.isNotEmpty()) result += GoalSeries("observation:$key", key.substringAfter(':') + " · " + if(key.startsWith("MANUAL:")) "saisie" else "import", review)
             }
+        // Objectif multisport (triathlon/duathlon/swimrun, qualité hybride) : les séries
+        // PAR DISCIPLINE du réalisé multisport entrent dans la vue standard — sans conversion
+        // inter-disciplines, chaque série reste sa discipline (MultisportProgress).
+        if (goal.exerciseTarget == null && RunningGoals.protocol(pack, goal) == null && goal.quality in setOf("hybrid", "aerobic")) {
+            MultisportProgress.byDiscipline(pack, goal, input.activities, now).forEach { ds ->
+                result += GoalSeries(
+                    "discipline:${ds.discipline}",
+                    "Discipline ${ds.discipline} · durée réalisée",
+                    analyzeMultisportSeries(goal, ds, now),
+                )
+            }
+        }
         if(result.isEmpty()) result += GoalSeries("none", "Aucune série comparable", analyze(pack,goal,input,tests,observations,now))
         return result.sortedWith(compareByDescending<GoalSeries> { it.review.latest?.at ?: Long.MIN_VALUE }.thenBy { it.id })
+    }
+
+    /**
+     * Vue standard d'une série PAR DISCIPLINE : les faits datés (durée réalisée) de cette
+     * discipline uniquement ; aucune conversion, aucune extrapolation ; la tendance reprend
+     * celle, honnête, du module multisport. Valeur suivie : la durée réalisée (s).
+     */
+    private fun analyzeMultisportSeries(goal: Goal, series: MultisportProgress.DisciplineSeries, now: Long): GoalAnalysis {
+        val facts = series.facts.sortedBy { it.at }.map { GoalFact(Point(it.at, it.seconds.toDouble()), "Phase réalisée · ${series.discipline}", "${it.activityId}:${it.phaseId}") }
+        val points = facts.map { it.point }
+        val recent = points.filter { it.at >= now - 28 * DAY }
+        val analysis = GoalAnalysis(
+            goal = goal,
+            facts = facts,
+            baseline = points.firstOrNull(),
+            latest = points.lastOrNull(),
+            best = points.maxByOrNull { it.value },
+            recentBest = recent.maxByOrNull { it.value },
+            totalChange = if (points.size >= 2) points.last().value - points.first().value else null,
+            recentChange = null,
+            trend = series.trend,
+            confidence = if (points.size < 3) "Faible" else "Moyenne",
+            forecast = null,
+            projection = "Progression de la discipline ${series.discipline} uniquement ; aucune conversion vers une autre discipline, aucune extrapolation.",
+            explanation = series.explanation,
+            valueUnit = "s",
+            dataIssues = if (points.isEmpty()) listOf("Aucune exposition réalisée à cette discipline.") else emptyList(),
+        )
+        return analysis
     }
 
     fun analyze(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long,

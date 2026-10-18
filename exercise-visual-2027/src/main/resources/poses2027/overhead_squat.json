@@ -1,0 +1,85 @@
+{
+  "id": "overhead_squat",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 2,
+      "neck": 10,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 180,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 19,
+      "neck": 4,
+      "near": {
+        "hip": 118,
+        "knee": 133,
+        "ankle": 0,
+        "shoulder": 185,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Charge stable au-dessus de la base d'appui (barre au-dessus du milieu du pied)",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        0,
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Bras allongés",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 3
+    },
+    {
+      "cueFr": "Descendre en squat : hanches au niveau des genoux ou plus bas",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "max": 0
+    },
+    {
+      "cueFr": "Sans forcer les épaules (flexion d'épaule dans les limites)",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "max": 185
+    }
+  ],
+  "noteFr": "Départ debout, barre tenue bras tendus au-dessus de la tête, à l'aplomb du milieu du pied ; Geste : squat profond, talons au sol, buste redressé, bras toujours tendus, barre gardée au-dessus du milieu du pied ; Retour debout par le même chemin."
+}

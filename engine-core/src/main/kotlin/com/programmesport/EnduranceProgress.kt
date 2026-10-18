@@ -94,11 +94,11 @@ object EnduranceProgress {
     }
 
     private fun point(activity: Activity): EndurancePoint {
-        if (ActivityFacts.outdoorNeedsReview(activity) || activity.reviewState == ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty())
+        if (ActiveDuration.verdict(activity).admissibility == ActiveDuration.Admissibility.REJECTED || ActivityFacts.outdoorNeedsReview(activity) || activity.reviewState == ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty())
             return EndurancePoint(activity.id, activity.at, null, null, null, null, null,
                 activity.context, reviewRequired = true)
         val distance = activity.distanceM?.takeIf { it.isFinite() && it > 0 }
-        val duration = activity.duration?.takeIf { it > 0 }
+        val duration = ActiveDuration.admissibleSeconds(activity)
         val pace =
             if (distance != null && duration != null)
                 (duration * 1000.0 / distance).takeIf { it.isFinite() && it > 0 }

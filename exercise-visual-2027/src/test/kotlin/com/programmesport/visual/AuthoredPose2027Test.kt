@@ -74,7 +74,7 @@ class AuthoredPose2027Test {
         val a = AnatomyV2.default
         val visual = ExerciseVisual2027(a.taxonomy, a.exercises)
         files.forEach { file ->
-            val spec = AuthoredPose2027.parse(file.readText())
+            val spec = AuthoredPose2027.parse(file.readText()) { File(dir, AuthoredPose2027.specPath(it)).takeIf { f -> f.exists() }?.readText() }
             assertEquals(file.nameWithoutExtension, spec.id)
             val fig = AuthoredPose2027.build(spec)
             assertTrue("${spec.id} : ${fig.blocking}", fig.blocking.isEmpty())

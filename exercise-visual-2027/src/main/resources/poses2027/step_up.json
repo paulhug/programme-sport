@@ -1,0 +1,82 @@
+{
+  "id": "step_up",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "box",
+      "height": 115,
+      "anchor": "beyond"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 2,
+      "neck": 0,
+      "near": {
+        "hip": 60,
+        "knee": 51.5,
+        "ankle": 10,
+        "shoulder": 0,
+        "elbow": 10
+      },
+      "far": {
+        "hip": -0.5,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot@box",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 2,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 10
+      },
+      "far": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot@box",
+        "far_foot@box"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Pied supérieur entièrement posé.",
+      "kind": "over",
+      "subject": "near_midfoot",
+      "reference": "box",
+      "max": 80
+    },
+    {
+      "cueFr": "Amenez l’autre pied sur la marche sans bondir depuis le sol.",
+      "kind": "over",
+      "subject": "far_midfoot",
+      "reference": "box",
+      "frames": [
+        1
+      ],
+      "max": 80
+    }
+  ],
+  "noteFr": "Départ : tout le pied proche posé sur une marche basse (≈ 22 cm), l'autre pied au sol derrière, buste droit ; Geste : poussée dans le pied posé, debout sur la marche, l'autre pied amené à plat à côté ; Retour : redescente lente de la jambe libre au sol derrière, mêmes appuis qu'au départ."
+}

@@ -29,7 +29,9 @@ object AuthoredPreviews {
             val dir = File(out, id).apply { mkdirs() }
             val report = StringBuilder()
             try {
-                val spec = AuthoredPose2027.parse(file.readText())
+                val load = { parent: String -> File(specs, AuthoredPose2027.specPath(parent)).takeIf { f -> f.exists() }?.readText() }
+                val resolved = AuthoredWorld2027.resolve(file.readText(), load)
+                val spec = AuthoredWorld2027.decode(resolved)
                 require(spec.id == id) { "id « ${spec.id} » ≠ nom de fichier « $id »" }
                 val figure = AuthoredPose2027.build(spec)
                 val steps = spec.sequence?.size ?: spec.frames.size
@@ -42,13 +44,23 @@ object AuthoredPreviews {
                 report.append("{\"id\":\"$id\",\"steps\":$steps,\"issues\":[")
                 report.append(figure.issues.joinToString(",") { "{\"frame\":${it.frame},\"code\":\"${it.code}\",\"blocking\":${it.blocking},\"detail\":\"${AnatomySvg2027.escape(it.detailFr)}\"}" })
                 val trunks = AuthoredPose2027.solvedTrunks(spec)
+                report.append("],\"checks\":[")
+                report.append(AuthoredChecks2027.measures(figure).joinToString(",") { (ch, i, v) -> "{\"frame\":$i,\"cue\":\"${AnatomySvg2027.escape(ch.cueFr)}\",\"kind\":\"${ch.kind}\",\"value\":${v ?: "null"},\"min\":${ch.min ?: "null"},\"max\":${ch.max ?: "null"}}" })
                 report.append("],\"frames\":[")
                 report.append(figure.poses.mapIndexed { i, p ->
                     val k = Near.entries.joinToString(",") { s -> "\"knee_${s.name.lowercase()}\":${p.jointAngle(Joint.KNEE, s).toInt()},\"elbow_${s.name.lowercase()}\":${p.jointAngle(Joint.ELBOW, s).toInt()}" }
                     "{\"frame\":$i,\"trunk\":${trunks[i]},$k}"
                 }.joinToString(","))
                 report.append("]}")
-                println("$id : ${steps} étapes, ${figure.issues.size} écart(s), tronc ${trunks.joinToString(" / ") { "${it}°" }}" + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
+                val freeFr = spec.frames.indices.filter { spec.frames[it].free.isNotEmpty() }.joinToString("") { i ->
+                    "\n  · image $i, angles ajustés : " + spec.frames[i].free.map { it.substringBefore(':') }.joinToString(", ") { n ->
+                        "$n ${AuthoredWorld2027.specAngle(n, spec.frames[i])?.toInt()}→${figure.solved.getOrNull(i)?.let { AuthoredWorld2027.specAngle(n, it) }?.let { "%.1f".format(it) }}°" }
+                }
+                // Angles libres résolus : la spec à livrer, en angles explicites (aucune résolution dans l'app).
+                if (spec.frames.any { it.free.isNotEmpty() || it.solveTrunk } || spec.family != null) File(dir, "solved.json").writeText(AuthoredSolved.write(resolved, figure))
+                val checksFr = AuthoredChecks2027.measures(figure).joinToString("") { (ch, i, v) ->
+                    "\n  ✓ image $i « ${ch.cueFr} » ${ch.kind} ${ch.subject}${ch.reference?.let { "/$it" } ?: ""} = ${v?.let { "%.1f".format(it) } ?: "non mesurable"} (bornes ${ch.min ?: "−∞"} ; ${ch.max ?: "+∞"})" }
+                println("$id : ${steps} étapes, ${figure.issues.size} écart(s), tronc ${trunks.joinToString(" / ") { "${it}°" }}" + freeFr + checksFr + figure.issues.joinToString("") { "\n  - [${it.code}] image ${it.frame} : ${it.detailFr}" })
             } catch (e: Exception) {
                 report.setLength(0)
                 report.append("{\"id\":\"$id\",\"error\":\"${AnatomySvg2027.escape(e.message ?: e.toString())}\"}")

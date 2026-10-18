@@ -1,0 +1,116 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 38,
+        "elbow": 142,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 176,
+        "elbow": 5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "db_press",
+  "checks": [
+    {
+      "cueFr": "Poignets au-dessus des avant-bras.",
+      "kind": "vertical",
+      "subject": "near_forearm",
+      "frames": [
+        0
+      ],
+      "max": 8
+    },
+    {
+      "cueFr": "Un haltère près de chaque épaule.",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "min": -10,
+      "max": 70
+    },
+    {
+      "cueFr": "Un haltère près de chaque épaule (sous le menton, pas devant le visage).",
+      "kind": "above",
+      "subject": "chin",
+      "reference": "dumbbell",
+      "frames": [
+        0
+      ],
+      "min": 20
+    },
+    {
+      "cueFr": "Les côtes ne se soulèvent pas pour gagner de la hauteur.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "cueFr": "Pousser au-dessus de la tête.",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "head_top",
+      "frames": [
+        1
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Pousser au-dessus de la tête (charge à l'aplomb de l'épaule).",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "frames": [
+        1
+      ],
+      "max": 20
+    },
+    {
+      "cueFr": "Sans impulsion des jambes.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "max": 6
+    }
+  ],
+  "noteFr": "Développé debout en prise neutre : Départ, un haltère devant chaque épaule, coudes devant sous les charges, avant-bras verticaux et poignets empilés au-dessus ; Geste : bras tendus au-dessus de la tête, charges à l'aplomb des épaules, jambes tendues et buste droit ; Retour par le même chemin.",
+  "family": "family/debout_halteres"
+}

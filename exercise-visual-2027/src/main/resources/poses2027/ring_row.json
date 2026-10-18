@@ -1,0 +1,115 @@
+{
+ "id": "ring_row",
+ "setting": "floor",
+ "supports": [
+  {
+   "kind": "rings",
+   "height": 1300,
+   "offset": 250
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -66,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": -10,
+    "shoulder": 100,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_heel",
+    "far_heel",
+    "hands@rings"
+   ]
+  },
+  {
+   "trunk": -34,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": -10,
+    "shoulder": -21,
+    "elbow": 146
+   },
+   "contacts": [
+    "near_heel",
+    "far_heel",
+    "hands@rings"
+   ],
+   "anchor": "near_heel"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Corps dans un axe, sans casser le bassin ; ne pas compenser par un élan du dos (hanche ni fléchie ni cambrée)",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "Pieds au sol, corps dans un axe : genoux tendus",
+   "kind": "angle",
+   "subject": "near.knee",
+   "min": 0,
+   "max": 3
+  },
+  {
+   "cueFr": "Bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Tirer la poitrine vers les mains : en fin de tirage, l'anneau est contre le bas de la poitrine (vers les côtes)",
+   "kind": "gap",
+   "subject": "near_hand",
+   "reference": "chest",
+   "frames": [
+    1
+   ],
+   "max": 60
+  },
+  {
+   "cueFr": "Tirez les anneaux vers les côtes, pas vers le visage : la prise reste loin du menton",
+   "kind": "gap",
+   "subject": "near_hand",
+   "reference": "chin",
+   "frames": [
+    1
+   ],
+   "min": 150
+  },
+  {
+   "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : extension d'épaule de 40° au plus en fin de tirage",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    1
+   ],
+   "min": -40
+  },
+  {
+   "cueFr": "Pieds au sol, corps incliné d'un bloc : les talons restent en place (à environ 55 cm au-delà de l'aplomb de l'ancrage), le corps pivote autour d'eux",
+   "kind": "over",
+   "subject": "near_heel",
+   "reference": "rings",
+   "signed": true,
+   "min": 278,
+   "max": 290
+  }
+ ],
+ "noteFr": "Départ : couché sous les anneaux, talons au sol, corps gainé d'un bloc des talons à la tête (environ 24° du sol), bras allongés dans l'axe des sangles, inclinées vers les pieds ; Geste : coudes fléchis qui passent derrière le corps, les anneaux arrivent contre le bas de la poitrine ; le corps a pivoté d'un bloc autour des talons restés en place (environ 56°), l'anneau a suivi la main et la sangle, de même longueur, est verticale ; Retour : bras allongés."
+}

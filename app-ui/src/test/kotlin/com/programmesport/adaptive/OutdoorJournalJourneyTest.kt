@@ -190,10 +190,27 @@ class OutdoorJournalJourneyTest {
         try {
             val a=repo.confirmOutdoor(p).activity!!
             assertEquals(ActivityState.COMPLETED,a.state);assertEquals(10_810L,a.duration)
-            assertEquals(ReviewState.TO_REVIEW,a.reviewState);assertFalse(ActivityFacts.isTrainingInput(a))
-            val input=Snapshot(repo.current(),true).input(ContentPack.load())
-            assertTrue(input.activities.isEmpty())
-            assertNull(EnduranceProgress.build(listOf(a),"run",now.toEpochMilli()).longest)
+            assertEquals(10L, a.activeDuration)
+            assertEquals(EffortContinuity.PAUSES_DECLARED, a.effortContinuity)
+            assertEquals(ReviewState.VERIFIED,a.reviewState);assertTrue(ActivityFacts.isTrainingInput(a))
+            assertFalse(ActiveDuration.demonstratesContinuousRun(a))
+            val pack = ContentPack.load()
+            val input=Snapshot(repo.current(),true).input(pack)
+            assertEquals(10L, EnduranceProgress.build(listOf(a),"run",now.toEpochMilli()).latest!!.durationSeconds)
+            val bounded = a.copy(duration = 10, effortContinuity = EffortContinuity.CONTINUOUS)
+            val engine = Engine(pack, java.time.Clock.fixed(now,java.time.ZoneOffset.UTC))
+            assertEquals(engine.replay(input.copy(activities = listOf(bounded))), engine.replay(input))
+            assertNull(RunSessionsOnDemand.build(pack,input,emptyList(),now.toEpochMilli(),RunSessionsOnDemand.Kind.LONG_RUN,90).plan)
+            assertTrue(Journal.validate(repo.backup().entries).isEmpty())
+            db.close()
+            val reopened = open()
+            try {
+                val restored = activities(Repository(reopened)).single()
+                assertEquals(a, restored)
+                assertEquals(10_810L, restored.duration)
+                assertEquals(10L, restored.activeDuration)
+                assertEquals(EffortContinuity.PAUSES_DECLARED, restored.effortContinuity)
+            } finally { reopened.close() }
         } finally {db.close()}
     }
 

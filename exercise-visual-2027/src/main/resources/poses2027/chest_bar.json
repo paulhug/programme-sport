@@ -1,0 +1,90 @@
+{
+  "id": "chest_bar",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 6,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 176,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": -22,
+      "neck": 12,
+      "near": {
+        "hip": -3,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 4,
+        "elbow": 145.5,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Prise pronation, accès stable, bras allongés sans douleur.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Tirer haut pour approcher la poitrine de la barre",
+      "kind": "gap",
+      "subject": "shoulder",
+      "reference": "pullbar",
+      "frames": [
+        1
+      ],
+      "max": 105
+    },
+    {
+      "cueFr": "Tirer haut pour approcher la poitrine de la barre",
+      "kind": "above",
+      "subject": "shoulder",
+      "reference": "pullbar",
+      "frames": [
+        1
+      ],
+      "min": 10,
+      "max": 60
+    },
+    {
+      "cueFr": "sans projeter la tête",
+      "kind": "angle",
+      "subject": "neck",
+      "frames": [
+        1
+      ],
+      "min": -5,
+      "max": 15
+    }
+  ],
+  "noteFr": "Départ : suspendu en pronation à la barre fixe murale, bras allongés ; Geste : coudes tirés vers le bas et le long des côtes, buste incliné en arrière d'environ 20°, corps gainé d'un bloc, le haut de la poitrine touche la barre, tête dans l'axe (menton légèrement rentré, sans la projeter) ; Retour : suspension bras allongés.",
+  "family": "family/suspension_barre"
+}

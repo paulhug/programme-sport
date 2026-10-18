@@ -1,0 +1,128 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "back"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 10,
+      "neck": 0,
+      "near": {
+        "hip": 4,
+        "knee": 4,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 52,
+      "neck": -8,
+      "near": {
+        "hip": 127.5,
+        "knee": 108,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "seat@bench"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : debout à ≈ 10 cm devant le banc vu en travers, barre sur le haut des trapèzes tenue à deux mains, coudes vers le sol, pieds à plat, genoux tendus, barre au-dessus du milieu du pied ; Geste : hanches en arrière et genoux fléchis jusqu'à ce que l'arrière des cuisses, sous les fessiers, effleure le bord du banc sans s'y poser. Les cuisses restent un peu au-dessus de l'horizontale (hauteur du banc : 43 cm). Buste incliné d'environ 52° et solide, pieds à plat, barre au-dessus du milieu du pied, poids sur les pieds ; Retour : poussée dans le sol jusqu'à la position debout, sans élan.",
+  "id": "box_squat",
+  "supports": [
+    {
+      "kind": "bench",
+      "across": true,
+      "anchor": "center",
+      "offset": -80
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Barre au-dessus du milieu du pied, debout comme assis (repère du squat arrière).",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "max": 20
+    },
+    {
+      "cueFr": "Toucher le banc doucement, sans s'y asseoir : le poids reste sur les pieds (centre de masse, charge comprise, au-dessus du pied, à 6 cm au plus du milieu du pied).",
+      "kind": "over",
+      "subject": "com",
+      "reference": "midfoot",
+      "signed": true,
+      "min": -30,
+      "max": 26
+    },
+    {
+      "cueFr": "Toucher le banc doucement : au plus bas, l'arrière des cuisses, sous les fessiers, effleure le bord du banc (hanche à ≈ 10 cm au-dessus du plateau, contact à 1 cm près).",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "bench",
+      "frames": [
+        1
+      ],
+      "min": 48,
+      "max": 54
+    },
+    {
+      "cueFr": "Debout : jambes tendues, genoux presque verrouillés.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0
+      ],
+      "max": 8
+    },
+    {
+      "cueFr": "Repartir sans se balancer : au contact du banc, buste incliné et solide, ni redressé en arrière ni effondré (45 à 60°).",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": 45,
+      "max": 60
+    },
+    {
+      "cueFr": "Profondeur contrôlée, fixée par le banc : au contact, cuisses à l'horizontale ou un peu au-dessus (pli de hanche au plus 15 cm au-dessus du genou).",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": -10,
+      "max": 78
+    },
+    {
+      "cueFr": "Descendre sans déformer le tronc : nuque dans le prolongement du buste, regard devant un peu vers le bas.",
+      "kind": "angle",
+      "subject": "neck",
+      "min": -12,
+      "max": 5
+    }
+  ],
+  "family": "family/barre_sur_le_dos"
+}

@@ -11,6 +11,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+class MapRequestRejected(message: String, val httpStatus: Int) : IllegalStateException(message)
+
 class MapServiceUnavailable(message: String, val httpStatus: Int = 0) : java.io.IOException(message)
 
 /** One computation was aborted. Other orientations may still be usable. */
@@ -31,7 +33,7 @@ class MapHttp(
             "ProgrammeSport/0.5.0 (com.programmesport.adaptive; personal Android training app)"
     }
 
-    suspend fun text(url: String, ttlSeconds: Long = 86400, cacheResponse: Boolean = true): String = gate.withLock {
+    suspend fun text(url: String, ttlSeconds: Long = 86400, cacheResponse: Boolean = true, retryTransient: Boolean = true): String = gate.withLock {
         withContext(Dispatchers.IO) {
             val target = MapNetworkPolicy.url(url)
             if(cacheResponse)directory.mkdirs()
@@ -60,7 +62,7 @@ class MapHttp(
             val text = try {
                 fetch()
             } catch (e: MapServiceUnavailable) {
-                if (e.httpStatus != 408 && e.httpStatus !in 500..599) throw e
+                if (!retryTransient || (e.httpStatus != 408 && e.httpStatus !in 500..599)) throw e
                 try {
                     fetch()
                 } catch (again: MapServiceUnavailable) {
@@ -154,9 +156,7 @@ class MapHttp(
                                 throw MapCandidateInterrupted(
                                     "Le service vélo a interrompu cette tentative de calcul. Réessayez plus tard si aucune autre boucle n’aboutit."
                                 )
-                            error(
-                                "$service n’a pas pu calculer cette demande ($status)."
-                            )
+                            throw MapRequestRejected("$service n’a pas pu calculer cette demande ($status).", status)
                         }
                     }
                     val bytes =
@@ -182,6 +182,10 @@ class MapHttp(
 }
 
 class RouteService(private val get: suspend (String) -> String) {
+    private var variantGet: (suspend (String) -> String)? = null
+    constructor(get: suspend (String) -> String, variantGet: suspend (String) -> String) : this(get) {
+        this.variantGet = variantGet
+    }
     // Session-only validated legs. Editing a neighbour never destroys unrelated good geometry.
     private val legs = linkedMapOf<RouteRequest, RunningRoute>()
 
@@ -479,6 +483,7 @@ class RouteService(private val get: suspend (String) -> String) {
         progress: (String) -> Unit, onAttempt: (RouteAttempt) -> Unit,
         onSegments: (List<RouteSegmentResult>) -> Unit): List<RunningRoute> {
         val points = RouteItinerary.points(request)
+        var alternatives = emptyList<RunningRoute>()
         val outward = listOf("Départ") + request.waypoints.map { it.label }
         val labels = when(request.shape) {
             RouteShape.CIRCUIT -> if (points.size == outward.size) outward else outward + "Départ"
@@ -501,7 +506,14 @@ class RouteService(private val get: suspend (String) -> String) {
                 var route = legs[legRequest]?.takeIf { now-it.computedAt in 0..3_600_000L }
                 val reused = route != null
                 if (route == null) {
-                    route = RouteMath.parseRoute(get(RouteMath.routeUrl(listOf(points[i], points[i+1]), request.mode, request.travel)),legRequest,now)
+                    val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now)
+                    route = outcome.display?.route?.let { it.copy(notes = (it.notes + outcome.linesFr).distinct()) }
+                        ?: error(outcome.linesFr.joinToString(" "))
+                    if (results.size == 1) alternatives = outcome.order.mapNotNull { label ->
+                        outcome.kept.firstOrNull { it.label == label }?.let { kept ->
+                            kept.route.copy(name = kept.label, notes = (kept.route.notes + outcome.linesFr).distinct())
+                        }
+                    }
                     try { route=withElevation(route, request) } catch(e:Exception) {
                         if(e is CancellationException)throw e
                         route=route.copy(notes=route.notes+"Profil altimétrique indisponible ; le tracé calculé est conservé.")
@@ -528,10 +540,56 @@ class RouteService(private val get: suspend (String) -> String) {
             error("Tronçons $failed non validés. ${good.size}/${results.size} conservés ; corrigez les étapes indiquées ou réessayez.")
         }
         val joined=RouteSegments.join(request,good)
+        // For one real leg both received geometries remain selectable in the existing controller/MapLibre.
+        // Multi-leg routes retain the selected real geometry for each leg, without combinatorial routes.
+        if (alternatives.size > 1) {
+            val routes = alternatives.map { alternative ->
+                val enriched = if (alternative.id == good.single().id) good.single() else alternative
+                enriched.copy(shape = request.shape, waypoints = request.waypoints)
+            }
+            onRoutes(routes)
+            onAttempt(RouteAttempt(0, RouteAttemptStatus.FOUND))
+            return routes
+        }
         currentCoroutineContext().ensureActive()
         onRoutes(listOf(joined))
         onAttempt(RouteAttempt(0,RouteAttemptStatus.FOUND))
         return listOf(joined)
+    }
+
+    /** Two probes at most, including queue/network time; cancellation disconnects MapHttp sockets. */
+    internal suspend fun variants(request: RouteRequest, points: List<GeoPoint>, legCount: Int, at: Long): RouteVariantSearch.Outcome {
+        val plan = RouteVariantSearch.plan(request, points, legCount)
+        val replies = mutableListOf<RouteVariantSearch.Raw>()
+        val started = System.nanoTime()
+        fun elapsed() = (System.nanoTime() - started) / 1_000_000
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            when (val next = RouteVariantSearch.next(plan, replies, elapsed(), false)) {
+                is RouteVariantSearch.Next.Halt -> return RouteVariantSearch.interpret(request, plan, replies, at, next.stop)
+                is RouteVariantSearch.Next.Ask -> {
+                    val before = elapsed()
+                    val remaining = minOf(RouteVariantSearch.ATTEMPT_TIMEOUT_MS, RouteVariantSearch.BUDGET_MS - before)
+                    if (remaining <= 0) return RouteVariantSearch.interpret(request, plan, replies, at, RouteVariantSearch.Stop.BUDGET)
+                    val raw = try {
+                        val body = withTimeout(remaining) { (variantGet ?: get)(next.probe.url) }
+                        RouteVariantSearch.Raw(next.probe.kind, 200, body, elapsed() - before)
+                    } catch (e: TimeoutCancellationException) {
+                        // A parent cancellation must propagate, even when the child timeout fires.
+                        currentCoroutineContext().ensureActive()
+                        RouteVariantSearch.Raw(next.probe.kind, null, null, elapsed() - before, interrupted = true)
+                    } catch (e: CancellationException) { throw e
+                    } catch (e: MapRequestRejected) {
+                        RouteVariantSearch.Raw(next.probe.kind, e.httpStatus, null, elapsed() - before)
+                    } catch (e: MapServiceUnavailable) {
+                        RouteVariantSearch.Raw(next.probe.kind, e.httpStatus.takeIf { it > 0 }, null, elapsed() - before, interrupted = true)
+                    } catch (e: java.io.IOException) {
+                        RouteVariantSearch.Raw(next.probe.kind, null, null, elapsed() - before, interrupted = true)
+                    }
+                    replies += raw
+                }
+            }
+        }
     }
 
     suspend fun withElevation(route: RunningRoute, request: RouteRequest? = null): RunningRoute {

@@ -3,6 +3,7 @@
   "setting": "mat",
   "frames": [
     {
+      "dynamic": true,
       "trunk": -84,
       "neck": 34,
       "near": {
@@ -18,6 +19,7 @@
       "flatHands": true
     },
     {
+      "dynamic": true,
       "trunk": -99,
       "neck": 34,
       "near": {

@@ -16,6 +16,10 @@ Sans passage du contradicteur, rien de ce que montrait la bêta 0.47 n'est admis
 
 `guides.json` (L-CL-23) : pour chaque guide corrigé puis relu, {"status": "ACCEPTED" | "REJECTED", "round": n,
 "verdicts": ["MINOR", "CORRECT"], "lot": "L-CL-23"} ; ACCEPTED exige deux verdicts CORRECT ou MINOR au même tour.
+Un "reasonFr" remplace la phrase par défaut (guide relu après une correction à la source, L-CL-24).
+
+`redaction.json` : pour une posture de l'atelier (L-CL-24), {"status": "ACCEPTED", "lot": "L-CL-24", "round": n,
+"verdicts": [...], "family": "..."} ; ACCEPTED avec un lot exige aussi deux verdicts CORRECT ou MINOR.
 """
 import json
 import sys
@@ -61,6 +65,9 @@ def main():
         assert g.get("status") != "ACCEPTED" or len(ok) >= 2, f"{gid} : ACCEPTED sans deux verdicts favorables"
     reviews = json.load(open(reviews_p, encoding="utf-8"))
     authoring = json.load(open(authoring_p, encoding="utf-8"))
+    for aid, a in authoring.items():
+        if a.get("status") == "ACCEPTED" and a.get("lot"):
+            assert len([v for v in a.get("verdicts", []) if v in OK]) >= 2, f"{aid} : ACCEPTED sans deux verdicts favorables"
     pack = json.load(open(pack_p, encoding="utf-8"))
     names = {e["id"]: e["fr"] for e in pack["exercises"]}
     entries, rows = {}, []
@@ -76,8 +83,15 @@ def main():
         ok047 = (shipped == "guide" and guide and guide.get("verdict") in OK) or (legacy and legacy.get("verdict") in OK)
         issues047 = issues_of(sv) if sv else ["non relu"]
         g = corrected.get(tid)
-        if a and a.get("status") == "ACCEPTED":
+        if a and a.get("status") == "ACCEPTED" and a.get("lot"):
+            given = [VERDICT_FR[v] for v in a["verdicts"]]
+            verdicts = f"tous deux : {given[0]}" if len(set(given)) == 1 else " et ".join(given)
+            show, reason = "AUTHORED", (f"Posture rédigée en angles articulaires avec son matériel (atelier {a['lot']}), admise par deux relecteurs "
+                                        f"indépendants et leur contradicteur au tour {a.get('round', 1)} ({verdicts}), étape par étape.")
+        elif a and a.get("status") == "ACCEPTED":
             show, reason = "AUTHORED", "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape."
+        elif g and g.get("status") == "ACCEPTED" and g.get("reasonFr"):
+            show, reason = "GUIDE", g["reasonFr"]
         elif g and g.get("status") == "ACCEPTED":
             given = [VERDICT_FR[v] for v in g["verdicts"]]
             verdicts = f"tous deux : {given[0]}" if len(set(given)) == 1 else " et ".join(given)

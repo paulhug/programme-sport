@@ -75,7 +75,7 @@ class Engine(val pack: Pack, val clock: Clock) {
             val p = pack.sports.find { it.id == a.sport } ?: return Contribution(s, f, direct)
             // No duration/RPE is fabricated. 60 min is an explicit software normalization, not
             // physiological equivalence.
-            val duration = a.duration ?: 0L
+            val duration = ActiveDuration.admissibleSeconds(a) ?: 0L
             val time = min(1.0, duration / 3600.0)
             val intensity =
                 when {

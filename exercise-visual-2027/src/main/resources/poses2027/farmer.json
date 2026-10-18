@@ -1,0 +1,90 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 4
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 1,
+      "neck": 0,
+      "near": {
+        "hip": 9,
+        "knee": 3,
+        "ankle": 6,
+        "shoulder": 0,
+        "elbow": 4
+      },
+      "contacts": [
+        "near_heel",
+        "far_toes"
+      ],
+      "far": {
+        "hip": -14,
+        "knee": 22,
+        "ankle": -3,
+        "shoulder": 0,
+        "elbow": 4
+      },
+      "dx": 60,
+      "anchor": "none"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "farmer",
+  "checks": [
+    {
+      "cueFr": "Garder le buste droit.",
+      "kind": "vertical",
+      "subject": "trunk",
+      "max": 4
+    },
+    {
+      "cueFr": "Une charge par main, bras allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 8
+    },
+    {
+      "cueFr": "Petits pas réguliers.",
+      "kind": "gap",
+      "subject": "near_ankle",
+      "reference": "far_ankle",
+      "frames": [
+        1
+      ],
+      "max": 230
+    },
+    {
+      "cueFr": "Épaules naturelles (bras le long du corps, haltères sous les épaules).",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "max": 25
+    }
+  ],
+  "noteFr": "Départ debout, un haltère dans chaque main en prise neutre, bras allongés le long du corps ; Geste : un petit pas, talon avant qui se pose et pied arrière qui déroule, buste droit et charges immobiles le long des cuisses ; Retour : arrêt debout, pieds réunis, charges toujours tenues.",
+  "family": "family/debout_halteres"
+}

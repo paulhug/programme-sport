@@ -123,6 +123,7 @@ object Journal {
                             require(
                                 a.id == e.entity &&
                                     a.duration?.let { it > 0 } != false &&
+                                    a.activeDuration?.let { it > 0 } != false &&
                                     a.distanceM?.let { it.isFinite() && it > 0 } != false &&
                                     a.rpe?.let { it.isFinite() && it in 0.0..10.0 } != false &&
                                     a.sets.all { ResultValidation.valid(it) } &&

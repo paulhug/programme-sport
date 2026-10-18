@@ -205,8 +205,8 @@
       "fixFr": "Viser le bas des pectoraux ; vérifier que les yeux sont sous la barre à l'installation."
     },
     {
-      "id": "err-bar-low", "titleFr": "Barre trop basse, vers le ventre", "region": "BAR", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "fault": "BAR_TOO_LOW",
-      "seeFr": "La barre descend sur le ventre ; les poignets partent en arrière.",
+      "id": "err-bar-low", "titleFr": "Barre trop basse, vers le ventre", "region": "BAR", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "fault": "BAR_TOO_LOW", "moment": 1.0,
+      "seeFr": "La barre descend sur le ventre ; les avant-bras penchent, poignets passés côté pieds.",
       "riskFr": "Les avant-bras ne sont plus verticaux : poignets et épaules travaillent en levier.",
       "fixFr": "Descendre un peu plus haut, sur le bas des pectoraux, avant-bras verticaux."
     },

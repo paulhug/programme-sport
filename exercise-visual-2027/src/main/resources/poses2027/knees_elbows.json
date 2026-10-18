@@ -1,0 +1,86 @@
+{
+  "id": "knees_elbows",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 6,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 176,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": -71.5,
+      "neck": 15,
+      "near": {
+        "hip": 141.5,
+        "knee": 150,
+        "ankle": -25,
+        "shoulder": 75.5,
+        "elbow": 8,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "far": {
+        "hip": 138,
+        "knee": 150,
+        "ankle": -25,
+        "shoulder": 75.5,
+        "elbow": 8,
+        "wrist": 0
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Suspension stable sans balancement.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Ne cherchez le contact que si la suspension reste maîtrisée.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Enrouler le bassin et rapprocher les genoux des coudes.",
+      "kind": "gap",
+      "subject": "near_knee",
+      "reference": "near_elbow",
+      "frames": [
+        1
+      ],
+      "max": 40
+    }
+  ],
+  "noteFr": "Départ : suspendu bras allongés, corps immobile ; Geste : genoux groupés montés jusqu'aux coudes, hanches fléchies, bassin remonté et buste basculé en arrière sous la barre, bras presque allongés, centre de masse sous la prise ; Retour : suspension de départ.",
+  "family": "family/suspension_barre"
+}

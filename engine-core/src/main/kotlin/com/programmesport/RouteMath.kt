@@ -111,11 +111,12 @@ object RouteMath {
         points: List<GeoPoint>,
         mode: RunMode,
         travel: TravelMode = TravelMode.RUN,
+        constraintOverride: List<String>? = null,
     ): String {
         require(points.size in 2..17 && points.all { it.valid() })
         if (travel == TravelMode.BIKE) return BicycleRoutes.url(points, mode)
         fun point(p: GeoPoint) = "${p.lon},${p.lat}"
-        val constraints = footConstraints(mode, travel)
+        val constraints = constraintOverride ?: footConstraints(mode, travel)
         val params =
             linkedMapOf(
                 "resource" to "bdtopo-pgr",
@@ -160,7 +161,9 @@ object RouteMath {
 
     private fun JsonObject.num(key: String) = this[key]?.jsonPrimitive?.doubleOrNull
 
-    fun parseRoute(text: String, request: RouteRequest, at: Long): RunningRoute {
+    enum class IgnFootAsk { INFERRED, NONE, IMPORTANCE_6 }
+
+    fun parseRoute(text: String, request: RouteRequest, at: Long, ask: IgnFootAsk = IgnFootAsk.INFERRED): RunningRoute {
         InputLimits.json(text)
         if (request.travel == TravelMode.BIKE) return BicycleRoutes.parse(text, request, at)
         require(text.length <= 4_000_000) { "Réponse cartographique trop volumineuse" }
@@ -265,7 +268,11 @@ object RouteMath {
                     val gravelM = terrain.filter { RouteNetworkRank.wayClass(it.nature) == RouteNetworkRank.WayClass.GRAVEL }.sumOf { it.distanceM }
                     if (roadM > 0) add("${number(roadM / 1000)} km de voirie routière identifiée ; trottoirs, accotements, trafic et visibilité non évalués.")
                     if (gravelM > 0) add("${number(gravelM / 1000)} km de route empierrée : ni sentier ni chemin. Accès et revêtement non détaillés par cette ligne.")
-                    val prefersFoot = request.mode == RunMode.TRAIL || (request.travel == TravelMode.WALK && request.mode != RunMode.ROAD)
+                    val prefersFoot = when (ask) {
+                        IgnFootAsk.NONE -> false
+                        IgnFootAsk.IMPORTANCE_6 -> true
+                        IgnFootAsk.INFERRED -> request.mode == RunMode.TRAIL || (request.travel == TravelMode.WALK && request.mode != RunMode.ROAD)
+                    }
                     if (prefersFoot)
                         add("Préférence demandée : importance 6 (BD TOPO, tronçons non carrossables). Les routes ne sont pas exclues. Le service peut renvoyer la même route ; ce n'est pas une appréciation de sécurité.")
                     add("Difficulté technique des sentiers non évaluée par cette source ; balisage, ouverture et praticabilité ne sont pas garantis.")

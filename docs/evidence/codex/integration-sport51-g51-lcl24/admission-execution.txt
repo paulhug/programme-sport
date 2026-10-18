@@ -1,0 +1,2 @@
+Admission L-CL-24 conforme : 44 nouvelles postures ; 80 AUTHORED, 5 GUIDE, 40 LEGACY, 76 NONE.
+63 fichiers de production identiques au snapshot admis. Rendu Kotlin non exécuté par ce contrôle.

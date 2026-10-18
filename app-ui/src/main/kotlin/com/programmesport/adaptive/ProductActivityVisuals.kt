@@ -166,7 +166,7 @@ internal fun activityNeedsReview(activity: Activity) =
             Text("${contextLabel(activity.context)} · ${activity.zone}", style=MaterialTheme.typography.bodyMedium)
         }
         val facts = listOf(
-            "Durée" to (activity.duration?.let { "${HumanDuration.seconds(it.toLong())} · $it secondes" } ?: "Non renseignée"),
+            (if (activity.activeDuration != null || activity.effortContinuity != EffortContinuity.PAR_DEFAULT) "Temps écoulé · pauses comprises" else "Durée") to (activity.duration?.let { "${HumanDuration.seconds(it.toLong())} · $it secondes" } ?: "Non renseignée"),
             "Distance" to (activity.distanceM?.let { "${number(it/1000)} km · ${number(it)} m" } ?: "Non renseignée"),
             "Effort déclaré" to (activity.rpe?.let { "RPE ${number(it)} / 10" } ?: "Non renseigné"),
             "Charge portée" to (activity.carriedKg?.let { "${number(it)} kg" } ?: "Non renseignée"),
@@ -175,6 +175,13 @@ internal fun activityNeedsReview(activity: Activity) =
             Column(Modifier.testTag("activity-record-fact-$index"), verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(value,style=MaterialTheme.typography.bodyLarge)
+            }
+        }
+        if (activity.activeDuration != null || activity.effortContinuity != EffortContinuity.PAR_DEFAULT) {
+            Column(Modifier.testTag("activity-record-active-duration"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Durée active mesurée", style = MaterialTheme.typography.labelMedium)
+                Text(activity.activeDuration?.let { HumanDuration.seconds(it) } ?: "Non documentée")
+                Text(ActiveDuration.verdict(activity).reason, style = MaterialTheme.typography.bodySmall)
             }
         }
         if(activity.reviewState==ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty()) Text("Activité à relire : certaines données demandent une vérification.",color=MaterialTheme.colorScheme.tertiary)
@@ -207,7 +214,7 @@ internal fun activityNeedsReview(activity: Activity) =
         if(activity.fieldSources.isNotEmpty()) {
             SectionHeader("Source par donnée")
             activity.fieldSources.forEach { (field, source) ->
-                Text("${when(field) { "duration" -> "Durée"; "distanceM" -> "Distance"; "rpe" -> "Effort"; "carriedKg" -> "Charge portée"; else -> "Donnée enregistrée" }} · ${source.name}")
+                Text("${when(field) { "duration" -> "Temps écoulé"; "activeDuration" -> "Durée active mesurée"; "effortContinuity" -> "Continuité documentée"; "distanceM" -> "Distance"; "rpe" -> "Effort"; "carriedKg" -> "Charge portée"; else -> "Donnée enregistrée" }} · ${source.name}")
             }
         }
         TextButton({diagnostic=!diagnostic},Modifier.testTag("activity-record-diagnostic")) {Text(if(diagnostic) "Masquer Sources et diagnostic" else "Sources et diagnostic")}

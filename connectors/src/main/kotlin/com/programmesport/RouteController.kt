@@ -29,7 +29,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         cache: File,
     ) : this(
         scope,
-        MapHttp(File(cache, "map-responses")).let { http -> RouteService { http.text(it) } },
+        MapHttp(File(cache, "map-responses")).let { http -> RouteService(get = { http.text(it) }, variantGet = { http.text(it, retryTransient = false) }) },
     )
 
     // Publication and invalidation share one boundary, including the proposal arrival metadata.

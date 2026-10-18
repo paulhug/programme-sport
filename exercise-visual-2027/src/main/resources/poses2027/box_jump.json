@@ -1,0 +1,127 @@
+{
+  "id": "box_jump",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "box",
+      "height": 240,
+      "anchor": "center"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 42,
+      "neck": -14,
+      "near": {
+        "hip": 85,
+        "knee": 75,
+        "ankle": 25,
+        "shoulder": -35,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "dynamic": true,
+      "trunk": 18,
+      "neck": -10,
+      "near": {
+        "hip": 8,
+        "knee": 6,
+        "ankle": -40,
+        "shoulder": 150,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_toes",
+        "far_toes"
+      ],
+      "anchor": "none",
+      "dx": 246
+    },
+    {
+      "trunk": 38,
+      "neck": -14,
+      "near": {
+        "hip": 95,
+        "knee": 90,
+        "ankle": 30,
+        "shoulder": 80,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot@box",
+        "far_foot@box"
+      ],
+      "anchor": "none",
+      "dx": 70
+    },
+    {
+      "trunk": 9,
+      "neck": -6,
+      "near": {
+        "hip": 100.5,
+        "knee": 115,
+        "ankle": 25,
+        "shoulder": 10,
+        "elbow": 15
+      },
+      "far": {
+        "hip": -7.5,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": -10,
+        "elbow": 15
+      },
+      "contacts": [
+        "near_foot@box",
+        "far_foot"
+      ],
+      "anchor": "none",
+      "dx": -154
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "noteFr": "Départ : face à la caisse, jambes fléchies, buste penché dos droit, bras lancés en arrière ; Impulsion : chevilles, genoux et hanches tendus, bras projetés vers l'avant et le haut ; Réception : deux pieds à plat sur le plateau, hanches et genoux fléchis ; Descente : debout, un pied reste sur le plateau, l'autre se pose au sol derrière la caisse.",
+  "checks": [
+    {
+      "cueFr": "Réceptionner les deux pieds sur le plateau, genoux souples.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        2
+      ],
+      "min": 30,
+      "max": 100
+    },
+    {
+      "cueFr": "Réceptionner les deux pieds sur le plateau, genoux souples.",
+      "kind": "over",
+      "subject": "near_midfoot",
+      "reference": "box",
+      "frames": [
+        2
+      ],
+      "max": 80
+    },
+    {
+      "cueFr": "La position reste contrôlée pendant toute la séquence.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "near_midfoot",
+      "frames": [
+        0,
+        2
+      ],
+      "max": 45
+    }
+  ]
+}

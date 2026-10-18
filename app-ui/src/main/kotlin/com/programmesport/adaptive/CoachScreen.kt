@@ -323,12 +323,14 @@ private fun CoachSessionSurface(index: Int, title: String, content: @Composable 
 @Composable
 fun GoalAnalysisPanel(review: GoalAnalysis) {
     val goal=review.goal
+    val measuredUnit = review.valueUnit ?: goal.unit
     Panel(goal.name) {
         Text("${goalLabel(goal.status)} · confiance ${review.confidence}")
+        if (review.valueUnit != null) Text("Durée réalisée par discipline · secondes ; distincte de la cible globale.")
         Text(review.trend,style=MaterialTheme.typography.titleSmall)
         goal.target?.let { Text("Cible : ${number(it)} ${goal.unit}") }
         goal.deadline?.let { Text("Échéance ${GoalDates.display(it)} · ${GoalDates.days(it,System.currentTimeMillis())} jours") }
-        fun value(p:Point?)=p?.let { "${number(it.value)} ${goal.unit} · ${date(it.at)}" } ?: "inconnu"
+        fun value(p:Point?)=p?.let { "${number(it.value)} $measuredUnit · ${date(it.at)}" } ?: "inconnu"
         Text("Départ observé : ${value(review.baseline)}")
         goal.baseline?.let { Empty("Référence initiale déclarée : ${number(it)} ${goal.unit} ; conservée séparément des observations.") }
         Text("Dernier comparable : ${value(review.latest)}")
@@ -336,8 +338,8 @@ fun GoalAnalysisPanel(review: GoalAnalysis) {
         Text("Meilleur récent (28 jours) : ${value(review.recentBest)}")
         review.remainingToTarget?.let {Text(if(it>0) "Écart restant à la cible : ${number(it)} ${goal.unit}" else "Cible atteinte ou dépassée dans cette série ; à confirmer dans des conditions comparables.")}
         review.observedProgress?.let {Text("Part du chemin observée depuis le premier relevé : ${number(it*100)} %")}
-        review.totalChange?.let { Text("Variation totale : ${number(it)} ${goal.unit}") }
-        review.recentChange?.let { Text("Variation récente : ${number(it)} ${goal.unit}") }
+        review.totalChange?.let { Text("Variation totale : ${number(it)} $measuredUnit") }
+        review.recentChange?.let { Text("Variation récente : ${number(it)} $measuredUnit") }
         Empty(review.explanation)
         Text(review.projection)
         review.forecast?.let { f ->
@@ -346,9 +348,9 @@ fun GoalAnalysisPanel(review: GoalAnalysis) {
         }
         if (review.facts.size >= 2) ProductChart(review.facts.takeLast(180).mapIndexed { index, fact ->
             ProductChartPoint("${fact.point.at}:$index", date(fact.point.at), fact.point.value,
-                "${number(fact.point.value)} ${goal.unit} · ${fact.source} · ${contextLabel(fact.point.context)}", fact.point.at)
-        }, goal.unit, tag = "goal-analysis-chart")
-        review.facts.takeLast(5).forEach { row -> Text("${date(row.point.at)} · ${number(row.point.value)} ${goal.unit} · ${row.source}") }
+                "${number(fact.point.value)} $measuredUnit · ${fact.source} · ${contextLabel(fact.point.context)}", fact.point.at)
+        }, measuredUnit, tag = "goal-analysis-chart")
+        review.facts.takeLast(5).forEach { row -> Text("${date(row.point.at)} · ${number(row.point.value)} $measuredUnit · ${row.source}") }
         if(review.facts.isEmpty()) Empty("Aucun relevé comparable disponible. La cible ne constitue pas une capacité actuelle.")
     }
 }

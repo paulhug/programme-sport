@@ -64,9 +64,10 @@ object IllustrationReview2027 {
     /** La planche rédigée, si elle existe et ne bloque sur rien (limites, appuis, sol). */
     fun authored(exerciseId: String): AuthoredFigure? = figures.getOrPut(exerciseId) {
         runCatching {
-            val text = IllustrationReview2027::class.java.getResourceAsStream("/poses2027/$exerciseId.json")?.bufferedReader()?.use { it.readText() }
-                ?: error("aucune posture rédigée pour $exerciseId")
-            AuthoredPose2027.build(AuthoredPose2027.parse(text)).also { require(it.blocking.isEmpty()) { "posture bloquée : ${it.blocking}" } }
+            fun resource(path: String) = IllustrationReview2027::class.java.getResourceAsStream(path)?.bufferedReader()?.use { it.readText() }
+            val text = resource("/poses2027/$exerciseId.json") ?: error("aucune posture rédigée pour $exerciseId")
+            AuthoredPose2027.build(AuthoredPose2027.parse(text) { resource("/poses2027/" + AuthoredPose2027.specPath(it)) })
+                .also { require(it.blocking.isEmpty()) { "posture bloquée : ${it.blocking}" } }
         }
     }.getOrNull()
 }

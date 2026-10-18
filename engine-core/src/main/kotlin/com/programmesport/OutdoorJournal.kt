@@ -51,9 +51,16 @@ object OutdoorJournal {
         }
         val complete = !uncovered && !incomplete && marks.none { it.kind == OutingMarkKind.INTERRUPT } &&
             saved.samples.none { it.use == SampleUse.GAP }
-        // Activity.duration is start-to-stop, including pauses. Existing sport engines do not
-        // distinguish active time: a paused trace must not inflate training dose or a reference.
-        val qualified = complete && marks.none {it.kind==OutingMarkKind.PAUSE} &&
+        // Le temps écoulé reste intact ; seuls les intervalles réellement mesurés portent le volume.
+        // Une pause déclarée ne constitue jamais une preuve de course continue.
+        val active = (report.movingMs / 1000).takeIf { measured && it > 0 }
+        val continuity = when {
+            !complete -> EffortContinuity.DATA_GAPS
+            marks.any { it.kind == OutingMarkKind.PAUSE } -> EffortContinuity.PAUSES_DECLARED
+            saved.samples.all { it.use == SampleUse.ACCEPTED } && active != null -> EffortContinuity.CONTINUOUS
+            else -> EffortContinuity.PAR_DEFAULT
+        }
+        val qualified = complete && active != null &&
             good.all {it.accuracyM != null} && distance != null && duration != null
         val rawId = "outdoor:$id"
         val source = Source(Origin.MEASURED, if (qualified) SOURCE else INCOMPLETE_SOURCE, rawId, start)
@@ -64,11 +71,11 @@ object OutdoorJournal {
             OutdoorKind.BIKE, OutdoorKind.MTB, OutdoorKind.LONG_DISTANCE -> "bike"
         }
         val activity = Activity("outdoor-$id", sport, start, "UTC", duration=duration,
-            distanceM=distance, sources=listOf(source),
+            distanceM=distance, activeDuration=active, effortContinuity=continuity, sources=listOf(source),
             context=if(meta.kind==OutdoorKind.TRAIL) "trail" else "normal",
             notes=meta.title,
             state=if(complete) ActivityState.COMPLETED else ActivityState.PARTIAL,
-            fieldSources=buildMap { if(distance!=null) put("distanceM",source); if(duration!=null) put("duration",source) },
+            fieldSources=buildMap { if(distance!=null) put("distanceM",source); if(duration!=null) put("duration",source); if(active!=null) put("activeDuration",source); put("effortContinuity",source) },
             rawObservationIds=setOf(rawId), reviewState=if(qualified) ReviewState.VERIFIED else ReviewState.TO_REVIEW)
         return OutdoorPublication(RawActivityObservation(rawId,activity,application="Programme Sport Outdoor",receivedAt=receivedAt),
             sourceFingerprint(meta,saved.samples,marks),qualified)
@@ -87,6 +94,8 @@ object OutdoorJournal {
         val manual=old.fieldSources.filterValues {it.origin==Origin.MANUAL}
         return merged.copy(
             duration=if("duration" in manual) old.duration else merged.duration,
+            activeDuration=if("activeDuration" in manual) old.activeDuration else merged.activeDuration,
+            effortContinuity=if("effortContinuity" in manual) old.effortContinuity else merged.effortContinuity,
             distanceM=if("distanceM" in manual) old.distanceM else merged.distanceM,
             rpe=if("rpe" in manual) old.rpe else merged.rpe,
             carriedKg=if("carriedKg" in manual) old.carriedKg else merged.carriedKg,

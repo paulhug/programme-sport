@@ -32,6 +32,10 @@ import com.programmesport.*
 
 /** A surface bar describes the supplied terrain distances, never a claim of route completeness. */
 @Composable internal fun RouteTerrainDetails(route: RunningRoute) {
+    val ground = remember(route) { RouteNetworkRank.read(route) }
+    Column(Modifier.testTag("route-ground-reading"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ground.linesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
     var open by rememberSaveable(route.id) { mutableStateOf(false) }
     var selectedSurface by rememberSaveable(route.id) { mutableStateOf<String?>(null) }
     val surfaces = remember(route.terrain) {

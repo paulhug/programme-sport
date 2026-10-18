@@ -181,7 +181,8 @@ object RunSessionsOnDemand {
     private fun easyMain(budget: Int, input: Input, now: Long, easyPace: Int, notices: MutableList<String>): Step {
         val demonstratedSeconds = input.activities
             .filter { it.at <= now && it.sport == "run" }
-            .maxByOrNull { it.at }?.duration
+            .mapNotNull { a -> ActiveDuration.admissibleSeconds(a)?.let { a to it } }
+            .maxByOrNull { it.first.at }?.second
         val requestedSeconds = ((budget - 18) * 60).coerceAtLeast(300)
         val mainSeconds = when {
             demonstratedSeconds == null -> 1800.coerceAtMost(requestedSeconds)
@@ -221,10 +222,13 @@ object RunSessionsOnDemand {
         // demonstrate one continuous run. Only a confirmed, recent main running
         // effort is applicable; never add separate repetitions into a longer run.
         val demonstratedSeconds = input.activities
-            .filter { ActivityFacts.isCompleted(it) && ActivityFacts.isObserved(it) && it.sport == "run" && it.context == "normal" &&
+            .filter { ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) && it.conflicts.isEmpty() &&
+                it.effortContinuity !in setOf(EffortContinuity.PAUSES_DECLARED, EffortContinuity.DATA_GAPS) && it.sport == "run" && it.context == "normal" &&
                 it.at in (now - 28 * DAY)..now && it.reviewState == ReviewState.VERIFIED }
             .sortedByDescending { it.at }
-            .firstNotNullOfOrNull { activity -> activity.sets.filter { effort ->
+            .firstNotNullOfOrNull { activity ->
+                if (ActiveDuration.demonstratesContinuousRun(activity)) ActiveDuration.admissibleSeconds(activity)
+                else activity.sets.filter { effort ->
                 effort.exercise == "run" && effort.block == Block.MAIN && effort.context == "normal" &&
                     effort.at in (now - 28 * DAY)..now && effort.techniqueOk == true && (effort.seconds ?: 0) > 0
             }.maxOfOrNull { it.seconds!!.toLong() } }

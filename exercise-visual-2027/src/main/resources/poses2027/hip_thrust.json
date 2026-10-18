@@ -1,0 +1,98 @@
+{
+  "id": "hip_thrust",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hips",
+      "pad": true
+    }
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "anchor": "beyond",
+      "across": true,
+      "offset": -30
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -39.5,
+      "neck": 15,
+      "near": {
+        "hip": 88.5,
+        "knee": 100,
+        "ankle": 10,
+        "shoulder": -15.5,
+        "elbow": 87
+      },
+      "contacts": [
+        "upper_back@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -84.5,
+      "neck": 20,
+      "near": {
+        "hip": 2,
+        "knee": 90,
+        "ankle": 5,
+        "shoulder": -7.5,
+        "elbow": 43.5
+      },
+      "contacts": [
+        "upper_back@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Pousser les pieds et aligner cuisses et tronc ; ne pas cambrer (hanche ni fléchie ni en hyperextension en haut).",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        1
+      ],
+      "min": -5,
+      "max": 5
+    },
+    {
+      "cueFr": "Aligner cuisses et tronc : en haut, hanches à hauteur des genoux (épaules, hanches, genoux sur une ligne).",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": -15,
+      "max": 15
+    },
+    {
+      "cueFr": "Pieds au sol placés pour des tibias verticaux en haut du mouvement (repère usuel de placement des pieds).",
+      "kind": "vertical",
+      "subject": "near_shank",
+      "frames": [
+        1
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Gardez la nuque dans l'axe.",
+      "kind": "angle",
+      "subject": "neck",
+      "min": -5,
+      "max": 30
+    }
+  ],
+  "noteFr": "Départ : haut du dos (sous les omoplates) au bord du banc vu en travers, bassin bas, barre au pli des hanches tenue par les mains, pieds à plat ; Geste : poussée dans les pieds jusqu'à aligner épaules, hanches et genoux, tibias verticaux, sans hyperextension de hanche ; Retour : bassin redescendu avec contrôle."
+}

@@ -790,7 +790,8 @@ object SessionOnDemand {
         // sans sortie observée, volume prudent de 30 minutes — jamais 162 min inventées.
         val demonstratedSeconds = input.activities
             .filter { it.at <= now && it.sport == "run" }
-            .maxByOrNull { it.at }?.duration
+            .mapNotNull { a -> ActiveDuration.admissibleSeconds(a)?.let { a to it } }
+            .maxByOrNull { it.first.at }?.second
         val requestedSeconds = ((budget - 18) * 60).coerceAtLeast(300)
         val mainSeconds = when {
             demonstratedSeconds == null -> RUN_PRUDENT_MAIN_SECONDS.coerceAtMost(requestedSeconds)

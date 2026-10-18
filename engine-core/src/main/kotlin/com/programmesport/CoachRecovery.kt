@@ -17,7 +17,7 @@ object CoachRecovery {
 
     fun review(pack: Pack, input: Input, goal: Goal, now: Long): GoalRecovery {
         val relevant = input.activities.asSequence()
-            .filter { it.at <= now }
+            .filter { it.at <= now && ActivityFacts.isTrainingInput(it) && it.reviewState == ReviewState.VERIFIED && it.conflicts.isEmpty() }
             .filter { activity -> relevant(pack, activity, goal) }
             .distinctBy {it.id}
             .sortedWith(compareBy<Activity> {it.at}.thenBy {it.id})
@@ -62,10 +62,30 @@ object CoachRecovery {
     }
 
     private fun relevant(pack: Pack, activity: Activity, goal: Goal): Boolean {
+        // SPORT 51 — contre-épreuve Sport 50 : pour les activités dont la preuve
+        // d'exposition repose sur une DURÉE (sorties d'endurance : course, vélo,
+        // marche, natation — sans séries réalisées), une sortie REJETÉE par le
+        // verdict de durée active (périodes sans données, donnée incohérente,
+        // pauses sans mesure pour un effort continu exigé) n'est PAS une
+        // exposition démontrée : elle ne déclenche ni ne crédite une reprise.
+        // Les activités prouvées par des SÉRIES (musculation, phases multisport
+        // réalisées) gardent leur exposition telle quelle — l'exposition y est
+        // dans les séries, pas dans une durée ; l'histoire n'est pas réécrite.
+        val durationEvidenceSport = activity.sport in setOf("run", "bike", "walk", "swim", "ruck", "hike")
+        if (durationEvidenceSport && activity.sets.none { it.block == Block.MAIN && it.exercise == "run" } &&
+            ActiveDuration.verdict(activity).admissibility == ActiveDuration.Admissibility.REJECTED
+        )
+            return false
         goal.exerciseTarget?.let { target ->
             return activity.sets.any { it.exercise == target.exercise } || activity.targets.any { it.exercise == target.exercise }
         }
-        if (RunningGoals.protocol(pack, goal) != null) return activity.sport == "run"
+        if (RunningGoals.protocol(pack, goal) != null) {
+            // Une séance enchaînée (sport multi) contient une phase course réelle : ses séries
+            // de course réalisées sont un fait enregistré, pas un transfert inventé — elles
+            // comptent pour la reprise course comme n'importe quelle sortie course.
+            return activity.sport == "run" ||
+                (activity.sets.any { it.exercise == "run" && it.block == Block.MAIN && it.context == "normal" })
+        }
         val quality = goal.quality ?: return false
         return pack.sports.find { it.id == activity.sport }?.qualities?.get(quality)?.let { it > 0 } == true ||
             activity.sets.any { row -> pack.exercises.find { it.id == row.exercise }?.transfers?.get(quality)?.let { it > 0 } == true }

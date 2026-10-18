@@ -31,8 +31,8 @@ object Body3D {
     const val HAND = 26f
     /** Écart toléré pour dire qu'un contact tient (≈ 1 mm). */
     const val CONTACT_TOLERANCE = 0.5f
-    /** Allonge maximale d'un bras ou d'une jambe : tendu sans verrou forcé (≈ 1 mm sous la longueur des deux os). */
-    fun reach(l1: Float, l2: Float) = l1 + l2 - 0.5f
+    /** Allonge maximale d'un bras ou d'une jambe : tendu sans verrou forcé ([Bones.STRAIGHT_SLACK] sous la longueur des deux os). */
+    fun reach(l1: Float, l2: Float) = l1 + l2 - Bones.STRAIGHT_SLACK
 }
 
 /** Côté du corps. Une personne tournée vers la droite de l'écran montre son côté droit à l'œil (+z). */

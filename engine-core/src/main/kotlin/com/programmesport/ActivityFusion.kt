@@ -75,6 +75,15 @@ object ActivityFusion {
         fun <T> selected(field:String, value:(Activity)->T?):Pair<T?,Source?> =
             if(preferFirst && value(first)!=null) value(first) to source(group.first(),field) else choose(group,field,value)
         val duration = selected("duration") { it.duration }
+        val active = selected("activeDuration") { it.activeDuration }
+        // A fusion cannot turn an interrupted observation into an attested continuous effort.
+        val continuity = group.maxBy { when (it.activity.effortContinuity) {
+            EffortContinuity.DATA_GAPS -> 3
+            EffortContinuity.PAUSES_DECLARED -> 2
+            EffortContinuity.PAR_DEFAULT -> 1
+            EffortContinuity.CONTINUOUS -> 0
+        } }
+        val continuityValue = continuity.activity.effortContinuity
         val distance = selected("distanceM") { it.distanceM }
         val rpe = selected("rpe") { it.rpe }
         val carried = selected("carriedKg") { it.carriedKg }
@@ -85,11 +94,15 @@ object ActivityFusion {
             }
             val distances = group.mapNotNull { it.activity.distanceM }.distinct()
             if (distances.size > 1 && distances.max() - distances.min() > maxOf(250.0, distances.min() * 0.08)) put("distanceM", (get("distanceM").orEmpty() + distances).distinct())
+            val activeDurations = group.mapNotNull { it.activity.activeDuration?.toDouble() }.distinct()
+            if (activeDurations.size > 1 && activeDurations.max() - activeDurations.min() > maxOf(120.0, activeDurations.min() / 5)) put("activeDuration", activeDurations)
             val durations = group.mapNotNull { it.activity.duration?.toDouble() }.distinct()
             if (durations.size > 1 && durations.max() - durations.min() > maxOf(120.0, durations.min() / 5)) put("duration", (get("duration").orEmpty() + durations).distinct())
         }
         val fields = buildMap {
             duration.second?.let { put("duration", it) }
+            active.second?.let { put("activeDuration", it) }
+            source(continuity, "effortContinuity")?.let { put("effortContinuity", it) }
             distance.second?.let { put("distanceM", it) }
             rpe.second?.let { put("rpe", it) }
             carried.second?.let { put("carriedKg", it) }
@@ -97,6 +110,8 @@ object ActivityFusion {
         }
         return first.copy(
             duration = duration.first,
+            activeDuration = active.first,
+            effortContinuity = continuityValue,
             distanceM = distance.first,
             rpe = rpe.first,
             carriedKg = carried.first,
@@ -118,6 +133,7 @@ object ActivityFusion {
         val resolved=when(field) {
             "distanceM" -> activity.copy(distanceM=value)
             "duration" -> activity.copy(duration=value.toLong())
+            "activeDuration" -> activity.copy(activeDuration=value.toLong())
             else -> error("Champ de conflit non pris en charge.")
         }
         return resolved.copy(

@@ -1,0 +1,68 @@
+{
+  "setting": "wall",
+  "frames": [
+    {
+      "trunk": 3,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 6,
+        "ankle": 0,
+        "shoulder": 65,
+        "elbow": 45
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "wall_hands"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 3,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 6,
+        "ankle": -9,
+        "shoulder": 51,
+        "elbow": 62
+      },
+      "contacts": [
+        "near_toes",
+        "far_toes",
+        "wall_hands"
+      ],
+      "flatHands": true,
+      "anchor": "none",
+      "dx": 26.5
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "double_calf",
+  "checks": [
+    {
+      "cueFr": "Les genoux ne se verrouillent pas brutalement.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "min": 3,
+      "max": 20
+    },
+    {
+      "cueFr": "Poussez progressivement sur les avant-pieds pour lever les talons.",
+      "kind": "above",
+      "subject": "near_ankle",
+      "reference": "near_midfoot",
+      "frames": [
+        1
+      ],
+      "min": 85
+    }
+  ],
+  "noteFr": "Départ : debout face au mur, deux pieds parallèles à plat, mains posées au mur pour l'équilibre, genoux souples ; Geste : talons levés, appui sur les avant-pieds, corps monté d'un bloc ; Retour : talons reposés lentement.",
+  "family": "family/mollets_mur"
+}

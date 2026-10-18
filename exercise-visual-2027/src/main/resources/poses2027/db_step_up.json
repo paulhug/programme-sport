@@ -1,0 +1,91 @@
+{
+  "id": "db_step_up",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "box",
+      "height": 140,
+      "anchor": "beyond"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 3,
+      "neck": 0,
+      "near": {
+        "hip": 68,
+        "knee": 71.5,
+        "ankle": 15,
+        "shoulder": 3,
+        "elbow": 4
+      },
+      "far": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 3,
+        "elbow": 4
+      },
+      "contacts": [
+        "near_foot@box",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 2,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 2,
+        "elbow": 4
+      },
+      "contacts": [
+        "near_foot@box",
+        "far_foot@box"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Tout un pied sur une marche basse : le plateau reste sous le genou de la jambe d'appui au sol",
+      "kind": "above",
+      "subject": "far_knee",
+      "reference": "box",
+      "min": 50,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Pousser dans ce pied pour monter : debout sur la marche, genou tendu",
+      "kind": "angle",
+      "subject": "near.knee",
+      "max": 8,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Pousser dans ce pied pour monter : buste droit, sans élan du tronc",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -3,
+      "max": 12
+    }
+  ],
+  "noteFr": "Debout devant une marche basse (27 cm), un haltère dans chaque main ; tout le pied porteur posé sur la marche, l'autre pied au sol sous la hanche ; Geste : debout sur la marche, jambes tendues, buste droit ; Retour au départ, mêmes appuis."
+}

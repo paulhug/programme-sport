@@ -1,0 +1,99 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 4
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 5,
+      "neck": -3,
+      "near": {
+        "hip": 85,
+        "knee": 92,
+        "ankle": 0,
+        "shoulder": 5,
+        "elbow": 4
+      },
+      "contacts": [
+        "near_foot",
+        "far_toes"
+      ],
+      "far": {
+        "hip": -16,
+        "knee": 86,
+        "ankle": 36,
+        "shoulder": 5,
+        "elbow": 4
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "db_lunge",
+  "checks": [
+    {
+      "cueFr": "Gardez un haltère de chaque côté, bras allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 8
+    },
+    {
+      "cueFr": "Gardez un haltère de chaque côté (charges qui pendent sous les épaules).",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "max": 25
+    },
+    {
+      "cueFr": "Descendre entre les appuis sans pencher le bassin (buste redressé).",
+      "kind": "vertical",
+      "subject": "trunk",
+      "max": 8
+    },
+    {
+      "cueFr": "Descendre entre les appuis : genou arrière près du sol, sans le poser.",
+      "kind": "above",
+      "subject": "far_knee",
+      "reference": "far_midfoot",
+      "frames": [
+        1
+      ],
+      "min": 15,
+      "max": 70
+    },
+    {
+      "cueFr": "Descendre entre les appuis : bassin entre le pied avant et le pied arrière.",
+      "kind": "over",
+      "subject": "hip",
+      "reference": "near_midfoot",
+      "frames": [
+        1
+      ],
+      "min": 120
+    }
+  ],
+  "noteFr": "Départ debout, un haltère de chaque côté en prise neutre, bras allongés ; Geste : un pied reculé sur l'avant-pied, talon levé, le pied avant resté en place et à plat, les deux genoux fléchis, bassin descendu entre les appuis, genou arrière au-dessus du sol, buste redressé, charges qui pendent sous les épaules ; Retour debout en poussant dans le pied avant.",
+  "family": "family/debout_halteres"
+}

@@ -128,6 +128,39 @@ object OutdoorUse {
             "Vélo : distance / vitesse, hors relief. Aucune contrainte piétonne."),
     )
 
+    /**
+     * Nature déjà portée par le tracé. Pas un routage.
+     * [RouteNetworkRank.Reading.sentierLeads] faux : ne pas intituler le tracé sentier de montagne.
+     * La durée et le dénivelé restent [plan].
+     */
+    fun ground(route: RunningRoute): RouteNetworkRank.Reading = RouteNetworkRank.read(route)
+
+    /** Classement de géométries déjà reçues. [RouteNetworkRank.Report.substitutes] reste faux. */
+    fun network(variants: List<RouteNetworkRank.Named>, travel: TravelMode, mode: RunMode): RouteNetworkRank.Report =
+        RouteNetworkRank.rank(variants, travel, mode)
+
+    /**
+     * Sondes à envoyer, dans l'ordre, sans réseau. Work exécute [RouteVariantSearch.Plan.probes],
+     * s'arrête sur [variantNext], puis lit [variantRead]. Au plus deux demandes, jamais une ligne droite de remplacement.
+     */
+    fun variantPlan(request: RouteRequest, points: List<GeoPoint>, legCount: Int = 1): RouteVariantSearch.Plan =
+        RouteVariantSearch.plan(request, points, legCount)
+
+    fun variantNext(
+        plan: RouteVariantSearch.Plan,
+        replies: List<RouteVariantSearch.Raw>,
+        elapsedMs: Long,
+        cancelled: Boolean = false,
+    ): RouteVariantSearch.Next = RouteVariantSearch.next(plan, replies, elapsedMs, cancelled)
+
+    fun variantRead(
+        request: RouteRequest,
+        plan: RouteVariantSearch.Plan,
+        replies: List<RouteVariantSearch.Raw>,
+        at: Long,
+        stop: RouteVariantSearch.Stop,
+    ): RouteVariantSearch.Outcome = RouteVariantSearch.interpret(request, plan, replies, at, stop)
+
     private fun RunningRoute.withAscentFromProfile(): RunningRoute {
         if (ascentM != null) return this
         val legs = segments.filter { it.size >= 2 }.ifEmpty { listOf(points) }
