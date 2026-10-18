@@ -32,6 +32,72 @@
     },
     {
       "repo": "paulhug/programme-sport-lab",
+      "pr": 22,
+      "head": "4244cb15b109b0a95ba6b8c057306daa0bf1ed32",
+      "base": "mistral/sport-2027",
+      "base_sha": "1085cd208bab39832d1c3eb372c9b1d52d2a91e0",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "repo": "paulhug/programme-sport-lab",
+      "pr": 23,
+      "head": "e379c81b06930a497d12fdc0135ce8e94c62d17e",
+      "base": "grok/g55-chaine-outdoor",
+      "base_sha": "381f4a59e342632b384e4ce37445b735ade4ab74",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "repo": "paulhug/programme-sport",
+      "pr": 103,
+      "head": "25819787939f99ee454e76f6df65e5625b2a3154",
+      "base": "handoff/experience-2027",
+      "base_sha": "4e3eed1cb3259cd6f820ba199a02054f48b40900",
+      "draft": true,
+      "state": "open"
+    }
+  ],
+  "ancestry": {
+    "qualif101_descends_from_99": true,
+    "outdoor102_descends_from_101": true,
+    "code_test_fix_already_in_102": "53a675ec3a1965d5b4a8db0ad4a1d1dabf2cd2f1"
+  },
+  "sport_code_reference": "9e6cd3e251eca0aef041715dbb5a6edd2c38390e",
+  "sport_after_code_changes": [
+    "HANDOFF.md"
+  ],
+  "outdoor_delivery_qualified": false,
+  "initial_references": [
+    {
+      "repo": "paulhug/programme-sport",
+      "pr": 99,
+      "head": "22b3f3ab9fe45b0ef941572e1017f4748850c5ef",
+      "base": "work/substantial-convergence-20261017",
+      "base_sha": "f7602b1ae0a0705beafe95e2b8e7e75894ad93c7",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "repo": "paulhug/programme-sport",
+      "pr": 101,
+      "head": "ec3874e8ca1f0604510d9bf2ae1d41c6ee25a203",
+      "base": "codex/integration-sport51-g51-lcl24-20261018",
+      "base_sha": "22b3f3ab9fe45b0ef941572e1017f4748850c5ef",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "repo": "paulhug/programme-sport",
+      "pr": 102,
+      "head": "16adbffde51693e8258f76574eb0b6566e06a36a",
+      "base": "codex/integration-sport51-g51-lcl24-20261018",
+      "base_sha": "22b3f3ab9fe45b0ef941572e1017f4748850c5ef",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "repo": "paulhug/programme-sport-lab",
       "pr": 19,
       "head": "72880c98f989f38824181bbd22156ea4944ea302",
       "base": "mistral/sport-2027",
@@ -49,14 +115,16 @@
       "state": "open"
     }
   ],
-  "ancestry": {
-    "qualif101_descends_from_99": true,
-    "outdoor102_descends_from_101": true,
-    "code_test_fix_already_in_102": "53a675ec3a1965d5b4a8db0ad4a1d1dabf2cd2f1"
+  "sport_reception_reference": "4244cb15b109b0a95ba6b8c057306daa0bf1ed32",
+  "claude_source_reference": "abb08de0f36db288fe294b619f183f30ed66c3e2",
+  "claude_handoff_reference": "25819787939f99ee454e76f6df65e5625b2a3154",
+  "claude_graphic_comparison": {
+    "baseline_authored": 80,
+    "current_authored": 134,
+    "newly_authored": 54,
+    "removed_authored": [],
+    "unchanged_register_version": true,
+    "register_version": "L-CL-24 · 2026-10-18"
   },
-  "sport_code_reference": "9e6cd3e251eca0aef041715dbb5a6edd2c38390e",
-  "sport_after_code_changes": [
-    "HANDOFF.md"
-  ],
-  "outdoor_delivery_qualified": false
+  "outdoor_preparation_reference": "e379c81b06930a497d12fdc0135ce8e94c62d17e"
 }

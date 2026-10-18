@@ -1,5 +1,7 @@
 # Préparation de convergence Sport 48–54 / Outdoor Android
 
+**Réception actualisée : lire [ADDENDUM-LCL25.md](ADDENDUM-LCL25.md). Sport #22 et L-CL-25 remplacent les anciennes cibles de livraison ci-dessous ; l’état initial reste conservé comme preuve de reprise.**
+
 18 octobre 2026. **PRÉPARATION DOCUMENTAIRE — NON INTÉGRÉE — PAS UNE QUALIFICATION PRODUIT.** Aucun moteur, modèle, adaptateur ou écran Android modifié. Claude conserve la direction Experience. Grok Bot conserve exclusivement Outdoor Android tant que #102 n'est pas livrée et qualifiée.
 
 ## État réellement vérifié et verrou de réception
