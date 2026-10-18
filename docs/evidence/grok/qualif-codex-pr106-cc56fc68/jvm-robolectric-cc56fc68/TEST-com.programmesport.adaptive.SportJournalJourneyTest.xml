@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SportJournalJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-18T22:03:21.260Z" hostname="grok-bot-vm-478409253" time="4.076">
+  <properties/>
+  <testcase name="aFinishedSessionSurvivesReopenAsOneCompletedActivity" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="2.556"/>
+  <testcase name="aCorrectionAfterRecordingKeepsTheSameActivityAndMarksItCorrected" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.093"/>
+  <testcase name="aLateHealthImportDoesNotRewritePartialOrDuplicateItsSets" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.188"/>
+  <testcase name="anInterruptedSessionKeepsTheValidatedSetsAsPartial" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.061"/>
+  <testcase name="anAbandonWithNoSetIsKeptAndDoesNotFeedTheNextPrescription" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.091"/>
+  <testcase name="anOldActivityWithoutTheCorrectedFieldRestoresAndReopensUnchanged" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="1.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
