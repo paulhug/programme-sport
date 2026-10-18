@@ -32,6 +32,7 @@ crash ou une instrumentation incomplète ne sont jamais comptés réussis (code 
 | `service` | `OutdoorLocationServiceDeviceTest` | `pm grant` localisation + notifications, appop `mock_location`, localisation système active |
 | `death-kill` | `OutdoorProcessDeathDeviceTest` writer → `kill -9` (run-as) → reader | idem |
 | `death-revoke` | writer → `pm revoke` localisation → reader | idem |
+| `guidance` | `OutdoorGuidanceDeviceTest` (roadbook chiffré par l'AndroidKeyStore réel, voix française réelle ou absence déclarée) | aucune |
 
 ## Limites
 

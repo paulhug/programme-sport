@@ -1,0 +1,14 @@
+10-18 18:41:49.030  3677  3699 I TestRunner: run started: 6 tests
+10-18 18:41:49.076  3677  3699 I TestRunner: started: restoreNeverReplacesAnExistingDifferentIdentityOnDevice(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:46:33.430  3677  3699 I TestRunner: finished: restoreNeverReplacesAnExistingDifferentIdentityOnDevice(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:46:33.477  3677  3699 I TestRunner: started: corruptedCiphertextFailsClosedAndNeverRewritesTheFile(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:46:34.196  3677  3699 I TestRunner: finished: corruptedCiphertextFailsClosedAndNeverRewritesTheFile(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:46:34.226  3677  3699 I TestRunner: started: lostKeystoreKeyFailsClosedWithoutOverwritingOrInventingFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:46:55.490  3677  3699 I TestRunner: finished: lostKeystoreKeyFailsClosedWithoutOverwritingOrInventingFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:46:55.532  3677  3699 I TestRunner: started: framesSurviveNewInstancesWithTheRealAndroidKeystoreAndStayCiphered(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:47:25.661  3677  3699 I TestRunner: finished: framesSurviveNewInstancesWithTheRealAndroidKeystoreAndStayCiphered(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:47:25.701  3677  3699 I TestRunner: started: portableBackupRestoresIntoAppPrivateStorageUnderAppSelinux(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:51:57.402  3677  3699 I TestRunner: finished: portableBackupRestoresIntoAppPrivateStorageUnderAppSelinux(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:51:57.453  3677  3699 I TestRunner: started: tornFinalFrameOnDeviceStorageIsDroppedThenOverwrittenWithoutLosingCommittedFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:51:58.636  3677  3699 I TestRunner: finished: tornFinalFrameOnDeviceStorageIsDroppedThenOverwrittenWithoutLosingCommittedFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 18:51:58.670  3677  3699 I TestRunner: run finished: 6 tests, 0 failed, 0 ignored

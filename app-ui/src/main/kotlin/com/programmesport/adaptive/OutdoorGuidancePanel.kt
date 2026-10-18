@@ -29,7 +29,7 @@ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: Runni
     val hostView = LocalView.current
     DisposableEffect(hostView, view.active) {
         val out = guidance.output as? AndroidGuidanceOutput
-        if (view.active) out?.attach(hostView)
+        if (view.active) { out?.attach(hostView); if (view.announcing) out?.warmUp() }
         onDispose { out?.attach(null) }
     }
     Column(Modifier.fillMaxWidth().testTag("guidance-panel"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -54,7 +54,13 @@ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: Runni
             u.returnToStart?.takeIf { u.state == LiveGuidance.State.OFF_ROUTE }?.let { Text(it.recommendFr, Modifier.testTag("guidance-return")) }
         }
         view.lastCue?.let { Text("« ${it.textFr} »", Modifier.testTag("guidance-cue")) }
-        Text(if (view.announcing) "Annonces vocales actives" else "Annonces coupées · guidage visuel seul", style = MaterialTheme.typography.bodySmall)
+        val voice = (guidance.output as? AndroidGuidanceOutput)?.voice?.collectAsStateWithLifecycle()?.value
+        Text(when {
+            !view.announcing -> "Annonces coupées · guidage visuel seul"
+            voice == AndroidGuidanceOutput.Voice.UNAVAILABLE -> "Voix française indisponible sur cet appareil : annonces affichées seulement"
+            voice == AndroidGuidanceOutput.Voice.STARTING -> "Préparation de la voix…"
+            else -> "Annonces vocales actives"
+        }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("guidance-voice"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (view.announcing) OutlinedButton({ guidance.stopAnnouncements() }, Modifier.testTag("guidance-mute")) { Text("Couper les annonces") }
             OutlinedButton({ guidance.close() }, Modifier.testTag("guidance-stop")) { Text("Arrêter le guidage") }
