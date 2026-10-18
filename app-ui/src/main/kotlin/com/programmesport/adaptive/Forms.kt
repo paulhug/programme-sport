@@ -250,7 +250,7 @@ fun ActivityForm(
             }
             if(remove!=null) {
                 TextButton({removing=true},Modifier.testTag("activity-outdoor-remove")) {Text("Retirer du journal sportif")}
-                Empty("La trace GPS reste sur l’appareil.")
+                Empty(if(available==true)"La trace GPS reste sur l’appareil." else "Le retrait ne supprime aucune trace GPS.")
             }
         }
         Choose("Discipline", sport, sports) { sport = it }
@@ -344,7 +344,7 @@ fun ActivityForm(
             }
         }
     }
-    if(removing) Confirm("Retirer du journal sportif ?","La trace GPS reste sur l’appareil. Cette activité sera retirée des calculs de progression et du Coach.","Retirer",{removing=false}) {remove?.invoke();removing=false}
+    if(removing) Confirm("Retirer du journal sportif ?","Cette activité sera retirée des calculs de progression et du Coach. Cette action ne supprime aucune trace GPS.","Retirer",{removing=false}) {remove?.invoke();removing=false}
     candidate?.let { a ->
         Confirm(
             "Activité proche détectée",

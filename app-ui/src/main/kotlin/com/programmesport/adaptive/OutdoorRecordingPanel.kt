@@ -8,8 +8,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -181,7 +179,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                         OutlinedButton({exportId=view.metadata!!.id;export.launch("programme-sport-trace-enregistree.gpx")},modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
                         OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
                         TextButton({dialog="delete"},Modifier.testTag("recording-trace-delete")) {Text("Supprimer la trace GPS")}
-                        Text("L’activité reste dans votre journal.",style=MaterialTheme.typography.bodySmall)
+                        Text(if(receipt!=null && !receipt.removed)"L’activité reste dans votre journal." else "Le journal sportif n’est pas modifié.",style=MaterialTheme.typography.bodySmall)
                     }
                     if(!prepareNext) TextButton({prepareNext=true}) {Text("Préparer une autre sortie")}
                 }
@@ -230,8 +228,12 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 .onFailure {hint=it.message ?: "Ajout non effectué."}
                 journalBusy=false}
         }
-        AlertDialog(onDismissRequest={if(!journalBusy)journalReview=null},title={Text("Ajouter cette réalisation au journal ?")},text={
-            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        FormDialog("Ajouter au journal",{if(!journalBusy)journalReview=null},actions={
+            ActionPair(start={TextButton({journalReview=null},enabled=!journalBusy) {Text("Annuler")}},
+                end={TextButton({confirm(separate=review.candidates.isNotEmpty())},enabled=!journalBusy,modifier=Modifier.testTag("recording-journal-confirm")) {
+                    Text(if(review.candidates.isEmpty()) "Ajouter au journal" else "Ajouter comme sortie distincte")
+                }})
+        }) {
                 Text("Seules les mesures disponibles sont ajoutées. Le parcours prévu et les coordonnées ne sont pas copiés dans le journal sportif.")
                 if(!review.publication.qualified) Text("À relire. "+OutdoorPresentation.REVIEW)
                 if(review.candidates.isNotEmpty()) Column {
@@ -239,7 +241,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     Text("L’heure seule ne prouve pas que c’est la même sortie.")
                 }
                 review.candidates.forEach {a ->
-                    Card(Modifier.fillMaxWidth()) {Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Card(Modifier.fillMaxWidth().testTag("recording-candidate-card")) {Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                     val compatible=ActivityFusion.compatible(RawActivityObservation("canonical:${a.id}",a,receivedAt=a.at),review.publication.raw)
                     Text("${OutdoorPresentation.date(a.at)} · ${OutdoorPresentation.sport(a.sport)} · ${OutdoorPresentation.distance(a.distanceM)}",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-candidate"))
                     Text(a.sources.map(OutdoorPresentation::source).distinct().joinToString(" · "),style=MaterialTheme.typography.bodySmall)
@@ -247,14 +249,13 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     else Text("Mesures incompatibles : rapprochement possible plus tard depuis le journal")
                     }}
                 }
-            }
-        },confirmButton={TextButton({confirm(separate=review.candidates.isNotEmpty())},enabled=!journalBusy,modifier=Modifier.testTag("recording-journal-confirm")) {Text(if(review.candidates.isEmpty()) "Ajouter au journal" else "Ajouter comme sortie distincte")}},
-            dismissButton={TextButton({journalReview=null},enabled=!journalBusy) {Text("Annuler")}})
+        }
     }
+
     if(dialog!=null) AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->"Supprimer la trace GPS ?";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
         "backup"->"Cette action exporte volontairement les positions et événements de cette seule trace dans un fichier chiffré par mot de passe. Aucune clé Android n’est exportée. Limite : 20 000 événements et 4 Mio de journal source ; au-delà, l’export est refusé intégralement."
         "stop"->"Les mesures déjà persistées seront conservées. Aucun trajet prévu ne complétera la trace."
-        "delete"->"Cette suppression retire définitivement les échantillons et événements GPS sur cet appareil. L’activité du journal sportif reste conservée ; son lien indiquera une trace indisponible."
+        "delete"->"Cette suppression retire définitivement les échantillons et événements GPS sur cet appareil. Le journal sportif n’est pas modifié. Toute activité liée indiquera une trace indisponible."
         else->"L’application conservera vos positions dans un journal privé chiffré. Le suivi peut continuer écran fermé avec une notification. Android peut l’interrompre ; aucune mesure manquante ne sera inventée. Vous pouvez mettre en pause ou terminer à tout moment."
     })},confirmButton={TextButton({val action=dialog;dialog=null;when(action) {
         "start","resume"->{authorize(if(action=="start") OutdoorRecordingService.START else OutdoorRecordingService.RESUME)}

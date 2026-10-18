@@ -7,8 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import java.io.File
@@ -27,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.*
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[34],qualifiers="fr-rFR-w360dp-h1000dp",application=RecordingTestApplication::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w360dp-h1000dp",fontScale=2f,application=RecordingTestApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OutdoorJournalUiTest {
     @get:Rule val compose=createComposeRule()
@@ -54,14 +52,16 @@ class OutdoorJournalUiTest {
         }
         var shown by mutableStateOf(true)
         var opened:Activity?=null
-        compose.setContent {val density=LocalDensity.current;CompositionLocalProvider(LocalDensity provides Density(density.density,2f)) {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {
+        compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {
             if(shown) OutdoorRecordingPanel(deterministic,null,{},onOpenActivity={opened=it})
-        }}}}
+        }}}
         compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-add").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-receipt").performScrollTo()
         atMostTwoLines("Pas encore dans votre journal sportif.")
         capture("01-apres-sortie-non-ajoutee-360dp-200")
         compose.onNodeWithTag("recording-journal-add").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-confirm").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-confirm").assertExists().performClick()
         // Never block the Robolectric main looper with runBlocking while a UI-owned Room
         // transaction holds the repository mutex: wait for its visible receipt instead.
@@ -69,7 +69,8 @@ class OutdoorJournalUiTest {
         compose.onNodeWithTag("recording-journal-open").performScrollTo().performClick()
         atMostTwoLines("Ajoutée au journal sportif · Voir l’activité")
         capture("02-recu-ajoutee-360dp-200")
-        compose.onNodeWithText("À relire").assertExists()
+        assertNotNull(opened);assertFalse(ActivityFacts.outdoorNeedsReview(opened!!))
+        compose.onNodeWithText("À relire").assertDoesNotExist()
         assertNotNull(opened);assertTrue(opened!!.distanceM!!<100)
         val id=opened!!.id
         compose.runOnIdle {shown=false};compose.waitForIdle();compose.runOnIdle {shown=true};compose.waitForIdle()
@@ -101,21 +102,39 @@ class OutdoorJournalUiTest {
             app.repo.saveActivity(Activity("health-candidate","run",1_800_000_000_000L,"UTC",duration=10,distanceM=11.1,
                 sources=listOf(Source(Origin.MEASURED,"Samsung Health Connect","synthetic-health",now.toEpochMilli(),SourceDataDomain.HEALTH))))
         }
-        compose.setContent {val density=LocalDensity.current;CompositionLocalProvider(LocalDensity provides Density(density.density,2f)) {
+        compose.setContent {
             MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {OutdoorRecordingPanel(runtime,null,{})}}
-        }}
+        }
         compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-add").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-add").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-confirm").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("recording-candidate-card").performScrollTo()
         compose.onNodeWithText("Une activité proche existe déjà").assertExists()
         compose.onNodeWithText("Samsung Santé via Health Connect").assertExists()
-        compose.onNodeWithText("Ajouter comme sortie distincte").assertExists()
-        compose.onNodeWithTag("recording-candidate").performScrollTo()
+        compose.onNodeWithText("Ajouter comme sortie distincte").assertIsDisplayed()
         val layouts=mutableListOf<TextLayoutResult>()
         compose.onNodeWithTag("recording-candidate").performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
         assertTrue(layouts.single().lineCount<=2 && !layouts.single().hasVisualOverflow)
         capture("04-rapprochement-sante-360dp-200",true)
         compose.onNodeWithText("Annuler").performClick()
         assertEquals(1,runBlocking {app.repo.current()}.count {it.kind=="activity"})
+    }
+    @Test fun interruptedSourceIsConsultableWithAnExplicitReviewBadge() {
+        var now=Instant.ofEpochMilli(1_800_000_000_000L)
+        val runtime=OutdoorRecordingRuntime(app.outdoorRecording.store){now}
+        runBlocking {
+            runtime.start(OutdoorKind.RUN,"Sortie interrompue de démonstration",null,null,true,true)
+            runtime.accept(45.0,6.0,now,4.0,null);now=now.plusSeconds(10)
+            runtime.accept(45.0001,6.0,now,4.0,null);runtime.interrupt("Interruption de démonstration");runtime.finish()
+            val p=runtime.publication(runtime.state.value.metadata!!.id)
+            assertFalse(p.qualified);app.repo.confirmOutdoor(p)
+        }
+        compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {OutdoorRecordingPanel(runtime,null,{})}}}
+        compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-open").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("À relire").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(OutdoorPresentation.REVIEW).assertExists()
+        capture("05-recu-a-relire-360dp-200")
     }
     @Test fun deletedSourceDoesNotOfferABrokenTraceLinkAndRemovalNeedsConfirmation() {
         val source=Source(Origin.MEASURED,OutdoorJournal.SOURCE,"outdoor:synthetic-deleted",1_800_000_000_000L)
@@ -124,6 +143,7 @@ class OutdoorJournalUiTest {
         compose.setContent {MaterialTheme {ActivityForm(a,listOf(a),dismiss={},openTrace={},traceAvailable=false,remove={removed=true},save={})}}
         compose.onNodeWithText("Trace GPS supprimée de cet appareil").assertExists()
         compose.onNodeWithText("Consulter la trace source").assertDoesNotExist()
+        compose.onNodeWithText("La trace GPS reste sur l’appareil.").assertDoesNotExist()
         compose.onNodeWithTag("activity-outdoor-remove").performScrollTo().performClick()
         assertFalse(removed)
         compose.onNodeWithText("Retirer",useUnmergedTree=true).performClick()
