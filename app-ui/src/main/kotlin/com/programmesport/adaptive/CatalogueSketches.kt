@@ -1852,7 +1852,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             "barbell",
             rackStand to "Barre aux épaules.",
             rack(dip) to "Impulsion verticale des jambes.",
-            splitCatch to "Recevoir en fente, bras allongés et appuis séparés en largeur.",
+            splitCatch to "Recevoir en fente avant-arrière, bras allongés, pieds à largeur de hanches.",
             overheadStand to "Rassembler les pieds par petits pas après stabilisation.",
         ),
     )
