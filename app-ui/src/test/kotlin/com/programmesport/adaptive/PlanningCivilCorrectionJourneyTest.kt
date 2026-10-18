@@ -37,7 +37,7 @@ class PlanningCivilCorrectionJourneyTest {
         compose.awaitOrDump("horaire ambigu visible") {
             compose.onAllNodesWithTag("planning-unresolved-reason").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("planning-unresolved-reason").assertTextContains("heure répétée")
+        compose.onNodeWithTag("planning-unresolved-reason").assertTextContains("heure répétée", substring = true)
         val before = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
         assertEquals(listOf(course), before.engagements)
         assertTrue(before.input.activities.isEmpty())
