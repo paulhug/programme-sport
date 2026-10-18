@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.GrokSettingsWitnessTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-18T21:31:38.604Z" hostname="grok-bot-vm-478409253" time="0.192">
+  <properties/>
+  <testcase name="aCorrectedSettingsEntryIsReadOnceFromItsLatestRevision" classname="com.programmesport.GrokSettingsWitnessTest" time="0.125"/>
+  <testcase name="legacySettingsWithoutTimeZoneKeepEveryOtherValueAndAreAccepted" classname="com.programmesport.GrokSettingsWitnessTest" time="0.026"/>
+  <testcase name="settingsWrittenByPr102AreRefusedByThisShaAloneFailClosed" classname="com.programmesport.GrokSettingsWitnessTest" time="0.017"/>
+  <testcase name="timeZoneIdRoundTripsAndIsValidatedByTheJournal" classname="com.programmesport.GrokSettingsWitnessTest" time="0.012"/>
+  <testcase name="twoCurrentHeadsForOneEntityAreRefusedNeverMerged" classname="com.programmesport.GrokSettingsWitnessTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

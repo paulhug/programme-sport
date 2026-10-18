@@ -1,0 +1,41 @@
+{
+  "generated": "2026-10-18T23:35:36.389012+02:00",
+  "serial": "emulator-5580",
+  "git_head": "679d313f75aec5d398ad39446f8255d5422dc2e2",
+  "apk": {
+    "data-local-debug-androidTest.apk": "3989fbacdf647aad7e2e1d45e8477d45f3636727c4c26381f814ed7e634ce644"
+  },
+  "install": "Performing Streamed Install\nSuccess",
+  "environment": {
+    "ro.build.version.sdk": "34",
+    "ro.build.fingerprint": "Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys",
+    "ro.kernel.qemu": "1",
+    "persist.sys.timezone": "Europe/Paris",
+    "selinux": "Enforcing"
+  },
+  "class": "com.programmesport.NativeSportJournalTest",
+  "cases": [
+    {
+      "test": "selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds",
+      "status": "PASSED"
+    },
+    {
+      "test": "invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact",
+      "status": "PASSED"
+    },
+    {
+      "test": "batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure",
+      "status": "PASSED"
+    },
+    {
+      "test": "repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution",
+      "status": "PASSED"
+    },
+    {
+      "test": "engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities",
+      "status": "PASSED"
+    }
+  ],
+  "complete": true,
+  "wall_seconds": 258.9
+}

@@ -1,0 +1,11 @@
+--------- beginning of main
+10-18 23:32:42.484 10503 10521 I GrokLap : ouverture+2 enregistrements +3894 ms (total 3894 ms)
+10-18 23:32:48.857 10503 10521 I GrokLap : idempotence +6373 ms (total 10267 ms)
+10-18 23:32:49.292 10503 10521 I GrokLap : report+refus perime +427 ms (total 10694 ms)
+10-18 23:32:49.427 10503 10521 I GrokLap : reouverture 1 +139 ms (total 10833 ms)
+10-18 23:32:53.169 10503 10521 I GrokLap : planification +3746 ms (total 14579 ms)
+10-18 23:34:30.770 10503 10521 I GrokLap : chiffrement sauvegarde +97601 ms (total 112180 ms)
+10-18 23:35:30.759 10503 10521 I GrokLap : dechiffrement +59988 ms (total 172168 ms)
+10-18 23:35:31.037 10503 10521 I GrokLap : reset+restore +279 ms (total 172447 ms)
+10-18 23:35:33.599 10503 10521 I GrokLap : reouverture 2 + comparaison +2562 ms (total 175009 ms)
+10-18 23:35:34.020 10503 10521 I GrokLap : controles chiffrement +421 ms (total 175430 ms)

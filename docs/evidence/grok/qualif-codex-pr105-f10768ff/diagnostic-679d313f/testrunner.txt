@@ -1,0 +1,13 @@
+--------- beginning of main
+10-18 23:31:29.525 10503 10521 I TestRunner: run started: 5 tests
+10-18 23:31:29.546 10503 10521 I TestRunner: started: selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds(com.programmesport.NativeSportJournalTest)
+10-18 23:31:49.633 10503 10521 I TestRunner: finished: selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds(com.programmesport.NativeSportJournalTest)
+10-18 23:31:49.667 10503 10521 I TestRunner: started: invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact(com.programmesport.NativeSportJournalTest)
+10-18 23:32:01.282 10503 10521 I TestRunner: finished: invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact(com.programmesport.NativeSportJournalTest)
+10-18 23:32:01.304 10503 10521 I TestRunner: started: batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure(com.programmesport.NativeSportJournalTest)
+10-18 23:32:23.940 10503 10521 I TestRunner: finished: batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure(com.programmesport.NativeSportJournalTest)
+10-18 23:32:23.965 10503 10521 I TestRunner: started: repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution(com.programmesport.NativeSportJournalTest)
+10-18 23:32:35.982 10503 10521 I TestRunner: finished: repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution(com.programmesport.NativeSportJournalTest)
+10-18 23:32:36.007 10503 10521 I TestRunner: started: engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities(com.programmesport.NativeSportJournalTest)
+10-18 23:35:34.145 10503 10521 I TestRunner: finished: engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities(com.programmesport.NativeSportJournalTest)
+10-18 23:35:34.177 10503 10521 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
