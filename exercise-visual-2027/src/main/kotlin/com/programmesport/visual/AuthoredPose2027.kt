@@ -111,6 +111,8 @@ data class AuthoredSpec(
      * dit pas.
      */
     val grip: String? = null,
+    /** Étape montrée en vignette, quand la deuxième (par défaut) ne distingue pas l'exercice (swing américain : bras au-dessus de la tête). */
+    val thumb: Int? = null,
 )
 
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */
@@ -299,6 +301,7 @@ object AuthoredPose2027 {
         }
         spec.checks.forEach { ch -> if (ch.kind !in setOf("angle", "vertical", "over", "above", "gap")) add(PoseIssue(-1, "DECLARATION", "contrôle inconnu : ${ch.kind}", true)) }
         spec.grip?.let { if (it !in setOf("pronated", "supinated")) add(PoseIssue(-1, "DECLARATION", "prise inconnue : $it", true)) }
+        spec.thumb?.let { if (it !in 0 until (spec.sequence?.size ?: spec.frames.size)) add(PoseIssue(-1, "DECLARATION", "vignette vers une étape absente ($it)", true)) }
     }
 
     private class Settled(val pose: Pose, val issues: List<PoseIssue>, val worst: Float, val fresh: List<SupportPlacement>)
@@ -605,7 +608,8 @@ object AuthoredPose2027 {
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, figure: AuthoredFigure, nameFr: String, theme: com.programmesport.anatomy.AnatomyTheme,
               step: Int, thumbnail: Boolean): ExerciseScene {
         val setting = when (figure.spec.setting) { "mat" -> SketchSetting.MAT; "wall" -> SketchSetting.WALL; else -> SketchSetting.FLOOR }
-        val index = (figure.spec.sequence?.getOrNull(step) ?: step).coerceIn(figure.poses.indices)
+        val shown = if (thumbnail) figure.spec.thumb ?: step else step
+        val index = (figure.spec.sequence?.getOrNull(shown) ?: shown).coerceIn(figure.poses.indices)
         return FigureScene2027.scene(visual, painter, figure.spec.id, nameFr, figure.poses, setting, theme, index, thumbnail,
             figure.wallX?.let { it + 4f }, " Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.",
             figure.world)

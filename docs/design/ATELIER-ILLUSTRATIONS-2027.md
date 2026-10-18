@@ -121,6 +121,7 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
   appui commun aux deux images, sauf le dos, le siège et la poitrine, qui roulent sur leur appui (hip thrust).
 - `dynamic` : image en mouvement, sans exigence d'équilibre statique.
 - `sequence` : l'image montrée à chaque étape.
+- `thumb` (dans la spec) : l'étape montrée en vignette, quand la deuxième (par défaut) ne distingue pas l'exercice.
 
 **Angles libres** (`free`, par exemple `"near.knee:-20..10"`) : l'outil les ajuste dans les limites humaines.
 - Coût : 100 par écart bloquant, plus l'excès au carré, plus 0,02 × l'écart à la valeur rédigée au carré. Il corrige
