@@ -20,16 +20,10 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val busy by vm.busy.collectAsState()
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
-    val current = snapshot
-    if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
-    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
-    val ready = projection.value
-    if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
-    val input = ready.first
-    val scene = remember(input) { PlanningAgenda.scene(input) }
-    val rows = scene.days.flatMap { it.rows }
-    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
+    // D-824-02 : les états de l'écran sont déclarés avant tout retour anticipé. Chaque écriture change la révision du
+    // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
+    // placés après ce retour sortaient de la composition : le reçu et « Annuler la modification » étaient perdus.
+    // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
     var rowKey by remember { mutableStateOf<String?>(null) }
     var form by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
@@ -43,6 +37,16 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var receipt by remember { mutableStateOf<String?>(null) }
     var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
     var undoAfter by remember { mutableStateOf<List<SportEngagement>?>(null) }
+    val current = snapshot
+    if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
+    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
+    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
+    val ready = projection.value
+    if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
+    val input = ready.first
+    val scene = remember(input) { PlanningAgenda.scene(input) }
+    val rows = scene.days.flatMap { it.rows }
+    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
     fun write(intent: PlanningIntent) {
         if (busy) return
         val expected = current.engagements
@@ -90,7 +94,9 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             onResume = { write(PlanningIntent.Resume(it.engagementId)) },
             modifier = Modifier.testTag("sport-planning-live"))
         receipt?.let { Text(it, Modifier.testTag("planning-receipt")) }
-        if (undoBefore != null && undoAfter != null) TextButton({
+        // L'annulation ne vaut que pour l'état exact écrit par cet écran : si le journal a changé ailleurs, elle disparaît.
+        val undoable = undoBefore != null && undoAfter?.associateBy { it.id } == current.engagements.associateBy { it.id }
+        if (undoable) TextButton({
             val before = undoBefore ?: return@TextButton
             val expected = undoAfter ?: return@TextButton
             vm.run {
