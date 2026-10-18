@@ -207,13 +207,16 @@ internal fun GuidanceTopBand2027(scene: GuidanceScene2027, onIntent: (GuidanceIn
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (hasBadge) badge()
                     Box(Modifier.weight(1f)) { distance() }
-                    VoiceToggle(scene.voiceOn, ink) { onIntent(GuidanceIntent2027.ToggleVoice) }
+                    VoiceToggle(scene.voiceOn, scene.voiceAvailable, ink) { onIntent(GuidanceIntent2027.ToggleVoice) }
                 }
                 words()
             } else Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (hasBadge) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) { badge(); distance() }
                 Box(Modifier.weight(1f).padding(top = 4.dp)) { words() }
-                VoiceToggle(scene.voiceOn, ink) { onIntent(GuidanceIntent2027.ToggleVoice) }
+                VoiceToggle(scene.voiceOn, scene.voiceAvailable, ink) { onIntent(GuidanceIntent2027.ToggleVoice) }
+            }
+            scene.voiceNoteFr?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = .82f), modifier = Modifier.testTag("guidance-voice-note"))
             }
             if (top.phase == GuidancePhase2027.PAUSED && scene.pauseAction == GuidancePauseAction2027.RESUME) {
                 Button({ onIntent(GuidanceIntent2027.Resume) }, Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 64.dp).testTag("guidance-resume"),
@@ -226,12 +229,15 @@ internal fun GuidanceTopBand2027(scene: GuidanceScene2027, onIntent: (GuidanceIn
     }
 }
 
-/** La voix, coupée ou active, d'un seul toucher et à tout moment (B.1) ; TalkBack lit un interrupteur. */
+/**
+ * La voix, coupée ou active, d'un seul toucher et à tout moment (B.1) ; TalkBack lit un interrupteur. Sans synthèse
+ * vocale sur l'appareil, l'interrupteur est désactivé et dit « Indisponible » : la phrase sous le bandeau l'explique.
+ */
 @Composable
-private fun VoiceToggle(on: Boolean, ink: Color, onToggle: () -> Unit) {
+private fun VoiceToggle(on: Boolean, available: Boolean, ink: Color, onToggle: () -> Unit) {
     Box(Modifier.size(48.dp).clip(CircleShape).background(ink.copy(alpha = if (on) .08f else .14f))
-        .toggleable(on, role = Role.Switch) { onToggle() }
-        .semantics { contentDescription = "Voix des annonces"; stateDescription = if (on) "Active" else "Coupée" }
+        .toggleable(on, enabled = available, role = Role.Switch) { onToggle() }
+        .semantics { contentDescription = "Voix des annonces"; stateDescription = if (!available) "Indisponible" else if (on) "Active" else "Coupée" }
         .testTag("guidance-voice"), contentAlignment = Alignment.Center) {
         VoiceGlyph(on, if (on) ink else ink.copy(alpha = .7f), Modifier.size(26.dp))
     }

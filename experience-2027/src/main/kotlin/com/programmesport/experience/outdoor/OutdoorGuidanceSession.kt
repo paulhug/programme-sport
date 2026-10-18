@@ -46,6 +46,16 @@ import kotlin.math.roundToLong
  * `Pause` → `LiveGuidance.hold()` ; `StopGuidance` → `CourseCues.stop()` (sa phrase se joue par [GuidanceSession2027.playback]) ;
  * `ToggleVoice` / `SetPreferences` → persister [AnnouncementPrefs2027] et couper la synthèse en cours. `Resume` : le
  * moteur repart de lui-même au premier déplacement (`RESUMED`) ; l'écran, lui, reprend tout de suite.
+ *
+ * ## Raccord au runtime Grok (PR #102, décision CV-OUTDOOR-14)
+ *
+ * `OutdoorGuidanceRuntime` (G52–G55) est la capacité : même position que l'enregistrement, voix, vibreur, reprise
+ * chiffrée. Son `OutdoorGuidancePanel` reste un banc de test, jamais monté dans le produit : l'écran est celui-ci. Depuis
+ * `OutdoorGuidanceView` : `update` et `quietFr` donnent [GuidanceInput2027] comme ci-dessus ; `lastCue` n'entre dans
+ * `cue` que si sa clé est nouvelle depuis le fix précédent (le runtime garde la dernière annonce, la session aussi) ;
+ * `resumed` → [GuidanceSession2027.resumedAfterInterruption] une fois, à l'ouverture ; l'état de la synthèse vocale →
+ * [GuidanceSession2027.withVoice] ; `stopAnnouncements` répond à [GuidanceIntent2027.ToggleVoice] ; `close` à
+ * [GuidanceIntent2027.StopGuidance]. Les étapes du roadbook : [OutdoorStages].
  */
 
 /** Miroir de `LiveGuidance.State`. */
@@ -146,6 +156,9 @@ data class GuidanceInput2027(
     val imprecise: Boolean get() = cue?.kind == CueKind2027.UNCERTAIN
 }
 
+/** La synthèse vocale de l'appareil, telle que la plateforme la déclare : jamais supposée prête. */
+enum class VoiceAvailability2027 { READY, PREPARING, UNAVAILABLE }
+
 /** Préférences d'annonces (B.3). Les défauts sont ceux de la décision ; Codex les persiste. */
 data class AnnouncementPrefs2027(
     val voice: Boolean = true,
@@ -223,6 +236,10 @@ data class GuidanceScene2027(
     /** Null une fois le guidage arrêté. */
     val bottom: GuidanceBottom2027?,
     val voiceOn: Boolean,
+    /** False : la voix ne peut pas être activée sur cet appareil (le bouton le dit, sans basculer). */
+    val voiceAvailable: Boolean,
+    /** « Voix indisponible… » ou « Préparation de la voix… » ; null quand la voix est prête. */
+    val voiceNoteFr: String?,
     val pauseAction: GuidancePauseAction2027?,
     val canStop: Boolean,
     /** La question avant d'arrêter, seulement si l'enregistrement tourne ; sinon l'arrêt est immédiat. */
@@ -251,6 +268,10 @@ object OutdoorGuidanceSession {
     const val STOPPED_FR = "Guidage arrêté."
     const val STOP_CONFIRM_FR = "Le guidage s'arrête, l'enregistrement continue."
     const val DONE_FR = "Parcours terminé"
+    const val RESUMED_FR = "Guidage repris là où vous en étiez."
+    const val RESUMED_NOTE_FR = "Les annonces déjà faites ne sont pas répétées."
+    const val VOICE_UNAVAILABLE_FR = "Voix indisponible sur ce téléphone : les annonces s'affichent seulement."
+    const val VOICE_PREPARING_FR = "Préparation de la voix…"
     const val NO_ETA_POSITION_FR = "Arrivée non estimée : position sur le tracé inconnue"
     const val NO_ETA_PACE_FR = "Arrivée non estimée : aucune allure mesurée encore"
     /** Phrase G53 de l'alerte hors tracé, redite aux rappels D3 (2 puis 5 min). */
@@ -437,8 +458,15 @@ data class GuidanceSession2027(
     /** Pause demandée (true) ou reprise demandée (false) que le moteur n'a pas encore suivie ; null = l'état du moteur. */
     val userPause: Boolean? = null,
     val stoppedAtMs: Long? = null,
+    val voice: VoiceAvailability2027 = VoiceAvailability2027.READY,
+    /** Guidage rouvert sur un instantané (après une interruption du téléphone) : dit 4 s, une fois. */
+    val resumedAtMs: Long? = null,
 ) {
     val stopped: Boolean get() = stoppedAtMs != null
+
+    fun withVoice(v: VoiceAvailability2027): GuidanceSession2027 = copy(voice = v)
+
+    fun resumedAfterInterruption(nowMs: Long): GuidanceSession2027 = if (stopped) this else copy(resumedAtMs = nowMs)
 
     fun feed(i: GuidanceInput2027): GuidanceSession2027 {
         if (stopped) return this
@@ -469,7 +497,15 @@ data class GuidanceSession2027(
     }
 
     /** Ce qui se joue pour l'annonce de ce fix, ou null s'il n'y en a pas. */
-    fun playback(i: GuidanceInput2027): CuePlayback2027? = i.cue?.let { OutdoorGuidanceSession.playback(it, prefs, i.next?.kind) }
+    fun playback(i: GuidanceInput2027): CuePlayback2027? = i.cue?.let { c ->
+        OutdoorGuidanceSession.playback(c, prefs, i.next?.kind).let { if (voice == VoiceAvailability2027.UNAVAILABLE) it.copy(speakFr = null) else it }
+    }
+
+    private fun voiceNote() = when (voice) {
+        VoiceAvailability2027.READY -> null
+        VoiceAvailability2027.PREPARING -> OutdoorGuidanceSession.VOICE_PREPARING_FR.takeIf { prefs.voice }
+        VoiceAvailability2027.UNAVAILABLE -> OutdoorGuidanceSession.VOICE_UNAVAILABLE_FR
+    }
 
     /** Alertes hors tracé dues (D3 : tout de suite, à 2 puis 5 min) ; la première est l'annonce G53 elle-même. */
     fun offRouteAlertsDue(nowMs: Long): Int = offRouteSinceMs?.let { OutdoorGuidance.alertsDue(GuidanceEvent.OFF_ROUTE, (nowMs - it) / 1000) } ?: 0
@@ -482,17 +518,20 @@ data class GuidanceSession2027(
         stoppedAtMs?.let { at ->
             if (nowMs - at >= s.NOTICE_MS) return null
             return GuidanceScene2027(GuidanceTop2027(GuidancePhase2027.STOPPED, null, null, s.STOPPED_FR, null, GuidanceTone2027.QUIET),
-                null, prefs.voice, null, canStop = false, stopConfirmFr = null, announcementsAvailable = false, line = null, nextChangeAtMs = at + s.NOTICE_MS)
+                null, prefs.voice && voice != VoiceAvailability2027.UNAVAILABLE, voice != VoiceAvailability2027.UNAVAILABLE, voiceNote(), null, canStop = false, stopConfirmFr = null, announcementsAvailable = false, line = null, nextChangeAtMs = at + s.NOTICE_MS)
         }
         val finished = i != null && (i.state == GuidanceState2027.FINISHED || GuidanceAlert2027.FINISHED in i.alerts)
         val paused = !finished && paused(i)
         val silenceMs = i?.let { nowMs - it.fixTimeMs }
         val lost = !finished && !paused && silenceMs != null && silenceMs > OutdoorGuidance.SIGNAL_LOST_AFTER_S * 1000L
         val notice = noticeCue?.takeIf { noticeAtMs != null && nowMs - noticeAtMs < s.NOTICE_MS && (maneuverAtMs == null || noticeAtMs >= maneuverAtMs) }
+        val resumedNotice = resumedAtMs?.takeIf { nowMs - it < s.NOTICE_MS && (noticeAtMs == null || noticeAtMs < it) && (maneuverAtMs == null || maneuverAtMs < it) }
         val top = when {
             finished -> GuidanceTop2027(GuidancePhase2027.ARRIVED, ManeuverPictogram2027.FINISH, null, s.ARRIVED_FR, null, GuidanceTone2027.DONE)
             paused -> GuidanceTop2027(GuidancePhase2027.PAUSED, null, null, s.PAUSED_FR, null, GuidanceTone2027.QUIET)
             lost -> GuidanceTop2027(GuidancePhase2027.SIGNAL_LOST, null, null, s.signalLostFr(silenceMs!! / 1000), null, GuidanceTone2027.QUIET)
+            resumedNotice != null && i?.state != GuidanceState2027.OFF_ROUTE ->
+                GuidanceTop2027(GuidancePhase2027.NOTICE, null, null, s.RESUMED_FR, s.RESUMED_NOTE_FR, GuidanceTone2027.GUIDE)
             i == null || i.state == GuidanceState2027.WAITING_START ->
                 GuidanceTop2027(GuidancePhase2027.WAITING, null, null, s.WAITING_FR, null, GuidanceTone2027.QUIET)
             i.state == GuidanceState2027.OFF_ROUTE -> GuidanceTop2027(GuidancePhase2027.OFF_ROUTE, null, null,
@@ -524,6 +563,7 @@ data class GuidanceSession2027(
         }
         val changes = listOfNotNull(
             notice?.let { noticeAtMs!! + s.NOTICE_MS },
+            resumedNotice?.let { it + s.NOTICE_MS },
             i?.takeIf { !finished && !paused }?.let { f ->
                 val limit = OutdoorGuidance.SIGNAL_LOST_AFTER_S * 1000L
                 if (!lost) f.fixTimeMs + limit + 1 else f.fixTimeMs + ((silenceMs!! / 60_000) + 1) * 60_000
@@ -532,7 +572,9 @@ data class GuidanceSession2027(
         return GuidanceScene2027(
             top = top,
             bottom = bottom,
-            voiceOn = prefs.voice,
+            voiceOn = prefs.voice && voice != VoiceAvailability2027.UNAVAILABLE,
+            voiceAvailable = voice != VoiceAvailability2027.UNAVAILABLE,
+            voiceNoteFr = voiceNote(),
             pauseAction = pauseAction,
             canStop = !finished,
             stopConfirmFr = s.stopConfirmationFr(recording),

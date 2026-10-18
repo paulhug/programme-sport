@@ -367,4 +367,33 @@ class OutdoorGuidanceSessionTest {
         assertNull(s.line(fix(alongM = 480.0, next = left.copy(kind = ManeuverKind2027.SLIGHT_RIGHT))).nextFr)
         assertEquals("Arrivée non estimée : aucune allure mesurée encore", s.line(fix(eta = null)).etaWhyNotFr)
     }
+
+    @Test fun withoutAVoiceOnThePhoneTheBandSaysSoAndNothingIsSpoken() {
+        val c = cue(CueKind2027.APPROACH, "Dans 120 mètres, tournez à gauche.", 600.0, ManeuverKind2027.LEFT, CueHaptic2027.TICK)
+        val i = fix(cue = c)
+        val session = GuidanceSession2027().withVoice(VoiceAvailability2027.UNAVAILABLE).feed(i)
+        val sc = session.scene(t0, recording = true)!!
+        assertFalse(sc.voiceAvailable)
+        assertFalse("la voix ne se dit pas active", sc.voiceOn)
+        assertEquals("Voix indisponible sur ce téléphone : les annonces s'affichent seulement.", sc.voiceNoteFr)
+        assertEquals("la phrase reste à l'écran", "Dans 120 mètres, tournez à gauche.", sc.top.lineFr)
+        val play = session.playback(i)!!
+        assertNull(play.speakFr)
+        assertEquals("la vibration reste", CueHaptic2027.TICK, play.motif)
+        assertNull(GuidanceSession2027().feed(i).scene(t0, true)!!.voiceNoteFr)
+        assertEquals(OutdoorGuidanceSession.VOICE_PREPARING_FR, GuidanceSession2027().withVoice(VoiceAvailability2027.PREPARING).scene(t0, true)!!.voiceNoteFr)
+    }
+
+    @Test fun reopenedAfterAnInterruptionItSaysItResumedOnceThenGuides() {
+        val session = GuidanceSession2027().resumedAfterInterruption(t0)
+        val first = session.scene(t0 + 500, recording = true)!!
+        assertEquals(GuidancePhase2027.NOTICE, first.top.phase)
+        assertEquals("Guidage repris là où vous en étiez.", first.top.lineFr)
+        assertEquals("Les annonces déjà faites ne sont pas répétées.", first.top.secondFr)
+        assertEquals(t0 + OutdoorGuidanceSession.NOTICE_MS, first.nextChangeAtMs)
+        val later = session.feed(fix(atMs = t0 + 5_000)).scene(t0 + 5_000, recording = true)!!
+        assertTrue(later.top.phase != GuidancePhase2027.NOTICE)
+        val off = session.feed(fix(atMs = t0 + 1_000, state = GuidanceState2027.OFF_ROUTE, offsetM = 90.0)).scene(t0 + 1_000, true)!!
+        assertEquals("un hors-tracé passe avant la reprise", GuidancePhase2027.OFF_ROUTE, off.top.phase)
+    }
 }

@@ -223,4 +223,49 @@ class OutdoorGuidance2027JourneyTest {
         assertEquals("Vous vous éloignez du parcours · à 90 m du tracé", line())
         capture("08-360dp-200pc-hors-trace")
     }
+
+    @Test fun withoutAVoiceTheToggleIsDisabledAndTheBandSaysWhy() {
+        val c = CueInput2027("k", CueKind2027.APPROACH, CuePriority2027.NORMAL, "Dans 120 mètres, tournez à gauche.", 120, 600.0, ManeuverKind2027.LEFT,
+            setOf(CueChannel2027.VISUAL, CueChannel2027.SPEECH), null)
+        val input = GuidanceInput2027(1_000L, 6_400.0, GuidanceState2027.ON_ROUTE, 480.0, 5_920.0, 4.0, ManeuverInput2027(600.0, ManeuverKind2027.LEFT), 120.0,
+            null, EtaInput2027(2_280, EtaSource2027.MEASURED), null, cue = c)
+        val scene = GuidanceSession2027().withVoice(VoiceAvailability2027.UNAVAILABLE).feed(input).scene(1_000L, recording = true)!!
+        compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) { GuidanceTopBand2027(scene, { intents += it }) } }
+        compose.onNodeWithTag("guidance-voice").assertIsNotEnabled()
+        compose.onNodeWithTag("guidance-voice-note").assertTextEquals(OutdoorGuidanceSession.VOICE_UNAVAILABLE_FR)
+        compose.onNodeWithTag("guidance-line").assertTextEquals("Dans 120 mètres, tournez à gauche.")
+    }
+
+    @Test fun stagesShowAnHourOnlyWhenJustifiedAndForgettingAsksFirst() {
+        val zone = java.time.ZoneId.of("Europe/Paris")
+        val t = java.time.Instant.parse("2026-10-18T07:00:00Z").toEpochMilli()
+        val input = StagesInput2027(listOf(
+            StagePointInput2027("start", StageRole2027.START, "Départ", true, 0.0, t),
+            StagePointInput2027("p1", StageRole2027.PAUSE, "Pause", true, 4_200.0, t + 3_900_000, declared = true, pauseSeconds = 600),
+            StagePointInput2027("end", StageRole2027.FINISH, "Arrivée", true, 9_000.0, t + 9_000_000),
+        ), listOf(
+            StageLegInput2027("start", "p1", 4_200.0, FigureKind2027.JUSTIFIED_ESTIMATE, 3_900.0),
+            StageLegInput2027("p1", "end", 4_800.0, FigureKind2027.UNCERTAIN, 4_500.0, FigureCause2027.CLIMB_NOT_COUNTED),
+        ), zone)
+        val stageIntents = mutableListOf<StagesIntent2027>()
+        compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+            androidx.compose.foundation.layout.Column {
+                OutdoorStages2027(OutdoorStages.scene(input), { stageIntents += it })
+                OutdoorStageActions2027(OutdoorStages.pausedActions(positionKnown = false), { stageIntents += it })
+            }
+        } }
+        compose.onNodeWithText("Étapes et pauses").assertExists()
+        compose.onNodeWithTag("stage-time-p1").assertTextEquals("à 4,2 km · ≈ 10:05")
+        compose.onNodeWithTag("stage-time-end").assertTextEquals("à 9 km · heure non estimée")
+        compose.onAllNodesWithText("oadbook", substring = true).assertCountEquals(0)
+        compose.onNodeWithTag("stage-remove-p1").performClick()
+        assertEquals(StagesIntent2027.Remove("p1"), stageIntents.last())
+        compose.onNodeWithTag("stages-forget").performClick()
+        compose.onNodeWithText(OutdoorStages.forgetConfirm().bodyFr).assertExists()
+        assertFalse("rien n'est effacé avant la confirmation", StagesIntent2027.Forget in stageIntents)
+        compose.onNodeWithTag("stages-forget-confirm").performClick()
+        assertEquals(StagesIntent2027.Forget, stageIntents.last())
+        compose.onNodeWithTag("stage-action-AddPauseHere").assertIsNotEnabled()
+        compose.onNodeWithTag("stage-actions-why").assertTextEquals(OutdoorStages.NO_POSITION_FR)
+    }
 }
