@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.programmesport.experience.outdoor.OutdoorRecordingPhase2027
+import com.programmesport.experience.outdoor.OutingBadge2027
 import com.programmesport.experience.training.LiveBadge
 import com.programmesport.experience.training.LiveIdle
 import kotlinx.coroutines.delay
@@ -90,6 +92,52 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
                 Text(if (remaining <= 0) "repos fini" else "repos", style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = .72f))
             } else if (large) Icon(SportIcons.ChevronForward, null, Modifier.size(24.dp), accent)
             else Text("Reprendre", style = MaterialTheme.typography.labelLarge, color = accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * La barre de reprise d'une sortie ouverte (décision CV-OUTDOOR-3) : hors d'Outdoor, au-dessus de la navigation comme
+ * celle d'une séance, elle dit « Sortie en cours · 2,4 km · 18 min », « Sortie en pause · touchez pour reprendre » ou
+ * « Sortie interrompue · dernière mesure à 10:42 · reprendre ou terminer ». Un toucher ouvre la page sortie ([open]).
+ *
+ * Même forme que la barre d'une séance ; une séance et une sortie ouvertes ensemble donnent deux barres, l'une sur
+ * l'autre. La sortie interrompue prend le ton de la séance restée ouverte (`tertiary`, à reprendre ou à terminer). Le
+ * texte n'est jamais coupé : à texte agrandi, l'anneau cède sa place et la barre grandit.
+ */
+@Composable
+internal fun LiveOutingBar(badge: OutingBadge2027, open: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val live = badge.phase == OutdoorRecordingPhase2027.RECORDING
+    val interrupted = badge.phase == OutdoorRecordingPhase2027.INTERRUPTED
+    val container = when { interrupted -> colors.tertiaryContainer; live -> colors.primaryContainer; else -> colors.secondaryContainer }
+    val ink = when { interrupted -> colors.onTertiaryContainer; live -> colors.onPrimaryContainer; else -> colors.onSecondaryContainer }
+    val accent = when { interrupted -> colors.tertiary; live -> colors.primary; else -> colors.secondary }
+    val pulse = if (rememberForegroundMotion() && live) {
+        val t = rememberInfiniteTransition(label = "outing-pulse")
+        t.animateFloat(.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "outing-pulse-alpha").value
+    } else 1f
+    val large = largeText()
+    Surface(onClick = open, shape = RoundedCornerShape(24.dp), color = container, shadowElevation = 6.dp,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 6.dp)
+            .semantics(mergeDescendants = true) { contentDescription = badge.accessibilityFr; role = Role.Button }
+            .testTag("live-outing-bar")) {
+        Row(Modifier.padding(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Anneau sans avancement (une sortie n'a pas de « séries prévues ») : le point bat pendant l'enregistrement ;
+            // en pause ou interrompue, le signe pause.
+            if (!large) Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                val track = ink.copy(alpha = .18f)
+                Canvas(Modifier.matchParentSize()) {
+                    val stroke = 4.dp.toPx()
+                    drawCircle(track, radius = size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
+                    if (live) drawCircle(accent.copy(alpha = pulse), 6.dp.toPx())
+                }
+                if (!live) Icon(SportIcons.Pause, null, Modifier.size(18.dp), accent)
+            }
+            Text(badge.lineFr, Modifier.weight(1f).testTag("live-outing-bar-text"), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold, color = ink)
+            Icon(SportIcons.ChevronForward, null, Modifier.size(24.dp), accent)
         }
     }
 }
