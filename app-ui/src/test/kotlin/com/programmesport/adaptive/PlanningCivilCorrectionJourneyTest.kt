@@ -42,8 +42,10 @@ class PlanningCivilCorrectionJourneyTest {
         assertEquals(listOf(course), before.engagements)
         assertTrue(before.input.activities.isEmpty())
         compose.onNodeWithTag("planning-correct-unresolved").performScrollTo().performClick()
-        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("03:30")
-        compose.onNodeWithTag("planning-form-submit").performScrollTo().performClick()
+        // D-824-01 : le formulaire vit dans un ModalBottomSheet sans conteneur défilant ; performScrollTo() n'y a pas
+        // de cible. On prouve plutôt que les champs sont réellement affichés (donc atteignables) avant d'agir.
+        compose.onNodeWithTag("planning-form-time").assertIsDisplayed().performTextReplacement("03:30")
+        compose.onNodeWithTag("planning-form-submit").assertIsDisplayed().assertHasClickAction().performClick()
         compose.awaitOrDump("correction engagée, aucune occurrence ambiguë") {
             !vm.busy.value && compose.onAllNodesWithTag("planning-unresolved-reason").fetchSemanticsNodes().isEmpty() &&
                 compose.onAllNodesWithTag("planning-receipt").fetchSemanticsNodes().isNotEmpty()
