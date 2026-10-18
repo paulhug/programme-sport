@@ -14,6 +14,14 @@ class MapLibreStyleTest {
     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
 
+    @Test fun corridorStyleDrawsEverySectionRatherThanTheEnvelope() {
+        val boxes=listOf(MapBounds(6.0,44.0,6.1,44.1),MapBounds(7.0,45.0,7.1,45.1))
+        val style=Codec.json.parseToJsonElement(routeMapStyle(emptyList(),null,emptyList(),null,null,emptyList(),OfflineMapGeometry.envelope(boxes),true,coverageAreas=boxes)).jsonObject
+        val geometry=style.getValue("sources").jsonObject.getValue("coverage").jsonObject.getValue("data").jsonObject.getValue("geometry").jsonObject
+        assertEquals("MultiLineString",geometry.getValue("type").jsonPrimitive.content)
+        assertEquals(2,geometry.getValue("coordinates").jsonArray.size)
+        assertEquals(6.0,geometry.getValue("coordinates").jsonArray[0].jsonArray[0].jsonArray[0].jsonPrimitive.double,0.0)
+    }
     @Test fun denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets() {
         val points=List(20_000) { i->GeoPoint(44.6+i*.0000002,6.7) }
         val long=route.copy(points=points,segments=points.chunked(10_000),

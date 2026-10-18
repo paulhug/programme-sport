@@ -1,0 +1,61 @@
+{
+  "base": "1e126ae860140425baacab6d27b05bee7e13ea1e",
+  "tests": 33,
+  "suites": [
+    {
+      "name": "com.programmesport.OfflineCorridorTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T09:53:40.260Z",
+      "hostname": "1fc68678b4f1",
+      "time": "0.011",
+      "sha256": "7755d952fa800d4204213b6f057b8b5e0e113f4f6da142ba8c2166aa745c4236",
+      "module": "engine-core",
+      "task": "test"
+    },
+    {
+      "name": "com.programmesport.OfflineAntimeridianTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T09:53:40.168Z",
+      "hostname": "1fc68678b4f1",
+      "time": "0.089",
+      "sha256": "fff9d601a2910e3b5a772da1609ec7440b7e5142edf45e39e5d2a918972a594a",
+      "module": "engine-core",
+      "task": "test"
+    },
+    {
+      "name": "com.programmesport.OfflineMapServiceTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T09:54:34.990Z",
+      "hostname": "1fc68678b4f1",
+      "time": "0.231",
+      "sha256": "1a13b5f58a263543a8dcc4d4ab834608fafa493b7f24006da605e17014193ae7",
+      "module": "connectors",
+      "task": "testDebugUnitTest"
+    },
+    {
+      "name": "com.programmesport.OfflineMapStoreTest",
+      "tests": "12",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-18T09:56:02.150Z",
+      "hostname": "1fc68678b4f1",
+      "time": "1.564",
+      "sha256": "a90dc62525f229c14e3e84db468838d650eb959847781ab08644ccf9cf577ec7",
+      "module": "data-local",
+      "task": "testDebugUnitTest"
+    }
+  ],
+  "scope": "JVM, including Android library unit tasks; no Robolectric/device validation in this checkpoint",
+  "dependencyVerification": "strict",
+  "logSha256": "3766e174b5e3e45adbc356eb3ae6fe44e951e106d8ca2acf9d23e16edd98b883"
+}

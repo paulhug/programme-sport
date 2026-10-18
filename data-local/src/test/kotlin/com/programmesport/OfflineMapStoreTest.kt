@@ -19,6 +19,19 @@ class OfflineMapStoreTest {
         val key=KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         try { test(dir,OfflineMapStore(dir) { key },{ OfflineMapStore(dir) { key } }) } finally { dir.deleteRecursively() }
     }
+    @Test fun corridorReopensEncryptedWithoutClaimingItsInteriorAndPreservesOldPackageOnFailure()=withStore { _,store,reopen->
+        val old=manifest(store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature()))));store.publish(old)
+        val r=route.copy(points=listOf(a,GeoPoint(a.lat,a.lon+.5),GeoPoint(a.lat+.5,a.lon+.5)),distanceM=100000.0,imported=true)
+        val areas=OfflineMapGeometry.corridor(r,500)
+        val ref=store.writePage(r.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature())))
+        val m=old.copy(schema=2,route=r,bounds=OfflineMapGeometry.envelope(areas),coverageAreas=areas,pages=listOf(ref),storedBytes=ref.bytes.toLong())
+        assertThrows(IllegalArgumentException::class.java) {store.publish(m.copy(coverageAreas=areas.drop(1)))}
+        assertEquals(old,reopen().manifest(route.id))
+        store.publish(m)
+        val restored=reopen().manifest(r.id)!!;assertEquals(m,restored);assertEquals(1,reopen().verify(restored))
+        assertFalse(reopen().viewport(restored,MapBounds(a.lon+.1,a.lat+.2,a.lon+.2,a.lat+.3)).insideCoverage)
+        assertTrue(reopen().viewport(restored,MapBounds(a.lon,a.lat,a.lon+.001,a.lat+.001)).insideCoverage)
+    }
     @Test fun downloadCloseAirplaneReopenKeepsEveryDetailedPointAndAltitudeWithoutAnyNetworkPort()=withStore { root,store,reopen->
         val points=(0..1000).map { i->GeoPoint(a.lat+(b.lat-a.lat)*i/1000,a.lon+(b.lon-a.lon)*i/1000,1500.0+i/50.0) }
         val ref=store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature(paths=listOf(points)))))

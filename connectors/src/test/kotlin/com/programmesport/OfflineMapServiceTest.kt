@@ -17,6 +17,31 @@ class OfflineMapServiceTest {
             putJsonObject("geometry") { put("type","LineString");putJsonArray("coordinates") { listOf(a,b).forEach { p->addJsonArray { add(p.lon);add(p.lat) } } } }
         } } }
     }.toString()
+    @Test fun sectionDownloadRetainsClippedFragmentsAcrossSectionsAndRefusesChangedLastSection()=runBlocking {
+        val r=route.copy(points=listOf(a,GeoPoint(a.lat,a.lon+.2)),distanceM=16000.0)
+        val boxes=OfflineMapGeometry.corridor(r,500);var changed=false
+        val service=OfflineMapService({u->
+            val url=URLDecoder.decode(u,"UTF-8")
+            if(!url.contains("TYPENAMES=BDTOPO_V3:troncon_de_route"))response(0,emptyList())
+            else {
+                val box=url.substringAfter("BBOX=").substringBefore(",urn:").split(',').map(String::toDouble)
+                val west=box[0];val east=box[2]
+                val text=response(if(changed && west==boxes.last().west)2 else 1,listOf("same-source"))
+                text.replace("${b.lon}","${r.points.last().lon}")
+            }
+        },{1000})
+        val estimate=service.estimate(r,500);assertTrue(estimate.sections.size>1)
+        val pages=mutableListOf<OfflineMapPage>()
+        suspend fun write(layer:OfflineMapLayer,page:OfflineMapPage):OfflineMapPageRef {
+            pages+=page
+            return OfflineMapPageRef(pages.size.toString().padStart(32,'0')+".omap","0".repeat(64),100,OfflineMapGeometry.bounds(page.features.flatMap {it.paths.flatten()}),layer,page.features.size)
+        }
+        val m=service.download(estimate,::write)
+        assertEquals(2,m.schema);assertEquals(boxes,m.coverageAreas);assertEquals(boxes.size,pages.size)
+        assertTrue(pages.last().features.single().paths.flatten().any {it.lon>b.lon})
+        changed=true
+        try {service.download(estimate,::write);fail("Changed section must not publish")}catch(_:IllegalArgumentException){}
+    }
     @Test fun preflightAndDownloadUseWfsPaginationAndPublishOnlyCompleteManifest()=runBlocking {
         val urls=mutableListOf<String>();var pages=0
         val service=OfflineMapService({ u->

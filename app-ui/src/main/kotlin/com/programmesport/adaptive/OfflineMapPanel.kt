@@ -22,7 +22,7 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         Text("Préparez une zone depuis le parcours sélectionné, puis retrouvez-la ici après fermeture.")
         state.route?.let { route->
             Text(route.name,style=MaterialTheme.typography.titleMedium)
-            Text("Couverture : rectangle du tracé + marge de chaque côté. Les alentours compris dans ce rectangle sont inclus.")
+            Text("Couverture : sections le long du tracé, avec la marge choisie. Les espaces entre les sections ne sont pas téléchargés.")
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf(250,500,1000,2000,5000).forEach { m->
                     FilterChip(margin==m,{margin=m;controller.clearEstimate()},enabled=!state.busy,label={Text(if(m<1000)"$m m" else "${m/1000} km")})
@@ -32,10 +32,10 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
             OutlinedButton({controller.estimate(margin)},enabled=!state.busy,modifier=Modifier.testTag("offline-estimate")) { Text("Estimer la zone à télécharger") }
         }
         state.estimate?.let { e->
-            Text("Transfert estimé : ${mapSize(e.estimatedBytes)} · ${e.layers.sumOf { it.count }} objets",Modifier.testTag("offline-estimate-size"))
-            Text("Stockage estimé après découpe : ${mapSize(e.estimatedStoredBytes)}. Échantillon de 20 objets par couche : tailles variables, pas des plafonds garantis. Maximum 256 Mio reçus, 64 Mio conservés par paquet et 256 Mio de stockage total. Un dépassement garde l’ancien paquet ; vous pouvez réduire la marge ou choisir une portion de sortie.")
+            Text("Transfert estimé : ${mapSize(e.estimatedBytes)} · ${e.layers.sumOf { it.count }} extraits · ${e.sections.size.coerceAtLeast(1)} sections",Modifier.testTag("offline-estimate-size"))
+            Text("Stockage estimé après découpe : ${mapSize(e.estimatedStoredBytes)}. Échantillon de 20 objets par couche et section : tailles variables, pas des plafonds garantis. Maximum 256 Mio reçus, 64 Mio conservés par paquet et 256 Mio de stockage total. Un dépassement garde l’ancien paquet ; vous pouvez réduire la marge ou choisir une portion de sortie.")
             TextButton({layers=!layers}) { Text(if(layers)"Masquer les couches" else "Voir les couches et leur couverture") }
-            if(layers)e.layers.forEach { Text("${it.layer.label} : ${it.count} objets") }
+            if(layers)e.layers.forEach { Text("${it.layer.label} : ${it.count} extraits") }
             Button(controller::download,enabled=!state.busy,modifier=Modifier.testTag("offline-download")) { Text("Télécharger cette zone") }
         }
         if(state.busy) {
@@ -45,7 +45,7 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         }
         state.error?.let { error->
             Text(error,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("offline-error"))
-            if(error.contains("trop d’objets",ignoreCase=true)) {
+            if(error.contains("trop d’objets",ignoreCase=true) || error.contains("trop d’extraits",ignoreCase=true)) {
                 Text("La marge choisie est trop large pour un seul paquet. Le parcours reste intact ; essayez une couverture plus proche du tracé.")
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(margin>2000)TextButton({margin=2000;controller.estimate(2000)},enabled=!state.busy) { Text("Réessayer à 2 km") }
@@ -57,9 +57,9 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         state.manifest?.let { m->
             Text("Zone téléchargée · ${mapSize(m.storedBytes)} · ${date(m.downloadedAt)}",Modifier.testTag("offline-ready"))
             Text("Carte : routes, chemins, bâtiments, eau et végétation disponibles selon les objets de la source. Bordure sur la carte = couverture téléchargée.")
-            Text("Courbes de niveau : ${m.layerCounts[OfflineMapLayer.CONTOURS] ?: 0} objets. Relief ombré et grille d’altitude : non inclus.")
+            Text("Courbes de niveau : ${m.layerCounts[OfflineMapLayer.CONTOURS] ?: 0} extraits. Relief ombré et grille d’altitude : non inclus.")
             val poi=m.layerCounts.filterKeys { it in offlinePoiLayers }.values.sum()
-            Text("POI : $poi objets source (eau, refuges, sites, sommets, cols, transport et lieux). Une couche vide signifie qu’aucun objet n’a été fourni dans la zone, pas que le lieu n’existe pas.")
+            Text("POI : $poi extraits source (des sections peuvent se recouper) (eau, refuges, sites, sommets, cols, transport et lieux). Une couche vide signifie qu’aucun objet n’a été fourni dans la zone, pas que le lieu n’existe pas.")
             Text("Trace : incluse. Altitudes : profil déjà enregistré et courbes de niveau. Routage hors ligne : non inclus ; calcul et recalcul demandent une connexion.")
             Text("${m.licence}. Données cartographiques datées ; accès, eau potable, ouverture et sécurité ne sont pas garantis.")
             if(state.outdated) {

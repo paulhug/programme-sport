@@ -41,14 +41,16 @@ data class OfflineMapPageRef(val name:String,val sha256:String,val bytes:Int,val
 @Serializable
 data class OfflineLayerEstimate(val layer:OfflineMapLayer,val count:Int,val estimatedBytes:Long)
 @Serializable
+data class OfflineMapSection(val bounds:MapBounds,val layers:List<OfflineLayerEstimate>)
+@Serializable
 data class OfflineMapEstimate(val route:RunningRoute,val bounds:MapBounds,val marginM:Int,
-    val layers:List<OfflineLayerEstimate>,val estimatedBytes:Long,val at:Long,val estimatedStoredBytes:Long=0) {
+    val layers:List<OfflineLayerEstimate>,val estimatedBytes:Long,val at:Long,val estimatedStoredBytes:Long=0,val sections:List<OfflineMapSection> = emptyList()) {
     override fun toString()="OfflineMapEstimate(REDACTED)"
 }
 @Serializable
 data class OfflineMapManifest(val schema:Int=1,val route:RunningRoute,val bounds:MapBounds,val marginM:Int,
     val pages:List<OfflineMapPageRef>,val layerCounts:Map<OfflineMapLayer,Int>,val downloadedAt:Long,
-    val storedBytes:Long,val licence:String="IGN · BD TOPO / Courbes de niveau · Licence Ouverte 2.0") {
+    val storedBytes:Long,val coverageAreas:List<MapBounds> = emptyList(),val licence:String="IGN · BD TOPO / Courbes de niveau · Licence Ouverte 2.0") {
     override fun toString()="OfflineMapManifest(REDACTED)"
 }
 data class OfflineMapViewport(val features:List<OfflineMapFeature>,val limited:Boolean=false,
@@ -62,6 +64,7 @@ object OfflineMapLimits {
     const val TOTAL_BYTES=256L*1024*1024
     const val MAX_FEATURES=30000
     const val MAX_PAGES=2000
+    const val MAX_SECTIONS=128
     const val VIEW_POINTS=60000
     const val VIEW_FEATURES=2500
 }

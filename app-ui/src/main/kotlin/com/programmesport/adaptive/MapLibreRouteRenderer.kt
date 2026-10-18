@@ -304,7 +304,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
-            if (local) offlineManifest?.bounds else null, local, rasterTile)
+            if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList())
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
@@ -490,7 +490,7 @@ internal fun offlineFeatureJson(features: List<OfflineMapFeature>): JsonObject =
 
 internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alternatives: List<RunningRoute>,
     origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean,
-    tileSize: Int = 256): String {
+    tileSize: Int = 256, coverageAreas: List<MapBounds> = emptyList()): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null) {
@@ -552,10 +552,10 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
     layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
         "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
-    bounds?.let { area ->
-        val ring=listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west))
+    (coverageAreas.ifEmpty { listOfNotNull(bounds) }).takeIf { it.isNotEmpty() }?.let { areas ->
+        val rings=areas.map { area->listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west)) }
         sources["coverage"]=JsonObject(mapOf("type" to literal("geojson"),"data" to JsonObject(mapOf("type" to literal("Feature"),"properties" to JsonObject(emptyMap()),
-            "geometry" to JsonObject(mapOf("type" to literal("LineString"),"coordinates" to jsonArrayOf(ring)))))))
+            "geometry" to JsonObject(mapOf("type" to literal("MultiLineString"),"coordinates" to JsonArray(rings.map { jsonArrayOf(it) })))))))
         line("coverage-border","coverage","#9483A6",1.5f,.75f)
     }
     return JsonObject(mapOf("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),

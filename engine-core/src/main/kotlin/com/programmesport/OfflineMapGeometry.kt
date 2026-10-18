@@ -7,7 +7,8 @@ import kotlinx.serialization.json.*
  * `MapBounds` ne se referme pas sur ±180° (`west < east`). Un parcours ou une marge qui franchit
  * l'antiméridien se découpe en plusieurs emprises : jamais une boîte mondiale.
  * Porté depuis le laboratoire `070a9a0` (L-GK-12, verdict `05a4076`). Le manifeste produit
- * reste une seule emprise : [area] refuse un parcours à cheval, [areas] sert au calcul.
+ * v1 conserve sa seule emprise ; v2 utilise [corridor] et ses sections réelles.
+ * [area] et [areas] restent les contrats géométriques historiques.
  */
 object OfflineMapGeometry {
     private const val MAX_PACK_M2 = 500_000_000.0
@@ -53,6 +54,54 @@ object OfflineMapGeometry {
             kept += b
         }
         return kept
+    }
+    /** Bounded cartographic corridor. Sampling never changes the planned or measured route. */
+    fun corridor(route:RunningRoute,marginM:Int):List<MapBounds> {
+        require(RouteMath.valid(route));require(marginM in 250..5000) { "Marge : 250 m à 5 km" }
+        val result=mutableListOf<MapBounds>()
+        fun add(points:List<GeoPoint>) {
+            val box=padded(bounds(points),marginM)
+            val pieces=if(box.west < -180 || box.east > 180)spill(box) else listOf(box)
+            for(b in pieces) {
+                require(b.valid() && packM2(b)<=MAX_PACK_M2) { "Section cartographique trop étendue" }
+                if(result.none { it.contains(b) }) { result.removeAll { b.contains(it) };result+=b }
+                require(result.size<=OfflineMapLimits.MAX_SECTIONS) { "Parcours trop long : 128 sections maximum ; préparez plusieurs parcours" }
+            }
+        }
+        // Respect GPX discontinuities before splitting the antimeridian.
+        for(segment in RouteMath.segments(route))for(chain in splitChains(segment)) {
+            var chunk=mutableListOf(chain.first());var length=0.0
+            for((a,b) in chain.zipWithNext()) {
+                val distance=RouteMath.distance(a,b)
+                val steps=ceil(distance/5000.0).toInt().coerceAtLeast(1)
+                require(steps<=OfflineMapLimits.MAX_SECTIONS) { "Section de parcours trop longue" }
+                var previous=a
+                for(i in 1..steps) {
+                    val next=interpolate(a,b,i.toDouble()/steps)
+                    val d=RouteMath.distance(previous,next)
+                    if(length+d>5000 && chunk.size>1) { add(chunk);chunk=mutableListOf(previous);length=0.0 }
+                    chunk+=next;length+=d;previous=next
+                }
+            }
+            add(chunk)
+        }
+        require(result.isNotEmpty());return result
+    }
+    fun envelope(boxes:List<MapBounds>)=MapBounds(boxes.minOf { it.west },boxes.minOf { it.south },boxes.maxOf { it.east },boxes.maxOf { it.north })
+    fun coverage(manifest:OfflineMapManifest)=if(manifest.schema==1)listOf(manifest.bounds) else manifest.coverageAreas
+
+    /** Check the union, including holes between sections, rather than its bounding rectangle. */
+    fun covers(areas:List<MapBounds>,box:MapBounds):Boolean {
+        require(box.valid() && areas.size<=OfflineMapLimits.MAX_SECTIONS)
+        val xs=(listOf(box.west,box.east)+areas.flatMap { listOf(it.west,it.east) }.filter { it>box.west && it<box.east }).distinct().sorted()
+        return xs.zipWithNext().all { (left,right)->
+            var north=box.south
+            for(a in areas.filter { it.west<=left && it.east>=right }.sortedBy { it.south }) {
+                if(a.south>north)break
+                north=maxOf(north,a.north)
+            }
+            north>=box.north
+        }
     }
     data class Response(val matched:Int,val returned:Int,val page:OfflineMapPage,val sourceIds:List<String>)
     fun parse(text:String,layer:OfflineMapLayer,area:MapBounds):Response {

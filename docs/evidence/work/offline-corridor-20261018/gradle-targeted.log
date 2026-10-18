@@ -1,0 +1,178 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :engine-core:compileKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:99:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:99:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:55:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:55:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:56:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:57:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:136:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:137:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:219:40 Condition is always 'true'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:124:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:301:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:588:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:224:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources
+> Task :content:classes
+> Task :content:jar
+
+> Task :engine-core:compileTestKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:189:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:211:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt:79:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:53:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EnduranceComparison'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:69:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:151:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:191:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:216:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:217:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:218:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:219:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:220:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:277:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:278:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:58:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:98:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:126:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:164:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:209:27 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/MultisportOnDemandTest.kt:203:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:256:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:256:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:257:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/PainPhrasesTest.kt:35:15 Name contains character(s) that can cause problems on Windows: "
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:73:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:74:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:88:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PerformancePoint'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:177:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HistoricalEstimate'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/PortableHealthBackupTest.kt:27:69 Expression is unused.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:70:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:72:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:275:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:78:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:203:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:250:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:102:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:103:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt:258:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:124:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:224:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:234:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:244:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:247:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:266:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:445:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:475:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:567:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:712:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:723:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:122:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:65:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:72:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+
+> Task :engine-core:compileTestJava NO-SOURCE
+> Task :engine-core:processTestResources UP-TO-DATE
+> Task :engine-core:testClasses UP-TO-DATE
+> Task :engine-core:test
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+
+> Task :connectors:compileDebugKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt:78:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibRuntimeToJarDebug
+> Task :connectors:bundleLibCompileToJarDebug
+> Task :connectors:preDebugUnitTestBuild UP-TO-DATE
+> Task :connectors:generateDebugUnitTestStubRFile UP-TO-DATE
+
+> Task :connectors:compileDebugUnitTestKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/OfflineMapServiceTest.kt:96:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/RouteControllerTest.kt:46:128 This class is not recommended for use in Kotlin. Use 'kotlin.Function1' instead.
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/RouteControllerTest.kt:66:63 Unnecessary safe call on a non-null receiver of type 'Thread'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/RouteOrderedServiceTest.kt:31:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunningRoute'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/RouteOrderedServiceTest.kt:33:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunningRoute'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/RouteOrderedServiceTest.kt:35:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunningRoute'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/connectors/src/test/kotlin/com/programmesport/RouteOrderedServiceTest.kt:36:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunningRoute'.
+
+> Task :connectors:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :connectors:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :connectors:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:testDebugUnitTest
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin
+
+> Task :data-local:compileDebugKotlin
+w: file:///workspace/scratch/5490a1eb4288/convergence/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1246:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt:410:141 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+w: file:///workspace/scratch/5490a1eb4288/convergence/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:186:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibRuntimeToJarDebug
+> Task :data-local:bundleLibCompileToJarDebug
+> Task :data-local:preDebugUnitTestBuild UP-TO-DATE
+> Task :data-local:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :data-local:kspDebugUnitTestKotlin
+> Task :data-local:compileDebugUnitTestKotlin
+> Task :data-local:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :data-local:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+> Task :data-local:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :data-local:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///workspace/scratch/5490a1eb4288/convergence/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 26s
+42 actionable tasks: 21 executed, 21 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

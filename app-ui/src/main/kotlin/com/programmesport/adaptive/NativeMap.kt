@@ -727,7 +727,7 @@ internal fun NativeRouteMap(
                     }
                     if(local) {
                         drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom)
-                        offlineManifest?.bounds?.let { b->
+                        offlineManifest?.let(OfflineMapGeometry::coverage)?.forEach { b->
                             val path=Path().apply {
                                 listOf(GeoPoint(b.south,b.west),GeoPoint(b.north,b.west),GeoPoint(b.north,b.east),GeoPoint(b.south,b.east)).forEachIndexed { i,p->
                                     val pt=position(p);if(i==0)moveTo(pt.x,pt.y) else lineTo(pt.x,pt.y)

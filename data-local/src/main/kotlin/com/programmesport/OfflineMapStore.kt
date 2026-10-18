@@ -75,7 +75,12 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
         OfflineMapPageRef(name,hash(encrypted),encrypted.size,bounds,layer,page.features.size)
     }
     private fun validate(m:OfflineMapManifest) {
-        require(m.schema==1 && RouteMath.valid(m.route) && m.bounds==OfflineMapGeometry.area(m.route,m.marginM))
+        require(RouteMath.valid(m.route))
+        when(m.schema) {
+            1->require(m.coverageAreas.isEmpty() && m.bounds==OfflineMapGeometry.area(m.route,m.marginM))
+            2->require(m.coverageAreas==OfflineMapGeometry.corridor(m.route,m.marginM) && m.bounds==OfflineMapGeometry.envelope(m.coverageAreas))
+            else->error("Version du paquet cartographique non prise en charge")
+        }
         require(m.pages.size in 1..OfflineMapLimits.MAX_PAGES && m.pages.map { it.name }.distinct().size==m.pages.size)
         require(m.layerCounts.keys==OfflineMapLayer.entries.toSet() &&
             m.layerCounts.values.all { it in 0..OfflineMapLimits.MAX_FEATURES } &&
@@ -159,7 +164,7 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
             }
             if(limited)break
         }
-        OfflineMapViewport(found,limited,m.bounds.contains(box))
+        OfflineMapViewport(found,limited,OfflineMapGeometry.covers(OfflineMapGeometry.coverage(m),box))
     }
     fun delete(routeId:String)=synchronized(gate) {
         val dir=folder(routeId)
