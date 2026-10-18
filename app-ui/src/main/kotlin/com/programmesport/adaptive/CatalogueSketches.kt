@@ -2731,11 +2731,11 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         "burpee_box",
         story(
                 "jumpbox",
-                burpeeFloor to "Effectuer le passage au sol devant la box (box hors champ).",
-                folded to "Revenir sur les pieds, mains hors de la trajectoire (box hors champ).",
+                burpeeFloor to "Effectuer le passage au sol devant la box.",
+                folded to "Revenir sur les pieds, mains hors de la trajectoire.",
                 boxLanding to "Sauter sur la box et amortir avec les deux pieds.",
                 stand to
-                    "Descendre de l’autre côté avec contrôle (position debout recentrée dans le dessin).",
+                    "Descendre de l’autre côté avec contrôle.",
             )
             .let { sequence ->
                 sequence.copy(

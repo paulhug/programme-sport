@@ -48,6 +48,21 @@ relus sur les cinq guides :
    contradicteur qui réfute (`tools/v2/illustration_register.py`). Pour un exercice retouché, seules ses images changées
    repassent, avec la preuve au pixel que le reste est identique.
 
+### 2.1 Trois niveaux d'exigence (décision du propriétaire, 18 octobre 2026)
+
+La justesse du mouvement ne se négocie à aucun niveau : une posture impossible, un mauvais placement ou une technique
+fausse est refusé partout. Ce qui change d'un niveau à l'autre, c'est le degré de finition et le coût de la relecture.
+
+| Niveau | Exercices | Ce que l'image doit montrer | Relecture et admission |
+| --- | --- | --- | --- |
+| **1. Machine guidée simple** | leg extension, leg curl, presses guidées, machines à poulie ou à levier courantes | machine reconnaissable, placement et réglage essentiel justes (axe du genou sur le pivot, dos au dossier, coussin au bon endroit), posture possible, amplitude compréhensible ; deux images suffisent quand la troisième répète le départ | un relecteur (entraîneur) qui juge la justesse seule, puis un contradicteur ; finition anatomique, micro-angles et défauts esthétiques hors de la grille |
+| **2. Machine particulière, geste plus complexe** | GHD, chaise romaine, machines à trajectoire ou à réglage inhabituels | précision ajoutée là où la compréhension ou la sécurité l'exige, pas ailleurs | deux relecteurs, puis un contradicteur par verdict favorable |
+| **3. Poids libres, poids du corps, gestes techniques** | barres, haltères, kettlebell, gymnastique, haltérophilie | précision anatomique, trajectoire, coordination, contrôle des erreurs | deux relecteurs, puis un contradicteur par verdict favorable |
+
+Le niveau est choisi par exercice, d'après sa difficulté réelle et sa valeur pédagogique (une machine à trajectoire
+inhabituelle peut passer au niveau 2). Les dessins de machines déjà relus restent admis ; leurs contrôles ne sont pas
+refaits.
+
 ## 3. Référence des specs
 
 **Repère** : profil, personnage tourné vers la droite ; angles en degrés ; 1 unité ≈ 1,92 mm.
@@ -125,6 +140,11 @@ pas dessinée en vignette. Sans `grip`, rien ne change.
     (leg extension, leg curl) ;
   - `pulley` : poulie (`height`, `offset` par rapport au point d'attache de la première image, `to` : hands,
     near_ankle), colonne et pile de charges, câble tendu ; poignées tenues `cable_bar`, `rope`, `ankle_strap`.
+  - `rail` : glissière d'une machine guidée, dessinée simplement (niveau 1) : `to` = le point guidé (`near_sole` plante
+    du pied proche, `shoulder`, `hands`), `angle` au-dessus de l'horizontale vers l'avant de la figure (90 : verticale),
+    `offset` horizontal ; plateau des pieds (presse à cuisses), dossier et coussin d'épaules (hack squat), poignée
+    (développés à la machine) ; avec une barre tenue, la barre est le chariot (Smith). Contrôle `RAIL` : le point guidé
+    reste sur la droite de la glissière à chaque image ;
   - `id` nomme une pièce quand il y en a plusieurs du même genre.
 
 Un support est placé par la première image qui l'utilise : `anchor` = `center` (centré sous l'appui) ou `beyond` (part

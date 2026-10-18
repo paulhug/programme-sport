@@ -24,7 +24,7 @@ object FigureScene2027 {
         "bench" to "banc", "incline_bench" to "banc incliné", "box" to "caisse", "pullbar" to "barre fixe", "rings" to "anneaux",
         "dip_bars" to "barres parallèles", "low_bar" to "barre basse",
         "cable_bar" to "barre de tirage", "rope" to "corde", "ankle_strap" to "sangle de cheville", "pad" to "coussin",
-        "roller" to "rouleau", "pulley" to "poulie",
+        "roller" to "rouleau", "pulley" to "poulie", "rail" to "machine guidée",
     )
 
     /** La prise montrée en loupe, dite par TalkBack. */

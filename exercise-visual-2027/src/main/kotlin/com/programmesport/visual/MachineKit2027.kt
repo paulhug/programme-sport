@@ -15,14 +15,18 @@ import kotlin.math.abs
  *   le segment et le levier garde sa longueur, mais l'articulation doit rester sur l'axe de la machine.
  * - `pulley` : poulie d'une colonne à charges guidées, câble tendu jusqu'aux mains (barre de tirage, corde) ou à la
  *   cheville (sangle).
+ * - `rail` : glissière d'une machine guidée (presse à cuisses, hack squat, Smith, développés à la machine), dessinée
+ *   simplement (niveau 1 de l'atelier) : le point guidé (`to`) doit rester sur la droite de la glissière à chaque
+ *   image (contrôle `RAIL`) ; plateau sous la plante des pieds, dossier et coussins d'épaules, ou poignée.
  * Les contrôles ne valident pas l'usage de la machine : la revue décide.
  */
 object MachineKit2027 {
-    val KINDS = setOf("pad", "roller", "pulley")
+    val KINDS = setOf("pad", "roller", "pulley", "rail")
     const val PAD_R = 24f
     const val ROLLER_R = 22f
     private const val PIVOT_TOLERANCE = 14f
     private const val STACK_W = 70f
+    private const val RAIL_TOLERANCE = 14f
 
     /** Une pièce placée : point fixe (centre du coussin, poulie, pivot) et, image par image, le point mobile. */
     data class Part(val id: String, val kind: String, val fixed: Vec, val moving: List<Vec?>, val radius: Float, val toward: Float)
@@ -60,6 +64,8 @@ object MachineKit2027 {
 
     private fun point(p: Pose, name: String): Vec? = when (name) {
         "hands" -> AuthoredWorld2027.grip(p, Near.NEAR)
+        "near_sole" -> sole(p)
+        "shoulder" -> p.shoulder
         "near_ankle" -> p.ankle(Near.NEAR); "far_ankle" -> p.ankle(Near.FAR)
         "near_knee" -> p.knee(Near.NEAR); "far_knee" -> p.knee(Near.FAR)
         "near_elbow" -> p.elbow(Near.NEAR); "near_hip", "hip" -> p.hip
@@ -84,6 +90,11 @@ object MachineKit2027 {
                     val n = normal?.let { k -> segment(p, name)?.let { (a, b, _) -> (b - a).let { u -> Vec(-u.y, u.x) * (k / u.length) } } } ?: side(p, s.side)
                     onSegment(p, name, s.t, n, s.radius ?: ROLLER_R)
                 }, s.radius ?: ROLLER_R, 0f)
+            }
+            "rail" -> point(p0, s.to ?: "hands")?.let { a ->
+                Part(id(s), s.kind, a + Vec(s.offset * p0.facing, 0f), poses.map { p -> point(p, s.to ?: "hands")?.let { it + Vec(s.offset * p.facing, 0f) } }, 0f,
+                    // Direction de l'image (degrés) : `angle` au-dessus de l'horizontale, vers l'avant de la figure.
+                    Math.toDegrees(kotlin.math.atan2(-kotlin.math.sin(Math.toRadians((s.angle ?: 45f).toDouble())), kotlin.math.cos(Math.toRadians((s.angle ?: 45f).toDouble())) * p0.facing)).toFloat())
             }
             "pulley" -> point(p0, s.to ?: "hands")?.let { a ->
                 Part(id(s), s.kind, Vec(a.x + s.offset * p0.facing, AuthoredPose2027.FLOOR_Y - (s.height ?: 400f)), poses.map { point(it, s.to ?: "hands") }, 14f, 0f)
@@ -111,7 +122,35 @@ object MachineKit2027 {
                 if (off > PIVOT_TOLERANCE) add(PoseIssue(i, "PIVOT", "${s.pivot ?: "near_knee"} quitte l'axe du levier ${part.id} de ${off.toInt()} unités", true, off - PIVOT_TOLERANCE))
                 if (part.moving.getOrNull(i) == null) add(PoseIssue(i, "PIVOT", "le rouleau ${part.id} ne trouve pas son segment", true, 50f))
             }
+            parts.filter { it.kind == "rail" }.forEach { part ->
+                val m = part.moving.getOrNull(i) ?: return@forEach
+                val u = railDir(part)
+                val off = abs((m.x - part.fixed.x) * u.y - (m.y - part.fixed.y) * u.x)
+                if (off > RAIL_TOLERANCE) add(PoseIssue(i, "RAIL", "le point guidé quitte la glissière ${part.id} de ${off.toInt()} unités", true, off - RAIL_TOLERANCE))
+            }
         }
+    }
+
+    /** Direction de la glissière dans l'image. */
+    private fun railDir(part: Part) = Vec.dir(deg(part.toward))
+
+    /** Milieu de la plante du pied proche (là où il pousse un plateau), quelle que soit l'inclinaison du pied. */
+    private fun sole(p: Pose): Vec {
+        val axis = Vec.dir(p.foot.getValue(Near.NEAR)); val down = axis.rot(deg(90f) * p.facing)
+        val pts = AuthoredPose2027.outline(p, "near_foot")
+        val far = pts.maxOf { it.x * down.x + it.y * down.y }
+        val sole = pts.filter { it.x * down.x + it.y * down.y > far - 4f }
+        return Vec(sole.map { it.x }.average().toFloat(), sole.map { it.y }.average().toFloat())
+    }
+
+    /** Les deux bouts de la glissière : la course des images, prolongée, sans passer sous le sol. */
+    private fun railEnds(part: Part): Pair<Vec, Vec> {
+        val u = railDir(part)
+        val t = part.moving.filterNotNull().map { (it.x - part.fixed.x) * u.x + (it.y - part.fixed.y) * u.y }
+        var a = part.fixed + u * ((t.minOrNull() ?: 0f) - 140f); var b = part.fixed + u * ((t.maxOrNull() ?: 0f) + 140f)
+        fun clip(v: Vec) = if (v.y <= AuthoredPose2027.FLOOR_Y - 8f || abs(u.y) < 1e-3f) v else part.fixed + u * ((AuthoredPose2027.FLOOR_Y - 8f - part.fixed.y) / u.y)
+        a = clip(a); b = clip(b)
+        return a to b
     }
 
     private fun line(a: Vec, b: Vec) = VectorPath.of(listOf(PathCommand.MoveTo(a.x, a.y), PathCommand.LineTo(b.x, b.y)))
@@ -151,6 +190,41 @@ object MachineKit2027 {
                         ops += DrawOp.StrokePath(Smooth.circle(part.fixed, 10f), c.rim, 1.2f, 0.7f)
                         ops += DrawOp.FillPath(Smooth.circle(r, part.radius), radial(r, part.radius, c.pad))
                         ops += DrawOp.StrokePath(Smooth.circle(r, part.radius), c.rim, 1.2f, 0.8f)
+                    }
+                }
+                "rail" -> {
+                    val s = spec.supports.first { it.kind == "rail" && id(it) == part.id }
+                    val at = part.moving.getOrNull(frame)
+                    val u = railDir(part)
+                    val (a, b) = railEnds(part)
+                    if (!front) {
+                        // Glissière et son pied jusqu'au sol, derrière le corps.
+                        ops += DrawOp.StrokePath(line(a, b), c.frame, 12f, 0.9f)
+                        val low = if (a.y > b.y) a else b
+                        if (low.y < AuthoredPose2027.FLOOR_Y - 12f) ops += DrawOp.FillPath(rect(low.x - 8f, low.y, low.x + 8f, AuthoredPose2027.FLOOR_Y - 8f), Fill.Solid(c.frame), 0.9f)
+                        ops += DrawOp.FillPath(Smooth.roundRect(Vec(low.x, AuthoredPose2027.FLOOR_Y - 5f), 120f, 10f, 4f), Fill.Solid(c.frame), 0.9f)
+                        if (at != null) when (s.to ?: "hands") {
+                            // Plateau des pieds, perpendiculaire à la glissière, juste au-delà de la plante.
+                            "near_sole" -> {
+                                val n = Vec(-u.y, u.x); val cpt = at + u * 9f
+                                ops += DrawOp.FillPath(Smooth.polygon(listOf(cpt + n * 120f - u * 7f, cpt + n * 120f + u * 7f, cpt - n * 110f + u * 7f, cpt - n * 110f - u * 7f)), Fill.Solid(c.frame), 0.95f)
+                            }
+                            // Dossier mobile le long de la glissière, derrière le dos.
+                            "shoulder" -> {
+                                val back = at - u * 300f
+                                ops += DrawOp.StrokePath(line(at + u * 20f, back), c.pad.second, 30f, 0.95f)
+                            }
+                        }
+                    } else if (at != null) when (s.to ?: "hands") {
+                        "shoulder" -> { // coussin d'épaule, au-dessus de l'épaule
+                            val pad = at + u * 34f
+                            ops += DrawOp.FillPath(Smooth.circle(pad, 20f), radial(pad, 20f, c.pad))
+                            ops += DrawOp.StrokePath(Smooth.circle(pad, 20f), c.rim, 1.2f, 0.8f)
+                        }
+                        "hands" -> if (spec.held.none { it.kind == "barbell" }) {
+                            ops += DrawOp.FillPath(Smooth.circle(at, 10f), radial(at, 10f, c.chrome))
+                            ops += DrawOp.StrokePath(Smooth.circle(at, 10f), c.rim, 1.2f, 0.9f)
+                        }
                     }
                 }
                 "pulley" -> {
@@ -210,6 +284,7 @@ object MachineKit2027 {
                 listOf(part.fixed + Vec(-arm, -40f), Vec(part.fixed.x + arm, AuthoredPose2027.FLOOR_Y))
             }
             "roller" -> part.moving.filterNotNull().flatMap { listOf(it - Vec(part.radius, part.radius), it + Vec(part.radius, part.radius)) } + listOf(part.fixed)
+            "rail" -> railEnds(part).toList() + part.moving.filterNotNull().flatMap { listOf(it - Vec(130f, 130f), it + Vec(130f, 130f)) }
             else -> listOf(part.fixed - Vec(part.radius, part.radius), part.fixed + Vec(part.radius, part.radius))
         }
     }
