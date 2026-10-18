@@ -286,3 +286,17 @@ tibia (`follow`), glissière de machine guidée (`rail`), fantôme par étape (`
 Contrôle Galaxy en plus du §6.5 : `sumo_deadlift` (loupe d'appui), `leg_extension`, `lat_pulldown`, `sit_stand`,
 `squat_snatch`, `bar_muscleup`.
 
+## 8. Dernier état avant la pause : 144 `AUTHORED`, 36 sans démonstration
+
+Même contrat qu'aux §6 et §7, sur `ee1e2e3b` (relais CW-PEDAGOGY-009) : 10 démonstrations de plus, verrou de rendu de
+144 postures et 611 images. Nouveaux `AUTHORED` : `db_bench`, `incline_curl`, `triceps_kickback`, `chest_press`,
+`shoulder_machine` (remplacent une ancienne planche) ; `hack_squat`, `smith_squat`, `leg_press`, `sumo_squat`,
+`back_extension` (n'avaient aucune démonstration). Les machines guidées admises au niveau 1 le disent dans `reasonFr`
+(« niveau 1 ») ; le registre n'a pas de champ `level` (c'est l'entrée de `illustration_register.py`). Contrôle Galaxy en
+plus du §6.5 : `leg_press`, `sumo_squat` (loupe d'appui), `back_extension`.
+
+**Chantier suspendu par le propriétaire le 18 octobre 2026**, jusqu'à nouvel ordre explicite : dernier état, reste à
+faire et outillage dans [atelier-pause](../evidence/claude-l-cl-24/atelier-pause/README.md). Côté intégration, rien ne
+change : reporter les fichiers, ne jamais régénérer le verrou, adapter les tests qui citent un exercice devenu
+`AUTHORED`.
+

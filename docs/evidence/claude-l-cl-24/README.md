@@ -15,12 +15,12 @@
 
 ## Résultat (registre `illustration-review-2027.json`)
 
-| Registre | L-CL-23 | L-CL-24 (`0cbe3338`) | L-CL-25 (`aa84c9a5`) |
-| --- | --- | --- | --- |
-| `AUTHORED` (posture rédigée admise) | 36 | 80 (+44) | **134** (+54) |
-| `GUIDE` | 5 | 5 | 5 |
-| `LEGACY` (ancienne planche jugée fidèle) | 40 | 40 | **21** (19 remplacées par une figure rédigée) |
-| `NONE` (aucune démonstration) | 120 | 76 | **41** |
+| Registre | L-CL-23 | L-CL-24 (`0cbe3338`) | L-CL-25 (`aa84c9a5`) | Pause (`ee1e2e3b`) |
+| --- | --- | --- | --- | --- |
+| `AUTHORED` (posture rédigée admise) | 36 | 80 (+44) | **134** (+54) | **144** (+10) |
+| `GUIDE` | 5 | 5 | 5 | 5 |
+| `LEGACY` (ancienne planche jugée fidèle) | 40 | 40 | **21** (19 remplacées par une figure rédigée) | 16 |
+| `NONE` (aucune démonstration) | 120 | 76 | **41** | **36** |
 
 Depuis `0cbe3338` : 54 exercices de plus (lots 2 à 4 et machines au niveau 1, voir le §2.1 du mode d'emploi). Machines
 guidées simples : un relecteur et son contradicteur (décision du propriétaire du 18 octobre 2026). Refusés et repris :
@@ -33,6 +33,8 @@ Les 44 admis : `bar_row`, `box_jump`, `box_squat`, `bulgarian_split`, `calf`, `c
 `overhead_squat`, `pullover`, `push_jerk`, `push_press`, `reverse_curl`, `ring_dip`, `ring_row`, `single_rdl`,
 `sit_stand`, `step_up`, `strict_press`, `thruster`, `toes_bar`. Ensemble : 138 images d'étape et 44 vignettes.
 Inventaire régénéré : [INVENTAIRE-ILLUSTRATIONS-047](../../design/INVENTAIRE-ILLUSTRATIONS-047.md).
+
+**Chantier en pause** (décision du propriétaire, 18 octobre 2026) : [dernier état et reprise](atelier-pause/README.md).
 
 ## Relecture et admission (preuves : [reviews/](reviews/))
 
