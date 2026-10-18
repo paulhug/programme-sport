@@ -103,3 +103,17 @@ accepté, `stop()` ; synthèse vocale et vibreur selon les préférences ; persi
 l'instantané (`ResumeSnapshotStore`) ; notification d'écran verrouillé (D3). Adaptateur : `LiveGuidance.Update` + annonce
 → `GuidanceInput2027` (voir le code). L'Experience ne recompose jamais une phrase à partir de `maneuver` : elle montre
 `textFr`.
+
+## C. Ce qui est livré sur la branche Claude (à raccorder par Codex)
+
+Prototypes fonctionnels : chaque geste agit à l'écran ; ce qui n'est pas encore raccordé à Android est dit par un
+bandeau « Prototype : … » que l'hôte réel n'affiche pas.
+
+| Composant | Fichiers | Ce qui est réel | Ce qu'attend le raccord |
+| --- | --- | --- | --- |
+| Planning | `experience-2027/…/planning/` (`PlanningInput`, `PlanningAgenda`, `PlanningIntent`, `PlanningForm`, `PlanningWords`, `PlanningPrototype`) ; `app-ui/…/Planning2027.kt` (`Planning2027`, `PlanningWeek2027`, `PlanningTodayLine2027`, feuilles, `Planning2027Prototype`) | agenda, trois natures, raison, non placés, cours suspendus, feuilles, formulaires et validation, reçus avec « Annuler », intentions | `SportPlanner.Plan` + journal → `PlanningInput2027` (KDoc de `PlanningInput.kt`, champ à champ) ; `PlanningIntent` → écritures ; recalcul après chaque écriture ; « Cette semaine » dans Entraînement, ligne dans Aujourd'hui ; « Voir la séance » et « Commencer » vers l'aperçu existant |
+| Guidage | `experience-2027/…/outdoor/OutdoorGuidanceSession.kt` (+ `OutdoorGuidanceDemo.kt`, sortie synthétique du prototype) ; `app-ui/…/OutdoorGuidance2027.kt` (`GuidanceTopBand2027`, `GuidanceBottomBand2027`, commandes, feuille « Annonces », cadre autour du slot carte, `OutdoorGuidancePrototype2027`) | états B.2 et leurs mots, phrase G53 telle quelle, pictogrammes, préférences et canaux à jouer (`CuePlayback2027`), pause et reprise, arrêt du guidage distinct de la sortie | `LiveGuidance.Update` + annonce `CourseCues.hear` → `GuidanceInput2027` (KDoc, `valueOf(name)`) ; voix et vibreur depuis `CuePlayback2027` ; préférences persistées ; carte native dans le slot ; notification D3 |
+
+Preuves : JUnit `PlanningAgendaTest`, `PlanningFormTest`, `OutdoorGuidanceSessionTest` (module 241/241) ; Robolectric
+`Planning2027JourneyTest` 7/7 et `OutdoorGuidance2027JourneyTest` 7/7, captures 411 dp et 360 dp × police 200 %. Pas
+de Galaxy : la lecture au soleil, le pouce, TalkBack et la voix réelle restent à vérifier sur appareil.
