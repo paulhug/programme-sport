@@ -45,7 +45,8 @@ class NativeSportJournalTest {
             repo = Repository(h.reopen())
             assertEquals(setOf(moved, oneOff), repo.sportSnapshot(pack).engagements.toSet())
             val plan = SportPlanner.plan(pack, repo.sportSnapshot(pack).input, repo.sportSnapshot(pack).engagements, day("2027-01-11"), 7)
-            assertTrue(plan.occurrences.any { it.engagementId == "club" && it.startAt == day("2027-01-12") + 1140L * 60_000 })
+            val occurrence = plan.occurrences.single { it.engagementId == "club" && it.startAt == day("2027-01-11") + 1080L * 60_000 }
+            assertEquals(day("2027-01-12") + 1140L * 60_000, occurrence.movedTo)
             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
             val original = repo.backup()
             val password = CharArray(20) { ('a'.code + it % 20).toChar() } // fixture publique, jamais une clé produit
@@ -128,7 +129,8 @@ class NativeSportJournalTest {
         withTimeout(120_000) {
             var repo = Repository(h.open())
             val activity = Activity("ride", "bike", now, "UTC", duration = 3600, activeDuration = 1800,
-                effortContinuity = EffortContinuity.CONTINUOUS, rpe = 4.0)
+                effortContinuity = EffortContinuity.CONTINUOUS, rpe = 4.0,
+                sources = listOf(Source(Origin.MEASURED, "SYNTHETIC TCX", "tcx:synthetic", now)))
             val raw = RawActivityObservation("tcx:synthetic", activity, receivedAt = now)
             assertEquals(1, repo.importActivityFile(listOf(raw)))
             assertEquals(0, repo.importActivityFile(listOf(raw)))

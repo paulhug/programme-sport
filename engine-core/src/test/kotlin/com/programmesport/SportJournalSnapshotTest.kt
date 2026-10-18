@@ -67,7 +67,8 @@ class SportJournalSnapshotTest {
 
     @Test fun revisedActivityContributesOnceAndAnIncompleteActivityDoesNotBecomeEvidence() {
         val original = Activity("activity", "run", now - 1000, "UTC", duration = 3600, activeDuration = 1800,
-            effortContinuity = EffortContinuity.CONTINUOUS, rpe = 4.0)
+            effortContinuity = EffortContinuity.CONTINUOUS, rpe = 4.0,
+            sources = listOf(Source(Origin.MEASURED, "SYNTHETIC GPS", "fixture:run", now - 1000)))
         val corrected = original.copy(activeDuration = 1200)
         val first = entry("activity", original.id, Codec.json.encodeToString(original))
         val second = entry("activity", original.id, Codec.json.encodeToString(corrected), 2, supersedes = first.id)
@@ -83,7 +84,8 @@ class SportJournalSnapshotTest {
 
     @Test fun longDistanceCalibrationUsesActiveDurationAndHandlesAnOldArchive() {
         val active = Activity("ride", "bike", now - 1000, "UTC", duration = 7200, activeDuration = 1800,
-            effortContinuity = EffortContinuity.CONTINUOUS)
+            effortContinuity = EffortContinuity.CONTINUOUS,
+            sources = listOf(Source(Origin.MEASURED, "SYNTHETIC GPS", "fixture:bike", now - 1000)))
         val base = SportJournalSnapshot.fromCurrent(pack, emptyList()).input
         val current = LongDistanceCalibration.calibrate(pack, base.copy(activities = listOf(active)), now).calibrations.first { it.discipline == "bike" }
         assertEquals(1800L, current.recentExposureSeconds)

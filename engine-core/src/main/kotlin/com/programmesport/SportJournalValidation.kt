@@ -14,8 +14,10 @@ object SportJournalValidation {
         require(value.sport.isNotBlank() && value.sport.length <= 100 && value.minutes in 1..1440)
         val zone = ZoneId.of(value.zoneId)
         fun day(ms: Long) = at(ms) && Instant.ofEpochMilli(ms).atZone(zone).toLocalTime() == LocalTime.MIDNIGHT
-        require(value.fromAt?.let(::at) != false && value.untilAt?.let(::at) != false)
-        require(value.fromAt == null || value.untilAt == null || value.untilAt >= value.fromAt)
+        val fromAt = value.fromAt
+        val untilAt = value.untilAt
+        require(fromAt?.let(::at) != false && untilAt?.let(::at) != false)
+        require(fromAt == null || untilAt == null || untilAt >= fromAt)
         when (value.recurrence) {
             SportEngagement.Recurrence.RECURRENT -> require(value.dayIso?.let { it in 1..7 } == true && value.dayAt == null)
             SportEngagement.Recurrence.ONE_OFF -> require(value.dayAt?.let(::day) == true && value.dayIso == null)
