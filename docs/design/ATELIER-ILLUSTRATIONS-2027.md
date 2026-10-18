@@ -122,6 +122,9 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
 - `dynamic` : image en mouvement, sans exigence d'équilibre statique.
 - `sequence` : l'image montrée à chaque étape.
 - `thumb` (dans la spec) : l'étape montrée en vignette, quand la deuxième (par défaut) ne distingue pas l'exercice.
+- `ghost: "flat"` (dans la spec) : fantôme du départ en aplat d'une seule teinte opaque. Translucide (par défaut), ses
+  calques superposés s'additionnent sur les jambes (≈ 0,8 d'opacité) ; à employer dès que le corps se déplace et que
+  les jambes du fantôme croisent celles de l'image (dips, tractions).
 
 **Angles libres** (`free`, par exemple `"near.knee:-20..10"`) : l'outil les ajuste dans les limites humaines.
 - Coût : 100 par écart bloquant, plus l'excès au carré, plus 0,02 × l'écart à la valeur rédigée au carré. Il corrige
@@ -135,7 +138,10 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
   - `vertical` (écart d'un segment à la verticale) ;
   - `over` (aplomb horizontal de deux points) ;
   - `above` (hauteur d'un point sur un autre) ;
-  - `gap` (distance).
+  - `gap` (distance entre deux points) ;
+  - `contact` (écart entre la surface d'un objet tenu et le contour d'une partie du corps : `tronc`, `cou`, `tête`,
+    `cuisse proche`… ou `corps`, la plus proche ; négatif s'il s'y enfonce). Une barre « sur les épaules » se vérifie
+    ainsi, pas par sa distance à l'articulation de l'épaule.
 - Points nommés : `hip`, `shoulder`, `neck_base`, `head`, `chin`, `head_top`, `chest`, `com`, `midfoot`, `near_toe`,
   `near_heel`, `near_knee`, `near_ankle`, `near_elbow`, `near_wrist`, `near_hand`, `floor`, un objet tenu, un support.
 - `signed` (pour `over`) : écart signé, positif quand le sujet est devant la référence.

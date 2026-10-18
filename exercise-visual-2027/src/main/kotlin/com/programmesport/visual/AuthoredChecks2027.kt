@@ -151,6 +151,7 @@ object AuthoredChecks2027 {
                 "over" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> if (ch.signed) (a.x - b.x) * p.facing else abs(a.x - b.x) } }
                 "above" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> b.y - a.y } }
                 "gap" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (a - b).length } }
+                "contact" -> AuthoredWorld2027.contact(ch.subject, ch.reference, p, held)
                 else -> null
             }
             Triple(ch, i, v)
@@ -166,6 +167,7 @@ object AuthoredChecks2027 {
             "over" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (if (ch.signed) (a.x - b.x) * p.facing else abs(a.x - b.x)).let { it to range(it) } } }
             "above" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (b.y - a.y).let { it to range(it) } } }
             "gap" -> pt(ch.subject)?.let { a -> pt(ch.reference)?.let { b -> (a - b).length.let { it to range(it) } } }
+            "contact" -> AuthoredWorld2027.contact(ch.subject, ch.reference, p, held)?.let { it to range(it) }
             else -> null
         } ?: return PoseIssue(i, "CHECK", "« ${ch.cueFr} » : ${ch.kind} ${ch.subject} ${ch.reference ?: ""} non mesurable", true)
         val excess = maxOf((ch.min?.let { it - value } ?: 0f), (ch.max?.let { value - it } ?: 0f), 0f)

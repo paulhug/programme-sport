@@ -113,6 +113,12 @@ data class AuthoredSpec(
     val grip: String? = null,
     /** Étape montrée en vignette, quand la deuxième (par défaut) ne distingue pas l'exercice (swing américain : bras au-dessus de la tête). */
     val thumb: Int? = null,
+    /**
+     * Fantôme du départ : « flat » le dessine en aplat d'une seule teinte, opaque. Translucide (par défaut), ses calques
+     * superposés s'additionnent sur les jambes (≈ 0,8 d'opacité contre 0,34 sur la tête) : aux dips, ses jambes se
+     * lisaient comme une jambe lancée en ciseaux (relecture du lot 1).
+     */
+    val ghost: String? = null,
 )
 
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */
@@ -299,8 +305,9 @@ object AuthoredPose2027 {
                 if (c.held && (c.target != "floor" || spec.held.none { it.kind == c.part })) add(PoseIssue(i, "DECLARATION", "appui ${c.part}@${c.target} : objet non tenu ou cible autre que le sol", true))
             }
         }
-        spec.checks.forEach { ch -> if (ch.kind !in setOf("angle", "vertical", "over", "above", "gap")) add(PoseIssue(-1, "DECLARATION", "contrôle inconnu : ${ch.kind}", true)) }
+        spec.checks.forEach { ch -> if (ch.kind !in setOf("angle", "vertical", "over", "above", "gap", "contact")) add(PoseIssue(-1, "DECLARATION", "contrôle inconnu : ${ch.kind}", true)) }
         spec.grip?.let { if (it !in setOf("pronated", "supinated")) add(PoseIssue(-1, "DECLARATION", "prise inconnue : $it", true)) }
+        spec.ghost?.let { if (it != "flat") add(PoseIssue(-1, "DECLARATION", "fantôme inconnu : $it", true)) }
         spec.thumb?.let { if (it !in 0 until (spec.sequence?.size ?: spec.frames.size)) add(PoseIssue(-1, "DECLARATION", "vignette vers une étape absente ($it)", true)) }
     }
 
@@ -506,7 +513,7 @@ object AuthoredPose2027 {
         spec.sequence?.forEach { if (it !in spec.frames.indices) issues += PoseIssue(-1, "SEQUENCE", "étape vers une image absente ($it)", true) }
         if (n == 0) issues += PoseIssue(-1, "EMPTY", "aucune image", true)
         val rings = placed.mapIndexed { i, p -> if (spec.frames[i].contacts.any { it.substringAfter('@', "") == "rings" }) AuthoredWorld2027.grip(p, Near.NEAR) else null }
-        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip)
+        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip, spec.ghost)
         issues += AuthoredChecks2027.issues(spec, solved, placed, world)
         // Les angles ajustés restent dans les limites humaines (refusés sinon, jamais corrigés en silence).
         if (spec.frames.any { it.free.isNotEmpty() }) issues += limitViolations(spec.copy(frames = solved)).filter { v -> issues.none { it.detailFr == v.detailFr } }

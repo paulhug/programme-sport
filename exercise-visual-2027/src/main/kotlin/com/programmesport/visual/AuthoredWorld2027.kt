@@ -112,7 +112,7 @@ data class SupportPlacement(val kind: String, val x0: Float, val x1: Float, val 
 }
 
 /** Le monde d'une planche : supports placés, objets tenus par image, anneau tenu par image (sangles inclinées). */
-data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList(), val grip: String? = null) {
+data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList(), val grip: String? = null, val ghost: String? = null) {
     fun support(kind: String) = supports.firstOrNull { it.kind == kind }
     companion object { val EMPTY = AuthoredWorld(emptyList(), emptyList()) }
 }
@@ -294,6 +294,19 @@ object AuthoredWorld2027 {
     }
 
     /** Les contours du corps qu'une barre tenue au centre du corps ne doit pas traverser (les bras la tiennent). */
+    /**
+     * Contrôle « contact » : écart entre la surface d'un objet tenu ([kind]) et le contour d'une partie du corps
+     * ([part] : tronc, cou, tête, cuisse proche… ; « corps » ou rien : la plus proche), négatif s'il s'y enfonce. Une
+     * barre « sur les épaules » se vérifie ainsi au contact, pas à la distance de l'articulation de l'épaule (relecture
+     * du jeté et du thruster : barre tenue à 5 cm devant la gorge, contrôle passé).
+     */
+    fun contact(kind: String, part: String?, p: Pose, held: List<HeldPlacement>): Float? {
+        val m = held.firstOrNull { it.kind == kind && !it.far } ?: return null
+        val r = if (m.pad) PAD_R else if (kind == "barbell" || kind == "ez_bar") Equipment2027.BAR_R else m.radius
+        val parts = midlineParts(p).filterKeys { part == null || part == "corps" || it == part }
+        return parts.values.minOfOrNull { signedDistance(m.center, it) }?.let { it - r }
+    }
+
     fun midlineParts(p: Pose): Map<String, List<Vec>> {
         val torso = SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).outline()
         val head = Vec.dir(p.head).let { up -> ProfileBody.map(ProfileBody.HEAD, p.headPivot, up.rot(deg(90f) * p.facing), up) }

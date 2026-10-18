@@ -4,6 +4,7 @@ import com.programmesport.anatomy.AnatomyPalette2027
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.Bounds
 import com.programmesport.anatomy.DrawOp
+import com.programmesport.anatomy.Fill
 import com.programmesport.anatomy.MuscleRole
 import com.programmesport.anatomy.Point
 import kotlin.math.abs
@@ -91,7 +92,13 @@ object FigureScene2027 {
         if (!thumbnail && focus != 0) {
             val ghostAlpha = 0.34f
             heldOf(0).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
-            painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = ghostAlpha, ghost = true, fibers = false), ops) {
+            if (world.ghost == "flat") {
+                // Aplat opaque de la teinte qu'aurait le fantôme translucide sur le fond : ses calques ne s'additionnent plus.
+                val flat = palette.skin.base.mix(palette.background, 1f - ghostAlpha)
+                mutableListOf<DrawOp>().also { painter.paint(poses.first(), emptyMap(), FigureStyle(ghost = true, fibers = false), it) }
+                    .forEach { op -> if (op is DrawOp.FillPath) ops += DrawOp.FillPath(op.path, Fill.Solid(flat), 1f, op.clip) }
+                heldOf(0).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
+            } else painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = ghostAlpha, ghost = true, fibers = false), ops) {
                 heldOf(0).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
             }
         }
