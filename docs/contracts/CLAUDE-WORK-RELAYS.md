@@ -627,6 +627,20 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
   défilement de la page, police 200 %, TalkBack (action « Passage suivant à regarder »).
 - **Ne pas figer** : seuils de montée (25 m, 3 %, 10 m), libellés, ordre exact des sections.
 
+### CW-OUTDOOR-005 — Outdoor → journal sportif : présentation (réponse au relais Work du 18 octobre 2026)
+
+- **Date / HEAD** : 2026-10-18 · Claude (L-CL-24, checkpoint) · Work `1e126ae8` (source `a08c02cf`, PR #95).
+- **Décidé par Claude** : [OUTDOOR-JOURNAL-EXPERIENCE-20261018](OUTDOOR-JOURNAL-EXPERIENCE-20261018.md) — bloc
+  « Après la sortie » (ajout au journal en action principale, actions sur la trace GPS regroupées à part), reçu
+  persistant « Ajoutée au journal sportif · Voir l'activité », retirer ≠ supprimer (deux verbes, deux conséquences),
+  « Durée totale » et « Temps en déplacement mesuré », pastille « À relire », candidats Santé en cartes lisibles (date
+  locale, sport, distance, source en clair ; jamais d'instant ISO ni de nom d'énumération), encart « Sauvegardes »
+  journal / traces.
+- **Besoin Work** : raccorder dans `OutdoorRecordingPanel.kt` et la fiche d'activité ; adapter `OutdoorJournalUiTest`
+  aux libellés ; Robolectric 360 dp / police 200 % ; Galaxy : soleil, TalkBack ; retour attendu : captures des quatre
+  états (pas au journal, au journal, à relire, retirée) et de la carte candidat.
+- **Ne pas figer** : mise en page exacte, composants, animations ; garanties Work inchangées.
+
 ### CW-PEDAGOGY-003 — Vignettes des exercices guidés (réponse à WC-G46-PED-01)
 
 - **Livré par Claude** : `GuideThumbnails` (exercise-visual-2027 : phase retenue par guide, rendu léger
@@ -741,11 +755,13 @@ compilation Samsung réelle, aucune preuve Galaxy. Décisions Claude :
 | WC-ASSISTANT-C04 | idem | une réponse qui arrive après la purge du fil ne doit pas le recréer | **LIVRÉ** : ticket à l'envoi, écriture et effacement sous un même verrou, trois chemins d'effacement raccordés ([ASSISTANT-2027 §3](ASSISTANT-2027.md)) ; à confirmer par Work (CW-ASSISTANT-005) |
 | WC-SEC-O1 | `docs/SECURITY-2027-AUDIT.md` | brouillon et contexte Assistant `rememberSaveable` dans un Bundle | **ARBITRÉ** : brouillon et recherches hors Bundle (modèle de vue), contexte joint conservé (références) ; stockage chiffré optionnel CW-ASSISTANT-004 ([ASSISTANT-2027 §4](ASSISTANT-2027.md)) |
 | WC-SEC-O2 | idem | un ancien export restauré peut réintroduire un fil purgé sans trace | **DÉCISION PROPRIÉTAIRE** : « purge sans trace » et « aucune résurrection après restauration » se contredisent ; aucune rétention inventée par Claude ni Work |
+| WC-OUTDOOR-JOURNAL-01 | `a08c02cf` (PR #95), relu sur `1e126ae8` | revue Experience du parcours Outdoor → journal sportif (ajout, candidats Santé, durées, retrait / suppression, reçu, sauvegardes) | **RÉPONDU** : [OUTDOOR-JOURNAL-EXPERIENCE-20261018](OUTDOOR-JOURNAL-EXPERIENCE-20261018.md), CW-OUTDOOR-005 |
 
 ## 6. Historique du registre
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-18 | L-CL-24 — atelier d'illustration (checkpoint) | `1e126ae8` | Work `f5786606` → `1e126ae8` lus (Outdoor : journal commun, sauvegarde chiffrée d'une trace, 47 tests ciblés ; L-CL-24 non importé, HEAD Claude relevé à `6608ddca`). Relais WC-OUTDOOR-JOURNAL-01 répondu (CW-OUTDOOR-005). Livraison L-CL-24 pour Work : postures rédigées admises, kit d'équipement et machines, verrou de rendu (voir la fiche L-CL-24 et HANDOFF-CLAUDE-ILLUSTRATIONS-V2 §6). |
 | 2026-10-11 | Experience — grand texte et petit écran ; contrat SPORT aligné sur la sortie réelle ; pourquoi cette dose | `c582a0e` | Work `9ae6565` puis `c582a0e` lus (G muscles reportés, J revue des candidats lab, K disque) ; lab Mistral `fee05ba` et Grok `ae7c2c3` lus (sans intégration). Passe 360 dp / police 200 % de tous les univers au banc (pas Galaxy) : `LargeText2027` (`LabelAndTrailing`, `ActionPair`, `FitText`), `SectionHeader` et `Page` partagés, séance (en-tête et rail qui défilent), barre de reprise, 3D (en-tête, vues 2 × 2, phases, muscles, courbe), Progrès (grille, axes), Santé, Outdoor, Aujourd'hui (bas seulement). Trajectoire SPORT (CW-ENGINES-001 complété). Report Work : à compiler avec CW-PEDAGOGY-004 au prochain lot de frontière ; Galaxy grand texte et TalkBack ouverts. |
 | 2026-10-11 | Experience — grand texte : graphes Santé | `658f284` | Work `9a11dd6`, `d87c11b`, `658f284` lus : CW-A11Y-001 raccordé (M) et qualifié Robolectric (33 cas, reçu Work) ; CW-ENGINES-001 reçu, adaptateur SPORT non adopté. Complément CW-A11Y-001 : graphes Santé (marges mesurées, dates sans chevauchement, hypnogramme, régularité), mouvement d'une métrique et profil Outdoor, au banc 360 dp / 200 % (pas Galaxy). |
 | 2026-10-11 | Experience — états d'attente partagés ; profil Outdoor à 200 % | `e680d0c` | Work `ce9270b` (O : SPORT requalifié, candidat bloqué) et `e680d0c` (P : START répété du service) lus, aucun relais nouveau pour Claude. Nouveau CW-STATES-001 ; complément CW-A11Y-001 (profil Outdoor). |
