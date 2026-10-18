@@ -42,12 +42,12 @@ class PlanningCivilCorrectionJourneyTest {
         assertEquals(listOf(course), before.engagements)
         assertTrue(before.input.activities.isEmpty())
         compose.onNodeWithTag("planning-correct-unresolved").performScrollTo().performClick()
-        // D-824-01 : le formulaire vit dans un ModalBottomSheet sans conteneur défilant ; performScrollTo() n'y a pas
-        // de cible. La feuille s'ouvre partiellement : on la développe par sa vraie action sémantique, puis on prouve
-        // que les champs sont réellement affichés (donc atteignables) avant d'agir.
+        // D-824-01 : à 82461af4, le formulaire vivait dans un ModalBottomSheet sans conteneur défilant, où performScrollTo()
+        // n'avait pas de cible. La feuille s'ouvre partiellement : on la développe par sa vraie action sémantique, on fait
+        // défiler le formulaire (rendu défilant par l'hôte) et on exige que chaque champ soit affiché avant d'agir.
         compose.expandPlanningSheet(compose)
-        compose.onNodeWithTag("planning-form-time").assertIsDisplayed().performTextReplacement("03:30")
-        compose.onNodeWithTag("planning-form-submit").assertIsDisplayed().assertHasClickAction().performClick()
+        compose.onNodeWithTag("planning-form-time").performScrollTo().assertIsDisplayed().performTextReplacement("03:30")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().assertHasClickAction().performClick()
         compose.awaitOrDump("correction engagée, aucune occurrence ambiguë") {
             !vm.busy.value && compose.onAllNodesWithTag("planning-unresolved-reason").fetchSemanticsNodes().isEmpty() &&
                 compose.onAllNodesWithTag("planning-receipt").fetchSemanticsNodes().isNotEmpty()

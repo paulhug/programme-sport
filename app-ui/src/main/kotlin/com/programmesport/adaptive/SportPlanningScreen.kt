@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -107,7 +109,9 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             }
         }, enabled = !busy) { Text("Annuler la modification") }
     }
-    if (form) ModalBottomSheet(onDismissRequest = { form = false }) {
+    // D-824-01 : le formulaire dépasse la hauteur de la feuille développée (« Fermer » hors écran en 411×891 dp ;
+    // « Enregistrer » inatteignable en 360×640 dp, texte 130 %). L'hôte le rend défilant ; le composant Claude est inchangé.
+    if (form) ModalBottomSheet(onDismissRequest = { form = false }) { Column(Modifier.verticalScroll(rememberScrollState())) {
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         EngagementForm2027(if (editing == null) PlanningForm.TITLE_ADD else PlanningForm.TITLE_EDIT,
             draft, { draft = it }, if (attempted) PlanningForm.check(draft, today, editing != null) else null,
@@ -118,7 +122,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                     else PlanningForm.toEdit(draft, original, today)
                 if (intent != null) write(intent)
             }, onClose = { form = false }, editing = editing != null)
-    }
+    } }
     val selected = rows.firstOrNull { it.key == rowKey }
     if (selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
         CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->

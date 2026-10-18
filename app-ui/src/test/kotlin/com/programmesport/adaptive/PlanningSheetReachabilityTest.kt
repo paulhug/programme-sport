@@ -34,7 +34,8 @@ abstract class PlanningSheetReachability {
         println("D82401 ouverture : " + tags.joinToString { t -> "$t=" + runCatching { compose.onNodeWithTag(t).assertIsDisplayed() }.isSuccess })
         compose.expandPlanningSheet(compose)
         println("D82401 après « Développer » : " + tags.joinToString { t -> "$t=" + runCatching { compose.onNodeWithTag(t).assertIsDisplayed() }.isSuccess })
-        tags.forEach { compose.onNodeWithTag(it).assertIsDisplayed() }
+        // Chaque champ doit être atteignable par défilement de la feuille, puis réellement affiché.
+        tags.forEach { compose.onNodeWithTag(it).performScrollTo().assertIsDisplayed() }
     }
 }
 
