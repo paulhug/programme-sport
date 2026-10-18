@@ -191,6 +191,8 @@ internal fun TrainingRecap2027(
     inventory: List<Equipment> = emptyList(),
     /** Fiche de l'activité enregistrée (ressenti, notes, sources), quand elle existe. */
     editActivity: (() -> Unit)? = null,
+    /** Prise de repères (CV-TESTS-3) : « Préparer le test de tractions » ou « Refaire la prise de repères » ; `null` = la ligne seule. */
+    openMarker: ((com.programmesport.experience.training.MarkerLine) -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
@@ -200,6 +202,18 @@ internal fun TrainingRecap2027(
             FitText(report.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
             Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-outcome"))
             Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // Ce que la prise de repères ouvre pour le test, ou pourquoi elle ne l'ouvre pas : juste sous l'issue de la séance.
+        report.marker?.let { m ->
+            Column(Modifier.fillMaxWidth().testTag("training-recap-marker"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(m.textFr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                    color = if (m.retained) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("training-recap-marker-text"))
+                openMarker?.let { open ->
+                    TextButton({ open(m) }, Modifier.heightIn(min = 48.dp).testTag("training-recap-marker-action"),
+                        contentPadding = PaddingValues(horizontal = 0.dp), shape = RoundedCornerShape(8.dp)) { Text(m.actionFr) }
+                }
+            }
         }
         // Texte agrandi : les deux chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

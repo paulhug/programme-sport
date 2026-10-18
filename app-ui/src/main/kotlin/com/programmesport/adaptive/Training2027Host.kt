@@ -156,8 +156,10 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
     val zone = remember { ZoneId.systemDefault() }
     // Durée : sur cette branche, seule l'horloge civile est connue (pauses comprises) ; le temps mesuré du runtime Work la remplacera.
     val report = remember(s) {
+        // Prise de repères (CV-TESTS-3) : le verdict du vrai verrou du test, lu dans le journal ; `null` pour une autre séance.
         TrainingReports.of(s, exercises, s.finished?.let { DurationView.Elapsed((it - s.started).coerceAtLeast(0)) }
-            ?: DurationView.Unknown("séance en cours"), zone)
+            ?: DurationView.Unknown("séance en cours"), zone,
+            com.programmesport.experience.training.MarkerVerdicts.of(vm.pack, state.input(vm.pack), s), System.currentTimeMillis())
     }
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
