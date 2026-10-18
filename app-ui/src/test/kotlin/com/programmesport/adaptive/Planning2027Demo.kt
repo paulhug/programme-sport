@@ -1,0 +1,59 @@
+package com.programmesport.adaptive
+
+import com.programmesport.experience.planning.*
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/*
+ * Banc du planning vivant : données de DÉMONSTRATION du prototype (jamais versées dans le produit ni dans le journal).
+ * Mardi 20 octobre 2026, 09:00, Paris, tel que `SportPlanner.plan(horizonDays = 14)` le rendrait : Judo mardi et jeudi
+ * 18:30–20:00 (jeudi 22 annulé), natation club samedi 10:00–11:00, un footing proposé mercredi 17:00 avec sa raison,
+ * une course faite hier, un objectif que le Coach n'a pas pu placer.
+ */
+object Planning2027Demo {
+    const val ZONE = "Europe/Paris"
+    private val zone = ZoneId.of(ZONE)
+    val today: LocalDate = LocalDate.of(2026, 10, 20)
+
+    fun at(s: String): Long = LocalDateTime.parse(s).atZone(zone).toInstant().toEpochMilli()
+    fun day(month: Int, d: Int): Long = LocalDate.of(2026, month, d).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    private val judoTue = Engagement2027("judo-tue", "Judo", "martial_arts", Engagement2027.Recurrence.RECURRENT, dayIso = 2,
+        startMinute = 18 * 60 + 30, minutes = 90, zoneId = ZONE)
+    private val judoThu = Engagement2027("judo-thu", "Judo", "martial_arts", Engagement2027.Recurrence.RECURRENT, dayIso = 4,
+        startMinute = 18 * 60 + 30, minutes = 90, zoneId = ZONE,
+        exceptions = listOf(EngagementException2027("x-22", day(10, 22), EngagementException2027.Kind.CANCELLED)))
+    private val swim = Engagement2027("swim-sat", "Natation club", "swim", Engagement2027.Recurrence.RECURRENT, dayIso = 6,
+        startMinute = 10 * 60, minutes = 60, zoneId = ZONE)
+
+    private fun occ(e: Engagement2027, month: Int, d: Int, cancelled: Boolean = false) =
+        Occurrence2027(e.id, e.label, e.sport, day(month, d) + e.startMinute * 60_000L, e.minutes, cancelled)
+
+    const val REASON = "Séance complémentaire pour l'objectif 10 km en 50 min, placée le 2026-10-21 à 17:00 : créneau libre en dehors de vos engagements."
+    const val UNSERVED = "Objectif Endurance générale : aucune discipline de séance à la demande ne le sert directement — aucune proposition inventée."
+
+    val input = PlanningInput2027(
+        engagements = listOf(judoTue, judoThu, swim),
+        occurrences = listOf(
+            occ(judoTue, 10, 20), occ(judoThu, 10, 22, cancelled = true), occ(swim, 10, 24),
+            occ(judoTue, 10, 27), occ(judoThu, 10, 29), occ(swim, 10, 31),
+        ),
+        proposals = listOf(ProposedSession2027(FreeSlot2027(day(10, 21), 17 * 60, 30),
+            SessionProposal2027("Footing facile", 45, "Course", "run", "demo-footing"), REASON)),
+        discarded = listOf(UNSERVED),
+        activities = listOf(DoneActivity2027("act-19", "run", "Course à pied", at("2026-10-19T18:05"), durationSeconds = 55 * 60L, activeSeconds = 52 * 60L)),
+        nowAt = at("2026-10-20T09:00"),
+        zoneId = ZONE,
+        horizonDays = 14,
+    )
+
+    /** Identifiants neufs du prototype (« demo-1 », « demo-2 »…), un compteur par hôte. */
+    fun ids(): () -> String { var n = 0; return { "demo-${++n}" } }
+
+    // Clés des lignes du banc (celles de `PlanningAgenda.scene`).
+    val judoToday = "course-judo-tue-${day(10, 20)}"
+    val judoCancelled = "course-judo-thu-${day(10, 22)}"
+    val footing = "proposal-${day(10, 21)}-${17 * 60}"
+    const val ranYesterday = "done-act-19"
+}
