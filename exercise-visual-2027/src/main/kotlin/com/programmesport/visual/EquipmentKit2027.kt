@@ -108,7 +108,7 @@ object EquipmentKit2027 {
     fun support(sp: SupportPlacement, front: Boolean, frameTop: Float, c: Equipment2027.Colors, ops: MutableList<DrawOp>, ring: Vec? = null, alpha: Float = 1f) {
         val floorY = AuthoredPose2027.FLOOR_Y
         when (sp.kind) {
-            "bench" -> if (!front) { if (sp.across) benchAcross(sp, floorY, c, ops) else Equipment2027.bench(floorY, sp.x0, sp.x1, c, ops) }
+            "bench" -> if (!front) { if (sp.seat) machineSeat(sp, floorY, c, ops) else if (sp.across) benchAcross(sp, floorY, c, ops) else Equipment2027.bench(floorY, sp.x0, sp.x1, c, ops) }
             "box" -> if (!front) box(sp, floorY, c, ops)
             "incline_bench" -> if (!front) inclineBench(sp, floorY, c, ops)
             // Barre fixe murale vue de bout, comme le guide des tractions admis en L-CL-23 : potence vers le mur devant soi.
@@ -158,6 +158,15 @@ object EquipmentKit2027 {
                 } else Equipment2027.barSection(b, c, 1f, ops)
             }
         }
+    }
+
+    /** Assise de machine réglée à la personne : coussin court sur un montant central, pied au sol. */
+    private fun machineSeat(sp: SupportPlacement, floorY: Float, c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
+        val padH = 36f; val mid = (sp.x0 + sp.x1) / 2
+        ops += DrawOp.FillPath(rect(mid - 12f, sp.top + padH, mid + 12f, floorY - 8f), Fill.Solid(c.frame))
+        ops += DrawOp.FillPath(Smooth.roundRect(Vec(mid, floorY - 5f), sp.x1 - sp.x0 + 40f, 10f, 4f), Fill.Solid(c.frame))
+        ops += DrawOp.FillPath(Smooth.roundRect(Vec(mid, sp.top + padH / 2), sp.x1 - sp.x0, padH, 12f),
+            Fill.Linear(0f, sp.top, 0f, sp.top + padH, listOf(0f to c.pad.first, 0.35f to c.pad.second, 1f to c.pad.third), listOf(1f, 1f, 1f)))
     }
 
     /** Banc vu en travers (section du coussin, montant central, pied) : le corps est perpendiculaire à sa longueur. */

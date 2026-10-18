@@ -71,6 +71,24 @@ data class SupportSpec(
      * section (≈ 30 cm), pas la longueur.
      */
     val across: Boolean = false,
+    /** Nom de la pièce quand il y en a plusieurs du même genre (coussin des cuisses, coussin des chevilles) : `partie@nom`. */
+    val id: String? = null,
+    /** Coussin, rouleau ([MachineKit2027]) : segment touché (near_thigh, near_shank, near_upper_arm, trunk…). */
+    val at: String? = null,
+    /** Point du segment (0 : racine, 1 : bout). */
+    val t: Float = 0.5f,
+    /** Côté du segment où porte la pièce : above, below, front, back. */
+    val side: String = "front",
+    /** Rouleau : articulation qui doit rester sur l'axe du levier (near_knee…). */
+    val pivot: String? = null,
+    /** Poulie : point où arrive le câble (hands, near_ankle). */
+    val to: String? = null,
+    /** Rayon d'un coussin ou d'un rouleau (unités). */
+    val radius: Float? = null,
+    /** Poulie : colonne devant (par défaut) ou derrière (back) la poignée. */
+    val column: String? = null,
+    /** Banc, caisse : plateau réglé à la personne (assise de machine) : sa hauteur est celle de l'appui à la première image. */
+    val fit: Boolean = false,
 )
 
 /** Une consigne rendue vérifiable, image par image. */
@@ -105,20 +123,25 @@ data class HeldPlacement(val kind: String, val center: Vec, val angle: Float, va
 data class SupportPlacement(val kind: String, val x0: Float, val x1: Float, val top: Float, val point: Vec? = null, val angle: Float = 0f,
                             val across: Boolean = false,
                             /** Anneaux à sangles inclinées (pieds au sol) : [point] est l'ancrage, la sangle a cette longueur. */
-                            val strap: Float? = null) {
+                            val strap: Float? = null,
+                            /** Assise de machine réglée à la personne (`fit`) : plateau court sur un montant. */
+                            val seat: Boolean = false) {
     /** Banc incliné : pied du dossier (arrière de l'assise) et direction du dossier. */
     val backrestFoot get() = Vec(x0, top)
     val backrestDir get() = Vec.dir(deg(-180f + angle))
 }
 
 /** Le monde d'une planche : supports placés, objets tenus par image, anneau tenu par image (sangles inclinées). */
-data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList(), val grip: String? = null, val ghost: String? = null) {
+data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList(), val grip: String? = null, val ghost: String? = null,
+                         val machine: List<MachineKit2027.Part> = emptyList()) {
     fun support(kind: String) = supports.firstOrNull { it.kind == kind }
     companion object { val EMPTY = AuthoredWorld(emptyList(), emptyList()) }
 }
 
 object AuthoredWorld2027 {
-    val HELD_KINDS = setOf("barbell", "ez_bar", "dumbbell", "kettlebell", "medball")
+    val HELD_KINDS = setOf("barbell", "ez_bar", "dumbbell", "kettlebell", "medball", "cable_bar", "rope", "ankle_strap")
+    /** Poignées de poulie : dessinées au bout du câble par [MachineKit2027], sans masse propre (le câble tire). */
+    val CABLE_HANDLES = setOf("cable_bar", "rope", "ankle_strap")
     val SURFACES = setOf("bench", "incline_bench", "box")
     val BARS = setOf("pullbar", "rings", "dip_bars", "low_bar")
     /** Les barres « en suspension » : leur hauteur laisse les pieds au-dessus du sol (≈ 12 cm au plus bas). */
@@ -148,6 +171,8 @@ object AuthoredWorld2027 {
     // Dimensions de profil (unités) : disque olympique 45 cm, petit disque 30 cm, haltère hexagonal ≈ 12 cm,
     // kettlebell 16 kg (boule ≈ 21 cm), médecine-ball ≈ 35 cm.
     const val SMALL_PLATE_R = 78f
+    /** Assise de machine (≈ 40 cm). */
+    const val MACHINE_SEAT = 210f
     const val DB_HEAD_R = 31f
     const val DB_HALF = 34f
     const val DB_HEAD_W = 28f
@@ -191,7 +216,7 @@ object AuthoredWorld2027 {
 
     // ---------------------------------------------------------------- objets tenus
 
-    fun place(spec: AuthoredSpec, p: Pose, frame: Int): List<HeldPlacement> = spec.held.flatMap { h ->
+    fun place(spec: AuthoredSpec, p: Pose, frame: Int): List<HeldPlacement> = spec.held.filter { it.kind !in CABLE_HANDLES }.flatMap { h ->
         val resting = frame in h.onFloor
         val still = spec.frames.getOrNull(frame)?.dynamic != true
         fun handAxis(s: Near) = if (h.kind == "kettlebell" && h.pendulum && still) deg(90f) else p.hand.getValue(s)

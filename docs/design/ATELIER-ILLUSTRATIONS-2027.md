@@ -110,6 +110,17 @@ pas dessinée en vignette. Sans `grip`, rien ne change.
     changer d'une image à l'autre (contrôle `STRAP`).
 - `dip_bars`, `low_bar`.
 - `height` : hauteur d'une barre au-dessus du sol (barres parallèles, barre fixe), ou de l'ancrage des anneaux.
+- `fit` (banc, caisse) : assise de machine réglée à la personne, plateau court sous l'appui de la première image ; les
+  images suivantes sont placées par l'assise, les pieds doivent toucher le sol.
+- **Kit machines** ([MachineKit2027]) :
+  - `pad` : coussin fixe contre un segment (`at` : near_thigh, near_shank, near_upper_arm, trunk… ; `t` de 0 à 1 ;
+    `side` : above, below, front, back ; `angle` du montant), placé par la première image ; appui `partie@<id>` : le
+    segment le touche sans s'y enfoncer ;
+  - `roller` : rouleau au bout d'un levier qui tourne autour d'un pivot (`pivot` : near_knee) ; il suit le segment,
+    l'articulation reste sur l'axe (contrôle `PIVOT`) ;
+  - `pulley` : poulie (`height`, `offset` par rapport au point d'attache de la première image, `to` : hands,
+    near_ankle), colonne et pile de charges, câble tendu ; poignées tenues `cable_bar`, `rope`, `ankle_strap`.
+  - `id` nomme une pièce quand il y en a plusieurs du même genre.
 
 Un support est placé par la première image qui l'utilise : `anchor` = `center` (centré sous l'appui) ou `beyond` (part
 de l'appui, à l'opposé des hanches), plus un `offset` éventuel. Une barre de suspension est placée par l'image debout
