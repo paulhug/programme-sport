@@ -27,7 +27,15 @@ object EquipmentKit2027 {
         // Disque proche devant le visage (barre aux épaules, au-dessus de la tête) : plus transparent, comme au squat.
         val nearHead = head != null && (h.center - head).length < Equipment2027.PLATE_R + 40f
         when (h.kind) {
-            "barbell" -> if (front) Equipment2027.barbellNear(h.center, c, if (nearHead) alpha * 0.5f else alpha, ops) else Equipment2027.barbellFar(h.center, c, alpha, ops)
+            "barbell" -> if (front) {
+                Equipment2027.barbellNear(h.center, c, if (nearHead) alpha * 0.5f else alpha, ops)
+                // Manchon de mousse vu en bout, autour de la barre (devant le disque proche, il se lit sur le pli de hanche).
+                if (h.pad) {
+                    ops += DrawOp.FillPath(Smooth.circle(h.center, AuthoredWorld2027.PAD_R), radial(h.center, AuthoredWorld2027.PAD_R, c.pad), 0.95f * alpha)
+                    ops += DrawOp.StrokePath(Smooth.circle(h.center, AuthoredWorld2027.PAD_R), c.rim, 1.2f, 0.8f * alpha)
+                    ops += DrawOp.FillPath(Smooth.circle(h.center, Equipment2027.BAR_R), radial(h.center, Equipment2027.BAR_R, c.chrome), alpha)
+                }
+            } else Equipment2027.barbellFar(h.center, c, alpha, ops)
             "ez_bar" -> smallBar(h.center, front, c, alpha, ops)
             "dumbbell" -> if (front == !h.far) dumbbell(h, c, if (h.far) alpha * 0.8f else alpha, ops)
             "kettlebell" -> if (!front) kettlebell(h, c, alpha, ops)

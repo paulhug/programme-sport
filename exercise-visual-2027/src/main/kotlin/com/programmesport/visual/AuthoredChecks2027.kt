@@ -52,7 +52,7 @@ object AuthoredChecks2027 {
             }
             // Barre et médecine-ball passent au milieu du corps : ils ne traversent aucune de ses parties.
             if (bar || h.kind == "medball") mine.filter { !it.far }.forEach { m ->
-                val r = if (bar) Equipment2027.BAR_R else m.radius
+                val r = if (m.pad) AuthoredWorld2027.PAD_R else if (bar) Equipment2027.BAR_R else m.radius
                 AuthoredWorld2027.midlineParts(p).forEach { (name, outline) ->
                     val depth = r - AuthoredWorld2027.signedDistance(m.center, outline)
                     if (depth > PEN + 2f) add(PoseIssue(i, "HELD_COLLISION", "${h.kind} : traverse $name de ${depth.toInt()} unités", true, depth - PEN - 2f))

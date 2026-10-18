@@ -380,7 +380,10 @@ object AuthoredPose2027 {
             // Horizontal : un appui commun avec l'image précédente ne glisse pas (pied planté, mains posées).
             val anchor = if (f.anchor == "none") null else prevSpec?.let { ps -> (f.anchor?.let { listOf(it) } ?: f.contacts).firstOrNull { c ->
                 val k = AuthoredWorld2027.parse(c)
-                c in ps.contacts && c in f.contacts && k.target != "wall" && !k.held && (f.anchor != null || k.part !in setOf("back", "chest", "seat"))
+                // Le dos, le siège, la poitrine roulent ou glissent sur leur appui : ils n'ancrent jamais l'image (L-CL-24 : la
+                // relecture a vu les pieds de l'hip thrust avancer de 5 cm, l'image étant ancrée par le haut du dos).
+                c in ps.contacts && c in f.contacts && k.target != "wall" && !k.held &&
+                    (f.anchor != null || k.part !in setOf("back", "upper_back", "lower_back", "chest", "seat"))
             } }?.let { AuthoredWorld2027.parse(it) }
             pose = if (prev != null && anchor != null) {
                 val a = pts(prev, anchor); val b = pts(pose, anchor)

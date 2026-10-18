@@ -49,6 +49,8 @@ data class HeldSpec(
     val atByFrame: Map<String, String> = emptyMap(),
     /** Kettlebell : l'anse pivote dans la main, la boule pend à la verticale dans les images immobiles. */
     val pendulum: Boolean = false,
+    /** Barre protégée (manchon de mousse, extension de hanche) : dessinée autour de la barre. */
+    val pad: Boolean = false,
 )
 
 /** Ce qui porte le corps, en plus du sol et du mur. */
@@ -93,7 +95,9 @@ data class CheckSpec(
 /** Un objet tenu, placé dans une image. */
 data class HeldPlacement(val kind: String, val center: Vec, val angle: Float, val far: Boolean, val grip: String,
                          /** Posé au sol dans cette image : il ne pèse pas sur le corps. */
-                         val resting: Boolean = false) {
+                         val resting: Boolean = false,
+                         /** Manchon de mousse autour de la barre. */
+                         val pad: Boolean = false) {
     val radius get() = AuthoredWorld2027.radius(kind, grip, angle)
 }
 
@@ -150,6 +154,8 @@ object AuthoredWorld2027 {
     const val KB_R = 55f
     const val KB_REACH = 83f
     const val BALL_R = 91f
+    /** Manchon de mousse d'une barre protégée (≈ 9 cm de diamètre). */
+    const val PAD_R = 24f
 
     fun radius(kind: String, grip: String, angle: Float) = when (kind) {
         "barbell" -> Equipment2027.PLATE_R
@@ -211,7 +217,7 @@ object AuthoredWorld2027 {
             }
             "back" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = true, r = Equipment2027.BAR_R), 0f, false, h.grip, resting))
             "front_rack" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = false, r = Equipment2027.BAR_R), 0f, false, h.grip, resting))
-            "hips" -> listOf(HeldPlacement(h.kind, hipCrease(p, Equipment2027.BAR_R), 0f, false, h.grip, resting))
+            "hips" -> listOf(HeldPlacement(h.kind, hipCrease(p, if (h.pad) PAD_R else Equipment2027.BAR_R), 0f, false, h.grip, resting, h.pad))
             "chest" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.72f, back = false, r = radius(h.kind, h.grip, 0f)), 0f, false, h.grip, resting))
             else -> error("held.at inconnu : $at")
         }
