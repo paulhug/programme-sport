@@ -36,3 +36,10 @@ Hôte saturé : 3 démons Gradle d’un **autre agent** (`/workspace/q107-2f45`,
 3. Instrumenté utile.
 4. #107 en diagnostic.
 5. Reçu `RECU.md` et commentaires.
+
+## Point 00:50 CEST, têtes déplacées
+- #106 : 82461af4 (00:38, assertions de tests et docs uniquement depuis b8855496) ; #107 : 5675596b, contient 82461af4.
+- Historiques à cc56fc68 (arbre propre) : 6 des 14 sont toujours présents, avec des messages identiques à la base 53a675ec : HealthMapping 1, OfflineMap 1, SessionChange 1, UiJourney 3. 8 sont résolus : engine 2, Capacities 1, Pedagogy 3, PerformanceReview 2.
+- Témoin sélecteurs (diagnostic) 2/2 : les 2 échecs de #106 venaient des sélecteurs. Codex les a corrigés dans 82461af4.
+- Production à 82461af4, engine-core 53/53 : SportPlannerDst 17, CivilTimePolicy 8, HorizonPastSlots 14, SportPlanner 13, ConvergedSettings 1. app-ui en cours.
+- Émulateur grok-ps34 : tombé (OOM hôte), à relancer en mode logiciel.
