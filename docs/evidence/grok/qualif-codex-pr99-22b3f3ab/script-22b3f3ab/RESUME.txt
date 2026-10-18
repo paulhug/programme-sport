@@ -1,0 +1,22 @@
+com.programmesport.ActiveConsumersTest tests 7 fail 0 err 0 skip 0
+com.programmesport.ActiveDurationIntegrationTest tests 3 fail 0 err 0 skip 0
+com.programmesport.ActiveDurationTest tests 16 fail 0 err 0 skip 0
+com.programmesport.OutdoorJournalContractTest tests 4 fail 0 err 0 skip 0
+com.programmesport.OutdoorRecordingJournalTest tests 8 fail 0 err 0 skip 0
+com.programmesport.RouteNetworkRankTest tests 10 fail 0 err 0 skip 0
+com.programmesport.RouteVariantSearchTest tests 6 fail 0 err 0 skip 0
+com.programmesport.RouteVariantTransportTest tests 5 fail 0 err 0 skip 0
+com.programmesport.adaptive.ActiveDurationUiTest tests 2 fail 0 err 0 skip 0
+com.programmesport.adaptive.ExerciseIllustration2027JourneyTest tests 11 fail 1 err 0 skip 0
+  KO swimmingRemainsReadableWithoutClaimingAVisualReview | java.lang.AssertionError: Action performScrollTo() failed. Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + InputText + EditableText contains 'Bassin de natation avec ligne d'eau dégagée ; se placer dans un couloir libre, en tenant compte des autres nageurs.' (ignoreCase: 
+com.programmesport.adaptive.OutdoorJournalJourneyTest tests 13 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingCommandGuardTest tests 2 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingJourneyTest tests 3 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingRuntimeTest tests 7 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingServiceTest tests 8 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRestorePublicationTest tests 2 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorTraceBackupTest tests 6 fail 0 err 0 skip 0
+com.programmesport.adaptive.RouteItineraryJourneyTest tests 1 fail 0 err 0 skip 0
+com.programmesport.visual.AuthoredRenderLock2027Test tests 1 fail 0 err 0 skip 0
+com.programmesport.visual.IllustrationCoverage2027Test tests 5 fail 0 err 0 skip 0
+com.programmesport.visual.IllustrationRegister2027Test tests 3 fail 0 err 0 skip 0

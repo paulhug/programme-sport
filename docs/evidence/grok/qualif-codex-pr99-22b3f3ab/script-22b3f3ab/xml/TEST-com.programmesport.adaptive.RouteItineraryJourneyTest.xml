@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteItineraryJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:31:15.450Z" hostname="grok-bot-vm-478409253" time="2.916">
+  <properties/>
+  <testcase name="ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination" classname="com.programmesport.adaptive.RouteItineraryJourneyTest" time="2.909"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
