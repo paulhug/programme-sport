@@ -6,6 +6,8 @@ import com.programmesport.outing.OutingPersistence
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardCopyOption
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
 import java.security.KeyStore
@@ -18,6 +20,8 @@ import javax.crypto.spec.GCMParameterSpec
 class EncryptedOutingPersistence(private val root: File, private val key: () -> SecretKey = ::outdoorKey) : OutingPersistence {
     private data class Tail(val count: Int, val offset: Long)
     private val tails = mutableMapOf<String, Tail>()
+    /** Shared by every instance on the same canonical root inside this process. */
+    private val monitor: Any by lazy { monitors.computeIfAbsent(root.canonicalPath) { Any() } }
     private fun file(id: String): File {
         require(id.matches(Regex("[a-zA-Z0-9-]{1,100}")))
         root.mkdirs()
@@ -34,14 +38,18 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
     @Synchronized override fun append(id: String, line: String) {
         require(line.length <= 65536)
         val f = file(id)
-        var tail = tails[id]
-        if (tail == null || f.length() != tail.offset) { lines(id); tail = tails.getValue(id) }
-        val frame = crypt(Cipher.ENCRYPT_MODE,id,tail.count,line.toByteArray(Charsets.UTF_8))
-        RandomAccessFile(f,"rw").use { out -> out.channel.lock().use {
-            out.setLength(tail.offset) // Only an incomplete final frame is removed, never a committed frame.
-            out.seek(tail.offset); out.writeInt(frame.size); out.write(frame); out.fd.sync()
-        } }
-        tails[id] = Tail(tail.count+1,tail.offset+4+frame.size)
+        // Tail check and write under the root monitor: a concurrent no-replace restore of the same
+        // identity can never be truncated by a stale tail (offset 0) computed before its rename.
+        synchronized(monitor) {
+            var tail = tails[id]
+            if (tail == null || f.length() != tail.offset) { lines(id); tail = tails.getValue(id) }
+            val frame = crypt(Cipher.ENCRYPT_MODE,id,tail.count,line.toByteArray(Charsets.UTF_8))
+            RandomAccessFile(f,"rw").use { out -> out.channel.lock().use {
+                out.setLength(tail.offset) // Only an incomplete final frame is removed, never a committed frame.
+                out.seek(tail.offset); out.writeInt(frame.size); out.write(frame); out.fd.sync()
+            } }
+            tails[id] = Tail(tail.count+1,tail.offset+4+frame.size)
+        }
         FileChannel.open(root.toPath(),StandardOpenOption.READ).use {it.force(true)}
     }
     @Synchronized override fun lines(id: String): List<String> = read(id,Long.MAX_VALUE,Int.MAX_VALUE)
@@ -76,9 +84,17 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
                 }
                 out.fd.sync()
             }
-            // Atomic no-replace publication. If hard links are unsupported, fail safely rather than overwrite.
-            Files.createLink(destination.toPath(),pending.toPath())
-            FileChannel.open(root.toPath(),StandardOpenOption.READ).use {it.force(true)}
+            // Atomic no-replace publication without link(2): Android SELinux never grants `link` on
+            // app_data_file to untrusted apps (avc denied → AccessDeniedException on every device, see
+            // OutdoorJournalDeviceTest). rename(2) is atomic but replaces, so the no-follow existence
+            // check and the rename run under the per-root monitor that every journal creation (append)
+            // also takes. Outdoor journals are written only by the main process (service without
+            // android:process), so an in-process monitor covers every writer.
+            synchronized(monitor) {
+                require(!Files.exists(destination.toPath(),LinkOption.NOFOLLOW_LINKS)) {"Cette identité Outdoor existe déjà."}
+                Files.move(pending.toPath(),destination.toPath(),StandardCopyOption.ATOMIC_MOVE)
+                FileChannel.open(root.toPath(),StandardOpenOption.READ).use {it.force(true)}
+            }
             tails.remove(id)
         } finally {pending.delete()}
     }
@@ -87,6 +103,7 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
         if(removed) FileChannel.open(root.toPath(),StandardOpenOption.READ).use {it.force(true)}
         return removed }
     companion object {
+        private val monitors=java.util.concurrent.ConcurrentHashMap<String,Any>()
         @Synchronized private fun outdoorKey(): SecretKey {
             val alias="programme-sport-outdoor-journal-v1"
             val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
