@@ -1,0 +1,110 @@
+{
+ "id": "back_extension",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "pad",
+   "id": "hippad",
+   "at": "near_thigh",
+   "t": 0.0,
+   "side": "below",
+   "angle": 95,
+   "radius": 38
+  },
+  {
+   "kind": "pad",
+   "id": "ankle",
+   "at": "near_shank",
+   "t": 0.84,
+   "side": "back",
+   "angle": 90,
+   "radius": 20
+  },
+  {
+   "kind": "rail",
+   "id": "footplate",
+   "to": "near_sole",
+   "angle": 217
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 45,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 8,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 165,
+    "wrist": 0,
+    "upperArmOut": 35,
+    "forearmOut": 35
+   },
+   "contacts": [
+    "near_thigh@hippad",
+    "near_shank@ankle"
+   ]
+  },
+  {
+   "trunk": 130,
+   "neck": 0,
+   "near": {
+    "hip": 85,
+    "knee": 8,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 165,
+    "wrist": 0,
+    "upperArmOut": 35,
+    "forearmOut": 35
+   },
+   "contacts": [
+    "near_thigh@hippad",
+    "near_shank@ankle"
+   ],
+   "anchor": "none"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "checks": [
+  {
+   "cueFr": "Redressez-vous par les hanches jusqu'à aligner tronc et jambes, sans chercher à cambrer en haut : hanche tendue, ni fléchie ni en hyperextension.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    0
+   ],
+   "min": -5,
+   "max": 5
+  },
+  {
+   "cueFr": "Genoux souples : légère flexion, sans verrouiller ni plier les jambes.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "min": 3,
+   "max": 15
+  },
+  {
+   "cueFr": "Inclinez le tronc depuis les hanches : flexion de hanche d'environ 90° tronc-jambes au plus bas.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "min": 70,
+   "max": 100
+  }
+ ],
+ "noteFr": "Extension de hanche sur banc à 45° : face au sol, coussin sous le pli des hanches, pieds à plat sur le plateau et chevilles calées sous le rouleau, genoux souples, bras croisés sur la poitrine ; Geste : flexion de hanche d'environ 85°, dos et nuque dans l'axe ; Retour à l'alignement tronc-jambes, sans cambrer au-delà."
+}

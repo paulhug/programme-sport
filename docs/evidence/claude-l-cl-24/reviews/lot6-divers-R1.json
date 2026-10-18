@@ -1,0 +1,87 @@
+{
+ "family": "divers",
+ "exercises": [
+  {
+   "id": "sumo_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, genoux quasi tendus, pieds à plat, tronc droit ; kettlebell à hauteur du sternum, coudes vers le bas, avant-bras verticaux.",
+      "Loupe d'appui, zoom x4 : vue de dessus juste, l'avant à droite comme la figure. Pointes ouvertes d'environ 26 à 31°, mesuré sur les deux pieds. Écart talon-talon ≈ 2,2 longueurs de pied (≈ 58 cm), centre à centre ≈ 2,7 longueurs (≈ 69 cm, cohérent avec stance.feet 72). C'est un départ sumo net. L'ouverture est plutôt « ouverte » que « légèrement ouverte », mais reste dans la norme du sumo.",
+      "Mineur : la cloche n'est pas plaquée sur la poitrine. Il reste ≈ 13 px (≈ 5 cm) entre la cloche (x≈318) et le buste (x≈300-305). Le bras proche masque cet écart, et l'image se lit « contre la poitrine ».",
+      "Mineur, stylisation : l'anse est dessinée en arche de profil et le poing est posé sur le haut de l'anse, alors qu'une vraie prise gobelet se fait par les cornes. Rien de faux à cette échelle ; la seconde main est masquée, comme le veut la convention."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : cuisses horizontales, talons et pointes au sol, tibia incliné ≈ 31°, genou au-dessus des orteils, dos plat incliné ≈ 30°, tête dans l'axe. L'équilibre est plausible. La loupe est identique à l'étape 0.",
+      "Mineur : la cloche descend d'environ 10 cm par rapport à l'épaule, du sternum vers le bas de la poitrine (le coude s'ouvre de 15°). Elle s'écarte aussi du tronc d'environ 7 à 11 cm, avant-bras entre les deux. Le texte « charge proche du corps » reste respecté ; « contre la poitrine » ne l'est plus strictement.",
+      "Omission, pas une erreur : « genoux dans l'axe des pieds » n'apparaît nulle part. La loupe ne montre que les pieds, sans repère de genou. La spec est cohérente (thighOut 36° pour toesOut 30°) mais cela ne se voit pas. De profil, le genou suit l'avant du pied, donc rien de faux.",
+      "Le cercle de la loupe passe à ≈ 8 px de la cloche sans la toucher."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : retour debout identique au départ. Le fantôme en aplat du bas du squat montre d'où vient le geste. La loupe est inchangée, donc « mêmes appuis »."
+     ]
+    },
+    {
+     "step": -1,
+     "ok": true,
+     "issues": [
+      "Vignette : bas du squat avec kettlebell et loupe d'appui ; elle distingue bien l'exercice."
+     ]
+    }
+   ],
+   "checks": "Le contrôle 1 dit sa consigne, sauf « à deux mains », qu'il ne vérifie pas. Le contrôle 2 cite « reste contre la poitrine », mais sa tolérance (max 12) admet l'écart de 7 à 11 cm visible au bas ; il vérifie en fait « proche du corps ». Le contrôle 3, sur la profondeur, est juste. Le contrôle 4 réduit « ne pas accélérer » à un équilibre statique : c'est la seule partie mesurable, donc acceptable. Il manque un contrôle pour « les genoux s'orientent comme les pieds », ainsi que pour l'écart et l'ouverture des pieds.",
+   "summary": "Le profil est juste et sûr : appuis à plat, cuisses horizontales, dos plat, charge proche. La loupe rend bien le sumo : écart d'environ 69 cm centre à centre, pointes ouvertes d'environ 30°. Défauts mineurs : la cloche n'est pas strictement plaquée ; l'anse est stylisée ; l'alignement genoux-pieds n'est montré ni dans la loupe ni par un contrôle déclaré. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "back_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : corps face au sol, ligne cheville-genou-hanche-épaule droite à 45° (segments à 38, 44 et 44°), genou souple d'environ 6 à 8°, hanche à 0°, tête dans l'axe.",
+      "Coussin, zoom x4 : il touche l'avant de la cuisse ≈ 9 cm sous la hanche et son sommet est au pli de l'aine. Le bassin est libre, ce qui correspond bien à « sous le pli des hanches ».",
+      "Chevilles calées : rouleau sur l'arrière de la cheville, semelle à plat contre le plateau et perpendiculaire au tibia. Le pied touche le plateau sans le traverser.",
+      "Mineur, matériel : le rouleau de hanche est porté par un poteau isolé, penché d'environ 5° et non relié au cadre des pieds. Le plateau forme un X peu lisible. Le 45° n'est montré que par le corps."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : flexion de hanche ≈ 85° autour du coussin, qui reste dans le pli. Jambes et rouleau de cheville sont inchangés. Le dos garde sa forme, la tête est dans l'axe, face au sol, et les bras restent croisés.",
+      "Mineur : « incliner puis revenir » n'est montré que par la position basse, le haut en fantôme ; le retour est à l'étape 2."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : retour à l'alignement, hanche à 0°, sans cambrure en haut ; le fantôme montre la position basse."
+     ]
+    },
+    {
+     "step": -1,
+     "ok": true,
+     "issues": [
+      "Vignette : position basse sur le banc, reconnaissable."
+     ]
+    }
+   ],
+   "checks": "Les trois contrôles déclarés disent bien leur consigne : hanche à 0 ±5° en haut, genou entre 3 et 15°, hanche entre 70 et 100° en bas. Les contrôles du brief ne sont pas figurables en statique ; ils sont remplacés par des consignes d'exécution fidèles. Ni la position du coussin ni la forme du dos ne sont contrôlées, mais l'image les montre justes.",
+   "summary": "Le geste est juste et sûr : face au sol, coussin sous le pli des hanches, chevilles calées, pieds à plat, charnière d'environ 85°, dos et nuque dans l'axe, retour aligné sans cambrure. Le seul défaut est un matériel schématique (poteau isolé, plateau en X) ; cela n'enseigne rien de faux."
+  }
+ ]
+}
