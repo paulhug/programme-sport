@@ -92,10 +92,9 @@ class FirstPullupProgramJourneyTest {
         fun decisions() = vm.activeSession.runtime.diagnostics.snapshot().filterKeys { it.startsWith("command_") }
         fun act(kind: ActionKind, result: SetResult? = null) {
             val n = ++sequence
+            // Timing d'origine : aucune lecture du dépôt entre onSaved et l'envoi suivant (elle masquerait la course).
             val ui = vm.state.value.live
-            val durable = compose.repositoryFixture { vm.repo.activeSession() }
-            log("#$n AVANT $kind ui.rev=${rev(ui)} ui.stage=${ui?.stage} ui.current=${ui?.current} ui.actual=${ui?.actual?.size} " +
-                "durable.rev=${rev(durable)} durable.stage=${durable?.stage} durable.actual=${durable?.actual?.size} busy=${vm.busy.value}")
+            log("#$n AVANT $kind ui.rev=${rev(ui)} ui.stage=${ui?.stage} ui.current=${ui?.current} ui.actual=${ui?.actual?.size} busy=${vm.busy.value}")
             val before = decisions()
             var committed = false
             compose.runOnIdle {
@@ -106,9 +105,12 @@ class FirstPullupProgramJourneyTest {
             compose.awaitOrDump("engagement de $kind") { (committed || vm.message.value != null) && !vm.busy.value }
             val after = decisions()
             log("#$n DECISION $kind ${after.filter { (k, v) -> before[k] != v }} message=${vm.message.value}")
+            log("#$n PUBLICATION ui.rev=${rev(vm.state.value.live)} (sans lecture du dépôt)")
+            if (!committed) {
+                val head = compose.repositoryFixture { vm.repo.activeSession() }
+                log("#$n REFUS durable.rev=${rev(head)} durable.stage=${head?.stage} durable.actual=${head?.actual?.size} ui.rev=${rev(vm.state.value.live)}")
+            }
             assertTrue("#$n $kind non engagée : ${after.filter { (k, v) -> before[k] != v }} ${vm.message.value}", committed)
-            val head = compose.repositoryFixture { vm.repo.activeSession() }
-            log("#$n PUBLICATION ui.rev=${rev(vm.state.value.live)} durable.rev=${rev(head)} publiée=${rev(vm.state.value.live) == rev(head)}")
         }
         plan.steps.forEach { step -> repeat(step.sets) { index ->
             val base = com.programmesport.experience.training.SetDraft.seed(step, index + 1, null)
