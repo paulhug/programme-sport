@@ -275,3 +275,14 @@ figure cite le matériel et, s'il y en a une, la loupe.
   extension, leg curl écartés).
 - « Courte flexion » d'appel des jetés : montrée par le texte, pas par une image.
 - Relecture biomécanique professionnelle : toujours à demander.
+
+## 7. L-CL-25 — 54 démonstrations de plus (134 `AUTHORED`, 41 sans démonstration)
+
+Même contrat qu'au §6 (rien à câbler ; verrou de rendu ; tests qui citent un exercice devenu `AUTHORED`), sur
+`aa84c9a5` : postures, registre et verrou (134 postures, 571 images). Nouveautés de l'outil, sans effet sur les images
+déjà admises : loupe d'appui vue de dessus (`stance`, soulevé et tirage haut sumo), rouleau de machine qui suit le
+tibia (`follow`), glissière de machine guidée (`rail`), fantôme par étape (`ghosts`). Les machines admises au niveau 1
+(un relecteur et son contradicteur) portent `level: 1` dans le registre ; `illustration_register.py` l'accepte.
+Contrôle Galaxy en plus du §6.5 : `sumo_deadlift` (loupe d'appui), `leg_extension`, `lat_pulldown`, `sit_stand`,
+`squat_snatch`, `bar_muscleup`.
+

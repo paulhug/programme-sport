@@ -15,12 +15,16 @@
 
 ## Résultat (registre `illustration-review-2027.json`)
 
-| Registre | L-CL-23 | L-CL-24 (cette livraison) |
-| --- | --- | --- |
-| `AUTHORED` (posture rédigée admise) | 36 | **80** (+44) |
-| `GUIDE` | 5 | 5 |
-| `LEGACY` (ancienne planche jugée fidèle) | 40 | 40 |
-| `NONE` (aucune démonstration) | 120 | **76** (−44) |
+| Registre | L-CL-23 | L-CL-24 (`0cbe3338`) | L-CL-25 (`aa84c9a5`) |
+| --- | --- | --- | --- |
+| `AUTHORED` (posture rédigée admise) | 36 | 80 (+44) | **134** (+54) |
+| `GUIDE` | 5 | 5 | 5 |
+| `LEGACY` (ancienne planche jugée fidèle) | 40 | 40 | **21** (19 remplacées par une figure rédigée) |
+| `NONE` (aucune démonstration) | 120 | 76 | **41** |
+
+Depuis `0cbe3338` : 54 exercices de plus (lots 2 à 4 et machines au niveau 1, voir le §2.1 du mode d'emploi). Machines
+guidées simples : un relecteur et son contradicteur (décision du propriétaire du 18 octobre 2026). Refusés et repris :
+curl incliné, développé couché et thruster aux haltères, extension du triceps penché.
 
 Les 44 admis : `bar_row`, `box_jump`, `box_squat`, `bulgarian_split`, `calf`, `chest_bar`, `chinup`, `close_bench`,
 `db_lunge`, `db_press`, `db_step_up`, `dead_hang`, `dips`, `double_calf`, `ez_curl`, `farmer`, `front_rack_lunge`,
