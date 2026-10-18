@@ -39,6 +39,8 @@ class OutdoorGuidanceServiceDeviceTest {
         D.installGpsTestProvider()
     }
     @After fun tearDown() {
+        // Ne jamais laisser l’écran éteint ou verrouillé à la phase suivante : un START lancé derrière le verrou est refusé.
+        D.shell("input keyevent KEYCODE_WAKEUP"); D.shell("wm dismiss-keyguard")
         if (D.serviceRunning()) { OutdoorRecordingService.command(D.context, OutdoorRecordingService.STOP); D.waitUntil("arrêt du service", 30_000) { !D.serviceRunning() } }
         guidance.close(); D.removeGpsTestProvider()
     }
@@ -74,7 +76,7 @@ class OutdoorGuidanceServiceDeviceTest {
         InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply {
             putString("grok_has_vibrator", hasVibrator.toString()); putString("grok_vibrations", ours.take(6).joinToString(" | ").take(1500)) })
         if (hasVibrator) assertTrue("vibration du guidage écran éteint visible dans vibrator_manager", ours.isNotEmpty())
-        D.shell("input keyevent KEYCODE_WAKEUP")
+        D.shell("input keyevent KEYCODE_WAKEUP"); D.shell("wm dismiss-keyguard")
 
         OutdoorRecordingService.command(D.context, OutdoorRecordingService.STOP)
         D.waitUntil("fin de sortie", 60_000) { D.runtime.state.value.phase == OutdoorRecordingPhase.FINISHED }

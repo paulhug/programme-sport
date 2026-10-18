@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.V2InteractionsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-18T18:35:46.349Z" hostname="grok-bot-vm-478409253" time="0.574">
+  <properties/>
+  <testcase name="largeTypeNavigationAndMetricUnitsFitInBothThemesAndChartGapsRemainInspectable" classname="com.programmesport.adaptive.V2InteractionsTest" time="0.508"/>
+  <testcase name="systemAnimationSettingIsObservedWhileTheScreenIsOpen" classname="com.programmesport.adaptive.V2InteractionsTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

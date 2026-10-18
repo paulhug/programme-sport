@@ -1,0 +1,4 @@
+10-18 20:37:39.207  6701  6723 I TestRunner: run started: 1 tests
+10-18 20:37:39.240  6701  6723 I TestRunner: started: guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting(com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest)
+10-18 20:39:28.485  6701  6723 I TestRunner: finished: guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting(com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest)
+10-18 20:39:28.530  6701  6723 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

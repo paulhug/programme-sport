@@ -1,0 +1,7 @@
+10-18 20:39:47.554  6845  6867 I TestRunner: run started: 2 tests
+10-18 20:39:47.588  6845  6867 I TestRunner: started: duplicateStartWhileRecordingCreatesNoSecondRecording(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest)
+10-18 20:41:54.396  6845  6867 E TestRunner: failed: duplicateStartWhileRecordingCreatesNoSecondRecording(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest)
+10-18 20:41:54.579  6845  6867 I TestRunner: finished: duplicateStartWhileRecordingCreatesNoSecondRecording(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest)
+10-18 20:41:54.703  6845  6867 I TestRunner: started: recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest)
+10-18 20:43:51.722  6845  6867 I TestRunner: finished: recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest)
+10-18 20:43:54.489  6845  6867 I TestRunner: run finished: 2 tests, 1 failed, 0 ignored
