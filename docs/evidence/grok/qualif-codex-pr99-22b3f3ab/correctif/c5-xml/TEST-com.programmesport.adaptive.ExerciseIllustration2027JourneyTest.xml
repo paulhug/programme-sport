@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:43:58.526Z" hostname="grok-bot-vm-478409253" time="3.239">
+  <properties/>
+  <testcase name="theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="1.022"/>
+  <testcase name="swimmingRemainsReadableWithoutClaimingAVisualReview" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.347"/>
+  <testcase name="anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.342"/>
+  <testcase name="anAdmittedOriginalDrawingStaysTheOriginalDrawing" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.059"/>
+  <testcase name="aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.081"/>
+  <testcase name="newlyAdmittedDeadliftGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.53"/>
+  <testcase name="theAutomaticConversionIsNeverShownAnyMore" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.05"/>
+  <testcase name="newlyAdmittedBackSquatGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.33"/>
+  <testcase name="aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.124"/>
+  <testcase name="newlyAdmittedPullupGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.286"/>
+  <testcase name="atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

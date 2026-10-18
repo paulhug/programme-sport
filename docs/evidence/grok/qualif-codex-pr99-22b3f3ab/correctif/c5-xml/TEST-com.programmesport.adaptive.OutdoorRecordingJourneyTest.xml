@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:44:07.415Z" hostname="grok-bot-vm-478409253" time="1.034">
+  <properties/>
+  <testcase name="cancellingTheDistinctConsentNeverStartsARecording" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.174"/>
+  <testcase name="recordingIsReachableInTheExistingOutdoorPlannerHost" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.528"/>
+  <testcase name="visibleCommandsStartPauseRestoreTheInterfaceResumeAndFinishTheActualService" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.328"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>
