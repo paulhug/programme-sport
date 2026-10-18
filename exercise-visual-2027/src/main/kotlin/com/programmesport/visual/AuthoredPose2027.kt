@@ -403,9 +403,11 @@ object AuthoredPose2027 {
             val anchor = Vec(g.x + s.offset, FLOOR_Y - (s.height ?: AuthoredWorld2027.RING_ANCHOR))
             SupportPlacement("rings", anchor.x, anchor.x, anchor.y, point = anchor, strap = (anchor - g).length)
         } else barPlacement(bar.target, pts(pose, bar).first())
-        // Mains à une barre fixe, pieds déjà au sol à l'image précédente : ils ne doivent pas glisser (le corps pivote).
-        if (anchoredX && prev != null && prevSpec != null) f.contacts.filter { it in prevSpec.contacts }.map { AuthoredWorld2027.parse(it) }
-            .filter { it.onFloor && !it.held }.forEach { c ->
+        // Un appui au sol déjà posé à l'image précédente ne glisse pas. Mains à une barre fixe : aucun (le corps pivote).
+        // Sinon, un pied à plat, même s'il n'ancre pas l'image (hip thrust : le dos roule sur le banc, les pieds restent) ;
+        // orteils, genoux et dos roulent sur leur appui. Sauf pas ou saut.
+        if (f.anchor != "none" && prev != null && prevSpec != null) f.contacts.filter { it in prevSpec.contacts }.map { AuthoredWorld2027.parse(it) }
+            .filter { it.onFloor && !it.held && (anchoredX || it.part.endsWith("_foot")) }.forEach { c ->
                 val slide = abs(pts(prev, c).minOf { it.x } - pts(pose, c).minOf { it.x })
                 if (slide > CONTACT_TOLERANCE) issues += PoseIssue(i, "SLIDE", "${c.part} glisse de ${slide.toInt()} unités depuis l'image précédente", true, slide - CONTACT_TOLERANCE)
             }
