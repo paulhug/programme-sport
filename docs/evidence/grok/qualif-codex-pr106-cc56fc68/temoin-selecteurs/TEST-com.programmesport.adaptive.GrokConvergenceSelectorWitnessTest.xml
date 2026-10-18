@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GrokConvergenceSelectorWitnessTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-18T22:36:18.763Z" hostname="grok-bot-vm-478409253" time="7.775">
+  <properties/>
+  <testcase name="unchangedFormSaveButtonNodeIsDisabledAndWritesNothing" classname="com.programmesport.adaptive.GrokConvergenceSelectorWitnessTest" time="6.724"/>
+  <testcase name="batteryResultShowsTheCanonicalValueThenItsCorrection" classname="com.programmesport.adaptive.GrokConvergenceSelectorWitnessTest" time="0.492"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
