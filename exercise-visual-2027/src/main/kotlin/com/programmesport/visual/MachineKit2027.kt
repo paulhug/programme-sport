@@ -48,9 +48,11 @@ object MachineKit2027 {
     }
 
     /** Le centre d'un coussin de rayon [r] posé au contact du segment, au point [t] (0 : racine, 1 : bout), du côté [side]. */
-    fun onSegment(p: Pose, name: String, t: Float, side: String, r: Float): Vec? {
+    fun onSegment(p: Pose, name: String, t: Float, side: String, r: Float): Vec? = onSegment(p, name, t, side(p, side), r)
+
+    private fun onSegment(p: Pose, name: String, t: Float, n: Vec, r: Float): Vec? {
         val (a, b, outline) = segment(p, name) ?: return null
-        val at = a + (b - a) * t; val n = side(p, side)
+        val at = a + (b - a) * t
         var d = 0f
         while (d < 200f && AuthoredWorld2027.signedDistance(at + n * d, outline) < r) d += 0.5f
         return at + n * d
@@ -72,7 +74,16 @@ object MachineKit2027 {
                 Part(id(s), s.kind, c + Vec(s.offset, 0f), poses.map { null }, s.radius ?: PAD_R, s.angle ?: 90f)
             }
             "roller" -> point(p0, s.pivot ?: "near_knee")?.let { pivot ->
-                Part(id(s), s.kind, pivot, poses.map { onSegment(it, s.at ?: "near_shank", s.t, s.side, s.radius ?: ROLLER_R) }, s.radius ?: ROLLER_R, 0f)
+                val name = s.at ?: "near_shank"
+                // Côté suivi : la normale du segment choisie à la première image tourne avec lui.
+                val normal = if (!s.follow) null else segment(p0, name)?.let { (a, b, _) ->
+                    val n0 = side(p0, s.side); val u = b - a; val perp = Vec(-u.y, u.x)
+                    if (perp.x * n0.x + perp.y * n0.y >= 0f) 1f else -1f
+                }
+                Part(id(s), s.kind, pivot, poses.map { p ->
+                    val n = normal?.let { k -> segment(p, name)?.let { (a, b, _) -> (b - a).let { u -> Vec(-u.y, u.x) * (k / u.length) } } } ?: side(p, s.side)
+                    onSegment(p, name, s.t, n, s.radius ?: ROLLER_R)
+                }, s.radius ?: ROLLER_R, 0f)
             }
             "pulley" -> point(p0, s.to ?: "hands")?.let { a ->
                 Part(id(s), s.kind, Vec(a.x + s.offset * p0.facing, AuthoredPose2027.FLOOR_Y - (s.height ?: 400f)), poses.map { point(it, s.to ?: "hands") }, 14f, 0f)

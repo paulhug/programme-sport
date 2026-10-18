@@ -120,7 +120,9 @@ pas dessinée en vignette. Sans `grip`, rien ne change.
     `side` : above, below, front, back ; `angle` du montant), placé par la première image ; appui `partie@<id>` : le
     segment le touche sans s'y enfoncer ;
   - `roller` : rouleau au bout d'un levier qui tourne autour d'un pivot (`pivot` : near_knee) ; il suit le segment,
-    l'articulation reste sur l'axe (contrôle `PIVOT`) ;
+    l'articulation reste sur l'axe (contrôle `PIVOT`) ; `"follow": true` garde son côté par rapport au segment
+    (perpendiculaire au tibia, du côté choisi à la première image) : il reste sur le bas du tibia quand la jambe tourne
+    (leg extension, leg curl) ;
   - `pulley` : poulie (`height`, `offset` par rapport au point d'attache de la première image, `to` : hands,
     near_ankle), colonne et pile de charges, câble tendu ; poignées tenues `cable_bar`, `rope`, `ankle_strap`.
   - `id` nomme une pièce quand il y en a plusieurs du même genre.
