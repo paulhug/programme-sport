@@ -59,7 +59,10 @@ class OutdoorLocationServiceDeviceTest {
             val screenOff=samples()
             D.shell("input keyevent KEYCODE_WAKEUP");D.shell("wm dismiss-keyguard")
 
-            // Recréation d'Activity (rotation équivalente) : ni doublon de service, ni perte.
+            // Retour au premier plan par l'interface visible, puis recréation d'Activity
+            // (équivalent rotation) : ni doublon de service, ni perte.
+            D.shell("am start --activity-reorder-to-front -n ${D.context.packageName}/com.programmesport.adaptive.MainActivity")
+            D.waitUntil("Activity au premier plan",30_000) {D.shell("dumpsys activity activities").lines().any {it.contains("topResumedActivity") && it.contains(D.context.packageName)}}
             scenario.recreate()
             assertEquals(OutdoorRecordingPhase.RECORDING,phase());assertTrue(D.foregroundLocationService())
 

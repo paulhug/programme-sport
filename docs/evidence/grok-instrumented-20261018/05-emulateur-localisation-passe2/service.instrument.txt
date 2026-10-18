@@ -1,0 +1,58 @@
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.OutdoorLocationServiceDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.programmesport.adaptive.OutdoorLocationServiceDeviceTest:
+INSTRUMENTATION_STATUS: test=duplicateStartWhileRecordingCreatesNoSecondRecording
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.OutdoorLocationServiceDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=duplicateStartWhileRecordingCreatesNoSecondRecording
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.OutdoorLocationServiceDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.OutdoorLocationServiceDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Activity never becomes requested state "[RESUMED]" (last lifecycle transition = "STOPPED")
+	at androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf(ActivityScenario.java:454)
+	at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:689)
+	at androidx.test.core.app.ActivityScenario.recreate(ActivityScenario.java:718)
+	at com.programmesport.adaptive.OutdoorLocationServiceDeviceTest.recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(OutdoorLocationServiceDeviceTest.kt:63)
+
+INSTRUMENTATION_STATUS: stream=
+Error in recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest):
+java.lang.AssertionError: Activity never becomes requested state "[RESUMED]" (last lifecycle transition = "STOPPED")
+	at androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf(ActivityScenario.java:454)
+	at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:689)
+	at androidx.test.core.app.ActivityScenario.recreate(ActivityScenario.java:718)
+	at com.programmesport.adaptive.OutdoorLocationServiceDeviceTest.recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(OutdoorLocationServiceDeviceTest.kt:63)
+
+INSTRUMENTATION_STATUS: test=recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 636.703
+There was 1 failure:
+1) recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(com.programmesport.adaptive.OutdoorLocationServiceDeviceTest)
+java.lang.AssertionError: Activity never becomes requested state "[RESUMED]" (last lifecycle transition = "STOPPED")
+	at androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf(ActivityScenario.java:454)
+	at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:689)
+	at androidx.test.core.app.ActivityScenario.recreate(ActivityScenario.java:718)
+	at com.programmesport.adaptive.OutdoorLocationServiceDeviceTest.recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation(OutdoorLocationServiceDeviceTest.kt:63)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

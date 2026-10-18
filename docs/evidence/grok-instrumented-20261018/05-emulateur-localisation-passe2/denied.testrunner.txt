@@ -1,0 +1,4 @@
+10-18 13:24:24.394  6621  6645 I TestRunner: run started: 1 tests
+10-18 13:24:24.439  6621  6645 I TestRunner: started: startWithoutLocationPermissionNeverRecordsNeverShowsLocationServiceAndDoesNotCrash(com.programmesport.adaptive.OutdoorLocationDeniedDeviceTest)
+10-18 13:26:21.345  6621  6645 I TestRunner: finished: startWithoutLocationPermissionNeverRecordsNeverShowsLocationServiceAndDoesNotCrash(com.programmesport.adaptive.OutdoorLocationDeniedDeviceTest)
+10-18 13:26:21.431  6621  6645 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

@@ -1,0 +1,4 @@
+10-18 13:40:36.371  7467  7489 I TestRunner: run started: 1 tests
+10-18 13:40:36.422  7467  7489 I TestRunner: started: reader(com.programmesport.adaptive.OutdoorProcessDeathDeviceTest)
+10-18 13:40:53.629  7467  7489 I TestRunner: finished: reader(com.programmesport.adaptive.OutdoorProcessDeathDeviceTest)
+10-18 13:40:53.661  7467  7489 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
