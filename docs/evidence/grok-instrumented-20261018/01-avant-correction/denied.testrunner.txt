@@ -1,0 +1,2 @@
+10-18 12:22:26.459  4171  4193 I TestRunner: run started: 1 tests
+10-18 12:22:26.510  4171  4193 I TestRunner: started: startWithoutLocationPermissionNeverRecordsNeverShowsLocationServiceAndDoesNotCrash(com.programmesport.adaptive.OutdoorLocationDeniedDeviceTest)

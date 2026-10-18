@@ -1,0 +1,1 @@
+10-18 12:18:48.954  3025  3025 W roidJUnitRunner: type=1400 audit(0.0:33): avc:  denied  { link } for  name="restore-7904949381965529986.pending" dev="dm-38" ino=319637 scontext=u:r:untrusted_app:s0:c141,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c141,c256,c512,c768 tclass=file permissive=0 app=com.programmesport.adaptive.debug

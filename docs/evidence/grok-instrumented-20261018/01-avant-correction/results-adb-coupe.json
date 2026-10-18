@@ -1,0 +1,38 @@
+{
+ "generated": "2026-10-18T12:14:21.826373+02:00",
+ "serial": "emulator-5580",
+ "environment": {
+  "ro.build.version.sdk": "34",
+  "ro.build.version.release": "14",
+  "ro.build.fingerprint": "Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys",
+  "ro.product.cpu.abi": "x86_64",
+  "ro.kernel.qemu": "1",
+  "ro.hardware": "ranchu",
+  "ro.boot.qemu": "1",
+  "ro.product.model": "Android SDK built for x86_64",
+  "wm_size": "Physical size: 1080x2340",
+  "wm_density": "Physical density: 450",
+  "mem_total": "MemTotal:        3050212 kB",
+  "data_fs": "/dev/block/dm-38 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)",
+  "selinux": "Enforcing",
+  "animations": {
+   "window_animation_scale": "1.0",
+   "transition_animation_scale": "1.0",
+   "animator_duration_scale": "null"
+  }
+ },
+ "apks": {
+  "app-ui-debug.apk": "fa89ec244697e123a3ba3fa9b7c23a287daff8d14660422547e8399155c52804",
+  "app-ui-debug-androidTest.apk": "f02af355908782f47c8b31ac77db44eb3539be67b7849f1b17635a00116fe61e"
+ },
+ "git_head": "6d2dd68a78aa67cd6c580535302212abe330aed3",
+ "results": [
+  {
+   "phase": "journal",
+   "cases": [],
+   "instrumentation_complete": false,
+   "process_crashed": false,
+   "wall_seconds": 805.4
+  }
+ ]
+}

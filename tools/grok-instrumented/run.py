@@ -70,23 +70,37 @@ class Bench:
         self.adb("install", "-t", self.a.test_apk, timeout=900)
         return {os.path.basename(p): hashlib.sha256(open(p, "rb").read()).hexdigest() for p in (self.a.app_apk, self.a.test_apk)}
 
-    def instrument(self, label, cls, extra=(), timeout=1800, background=False):
-        cmd = [self.a.adb, "-s", self.a.serial, "shell", "am", "instrument", "-w", "-r",
-               "-e", "class", PKG + cls, *extra, RUNNER]
-        log = open(os.path.join(self.out, f"{label}.instrument.txt"), "w")
-        p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, text=True)
-        if background:
-            return p, log
-        return self.collect(label, p, log, timeout)
+    def instrument(self, label, cls, extra=(), timeout=3600, background=False):
+        """Lance `am instrument` détaché SUR l'appareil (sortie dans /data/local/tmp).
 
-    def collect(self, label, p, log, timeout):
-        started = time.time()
-        try:
-            p.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            p.kill(); p.wait()
-        log.close()
-        text = open(log.name).read()
+        Sous TCG, une connexion adb peut tomber pendant un long cas (redémarrage d'adbd, hôte
+        chargé) ; l'instrumentation continue alors sans rapport. La sortie sur l'appareil reste
+        la source et les identités start/finish de TestRunner (logcat) sont conservées à côté.
+        """
+        remote = f"/data/local/tmp/grok-{label}.txt"
+        args = " ".join(["-e", "class", PKG + cls, *extra])
+        self.sh(f"rm -f {remote}; logcat -c", check=False)
+        self.sh(f"setsid nohup sh -c 'am instrument -w -r {args} {RUNNER} > {remote} 2>&1' >/dev/null 2>&1 < /dev/null &")
+        handle = {"label": label, "remote": remote, "started": time.time()}
+        return handle if background else self.collect(handle, timeout)
+
+    def finished(self, handle):
+        text = self.sh(f"cat {handle['remote']}", check=False)
+        return ("INSTRUMENTATION_CODE:" in text or "INSTRUMENTATION_FAILED" in text), text
+
+    def collect(self, handle, timeout):
+        label, end = handle["label"], handle["started"] + timeout
+        done, text = self.finished(handle)
+        while not done and time.time() < end:
+            time.sleep(15)
+            try:
+                done, text = self.finished(handle)
+            except Exception:
+                done = False  # adb momentanément indisponible : réessayer jusqu'au délai
+        open(os.path.join(self.out, f"{label}.instrument.txt"), "w").write(text)
+        runner = self.sh("logcat -d -s TestRunner:I", check=False)
+        open(os.path.join(self.out, f"{label}.testrunner.txt"), "w").write(
+            "\n".join(l for l in runner.splitlines() if re.search(r"(run started|started:|finished:|failed:|ignored:|assumption failed:|run finished)", l)))
         cases, cur = [], {}
         for line in text.splitlines():
             m = re.match(r"INSTRUMENTATION_STATUS: (class|test)=(.*)", line)
@@ -94,16 +108,13 @@ class Bench:
                 cur[m.group(1)] = m.group(2)
             m = re.match(r"INSTRUMENTATION_STATUS_CODE: (-?\d+)", line)
             if m and cur.get("test"):
-                code = m.group(1)
-                if code == "1":
-                    cur["_start"] = time.time()
-                else:
-                    cases.append({"class": cur.get("class"), "test": cur["test"], "status": STATUS.get(code, code)})
-                    cur = {}
-        crashed = "Process crashed" in text or "INSTRUMENTATION_RESULT: shortMsg=Process crashed" in text
-        complete = "INSTRUMENTATION_CODE: -1" in text and not crashed
+                if m.group(1) != "1":
+                    cases.append({"class": cur.get("class"), "test": cur["test"], "status": STATUS.get(m.group(1), m.group(1))})
+                cur = {}
+        crashed = "Process crashed" in text
+        complete = done and "INSTRUMENTATION_CODE: -1" in text and not crashed
         r = {"phase": label, "cases": cases, "instrumentation_complete": complete, "process_crashed": crashed,
-             "wall_seconds": round(time.time() - started, 1)}
+             "timed_out": not done, "wall_seconds": round(time.time() - handle["started"], 1)}
         self.results.append(r)
         self.save()
         print(json.dumps(r, ensure_ascii=False))
@@ -120,9 +131,9 @@ class Bench:
 
     def death(self, label, how):
         self.grant()
-        p, log = self.instrument(label + "-writer", "OutdoorProcessDeathDeviceTest#writer", ["-e", "grokPhase", "writer"], background=True)
-        end, marker = time.time() + 900, ""
-        while time.time() < end and p.poll() is None:
+        h = self.instrument(label + "-writer", "OutdoorProcessDeathDeviceTest#writer", ["-e", "grokPhase", "writer"], background=True)
+        end, marker = time.time() + 1800, ""
+        while time.time() < end and not self.finished(h)[0]:
             time.sleep(5)
             text = self.run_as("cat files/grok-process-death.marker")
             if re.match(r"^\d+ \S+ \d+$", text):
@@ -140,17 +151,14 @@ class Bench:
             event["writer_pid_alive_after"] = bool(self.sh(f"ps -A -o PID | grep -w {pid} || true", check=False))
             time.sleep(20)  # laisse au système le temps d'un éventuel redémarrage (attendu : aucun)
             event["service_after"] = "ServiceRecord{" in self.sh(f"dumpsys activity services {APP}", check=False)
-        try:
-            p.wait(timeout=120)
-        except subprocess.TimeoutExpired:
-            p.kill()
-        log.close()
-        event["writer_output_tail"] = open(log.name).read()[-400:]
+        time.sleep(15)
+        writer_text = self.finished(h)[1]
+        open(os.path.join(self.out, f"{label}-writer.instrument.txt"), "w").write(writer_text)
+        event["writer_crash_reported"] = "Process crashed" in writer_text
         self.results.append({"phase": label + "-host", "event": event}); self.save()
         print(json.dumps(event, ensure_ascii=False))
         if pid:
-            self.collect(label + "-reader", *self.instrument(label + "-reader", "OutdoorProcessDeathDeviceTest#reader",
-                                                               ["-e", "grokPhase", "reader"], background=True), 1200)
+            self.instrument(label + "-reader", "OutdoorProcessDeathDeviceTest#reader", ["-e", "grokPhase", "reader"])
 
     def save(self):
         with open(os.path.join(self.out, "results.json.tmp"), "w") as f:
@@ -177,6 +185,9 @@ def main():
     b.env = b.environment()
     for k in ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]:
         b.sh(f"settings put global {k} 0")
+    # Banc TCG : la pile Bluetooth AOSP boucle au demarrage et sature l'invite ; elle est coupee et
+    # consignee. Cela ne valide ni Bluetooth ni une politique Samsung ; le produit ne touche a rien.
+    b.env["bluetooth_disabled_by_bench"] = "Success" in b.sh("cmd bluetooth_manager disable", check=False)
     b.sh("svc power stayon true", check=False); b.sh("input keyevent KEYCODE_WAKEUP", check=False); b.sh("wm dismiss-keyguard", check=False)
     b.apks = None if a.no_install else b.install()
     b.save()

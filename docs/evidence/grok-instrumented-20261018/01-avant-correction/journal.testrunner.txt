@@ -1,0 +1,16 @@
+10-18 12:01:46.327  3025  3158 I TestRunner: run started: 6 tests
+10-18 12:01:46.442  3025  3158 I TestRunner: started: restoreNeverReplacesAnExistingDifferentIdentityOnDevice(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:14:26.199  3025  3158 I TestRunner: finished: restoreNeverReplacesAnExistingDifferentIdentityOnDevice(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:14:26.241  3025  3158 I TestRunner: started: corruptedCiphertextFailsClosedAndNeverRewritesTheFile(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:14:27.600  3025  3158 I TestRunner: finished: corruptedCiphertextFailsClosedAndNeverRewritesTheFile(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:14:27.797  3025  3158 I TestRunner: started: lostKeystoreKeyFailsClosedWithoutOverwritingOrInventingFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:14:49.408  3025  3158 I TestRunner: finished: lostKeystoreKeyFailsClosedWithoutOverwritingOrInventingFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:14:49.426  3025  3158 I TestRunner: started: framesSurviveNewInstancesWithTheRealAndroidKeystoreAndStayCiphered(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:15:17.668  3025  3158 I TestRunner: finished: framesSurviveNewInstancesWithTheRealAndroidKeystoreAndStayCiphered(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:15:17.689  3025  3158 I TestRunner: started: portableBackupRestoresIntoAppPrivateStorageUnderAppSelinux(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:18:49.157  3025  3158 E TestRunner: failed: portableBackupRestoresIntoAppPrivateStorageUnderAppSelinux(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:18:49.210  3025  3158 E TestRunner: java.lang.AssertionError: restauration refusée sur stockage Android : java.nio.file.AccessDeniedException
+10-18 12:18:49.274  3025  3158 I TestRunner: finished: portableBackupRestoresIntoAppPrivateStorageUnderAppSelinux(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:18:49.287  3025  3158 I TestRunner: started: tornFinalFrameOnDeviceStorageIsDroppedThenOverwrittenWithoutLosingCommittedFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:18:50.612  3025  3158 I TestRunner: finished: tornFinalFrameOnDeviceStorageIsDroppedThenOverwrittenWithoutLosingCommittedFrames(com.programmesport.adaptive.OutdoorJournalDeviceTest)
+10-18 12:18:50.645  3025  3158 I TestRunner: run finished: 6 tests, 1 failed, 0 ignored
