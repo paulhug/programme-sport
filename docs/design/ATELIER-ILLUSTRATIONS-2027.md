@@ -96,7 +96,10 @@ sur les hanches (hip thrust) et entre dans son rayon de collision.
 prise. Quand la prise fait l'exercice (curl en pronation, tractions en supination), la spec la déclare : une loupe agrandit
 la main proche autour de la barre, dans la même orientation que la figure, reliée à la main par un trait. En pronation,
 on voit la main côté auriculaire (dos de la main, jointure) ; en supination, côté pouce (le pouce referme la prise).
-`supinated` s'applique alors à toutes les images. La loupe se place dans le vide le plus proche de la main ; elle n'est
+`supinated` s'applique alors à toutes les images.
+
+**Objet devant le bras** (`inFront`, liste d'images) : une kettlebell au rack ou au-dessus de la tête repose sur la face
+externe de l'avant-bras ; elle est alors dessinée devant le bras proche, en légère transparence (sinon derrière le corps). La loupe se place dans le vide le plus proche de la main ; elle n'est
 pas dessinée en vignette. Sans `grip`, rien ne change.
 
 **Supports** (`supports`) :

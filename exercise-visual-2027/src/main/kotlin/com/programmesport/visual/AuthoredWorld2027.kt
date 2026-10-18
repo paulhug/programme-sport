@@ -51,6 +51,11 @@ data class HeldSpec(
     val pendulum: Boolean = false,
     /** Barre protégée (manchon de mousse, extension de hanche) : dessinée autour de la barre. */
     val pad: Boolean = false,
+    /**
+     * Images où l'objet passe devant le bras proche : kettlebell au rack ou au-dessus de la tête, la boule sur la face
+     * externe de l'avant-bras (sinon dessinée derrière le corps, l'avant-bras paraissait passer devant elle).
+     */
+    val inFront: List<Int> = emptyList(),
 )
 
 /** Ce qui porte le corps, en plus du sol et du mur. */
@@ -115,7 +120,9 @@ data class HeldPlacement(val kind: String, val center: Vec, val angle: Float, va
                          /** Posé au sol dans cette image : il ne pèse pas sur le corps. */
                          val resting: Boolean = false,
                          /** Manchon de mousse autour de la barre. */
-                         val pad: Boolean = false) {
+                         val pad: Boolean = false,
+                         /** Dessiné devant le corps à cette image ([HeldSpec.inFront]). */
+                         val inFront: Boolean = false) {
     val radius get() = AuthoredWorld2027.radius(kind, grip, angle)
 }
 
@@ -233,7 +240,7 @@ object AuthoredWorld2027 {
                     val g = grip(p, s)
                     when (h.kind) {
                         // Kettlebell : la boule prolonge l'axe de la main (au bout du bras en élan), ou pend à la verticale.
-                        "kettlebell" -> HeldPlacement(h.kind, g + Vec.dir(handAxis(s)) * KB_REACH, handAxis(s), s == Near.FAR, h.grip, resting)
+                        "kettlebell" -> HeldPlacement(h.kind, g + Vec.dir(handAxis(s)) * KB_REACH, handAxis(s), s == Near.FAR, h.grip, resting, inFront = frame in h.inFront)
                         // Haltère en prise neutre : manche perpendiculaire à l'axe de la main, dans le plan du profil.
                         "dumbbell" -> HeldPlacement(h.kind, g, handAxis(s) + deg(90f), s == Near.FAR, h.grip, resting)
                         else -> HeldPlacement(h.kind, g, 0f, s == Near.FAR, h.grip, resting)

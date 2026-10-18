@@ -38,9 +38,14 @@ object EquipmentKit2027 {
             } else Equipment2027.barbellFar(h.center, c, alpha, ops)
             "ez_bar" -> smallBar(h.center, front, c, alpha, ops)
             "dumbbell" -> if (front == !h.far) dumbbell(h, c, if (h.far) alpha * 0.8f else alpha, ops)
-            "kettlebell" -> if (!front) kettlebell(h, c, alpha, ops)
+            "kettlebell" -> if (!front && !h.inFront) kettlebell(h, c, alpha, ops)
             "medball" -> if (front) medball(h.center, h.radius, c, alpha, ops)
         }
+    }
+
+    /** Ce qui passe devant tout le corps, bras proche compris (kettlebell sur la face externe de l'avant-bras). */
+    fun over(h: HeldPlacement, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) {
+        if (h.inFront && h.kind == "kettlebell") kettlebell(h, c, alpha * 0.8f, ops)
     }
 
     /** Barre courte à petits disques (≈ 30 cm) : même logique que la barre olympique, disque proche transparent. */

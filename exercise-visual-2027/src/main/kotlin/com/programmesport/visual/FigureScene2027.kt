@@ -105,11 +105,13 @@ object FigureScene2027 {
             } else painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = ghostAlpha, ghost = true, fibers = false), ops) {
                 heldOf(0).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
             }
+            heldOf(0).forEach { EquipmentKit2027.over(it, colors, ghostAlpha * 0.8f, ops) }
         }
         heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = 1f, ops = ops) }
         painter.paint(focusPose, resolved, FigureStyle(fibers = !thumbnail, innerEdges = !thumbnail), ops) {
             heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = 1f, ops = ops, head = focusPose.headPivot + Vec.dir(focusPose.head) * 50f) }
         }
+        heldOf(focusIndex).forEach { EquipmentKit2027.over(it, colors, 1f, ops) }
         world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focusIndex)) }
         machineSpec?.let { MachineKit2027.draw(world.machine, it, focusIndex, front = true, c = colors, ops = ops) }
         loupe?.let { GripInset2027.draw(focusPose, it, world.grip!!, palette, colors, ops) }
