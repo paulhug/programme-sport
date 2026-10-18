@@ -6,7 +6,8 @@ Heures en Europe/Paris (CEST). Commandes : `./gradlew … --dependency-verificat
 - `:outdoor-follow:test` : 52/52, dont `SingleDeclarationTest`.
 - `:app-ui:testDebugUnitTest` ciblé (18:51) : `OutdoorGuidanceChainTest` 4/4, `OutdoorGuidancePanelTest` 1/1, `OutdoorRoadbookStoreTest` 3/3.
 - Ciblé (18:30) : `OutdoorRoute2027JourneyTest` 13/13, `V2InteractionsTest` 2/2.
-- `OutdoorGuidanceGpxTest` 2/2 (19:13) : un tracé importé par le vrai `GpxImport` est suivi (ON_ROUTE, manœuvre annoncée une fois, `resume.json` sans coordonnées) ; un GPX à 2 `trkseg` garde 2 segments et le guidage annonce `LEG_GAP` (« Tronçon non relié »), sans raccord inventé.
+- `OutdoorGuidanceGpxTest` 2/2 (19:07) : un tracé importé par le vrai `GpxImport` est suivi (ON_ROUTE, manœuvre annoncée une fois, `resume.json` sans coordonnées) ; un GPX à 2 `trkseg` garde 2 segments et le guidage annonce `LEG_GAP` (« Tronçon non relié »), sans raccord inventé.
+- `OutdoorRoadbookRouteDeletionTest` 1/1 (19:15) : un parcours relu en JSON garde sa clé de géométrie et son roadbook ; `AppModel.delete("route", id)` efface le roadbook chiffré de ce parcours.
 - `:app-ui:compileDebugAndroidTestKotlin` : OK, avertissements seulement.
 - Non-régression large (9c2d25af, 18:00–18:13) :
   - `:engine-core:test` : 1313 tests, 2 échecs ;

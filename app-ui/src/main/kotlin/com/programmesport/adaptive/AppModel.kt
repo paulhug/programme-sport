@@ -408,6 +408,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun delete(kind: String, id: String) = run {
         repo.delete(kind, id)
+        // Parcours retiré : son roadbook déclaré (coordonnées comprises) est effacé de l'appareil.
+        if (kind == "route") (getApplication<Application>() as? SportApplication)?.outdoorGuidance?.forgetStored(id)
         message.value = "Supprimé de l’affichage ; correction conservée dans le journal"
     }
 

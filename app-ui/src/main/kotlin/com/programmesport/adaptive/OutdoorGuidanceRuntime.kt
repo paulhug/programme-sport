@@ -156,6 +156,9 @@ class OutdoorGuidanceRuntime(
         return removed
     }
 
+    /** Parcours supprimé : efface son roadbook conservé. Un guidage actif garde son roadbook en mémoire jusqu'à l'arrêt. */
+    @Synchronized fun forgetStored(routeId: String): Boolean = runCatching { roadbooks?.delete(routeId) ?: false }.getOrDefault(false)
+
     private fun keep(route: RunningRoute, b: Roadbook) {
         runCatching { roadbooks?.save(route.id, b) }.onFailure { mutable.value = mutable.value.copy(message = "Roadbook non conservé sur l’appareil ; il reste actif pour cette sortie.") }
     }

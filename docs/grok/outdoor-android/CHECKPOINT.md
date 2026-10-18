@@ -35,5 +35,5 @@ Voir `docs/evidence/grok/outdoor-android-2027/RECU.md`. Résumé :
 1. Mettre à jour la description de la PR #102 (`/workspace/q99/oa/pr102.md`).
 2. Domaines restants de l'inventaire, tous P (déjà dans le produit) :
    - FAIT (OutdoorGuidanceGpxTest 2/2) : guidage sur tracé GPX importé, segments non raccordés ;
-   - vérifier le guidage sur un itinéraire conservé hors ligne (relu depuis le dépôt local) ;
+   - FAIT : un parcours conservé est relu avec la même clé ; le retirer efface son roadbook (`AppModel.delete`, `forgetStored`) ;
    - la phase `service` du banc avec le guidage (même position via le fournisseur de test).
