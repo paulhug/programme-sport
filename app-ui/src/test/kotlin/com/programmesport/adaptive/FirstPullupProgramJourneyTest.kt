@@ -84,10 +84,31 @@ class FirstPullupProgramJourneyTest {
         val id = vm.state.value.live!!.id
         val plan = vm.state.value.live!!.plan
         // Séries synthétiques explicitement déclarées via le vrai runtime ; aucune durée d'attente inventée.
+        // GK-107-03 — INSTRUMENTATION (diagnostic) : état et révision avant l'action, commande envoyée, décision du
+        // runtime (compteurs command_*), retour onSaved et publication de l'état suivant dans vm.state.
+        var sequence = 0
+        fun rev(x: Session?) = x?.let { SessionRevision.of(it).take(12) } ?: "-"
+        fun log(line: String) = println("GK10703 t=${System.nanoTime() / 1_000_000} $line")
+        fun decisions() = vm.activeSession.runtime.diagnostics.snapshot().filterKeys { it.startsWith("command_") }
         fun act(kind: ActionKind, result: SetResult? = null) {
+            val n = ++sequence
+            val ui = vm.state.value.live
+            val durable = compose.repositoryFixture { vm.repo.activeSession() }
+            log("#$n AVANT $kind ui.rev=${rev(ui)} ui.stage=${ui?.stage} ui.current=${ui?.current} ui.actual=${ui?.actual?.size} " +
+                "durable.rev=${rev(durable)} durable.stage=${durable?.stage} durable.actual=${durable?.actual?.size} busy=${vm.busy.value}")
+            val before = decisions()
             var committed = false
-            compose.runOnIdle { vm.action(kind, result, onSaved = { committed = true }) }
-            compose.awaitOrDump("engagement de $kind") { committed && !vm.busy.value }
+            compose.runOnIdle {
+                vm.message.value = null
+                log("#$n ENVOI $kind expectedRevision=${rev(vm.state.value.live)} result=${result?.id}")
+                vm.action(kind, result, onSaved = { committed = true; log("#$n ONSAVED $kind") })
+            }
+            compose.awaitOrDump("engagement de $kind") { (committed || vm.message.value != null) && !vm.busy.value }
+            val after = decisions()
+            log("#$n DECISION $kind ${after.filter { (k, v) -> before[k] != v }} message=${vm.message.value}")
+            assertTrue("#$n $kind non engagée : ${after.filter { (k, v) -> before[k] != v }} ${vm.message.value}", committed)
+            val head = compose.repositoryFixture { vm.repo.activeSession() }
+            log("#$n PUBLICATION ui.rev=${rev(vm.state.value.live)} durable.rev=${rev(head)} publiée=${rev(vm.state.value.live) == rev(head)}")
         }
         plan.steps.forEach { step -> repeat(step.sets) { index ->
             val base = com.programmesport.experience.training.SetDraft.seed(step, index + 1, null)
