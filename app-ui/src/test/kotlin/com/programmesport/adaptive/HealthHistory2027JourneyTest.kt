@@ -147,4 +147,37 @@ class HealthHistory2027JourneyTest {
         val chart = compose.onNodeWithTag("health-history-chart").fetchSemanticsNode().boundsInRoot
         assertTrue("aucune graduation sous le graphique", ticks.all { it.bottom <= chart.bottom + 0.5f })
     }
+
+    /**
+     * CV-SANTE-5 : juin à août 2026 pas encore relus par Samsung Health direct. Le mois lu dit pourquoi il est vide, la
+     * légende dit ce qu'est le contour, et « Rattraper cette période » ouvre le bloc du canal. CV-SANTE-11 : une panne
+     * de lecture propose de réessayer sans parler d'archive modifiée.
+     */
+    @Test fun aPeriodNotYetReadSaysSoAndOpensTheChannelBlock() {
+        val months = (1..10).filter { it !in 6..9 }.map { m -> LocalDate.of(2026, m, 1).let { d -> b("samsung", d, d.plusMonths(1).minusDays(1), 25, 58) } }
+        val pending = UnreadSpan(BackfillChannel.SAMSUNG_DIRECT, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 8, 31), UnreadKind.PENDING)
+        val opened = mutableListOf<BackfillChannel>()
+        var read by mutableStateOf<HistoryRead>(HistoryRead.Ready(months))
+        var retried = 0
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                val scene = HealthHistory.scene(HistoryInputs("resting_heart_rate", "bpm", "FC au repos", LocalDate.of(2026, 1, 1), today,
+                    HistoryResolution.MONTH, read, null, today, zone, unread = listOf(pending), channels = mapOf("samsung" to BackfillChannel.SAMSUNG_DIRECT)))
+                HealthHistory2027(scene, 7, {}, {}, {}, {}, {}, {}, { retried++ }, {}, onCatchUp = { opened += it })
+            }
+        }
+        assertUnder("health-history-detail", "Août 2026 : pas encore relu depuis Samsung Health direct (rattrapage en cours)")
+        compose.onNodeWithTag("health-history-open").assertDoesNotExist()
+        compose.onNodeWithTag("health-history-legend").assertTextContains("Contour pointillé : période pas encore relue.", substring = true)
+        compose.onNodeWithTag("health-history-coverage").assertTextContains("Mesures sur 6 mois des 10 de la période · 3 mois pas encore relus", substring = true)
+        assertUnder("health-history-unread", "Du 1 juin au 31 août 2026 : pas encore relu depuis Samsung Health direct (rattrapage en cours).")
+        compose.onNodeWithTag("health-history-catch-up").assertTextEquals("Rattraper cette période").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(listOf(BackfillChannel.SAMSUNG_DIRECT), opened)
+        read = HistoryRead.Failed
+        compose.waitForIdle()
+        assertUnder("health-history-status", "Lecture impossible : l'archive locale n'a pas pu être lue. Rien n'a été effacé.")
+        compose.onNodeWithText("a changé", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("health-history-retry").performClick()
+        assertEquals(1, retried)
+    }
 }

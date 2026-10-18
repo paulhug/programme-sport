@@ -157,4 +157,89 @@ class HealthHistoryTest {
         val sept = s.columns.single { it.labelFr == "sept" }.compareFr!!
         assertTrue(sept, sept.startsWith("Écart avec août 2026 : +") && sept.endsWith("(30 et 31 jours vérifiés)."))
     }
+
+    // ---------------------------------------------------------------- Rattrapage et pannes (convergence du 18 octobre 2026)
+
+    /**
+     * CV-SANTE-5 : 60 mois, 41 avec des mesures ; juin à août 2026 pas encore relus par Samsung Health direct. Avant :
+     * « août 2026 : aucune mesure de cette source », pour une période que le rattrapage n'avait pas encore lue.
+     */
+    @Test fun aPeriodNotYetReadIsSaidSoAndOffersToCatchUp() {
+        val start = LocalDate.of(2021, 11, 1)
+        val months = (0 until 41).map { k -> start.plusMonths(k.toLong()).let { m ->
+            bucket("resting_heart_rate", "bpm", "samsung", m, m.plusMonths(1).minusDays(1), 30, 58, 52, 66) } }
+        val pending = UnreadSpan(BackfillChannel.SAMSUNG_DIRECT, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 8, 31), UnreadKind.PENDING)
+        val s = HealthHistory.scene(input(HistoryRead.Ready(months), from = start, resolution = HistoryResolution.MONTH)
+            .copy(unread = listOf(pending), channels = mapOf("samsung" to BackfillChannel.SAMSUNG_DIRECT)))
+        assertEquals(60, s.columns.size)
+        val august = s.columns.single { it.from == LocalDate.of(2026, 8, 1) }
+        assertEquals("Août 2026 : pas encore relu depuis Samsung Health direct (rattrapage en cours)", august.detailFr)
+        assertEquals(UnreadKind.PENDING, august.unread)
+        assertNull("ni plage, ni moyenne, ni tiret de vide lu : un contour", august.mid)
+        assertNull(august.drill)
+        // Un mois lu et vide reste un vide dit.
+        val september = s.columns.single { it.from == LocalDate.of(2026, 9, 1) }
+        assertEquals("Septembre 2026 : aucune mesure de cette source", september.detailFr)
+        assertNull(september.unread)
+        assertTrue(s.coverageFr!!, s.coverageFr!!.startsWith("Mesures sur 41 mois des 60 de la période · 3 mois pas encore relus · 1230 mesures"))
+        assertEquals(listOf("Du 1 juin au 31 août 2026 : pas encore relu depuis Samsung Health direct (rattrapage en cours)"), s.unreadFr)
+        assertEquals(BackfillChannel.SAMSUNG_DIRECT, s.catchUp)
+        assertEquals("Rattraper cette période", s.catchUpFr)
+        // Une source sans canal de rattrapage (fichier importé), ou un autre canal : les plages ne la concernent pas.
+        val file = HealthHistory.scene(input(HistoryRead.Ready(months), from = start, resolution = HistoryResolution.MONTH)
+            .copy(unread = listOf(pending)))
+        assertEquals("Août 2026 : aucune mesure de cette source", file.columns.single { it.from == LocalDate.of(2026, 8, 1) }.detailFr)
+        assertNull(file.catchUp)
+        val other = HealthHistory.scene(input(HistoryRead.Ready(months), from = start, resolution = HistoryResolution.MONTH)
+            .copy(unread = listOf(pending.copy(channel = BackfillChannel.HEALTH_CONNECT)), channels = mapOf("samsung" to BackfillChannel.SAMSUNG_DIRECT)))
+        assertTrue(other.columns.none { it.unread != null })
+        assertTrue(other.unreadFr.isEmpty())
+    }
+
+    /** CV-SANTE-5 : avant l'autorisation d'historique, Health Connect ne donne rien ; c'est dit, sans rattrapage proposé. */
+    @Test fun daysBeforeTheHistoryPermissionAreNotReadableWithoutIt() {
+        val hc = listOf(
+            bucket("resting_heart_rate", "bpm", "hc", LocalDate.of(2026, 9, 18), LocalDate.of(2026, 9, 30), 13, 57, 52, 63),
+            bucket("resting_heart_rate", "bpm", "hc", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 11), 11, 56, 51, 61),
+        )
+        val locked = UnreadSpan(BackfillChannel.HEALTH_CONNECT, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 9, 17), UnreadKind.NOT_AUTHORIZED)
+        val s = HealthHistory.scene(input(HistoryRead.Ready(hc), from = LocalDate.of(2026, 1, 1), resolution = HistoryResolution.MONTH)
+            .copy(unread = listOf(locked), channels = mapOf("hc" to BackfillChannel.HEALTH_CONNECT)))
+        assertEquals("Janvier 2026 : non lisible sans l'autorisation d'historique Health Connect", s.columns.first().detailFr)
+        assertEquals(UnreadKind.NOT_AUTHORIZED, s.columns.first().unread)
+        assertEquals(listOf("Avant le 18 septembre 2026 : non lisible sans l'autorisation d'historique Health Connect"), s.unreadFr)
+        assertTrue(s.coverageFr!!, s.coverageFr!!.startsWith("Mesures sur 2 mois des 10 de la période · 8 mois non lisibles"))
+        assertNull("une autorisation ne se rattrape pas", s.catchUp)
+        assertNull(s.catchUpFr)
+        // À l'échelle des années, l'accord suit : « 1 année pas encore relue ».
+        val years = HealthHistory.scene(input(HistoryRead.Ready(yearly)).copy(
+            unread = listOf(UnreadSpan(BackfillChannel.SAMSUNG_DIRECT, LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), UnreadKind.PENDING)),
+            channels = mapOf("samsung" to BackfillChannel.SAMSUNG_DIRECT)))
+        assertTrue(years.coverageFr!!, years.coverageFr!!.startsWith("Mesures sur 5 années des 6 de la période · 1 année pas encore relue · "))
+    }
+
+    /** CV-SANTE-5 : rien de reçu, mais une partie pas encore relue : pas de « aucune mesure » définitif. */
+    @Test fun nothingReceivedYetWhileAPeriodIsPendingIsNotAnEmptyHistory() {
+        val pending = UnreadSpan(BackfillChannel.SAMSUNG_DIRECT, LocalDate.of(2026, 7, 24), LocalDate.of(2026, 8, 20), UnreadKind.PENDING)
+        val s = HealthHistory.scene(input(HistoryRead.Ready(emptyList()), from = LocalDate.of(2026, 7, 1), resolution = HistoryResolution.MONTH)
+            .copy(unread = listOf(pending)))
+        assertEquals("Aucune mesure reçue pour l'instant : une partie de la période n'est pas encore relue.", s.statusFr)
+        assertEquals(listOf("Du 24 juillet au 20 août 2026 : pas encore relu depuis Samsung Health direct (rattrapage en cours)"), s.unreadFr)
+        assertEquals(BackfillChannel.SAMSUNG_DIRECT, s.catchUp)
+        assertFalse(s.statusFr!!.contains("aucune mesure de cette donnée", ignoreCase = true))
+        val outside = HealthHistory.scene(input(HistoryRead.Ready(emptyList()), from = LocalDate.of(2026, 9, 1), resolution = HistoryResolution.MONTH)
+            .copy(unread = listOf(pending)))
+        assertTrue("une plage hors de la vue ne change rien", outside.statusFr!!.contains("Ce n'est pas une valeur nulle : rien n'a été reçu"))
+        assertNull(outside.catchUp)
+    }
+
+    /** CV-SANTE-11 : une panne de lecture n'est pas « l'archive a changé » ; rien n'est effacé, on peut réessayer. */
+    @Test fun aReadFailureIsNotAnArchiveThatChanged() {
+        val failed = HealthHistory.scene(input(HistoryRead.Failed))
+        assertEquals("Lecture impossible : l'archive locale n'a pas pu être lue. Rien n'a été effacé.", failed.statusFr)
+        assertTrue(failed.retry)
+        assertFalse(failed.statusFr!!.contains("a changé"))
+        assertTrue(failed.columns.isEmpty())
+        assertTrue(HealthHistory.scene(input(HistoryRead.Refused)).statusFr!!.contains("l'archive a changé pendant la lecture"))
+    }
 }

@@ -612,7 +612,8 @@ private fun SanteHome(env: SanteEnv) {
             s?.lastMeasureFr?.let { SanteNote(it) }
         }
         // Synchronisation : une ligne quand tout va bien, la carte avec ses faits quand il faut agir ou comprendre.
-        env.syncGlance?.let { g -> if (settled.isEmpty()) HealthSyncGlance2027(g, env.sources,
+        // « Health Connect non connecté » ne coiffe pas des données Samsung Health direct (CV-SANTE-6, `onHome`).
+        env.syncGlance?.takeIf { it.onHome }?.let { g -> if (settled.isEmpty()) HealthSyncGlance2027(g, env.sources,
             compact = g.tone in setOf(com.programmesport.experience.health.SyncTone.OK, com.programmesport.experience.health.SyncTone.BUSY,
                 com.programmesport.experience.health.SyncTone.OFF)) }
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
