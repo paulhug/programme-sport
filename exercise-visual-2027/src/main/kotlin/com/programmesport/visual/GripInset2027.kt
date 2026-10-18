@@ -80,10 +80,13 @@ object GripInset2027 {
         fun map(ps: List<Vec>) = ps.map { center + (axis * (it.x - VIEW.x) + down * (it.y - VIEW.y)) * ZOOM }
         val bar = map(listOf(Vec(0f, 0f))).first()
         val disc = Smooth.circle(center, R)
-        // Repère sur la main, trait de rappel, fond de la loupe.
+        // Repère sur la main et trait de rappel, sur un liseré de la couleur du fond : sur le disque de la barre, un trait
+        // seul se lisait comme un rayon du disque (relecture de la loupe).
         val dir = (center - hand).let { it * (1f / it.length) }
-        ops += DrawOp.StrokePath(Smooth.circle(hand, MARK_R), palette.edge, 1.3f, 0.6f)
-        ops += DrawOp.StrokePath(VectorPath.of(listOf((hand + dir * MARK_R).let { PathCommand.MoveTo(it.x, it.y) }, (center - dir * R).let { PathCommand.LineTo(it.x, it.y) })), palette.edge, 1.3f, 0.6f)
+        val mark = Smooth.circle(hand, MARK_R)
+        val lead = VectorPath.of(listOf((hand + dir * MARK_R).let { PathCommand.MoveTo(it.x, it.y) }, (center - dir * R).let { PathCommand.LineTo(it.x, it.y) }))
+        listOf(mark, lead).forEach { ops += DrawOp.StrokePath(it, palette.background, 5f, 0.9f) }
+        listOf(mark, lead).forEach { ops += DrawOp.StrokePath(it, palette.edge, 1.8f, 0.9f) }
         ops += DrawOp.FillPath(disc, Fill.Solid(palette.background))
         // Main (et pouce en supination), puis le bout de la barre qui traverse le poing.
         val skin = palette.skin
@@ -92,7 +95,7 @@ object GripInset2027 {
             val b = path.bounds
             ops += DrawOp.FillPath(path, Fill.Radial(b.center.x - 0.1f * b.width, b.top + 0.3f * b.height, maxOf(b.width, b.height) * 0.8f,
                 listOf(0f to skin.light, 0.55f to skin.base, 1f to skin.shadow)), clip = disc)
-            Smooth.lines(details.map(::map))?.let { ops += DrawOp.StrokePath(it, palette.edge, 1.5f, 0.62f, clip = path) }
+            Smooth.lines(details.map(::map))?.let { ops += DrawOp.StrokePath(it, palette.edge, 2f, 0.72f, clip = path) }
             ops += DrawOp.StrokePath(path, palette.edge, 1.5f, 0.75f, clip = disc)
         }
         part(HAND, HAND_DETAILS)

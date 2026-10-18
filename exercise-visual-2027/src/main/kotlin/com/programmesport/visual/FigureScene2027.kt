@@ -49,6 +49,8 @@ object FigureScene2027 {
             l = minOf(l, drawn.minOf { it.left } - 24f); r = maxOf(r, drawn.maxOf { it.right } + 24f)
         }
         wallX?.let { r = maxOf(r, it + 60f) }
+        // Cadre du corps seul, commun à toutes les étapes (placement de la loupe).
+        val base = Triple(l, t, r)
         // Le matériel (atelier L-CL-24) entre dans le cadre : objets tenus de l'image montrée et du fantôme, supports.
         val shownHeld = listOfNotNull(world.held.getOrNull(focus.coerceIn(poses.indices)), world.held.getOrNull(0).takeIf { !thumbnail && focus != 0 }).flatten()
         val gear = shownHeld.flatMap { EquipmentKit2027.extent(it) } + world.supports.flatMap { EquipmentKit2027.extent(it) }
@@ -58,15 +60,20 @@ object FigureScene2027 {
         // Barre fixe et anneaux pendent d'une traverse au haut du cadre.
         if (world.supports.any { it.kind == "rings" }) t = minOf(t, world.supports.filter { it.kind == "rings" }.mapNotNull { it.point?.y }.min() - 120f)
         val focusPose = poses[focus.coerceIn(poses.indices)]
-        // Loupe de prise : dans le vide le plus proche de la main (corps, fantôme, matériel évités), le cadre l'inclut.
-        val loupe = if (thumbnail || world.grip == null) null else {
-            val obstacles = (listOf(focusPose) + listOfNotNull(poses.first().takeIf { focus != 0 })).flatMap { p ->
+        // Loupe de prise, placée image par image dans le vide le plus proche de la main (corps, fantôme, matériel de cette
+        // image évités), indépendamment de l'étape montrée ; le cadre contient la loupe de chaque image : d'une étape à
+        // l'autre il ne change pas (sinon la barre semblait descendre quand on feuillette, relecture des tractions).
+        val loupes = if (thumbnail || world.grip == null) emptyList() else poses.indices.map { i ->
+            val ghost = poses.first().takeIf { i != 0 }
+            val boxes = (listOfNotNull(world.held.getOrNull(i), world.held.getOrNull(0).takeIf { i != 0 }).flatten().flatMap { EquipmentKit2027.extent(it) } +
+                world.supports.flatMap { EquipmentKit2027.extent(it) }).chunked(2).map { (a, z) -> listOf(Point(a.x, a.y), Point(z.x, a.y), Point(z.x, z.y), Point(a.x, z.y)) }
+            val obstacles = listOfNotNull(poses[i], ghost).flatMap { p ->
                 mutableListOf<DrawOp>().also { painter.paint(p, emptyMap(), FigureStyle(fibers = false), it) }.mapNotNull { (it as? DrawOp.FillPath)?.path?.polygons }.flatten()
-            } + (gear.chunked(2).map { (a, z) -> listOf(Point(a.x, a.y), Point(z.x, a.y), Point(z.x, z.y), Point(a.x, z.y)) })
-            GripInset2027.place(focusPose, obstacles, l, t, r, FLOOR_Y).also { c ->
-                l = minOf(l, c.x - GripInset2027.R - 16f); r = maxOf(r, c.x + GripInset2027.R + 16f); t = minOf(t, c.y - GripInset2027.R - 16f)
-            }
+            } + boxes
+            GripInset2027.place(poses[i], obstacles, base.first, base.second, base.third, FLOOR_Y)
         }
+        loupes.forEach { c -> l = minOf(l, c.x - GripInset2027.R - 16f); r = maxOf(r, c.x + GripInset2027.R + 16f); t = minOf(t, c.y - GripInset2027.R - 16f) }
+        val loupe = loupes.getOrNull(focus.coerceIn(poses.indices))
         val ops = mutableListOf<DrawOp>()
         BodyBounds.of(focusPose).let { fb -> ops += DrawOp.GroundShadow((fb.left + fb.right) / 2, FLOOR_Y + 2f, (fb.width / 2).coerceAtMost(330f), 10f, palette.shadow, 0.22f) }
         Equipment2027.floor(FLOOR_Y, l + 20f, r - 20f, colors, ops)
