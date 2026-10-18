@@ -139,6 +139,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             restored
         }
     }
+    suspend fun hasTrace(id:String):Boolean = io {store.metadata(id)!=null}
     suspend fun export(id: String): String = io {
         check(store.loadRecording(id)?.phase==RecorderPhase.STOPPED) { "Terminez la sortie avant l’export." }
         RecordedGpx.write(store.readJournal(id),store.readMarks(id))

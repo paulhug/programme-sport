@@ -1057,7 +1057,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                 csvExport.launch("programme-sport-${LocalDate.now()}.csv")
             }
         "activity" ->
-            ActivityForm(activity, state.activities, openTrace={id ->
+            ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;restoreSearch()}}}, openTrace={id ->
                 vm.run { (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
                     modal=null;showRoutes(null) }
             }, dismiss={ modal = null; restoreSearch() }) { a ->

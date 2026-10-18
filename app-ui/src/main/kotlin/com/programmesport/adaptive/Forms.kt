@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.heading
@@ -198,6 +199,8 @@ fun ActivityForm(
     history: List<Activity>,
     dismiss: () -> Unit,
     openTrace: ((String) -> Unit)? = null,
+    traceAvailable: Boolean? = null,
+    remove: (() -> Unit)? = null,
     save: (Activity) -> Unit,
 ) {
     var sport by rememberSaveable { mutableStateOf(old?.sport ?: "strength") }
@@ -212,16 +215,43 @@ fun ActivityForm(
     var context by rememberSaveable { mutableStateOf(old?.context ?: "normal") }
     var error by remember { mutableStateOf<String?>(null) }
     var candidate by remember { mutableStateOf<Activity?>(null) }
+    var removing by remember {mutableStateOf(false)}
     FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
         old?.sources?.firstOrNull {it.recordId?.startsWith("outdoor:")==true}?.let {source ->
             Empty("Source GPS conservée séparément. Corriger cette fiche ne modifie pas les positions enregistrées.")
-            Empty("Provenances : ${old.sources.joinToString {it.name}}")
+            Text(old.sources.map(OutdoorPresentation::source).distinct().joinToString(" · "),style=MaterialTheme.typography.bodySmall)
             Empty("La durée GPS va du départ à la fin, pauses incluses. Une durée ou une distance corrigée ici reste une déclaration distincte des mesures source.")
-            old.fieldSources.filterKeys {it in setOf("distanceM","duration")}.forEach {(field,provenance) ->
-                Empty("${if(field=="distanceM") "Distance" else "Durée"} : ${provenance.name}")
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                listOf("distanceM" to "Distance","duration" to "Durée","sport" to "Type").forEach {(field,label)->
+                    val present=when(field) {"distanceM"->old.distanceM!=null;"duration"->old.duration!=null;else->true}
+                    if(present) {
+                        val provenance=old.fieldSources[field]
+                        val value=if(field=="sport" && provenance?.origin!=Origin.MANUAL)"votre choix" else provenance?.let(OutdoorPresentation::source) ?: "source non précisée"
+                        Surface(shape=MaterialTheme.shapes.small,color=MaterialTheme.colorScheme.surfaceContainerHigh) {
+                            Text("$label · $value",Modifier.padding(6.dp),style=MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
             }
-            if(ActivityFacts.outdoorNeedsReview(old)) Empty("Mesures à relire ou trace non qualifiée : exclues des repères de progression et des références du Coach.")
-            openTrace?.let {open -> TextButton({open(source.recordId!!.removePrefix("outdoor:"))}) {Text("Consulter la trace source")}}
+            if(ActivityFacts.outdoorNeedsReview(old)) {Text("À relire",style=MaterialTheme.typography.labelLarge);Empty(OutdoorPresentation.REVIEW)}
+            val app=LocalContext.current.applicationContext as SportApplication
+            val id=source.recordId!!.removePrefix("outdoor:")
+            var traceError by remember(id) {mutableStateOf(false)}
+            val available by produceState<Boolean?>(traceAvailable,id,traceAvailable) {
+                traceError=false
+                try {value=traceAvailable ?: app.outdoorRecording.hasTrace(id)}
+                catch(c:kotlinx.coroutines.CancellationException) {throw c}
+                catch(_:Exception) {traceError=true}
+            }
+            when(available) {
+                true->openTrace?.let {open -> TextButton({open(id)}) {Text("Consulter la trace source")}}
+                false->Empty("Trace GPS supprimée de cet appareil")
+                null->Empty(if(traceError)"Lecture de la trace GPS non confirmée." else "Vérification de la trace GPS…")
+            }
+            if(remove!=null) {
+                TextButton({removing=true},Modifier.testTag("activity-outdoor-remove")) {Text("Retirer du journal sportif")}
+                Empty("La trace GPS reste sur l’appareil.")
+            }
         }
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
@@ -314,6 +344,7 @@ fun ActivityForm(
             }
         }
     }
+    if(removing) Confirm("Retirer du journal sportif ?","La trace GPS reste sur l’appareil. Cette activité sera retirée des calculs de progression et du Coach.","Retirer",{removing=false}) {remove?.invoke();removing=false}
     candidate?.let { a ->
         Confirm(
             "Activité proche détectée",

@@ -408,8 +408,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Retire un entraînement de l'historique affiché et des calculs, pas les objectifs. */
-    fun deleteWorkout(id: String) = run {
+    fun deleteWorkout(id: String,done:()->Unit = {}) = run {
         repo.deleteWorkout(id)
+        done()
         message.value = "Entraînement retiré des calculs. Le journal garde la trace de la suppression. Les objectifs et les autres séances restent."
     }
 
