@@ -1,6 +1,5 @@
 package com.programmesport.experience.outdoor
 
-import com.programmesport.HumanDuration
 import com.programmesport.RouteMath
 import com.programmesport.RouteSegmentStatus
 import com.programmesport.RouteShape
@@ -27,7 +26,11 @@ import kotlin.math.tan
  */
 enum class PrepState { READY, TODO, ATTENTION, UNKNOWN }
 
-enum class PrepAction { NONE, DOWNLOAD_OFFLINE, RECALCULATE, SET_PACE, SHOW_AT, EXPORT_GPX }
+/**
+ * Ce que l'hôte fait d'un bouton. [ESTIMATE_AS_WALK] : « Estimer en marche », le parcours passe en Marche et l'hôte le
+ * recalcule (CV-OUTDOOR-5, montée trop forte pour une allure de plat).
+ */
+enum class PrepAction { NONE, DOWNLOAD_OFFLINE, RECALCULATE, SET_PACE, SHOW_AT, EXPORT_GPX, ESTIMATE_AS_WALK }
 
 data class PrepItem(
     val key: String,
@@ -48,6 +51,8 @@ data class PrepInputs(
     val relief: ReliefScene?,
     val confidence: ConfidenceScene?,
     val now: Instant,
+    /** La lecture G49 du parcours ([PlanReading2027]) : Work la passe ici ou dans [OutdoorInputs.planReading]. */
+    val planReading: PlanReading2027? = outdoor.planReading,
 )
 
 object OutdoorPreparation {
@@ -91,10 +96,11 @@ object OutdoorPreparation {
                     PrepItem("relief", PrepState.READY, "Relief", i.relief.summaryFr, if (steep != null) PrepAction.SHOW_AT else PrepAction.NONE,
                         if (steep != null) "Voir la plus raide" else null, steep?.atM)
                 }
-                r.ascentM != null -> PrepItem("relief", PrepState.UNKNOWN, "Relief", "+${r.ascentM!!.roundToInt()} m estimés par la source, sans profil détaillé : les pentes ne sont pas connues.")
-                else -> PrepItem("relief", PrepState.UNKNOWN, "Relief", "Relief non reçu : montées et pentes inconnues.")
+                else -> (i.planReading?.ascent?.value ?: r.ascentM)?.let { up ->
+                    PrepItem("relief", PrepState.UNKNOWN, "Relief", "+${up.roundToInt()} m estimés par la source, sans profil détaillé : les pentes ne sont pas connues.")
+                } ?: PrepItem("relief", PrepState.UNKNOWN, "Relief", "Relief non reçu : montées et pentes inconnues.")
             })
-            add(daylight(r.durationEstimateSeconds, r.origin.lat, r.origin.lon, i.now, zone))
+            add(daylight(RouteFigures.planDuration(r, i.planReading), r.origin.lat, r.origin.lon, i.now, zone))
             add(PrepItem("conditions", PrepState.UNKNOWN, "Conditions du jour",
                 "Météo, neige, crue, travaux, fermetures : l’application ne les consulte pas. Vérifiez-les avant de partir."))
             val end = RouteMath.segments(r).lastOrNull()?.lastOrNull() ?: r.points.lastOrNull()
@@ -118,27 +124,49 @@ object OutdoorPreparation {
     }
 
     /**
-     * Durée et lumière : coucher du soleil astronomique au départ, aujourd'hui. Sans allure, la
-     * durée reste inconnue et on le dit ; après le coucher, c'est une sortie de nuit.
+     * Durée et lumière (CV-OUTDOOR-5) : coucher du soleil astronomique au départ, aujourd'hui, et la durée avec sa
+     * nature et sa cause ([RouteFigures.planDuration]). Une heure de départ limite n'est donnée que sur une durée
+     * justifiée : jamais « partez avant » sur une durée approximative. Une durée non estimée dit pourquoi, avec l'action
+     * qui la débloque quand il y en a une ; après le coucher, c'est une sortie de nuit.
      */
-    internal fun daylight(durationS: Int?, lat: Double, lon: Double, now: Instant, zone: ZoneId): PrepItem {
+    internal fun daylight(d: PlanDuration2027, lat: Double, lon: Double, now: Instant, zone: ZoneId): PrepItem {
         val today = now.atZone(zone).toLocalDate()
         val sunset = SolarDay.sunset(lat, lon, today, zone)
         val sunsetFr = sunset?.let { "coucher du soleil à ${HOUR.format(it)}" }
+        val todayFr = sunsetFr?.let { " Aujourd’hui, $it." } ?: ""
         val caveat = "Heure astronomique au départ : en vallée ou en forêt, la lumière baisse plus tôt."
-        if (durationS == null) return PrepItem("daylight", PrepState.TODO, "Durée et lumière",
-            "Durée non estimée : renseignez votre allure." + (sunsetFr?.let { " Aujourd’hui, ${it}." } ?: ""), PrepAction.SET_PACE, "Renseigner l’allure")
-        val duration = HumanDuration.seconds(durationS.toLong())
-        if (sunset == null) return PrepItem("daylight", PrepState.READY, "Durée et lumière", "Durée estimée $duration. Pas de coucher du soleil aujourd’hui à cette latitude.")
-        val end = now.plusSeconds(durationS.toLong())
-        val latest = sunset.toInstant().minusSeconds(durationS.toLong())
+        fun item(state: PrepState, detail: String, action: PrepAction = PrepAction.NONE, actionFr: String? = null) =
+            PrepItem("daylight", state, "Durée et lumière", detail, action, actionFr)
+        val figure = RouteFigures.durationFr(d.kind, d.seconds, d.cause, d.basisFr)
+        val seconds = d.seconds
+        if (figure.kind == FigureKind2027.NOT_CALCULABLE || seconds == null) return when (d.cause) {
+            FigureCause2027.PACE_MISSING -> item(PrepState.TODO, "Durée non estimée : renseignez votre allure.$todayFr", PrepAction.SET_PACE, "Renseigner l’allure")
+            FigureCause2027.CLIMB_TOO_STEEP -> item(PrepState.TODO, "Durée non estimée : la montée compte trop pour une allure de plat.$todayFr",
+                PrepAction.ESTIMATE_AS_WALK, "Estimer en marche")
+            FigureCause2027.RELIEF_UNKNOWN, FigureCause2027.DISCONTINUOUS -> item(PrepState.UNKNOWN, "Durée non estimée : relief inconnu sur ce tracé.$todayFr")
+            // Cause non reconnue : les mots du moteur, cités, jamais une cause devinée (ENGINES §2.5).
+            else -> item(PrepState.UNKNOWN, "Durée non estimée." + (d.engineFr?.let(RouteFigures::engineSaysFr)?.let { " $it" } ?: "") + todayFr)
+        }
+        if (figure.kind == FigureKind2027.UNCERTAIN) {
+            val why = RouteFigures.uncertainShortFr(d.cause)?.let { ", $it" } ?: ""
+            val light = when {
+                sunset == null -> "Pas de coucher du soleil aujourd’hui à cette latitude."
+                now.isAfter(sunset.toInstant()) -> "Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles."
+                else -> "Coucher du soleil à ${HOUR.format(sunset)}."
+            }
+            return item(PrepState.ATTENTION, "Durée approximative (${figure.valueFr}$why) : impossible de dire à quelle heure vous finirez. $light")
+        }
+        // Mesurée ou justifiée : l'heure limite se calcule sur la valeur exacte, la durée se dit arrondie (« ≈ 3 h 10 »).
+        val duration = (if (figure.kind == FigureKind2027.MEASURED) "Durée " else "Durée estimée ") + figure.valueFr
+        if (sunset == null) return item(PrepState.READY, "$duration. Pas de coucher du soleil aujourd’hui à cette latitude.")
+        val end = now.plusSeconds(seconds.toLong())
+        val latest = sunset.toInstant().minusSeconds(seconds.toLong())
         return when {
-            now.isAfter(sunset.toInstant()) -> PrepItem("daylight", PrepState.ATTENTION, "Durée et lumière",
-                "Durée estimée $duration. Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles. $caveat")
-            end.isAfter(sunset.toInstant()) -> PrepItem("daylight", PrepState.ATTENTION, "Durée et lumière",
-                "Durée estimée $duration : partie maintenant, la sortie finirait après le $sunsetFr. Lampe, ou parcours plus court. $caveat")
-            else -> PrepItem("daylight", PrepState.READY, "Durée et lumière",
-                "Durée estimée $duration ; $sunsetFr — partez avant ${HOUR.format(latest.atZone(zone))} pour finir de jour. $caveat")
+            now.isAfter(sunset.toInstant()) -> item(PrepState.ATTENTION,
+                "$duration. Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles. $caveat")
+            end.isAfter(sunset.toInstant()) -> item(PrepState.ATTENTION,
+                "$duration : partie maintenant, la sortie finirait après le $sunsetFr. Lampe, ou parcours plus court. $caveat")
+            else -> item(PrepState.READY, "$duration ; $sunsetFr — partez avant ${HOUR.format(latest.atZone(zone))} pour finir de jour. $caveat")
         }
     }
 }
