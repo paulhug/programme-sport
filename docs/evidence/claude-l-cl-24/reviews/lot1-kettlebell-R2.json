@@ -1,0 +1,112 @@
+{
+ "family": "kettlebell",
+ "exercises": [
+  {
+   "id": "kb_deadlift",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Bras lointain entièrement caché derrière le bras proche, sans décalage ni teinte plus sombre : une seule main est visible sur la poignée, donc la prise à deux mains demandée par la mise en place ne se lit pas (elle n'est pas contredite pour autant).",
+      "Ordre de profondeur inversé, visible au zoom ×6 seulement : l'avant-bras et la main proches passent par-dessus l'avant du genou et du tibia proches, alors que la cloche est bien dessinée derrière le tibia et le pied (entre les pieds). Les mains réunies sur la poignée devraient être en partie masquées par le genou proche.",
+      "Juste par ailleurs : cloche à l'aplomb du milieu du pied (centre vers x 329 pour un milieu de pied vers x 332), base à environ 1 px de la ligne de sol, hanches environ 50 px plus hautes que les genoux, tibia penché d'environ 7° vers l'avant, bras verticaux, épaules un peu en avant de la poignée, dos plat, tête dans le prolongement. Longueurs (bras, tronc, cuisse, tibia) cohérentes avec step-1 à 5 % près."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Bras lointain toujours caché : une seule main visible.",
+      "La cloche pend environ 7 px en avant de la main, qui tient l'arrière de l'anse : petit écart à l'aplomb, sans conséquence.",
+      "Juste : debout, hanches et genoux tendus (genou à 178°, pas de recurvatum), buste vertical sans cambrure, bras tendus, cloche devant le haut des cuisses et en partie masquée par la cuisse proche (donc entre les jambes, près d'elles). Le fantôme du départ partage les mêmes appuis."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ, sans fantôme : elle montre bien la charge reposée entre les pieds et les mêmes appuis. « Lentement » ne se dessine pas. Mêmes réserves qu'à step-0 (bras lointain caché, avant-bras devant le genou)."
+     ]
+    }
+   ],
+   "checks": "Globalement oui. « Kettlebell entre les pieds » (aplomb du milieu du pied ≤ 15) et « bras allongés » (coude ≤ 5°) disent bien leur consigne. « Dos stable… dos plat » ne mesure que l'inclinaison du buste (45–66°), pas la planéité du dos. « Ne pas creuser le dos en haut » est approché par buste vertical et hanche entre −3 et 5°, ce qui est raisonnable. « La charge reste près des jambes » se mesure à la hanche avec une tolérance large (110 unités, environ 20 cm). La prise à deux mains de la mise en place n'est pas contrôlée.",
+   "summary": "Séquence juste : départ en charnière avec la cloche au sol entre les pieds, fin debout sans cambrer, retour aux mêmes appuis. Les défauts n'enseignent rien de faux : bras lointain invisible (la prise à deux mains ne se lit pas) et avant-bras proche dessiné devant le genou proche, perceptible seulement au zoom. Vignette debout correcte."
+  },
+  {
+   "id": "kb_swing",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Ordre de profondeur inversé : l'avant-bras et la main proches sont dessinés par-dessus la cuisse proche, alors que les mains réunies sur la poignée passent entre les cuisses. La cuisse proche devrait masquer le poignet. À taille normale, l'image se lit comme « avant-bras contre le haut de la cuisse », ce qui reste conforme à la consigne.",
+      "Bras lointain entièrement masqué : la prise à deux mains n'est pas lisible.",
+      "Juste : hanches reculées derrière les talons (vers x 237 contre un talon à x 261), buste vers 52°, genoux légèrement fléchis, tibias presque verticaux, bras tendus orientés vers l'arrière. Les poignets sont au tiers haut de la cuisse. La cloche est derrière les cuisses, son centre au-dessus du genou, dans le prolongement des bras. Sa taille est plausible (environ 21 cm). Pas de passage bas."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Recadrage : les pieds sont dessinés environ 15 px plus à gauche qu'à step-0 et step-2 (caméra déplacée). Dans l'image, le fantôme coïncide avec les appuis, mais d'une étape à l'autre les pieds « sautent ».",
+      "Bras lointain masqué.",
+      "Juste : debout droit sans cambrer, hanches et genoux tendus, bras tendus environ 12° sous l'horizontale. La cloche est à hauteur de poitrine, sous les épaules, dans le prolongement des bras, et la main tient l'anse côté corps. Fantôme du départ présent. Les bras ne sont pas fléchis, rien ne suggère qu'ils soulèvent la charge."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ, sans fantôme de la position haute : elle montre l'arrivée (charnière, charge revenue entre les cuisses), mais pas le retour lui-même. C'est acceptable pour une étape de retour. Mêmes réserves qu'à step-0."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. La charnière (hanches au-dessus des genoux, au moins 120), le passage haut (cloche au-dessus du genou), les mains près des hanches (au plus 150), la hauteur de poitrine (au moins 150 au-dessus des hanches, sans dépasser les épaules), le buste vertical et la hanche tendue en haut disent bien leur consigne. Deux réserves : « dos plat » se réduit à l'inclinaison du buste (45–65°), et « les bras ne soulèvent pas la charge » à des coudes tendus, ce qui est une approximation acceptable.",
+   "summary": "Swing juste : passage haut entre les cuisses en charnière, flottement à hauteur de poitrine debout sans cambrer, bras tendus. Les défauts restent mineurs : avant-bras proche dessiné devant la cuisse proche, bras lointain invisible, décalage de cadrage d'environ 15 px des pieds entre step-0 et step-1. Vignette (position haute) correcte et lisible."
+  },
+  {
+   "id": "kb_american",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même pose que le swing poitrine, à une échelle plus petite : l'avant-bras et la main proches passent par-dessus la cuisse proche au lieu d'être masqués par elle (mains entre les cuisses), et le bras lointain est entièrement caché.",
+      "Juste : charnière dos plat, hanches derrière les talons, genoux légèrement fléchis, poignets au tiers haut de la cuisse, cloche derrière les cuisses au-dessus des genoux, bras tendus."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Recadrage : les pieds sont environ 14 px plus à gauche qu'à step-0 et step-3.",
+      "Juste : extension complète des hanches et des genoux, buste vertical, bras tendus, cloche lancée à hauteur de poitrine dans le prolongement des bras. Fantôme du départ présent."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Échelle : la silhouette est environ 7 % plus petite qu'aux autres étapes (viewBox de 1712 contre 1592). Debout, le sommet du crâne est environ 27 px plus bas qu'à step-1 (y vers 107 contre 80), pieds au même niveau : le personnage rapetisse d'une étape à l'autre.",
+      "Le bras proche passe environ 7 px en avant du centre de la tête, sur le visage, plutôt qu'exactement dans l'alignement de l'oreille. Écart mineur : le bras est vertical.",
+      "Juste : bras verticaux tendus, kettlebell retournée (fond plat vers le plafond) à l'aplomb des mains, anse tenue, buste vertical sans cambrure visible, côtes non ouvertes, jambes tendues, deux pieds au sol. La cloche n'est pas coupée (11 px de marge en haut)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "La cloche ne touche pas le sol : sa base est à y vers 449 px alors que les semelles reposent vers 456 px, soit environ 6–7 px (environ 3 cm réels ; dans le SVG, base à 913,5 pour un sol à 930). On le voit au zoom, à peine à taille normale, et l'image se lit comme « en train de reposer ».",
+      "Juste : retour en charnière dos plat (buste vers 75°), hanches nettement au-dessus des genoux, bras tendus vers le bas, main sur le haut de l'anse, cloche devant les orteils. Le fantôme du départ montre bien la première moitié de l'étape (revenir dans la charnière). Équilibre plausible."
+     ]
+    }
+   ],
+   "checks": "En partie. Ils disent bien leur consigne : charnière, passage haut, mains près des hanches, lancer au-dessus des hanches, charge au-dessus de la tête (au moins 60 au-dessus du crâne), aplomb des mains (au plus 10) et buste vertical. Réserves : « kettlebell retournée » ne contrôle que l'aplomb, pas le retournement, visible toutefois sur l'image. « Bras dans l'alignement des oreilles » mesure seulement la verticalité du bras. « La position reste contrôlée » est réduite à des bras tendus, ce qui est une approximation faible. « Revenir dans la charnière : buste incliné dos plat, hanches plus hautes » ne mesure que la hauteur des hanches. Surtout, « reposer devant : la kettlebell au sol devant les pieds » ne contrôle que la distance horizontale (135,15 pour un minimum de 135, à la limite) et pas le contact au sol, qui manque d'environ 16 unités.",
+   "summary": "Séquence juste, sans rien d'enseigné de faux : charnière avec passage haut, extension, position au-dessus de la tête avec la cloche retournée à l'aplomb des mains sans cambrer, retour en charnière et dépose devant. Défauts mineurs mais réels : la cloche flotte d'environ 3 cm à step-3, la silhouette est 7 % plus petite à step-2, les pieds se décalent d'environ 14 px entre les étapes, l'ordre de profondeur avant-bras/cuisse est inversé et le bras lointain est invisible. À corriger en priorité : la vignette montre la charge à hauteur de poitrine, identique à celle de kb_swing, et pas la position au-dessus de la tête qui définit l'exercice. Elle n'enseigne rien de faux mais ne représente pas l'exercice."
+  }
+ ]
+}

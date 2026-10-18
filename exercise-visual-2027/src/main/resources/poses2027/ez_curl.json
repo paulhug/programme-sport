@@ -1,0 +1,85 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "ez_bar",
+      "at": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 6.5,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "supinated": true
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 8,
+        "elbow": 135,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "supinated": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Le buste ne donne pas d'élan : fléchir les coudes sans faire avancer le buste",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "cueFr": "Fléchir les coudes près du buste : le bras reste vertical le long du corps",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 15
+    },
+    {
+      "cueFr": "Les poignets restent dans leur amplitude confortable (alignés sur l'avant-bras)",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -15,
+      "max": 15
+    },
+    {
+      "cueFr": "Départ bras allongés, barre devant les cuisses",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 12,
+      "frames": [
+        0
+      ]
+    }
+  ],
+  "noteFr": "Debout, barre EZ tenue bras allongés devant les cuisses ; Geste : coudes fléchis près du buste, bras verticaux, buste immobile, poignets dans l'axe ; Retour bras allongés.",
+  "id": "ez_curl",
+  "family": "family/curl_ez",
+  "grip": "supinated"
+}

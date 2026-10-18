@@ -1,0 +1,119 @@
+{
+ "id": "bulgarian_split",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "across": true,
+   "anchor": "center",
+   "offset": -37
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 4,
+   "neck": 0,
+   "near": {
+    "hip": 24,
+    "knee": 6,
+    "ankle": 0,
+    "shoulder": 4,
+    "elbow": 4
+   },
+   "far": {
+    "hip": -7.6,
+    "knee": 79.2,
+    "ankle": -59,
+    "shoulder": 4,
+    "elbow": 4
+   },
+   "contacts": [
+    "near_foot",
+    "far_toes@bench"
+   ]
+  },
+  {
+   "trunk": 20,
+   "neck": -12,
+   "near": {
+    "hip": 90,
+    "knee": 88,
+    "ankle": 0,
+    "shoulder": 20,
+    "elbow": 4
+   },
+   "far": {
+    "hip": 2,
+    "knee": 121.75,
+    "ankle": -10,
+    "shoulder": 20,
+    "elbow": 4
+   },
+   "contacts": [
+    "near_foot",
+    "far_toes@bench"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Pied avant loin du banc",
+   "kind": "over",
+   "subject": "near_midfoot",
+   "reference": "bench",
+   "min": 400
+  },
+  {
+   "cueFr": "Pied arrière sur un support bas, posé par le dessus du pied (ni dessous, ni dans le banc)",
+   "kind": "above",
+   "subject": "far_ankle",
+   "reference": "bench",
+   "min": 8,
+   "max": 40
+  },
+  {
+   "cueFr": "Pied arrière sur un support bas, posé par le dessus du pied (ni dessous, ni dans le banc)",
+   "kind": "over",
+   "subject": "far_ankle",
+   "reference": "bench",
+   "max": 95
+  },
+  {
+   "cueFr": "Descendre sur la jambe avant : le genou arrière reste au-dessus du sol",
+   "kind": "above",
+   "subject": "far_knee",
+   "reference": "near_ankle",
+   "min": 20,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Descendre sur la jambe avant sans écraser le pied arrière : le centre de masse reste plus près du pied avant que du pied arrière",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "max": 180
+  },
+  {
+   "cueFr": "Descendre sur la jambe avant sans écraser le pied arrière : le centre de masse reste plus près du pied avant que du pied arrière",
+   "kind": "over",
+   "subject": "com",
+   "reference": "far_ankle",
+   "min": 200
+  }
+ ],
+ "noteFr": "Dessus du pied arrière posé sur un banc (vu en travers), pied avant loin devant, haltères le long du corps ; Geste : descente sur la jambe avant, genou arrière près du sol, buste légèrement penché, pied arrière posé sans appui écrasant ; Retour debout par le même chemin, pieds immobiles."
+}

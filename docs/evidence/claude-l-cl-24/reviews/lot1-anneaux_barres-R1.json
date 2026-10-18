@@ -1,0 +1,40 @@
+{
+ "family": "anneaux_barres",
+ "exercises": [
+  {
+   "id": "inverted_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : couché sous la barre vue en bout, talons au sol (le talon touche la ligne de sol), genoux tendus, corps rectiligne des chevilles à la tête (une droite tracée de la cheville vers la tête passe par la hanche, l'épaule et le centre de la tête : pas d'affaissement du bassin), bras tendus, prise réelle (la main entoure la barre), visage vers le plafond et tête dans l'axe. Les défauts de l'ancienne image sont corrigés : tête retournée, bassin affaissé, barre vue sur sa longueur, genou en hyperextension.",
+      "Placement de la prise : les bras penchent d'environ 37 à 40° de la verticale vers les pieds, soit environ 24° au-delà de la perpendiculaire au tronc (flexion d'épaule de 66°). La barre est à l'aplomb du haut de l'abdomen, juste sous les côtes, pas de la poitrine. C'est cohérent avec des talons fixes et la poitrine à la barre en haut, donc rien de faux. Mais l'installation surprend un œil habitué à « barre au-dessus de la poitrine ».",
+      "Équilibre : corps à environ 10° du sol, barre à environ 80 cm, bras inclinés vers les pieds. C'est une variante quasi horizontale, et sa tenue suppose des talons qui adhèrent bien au sol, car la traction des bras tire le corps vers les pieds. Cela reste plausible, mais la position est exigeante.",
+      "Membres lointains : bras et jambe lointains entièrement cachés derrière les proches, sans décalage visible. C'est normal pour un geste bilatéral symétrique vu de profil, rien de faux.",
+      "Montant du rack dessiné derrière le corps, à l'aplomb de la taille et du bassin. L'occlusion est cohérente (le corps passe devant, le montant réapparaît sous les fessiers) et se lit comme le montant lointain ; le montant proche est omis. Aucune barre ne traverse le corps. Échelle de la barre juste (environ 3,5 cm avec la main)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : la poitrine monte jusqu'à la barre et le contact se fait sur la ligne des pectoraux (mi-poitrine), pas au visage. Le menton reste nettement sous la barre et la tête est neutre, visage vers le haut. Le corps pivote d'un bloc autour des talons restés au même endroit, à environ 29° du sol : la ligne d'axe passe par la cheville, la hanche, l'épaule et la tête, sans casse du bassin. Les genoux restent tendus. Le départ est en fantôme et la barre ne bouge pas entre les images.",
+      "Placement du bras en fin de tirage : le haut du bras longe le flanc (épaule environ −3°) et le coude, très fléchi (141°), est à hauteur de la taille. De profil, le V bras/avant-bras est très fermé : il rappelle le haut d'un curl plutôt qu'un tirage où le coude recule sous la ligne du dos avec l'avant-bras plus vertical. Ce n'est pas faux (« coudes vers les hanches » est une consigne valable et sûre), mais la position du bras est approximative, ce que l'illustrateur a lui-même signalé.",
+      "Lisibilité : le bras proche est superposé au tronc (deux bandes orange et plusieurs formes grises sur le flanc). À 640 px, le coude et le haut du bras se lisent moyennement ; l'avant-bras qui va du coude à la barre reste lui bien lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au pixel près à l'étape 0 (même empreinte md5). Elle montre bien la position d'arrivée : bras tendus, corps aligné, talons au même endroit, conforme à « allongez les bras en gardant le bassin dans l'axe ». En revanche, rien ne montre le « chemin inverse » ni le contrôle : pas de fantôme du haut, pas d'indication de trajectoire. C'est la limite d'une image fixe ; elle n'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Globalement oui. (1) Hanche entre −3 et 3° sur les deux images : traduit fidèlement « corps dans un axe, sans casser le bassin ». « Élan du dos » est une notion dynamique qu'un contrôle statique ne fait qu'approcher, mais il interdit bien la triche par flexion ou cambrure de hanche. (2) Genou entre 0 et 3° : juste pour « corps dans un axe ». (3) Coude au plus à 5° au départ : juste pour « bras allongés ». (4) Prise à 25 cm au plus de l'épaule en fin de tirage : cohérent avec « poitrine vers les mains ». Le libellé « contre le bas de la poitrine » exagère : l'image montre un contact sur la ligne des pectoraux (mi-poitrine), et la mesure ne vérifie ni le bas de la poitrine ni le contact ; c'est seulement couplée au contrôle 5 qu'elle cantonne la prise à la poitrine. (5) Prise à 29 cm au moins du menton : bon contrôle de « pas le visage ». (6) Extension d'épaule de 40° au plus : simple approximation de « perte de contrôle d'épaule », qui porte surtout sur le contrôle scapulaire (épaule qui s'enroule en haut, épaules relâchées vers les oreilles en bas). Le seuil est arbitraire, l'image en est très loin (−2,6°), et la position basse n'est pas couverte. Ce contrôle est acceptable mais ne dit qu'une partie de la consigne. (7) Distance horizontale cheville–prise constante (492 puis 497 unités) : dit exactement « talons en place, corps qui pivote d'un bloc » et l'image le confirme.",
+   "summary": "Le tirage inversé est désormais juste et lisible de profil, le plan où se joue le geste. Barre vue en bout et fixe, talons fixes servant de pivot, corps gainé et rectiligne des talons à la tête sur les deux positions, bras tendus au départ, poitrine (ligne des pectoraux) à la barre en haut, tête neutre, fantôme du départ. Tous les défauts de l'ancienne image sont corrigés. Restent des défauts qui n'enseignent rien de faux : au départ, bras inclinés d'environ 40° vers les pieds avec la prise au-dessus du haut de l'abdomen (cohérent avec le pivot, mais variante quasi horizontale exigeante pour l'adhérence des talons) ; en fin de tirage, haut du bras le long du flanc et coude très fermé (allure de curl plutôt que coude qui recule sous le dos), bras superposé au tronc peu lisible ; retour identique au départ sans indication de trajectoire ; libellé « bas de la poitrine » du contrôle 4 plus précis que l'image. Verdict : MINOR. Fichier écrit : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review1/anneaux_barres-R1.json"
+  }
+ ]
+}

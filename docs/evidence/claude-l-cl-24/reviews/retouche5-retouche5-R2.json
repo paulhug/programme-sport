@@ -1,0 +1,72 @@
+{
+ "family": "retouche5",
+ "exercises": [
+  {
+   "id": "kb_american",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Profondeur (mineur) : l'avant-bras et la main proches sont dessinés par-dessus la cuisse proche, à mi-hauteur haute de la cuisse (main vers x≈255, y≈308), alors que l'anse passe, elle, sous la cuisse (son brin arrière est masqué par le bord postérieur de la cuisse). Les mains, entre les cuisses, devraient être cachées par la cuisse proche. C'est une convention de lecture : la charge se lit bien haute, entre et derrière les cuisses, centre de la cloche au-dessus du genou, dans le prolongement des bras tendus. Aucun placement faux n'est enseigné.",
+      "Jambe et bras lointains entièrement superposés aux membres proches : c'est attendu en profil strict avec les pieds côte à côte, ce n'est pas un défaut."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Cadrage (cosmétique) : par rapport à step-0, toute la figure est décalée d'environ 14 px vers la gauche (talon à x≈260 au lieu de 274). Dans l'image, le fantôme reste calé sur les pieds, donc aucun pas n'est enseigné. En défilement d'une étape à l'autre, les pieds paraissent cependant reculer d'environ 6 cm."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Échelle (cosmétique) : la silhouette est environ 9 % plus petite qu'aux autres étapes, sans doute pour faire tenir la cloche dans le cadre. Le pied mesure 49 px au lieu de 55-56 px, la hauteur au sommet du crâne ≈354 px au lieu de ≈381 px à step-1, alors que la posture est la même (debout, jambes tendues). Les proportions internes restent justes, l'écart ne se voit qu'en comparant les images.",
+      "Bras verticaux qui passent juste devant l'oreille et couvrent l'arrière du visage : l'alignement est acceptable. Cloche retournée, fond plat vers le haut, à l'aplomb des poings, qui tiennent l'anse par en dessous : prise juste."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Contact au sol (négligeable) : le fond de la cloche s'arrête sur le bord supérieur de la bande de sol (y≈448), alors que la semelle descend jusqu'au bas de cette bande (y≈455). À 640 px, la cloche paraît posée, on ne voit pas de jour dessous."
+     ]
+    }
+   ],
+   "checks": "Dans l'ensemble, les contrôles disent ce qu'ils citent, parfois de façon approchée. Plusieurs sont des substituts. « La position reste contrôlée » est traduit en « bras tendus » : c'est un choix technique défendable pour un swing, pas la lettre de la consigne. « Mains contre le haut des cuisses » est mesuré comme une distance main-hanche ≤ 150, et non comme un contact avec la cuisse. « Kettlebell retournée à l'aplomb des mains » ne mesure que l'aplomb horizontal ; le retournement est bien visible sur l'image. « Bras dans l'alignement des oreilles » mesure la verticalité du bras. « Sans cambrer » est mesuré par l'angle du buste, qui ne peut pas détecter une cambrure lombaire. « Reposer devant » passe de justesse (135,15 pour un minimum de 135), mais l'image confirme la cloche au sol devant les orteils. La consigne « Arrêter avant de compenser avec un élan involontaire ou de perdre un appui » n'a pas de contrôle propre : les deux pieds sont déclarés au contact sur toutes les étapes, et l'image les montre bien à plat sur les quatre.",
+   "summary": "Les quatre étapes sont anatomiquement justes. step-0 : charnière, dos plat, hanches derrière les talons, cloche haute entre et derrière les cuisses. step-1 : extension complète des hanches et des genoux, buste vertical, cloche lancée à hauteur d'épaule dans le prolongement des bras. step-2 : bras verticaux, buste droit sans cambrure, cloche retournée à l'aplomb des mains. step-3 : retour en charnière, bras tendus, cloche posée juste devant les orteils. Les appuis sont réels et les échelles de la cloche cohérentes (≈19-21 cm). La vignette reprend step-2 sans fantôme : à 64 px, la finale au-dessus de la tête se lit nettement et la distingue du swing russe ; la cloche est à ~11 px du bord haut, sans être coupée. Défauts seulement cosmétiques ou de convention : avant-bras dessiné devant la cuisse proche à step-0, silhouette ~9 % plus petite à step-2, figure décalée de ~14 px à step-1. Aucun n'enseigne de faux."
+  },
+  {
+   "id": "sit_stand",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le banc est vu en travers, avec une assise d'environ 30 cm : le bassin en occupe toute la profondeur. « Au bord du banc » se lit au fait que les deux tiers de la cuisse sortent de l'assise. C'est acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le texte commence par « Incliner le buste depuis les hanches », mais l'image ne montre que l'aboutissement : debout, buste à ~4°, avec le fantôme assis. L'inclinaison n'apparaît qu'à step-2, dans la descente (« chemin inverse »). Rien de faux n'est montré, puisque fantôme assis et figure debout sont le début et la fin de la montée. Mais pour le geste clé de cette étape, c'est le texte qui porte l'information, pas l'image."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Équilibre en limite arrière : d'après la silhouette, j'estime le centre de masse à ~10 px (≈4 cm) devant le talon, à l'arrière du pied (le rapport donne 43,4 pour un maximum de 45). C'est plausible juste avant le contact avec l'assise, avec les bras tendus en contrepoids, et aucune chute n'est enseignée. Mais « les deux pieds restent chargés » se lit surtout sur les talons."
+     ]
+    }
+   ],
+   "checks": "Les contrôles citent les bonnes consignes, avec des mesures partielles. « Pieds à plat sous ou légèrement derrière les genoux » mesure l'inclinaison du tibia (≤ 15°) sans en donner le sens : il accepterait des pieds devant les genoux. L'image, elle, est juste : chevilles derrière les genoux. « Sans tendre violemment les genoux » est mesuré par une flexion ≤ 12° debout : cela vérifie la station debout, pas l'absence de verrouillage brutal, ce qu'une image fixe ne peut de toute façon pas montrer. « Reculez les hanches » ne mesure que l'inclinaison du buste (≥ 30°), pas le recul des hanches, qui est pourtant visible sur l'image (hanches ≈55 px derrière les talons). « Les deux pieds restent chargés » est mesuré comme centre de masse sur le médio-pied : valide, mais limite à step-2. « Le banc ne glisse pas » n'a pas de contrôle ; le banc est à l'identique, au pixel près, dans les trois images.",
+   "summary": "Corps juste dans les trois images. step-0 : assis, fessier en appui sur l'assise sans s'y enfoncer, banc à l'échelle (~41 cm), pieds à plat légèrement derrière les genoux, buste presque droit. step-1 : debout, redressé, genoux presque tendus, hors de l'emprise du banc (≈50 px entre le bord de l'assise et les mollets), pieds exactement aux mêmes places (talon x≈280, orteils x≈343 dans les trois images). Les défauts de la version précédente sont corrigés : pieds qui reculaient, banc qui traversait les cuisses. step-2 : hanches reculées ~18 cm au-dessus des deux tiers avant de l'assise, buste ~42° depuis les hanches, dos plat, genoux en retrait des orteils, regard devant. La vignette montre la station debout sans fantôme, banc derrière, et reste lisible à 64 px ; le passage assis-debout n'y est suggéré que par le banc, ce qui reste acceptable. Réserves mineures : step-1 montre la fin de l'étape et non l'inclinaison qu'elle nomme, et l'équilibre de step-2 est porté vers les talons. Rien n'enseigne de faux."
+  }
+ ]
+}

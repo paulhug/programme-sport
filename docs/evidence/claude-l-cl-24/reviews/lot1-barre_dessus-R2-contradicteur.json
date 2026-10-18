@@ -1,0 +1,53 @@
+{
+ "exercises": [
+  {
+   "id": "strict_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation échouée. Étape 0, mesurée sur le SVG sans disque avec grille : barre tenue devant l'épaule, environ 7 cm sous la ligne du haut de l'épaule, manchon à environ 3 cm du deltoïde. L'avant-bras est presque vertical (13°) et le coude un peu devant ; il est très fermé (angle intérieur d'environ 25°, flexion de 155° dans la spec) mais lisible. Étape 1 : barre à l'aplomb du milieu du pied (écart 0,19), bras tendus, genoux à 2°, buste à +2°, tête passée sous la barre. Le léger basculement du corps vers l'avant ne figure pas un élan. Étape 2 : copie exacte de l'étape 0 (même md5), le contrôle du retour n'est pas figuré. Cadrage plus large à l'étape 1 (viewBox 1683 contre 1591). Aucune image n'enseigne un placement ou un trajet faux."
+  },
+  {
+   "id": "push_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation échouée. Étape 0 : même rack que le développé militaire. La barre est à environ 14 cm devant la gorge, environ 7 cm sous le haut de l'épaule, et le manchon reste à environ 3 cm du deltoïde : elle est tenue plutôt que posée. Sous le disque translucide, l'écart ne fait qu'environ 10 px à 640 px et on lit « barre aux épaules ». Étape 1 : vraie flexion courte et verticale. La barre descend d'environ 36 unités avec le corps, le buste reste vertical, talons au sol, genoux en avant, hanche au-dessus de la cheville, et les segments ont les mêmes longueurs que debout. Étape 2 : position finale juste (jambes tendues, bras verrouillés, barre au-dessus du milieu du pied). L'ordre « jambes puis bras » n'est porté que par le texte, et l'étape a un cadrage réduit d'environ 5,5 %. Étape 3 : copie exacte de l'étape 0."
+  },
+  {
+   "id": "push_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée surtout sur l'étape 1, sans succès. La courte flexion du texte n'est dessinée sur aucune image, et le fantôme est le départ debout : on voit passer de jambes tendues à la pointe des pieds. C'est un manque, pas une erreur, car l'instant dessiné (genoux à 0°, chevilles à -22°, barre plus haute) est un moment juste du jeté. Correction de mesure : entre les étapes 0 et 1, la barre monte d'environ 46 unités (environ 18 px, environ 9 cm) et avance d'environ 17 unités (environ 3 cm). Elle reste au-dessus de l'avant-pied, ce n'est pas une barre qui part devant. Le pied rigide touche le sol par sa pointe, à peu près à la place de la boule du pied du fantôme ; les orteils du fantôme comblent visuellement. Étape 2 : réception juste, genoux à 46,5°, buste à 2°, barre à 11,2 unités du milieu du pied (limite 12), hanche à l'aplomb de la cheville. Étape 3 : juste. Le cadrage varie entre les étapes (viewBox 1591, 1637 puis 1683)."
+  },
+  {
+   "id": "thruster",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation échouée. Étape 0 : manchon presque au contact du deltoïde (environ 1 cm). Étape 1, mesurée sans disque ni fantôme : le manchon est à environ 4 cm du deltoïde et la barre à environ 11 cm devant la gorge, coudes bas. On a donc une barre plutôt tenue que posée en bas du squat, mais c'est masqué à 640 px (environ 9 px sous le disque translucide). Cuisses horizontales, talons au sol, barre au-dessus du milieu du pied. Étape 2 : genoux à environ 8°, barre déjà à environ 19 cm au-dessus du crâne, coude devant la barre et avant-bras incliné d'environ 28°. Le décalage de rythme est léger et l'enchaînement continu reste lisible. Le disque tangent au crâne est physiquement juste. Étape 3 : juste. Étape 4 : copie exacte de l'étape 0. Le fantôme reste toujours le départ debout."
+  },
+  {
+   "id": "overhead_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation échouée. Étape 1, zoom 3x : hanches environ 37 unités sous les genoux, talons au sol, buste à 19°, bras à environ 14° de la verticale, donc dans l'axe de la tête (tête entre les bras). Barre au-dessus du milieu du pied (écart 9,4, limite 12) ; flexion d'épaule à 185°, au plafond du contrôle. La prise large ne se lit pas de profil : la hauteur de barre est celle d'une prise étroite. C'est une limite de la vue, sans rien enseigner de faux. Étape 2 : copie exacte de l'étape 0."
+  },
+  {
+   "id": "front_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation échouée. Étape 0, grille sans disque : la barre affleure le bord haut du deltoïde (posée), son centre est à environ 11 cm devant la gorge et les bras sont horizontaux. Petite nuance par rapport au rapport R2 : le poing est à environ 6 cm au-dessus et 3,5 cm derrière le centre de la barre, si bien que les doigts « sous la barre » ne se voient pas. C'est invisible à 640 px. Étape 1 : le bras passe à environ 23° sous l'horizontale. Ce n'est que l'inclinaison du buste (24°), le rack restant constant par rapport au tronc ; la barre reste sur le deltoïde, à environ 6 cm de la gorge, et le coude reste loin devant, à hauteur de poitrine. On ne lit pas des coudes qui s'effondrent. Le rack et les sécurités ne sont pas dessinés : c'est un oubli, pas une erreur. Étape 2 : copie exacte de l'étape 0."
+  },
+  {
+   "id": "front_rack_lunge",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sur le pied arrière, sans succès. Zoom 6x de l'étape 1 : le pied arrière est un coin rigide et vertical posé sur l'extrême pointe, cheville à environ 24 cm du sol, talon à environ 23 cm, orteils non fléchis. La géométrie d'ensemble est cohérente : tibia arrière presque à plat qui remonte vers la cheville, genou arrière à environ 10 cm du sol. Le message « talon levé, appui sur l'avant du pied » (« sur la pointe du pied arrière ») reste juste ; le dessin exagère d'environ 5 cm l'appui « en pointe », et on le voit aussi sur la vignette. Jambe avant juste : pied à plat, tibia presque vertical, hanche environ 5 cm au-dessus du genou avant. Bassin entre les appuis, barre entre les appuis plus près du pied avant, buste à 6°, rack conservé. La largeur des appuis et l'orientation du genou ne se jugent pas de profil. Étape 2 : copie exacte de l'étape 0."
+  }
+ ]
+}

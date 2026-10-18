@@ -1,0 +1,135 @@
+{
+ "family": "barre_fixe",
+ "exercises": [
+  {
+   "id": "dead_hang",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0 : normal pour un maintien, mais rien ne montre la respiration régulière (limite d'une image fixe, rien de faux)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. « Coudes tendus, corps immobile » est contrôlé par le coude ≤ 5° à toutes les poses ; « Installer la prise. Bras allongés » par le bras vertical à ±10° au départ. L'immobilité et la sortie ne peuvent pas se mesurer sur une image fixe ; le retour sur la marche est garanti par les contacts pieds@box.",
+   "summary": "Étapes 0 et 1 : vraie suspension. Les mains entourent la barre murale, les bras sont tendus et verticaux, les genoux fléchis à environ 80-86° avec les tibias vers l'arrière, et les deux pieds sont lisibles, environ 40 px au-dessus de la marche. Étape 2 : les pieds sont posés à plat sur la marche (contact vérifié au zoom), les jambes tendues et les mains encore à la barre ; le fantôme des jambes fléchies montre bien l'ordre « reposer les pieds avant de lâcher ». Le système est cohérent : debout sur la marche, bras tendus, on atteint juste la barre ; la suspension s'obtient seulement en fléchissant les genoux, donc sans saut. Je n'ai rien à reprocher."
+  },
+  {
+   "id": "chest_bar",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La prise en pronation demandée par le texte est illisible de profil : la main entoure la barre, mais on ne voit pas l'orientation des paumes. C'est une limite de la vue, l'image n'enseigne rien de faux.",
+      "« Accès stable » : aucun support n'est dessiné. Les pointes de pied sont environ 19 px au-dessus du sol (y 442 contre 461) : la suspension se lit, l'accès se devine."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Les coudes sont tirés vers le bas le long des côtes (bras aligné sur le tronc incliné), sans extension d'épaule visible : le « puis en arrière » de l'exécution ne se lit que par rapport à la barre (coudes environ 11 px derrière les mains). C'est acceptable.",
+      "Le fantôme des jambes du départ reste assez dense sous le corps actif, mais les jambes actives, mieux contourées, se distinguent."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ, sans fantôme de la position haute : conforme à la convention du retour, mais rien ne montre « avec contrôle »."
+     ]
+    }
+   ],
+   "checks": "En partie. Le coude ≤ 5° au départ ne couvre que « bras allongés » : la pronation et l'accès, qu'il cite, ne sont pas contrôlés. Pour « Tirer haut pour approcher la poitrine », l'écart épaule–barre ≤ 105 et l'épaule de 10 à 60 au-dessus de la barre mesurent indirectement que la barre arrive à hauteur de poitrine ; la distance poitrine–barre elle-même n'est pas mesurée, mais à l'image le haut de la poitrine est à environ 5 px de la barre. « Sans projeter la tête » : cou entre -5 et 15°, valeur 12, près de la borne ; à l'image la tête reste derrière la barre.",
+   "summary": "Profil bien adapté. Départ : suspension bras tendus, pieds décollés. Position haute : épaules environ 15 px au-dessus de la barre, haut de la poitrine à la barre, coudes très fléchis et tirés vers le bas, buste incliné d'environ 22° en arrière, corps gainé d'un bloc, pieds devant sans toucher la platine murale. Le centre de masse reste sous la prise, sans élan visible ; la tête n'est pas projetée. Défauts mineurs : pronation illisible de profil, coudes « en arrière » peu marqués, contrôles déclarés qui ne couvrent qu'une partie de la consigne citée."
+  },
+  {
+   "id": "hanging_knee",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le pied proche, en pointe, dépasse d'environ 15 px le plan de la platine murale de la barre (x ≈ 393 contre 378). Avec une barre fixée au mur, les orteils toucheraient le mur. Comme le mur n'est pas dessiné, aucune collision ne se voit : défaut de cohérence du matériel, sans rien enseigner de faux sur le geste."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Le coude ≤ 5° à toutes les poses dit « bras allongés ». Le genou au-dessus de la hanche (63) dit « monter les genoux devant vous ». Le tronc entre -15 et 5° (valeur -5,5) n'est qu'un indice du « bassin contrôlé sans balancement », pas une mesure : acceptable.",
+   "summary": "Départ : suspension stable, pieds décollés. Geste : hanches fléchies à environ 100°, cuisse quasi horizontale avec le genou un peu au-dessus de la hanche, tibias pendants, bras tendus, buste à peine incliné, hanche sous la prise. La jambe lointaine reste lisible et le fantôme est correct. Retour identique au départ. La vue de profil est idéale. Seul défaut : les orteils dépassent le plan du mur implicite de la barre murale à l'étape 1."
+  },
+  {
+   "id": "knees_elbows",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. « Suspension stable sans balancement » est contrôlé par le coude ≤ 5° au départ, et « Ne cherchez le contact que si la suspension reste maîtrisée » par le coude ≤ 10° au geste : ces deux contrôles mesurent l'extension du coude, pas le balancement ni la maîtrise ; ils ne disent pas leur consigne. Seul « rapprocher les genoux des coudes » est bien couvert (écart 39,3 pour un maximum de 40 ; à l'image, environ 15 px).",
+   "summary": "Images justes. Geste : groupé serré, hanches très fléchies, bassin enroulé avec les lombaires arrondies, buste basculé d'environ 70° en arrière, bras quasi tendus. Le genou arrive au coude, les genoux passent entre les bras (le bras proche est dessiné devant le genou), et la tête reste derrière les bras. La masse est sous la prise, sans collision avec la platine. Retour identique au départ, fantôme lisible. Seul reproche : deux contrôles déclarés sur trois mesurent le coude, pas ce qu'ils citent."
+  },
+  {
+   "id": "toes_bar",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Fermeture tronc–jambes d'environ 34° (flexion de hanche d'environ 146° jambes tendues), buste incliné de seulement 34-42° en arrière : c'est la compression d'un pratiquant très souple. Image idéalisée mais pas fausse pour une version stricte.",
+      "Le pied proche passe devant le bras horizontal de la potence murale : simple superposition de profil, pas une barre qui traverse le corps."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En grande partie. Le coude ≤ 5° à toutes les poses dit « coudes allongés ». Les trois contrôles cheville/barre (écart 95-120, barre 60 à 110 unités au-dessus de la cheville, écart horizontal ≤ 50) placent les pointes de pied à la barre. En revanche, « en enroulant le bassin », pourtant cité, n'est pas contrôlé ; à l'image, il est visible.",
+   "summary": "Geste : jambes tendues montées à la verticale, pointes de pied à la barre juste devant la main, coudes tendus, bassin enroulé, tête derrière les bras, centre de masse sous la prise. Les deux jambes sont lisibles, sans amas. Retour identique au départ. Vue de profil idéale. Défauts mineurs : compression de hanche idéalisée et enroulement du bassin non couvert par les contrôles."
+  }
+ ]
+}

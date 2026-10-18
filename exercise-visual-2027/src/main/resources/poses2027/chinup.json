@@ -1,0 +1,111 @@
+{
+ "id": "chinup",
+ "setting": "floor",
+ "grip": "supinated",
+ "supports": [
+  {
+   "kind": "pullbar"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -1.5,
+   "neck": 0,
+   "near": {
+    "hip": -4,
+    "knee": 75,
+    "ankle": -25,
+    "shoulder": 174,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ]
+  },
+  {
+   "trunk": -21,
+   "neck": 8,
+   "near": {
+    "hip": -4.5,
+    "knee": 75,
+    "ankle": -25,
+    "shoulder": 48.5,
+    "elbow": 140,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Redescendre avec contrôle sans chute en bas de la suspension (bras allongés, sans relâcher).",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 6
+  },
+  {
+   "cueFr": "Tirer les coudes vers le bas ; menton à hauteur de barre.",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "pullbar",
+   "frames": [
+    1
+   ],
+   "min": -12,
+   "max": 20
+  },
+  {
+   "cueFr": "Tirer les coudes vers le bas (coudes sous les épaules).",
+   "kind": "above",
+   "subject": "near_elbow",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "max": -15
+  },
+  {
+   "cueFr": "Menton à hauteur de barre sans tendre le cou.",
+   "kind": "angle",
+   "subject": "neck",
+   "frames": [
+    1
+   ],
+   "min": -5,
+   "max": 20
+  },
+  {
+   "cueFr": "Ne pas compenser par un élan du dos.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "min": -25,
+   "max": 0
+  },
+  {
+   "cueFr": "Ne pas compenser par un élan du dos (genoux fléchis sous le corps, sans élan de jambes).",
+   "kind": "vertical",
+   "subject": "near_thigh",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 18
+  }
+ ],
+ "noteFr": "Suspendu bras allongés, genoux fléchis pieds derrière, paumes vers soi (loupe sur la prise) ; Geste : coudes tirés vers le bas devant le tronc, menton à hauteur de barre, nuque neutre, jambes inchangées, sans élan ; Retour bras allongés sans chute.",
+ "ghost": "flat"
+}

@@ -1,0 +1,245 @@
+{
+ "family": "barre_dessus",
+ "exercises": [
+  {
+   "id": "strict_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Barre tenue à hauteur du haut du sternum, avant-bras presque verticaux (environ 13°), coudes un peu devant : conforme à « barre devant les épaules ». Le manchon est quelques centimètres devant le deltoïde, sans contact net : la barre paraît tenue plutôt que posée, ce qui n'est pas faux pour un développé strict.",
+      "Le disque proche est dessiné derrière le bras proche (translucide) : inversion de profondeur assumée pour la lisibilité."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Juste : bras verrouillés, barre à l'aplomb de l'épaule et du milieu du pied, tête passée sous la barre, genoux tendus, buste à +2° sans cambrure.",
+      "Le cadrage est plus large (viewBox 1683 contre 1591) : le personnage est dessiné environ 5 % plus petit qu'aux étapes 0 et 2 (pied 40 px contre 45 px). Rien de faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique pixel pour pixel à l'étape 0 : la descente contrôlée n'est pas figurée."
+     ]
+    }
+   ],
+   "checks": "Oui. Barre devant les épaules, avant-bras sous la barre et genoux à 4° au plus disent bien leur consigne. L'élan du dos est approché par un buste entre -3° et +3°, la perte de contrôle d'épaule par une barre empilée et une épaule à 180° au plus : ce sont des substituts raisonnables.",
+   "summary": "Le développé strict est bien enseigné : départ devant les épaules, verrouillage à l'aplomb épaule et milieu du pied, jambes immobiles, pas d'élan du dos. Réserves mineures : barre un peu décollée des deltoïdes, échelle réduite d'environ 5 % à l'étape 1, retour non figuré."
+  },
+  {
+   "id": "push_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La consigne dit « barre sur les épaules », mais la barre est tenue juste devant les deltoïdes, à quelques centimètres et sans contact net. Le disque translucide masque l'écart. Avant-bras sous la barre conformes, pieds à plat côte à côte."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Vraie flexion courte et verticale : genoux fléchis d'environ 46°, buste à 0°, talons au sol. Dans l'image, le fantôme montre que la barre descend avec le corps : c'est juste."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Ne montre que la fin du geste (bras et jambes tendus, barre au-dessus du milieu du pied, « sans seconde flexion » visible). L'ordre « impulsion des jambes puis poussée des bras » n'est pas illustré : seule la surbrillance des quadriceps le suggère. Le cadrage réduit le personnage d'environ 5 %."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Identique pixel pour pixel à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "En partie. « Barre sur les épaules » (écart de 90 au plus, valeur 81) est lâche : la famille front rack utilise 75, et ce seuil valide une barre proche des épaules, pas posée dessus. Les autres contrôles disent bien leur consigne. « La charge reste proche » n'est contrôlé qu'au verrouillage.",
+   "summary": "Séquence juste : rack, flexion verticale talons au sol, verrouillage, retour. La vignette en flexion est distinctive. Réserves mineures : la barre est tenue quelques centimètres devant les deltoïdes, et l'étape 2 ne montre que la position finale, pas l'ordre jambes puis bras."
+  },
+  {
+   "id": "push_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rack de jeté, coudes avancés (environ 56°). La barre est devant la gorge, environ 4 à 5 cm au-dessus du bras et environ 10 cm devant le cou, sans contact visible avec les deltoïdes : « barre sur les épaules » n'est montré qu'approximativement."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'extension est juste : genoux tendus, talons levés, orteils au sol vérifiés au zoom, barre décollée des épaules d'environ 18 px.",
+      "La « courte flexion » qui précède n'est pas dessinée : pas d'image de flexion, et le fantôme est le départ debout. L'image seule pourrait faire croire à un lancer par simple montée sur les orteils."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception juste : genoux fléchis d'environ 46°, buste vertical, bras verrouillés, talons au sol, barre au-dessus du milieu du pied. La tête est environ 15 px sous le fantôme du départ.",
+      "Le cadrage change (viewBox 1637 puis 1683) : à l'écran, la barre reste à la même hauteur aux étapes 2 et 3. C'est un artefact, pas une erreur de pose."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Juste : jambes redressées sous une barre stable. Le fantôme est le départ, pas la réception."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Les contrôles d'impulsion, de petite flexion (genou entre 30 et 55°), de buste vertical, de bras allongés, de milieu du pied et de redressement disent bien leur consigne. « Barre sur les épaules » (écart de 90 au plus, valeur 81,8) est lâche.",
+   "summary": "Les défauts de l'ancienne version sont corrigés : réception en petite flexion, buste vertical, redressement après stabilisation. Réserves mineures : la flexion d'appel n'est pas dessinée, la barre est un peu décollée des deltoïdes, le cadrage varie, et la vignette (rack debout) n'est pas distinctive."
+  },
+  {
+   "id": "thruster",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même rack que le jeté : la barre est devant la gorge, à quelques centimètres des deltoïdes, sans contact net."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Front squat juste : cuisses à l'horizontale, talons au sol, buste à environ 20°, barre au-dessus du milieu du pied.",
+      "Coudes devant mais bas (environ 34° sous l'horizontale). La barre est tenue environ 9 cm devant la gorge plutôt que posée sur les deltoïdes."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Enchaînement continu bien montré : jambes presque tendues (8°) et barre déjà au-dessus de la tête, coudes encore fléchis (environ 130°). L'ancienne image identique au départ est corrigée. Le coude devant la barre de profil est normal à mi-poussée."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Juste : verrouillage, jambes tendues (2°), barre au milieu du pied."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Identique pixel pour pixel à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "En partie. Les contrôles de squat, de buste, de barre au-dessus de la base d'appui, de jambes tendues, de bras allongés et de « sans nouvelle flexion » disent bien leur consigne. « Barre sur les épaules » (écart de 95 au plus, valeur 86,4) est le plus lâche et tolère une barre tenue devant la gorge. « Coudes devant » (au moins 45° de la verticale) accepte des coudes bas.",
+   "summary": "Le thruster est bien enseigné : front squat, poussée continue jambes puis bras, verrouillage sans reflexion, retour. Réserves mineures : barre tenue devant la gorge plutôt que posée, coudes bas en bas du squat, vignette proche de celle du front squat."
+  },
+  {
+   "id": "overhead_squat",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Juste : barre à l'aplomb du milieu du pied, bras verrouillés, tête sous la barre. La prise large ne se voit pas de profil : c'est une limite de la vue, sans contradiction."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Squat complet : hanches sous les genoux, talons au sol, buste à environ 19°, bras tendus, barre au-dessus du milieu du pied (environ 4 px) et descendue verticalement selon le fantôme. Les proportions sont cohérentes avec la station debout."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0, ce qui est juste."
+     ]
+    }
+   ],
+   "checks": "Oui. La barre au-dessus du milieu du pied, les bras allongés et la profondeur disent bien leur consigne. « Sans forcer les épaules » est approché par une flexion d'épaule de 185° au plus, un substitut raisonnable.",
+   "summary": "Les trois images enseignent juste. Les défauts de l'ancienne version (barre vue de face, prise serrée, jambes étirées) ont disparu. La prise large n'est pas lisible de profil, ce qui n'est pas faux."
+  },
+  {
+   "id": "front_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Front rack juste : barre posée sur l'avant des épaules contre la gorge, coudes hauts, doigts sous la barre.",
+      "Le rack et ses sécurités (matériel listé, « sécurités réglées » dans la consigne) ne sont pas dessinés."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Juste : cuisses à l'horizontale, talons au sol, buste à environ 24°, barre au-dessus du milieu du pied et sur les deltoïdes.",
+      "Les coudes descendent d'environ 25° par rapport au départ (environ 30° sous l'horizontale) : le rack est conservé, mais pas avec des coudes hauts au point bas."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0, ce qui est juste."
+     ]
+    }
+   ],
+   "checks": "Oui. L'écart barre-épaule de 75 au plus traduit bien « la barre repose sur les épaules ». « Coudes devant » (au moins 55°) laisse descendre les coudes. Cuisses, buste et milieu du pied sont justes. Les sécurités ne sont pas contrôlées.",
+   "summary": "Les défauts de l'ancienne version sont corrigés : barre vue en bout, rack mal orienté supprimé. Le geste est juste. Défauts mineurs : coudes qui s'abaissent au point bas, rack et sécurités non dessinés."
+  },
+  {
+   "id": "front_rack_lunge",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Juste : barre sur l'avant des épaules, coudes devant. La largeur des appuis ne se voit pas de profil."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Fente arrière juste : pied avant fixe (fantôme), pied arrière reculé d'environ 0,9 m, tibia avant vertical, genou avant au-dessus du milieu du pied, genoux à environ 90°, genou arrière environ 20 px au-dessus du sol, buste à 6°, bassin descendu d'environ 85 px, rack conservé.",
+      "Le pied arrière est dessiné comme un bloc rigide quasi vertical, sur la pointe, sans orteils fléchis à plat. Le contact est réel.",
+      "L'orientation du genou et la largeur des appuis se jouent dans le plan frontal : non visibles et non contredites de profil."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Oui. Barre sur les épaules, coudes devant, bassin descendu et buste droit disent bien leur consigne. « Poussez dans le pied porteur » est traduit par « genou avant au-dessus du pied avant », un substitut raisonnable. Les consignes du plan frontal ne sont pas revendiquées.",
+   "summary": "La fente arrière en front rack est bien enseignée, et les défauts de l'ancienne version sont corrigés. Défaut mineur : pied arrière rigide « en pointe », sans orteils fléchis."
+  }
+ ]
+}

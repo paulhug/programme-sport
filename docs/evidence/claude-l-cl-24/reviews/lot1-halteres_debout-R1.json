@@ -1,0 +1,171 @@
+{
+ "family": "halteres_debout",
+ "exercises": [
+  {
+   "id": "farmer",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Un seul haltère se voit : l'haltère de la main lointaine est entièrement caché derrière le bras proche. « Une charge par main » ne se lit donc que pour le côté proche. C'est une limite du profil strict, rien de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Les appuis ne collent pas avec le fantôme de départ. La pointe du pied arrière touche le sol vers x≈258 px : c'est environ 85 px derrière la pointe du pied de départ (x≈344) et environ 25 px derrière son talon (x≈283). Le pied avant, lui, n'avance que d'environ 50 px. Pour un premier pas depuis la position du fantôme, le pied arrière devrait rester sur place, talon décollé ; ici il paraît avoir reculé. Lue comme une foulée de marche ordinaire, l'image reste juste : petit pas d'environ 105 px entre les talons (≈0,26 de la taille), talon avant qui se pose, buste vertical, tête neutre, haltère immobile le long de la cuisse.",
+      "Le pied arrière n'appuie que sur sa pointe, raide, à environ 55° du sol, sans flexion des orteils. Le rendu est schématique mais acceptable pour une fin de poussée. Les deux contacts touchent bien le sol (y≈450-453)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique pixel à pixel au départ : arrêt debout, pieds réunis, charges tenues. Elle convient à « revenir au départ » ; rien ne peut montrer « lentement » sur une image fixe."
+     ]
+    }
+   ],
+   "checks": "En partie. « Garder le buste droit » (tronc ≤4° de la verticale) et « bras allongés » (coude ≤8°) disent bien leur consigne. « Une charge par main » n'est pas contrôlé : seul « bras allongés » l'est. « Petits pas réguliers » borne l'écart entre les chevilles (224,7 pour un maximum de 230, donc tout juste) : il dit « petits », pas « réguliers », ce qu'une seule image ne peut pas vérifier. « Épaules naturelles » est vérifié par l'aplomb des haltères sous les épaules : cela prouve « bras le long du corps », pas l'absence d'épaules remontées. Aucun contrôle ne vérifie que le pied arrière reste à la place du départ.",
+   "summary": "Marche du fermier juste dans l'ensemble : buste droit, petit pas, talon avant puis pointe arrière, charges immobiles le long des cuisses. Deux réserves mineures : l'haltère lointain est invisible, et au geste le pied arrière est placé derrière le pied du fantôme, ce qui ne correspond pas à un pas fait depuis la position de départ. Rien qui enseigne une erreur."
+  },
+  {
+   "id": "db_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Un seul haltère se voit : celui de l'épaule lointaine est caché. « Un haltère près de chaque épaule » ne se lit que pour le côté proche. La position elle-même est juste : en prise neutre, l'haltère est à hauteur d'épaule, environ 45 px (≈19 cm) devant l'articulation, sa tête arrière contre l'avant de l'épaule, sous le menton (≈40 px). L'avant-bras est vertical, le poignet empilé au-dessus du coude, la poignée tenue au milieu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui pour l'essentiel. « Poignets au-dessus des avant-bras » (avant-bras vertical au départ), « pousser au-dessus de la tête » (haltère ≥30 au-dessus du sommet du crâne), « à l'aplomb de l'épaule » (écart ≤20), « sans impulsion des jambes » (genou ≤6°) et « sous le menton » disent leur consigne. « Un haltère près de chaque épaule » ne borne que l'écart vertical avec l'épaule (-10 à 70), pas l'écart horizontal. « Les côtes ne se soulèvent pas » est approché par l'angle du tronc (±2°) : bon indicateur de profil, mais il ne voit pas une cambrure lombaire isolée.",
+   "summary": "Développé debout bien montré : départ en prise neutre avec avant-bras verticaux sous les charges, haltère devant l'épaule ; arrivée bras verrouillés, charge au-dessus de la tête et à l'aplomb de l'épaule, jambes tendues, buste droit, sans cambrure ; retour identique au départ. Seule réserve : le second haltère n'est jamais visible. Très proche de CORRECT."
+  },
+  {
+   "id": "db_lunge",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "« Garder la largeur du bassin entre les appuis » ne peut pas se voir de profil : on ne voit qu'un pied et qu'un haltère, le pied et l'haltère lointains étant cachés. Rien de faux, mais la consigne d'écartement n'est pas montrée."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le pied arrière est dressé presque à la verticale et n'appuie que sur sa pointe (x≈182, y≈452), talon en haut, orteils non fléchis. Le tibia arrière est presque horizontal (environ 17° au-dessus de l'horizontale). L'ensemble se lit comme un pied « en pointe » plutôt que comme un appui sur l'avant-pied orteils retournés. C'est schématique, pas faux : le talon est bien levé.",
+      "L'haltère lointain est caché : on n'en voit qu'un, qui pend à côté de la cuisse avant."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. « Bras allongés » (coude ≤8°), « charges sous les épaules », « genou arrière près du sol sans le poser » (15 à 70) et « bassin entre les appuis » (bassin ≥120 derrière le pied avant) disent leur consigne. Ce dernier ne vérifie que le côté avant. « Sans pencher le bassin » est contrôlé par le buste vertical (≤8°) : c'est une transposition (buste et non bassin) qui ne couvre pas la bascule latérale du bassin. Aucun contrôle ne vérifie le point clé de la fente arrière, le pied avant qui reste en place ; l'image le montre pourtant. Les consignes « genou porteur orienté comme le pied » et « largeur entre les appuis » relèvent du plan frontal : elles ne sont ni contrôlées ni visibles.",
+   "summary": "Fente arrière juste : le pied avant reste exactement à la place du pied fantôme, c'est le pied arrière qui recule. Les deux genoux sont à environ 90°, le genou avant au-dessus de la cheville, le genou arrière 20 à 25 px au-dessus du sol, le bassin descendu entre les appuis, le buste presque vertical et les charges pendent sous les épaules. Les proportions des jambes restent constantes. Réserves mineures : pied arrière rendu « en pointe », largeur du bassin et second haltère invisibles de profil."
+  },
+  {
+   "id": "front_raise",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Un seul haltère se voit : le lointain est caché derrière le proche. La position est juste : en pronation, l'haltère vu par le bout (hexagone d'environ 25 px, petite charge plausible) est environ 25 px devant le haut des cuisses, coude souple."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le bras lointain et le second haltère sont cachés : « lever les bras » ne montre qu'un bras. Le geste est juste : bras à l'horizontale, main à hauteur d'épaule, coude légèrement fléchi, tronc immobile, longueur du bras constante (environ 134 px au départ comme au geste), prise en pronation bien tenue."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. « Devant les cuisses » (main 30 à 110 devant le genou), « coudes souples » (6 à 20°), « pas d'élan du dos » (tronc ±2°) et « hauteur d'épaules au maximum » (épaule à 80-92°) disent leur consigne. « Petites charges » et « arrêter l'amplitude avant toute perte de contrôle » ne sont pas contrôlables sur une image ; ils ne sont pas revendiqués.",
+   "summary": "Élévation frontale juste : départ devant les cuisses, arrivée à l'horizontale des épaules, coudes souples, buste immobile, prise en pronation vue par le bout. Seule réserve : un seul bras et un seul haltère sont visibles."
+  },
+  {
+   "id": "overhead_lunge",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le bras libre (lointain, « le long du corps » selon la spec) est entièrement caché par le tronc : on ne voit qu'un bras. C'est physiquement juste de profil strict, mais rien ne montre ce que fait l'autre bras. La charge est juste : bras verrouillé à la verticale, haltère à l'aplomb de l'épaule, en prise neutre."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le pied arrière est dressé sur sa pointe, orteils non fléchis, tibia arrière presque horizontal : même rendu « en pointe » que pour db_lunge. C'est schématique, avec le talon bien levé.",
+      "Le bras libre reste invisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui pour l'essentiel. « Charge au-dessus de l'épaule » (écart ≤20), « bras chargé vertical » (≤5°), « coude verrouillé » (≤5°), « tronc vertical » (≤3°) et « genou arrière près du sol » disent leur consigne. « Bassin entre le pied avant et le pied arrière » ne vérifie que le côté avant. Aucun contrôle ne vérifie que le pied avant reste en place. « Genou porteur orienté comme le pied » et « largeur entre les appuis » relèvent du plan frontal : ils ne sont ni contrôlés ni visibles.",
+   "summary": "Fente avec haltère au-dessus de la tête juste et nettement meilleure que les défauts signalés en 047. Le corps descend vraiment (la tête descend d'environ 70 px), le pied avant reste à la place du fantôme et c'est le pied arrière qui recule. Le genou avant est à environ 90° au-dessus de la cheville, le genou arrière près du sol, le tronc vertical, l'haltère toujours à l'aplomb de l'épaule, coude verrouillé. Réserves mineures : pied arrière « en pointe », bras libre invisible."
+  },
+  {
+   "id": "single_rdl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "« Haltère dans la main opposée » ne se lit que par la convention proche/lointain : l'haltère est dans la main proche, la jambe libre est la jambe proche. Or la jambe porteuse lointaine n'est guère plus sombre que la jambe libre, donc le côté de la charge par rapport au pied porteur se lit mal. Le reste est juste : pied libre juste décollé derrière (environ 17 px au-dessus du sol), genou libre fléchi dans le bon sens, buste droit, haltère sous l'épaule à hauteur de hanche."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Équilibre limite. Le bassin est environ 60 px (≈25 cm à l'échelle de la figure) derrière la cheville porteuse ; la jambe porteuse est oblique (hanche derrière, pied devant) et le tibia porteur incliné vers l'arrière d'environ 10°, genou derrière la cheville. Par estimation segmentaire (sur l'étape et sur la vignette), le centre de masse tombe sur le talon (x≈186-190 pour un pied de x≈188 à 228 sur la vignette), alors qu'il devrait se trouver au-dessus du milieu du pied. Un tibia plus vertical et un bassin un peu plus avancé seraient plus justes. Rien de dangereux, mais la jambe porteuse paraît « assise en arrière ».",
+      "L'haltère pend environ 28 px devant le milieu du pied (contrôle à 59,96 pour un maximum de 60, donc tout juste) et environ 45 px devant le tibia porteur : « proche de la base d'appui » est tenu de justesse. Le reste est juste : buste à environ 19° au-dessus de l'horizontale, dos droit, nuque dans l'axe, jambe libre tendue dans le prolongement du buste avec la pointe du pied vers le sol, genou porteur souple, bras tendu sous l'épaule, longueurs de jambes cohérentes (environ 190 px)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. « Genou porteur souple » (8 à 28°), « basculer depuis la hanche » (tronc ≥60°), « jambe libre dans le prolongement du buste » (hanche libre ±10°), « genou libre presque tendu » (≤12°) et « ne pas tirer avec les bras » (coude ≤8°) disent leur consigne. « Charge proche de la base d'appui » passe tout juste (59,96 pour 60) et ne vérifie pas où se trouve le centre de masse. « Ne pas creuser le dos en haut (nuque dans l'axe du dos) » est contrôlé par l'angle de la nuque : il ne dit pas sa consigne, car « en haut » désigne le haut du mouvement (ne pas cambrer les lombaires au retour debout), pas la nuque ni le haut du dos. « Bassin face au sol » (rotation du bassin) n'est pas contrôlable de profil ; seule la pointe du pied libre tournée vers le sol le suggère.",
+   "summary": "Les défauts de 047 sont corrigés : le genou libre plie dans le bon sens et la jambe libre est derrière. Le geste se lit bien : bascule depuis la hanche, jambe libre dans le prolongement du buste, haltère dans la main du côté de la jambe libre. Réserves mineures : bassin trop en arrière de la cheville avec un tibia porteur incliné vers l'arrière (centre de masse estimé sur le talon), haltère à la limite de « proche de la base », côté de la charge peu lisible, et un contrôle (« creuser le dos en haut ») qui mesure la nuque au lieu de la cambrure en fin de remontée."
+  }
+ ]
+}

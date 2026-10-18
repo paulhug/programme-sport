@@ -1,0 +1,202 @@
+{
+ "family": "caisse_banc_corps",
+ "exercises": [
+  {
+   "id": "step_up",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La marche est basse, environ 21 cm à l'échelle de la figure ; le défaut de marche trop haute est corrigé.",
+      "Le pied proche est entièrement posé et la semelle touche le plateau. Mais le talon affleure le bord avant de la marche (environ 4 px de marge à 640 px), et la moitié du plateau reste vide devant les orteils.",
+      "La jambe d'appui est tendue et son pied à plat au sol, le tibia de la jambe haute est presque vertical, le buste droit : l'équilibre est plausible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La figure est debout sur la marche, genoux tendus, buste droit, centre de gravité au-dessus des pieds. Le fantôme du départ est lisible.",
+      "Le pied lointain est entièrement caché derrière le pied proche : « amener l'autre pied sur la marche » se comprend seulement parce qu'aucun pied ne reste au sol.",
+      "Les talons sont encore au ras du bord avant de la marche."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au départ : jambe libre redescendue au sol derrière, pied porteur sur la marche. C'est conforme à « mêmes appuis »."
+     ]
+    }
+   ],
+   "checks": "Ils disent leur consigne en partie. « Pied supérieur entièrement posé » ne contrôle que le milieu du pied au-dessus de la caisse (72,5 pour un maximum de 80) : un talon dans le vide passerait le contrôle. Le contrôle qui cite « sans bondir » vérifie seulement que le pied lointain est sur la caisse. Bassin horizontal et genou dans l'axe se jugent de face : ils ne sont ni contrôlés ni visibles de profil.",
+   "summary": "La figure est juste : marche basse, pied posé, montée et retour lisibles, aucun genou à l'envers. Défauts mineurs : talon au ras du bord, pied lointain invisible sur la marche, consignes de face non montrables de profil."
+  },
+  {
+   "id": "box_jump",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La préparation est lisible : hanches et genoux fléchis, buste penché dos droit, bras lancés en arrière, pieds à plat à environ 25 cm de la box. Le centre de gravité est au-dessus du milieu du pied ; l'ancien défaut de chute contre la box est corrigé."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'image montre la triple extension, bras projetés vers l'avant et le haut, pointes de pied au même endroit que sur le fantôme. Les ciseaux, la jambe dans la box et le genou à l'envers ont disparu.",
+      "Le pied proche est dessiné comme un bloc rigide presque vertical, posé sur la seule pointe des orteils, sans pli des orteils : effet « sur pointes ».",
+      "Le corps penche d'environ 20° vers l'avant : acceptable pour un instant dynamique."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception à plat au milieu du plateau, genoux fléchis d'environ 90°, hanches en arrière, bras devant, centre de gravité au-dessus du pied.",
+      "90° est un peu profond pour des « genoux souples », mais reste crédible pour une réception."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Descente en marchant vers l'arrière : un pied sur le plateau, l'autre à plat au sol, buste redressé. Le genou arrière est en légère flexion : l'hyperextension d'avant est corrigée.",
+      "« Se redresser » sur la box n'est pas montré : l'image passe directement au pied posé au sol."
+     ]
+    }
+   ],
+   "checks": "Oui pour la réception : genou fléchi à 90° (entre 30 et 100) et pied au-dessus de la box. « Position contrôlée » est traduite par le centre de gravité au-dessus du pied aux étapes 0 et 2, ce qui est raisonnable et exclut à juste titre l'instant aérien. L'élan involontaire ne se contrôle pas sur une image fixe.",
+   "summary": "La séquence est juste et lisible, et les fautes graves d'avant ont disparu. Défauts mineurs : pied rigide sur pointes à l'impulsion, redressement sur la box non montré."
+  },
+  {
+   "id": "incline_pushup",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Les mains sont à plat sur le bord proche d'un banc vu en travers, bras verticaux sous les épaules. Le corps est droit de la tête aux talons, sur la pointe des pieds avec les orteils pliés, nuque neutre. Le banc est à l'échelle."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Les coudes sont fléchis d'environ 105° et partent vers l'arrière, au-dessus du plateau ; l'avant-bras est incliné et non plus couché sur le banc, l'ancien défaut est corrigé.",
+      "La poitrine est proche du bord, le corps reste aligné, mains et pieds sont aux mêmes appuis que sur le fantôme. Les mains sont sous le bas du thorax : c'est la géométrie normale d'une pompe."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au départ."
+     ]
+    }
+   ],
+   "checks": "Oui. L'angle de hanche proche de 0 dit « poitrine et bassin avancent ensemble ». L'épaule au-dessus du banc et le coude entre 85 et 110° disent « approcher la poitrine du bord ». « Banc immobile » n'a pas de contrôle chiffré, et les mains sont bien posées sur l'image.",
+   "summary": "La pompe inclinée est juste : appuis réels, corps aligné, coudes vers l'arrière, profondeur crédible. Aucun défaut anatomique vu."
+  },
+  {
+   "id": "sit_stand",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Assis sur le banc, fesses au contact du plateau, pieds à plat légèrement derrière les genoux (tibia à environ 13°), buste droit, bras tendus devant."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le buste est incliné d'environ 42° depuis les hanches, dos droit, fesses décollées d'environ 15 cm, pieds restés en place, sans intersection avec le banc : les défauts d'avant sont corrigés.",
+      "Le centre de gravité est au-dessus de l'arrière ou du milieu du pied (43,4 pour un maximum de 45) : plausible, mais à la limite.",
+      "Réserve principale : l'image ne montre que le début du relevé, genoux encore fléchis d'environ 85°. La station debout n'apparaît nulle part dans la séquence, et la vignette montre une demi-flexion au-dessus du banc. Ce n'est pas faux pour ce moment, mais l'amplitude complète n'est jamais dessinée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour assis est identique au départ, cohérent avec « chemin inverse »."
+     ]
+    }
+   ],
+   "checks": "Oui. Le tibia proche de la verticale dit « pieds sous les genoux », le buste à 30° au moins dit « penchez le buste ». Pour « les deux pieds chargés », le centre de gravité au-dessus du pied ne contrôle que l'avant et l'arrière, pas la répartition entre les deux pieds, et passe de justesse.",
+   "summary": "Les positions sont justes et les appuis réels. Défaut notable mais non faux : la séquence s'arrête au décollage des fesses, sans jamais montrer la position debout."
+  },
+  {
+   "id": "calf",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Face au mur, mains à plat au contact, appui sur la jambe proche, pied à plat, genou souple. La jambe lointaine est fléchie derrière et dessinée derrière la jambe d'appui."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le talon est levé d'environ 8 à 10 cm, la pointe reste au même endroit, le corps avance d'un bloc pour garder le centre de gravité au-dessus de l'avant-pied, et les mains restent fixes. Le pied flottant d'avant est corrigé.",
+      "Le pied est un bloc rigide basculé d'environ 30°, posé sur la seule pointe, sans pli des orteils : on lit « sur la pointe » plutôt que « sur l'avant-pied ».",
+      "« Cheville dans l'axe » se juge de face et n'est pas visible de profil."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour est identique au départ."
+     ]
+    }
+   ],
+   "checks": "En partie. Le genou entre 3 et 20° ne couvre que « genou souple ». « Monter sur l'avant-pied » est traduit par la cheville au-dessus du milieu du pied : c'est indirect, la hauteur du talon n'est pas mesurée.",
+   "summary": "Élévation juste et équilibrée, appui au mur réel. Défauts mineurs : pied rigide sur la pointe, critère de cheville invisible de profil."
+  },
+  {
+   "id": "double_calf",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Face au mur, mains à plat, deux pieds côte à côte superposés de profil, genoux souples. L'absence de support et la petite fente d'avant sont corrigées.",
+      "Les deux jambes se confondent de profil : « deux pieds » se lit seulement par déduction."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Talons levés, pointes fixes, corps monté d'un bloc, mains fixes : c'est cohérent, et il n'y a plus de pied flottant ni de segment violet.",
+      "Le pied est le même bloc rigide sur la pointe, sans pli des orteils.",
+      "« Sans rouler sur le bord des pieds » se joue de face et n'est pas visible de profil."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour est identique au départ."
+     ]
+    }
+   ],
+   "checks": "En partie. Le genou entre 3 et 20° dit bien « les genoux ne se verrouillent pas ». La levée des talons est contrôlée indirectement, par la cheville au-dessus du milieu du pied. La pression répartie sur les avant-pieds n'est pas contrôlée.",
+   "summary": "La figure est juste : support au mur, talons levés sans flotter. Défauts mineurs : pied rigide sur la pointe, deux jambes confondues de profil."
+  }
+ ]
+}

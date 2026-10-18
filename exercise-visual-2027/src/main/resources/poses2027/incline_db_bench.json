@@ -1,0 +1,127 @@
+{
+  "id": "incline_db_bench",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "pronated"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "incline_bench",
+      "angle": 40,
+      "offset": 15
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -50,
+      "neck": 10,
+      "near": {
+        "hip": 30,
+        "knee": 89.5,
+        "ankle": 0,
+        "shoulder": 124,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -50,
+      "neck": 10,
+      "near": {
+        "hip": 30,
+        "knee": 89.5,
+        "ankle": 0,
+        "shoulder": -10,
+        "elbow": 140,
+        "wrist": 0,
+        "upperArmOut": 48
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Dossier incliné modérément (30 à 45°), dos en appui",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -60,
+      "max": -45
+    },
+    {
+      "cueFr": "Descendre sans décoller le dos du dossier, sans élan du dos : même inclinaison du tronc que le dossier",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -51,
+      "max": -49
+    },
+    {
+      "cueFr": "Charges au-dessus du haut de poitrine, bras allongés",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "signed": true,
+      "min": 0,
+      "max": 45,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Charges au-dessus du haut de poitrine, bras allongés",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "min": 250,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Haltères près du haut de poitrine en bas du mouvement",
+      "kind": "gap",
+      "subject": "dumbbell",
+      "reference": "chest",
+      "max": 60,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Haltères au bord du haut de poitrine, pas dans le corps",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "chest",
+      "min": 0,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Poussez au-dessus de la poitrine : avant-bras vertical sous l'haltère",
+      "kind": "vertical",
+      "subject": "near_forearm",
+      "max": 10
+    }
+  ],
+  "noteFr": "Assis sur un banc incliné à 40°, dos et tête contre le dossier, pieds à plat au sol ; Départ bras allongés, haltères (prise en pronation, vues en bout) au-dessus du haut de poitrine ; Geste : coudes ouverts d'environ 45° descendus de côté, avant-bras verticaux, haltères au bord du haut de poitrine, dos immobile ; Retour bras allongés."
+}

@@ -1,0 +1,87 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "pronated"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 14,
+        "elbow": 12
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 88,
+        "elbow": 12
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "front_raise",
+  "checks": [
+    {
+      "cueFr": "Petites charges devant les cuisses.",
+      "kind": "over",
+      "subject": "near_hand",
+      "reference": "near_knee",
+      "frames": [
+        0
+      ],
+      "min": 30,
+      "max": 110
+    },
+    {
+      "cueFr": "Coudes souples.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "min": 6,
+      "max": 20
+    },
+    {
+      "cueFr": "Ne pas compenser par un élan du dos.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "cueFr": "Lever les bras devant jusqu'à hauteur d'épaules au maximum.",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        1
+      ],
+      "min": 80,
+      "max": 92
+    }
+  ],
+  "noteFr": "Départ debout, haltères en pronation devant les cuisses, coudes souples ; Geste : bras levés devant jusqu'à l'horizontale des épaules, buste immobile ; Retour par le même chemin.",
+  "family": "family/debout_halteres"
+}

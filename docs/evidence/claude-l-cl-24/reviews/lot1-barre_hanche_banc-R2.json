@@ -1,0 +1,80 @@
+{
+ "family": "barre_hanche_banc",
+ "exercises": [
+  {
+   "id": "bar_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : buste presque horizontal (environ 78°), dos plat, tête neutre, genoux légèrement fléchis (environ 20°), bras verticaux et barre à l'aplomb des épaules, pieds à plat, disques au-dessus du sol, main au centre du moyeu.",
+      "Tibia incliné vers l'arrière d'environ 13° : le genou est environ 28 px (≈8 cm) derrière la cheville, la hanche environ 100 px derrière le talon. Le centre de gravité du corps seul tombe au talon et l'appui reste reporté vers les talons. Position possible, mais pas idéale.",
+      "La barre (x≈340) est au-dessus de l'avant-pied, environ 20 px devant le milieu du pied (≈320). Le contrôle passe tout juste (29,8 pour une limite de 30).",
+      "Ordre de profondeur incohérent : le disque translucide passe devant le tibia proche, mais derrière la main et l'avant-bras proches. Convention de lisibilité.",
+      "Jambe (genou-cheville ≈123 px) environ 0,78 fois la cuisse (≈158 px), un peu courte, constante d'une étape à l'autre.",
+      "Membres lointains entièrement masqués, sans décalage : acceptable pour un geste symétrique vu de profil."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : tronc superposé à son fantôme (même inclinaison de 78°, sans redressement), coudes tirés vers l'arrière au-dessus du plan du dos, bras à environ 25° derrière le tronc, avant-bras à environ 18° de la verticale, barre au contact du dessous du tronc à environ 51 % de la distance hanche-épaule (bas des côtes), main sur le moyeu.",
+      "Longueurs bras et avant-bras conservées par rapport au départ.",
+      "Grand disque translucide sur le tronc et la cuisse : normal de profil, la prise reste lisible.",
+      "Même remarque qu'au départ pour les tibias inclinés vers l'arrière."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0 : la position finale est juste, mais rien ne montre le chemin inverse (pas de fantôme de la position tirée).",
+      "Mêmes remarques mineures qu'à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Globalement oui : tronc à 74-82° aux deux poses, genoux souples, hanches au-dessus des genoux, barre sous les épaules, contact au bas des côtes et avant-bras presque vertical correspondent à l'image. Le contrôle « milieu du pied » est trop tolérant : il passe à 29,8/30 alors que la barre est au-dessus de l'avant-pied. L'élan du dos n'est approché que de façon statique. Aucun contrôle ne porte sur l'inclinaison des tibias ni sur la répartition du poids.",
+   "summary": "Rameur juste et lisible : charnière nette, dos plat, buste qui ne se redresse pas, barre tirée au bas des côtes, longueurs conservées. Défauts mineurs : tibias inclinés d'environ 13° vers l'arrière avec l'appui aux talons, barre au-dessus de l'avant-pied, ordre de profondeur disque/main incohérent, jambes un peu courtes, étape de retour identique au départ. Rien d'enseigné de faux."
+  },
+  {
+   "id": "hip_thrust",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : haut du dos contre le bord long du banc vu en travers (≈30 cm de large, ≈44 cm de haut), contact au niveau des omoplates (environ 23 % du tronc sous les épaules), bassin bas, fessiers à environ 3 px du sol, pieds à plat, genou à environ 100°, tibia incliné vers l'arrière d'environ 21° (cohérent), barre au pli des hanches, disque au-dessus du sol, nuque dans l'axe.",
+      "Le poing est environ 20 px au-delà du moyeu : la barre passe sous le poignet plutôt que dans la main.",
+      "« Barre protégée » non lisible : aucun manchon visible.",
+      "Le dos recouvre l'angle du coussin sur environ 10 px (acceptable comme écrasement de la mousse).",
+      "Jambe environ 0,75 fois la cuisse."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Les pieds glissent : le pied avance d'environ 16 px (≈5 cm, à peu près 1/5 du pied) entre le départ et le haut (pointe de x≈544 à x≈560, cheville de x≈475 à x≈492). Le fantôme laisse voir un double talon. Cela contredit « Banc immobile et pieds stables ».",
+      "Le reste est juste : cuisses et tronc alignés sans hyperextension (ligne qui monte d'environ 5° vers les épaules), tibias verticaux, genoux à environ 90°, haut du dos posé sur l'arête du banc, menton légèrement rentré, barre au pli des hanches au contact du corps, banc immobile.",
+      "Le contact du dos remonte d'environ 6 cm vers les épaules : plausible comme roulement sur l'arête.",
+      "Poing de nouveau environ 15-20 px au-delà du moyeu."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0 : la position finale est juste, mais le retour n'est pas montré.",
+      "Mêmes remarques mineures qu'à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Les contrôles présents disent à peu près leur consigne : hanche à ±5° en haut, hanches à hauteur des genoux (14,4/15), tibia vertical (repère ajouté, qui ne figure pas dans la fiche), nuque de -5 à 30° (tolérance large). Il manque l'essentiel : aucun contrôle ne vérifie « Banc immobile et pieds stables » (pied fixe d'une pose à l'autre), et c'est cette consigne que l'image enfreint. Rien ne vérifie non plus la main sur la barre ni la protection de la barre.",
+   "summary": "Le corps est bien construit : contact sur l'arête du banc en travers, bassin bas, alignement sans hyperextension, tibias verticaux en haut, barre au pli des hanches. Mais l'étape 1 montre le pied avancé d'environ 16 px (≈5 cm) avec un double talon visible : l'image enseigne un appui qui glisse. Il faut garder la cheville fixe d'une pose à l'autre. Défauts mineurs en plus : poing décalé de la barre, protection de barre invisible, retour identique au départ, jambes un peu courtes."
+  }
+ ]
+}

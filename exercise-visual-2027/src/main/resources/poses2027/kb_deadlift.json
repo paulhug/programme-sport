@@ -1,0 +1,125 @@
+{
+  "id": "kb_deadlift",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "kettlebell",
+      "at": "hands",
+      "onFloor": [
+        0
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 64,
+      "neck": -8,
+      "near": {
+        "hip": 131,
+        "knee": 77.5,
+        "ankle": 10,
+        "shoulder": 61,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 12,
+        "elbow": 0,
+        "wrist": -12
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : kettlebell posée au sol entre les pieds, à l'aplomb du milieu du pied ; charnière de hanche, dos plat, hanches plus hautes que les genoux, bras tendus à la verticale, les deux mains sur la poignée. Geste : debout, hanches et genoux tendus, buste droit sans cambrer, bras toujours tendus, la kettlebell pend devant les cuisses. Retour : même charnière qu'au départ, kettlebell reposée entre les pieds.",
+  "checks": [
+    {
+      "cueFr": "Kettlebell entre les pieds, près des tibias",
+      "kind": "over",
+      "subject": "kettlebell",
+      "reference": "midfoot",
+      "max": 15,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Dos stable : charnière de hanche, buste incliné dos plat",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": 45,
+      "max": 66,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Engager les hanches : hanches plus hautes que les genoux",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "min": 40,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Bras allongés : ne pas tirer avec les bras",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5,
+      "frames": [
+        0,
+        1
+      ]
+    },
+    {
+      "cueFr": "Ne pas creuser le dos en haut : buste droit",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -3,
+      "max": 3,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Ne pas creuser le dos en haut : hanches tendues sans les pousser en avant",
+      "kind": "angle",
+      "subject": "near.hip",
+      "min": -3,
+      "max": 5,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "La charge reste près des jambes",
+      "kind": "over",
+      "subject": "kettlebell",
+      "reference": "hip",
+      "max": 110,
+      "frames": [
+        1
+      ]
+    }
+  ]
+}

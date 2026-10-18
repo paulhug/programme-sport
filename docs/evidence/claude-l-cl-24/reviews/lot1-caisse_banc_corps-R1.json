@@ -1,0 +1,194 @@
+{
+ "family": "caisse_banc_corps",
+ "exercises": [
+  {
+   "id": "box_jump",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Fantôme du départ très superposé aux jambes : la zone des pieds est chargée, mais la figure pleine reste lisible (triple extension, bras projetés vers le haut, appui sur la pointe des pieds).",
+      "Pied rigide : à l'impulsion l'appui est sur l'extrême pointe, pied presque vertical, orteils non dépliés. C'est de la stylisation, rien de faux n'est enseigné."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception assez basse : genou ≈ 90°, plus fléchi que la contre-flexion du départ (≈ 105°). Pour « genoux souples » et une « hauteur déjà maîtrisée », une réception un peu moins basse serait plus juste. Cela reste une réception amortie : pieds à plat au milieu du plateau, genoux au-dessus des orteils, dos plat.",
+      "Le second pied est caché exactement derrière le premier : « les deux pieds » se déduit, il ne se voit pas."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Montre la descente en arrière : pied proche sur le bord du plateau, genou ≈ 65° ; pied lointain au sol derrière, sans hyperextension ; buste droit. Le « se redresser » debout sur la box n'est pas montré.",
+      "Le pied d'appui a reculé du milieu du plateau jusqu'au bord : le pas fait sur le plateau n'est pas dessiné.",
+      "Hors de la séquence, la pose se confondrait avec une montée sur marche. Dans la séquence, la lecture « descente » tient."
+     ]
+    }
+   ],
+   "checks": "Pour l'essentiel, oui. « Genoux souples » est contrôlé par une flexion du genou de 30 à 100° (la borne de 100° tolère une réception basse). « Pieds sur le plateau » : seul le pied proche est contrôlé. Pour « position contrôlée », le centre de masse au-dessus du pied aux images 0 et 2 n'est qu'un indicateur partiel : rien ne contrôle l'image 3.",
+   "summary": "Séquence juste et sûre : contre-flexion, impulsion avec les bras, réception à deux pieds à plat, descente en marchant. Box ≈ 45 cm. Aucun genou à l'envers, aucune jambe dans la box. Défauts mineurs : réception un peu plus fléchie que la contre-flexion, « se redresser » non montré, pas intermédiaire non dessiné, fantôme chargé."
+  },
+  {
+   "id": "calf",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Deux mains au mur pour « main sur un support si nécessaire » : acceptable pour l'équilibre."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Élévation modeste : talon ≈ 6–7 cm, pied incliné d'environ 18°. Le geste est lisible grâce au pied fantôme à plat, mais l'amplitude est courte.",
+      "Pied rigide : il pivote sur le bout des orteils, sans orteils dépliés. L'avant-pied reste presque au sol : aucun appui faux n'est enseigné.",
+      "« Cheville dans l'axe » se juge dans le plan frontal : invisible de profil."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ : juste pour l'état final. « Lentement » n'est pas dessinable."
+     ]
+    }
+   ],
+   "checks": "Oui. Le genou de 3 à 20° dit « genou souple ». La cheville à 85 u ou plus au-dessus du sol à l'image 1 (contre 62 u talon posé) dit « monter sur l'avant-pied ».",
+   "summary": "Appui unipodal net : jambe libre fléchie derrière, genou souple, mains au mur. Talon levé, pointes fixes, corps monté d'un bloc. Rien de faux. Défauts mineurs : amplitude courte, pied rigide, deux mains au lieu d'une, retour identique au départ."
+  },
+  {
+   "id": "double_calf",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le second pied est caché exactement derrière le premier, sans décalage de profondeur. « Deux pieds en appui » se déduit, mais ne se voit pas : le membre lointain n'est pas lisible.",
+      "Deux mains au mur : acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Même élévation modeste que calf (≈ 18°), pied rigide sur la pointe. Lisible grâce au fantôme.",
+      "« Sans rouler sur le bord des pieds » est invisible de profil."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Copie exacte du départ, attendue."
+     ]
+    }
+   ],
+   "checks": "Oui. Le genou de 3 à 20° dit « ne se verrouillent pas ». La cheville à 85 u ou plus à l'image 1 dit « lever les talons ». La répartition de la pression n'est pas contrôlable de profil.",
+   "summary": "Juste : genoux souples, mains au mur, talons levés avec les pointes fixes. Défauts mineurs : second pied invisible, amplitude courte, pied rigide."
+  },
+  {
+   "id": "incline_pushup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Banc vu en travers avec un seul montant : il ressemble à un tabouret ; le blocage contre un support n'est pas dessiné. Mains à plat, bras verticaux sous les épaules, corps aligné (ligne cheville–épaule vérifiée) : juste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La poitrine reste à ≈ 12–13 cm du plateau : amplitude un peu courte, mais conforme à « approcher ». Coudes vers l'arrière, corps aligné, mains et orteils fixes.",
+      "Le corps pivote sur les orteils : en bas, les mains sont sous le bas de la poitrine et le bras est collé au tronc. C'est plausible, rien de faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Copie exacte du départ, attendue."
+     ]
+    }
+   ],
+   "checks": "Oui. La hanche entre −5 et 5° dit « poitrine et bassin avancent ensemble ». L'épaule à 110–180 u au-dessus du plateau et le coude fléchi de 85 à 110° disent une approche réelle sans écrasement.",
+   "summary": "Pompe inclinée correcte : corps gainé, coudes vers l'arrière, mêmes appuis. L'appui sur les avant-bras est corrigé. Défauts mineurs : amplitude un peu courte, banc qui ressemble à un tabouret."
+  },
+  {
+   "id": "sit_stand",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Banc vu en coupe : il ressemble à un tabouret.",
+      "Bras tendus devant, non demandés : contrepoids usuel, pas un élan. Assis au bord, pieds à plat, genou juste devant la cheville : juste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Montre la montée (buste ≈ 42° depuis les hanches, dos plat, fesses ≈ 15 cm au-dessus de l'assise, pieds fixes), pas l'arrivée debout. Aucune image ne montre la station debout : un pratiquant pourrait croire à une demi-levée.",
+      "Centre de masse au-dessus de l'arrière du pied (43,4 pour 45 max) : équilibre juste mais plausible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Copie du départ : arrivée assise, pas le recul des hanches."
+     ]
+    }
+   ],
+   "checks": "Oui. Le tibia à 15° au plus de la verticale dit « pieds sous les genoux » ; l'image montre bien le genou devant la cheville. Le tronc à 30° ou plus dit « penchez le buste ». Le centre de masse sur le pied dit « les deux pieds restent chargés » (valeur limite).",
+   "summary": "Juste dans ce que l'image montre : assis, buste incliné, fesses décollées avec les pieds fixes, retour assis. Défauts 047 corrigés. Défaut principal, mineur : la station debout n'apparaît nulle part. S'y ajoutent un équilibre limite et un banc qui ressemble à un tabouret."
+  },
+  {
+   "id": "step_up",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le second pied, amené sur la marche, est caché exactement derrière le premier : la consigne se déduit, mais ne se voit pas.",
+      "Seule l'arrivée en haut est montrée ; « redescendre doucement » relève de l'image suivante."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Copie exacte du départ, conforme à « mêmes appuis »."
+     ]
+    }
+   ],
+   "checks": "Oui. Le milieu du pied à 80 u au plus du centre d'un plateau de 300 u, pour un pied de 140 u, veut dire pied entièrement posé. Le pied lointain sur le plateau à l'image 1 dit « amenez l'autre pied sur la marche ». Les consignes du plan frontal ne sont pas contrôlées, à juste titre.",
+   "summary": "Juste : marche basse (≈ 20 cm) et stable, pied posé en entier, buste droit, debout sur la marche puis retour aux mêmes appuis. Défauts 047 corrigés. Seul défaut mineur : le second pied est invisible à l'image 1."
+  }
+ ]
+}

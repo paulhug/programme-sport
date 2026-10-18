@@ -1,0 +1,102 @@
+{
+ "id": "dips",
+ "setting": "floor",
+ "supports": [
+  {
+   "kind": "dip_bars",
+   "height": 560
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 12,
+    "knee": 70,
+    "ankle": -30,
+    "shoulder": 0,
+    "elbow": 0
+   },
+   "contacts": [
+    "hands@dip_bars"
+   ]
+  },
+  {
+   "trunk": 40,
+   "neck": 0,
+   "near": {
+    "hip": 12,
+    "knee": 70,
+    "ankle": -30,
+    "shoulder": -24,
+    "elbow": 72
+   },
+   "contacts": [
+    "hands@dip_bars"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Appui bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Appui bras allongés, épaules contrôlées : bras à l'aplomb des épaules",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "frames": [
+    0
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Ne pas compenser par un élan du dos : corps immobile, centre de masse à l'aplomb des mains",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_hand",
+   "max": 12
+  },
+  {
+   "cueFr": "Ne pas compenser par un élan du dos : bassin et jambes gardent leur position (même flexion de hanche)",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": 12,
+   "max": 12
+  },
+  {
+   "cueFr": "Fléchir les coudes dans votre amplitude confortable : flexion nette, sans aller au maximum",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "min": 60,
+   "max": 90
+  },
+  {
+   "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : épaule restée au-dessus du coude",
+   "kind": "above",
+   "subject": "shoulder",
+   "reference": "near_elbow",
+   "frames": [
+    1
+   ],
+   "min": 40
+  }
+ ],
+ "noteFr": "Départ : en appui sur les barres parallèles (vues de côté, d'avant en arrière, à environ 1,08 m), bras allongés à l'aplomb des épaules, buste droit, genoux fléchis, pieds derrière ; Geste : coudes fléchis qui reculent, avant-bras presque verticaux, buste incliné vers l'avant d'environ 40°, épaules restées au-dessus des coudes, jambes inchangées, centre de masse au-dessus des mains ; Retour : bras allongés.",
+ "family": "family/appui_dips",
+ "ghost": "flat"
+}

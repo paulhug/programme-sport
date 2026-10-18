@@ -1,0 +1,21 @@
+{
+ "exercises": [
+  {
+   "id": "kb_american",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès ; tous les défauts d'issues047 sont corrigés. Étape 1 (step-0) : la cloche est au-dessus du genou (55 unités SVG, environ 20 px) et derrière les ischio-jambiers, dans l'axe de l'avant-bras ; l'anse passe derrière la cuisse proche. L'avant-bras et la main sont dessinés par-dessus la cuisse, la main posée sur son bord postérieur ; c'est un défaut d'ordre de profondeur, mineur et conventionnel. Étape 2 (step-1) : les deux pieds sont à plat, la cloche dans l'axe des bras horizontaux et l'anse autour des mains ; rien de faux. Étape 3 (step-2), loupe 5× : la cloche est bien retournée, la base plate en haut (y≈12) et l'anse sous la cloche tenue par la main. Le bras (x 281 à 301) recouvre l'oreille (tête x 267 à 309), seul le nez dépasse d'environ 7 px : c'est dans l'alignement des oreilles. Le buste est vertical sans cambrure visible, la cloche à l'aplomb des chevilles. L'échelle est environ 6 % plus petite (cloche de 39 px contre 43 à 47 px ailleurs) : cosmétique. Étape 4 (step-3) : charnière profonde, hanches nettement au-dessus des genoux, genou derrière les orteils, talons au sol, dos plat, main sur le haut de l'anse. La base de la cloche est à y≈448-449 et les semelles à y≈455-456 : environ 7 px de décalage, soit environ 3 cm, mais la cloche touche le bord haut de la bande de sol et se lit posée. Le contrôle « reposer devant » passe juste au seuil (135,15 pour 135). Vignette 320 px : la cloche entière est visible (sommet à y≈8, sans rognage) et le swing américain se distingue du russe. Le visage est caché par le bras, ce qui est acceptable."
+  },
+  {
+   "id": "sit_stand",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 2 (step-1.png), image de la montée : le personnage debout a le buste à 4° et le fantôme assis à 8°. Aucune image de la montée ne montre l'inclinaison du buste depuis les hanches, qui ouvre le texte de l'étape (« Incliner le buste depuis les hanches puis pousser dans les pieds pour se relever »). C'est aussi la consigne principale de l'exécution (« Penchez le buste depuis les hanches et poussez dans les pieds »). Le passage du fantôme assis droit au personnage debout droit, pieds immobiles, se lit comme une levée verticale buste droit, contraire au texte.",
+    "La correction réintroduit presque mot pour mot le défaut n°2 qu'issues047 du brief demandait de corriger : « aucune inclinaison du buste vers l'avant. L'image saute directement à la station debout, alors que la légende demande d'incliner le buste depuis les hanches puis de pousser dans les pieds ». La retouche répare la demi-levée réfutée au tour précédent en recassant ce point. L'inclinaison n'apparaît qu'à l'étape 3 (step-2, 42,5°), légendée comme la descente : elle ne rattache l'inclinaison à la montée que par déduction, alors que l'image 2 la contredit."
+   ],
+   "notes": "Le reste est conforme. Étape 1 (step-0) : appui fessier réel sur le coussin, buste à 8°, tibia à 13° avec la cheville derrière le genou, pieds à plat ; l'assise étroite (70 px, environ 30 cm) rend « au bord » peu distinguable, ce qui est mineur. Étape 2 : pieds identiques au pixel au fantôme (x 281 à 326 à y=440), arrière des cuisses environ 45 px devant l'arête du banc, sans recouvrement. Étape 3 : hanches au-dessus de l'avant de l'assise, environ 40 px au-dessus (plus haut que le « juste au-dessus » de la note), genou à l'aplomb des orteils, talons au sol. Le centre de masse est environ 19 px derrière le médio-pied (43,4 unités pour 2,26 unités/px), presque à l'aplomb de la cheville : c'est plausible mais à la limite. Le banc est identique sur les trois images. Vignette : la station debout près du banc est cohérente avec l'étape 2, mais elle reprend la même absence d'inclinaison. Piste de correction : une image de montée qui montre à la fois l'inclinaison et la poussée (moment du décollement), sans perdre l'aboutissement debout."
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "family": "retouche7",
+ "exercises": [
+  {
+   "id": "sit_stand",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : assis, buste quasi droit (8°), fesse et haut de cuisse posés sur le dessus de l'assise. Le contact est réel sur x≈185–227 (y≈354, sans jour ni enfoncement). Cuisse à peu près horizontale, genou ≈ 83° intérieur.",
+      "Pieds à plat, talon et orteils sur la ligne de sol (y≈452, même ligne que le pied du banc). Tibia incliné d'environ 11–13° avec la cheville en arrière du genou (genou x≈303, cheville x≈287) : c'est bien « sous ou légèrement derrière les genoux ».",
+      "« Au bord » est seulement approximatif : vu en travers, le banc est étroit (≈ 70 px ≈ 30 cm) et la fesse couvre presque toute sa profondeur, en laissant ≈ 14 px d'assise derrière elle. Ce n'est pas faux.",
+      "Bras tendus devant pendant toute la série : variante courante (contrepoids), que le texte ne demande pas. Membres lointains entièrement cachés derrière les proches (pose symétrique) : aucun décalage de profondeur n'est visible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le texte est rendu en deux temps. Le fantôme montre le buste incliné depuis les hanches (≈ 54°), les hanches au-dessus de l'assise, le tibia avancé d'environ 20° et les talons au sol. La figure pleine montre l'arrivée debout : buste 4°, genoux ≈ 176°, bassin à l'aplomb des chevilles. L'ordre « incliner puis pousser » se lit, et les pieds restent à la même place sur les étapes 0, 1 et 2.",
+      "Le défaut précédent est corrigé : le personnage debout est entièrement en avant du banc (talons x≈273, bord de l'assise x≈227). Aucune assise ne traverse les cuisses et aucun pied du banc ne passe entre les pieds.",
+      "Fantôme plus haut que l'« assise juste quittée » annoncée : son point bas de fesse est à y≈306–330, contre y≈354 pour le dessus de l'assise. Cela fait environ 10–20 cm au-dessus du banc, soit un début de montée plutôt que l'instant du décollement. L'ordre reste juste.",
+      "Fantôme en aplat très pâle : (233,228,222) sur un fond (244,241,237), soit un contraste d'environ 1,1:1. Il se lit bien à 640 px, mais devient faible à 160 px. C'est pourtant lui seul qui porte « incliner le buste ». La teinte est bien unique, sans cumul."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme. Les hanches ont reculé d'environ 70 px par rapport au fantôme debout. Le buste est penché à 54° depuis les hanches, dos plat, sans dos rond. La nuque est légèrement en extension et le regard porte vers l'avant et le bas.",
+      "Genou ≈ 95° intérieur, en arrière de la pointe du pied, et talon au sol. Le centre de masse que j'ai estimé tombe vers x≈293, sur la moitié arrière du pied (273–335) : l'équilibre est plausible.",
+      "Fesse au-dessus du bord avant de l'assise, sans la toucher : il reste environ 15–20 cm. C'est généreux pour « juste au-dessus », mais cohérent avec le retour vers la position de l'étape 0.",
+      "Fantôme debout lisible derrière la figure pleine, sans rien qui dépasse. Le banc est identique et à la même place sur les trois images."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent en gros leur consigne, mais certains sont trop lâches ou incomplets. (1) Le tibia ≤ 15° de la verticale ne tient pas compte du sens : il accepterait des pieds devant les genoux et ne contrôle pas « à plat ». L'image, elle, est juste. (2) Le genou à ≤ 12° de flexion n'a pas de minimum : il accepterait un genou verrouillé. (3) Le buste dans [-2°, 10°] debout : juste. (4) Le buste ≥ 30° sur l'image 2 : juste pour « buste penché », mais « reculez les hanches » n'est pas mesuré. (5) Le centre de masse ≤ 45 du médio-pied n'est qu'un proxy de « deux pieds chargés », avec une tolérance plus large que la demi-longueur du pied dessiné ; les valeurs réelles (0,8 et 26,5) sont pourtant dans l'appui. « Le banc ne glisse pas » n'a pas de contrôle déclaré, mais c'est vérifié visuellement.",
+   "summary": "Le corps est juste dans les trois images et la vignette : proportions plausibles, aucune articulation inversée, pieds à plat et immobiles, contact fesse-assise réel, banc fixe. La réfutation est levée : le fantôme de l'étape 2 montre l'inclinaison du buste depuis les hanches avant l'arrivée redressée, et l'étape 3 montre le retour, hanches reculées et buste penché. Quatre défauts mineurs, qui n'enseignent rien de faux : (a) le fantôme de la montée est déjà 10–20 cm au-dessus de l'assise ; (b) le fantôme est très pâle (≈ 1,1:1), juste lisible en petit ; (c) les membres lointains sont masqués, sans décalage de profondeur ; (d) la vignette debout est juste mais peu évocatrice. Plusieurs contrôles déclarés sont incomplets. Fichier : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/retouche7/review-R2.json"
+  }
+ ]
+}

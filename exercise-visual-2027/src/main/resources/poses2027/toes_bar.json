@@ -1,0 +1,96 @@
+{
+  "id": "toes_bar",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 6,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 176,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": -42.5,
+      "neck": 15,
+      "near": {
+        "hip": 145,
+        "knee": 2.5,
+        "ankle": -30,
+        "shoulder": 122.5,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "far": {
+        "hip": 143,
+        "knee": 6,
+        "ankle": -30,
+        "shoulder": 122.5,
+        "elbow": 0,
+        "wrist": 0
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Gardez les coudes allongés et une trajectoire contrôlée.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Monter les pieds vers la barre en enroulant le bassin.",
+      "kind": "gap",
+      "subject": "near_ankle",
+      "reference": "pullbar",
+      "frames": [
+        1
+      ],
+      "min": 95,
+      "max": 120
+    },
+    {
+      "cueFr": "Monter les pieds vers la barre en enroulant le bassin.",
+      "kind": "above",
+      "subject": "pullbar",
+      "reference": "near_ankle",
+      "frames": [
+        1
+      ],
+      "min": 60,
+      "max": 110
+    },
+    {
+      "cueFr": "Monter les pieds vers la barre en enroulant le bassin.",
+      "kind": "over",
+      "subject": "near_ankle",
+      "reference": "pullbar",
+      "frames": [
+        1
+      ],
+      "max": 50
+    }
+  ],
+  "noteFr": "Départ : suspendu bras allongés, corps immobile ; Geste : hanches fléchies au maximum, jambes tendues montées jusqu'à ce que la pointe des pieds touche la barre entre les mains, bassin remonté sous la barre et buste basculé en arrière, coudes toujours allongés, centre de masse sous la prise ; Retour : suspension de départ.",
+  "family": "family/suspension_barre"
+}

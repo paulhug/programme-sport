@@ -1,5 +1,5 @@
 {
- "version": "L-CL-23 · 2026-10-17",
+ "version": "L-CL-24 · 2026-10-18",
  "methodFr": "Revue visuelle de chaque étape (Départ, Geste, Retour) contre le nom, les consignes écrites, la vue et les muscles : un relecteur pour ce que montrait la bêta 0.47, puis un contradicteur pour chaque verdict favorable ; deux relecteurs indépendants pour chaque posture rédigée et pour chaque guide corrigé. Ce n'est pas une validation biomécanique professionnelle.",
  "entries": {
   "airbike": {
@@ -15,7 +15,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ankle": {
    "show": "AUTHORED",
@@ -30,7 +30,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "arch_hold": {
    "show": "AUTHORED",
@@ -45,7 +45,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "arm_circle": {
    "show": "NONE",
@@ -59,7 +59,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "arnold_press": {
    "show": "LEGACY",
@@ -67,7 +67,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "back_extension": {
    "show": "NONE",
@@ -82,11 +82,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "back_squat": {
    "show": "GUIDE",
-   "reasonFr": "Guide 2027 corrigé (L-CL-23) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
+   "reasonFr": "Guide 2027 corrigé en L-CL-23, relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (défauts mineurs et correcte) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [
     "Départ : Disque centré au niveau du menton et de la nuque, environ une demi-tête au-dessus de la ligne des épaules : se lit « barre sur la nuque », contraire à la consigne 1.",
     "Départ : Disque translucide qui masque la tête et le cou : le placement de la barre est peu lisible.",
@@ -97,7 +97,7 @@
    ],
    "shipped047": "guide",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bar_curl": {
    "show": "LEGACY",
@@ -105,7 +105,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bar_muscleup": {
    "show": "NONE",
@@ -120,7 +120,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bar_rdl": {
    "show": "LEGACY",
@@ -128,11 +128,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bar_row": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Le bras supérieur s'allonge le long du dos jusqu'au niveau de la hanche : il devient presque aussi long que le tronc (33 % de plus qu'au Départ), proportion incohérente.",
     "Geste : Le coude est fermé à environ 45° et l'avant-bras pointe vers l'avant (environ 30° sous l'horizontale, vers la tête), au lieu d'être vertical sous le coude ; l'avant-bras est 28 % plus court qu'au Départ.",
@@ -140,7 +140,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "battle_rope": {
    "show": "NONE",
@@ -155,7 +155,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bear_crawl": {
    "show": "AUTHORED",
@@ -163,15 +163,15 @@
    "issuesFr": [],
    "shipped047": "rig",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bench": {
    "show": "GUIDE",
-   "reasonFr": "Guide 2027 jugé défauts mineurs par la revue et son contradicteur.",
+   "reasonFr": "Guide 2027 relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Au premier tour, les contradicteurs ont réfuté l'erreur « barre trop basse », montrée à mi-descente avec un avant-bras vertical ; elle est redessinée au contact et relue seule au tour 2 (correcte et défauts mineurs), les autres images étant identiques au pixel. Admis : étapes, erreurs dessinées et 3D.",
    "issuesFr": [],
    "shipped047": "guide",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "biceps_curl": {
    "show": "LEGACY",
@@ -179,7 +179,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bike_easy": {
    "show": "NONE",
@@ -193,7 +193,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bird_dog": {
    "show": "AUTHORED",
@@ -208,11 +208,11 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "box_jump": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Étape 1 — Départ : Tronc et cuisses verticaux avec les pieds loin derrière les genoux : le centre de gravité est devant les appuis, l'équilibre est impossible et le personnage semble tomber contre la box.",
     "Étape 1 — Départ : Aucune préparation lisible (ni flexion de hanches, ni bras en arrière), et les genoux sont collés au bord de la box.",
@@ -223,11 +223,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "box_squat": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : La barre est dessinée de face (barre horizontale, disques des deux côtés) sur un corps de profil et passe devant la base du cou. La position « sur les trapèzes » n'est pas lisible : on croit voir une barre tenue devant les clavicules.",
     "Départ : Bras dessinés comme vus de face (un coude devant le tronc, l'autre derrière), mains sous la barre devant la poitrine.",
@@ -238,7 +238,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "breathing": {
    "show": "AUTHORED",
@@ -253,7 +253,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bridge": {
    "show": "AUTHORED",
@@ -261,7 +261,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "broad_jump": {
    "show": "AUTHORED",
@@ -276,11 +276,11 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "bulgarian_split": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : correcte), étape par étape.",
    "issuesFr": [
     "1 · Départ (pied arrière sur support bas, pied avant loin du banc) : Le pied avant est sous la hanche, à environ 50 px du banc : il n'est pas « loin du banc » comme l'annonce la légende.",
     "1 · Départ (pied arrière sur support bas, pied avant loin du banc) : Proportions incohérentes : la jambe d'appui (environ 110 px) est à peine plus longue que la cuisse arrière seule (environ 83 px), et le tibia arrière ne mesure qu'environ 45 px.",
@@ -290,7 +290,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "burpee": {
    "show": "AUTHORED",
@@ -298,7 +298,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "burpee_bar": {
    "show": "LEGACY",
@@ -306,7 +306,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "burpee_box": {
    "show": "NONE",
@@ -317,7 +317,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "burpee_step": {
    "show": "AUTHORED",
@@ -325,7 +325,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "butterfly_pullup": {
    "show": "NONE",
@@ -337,7 +337,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cable_crunch": {
    "show": "NONE",
@@ -351,7 +351,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cable_curl": {
    "show": "NONE",
@@ -365,7 +365,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cable_fly": {
    "show": "LEGACY",
@@ -373,7 +373,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cable_kickback": {
    "show": "NONE",
@@ -385,7 +385,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cable_lateral": {
    "show": "LEGACY",
@@ -393,11 +393,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "calf": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Pied d'appui cassé : la chaussure reste horizontale et flotte environ 6 % au-dessus du sol, reliée au sol par une tige violette en diagonale (effet échasse)",
     "Geste : Aucune flexion plantaire dessinée : ni talon levé ni avant-pied posé au sol",
@@ -405,7 +405,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "calf_seated": {
    "show": "NONE",
@@ -417,7 +417,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cat_cow": {
    "show": "NONE",
@@ -429,11 +429,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "chest_bar": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Pieds quasiment posés au sol, genoux fléchis : la figure semble debout ou accroupie sous la barre, pas en suspension",
     "Départ : Jambes très courtes (cuisse + tibia 0,21) face à des bras de 0,40 et un tronc de 0,18 : proportions de type gorille",
@@ -442,7 +442,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "chest_press": {
    "show": "LEGACY",
@@ -450,7 +450,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "chest_row": {
    "show": "LEGACY",
@@ -458,11 +458,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "chinup": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Départ : les deux pieds sont posés à plat sur la ligne de sol ; la figure est debout bras levés, pas suspendue comme l'annoncent la consigne (« Suspendu ») et la légende",
     "Départ : Départ : prise très large (mains à environ deux fois la largeur des épaules) : c'est une traction pronation large, pas une traction supination à prise confortable",
@@ -473,7 +473,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "clean_jerk": {
    "show": "NONE",
@@ -488,11 +488,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "close_bench": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Allongé sur le banc, bras tendus à la verticale, pieds au sol : position correcte.",
     "Départ : En vue de profil, la barre est dessinée dans le plan de l'image, parallèle à l'axe tête-pieds (disques au-dessus du visage et du ventre), au lieu d'être vue de bout : la prise « largeur d'épaules » devient illisible.",
@@ -503,7 +503,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "cossack": {
    "show": "LEGACY",
@@ -518,7 +518,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "crunch": {
    "show": "AUTHORED",
@@ -533,7 +533,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_bench": {
    "show": "LEGACY",
@@ -541,7 +541,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_clean": {
    "show": "NONE",
@@ -554,7 +554,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_fly": {
    "show": "NONE",
@@ -569,7 +569,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_front_squat": {
    "show": "LEGACY",
@@ -577,7 +577,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_hang_clean": {
    "show": "NONE",
@@ -589,11 +589,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_lunge": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Départ : debout, un haltère le long de chaque cuisse : conforme",
     "Départ : Départ : la seule flèche de mouvement part du genou avant et pointe nettement vers l'avant ; elle annonce un pas en avant (fente avant), contraire à « reculez un pied »",
@@ -604,11 +604,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_press": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Bras et avant-bras repliés à l'horizontale, coudes pointés devant à hauteur d'épaule (front rack) : les avant-bras ne sont pas verticaux et les poignets ne sont pas au-dessus des coudes. Contredit la légende « poignets au-dessus des avant-bras » et la consigne « avant-bras sous les charges ».",
     "Départ : Haltères devant le menton et le cou au lieu d'être à côté des épaules.",
@@ -618,7 +618,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_push_jerk": {
    "show": "NONE",
@@ -630,7 +630,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_push_press": {
    "show": "LEGACY",
@@ -638,7 +638,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_rdl": {
    "show": "LEGACY",
@@ -646,7 +646,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_row": {
    "show": "LEGACY",
@@ -654,7 +654,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_snatch": {
    "show": "NONE",
@@ -669,11 +669,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_step_up": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [
     "Départ : Genou de la jambe arrière plié à l'envers : il passe en arrière de la ligne hanche–pied (hyperextension d'environ 30°)",
     "Départ : Bassin au niveau du plateau, au bord de la box : la figure paraît assise sur la box au lieu d'être debout devant",
@@ -684,7 +684,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "db_thruster": {
    "show": "LEGACY",
@@ -692,7 +692,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "dead_bug": {
    "show": "AUTHORED",
@@ -707,11 +707,11 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "dead_hang": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : correcte), étape par étape.",
    "issuesFr": [
     "Départ : Pieds à plat au sol, jambes tendues : la figure est debout bras levés, aucune suspension (la prise ne porte pas le poids du corps)",
     "Départ : Proportions : bras très longs (environ 60 % de la taille) et jambes courtes (environ 40 %)",
@@ -721,11 +721,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "deadlift": {
    "show": "GUIDE",
-   "reasonFr": "Guide 2027 corrigé (L-CL-23) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
+   "reasonFr": "Guide 2027 corrigé en L-CL-23, relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [
     "Départ (verrouillage) : Étiquetée « Départ » alors que c'est le verrouillage debout ; les consignes 1-3 commencent au sol (ordre des phases inversé)",
     "Geste (passage des genoux) : Genoux nettement devant la barre, tibias inclinés d'environ 30° : position de squat ; au soulevé de terre les tibias sont presque verticaux et la barre passe devant les genoux",
@@ -736,7 +736,7 @@
    ],
    "shipped047": "guide",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "diamond_pushup": {
    "show": "AUTHORED",
@@ -751,11 +751,11 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "dips": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : correcte), étape par étape.",
    "issuesFr": [
     "1 Départ : Barres dessinées en travers, comme deux tablettes latérales, alors que des barres parallèles vont d'avant en arrière.",
     "1 Départ : Jambes écartées en V, pieds plus écartés que les barres : les tibias passent au travers des montants.",
@@ -765,11 +765,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "double_calf": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Aucun support dessiné : mains pendantes, alors que la légende dit « main sur un support »",
     "Départ : Pieds décalés avant/arrière (petite fente) au lieu de deux pieds parallèles",
@@ -780,7 +780,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "double_under": {
    "show": "LEGACY",
@@ -788,11 +788,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ez_curl": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Départ : la barre EZ est dessinée de face, dans le plan sagittal, alors que le corps est de profil : le disque arrière est derrière les fesses et la barre traverse les cuisses et le bassin",
     "Départ : Départ : mains sur le côté des cuisses plutôt que barre tenue devant les cuisses",
@@ -802,7 +802,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "face_pull": {
    "show": "NONE",
@@ -817,11 +817,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "farmer": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 Départ : Foulée démesurée : jambes écartées d'environ 70°, pieds séparés de près de la moitié de l'image. C'est une posture de fente ou de grand écart, pas des « petits pas ».",
     "1 Départ : Pieds légèrement au-dessus de la ligne de sol.",
@@ -831,7 +831,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "floor_press": {
    "show": "LEGACY",
@@ -839,7 +839,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "front_plank": {
    "show": "AUTHORED",
@@ -854,11 +854,11 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "front_rack_lunge": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Départ : barre dessinée dans le plan sagittal, elle traverse le cou et la tête (disque arrière derrière la nuque) au lieu de reposer sur l'avant des épaules, vue de bout",
     "Départ : Départ : bras en front rack corrects (coudes hauts devant, mains aux épaules)",
@@ -869,11 +869,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "front_raise": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Poignée des haltères dans l'axe de l'avant-bras, disque arrière posé sur le poignet : prise impossible, l'avant-bras semble traverser l'haltère",
     "Geste : Bras environ 23 % plus longs qu'au Départ (0,31 → 0,38 du cadre)",
@@ -881,11 +881,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "front_squat": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Départ : barre dessinée dans le plan sagittal, elle traverse le cou et la tête au lieu de reposer, vue de bout, sur l'avant des épaules",
     "Départ : Départ : rack dessiné de face (un montant devant, un derrière l'athlète) alors que le corps est de profil ; la barre heurterait les montants",
@@ -896,7 +896,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ghd_hip_extension": {
    "show": "NONE",
@@ -911,7 +911,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ghd_situp": {
    "show": "LEGACY",
@@ -919,7 +919,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "goblet_squat": {
    "show": "LEGACY",
@@ -927,11 +927,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "good_morning": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Barre dessinée de face, par-dessus le haut du buste, au niveau du cou : elle se lit comme tenue devant la gorge ou les clavicules (position de front squat), pas posée sur les trapèzes",
     "Départ : Tronc et épaules en semi-face, tête de profil : projection incohérente avec la vue de profil annoncée",
@@ -942,7 +942,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hack_squat": {
    "show": "NONE",
@@ -957,7 +957,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hammer_curl": {
    "show": "LEGACY",
@@ -965,7 +965,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "handstand": {
    "show": "NONE",
@@ -978,7 +978,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "handstand_walk": {
    "show": "NONE",
@@ -992,7 +992,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hang_power_clean": {
    "show": "NONE",
@@ -1004,7 +1004,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hang_snatch": {
    "show": "NONE",
@@ -1016,11 +1016,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hanging_knee": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [
     "Départ : Pieds posés sur le sol alors que la figure est censée être suspendue à la barre.",
     "Départ : Jambes beaucoup trop courtes : cuisse ≈ 0,13 et tibia ≈ 0,14, contre des bras ≈ 0,33 et un tronc ≈ 0,24, donc des jambes plus courtes que les bras.",
@@ -1028,7 +1028,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hip90": {
    "show": "NONE",
@@ -1043,7 +1043,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hip_abduction": {
    "show": "NONE",
@@ -1055,7 +1055,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hip_adduction": {
    "show": "NONE",
@@ -1068,7 +1068,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hip_hinge": {
    "show": "AUTHORED",
@@ -1083,7 +1083,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hip_stretch": {
    "show": "AUTHORED",
@@ -1097,11 +1097,11 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hip_thrust": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Barre dessinée dans le sens de la longueur du corps : un disque se trouve sous le tronc, l'autre sous la cuisse ; en vue de profil on devrait voir un seul disque centré sur le pli de la hanche",
     "Départ : On ne lit pas que la barre repose en travers du pli des hanches (consigne 1) : elle semble posée sous le corps, entre le tronc et les cuisses",
@@ -1112,7 +1112,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hollow_hold": {
    "show": "AUTHORED",
@@ -1126,7 +1126,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hollow_rock": {
    "show": "AUTHORED",
@@ -1140,7 +1140,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hollow_tuck": {
    "show": "AUTHORED",
@@ -1154,7 +1154,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "hspu": {
    "show": "NONE",
@@ -1169,11 +1169,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "incline_bar_bench": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Les coudes passent derrière le dos, nettement sous le plan du dossier : le bras traverse le banc (environ 70° d'extension d'épaule dans le plan du profil)",
     "Geste : Le coude est replié à plat : l'avant-bras se superpose au bras, main ramenée au niveau de l'épaule (flexion d'environ 170°, anatomiquement impossible ; il faudrait environ 90° avec l'avant-bras vertical)",
@@ -1182,7 +1182,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "incline_curl": {
    "show": "LEGACY",
@@ -1190,11 +1190,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "incline_db_bench": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Les coudes passent derrière le dos et sous le plan du dossier : le bras traverse le banc",
     "Geste : Le coude est replié à plat : l'avant-bras se superpose au bras, mains au niveau de l'épaule (flexion d'environ 170°, impossible)",
@@ -1203,11 +1203,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "incline_pushup": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [
     "Geste : L'avant-bras est couché à plat sur le plateau du banc et le coude repose sur son bord : l'image montre un appui sur les avant-bras, pas des mains qui poussent",
     "Geste : Flexion de coude exagérée (environ 140°). En bas d'une pompe inclinée, le coude reste vers 90°, au-dessus du plateau, avec l'avant-bras incliné",
@@ -1216,11 +1216,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "inverted_row": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Tête orientée à l'envers : le visage regarde vers l'avant et le bas (vers le poteau) alors que le corps est sur le dos sous la barre. Il devrait regarder la barre ; rotation de cou d'environ 130°, impossible",
     "Départ : Bassin légèrement affaissé (environ 10°) sous la ligne talons-épaules",
@@ -1231,11 +1231,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kb_american": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Étape 1 : La kettlebell descend presque au sol, à hauteur de tibia et derrière les talons, au lieu de rester haute entre les cuisses (poignets contre l'intérieur des cuisses, cloche vers la hauteur des genoux)",
     "Étape 1 : Bras nettement trop longs (environ 1,5 fois le tronc, plus longs que les jambes)",
@@ -1246,7 +1246,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kb_clean": {
    "show": "NONE",
@@ -1261,11 +1261,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kb_deadlift": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ — Barre près des tibias, dos stable, bras allongés : Départ : une seule main tient la poignée. La seconde main pend devant le tibia, nettement à distance de la poignée, alors que la consigne demande une prise à deux mains.",
     "1 · Départ — Barre près des tibias, dos stable, bras allongés : Départ : la légende parle de « barre » alors que l'image montre une kettlebell.",
@@ -1276,7 +1276,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kb_snatch": {
    "show": "NONE",
@@ -1290,11 +1290,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kb_swing": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ — Reculer les hanches, kettlebell entre les cuisses : Départ : les deux bras sont étirés (environ 1,3 fois leur longueur en image 2), le tronc aussi (environ 1,3 fois).",
     "1 · Départ — Reculer les hanches, kettlebell entre les cuisses : Départ : la cloche pend sous la hauteur des genoux, loin derrière les talons, bras écartés des cuisses. C'est contraire à « entre les cuisses, près du corps » : on attend un passage haut, avant-bras contre l'intérieur des cuisses. L'image enseigne un passage bas fautif.",
@@ -1302,7 +1302,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kip_swing": {
    "show": "LEGACY",
@@ -1310,7 +1310,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kipping_pullup": {
    "show": "NONE",
@@ -1323,7 +1323,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "kipping_toes_bar": {
    "show": "NONE",
@@ -1338,7 +1338,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "knee_march": {
    "show": "AUTHORED",
@@ -1352,7 +1352,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "knee_pushup": {
    "show": "AUTHORED",
@@ -1360,11 +1360,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "knees_elbows": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Pieds posés sur la ligne de sol : le personnage est debout sous la barre et non suspendu, ce qui contredit « Suspension stable »",
     "Départ : Jambes très courtes (cuisse 0,13, tibia 0,14) par rapport à la phase Geste",
@@ -1372,7 +1372,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "l_sit": {
    "show": "NONE",
@@ -1387,7 +1387,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "landmine_press": {
    "show": "NONE",
@@ -1402,7 +1402,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "lat_pulldown": {
    "show": "NONE",
@@ -1416,7 +1416,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "lateral_lunge": {
    "show": "LEGACY",
@@ -1430,7 +1430,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "lateral_raise": {
    "show": "LEGACY",
@@ -1438,7 +1438,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "leg_curl": {
    "show": "NONE",
@@ -1450,7 +1450,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "leg_extension": {
    "show": "NONE",
@@ -1463,7 +1463,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "leg_press": {
    "show": "NONE",
@@ -1477,7 +1477,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "leg_swing": {
    "show": "NONE",
@@ -1492,7 +1492,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "low_row": {
    "show": "LEGACY",
@@ -1500,7 +1500,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "lying_leg_curl": {
    "show": "NONE",
@@ -1513,7 +1513,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "medball_clean": {
    "show": "NONE",
@@ -1526,7 +1526,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "mountain_climber": {
    "show": "AUTHORED",
@@ -1541,7 +1541,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "neutral_pullup": {
    "show": "NONE",
@@ -1556,11 +1556,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "overhead_lunge": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Geste : le bassin, la tête et l'haltère restent à la même hauteur qu'au Départ ; la fente est obtenue en allongeant les jambes d'environ 60 % au lieu de descendre",
     "Geste : Geste : le pied arrière est en extension complète, pointe vers l'arrière et cou-de-pied presque au sol, avec un tibia arrière quasi horizontal ; il devrait être sur l'avant-pied, talon levé",
@@ -1569,11 +1569,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "overhead_squat": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (correcte et défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Départ : les deux mains sont serrées au centre de la barre (dessinée de face avec ses disques) : la prise paraît étroite alors que la consigne exige une prise large",
     "Départ : Départ : barre dessinée de face alors que le corps est de profil",
@@ -1584,7 +1584,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "overhead_triceps": {
    "show": "LEGACY",
@@ -1592,7 +1592,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pallof": {
    "show": "NONE",
@@ -1607,7 +1607,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pec_deck": {
    "show": "NONE",
@@ -1619,7 +1619,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pike_pushup": {
    "show": "AUTHORED",
@@ -1634,7 +1634,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pistol": {
    "show": "AUTHORED",
@@ -1649,7 +1649,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "power_clean": {
    "show": "LEGACY",
@@ -1657,7 +1657,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "power_snatch": {
    "show": "NONE",
@@ -1670,7 +1670,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "preacher_curl": {
    "show": "NONE",
@@ -1684,11 +1684,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pullover": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Coude plié dans le mauvais sens : l'avant-bras est plus vertical que le bras et la pointe du coude vise la tête (hyperextension d'environ 25°), alors qu'au pull-over le coude pointe vers le plafond pendant que l'haltère descend",
     "Geste : Bras allongé d'environ 30 % par rapport au Départ",
@@ -1696,11 +1696,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pullup": {
    "show": "GUIDE",
-   "reasonFr": "Guide 2027 corrigé (L-CL-23) après la revue 0.47, admis par deux relecteurs indépendants et leur contradicteur au tour 4 (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
+   "reasonFr": "Guide 2027 corrigé en L-CL-23, relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (tous deux : défauts mineurs) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [
     "Geste (Tirage) : Tête déjà basculée en arrière, cou en extension, regard vers le haut",
     "Geste (Tirage) : Coudes portés devant la poitrine (schéma de traction en supination) plutôt que tirés vers le bas et sur les côtés",
@@ -1710,11 +1710,11 @@
    ],
    "shipped047": "guide",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "push_jerk": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "3 · Réception : Réception en demi-squat (genoux à environ 95°) bien plus profonde que la flexion d'appel : contredit « petite flexion des genoux »",
     "3 · Réception : Buste nettement penché en avant (environ 27°) sous la barre, au lieu du buste vertical propre au jeté",
@@ -1722,11 +1722,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "push_press": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ (Front rack stable) : Barre dessinée dans sa longueur alors que le corps est de profil : elle traverse le cou à hauteur du menton, avec un disque derrière la nuque",
     "1 · Départ (Front rack stable) : Bras tendus à l'horizontale devant le corps et avant-bras replié à plat sur le bras (angle du coude d'environ 10°, non physiologique) : se lit comme des bras tendus en avant, pas comme une barre posée sur les deltoïdes antérieurs",
@@ -1735,15 +1735,15 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "pushup": {
    "show": "GUIDE",
-   "reasonFr": "Guide 2027 jugé défauts mineurs par la revue et son contradicteur.",
+   "reasonFr": "Guide 2027 relu en L-CL-24 après deux corrections à la source communes à tous les guides : le membre lointain est décalé en bloc et ne plie plus, le membre tendu ne garde que 2° de jeu. Admis par deux relecteurs indépendants et leur contradicteur (défauts mineurs et correcte) : étapes, erreurs dessinées et 3D.",
    "issuesFr": [],
    "shipped047": "guide",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "reverse_crunch": {
    "show": "AUTHORED",
@@ -1751,11 +1751,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "reverse_curl": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ (Pronation, paumes vers le sol) : Barre EZ dessinée dans sa longueur alors que le corps est de profil : elle traverse les cuisses et le bassin, disque arrière derrière le corps",
     "1 · Départ (Pronation, paumes vers le sol) : Mains en blocs : la pronation (dos de la main vers l'avant) n'est pas visible alors que c'est l'objet de la légende de cette image",
@@ -1763,7 +1763,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "reverse_fly": {
    "show": "NONE",
@@ -1776,7 +1776,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "reverse_lunge": {
    "show": "AUTHORED",
@@ -1791,7 +1791,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "reverse_pec_deck": {
    "show": "NONE",
@@ -1806,11 +1806,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ring_dip": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Coudes ouverts à l'horizontale sur les côtés (bras en chandelier) : cela contredit « anneaux près des côtes » et enseigne l'écartement des coudes.",
     "Geste : En vue de face, le recul des coudes vers l'arrière, repère clé du dip, n'est pas visible.",
@@ -1818,7 +1818,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ring_muscleup": {
    "show": "NONE",
@@ -1833,7 +1833,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ring_pushup": {
    "show": "LEGACY",
@@ -1841,11 +1841,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "ring_row": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Genou plié à l'envers (hyperextension d'environ 40°) : tibia presque à plat au sol, cuisse redressée, genou poussé vers le sol.",
     "Geste : Le corps casse au genou au lieu de pivoter d'un bloc autour des talons.",
@@ -1854,7 +1854,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "rope_climb": {
    "show": "NONE",
@@ -1869,7 +1869,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "rower": {
    "show": "LEGACY",
@@ -1877,7 +1877,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "run": {
    "show": "AUTHORED",
@@ -1892,7 +1892,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "scap_pull": {
    "show": "NONE",
@@ -1906,7 +1906,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "scap_pushup": {
    "show": "LEGACY",
@@ -1921,7 +1921,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "shoulder_machine": {
    "show": "LEGACY",
@@ -1929,7 +1929,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "shoulder_tap": {
    "show": "AUTHORED",
@@ -1943,7 +1943,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "shrug": {
    "show": "NONE",
@@ -1954,7 +1954,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "side_plank": {
    "show": "NONE",
@@ -1969,7 +1969,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "single_bridge": {
    "show": "AUTHORED",
@@ -1977,11 +1977,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "single_rdl": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ : Départ : le genou de la jambe libre est en hyperextension d'environ 30°. La cuisse descend vers l'avant et le tibia part encore plus vers l'avant que l'axe de la cuisse, donc le genou plie à l'envers.",
     "1 · Départ : Départ : la jambe libre est levée devant le corps alors que le mouvement l'emmène derrière, et la flèche le long de cette jambe pointe vers l'avant-bas, ce qui contredit la consigne.",
@@ -1989,7 +1989,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "single_under": {
    "show": "LEGACY",
@@ -1997,18 +1997,18 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "sit_stand": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 3 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "2 · Geste : Geste : les pieds ont reculé d'environ 15 % de la largeur de l'image entre Départ et Geste. Le personnage debout se trouve dans l'emprise du banc : l'assise traverse les cuisses au-dessus des genoux, et un pied du banc apparaît entre ses pieds.",
     "2 · Geste : Geste : aucune inclinaison du buste vers l'avant. L'image saute directement à la station debout, alors que la légende demande d'incliner le buste depuis les hanches puis de pousser dans les pieds."
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "situp": {
    "show": "AUTHORED",
@@ -2022,7 +2022,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "skierg": {
    "show": "NONE",
@@ -2033,7 +2033,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "skullcrusher": {
    "show": "LEGACY",
@@ -2041,7 +2041,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "slam_ball": {
    "show": "NONE",
@@ -2052,7 +2052,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "sled_pull": {
    "show": "NONE",
@@ -2065,7 +2065,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "sled_push": {
    "show": "NONE",
@@ -2075,7 +2075,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "smith_squat": {
    "show": "NONE",
@@ -2090,7 +2090,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "snatch_balance": {
    "show": "NONE",
@@ -2104,7 +2104,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "split_jerk": {
    "show": "NONE",
@@ -2119,7 +2119,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "split_squat": {
    "show": "AUTHORED",
@@ -2132,7 +2132,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "squat": {
    "show": "AUTHORED",
@@ -2144,7 +2144,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "squat_clean": {
    "show": "LEGACY",
@@ -2152,7 +2152,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "squat_snatch": {
    "show": "NONE",
@@ -2164,11 +2164,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "step_up": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ : Marche beaucoup trop haute : le pied posé est presque à hauteur de hanche et le genou avant monte au-dessus de la hanche, ce qui n'est pas une marche basse",
     "1 · Départ : Le support ressemble à une table sur pieds plutôt qu'à une marche stable",
@@ -2177,7 +2177,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "straight_pulldown": {
    "show": "LEGACY",
@@ -2185,11 +2185,11 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "strict_press": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ : Bras et coudes horizontaux, projetés loin devant (rack de front squat), alors que la consigne demande les avant-bras sous la barre",
     "1 · Départ : La barre, vue de face, traverse le cou et le menton : ses disques encadrent le visage",
@@ -2197,7 +2197,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "suitcase": {
    "show": "NONE",
@@ -2212,7 +2212,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "sumo_deadlift": {
    "show": "NONE",
@@ -2225,7 +2225,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "sumo_high_pull": {
    "show": "NONE",
@@ -2238,7 +2238,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "sumo_squat": {
    "show": "NONE",
@@ -2253,7 +2253,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "tbar_row": {
    "show": "NONE",
@@ -2267,7 +2267,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "thoracic": {
    "show": "NONE",
@@ -2281,11 +2281,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "thruster": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Départ : Barre : dessinée dans l'axe avant-arrière d'une vue de profil, elle traverse le cou/la gorge avec un disque derrière le dos et un disque devant les mains (barre qui passe à travers le corps au lieu d'être posée en travers des épaules, vue en bout)",
     "Départ : Bras : silhouette lue comme bras tendus à l'horizontale devant soi (type élévation frontale) plutôt qu'un front rack, les coudes ne sont pas pointés vers l'avant-haut sous une barre visible sur les deltoïdes",
@@ -2296,11 +2296,11 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "toes_bar": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [
     "Départ : Départ : les pieds reposent à plat au sol alors que l'athlète doit être suspendu ; la barre est donc trop basse et la suspension n'est pas montrée",
     "Départ : Départ : jambes beaucoup trop courtes (cuisse + tibia ≈ 0,27 de hauteur, plus courtes que le bras tendu), proportions absurdes",
@@ -2310,7 +2310,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "trap_deadlift": {
    "show": "LEGACY",
@@ -2318,7 +2318,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "triceps_kickback": {
    "show": "LEGACY",
@@ -2326,7 +2326,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "triceps_pushdown": {
    "show": "LEGACY",
@@ -2334,7 +2334,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "turkish_getup": {
    "show": "NONE",
@@ -2349,7 +2349,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "vup": {
    "show": "AUTHORED",
@@ -2364,7 +2364,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "walk": {
    "show": "AUTHORED",
@@ -2379,7 +2379,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "walking_lunge": {
    "show": "AUTHORED",
@@ -2394,7 +2394,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wall_ball": {
    "show": "NONE",
@@ -2409,7 +2409,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wall_pushup": {
    "show": "AUTHORED",
@@ -2424,7 +2424,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wall_slide": {
    "show": "LEGACY",
@@ -2432,7 +2432,7 @@
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wall_walk": {
    "show": "NONE",
@@ -2447,7 +2447,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "woodchop": {
    "show": "NONE",
@@ -2462,7 +2462,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wrist_curl": {
    "show": "NONE",
@@ -2474,7 +2474,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wrist_extension": {
    "show": "NONE",
@@ -2485,7 +2485,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "wrist_rocks": {
    "show": "AUTHORED",
@@ -2500,7 +2500,7 @@
    ],
    "shipped047": "rig",
    "verdict047": "MISLEADING",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   },
   "zercher_squat": {
    "show": "NONE",
@@ -2515,7 +2515,7 @@
    ],
    "shipped047": "legacy",
    "verdict047": "INCORRECT",
-   "reviewed": "2026-10-17"
+   "reviewed": "2026-10-18"
   }
  }
 }

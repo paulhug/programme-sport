@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "dead_hang",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étapes 0 et 1 : vraie suspension. Le poing entoure la section de barre (zoom dh0_hands), le bras passe à hauteur de l'oreille, le nez dépasse côté mur. Les genoux sont fléchis d'environ 80°, les tibias vers l'arrière, et les deux pieds sont lisibles. Les pointes de pied sont à y ≈ 397 contre 434 pour le dessus de la marche, soit environ 37 px. Étape 2 : pied à plat sur la marche (y 433 contre 434), mains encore à la barre, fantôme des jambes fléchies : l'ordre « pieds avant de lâcher » est juste. Hauteur des épaules et des hanches identique entre la suspension et la sortie : c'est cohérent. Remarques sans gravité : en suspension, les pieds pendent derrière la marche (x 212-252 contre 272-387 pour la marche) et non au-dessus comme le dit la noteFr. C'est sans conséquence, puisque l'extension des genoux les ramène dessus. La marche est basse (environ 11 cm). Les étapes 0 et 1 sont identiques, ce qui est voulu pour un maintien."
+  },
+  {
+   "id": "chest_bar",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étape 1, profil de luminance à y = 91 : le tronc s'arrête à x = 299 et le poing ou la barre commence à 300. La poitrine touche donc la barre sans la traverser. L'épaule est environ 6 px au-dessus de la barre : contact du haut de la poitrine, sous la clavicule, au minimum du standard. Le menton est environ 34 px au-dessus de la barre et 26 px derrière elle : aucune projection de la tête. Coude à x ≈ 295, au milieu du tronc (qui va de x 279 à 313 à y = 137) : coudes « le long des côtes », pas derrière le buste. Le « puis en arrière » de l'exécution n'est donc pas dessiné : défaut mineur déjà relevé. L'avant-bras lointain, décalé, apparaît comme une bande orangée sur le devant du buste ; il ne se lit pas comme un bras qui croise. Jambes dans l'axe, pieds à x ≤ 375 contre 401 pour la platine : aucune collision. Étape 0 : pieds environ 21 px au-dessus du sol et « accès stable » non dessiné. C'est une omission, pas un enseignement faux. Lisibilité : le fantôme est dense (opacité estimée à environ 0,77 du contraste du corps). À environ 360 px de large, ses jambes pendantes se lisent presque comme une jambe de la figure. À 640 px, elles se distinguent (pas de contour ni de teinte musculaire)."
+  },
+  {
+   "id": "hanging_knee",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict : je confirme le défaut relevé par R1 et je le mesure, mais il n'enseigne rien de faux sur le geste. Étape 1 : la face externe de la platine murale est à x = 379 (colonnes 375-379), la pointe du pied proche à x = 393 (y 300-320). Elle la dépasse donc d'environ 14 px à 640 px, soit environ 7 cm à l'échelle du corps (taille estimée à environ 322 px). Sur la vignette, le dépassement est d'environ 10 px sur 320. Les orteils seraient dans le mur implicite. Comme le mur n'est pas dessiné et que la platine est en haut de l'image, aucune collision ne se voit ; c'est une incohérence de matériel (dégagement mural trop court pour ce geste face au mur), pas un placement ou une trajectoire faux. Geste juste : cuisse quasi horizontale, genou au-dessus de la hanche, tibias pendants, deux pieds visibles (proche et lointain décalés), bras tendus, buste à environ -5°. Lisibilité : le fantôme est dense (opacité estimée à environ 0,72) et partage la prise et le tronc. À la taille d'un téléphone (environ 360 px), ses jambes pendantes font lire « un genou monté, une jambe restée en bas », comme un relevé alterné ; l'illustrateur l'a d'ailleurs noté. À 640 px, le fantôme se distingue (plus clair, sans contour) et le texte « les genoux » lève l'ambiguïté : ce n'est pas bloquant, mais c'est à corriger côté outil."
+  },
+  {
+   "id": "knees_elbows",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étape 1, vérifiée par la géométrie (zooms ke1_core et ke1_legs_contrast) : la cuisse va de la hanche (≈ 383,168) au genou (≈ 325,83). Le tibia replié part vers l'arrière de la cuisse, du côté opposé au tronc : le genou est fléchi dans le bon sens. Le genou proche touche le coude proche, et le bras proche est dessiné devant le genou : les genoux passent entre les bras. Le pied lointain n'apparaît que comme un double contour. Le segment clair vertical sous la barre est le bras du fantôme, pas un bras lointain mal orienté. La tête reste derrière les bras. Pointes de pied à x ≤ 439 contre 448 pour la platine : aucune collision. Défauts mineurs : (1) le tronc est rigide dans l'outil, donc l'« enroulement du bassin » n'est pas articulé, mais la silhouette du bas du dos, convexe, se lit comme un bassin enroulé ; (2) la bascule du buste (-71,5°) est maximale ; (3) deux contrôles sur trois mesurent le coude et non la consigne qu'ils citent, comme R1 l'a relevé ; (4) le fantôme est dense et ses jambes pendantes se distinguent moins à petite taille."
+  },
+  {
+   "id": "toes_bar",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étape 1, mesures : la pointe du pied proche est à environ (315,17), juste devant la section de barre (centre 311,27, rayon d'environ 4 px). Le dessus du pied est tangent au bord avant de la barre, avec un dépassement d'environ 5 à 7 px au-dessus d'elle : on lit bien « pieds à la barre ». Les jambes sont tendues, verticales et à droite des bras (≥ 20 px d'écart à y = 57), donc entre les mains en 3D, sans traversée. Bras tendus, tête derrière les bras. Pieds à x ≤ 357 contre 423 pour la platine. Défauts mineurs : (1) le tronc est rigide dans l'outil (l'illustrateur l'a noté), donc l'« enroulement du bassin » n'est pas articulé ; seule la silhouette convexe du bas du dos le suggère, et aucun contrôle ne le couvre ; (2) la fermeture tronc-jambes d'environ 35° passe par une flexion de hanche de 145° jambes tendues, ce qui est idéalisé ; (3) le pied proche est dessiné par-dessus le bras de la potence, alors que la potence proche, au bout de la barre, devrait être devant le pied : l'ordre de profondeur est discutable mais ne fausse rien ; (4) le fantôme est dense (opacité estimée à environ 0,71). À environ 360 px, ses jambes pendantes font lire une jambe à la barre et l'autre en bas (un grand écart) ; à 640 px, il se distingue. Zooms et mesures dans /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review1/zoom-contra-barre_fixe-R1/."
+  }
+ ]
+}

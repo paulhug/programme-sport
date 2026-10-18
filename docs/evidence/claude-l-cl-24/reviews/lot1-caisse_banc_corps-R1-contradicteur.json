@@ -1,0 +1,50 @@
+{
+ "exercises": [
+  {
+   "id": "box_jump",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Mesures faites à partir des PNG et de la cinématique de la spec (1 u ≈ 0,19 cm). Image 1 : les pointes de pied restent à l'endroit du départ, triple extension, genou fléchi d'environ 5° dans le bon sens, aucune hyperextension. Pied rigide presque vertical (≈ 60° du sol) : à l'extrême fin de l'impulsion c'est plausible, les orteils non dépliés relèvent de la stylisation. Image 2 : pieds posés de x 360 à 417 px sur un plateau de 325 à 450 px, genou à peine devant les orteils. La réception est plus basse que la contre-flexion : hanche ≈ 46 u (≈ 9 cm) plus bas, cuisse à 33° sous l'horizontale contre 47°. Comme les hanches restent au-dessus des genoux, cela reste une réception amortie : défaut mineur. Image 3 : talon sur le bord, il dépasse de 3 px (≈ 1,3 cm). Le centre de masse se trouve entre les deux pieds, en double appui (51 u devant la pointe du pied au sol, 103 u derrière le talon sur la box) : équilibre plausible. Avec le fantôme du départ au sol, l'image se lit d'abord comme une montée sur la box. Le texte et l'ordre des étapes rétablissent la descente : défaut mineur. « Se redresser » n'est pas montré."
+  },
+  {
+   "id": "calf",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur. Image 1 : le talon est levé, la pointe du pied reste fixe (toe 68 u, puis 72,5 u), et le pied s'incline d'environ 14 à 18° : l'amplitude est courte. À l'image 1, le centre de masse s'avance de 25 u : il se place au-dessus de l'endroit où serait la tête des métatarsiens, l'équilibre est plausible. La jambe libre est fléchie derrière et lisible. Les deux mains au mur sont acceptables. « Cheville dans l'axe » ne se voit pas de profil. Image 2 : copie du départ."
+  },
+  {
+   "id": "double_calf",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur. À l'image 1, talons levés et pointes fixes, avec la même amplitude courte que calf. Les genoux restent souples (173° intérieurs). Le second pied est caché derrière le premier, sans décalage de profondeur net : « deux pieds » se déduit, il ne se voit pas. « Rouler sur le bord des pieds » est invisible de profil. Image 2 : copie du départ."
+  },
+  {
+   "id": "incline_pushup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Image 0 : orteils repliés au sol, bras verticaux, mains à plat sur la moitié proche du plateau, corps aligné. Image 1 : mains et orteils fixes, hanche à 0°. Bras collé au tronc (épaule −14,5°), coude au niveau de la taille, avant-bras perpendiculaire au corps. Vers le corps, le poignet est à ≈ 168 u (≈ 31 cm) de l'épaule : la paume se trouve sous le haut de l'abdomen, la poitrine (pectoral à x 428–484 px) est devant les mains, au-dessus du bord éloigné du banc. Avec un départ bras verticaux, c'est la conséquence géométrique normale de la rotation autour des orteils. Cela ne modifie donc pas le placement que le pratiquant copie à l'image 0. En revanche, c'est la variante coudes très serrés : le profil 2D ne peut pas montrer l'écartement qu'impliquent des mains plus larges que les épaules. Poitrine à ≈ 13 cm du plateau. Le banc, vu en bout avec un montant et un pied en T, est plausible ; le blocage contre un support n'est pas dessiné."
+  },
+  {
+   "id": "sit_stand",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 1 (« … pousser dans les pieds pour se relever ») et vignette : la seule image du geste montre seulement le décollement de l'assise. D'après la spec, la hanche n'a monté que de ≈ 70 u (≈ 13 cm) sur les ≈ 211 u (≈ 40 cm) qui séparent l'assise de la station debout, soit un tiers de la course. Genou intérieur ≈ 95° contre 83° assis, buste penché à 42°.",
+    "Aucune image ne montre la station debout. La séquence est assis → demi-levée → assis (l'image 2 copie le départ). Dans les autres fiches de la famille (step_up, calf, incline_pushup), l'image du geste montre la position d'arrivée. Elle enseigne donc ici un mouvement qui s'arrête en demi-levée, buste penché, alors que l'exercice est un « assis-debout » et que la consigne dit « Redressez-vous ». R1 le reconnaît lui-même (« un pratiquant pourrait croire à une demi-levée ») : c'est une amplitude fausse, pas un défaut mineur.",
+    "La vignette, image représentative de l'exercice, montre cette même demi-levée sans fantôme. Elle se lit comme un squat suspendu au-dessus du banc, pas comme un assis-debout."
+   ],
+   "notes": "Le reste est juste : assis au bord, pieds à plat légèrement derrière les genoux (tibia à 13°), banc vu en bout. À l'image 1, les pieds restent fixes et le centre de masse est au-dessus de l'arrière du pied (≈ 27 u devant le talon) : c'est plausible au décollement. Les bras restent devant sans élan (de 9° à 19° sous l'horizontale). Les défauts 047 sont corrigés. Le correctif doit montrer l'arrivée debout dans l'image de l'étape 1, ou ajouter une image debout, tout en gardant la lisibilité de l'inclinaison du buste."
+  },
+  {
+   "id": "step_up",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur. Marche ≈ 22 cm. À l'image 0, le pied est posé en entier : le talon est à 3 px en deçà du bord (x 322 pour un bord à 319), et le centre de masse est au-dessus du pied au sol, avant le transfert. À l'image 1, le pied porteur ne bouge pas (x 322–378), la jambe est tendue, le buste droit, et le centre de masse au-dessus des pieds. Le second pied est caché exactement derrière le premier : la consigne « amenez l'autre pied » se déduit, elle ne se voit pas. L'image 2 copie le départ, ce qui est conforme à « mêmes appuis » et à une redescente par la jambe libre."
+  }
+ ]
+}

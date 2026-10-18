@@ -1,0 +1,14 @@
+{
+ "exercises": [
+  {
+   "id": "bar_row",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 1 (fin de tirage), équilibre : la barre et le corps finissent derrière les talons. Le moyeu est à x≈266 px, soit environ 9 px derrière le contour du talon (x≈275) et environ 14 px (≈4 cm) derrière le bord arrière de la semelle au sol (≈280 px). Avec le modèle de masses de l'outil (barre de 30 kg), le centre de masse est à 136 unités, contre 150 pour le bord de semelle : environ 2,6 cm derrière le talon et 15 cm derrière le milieu du pied. Le corps seul est déjà derrière (139,5), donc rien ne fait contrepoids devant. La fin de tirage « buste immobile » ne tient qu'en compensant (buste redressé ou hanches avancées), l'erreur que la fiche interdit. Le contrôle d'aplomb de l'outil ne passe que grâce à sa tolérance de 6 cm. La vignette montre la même pose.",
+    "Étapes 0 et 2 (cause, visible à l'œil) : posture assise sur les talons. Le tibia penche de 15° vers l'arrière et le genou (x≈264 px) est environ 3 cm DERRIÈRE le talon (≈275 px), pas à son aplomb comme l'écrit R1. Les hanches sont environ 27 cm derrière le talon. Le centre de masse du corps seul tombe sur le bord arrière de la semelle (149,4 contre 149,7). Seule la barre posée au-dessus de l'avant-pied (71 % du pied, 5,7 cm devant le milieu) rétablit l'aplomb. L'image enseigne un appui sur les talons, genoux en arrière et charge devant, au lieu d'un appui sur tout le pied."
+   ],
+   "notes": "Mesures prises sur un rendu SVG ×4 avec grille et avec le planificateur FK qui reproduit l'outil ; une estimation indépendante sur les pixels confirme le centre de masse (≈271 px pour le corps à l'étape 1). Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review1/zoom-contra-barre_hanche_banc-R1/a0_aplomb.png et /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review1/zoom-contra-barre_hanche_banc-R1/a1_aplomb.png (lignes d'aplomb), ainsi que g0_feet.png, g1_arm.png, g0_top.png et g1_top.png. Conséquence : la barre recule d'environ 22 cm (81 % de la longueur du pied), de l'avant-pied jusque derrière le talon. Ce qui est juste : buste fixe à 78°, superposé à son fantôme ; bras et avant-bras de longueur constante ; contact avec le bas des côtes ; coude au-dessus du dos ; épaule à -25°. Défauts mineurs : avant-bras à 17,5° de la verticale ; bras proche dessiné devant le disque alors que le tibia est derrière (convention) ; étape 2 identique à l'étape 0 ; aucun contrôle déclaré sur l'inclinaison du tibia ni sur l'aplomb à l'étape 1. Correction suggérée : tibias verticaux ou légèrement vers l'avant, corps avancé sur le pied."
+  }
+ ]
+}

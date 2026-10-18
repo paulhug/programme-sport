@@ -1,0 +1,107 @@
+{
+ "family": "kettlebell",
+ "exercises": [
+  {
+   "id": "kb_deadlift",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte. Charnière juste : épaules au-dessus des hanches, hanches au-dessus des genoux (environ 45 px), buste à environ 64°, dos plat, tête dans l'axe, regard vers le sol devant. Bras tendus et verticaux, épaules à l'aplomb de la cloche. Kettlebell au sol au milieu du pied, en partie cachée par le pied et le tibia proches, ce qui se lit bien comme « entre les pieds ». Les pieds sont à plat. Le défaut relevé en 047 est corrigé : il n'y a plus de seconde main qui pend devant le tibia.",
+      "Mineur : un seul bras est visible. Le bras lointain est entièrement caché derrière le bras proche, donc la prise à deux mains demandée par la mise en place n'est pas lisible. Rien ne la contredit pour autant.",
+      "Mineur : l'avant-bras proche est dessiné devant le tibia proche (chevauchement de 2 à 3 px), alors que la poignée est entre les pieds, derrière ce tibia. C'est un ordre de profondeur incohérent, invisible à taille réelle, qui n'enseigne rien de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, hanches et genoux tendus sans recurvatum visible, buste vertical, aucune cambrure ni bassin poussé en avant. Bras tendus. La cloche pend sous la main, fond vers le bas, juste devant les cuisses à mi-cuisse : « reste près des jambes ». Le fantôme du départ, cloche au sol, est bien lisible.",
+      "Détail : les bras sont avancés d'environ 12° pour que la cloche passe devant les cuisses de profil (dans la réalité elle pend entre les cuisses). C'est acceptable et ça ne montre pas un tirage des bras."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0, sans fantôme : la position finale est juste (mêmes appuis, cloche reposée, mains encore sur la poignée, conforme à « reposez la charge avant de relâcher la prise »). En revanche, rien ne distingue visuellement ce retour du départ, et la lenteur n'est pas montrable."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leur consigne de façon correcte. Trois réserves. « La charge reste près des jambes » tolère jusqu'à 110 unités, environ 49 px, soit plus de deux épaisseurs de cuisse : c'est lâche, même si la valeur réelle (60) est bonne. Les deux contrôles « ne pas creuser le dos » mesurent l'angle du buste et de la hanche, pas la cambrure lombaire : ce sont des approximations acceptables. La prise à deux mains et « l'amplitude dépend de la stabilité du bassin et du dos » ne sont couvertes par aucun contrôle.",
+   "summary": "Soulevé de terre juste et sûr : bonne charnière au sol, cloche à l'aplomb du milieu du pied, verrouillage debout sans cambrure, charge près des jambes. Les défauts sont mineurs et ne trompent pas : prise à deux mains non lisible parce que le bras lointain est caché, ordre de profondeur bras/tibia, étape 2 identique à l'étape 0. La vignette (verrouillage debout) est juste."
+  },
+  {
+   "id": "kb_swing",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : hanches reculées, buste à environ 52° dos plat, genoux légèrement fléchis, tibias presque verticaux, talons au sol, tête dans l'axe. C'est une charnière, pas un squat : les hanches sont nettement au-dessus des genoux. Bras tendus, orientés vers l'arrière entre les cuisses. La cloche passe derrière les jambes, centre environ 24 px au-dessus du genou, dans le prolongement des bras, ce qui est plausible en dynamique. Le défaut de la 047 (passage bas loin du corps, bras étirés) est corrigé. Les proportions de bras et de tronc sont cohérentes avec l'étape 1.",
+      "Mineur : les mains sont à environ un tiers de la cuisse depuis la hanche, pas tout contre l'aine, et le fond de la cloche descend à hauteur du genou. C'est un passage « assez haut » mais pas le plus serré possible.",
+      "Mineur : l'avant-bras proche est dessiné devant la cuisse proche, alors que l'anse et la cloche passent derrière elle. Ordre de profondeur incohérent, mais on lit bien « avant-bras contre la cuisse, cloche entre les jambes »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, hanches et genoux tendus, corps en planche verticale sans cambrure ni bascule en arrière. Bras tendus juste sous l'horizontale. La cloche flotte dans le prolongement des bras à hauteur de poitrine, sous les épaules, fond tourné vers l'avant. La main tient l'anse. Le fantôme de la charnière est lisible.",
+      "Détail de cadrage : la scène est décalée d'environ 15 px vers la gauche par rapport aux étapes 0 et 2. Les pieds ne restent donc pas au même endroit d'une image à l'autre, mais le fantôme est bien calé."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0, sans fantôme de la position haute : la charnière de retour est juste, mais rien ne montre « laisser revenir » (pas de trace du haut ni de trajectoire)."
+     ]
+    }
+   ],
+   "checks": "Globalement fidèles. « Mains contre le haut des cuisses » mesure une distance main–hanche inférieure ou égale à 150 unités (environ 66 px, plus de la moitié de la cuisse), pas un contact avec la cuisse : c'est lâche. « Les bras accompagnent, ils ne soulèvent pas la charge : bras tendus » ne vérifie que le coude tendu, ce qui n'exclut pas une élévation active ; c'est le contrôle « la charge ne dépasse pas les épaules » qui borne ce point. « Passage haut, au-dessus des genoux » (seuil 0) est permissif, mais la valeur réelle (55) est bonne. Les contrôles « sans cambrer » sont des approximations par angles du buste et de la hanche, acceptables.",
+   "summary": "Swing poitrine juste : charnière haute, bras tendus, cloche entre les cuisses au-dessus des genoux, extension des hanches en planche verticale, charge à hauteur de poitrine sans monter au-dessus. Défauts mineurs : mains un peu basses sur la cuisse, ordre de profondeur avant-bras/cuisse, étape 2 identique à l'étape 0, léger décalage de cadrage à l'étape 1. Vignette (haut du swing à hauteur de poitrine) juste."
+  },
+  {
+   "id": "kb_american",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même pose que le départ de kb_swing, conforme : charnière, dos plat, genoux légèrement fléchis, bras tendus, cloche entre les cuisses avec centre au-dessus du genou, mains sur le haut des cuisses. Le défaut de la 047 est corrigé : la cloche ne descend plus au tibia, les bras ne sont plus trop longs, la silhouette a la même échelle qu'aux étapes 1 et 3. Mêmes réserves mineures que kb_swing : mains à environ un tiers de la cuisse, avant-bras dessiné devant la cuisse alors que l'anse passe derrière."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : hanches et genoux tendus, buste vertical, bras tendus, cloche lancée vers l'avant à hauteur de poitrine dans le prolongement des bras. C'est un bon instantané de « l'extension des hanches accélère la charge ». Fantôme de la charnière lisible. Petit décalage de cadrage (environ 14 px) par rapport à l'étape 0."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : bras verticaux, coudes tendus, bras proche devant l'oreille. Kettlebell retournée, fond vers le plafond, à l'aplomb de la main, qui tient le bas de l'anse : le défaut de la 047 (cloche retombant sur les avant-bras) est corrigé. Buste vertical, pas de cambrure lombaire visible, genoux tendus, pieds à plat, charge au-dessus de la base d'appui.",
+      "Mineur : cette image est cadrée plus large que les autres (zone visible 1712 au lieu de 1592 unités), donc la silhouette apparaît environ 7 % plus petite qu'aux étapes 0, 1 et 3 (tête plus basse d'environ 25 px pour une même stature debout). En faisant défiler les étapes, le personnage semble rapetisser."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme dans l'ensemble : retour en charnière (buste à environ 74°, dos plat, hanches au-dessus des genoux, tête dans l'axe), bras tendu presque vertical, main sur la poignée, kettlebell reposée juste devant les orteils. Le fantôme de la charnière entre les cuisses montre bien l'ordre « revenir dans la charnière, puis reposer devant ».",
+      "Mineur : la cloche ne repose pas tout à fait au niveau des semelles. Son fond est à y≈913,5 dans le SVG, contre ≈930 pour les semelles, soit environ 7 px plus haut à 640 px. Elle s'arrête sur le bord supérieur de la bande de sol, alors que les pieds s'y enfoncent. À taille réelle, elle paraît posée, mais pas dans le même plan que les pieds."
+     ]
+    }
+   ],
+   "checks": "Fidèles pour la plupart, avec quatre réserves. « Puis reposer devant : la kettlebell au sol devant les pieds » ne mesure que l'avance horizontale par rapport au milieu du pied (135,15 pour un minimum de 135, au ras du seuil) et pas le contact au sol, que l'image ne respecte d'ailleurs qu'à environ 7 px près. « Kettlebell retournée à l'aplomb des mains » mesure l'aplomb, pas le retournement (que l'image montre bien). « La position reste contrôlée : bras tendus pendant toute la séquence » réduit le contrôle à un coude tendu, ce qui est une interprétation étroite de la consigne. « Mains contre le haut des cuisses » (distance main–hanche inférieure ou égale à 150) est lâche, comme pour kb_swing. Rien ne couvre « arrêter avant de compenser avec un élan involontaire », ce qui n'est pas illustrable ; les deux appuis sont tenus partout.",
+   "summary": "Swing américain juste étape par étape : charnière haute, extension à hauteur de poitrine, finale au-dessus de la tête bras alignés aux oreilles, cloche retournée à l'aplomb des mains, sans cambrure, puis retour en charnière et dépôt devant. Tous les défauts relevés en 047 sont corrigés. Restent des défauts mineurs : étape 2 (image au-dessus de la tête) cadrée plus large (silhouette environ 7 % plus petite), cloche finale environ 7 px au-dessus du niveau des semelles. Surtout, la VIGNETTE montre la position à hauteur de poitrine (étape 1) et non la finale au-dessus de la tête : elle est quasiment identique à celle de kb_swing et ne montre pas ce qui distingue l'exercice. Ce n'est pas faux biomécaniquement, mais il faut la remplacer par l'étape 2 (au-dessus de la tête)."
+  }
+ ]
+}

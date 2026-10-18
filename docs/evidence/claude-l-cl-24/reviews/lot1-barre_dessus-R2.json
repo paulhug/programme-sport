@@ -1,0 +1,263 @@
+{
+ "family": "barre_dessus",
+ "exercises": [
+  {
+   "id": "strict_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : barre vue en bout devant la gorge à hauteur d'épaule, tenue dans la main, avant-bras presque vertical (≈13°) sous la barre, coude un peu devant, genoux tendus, pieds à plat au sol, disque proche translucide devant le bras (ordre de profondeur juste).",
+      "Mineur : le manchon reste à ≈10 px (≈5 cm) devant la gorge et le deltoïde, sans contact visible ; coude très fermé (angle intérieur ≈25°), à la limite du possible mais lisible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : bras verrouillés, barre au-dessus de la tête à l'aplomb du milieu du pied (x≈318 pour un milieu de pied ≈320), tête passée sous la barre, genoux tendus, buste droit, trajet de barre légèrement vers l'arrière.",
+      "Mineur : tout le corps bascule d'environ 2-3° vers l'avant autour des chevilles (hanches ≈10 px, ≈5 cm, devant le fantôme) ; discret et cohérent avec « passer sous la barre », aucun élan de dos.",
+      "Mineur : cadrage plus large qu'à l'étape 0 (viewBox 1683 contre 1591, silhouette réduite d'environ 5,5 %) : en passant d'une étape à l'autre la figure rétrécit légèrement.",
+      "Mineur : la tête est en grande partie masquée par le bras proche (normal de profil), visage peu identifiable à petite taille."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0, sans fantôme de la position haute ni indication du trajet : montre l'arrivée, pas « le chemin inverse avec contrôle ». N'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui dans l'ensemble. « Barre devant les épaules » (écart ≤90 et hauteur -15/+25), « Avant-bras sous la barre » (≤16°), « Genoux stables » (≤4° sur toutes les images), « Pousser au-dessus de la tête » (≥100 au-dessus du crâne, coude ≤3°) et « Terminez dans une position stable » (barre sur le milieu du pied) disent bien leur consigne. « Ne pas compenser par un élan du dos » est traduit en buste -3/+3° : approximation statique qui suffit à interdire un dos cambré sur l'image. « Arrêter l'amplitude avant toute perte de contrôle d'épaule » est réinterprété en barre empilée sur l'épaule et flexion ≤180° : approximation raisonnable.",
+   "summary": "Développé militaire juste : départ barre devant les épaules avec avant-bras sous la barre, verrouillage au-dessus du milieu du pied, tête passée, jambes immobiles, buste droit. Défauts seulement de présentation : le retour est une copie de l'étape 0, le cadrage change entre les étapes (≈5,5 %), le manchon ne touche pas tout à fait la gorge. La vignette (verrouillage) se lit bien."
+  },
+  {
+   "id": "push_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même rack que le développé militaire : barre en bout devant la gorge, avant-bras ≈13° sous la barre, jambes tendues, pieds à plat.",
+      "Mineur : « Front rack stable / barre sur les épaules » : la barre est tenue dans les mains à ≈5 cm devant la gorge et le deltoïde, sans appui visible sur les épaules (derrière le disque translucide). Pour un développé avec impulsion, la barre devrait reposer sur les deltoïdes pour transmettre la poussée des jambes ; écart peu visible à 640 px."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme et bien dessiné : genoux ≈45° (cuisse ≈21° et tibia ≈24° par rapport à la verticale), hanche descendue d'≈12 px à la verticale (sa position horizontale ne change pas), buste vertical, talons au sol, barre toujours sur les épaules. Longueurs cohérentes avec la station debout (cuisse ≈91 contre 94 px, tibia ≈79 contre 75) : pas d'étirement des jambes comme dans la version 047.",
+      "Remarque : le fantôme des jambes tendues reste bien visible derrière la jambe fléchie ; il se lit comme fantôme grâce à la transparence."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme pour l'état final : jambes tendues (pas de seconde flexion), bras verrouillés, barre au-dessus du milieu du pied, tête passée.",
+      "Mineur : l'« impulsion des jambes » elle-même n'est pas montrée : seule la fin du geste l'est (aucune extension sur l'avant-pied ni départ de la barre), et le fantôme est le départ debout, pas l'appel.",
+      "Mineur : cadrage réduit d'environ 5,5 % par rapport aux étapes 0, 1 et 3."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0 (« Redescendre aux épaules avec contrôle »), sans fantôme de la position haute ni indication du trajet : montre l'arrivée, pas « le chemin inverse avec contrôle ». N'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui. L'avant-bras vertical, la courte flexion (genou 30-55°, mesuré 46°), le buste droit pendant l'appel, les bras allongés au-dessus de la tête, l'absence de seconde flexion (genou ≤4°) et la barre au-dessus du milieu du pied disent bien leur consigne. Réserve : « Front rack stable : barre sur les épaules » n'est qu'une distance barre-articulation d'épaule ≤90 unités (≈17 cm) : elle accepte une barre qui ne touche pas les épaules, ce que montre justement l'image. Le contrôle « talons au sol » passe par les appuis déclarés (near_foot, far_foot), pas par un contrôle cité.",
+   "summary": "Bon développé avec impulsion. L'appel est vertical, talons au sol et buste droit, avec des longueurs de segments justes, et la réception se fait jambes tendues sous une barre au-dessus du milieu du pied. Défauts mineurs : la barre est tenue devant la gorge plutôt que posée sur les deltoïdes, l'impulsion n'est montrée que par son résultat, le retour copie l'étape 0 et le cadrage change de 5,5 % à l'étape 2. La vignette (l'appel) est lisible."
+  },
+  {
+   "id": "push_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : rack coudes plus hauts que pour le développé (bras ≈37° sous l'horizontale, avant-bras ≈27°), barre en bout devant la gorge à hauteur d'épaule, jambes tendues, pieds à plat.",
+      "Mineur : petit écart (≈5 cm) entre le manchon et la gorge, comme pour les autres racks de la famille."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme pour l'extension : genoux verrouillés, chevilles en flexion plantaire, talons décollés (≈12 cm), barre montée d'environ 7-8 px par rapport à sa position sur les épaules, coudes encore fléchis.",
+      "Mineur : le texte dit « Courte flexion puis extension des jambes », mais l'image ne montre que l'extension, et la courte flexion d'appel n'apparaît sur aucune image du jeté (contrairement au développé avec impulsion).",
+      "Mineur : le pied est dessiné comme un coin rigide qui touche le sol par la pointe, les orteils ne se plient pas ; la zone des orteils est couverte par le pied du fantôme, si bien qu'on lit « sur l'avant-pied »."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : réception genoux ≈45° (même profondeur que l'appel du développé, donc une « petite flexion »), talons au sol, buste vertical (≈2°), bras verrouillés, barre au-dessus du milieu du pied (x≈311 pour un milieu de pied ≈312). Sur l'image, la tête est ≈17 px plus bas que celle du fantôme : on voit qu'il passe sous la barre. Le défaut 047 (demi-squat, buste penché) est corrigé.",
+      "Mineur : le cadrage change d'une étape à l'autre (viewBox 1637 ici, 1683 à l'étape 3). À l'écran, la barre est à la même hauteur (y≈50) aux étapes 2 et 3 ; en feuilletant, « se redresser » ne fait donc pas monter la barre, seule l'échelle de la figure change.",
+      "Mineur : la tête, sous la barre, est presque entièrement cachée par le bras proche."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : debout jambes tendues sous la barre stabilisée, bras verrouillés, barre au-dessus du milieu du pied ; le fantôme montre le départ.",
+      "Mineur : la silhouette est ≈5,5 % plus petite qu'aux étapes 0 et 1 (changement de cadrage)."
+     ]
+    }
+   ],
+   "checks": "Oui. Genoux tendus et talons décollés pendant l'extension, barre plus haute qu'au départ, réception genoux fléchis 30-55° (46,5°), bras allongés, buste vertical -2/+6°, barre au-dessus du milieu du pied, jambes tendues à la fin : chaque contrôle dit bien la consigne qu'il cite. Aucun contrôle ne prétend illustrer la courte flexion d'appel, et elle n'est pas dessinée. Le rack (« barre sur les épaules ») est vérifié par une distance permissive (≤90).",
+   "summary": "Jeté juste et bien distinct du développé avec impulsion : l'athlète passe sous la barre genoux légèrement fléchis, buste vertical et bras verrouillés, puis se redresse. Défauts mineurs : la courte flexion d'appel n'est jamais montrée, le cadrage change d'une étape à l'autre (la barre paraît à la même hauteur en réception et debout), les pieds sur la pointe sont rigides et le rack laisse un petit écart avec la gorge. La vignette (extension sur la pointe des pieds) se lit bien."
+  },
+  {
+   "id": "thruster",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : barre sur l'avant des épaules dans les mains, coudes devant, jambes tendues, pieds à plat.",
+      "Mineur : manchon à ≈5 cm devant la gorge (même rack que le jeté)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : squat avant avec cuisses horizontales (hanche au niveau du genou), talons au sol, buste ≈20°, barre au-dessus du milieu du pied (x≈335 pour un milieu de pied ≈334), genoux un peu en avant des orteils, tête dégagée. Les défauts 047 (barre à travers le cou, buste à 35-40°, jambes allongées) sont corrigés.",
+      "Mineur : coudes devant mais bas (bras ≈34° sous l'horizontale), acceptable pour un thruster ; cuisse peut-être un peu longue (bande du quadriceps ≈90 px contre ≈85 debout, ≈6 %), imperceptible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : jambes presque tendues (≈8°), talons au sol, barre qui passe au-dessus de la tête, coudes encore fléchis vers l'avant : la poussée des bras prolonge l'extension des jambes.",
+      "Mineur : le bord bas du disque touche le sommet du crâne (y≈97-98) ; c'est physiquement juste, le disque étant à côté, mais on lit « disque posé sur la tête » à petite taille.",
+      "Mineur : le fantôme est le départ debout, pas le squat, donc l'enchaînement squat → poussée ne se voit pas dans cette image ; la barre est au-dessus du milieu du pied à la limite de la tolérance (14,95 pour 15)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : bras verrouillés, jambes tendues sans nouvelle flexion, barre au-dessus du milieu du pied.",
+      "Mineur : cadrage ≈5,5 % plus petit qu'aux étapes 0, 1 et 4."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0, sans fantôme de la position haute ni indication du trajet : montre l'arrivée, pas « le retour au front rack ». N'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui. « Barre sur les épaules » (distance ≤95, permissive), « Coudes devant » (bras ≥45° par rapport à la verticale), hanches au niveau des genoux, buste ≤28°, barre au-dessus de la base d'appui, jambes tendues pendant la poussée, barre au-dessus de la tête, bras allongés : chaque contrôle correspond à sa consigne. « Sans nouvelle flexion des jambes » ne vérifie que l'image finale (genou ≤4°) : cela approche une consigne dynamique sans la contredire.",
+   "summary": "Le thruster est juste et désormais complet : départ en rack, squat avant cuisses horizontales talons au sol, extension des jambes prolongée par la poussée des bras, verrouillage puis retour. Défauts mineurs : le disque est tangent au crâne à l'étape 2, les coudes sont un peu bas en bas du squat, le cadrage change entre les étapes et le retour copie l'étape 0. La vignette (squat avant) se lit bien."
+  },
+  {
+   "id": "overhead_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, bras verrouillés, barre au-dessus du milieu du pied, tête passée, pieds à plat.",
+      "Mineur (vue) : la « prise large » de la consigne ne se lit pas de profil. Le bras est dessiné en pleine longueur verticale : la barre est à la même hauteur (y≈50 à la même échelle) que dans le développé militaire, donc avec la géométrie d'une prise largeur d'épaules. Une prise d'arraché, bras écartés, mettrait la barre plus bas, d'environ 5 % de la taille. Un néophyte ne s'en apercevra pas, et rien de faux n'est enseigné."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : squat profond, hanches légèrement sous les genoux, talons au sol, tibia ≈40° vers l'avant, buste ≈15-19°, bras verrouillés un peu en avant de la verticale, barre au-dessus du milieu du pied (x≈330 pour un milieu de pied ≈333). La bande du quadriceps a la même longueur que debout (84 contre 83 px) : l'allongement des jambes de la version 047 a disparu.",
+      "Mineur : la tête est entièrement cachée derrière le bras proche ; on ne peut pas juger les « côtes contrôlées », mais aucune cambrure n'est dessinée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0, sans fantôme de la position basse ni indication du trajet : montre l'arrivée, pas « le chemin inverse avec contrôle ». N'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui. La barre au-dessus du milieu du pied (aux deux images), les bras allongés et les hanches au niveau des genoux ou plus bas disent bien leur consigne. « Sans forcer les épaules » devient une flexion d'épaule ≤185°, atteinte exactement en bas du squat : approximation acceptable, à la limite. Aucun contrôle ne porte sur la prise large ni sur les côtes, ce qui est cohérent, puisqu'elles sont invisibles de profil.",
+   "summary": "Squat barre au-dessus de la tête juste : barre stable au-dessus du milieu du pied, squat profond talons au sol, bras verrouillés, buste redressé, proportions des jambes corrigées. Défauts mineurs : la prise large ne se lit pas de profil (les bras ont la géométrie d'une prise étroite), la tête est cachée en bas du squat et le retour copie l'étape 0. La vignette (squat) se lit bien."
+  },
+  {
+   "id": "front_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : vrai front rack, bras horizontaux, coudes hauts devant, poignet en extension, doigts sous la barre, barre vue en bout posée sur le haut du deltoïde.",
+      "Mineur : la barre est ≈30 px devant l'articulation de l'épaule et ≈10-15 px devant la gorge, alors qu'elle devrait être plaquée contre la gorge.",
+      "Mineur : le rack de l'équipement et les « sécurités réglées » de la consigne ne sont pas dessinés. C'est un oubli, pas une erreur, et le texte de l'étape n'en parle pas."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : cuisses horizontales, talons au sol, buste ≈24°, barre au-dessus du milieu du pied, genoux un peu en avant des orteils, tête dégagée ; longueurs justes (quadriceps ≈94 contre 95 px debout). Les défauts 047 sont corrigés.",
+      "Mineur : les coudes descendent, le bras passe d'horizontal à ≈23° sous l'horizontale. Le rack reste constant par rapport au buste et les coudes restent devant, mais l'image montre moins nettement qu'idéal les « coudes hauts » qui conservent le front rack."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0, sans fantôme de la position basse ni indication du trajet : montre l'arrivée, pas « le chemin inverse avec contrôle ». N'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "En grande partie. « Coudes devant » (≥55° par rapport à la verticale), cuisses horizontales, buste ≤28° et barre au-dessus du milieu du pied disent leur consigne ; la barre au-dessus du milieu du pied pour « ne pas accélérer au prix d'un déséquilibre » n'en est qu'une approximation statique. Réserve : « La barre repose sur les épaules, pas seulement sur les poignets » n'est qu'une distance barre-épaule ≤75 unités. Elle ne prouve pas que la charge porte sur les épaules plutôt que sur les poignets ; c'est une approximation visuelle seulement.",
+   "summary": "Squat avant juste : front rack coudes hauts, descente jusqu'aux cuisses horizontales talons au sol, buste redressé, barre au-dessus du milieu du pied. Défauts mineurs : les coudes descendent d'≈23° en bas du squat, la barre est un peu détachée de la gorge, le rack et les sécurités sont absents et le retour copie l'étape 0. La vignette (squat) se lit bien."
+  },
+  {
+   "id": "front_rack_lunge",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, front rack coudes devant, barre en bout sur le haut des deltoïdes, pieds à plat ; la figure est placée à droite pour laisser la place au pas arrière.",
+      "Mineur (vue) : les « appuis à largeur de bassin » ne se lisent pas de profil."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : jambe proche devant, pied à plat sous le genou (genou avant au-dessus du milieu du pied), tibia avant presque vertical, cuisse avant légèrement inclinée vers le genou ; jambe lointaine reculée, genou arrière ≈22 px (≈10 cm) au-dessus du sol, tibia arrière presque à plat ; bassin descendu entre les appuis, buste ≈6°, rack conservé. Longueurs justes (quadriceps avant ≈90 contre ≈95 px debout, tibia arrière ≈85 = debout) : l'étirement des jambes et la pointe tournée vers l'arrière de la version 047 sont corrigés.",
+      "Défaut visible, mineur : le pied arrière est dessiné rigide et vertical, en appui sur le bout des orteils (« en pointe »). Le talon est ≈60 px (≈27 cm) au-dessus du sol et les orteils ne se plient pas à plat au sol, ce qui est impossible pied nu. Le bon appui serait la boule du pied, orteils fléchis à plat. On le voit à 640 px et sur la vignette (pied arrière en forme de piquet). Le message (talon arrière levé, appui sur l'avant-pied) reste globalement juste.",
+      "Mineur (vue) : les deux erreurs à éviter de la fiche, « genou porteur orienté comme le pied » et « ne pas perdre la largeur entre les appuis », se jouent dans le plan frontal. Le profil ne peut ni les montrer ni les contredire, et les deux pieds paraissent sur une même ligne."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0, sans fantôme de la position basse ni indication du trajet : montre l'arrivée, pas « le chemin inverse avec contrôle ». N'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Partiellement. « Barre posée sur les épaules » (distance ≤75), « Coudes devant » et « Descendre entre les appuis : buste droit » (-3/+10°) disent leur consigne. « Bassin descendu » accepte une hanche jusqu'à 60 unités (≈12 cm) au-dessus du genou avant : c'est permissif. « Poussez dans le pied porteur » est vérifié par la position du genou avant au-dessus du pied avant, une approximation de position qui ne dit pas la poussée. Les deux consignes d'erreur de la fiche (orientation du genou, largeur des appuis) ne sont pas contrôlées, et ne peuvent pas l'être de profil.",
+   "summary": "La fente arrière en front rack est juste dans le plan du profil : pied reculé, descente entre les appuis, genou arrière près du sol, buste droit, rack conservé, proportions corrigées. Défauts mineurs : le pied arrière est rigide et vertical, sur le bout des orteils (le talon trop haut se voit aussi sur la vignette), les consignes de largeur et d'orientation du genou sont invisibles de profil et le retour copie l'étape 0."
+  }
+ ]
+}

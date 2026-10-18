@@ -198,3 +198,80 @@ Aucun moteur, aucune persistance, aucune donnée Santé ; `SessionReducer` et `A
 - Prise en pronation illisible (main en moufle) ; prise du squat large en 3D ; pas de rack dans la 3D du squat ;
   tibias à 1–2 cm de la barre au départ du soulevé de terre.
 - Relecture biomécanique professionnelle : toujours à demander.
+
+## 6. L-CL-24 — atelier d'illustration : premier lot admis (44 exercices)
+
+L'atelier produit maintenant des démonstrations rédigées en série : postures écrites en angles articulaires, matériel
+réutilisable, contrôles automatiques relancés sur tout, puis relecture contradictoire (deux relecteurs et un
+contradicteur sur chaque verdict favorable ; admission seulement si les deux verdicts sont favorables et qu'aucun
+contradicteur ne réfute). Preuves et chiffres : [checkpoint L-CL-24](../evidence/claude-l-cl-24/README.md).
+
+### 6.1 Ce qui change pour l'utilisateur
+
+Le registre passe de 36 à **80 `AUTHORED`** ; les exercices sans démonstration passent de 120 à **76**. 44 exercices
+montrent désormais une figure rédigée, étape par étape, et leur vignette : tirages, développés (barre, haltères,
+incliné), squats (avant, au-dessus de la tête, vers un banc), fentes (arrière, bulgare, front rack, haltère au-dessus
+de la tête), montées sur box et marche, sauts sur box, soulevés (kettlebell, roumain sur une jambe), hip thrust,
+good morning, mollets, suspension et gainage à la barre (relevé de genoux, genoux aux coudes, pieds à la barre),
+tractions (supination, poitrine à la barre), dips (barres, anneaux), tirages inversés et aux anneaux, curls (EZ,
+pronation), élévations frontales, pull-over, marche du fermier, kettlebell (swing russe et américain), jeté en
+puissance, push press, thruster, assis-debout. Liste exacte : `status = ACCEPTED, lot = L-CL-24` du registre.
+
+Nouveaux éléments visibles : loupe de prise (pronation / supination) sur les curls et les tractions supination ;
+fantôme en aplat sur les images où les jambes du fantôme croisaient celles de la figure ; fantôme choisi par étape
+(assis-debout) ; kettlebell dessinée devant le bras au rack et au-dessus de la tête.
+
+### 6.2 Fichiers (tous sur `claude/youthful-faraday-jfif52`, SHA de livraison : voir la fiche L-CL-24)
+
+| Fichier | Nature |
+| --- | --- |
+| `exercise-visual-2027/…/AuthoredPose2027.kt`, `AuthoredWorld2027.kt`, `AuthoredChecks2027.kt` | spec rédigée, résolveur, matériel tenu et supports, contrôles |
+| `exercise-visual-2027/…/EquipmentKit2027.kt`, `MachineKit2027.kt` | dessin du matériel (barres, haltères, kettlebell, caisses, bancs, barres fixes, anneaux ; coussin, rouleau, poulie) |
+| `exercise-visual-2027/…/GripInset2027.kt`, `StanceInset2027.kt` | loupe de prise ; loupe d'appui vue de dessus (pas encore sur une posture admise) |
+| `exercise-visual-2027/…/FigureScene2027.kt`, `FigurePainter.kt`, `ProfileRig.kt`, `rig3d/ProfileProjection.kt`, `rig3d/Rig3D.kt`, `ExerciseMotions.kt` | scène (fantôme, loupes, cadre stable), ordre de profondeur, raccourcis hors du plan |
+| `exercise-visual-2027/src/main/resources/poses2027/*.json` | **données Claude** : 80 postures rédigées (44 nouvelles) |
+| `exercise-visual-2027/src/main/resources/illustration-review-2027.json` | **données Claude** : registre (80 `AUTHORED`, 5 `GUIDE`, 40 `LEGACY`, 76 `NONE`) |
+| `exercise-visual-2027/src/test/…/AuthoredRenderLock2027Test.kt` + `src/test/resources/authored-render-lock.json` | verrou de rendu : chaque image admise (331) doit se rendre comme relue |
+| `app-ui/…/CatalogueSketches.kt` | textes d'étapes corrigés (réception en fente, flexion des poignets, haltères au jeté, marche valise) |
+| `tools/v2/illustration_register.py`, `tools/v2/atelier/*` | registre (`--lot`), aperçus et planches de relecture |
+
+Aucun moteur, aucune persistance, aucune donnée Santé ; `SessionReducer` et `ActivityFacts` inchangés ; aucun texte de
+`content/…/base-fr.json` modifié.
+
+### 6.3 Raccord Work
+
+- **Rien à câbler** : l'app dessine les postures rédigées en direct depuis `poses2027` selon le registre
+  (`ExerciseIllustration2027.kind == AUTHORED`), comme les 36 précédentes.
+- **Tests Work qui citent un identifiant** : 44 exercices quittent `NONE` ou `LEGACY`. Un test Work qui prend l'un
+  d'eux comme exemple « sans démonstration » doit en choisir un autre (`kind() == NONE`) ; ne pas modifier le registre
+  ni une posture pour faire passer un test (§3.2).
+- **Le verrou de rendu fait partie du contrat** : si un raccord touche le peintre, le matériel ou la scène,
+  `AuthoredRenderLock2027Test` dit quelle image a changé. Une image changée repasse en relecture chez Claude ; ne pas
+  régénérer le verrou côté Work.
+
+### 6.4 Tests à exécuter
+
+- Module : `harness.sh test` du module `exercise-visual-2027` (64, dont `AuthoredRenderLock2027Test`,
+  `AuthoredPose2027Test`, `IllustrationRegister2027Test`).
+- Robolectric : `ExerciseIllustration2027JourneyTest` (nombre d'étapes de chaque figure = étapes de la fiche),
+  `ExerciseSheet2027JourneyTest`, `ExerciseExplorer2027Test`, `Pedagogy2027JourneyTest`.
+- Captures : `AUDIT_DIR=… AUDIT_IDS=<ids> --tests '*IllustrationAudit2027Capture*'`, à comparer à la
+  [planche de contrôle](https://claude.ai/artifact/57rK7DxSaPrzX8tceQ8R7E).
+
+### 6.5 Contrôle visuel Galaxy avant d'annoncer l'intégration (exigé)
+
+Un exercice par famille au moins, thème clair et sombre, fiche et vignette : `bar_row`, `front_squat`,
+`bulgarian_split`, `chinup` (loupe), `dips` (fantôme en aplat), `kb_american` (vignette au-dessus de la tête),
+`ez_curl` (loupe), `sit_stand` (fantôme choisi par étape), `hip_thrust`, `farmer`. TalkBack : la description de la
+figure cite le matériel et, s'il y en a une, la loupe.
+
+### 6.6 Limites connues (relevées par la revue, n'enseignent rien de faux)
+
+- Fantôme translucide sur les postures admises avant le fantôme en aplat (calques qui s'additionnent sur les jambes) ;
+  le fantôme en aplat est très pâle (contraste ≈ 1,1:1). Une harmonisation demandera une relecture de toutes les
+  images concernées : différée, hors de ce lot.
+- Pied rigide (pas de flexion des orteils sur pointes), tronc rigide (pas d'enroulement : crunchs et gestes du dos
+  écartés), gestes hors du plan du profil écartés (face pull, butterfly), rouleau de machine à côté fixe (leg
+  extension, leg curl écartés).
+- « Courte flexion » d'appel des jetés : montrée par le texte, pas par une image.
+- Relecture biomécanique professionnelle : toujours à demander.

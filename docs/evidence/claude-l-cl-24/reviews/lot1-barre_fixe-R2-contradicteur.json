@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "chest_bar",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune image trompeuse trouvée. Mesures faites dans les SVG (1 px PNG = 3,14 unités). Étape 1 : la longueur de la jambe est conservée (cuisse→pied 450 unités au fantôme comme au Geste), le tronc et la tête restent rigides. Le bord avant de la poitrine touche la barre : il recouvre de 1 à 3 px le bord du disque de barre, sous la main, donc c'est un contact et non une traversée. R2 parlait de « 5 px de la barre » : c'est en fait un contact, ce qui reste conforme à la note (« le haut de la poitrine touche la barre »). Le coude est en (297,140) pour une épaule en (272,78) : l'humérus est parallèle au tronc, il n'est pas « en arrière » au sens absolu (défaut mineur déjà relevé). La tête est entière derrière la barre (x 243–285 contre 304), donc pas de projection. Le centre de masse estimé est vers x ≈ 300, la barre à 304. Les pieds (x max 376) restent à environ 25 px de la platine murale (400). Défauts mineurs : pronation illisible de profil ; aucun appui d'accès dessiné pour « accès stable » (pieds environ 20 px au-dessus du sol) ; au Geste, les jambes du fantôme sont presque aussi contrastées que la figure (luminance 192–203 contre 183–198, fond 241), d'où une lecture possible « une jambe devant, une jambe pendante » avant qu'on identifie le fantôme. C'est la convention de la maison, sans erreur de geste."
+  },
+  {
+   "id": "dead_hang",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Rien de réfutable. Étapes 0 et 1 : bras tendus sous la prise, genoux fléchis, pieds (y max ≈ 398) environ 36 px au-dessus du dessus de la marche (y 434) et derrière elle (x 211–260 contre une marche en x 273–388), sans contact. Étape 2 : pied à plat, semelle à y 434,3 pour un dessus de marche à 434,2, et pied entièrement sur la marche (x 303–357). Mains toujours à la barre. Le tibia mesure environ 87 px au fantôme comme debout, la cuisse est identique. La marche fait environ 23 px (environ 11 cm pour une figure de 357 px), échelle plausible ; debout dessus, bras tendus, la figure atteint exactement la barre. Les pieds proche et lointain se superposent à l'étape 2, ce qui est normal de profil. Seule réserve : l'immobilité et la respiration ne se voient pas sur une image fixe."
+  },
+  {
+   "id": "hanging_knee",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur dans le geste : genoux devant, environ 23 px au-dessus de la hanche, bras tendus, buste à -5,5°, deux pieds décalés et lisibles, fantôme pendant dessous. Défauts mineurs non relevés par R2. (1) Au Geste, la pointe du pied proche (élément 258, x max 393,8 px) dépasse d'environ 14 px la verticale de la platine murale (x 374,9–380). Si la platine figure le mur d'une barre « murale », les orteils sont environ 7 cm dans le mur. Le mur n'est pas dessiné sous la platine, donc aucune collision n'est visible et rien de faux n'est enseigné ; en revanche l'écart barre–mur (environ 115 px, soit environ 57 cm) est un peu court pour ce geste. (2) Le torse du fantôme coïncide presque avec celui de la figure, et ses jambes pendantes ont un contraste proche de celui de la figure (luminance ≈ 204 contre 190–194, fond 241). On peut donc brièvement lire une troisième jambe tendue sous la hanche. Les deux genoux montés étant bien visibles, la lecture « un seul genou monté » reste peu probable. Convention du fantôme, à noter mais non bloquante."
+  },
+  {
+   "id": "knees_elbows",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Mesures confirmant R2. Coude vers (310,79), début du tibia (genou) vers (318–322,78–81) : le genou est à environ 8 px du coude, donc posé dessus. Le bras proche est dessiné devant le genou, ce qui convient pour des genoux entre les bras. Tronc à environ 70° (épaule (270,135), hanche (376,174)), cohérent avec la spec à -71,5°. Le tibia se replie du côté postérieur de la cuisse (angle mesuré 29,6° contre 28,3° calculé), donc le genou n'est pas à l'envers. La cuisse repliée passe devant le buste de profil, ce qui est normal en flexion profonde. Aucune partie du corps ne recouvre le disque de barre en dehors de la main. Les pieds (x max 432) sont à 15 px de la platine (447,6). Centre de masse estimé vers x ≈ 327 contre 335 pour la barre. Restent les défauts mineurs déjà notés : pose très compacte, bascule du buste maximale, et deux contrôles du coude qui citent des consignes (stabilité, contact conditionnel) qu'un angle ne mesure pas."
+  },
+  {
+   "id": "toes_bar",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Défaut géométrique non relevé par R2, mais masqué à l'image. Au Geste, le pied proche (élément 259, x 301–348, y 20,6–62,5) recouvre environ 75 % du disque de barre (centre (310,3 ; 26,1)) : sa pointe va environ 9 px au-delà du centre, à environ 5 px au-delà du bord opposé. Le pied traverse donc la barre en géométrie. Comme la main proche et l'embout de barre sont dessinés par-dessus, il n'en reste visible que 3 à 4 px de pointe à gauche de la main (vérifié à ×3 et ×8, et sur la vignette). À 640 px comme sur la vignette, la lecture reste « la pointe des pieds touche la barre entre les mains », ce que veut la consigne : rien de faux n'est enseigné. Par ailleurs, au contraire de ce que dit R2, c'est la pointe du pied (flexion plantaire) qui vise la barre, pas son dessus. Le pied lointain recouvre le bras de fixation : c'est un ordre de profondeur (le bras de fixation proche devrait masquer les pieds), défaut mineur. La longueur de jambe est exactement conservée (hanche→pied 166,8 px au fantôme comme au Geste), le bassin est enroulé et visible, les bras sont tendus, la tête dégagée du bras (environ 12 px), et le centre de masse estimé vers x ≈ 313 contre 311 pour la barre."
+  }
+ ]
+}

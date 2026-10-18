@@ -1,0 +1,226 @@
+{
+ "family": "epaule_jete",
+ "exercises": [
+  {
+   "id": "clean_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Réception en squat complet lisible : buste ≈22°, pieds à plat, barre à l'aplomb du milieu du pied, poing et barre devant la gorge sur l'avant des épaules. Coudes un peu bas : bras ≈28-30° sous l'horizontale, alors que la réception en squat avant les veut presque horizontaux. Main dessinée en boule, sans doigts sous la barre (ça passe à petite taille)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Front rack debout correct (barre sur l'avant des épaules, coudes devant), coudes encore un peu bas (≈30° sous l'horizontale)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "L'image montre la fin de l'impulsion (jambes tendues, sur l'avant des pieds), pas la courte flexion que l'exécution décrit (« Préparez une courte flexion puis un jeté ») : la flexion n'apparaît nulle part dans la séquence.",
+      "Image presque identique à l'étape 2 : seuls les talons décollés changent, et à petite taille l'étape se lit comme « monter sur la pointe des pieds »."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Fente correcte : buste vertical, barre à l'aplomb de la hanche et au milieu de l'appui, tibia avant presque vertical, pied avant à plat, jambe arrière ≈25° fléchie sur l'avant du pied, bras verrouillés.",
+      "Le disque fantôme du départ reste au sol entre les pieds. Pâle mais cerclé, avec son moyeu, il peut se lire comme une seconde barre restée au sol (même chose aux étapes 3 et 5)."
+     ]
+    },
+    {
+     "step": 5,
+     "ok": true,
+     "issues": [
+      "Pieds rassemblés, barre à l'aplomb du milieu du pied : juste. Le cadrage change (viewBox 1193→1263) : la figure est ≈6 % plus petite qu'aux étapes 0-3. Sans conséquence."
+     ]
+    }
+   ],
+   "checks": "Dans l'ensemble, les contrôles disent leur consigne : bras tendus, hanches au-dessus des genoux, buste, aplombs, fente peu profonde, jambe arrière quasi tendue, pieds côte à côte. Trois limites. « contre les tibias » n'est pas contrôlé, seul l'aplomb du milieu du pied l'est. « bras proches de l'horizontale » accepte un bras jusqu'à 35° sous l'horizontale, ce qui est large. L'impulsion ne contrôle que l'extension, pas la flexion préalable. La consigne « ne pas apprendre une réception nouvelle sous fatigue » est non géométrique et non contrôlée, ce qui est normal.",
+   "summary": "Séquence juste et lisible : départ au sol, réception en squat avant, front rack, impulsion, fente, pieds rassemblés. Défauts mineurs : la flexion du jeté n'est jamais montrée et l'étape 3 ressemble presque à l'étape 2. Coudes un peu bas au rack. Le disque fantôme reste au sol sous la barre levée. La vignette (fente) est quasi identique à celle de split_jerk et ne distingue pas l'épaulé-jeté du jeté seul."
+  },
+  {
+   "id": "hang_power_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Triple extension bien montrée : sur l'avant des pieds (les orteils touchent le sol), genoux et hanches tendus, buste légèrement en arrière, bras tendus, barre au haut des cuisses. La poussée du sol et l'extension sont réunies sur une seule image ; l'ordre du geste n'est donc pas visible, mais rien de faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception assez basse : cuisses ≈20° au-dessus de l'horizontale (genou ≈85° intérieur). Les hanches restent au-dessus des genoux, mais on est à la limite basse d'une réception « en puissance ». Un quart ou un demi-squat lirait plus clairement « sans squat complet ».",
+      "Coudes devant mais bas (bras ≈30° sous l'horizontale), alors qu'ils sont presque horizontaux à l'étape 3."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. La barre est au-dessus des genoux et sous le pli de hanche, ce qui dit bien « mi-cuisse ». Les contrôles portent aussi sur le buste à 25-45°, les bras tendus, l'extension des hanches et des genoux, les talons décollés, la barre proche de la hanche, les coudes devant, les hanches au-dessus des genoux pour « sans squat complet », l'aplomb du milieu du pied et les jambes tendues. Le seuil « hanches au-dessus des genoux ≥ 30 » laisse passer une réception presque parallèle. Le « dos plat » est vu sur l'image, sans contrôle.",
+   "summary": "Bonne séquence : départ en suspension à mi-cuisse, triple extension, réception, redressement. Barre proche du corps et réception stable. Seuls défauts : la réception est un peu basse pour un épaulé en puissance (cuisses presque parallèles) et les coudes sont bas à la réception. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "split_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Front rack correct, coudes un peu bas (≈30° sous l'horizontale), ce qui reste acceptable pour un jeté."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Ne montre que la fin de la poussée (jambes tendues, talons décollés). La flexion brève des genoux décrite par l'exécution (« Fléchissez brièvement les genoux puis poussez verticalement ») n'est montrée nulle part.",
+      "Quasi identique à l'étape 0 (le fantôme se confond avec la figure) : à petite taille, l'impulsion se lit comme une montée sur pointes."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Fente juste : buste vertical, bras verrouillés, barre à l'aplomb de la hanche, tibia avant vertical, jambe arrière presque tendue sur l'avant du pied.",
+      "« appuis séparés en largeur » : l'écart latéral ne se voit pas de profil. L'image montre à raison l'écart avant-arrière ; c'est le texte qui est ambigu.",
+      "Le disque fantôme du départ, à hauteur d'épaule, apparaît derrière la tête et le buste comme un second disque pâle."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Montre l'état final (pieds côte à côte, barre au-dessus du milieu du pied), pas les « petits pas ». Figure ≈6 % plus petite qu'à l'étape 0 (changement de cadrage). Disque fantôme visible derrière le buste."
+     ]
+    }
+   ],
+   "checks": "Oui pour la barre sur l'avant des épaules, les genoux tendus, les talons décollés, le buste vertical, les bras allongés, la barre à l'aplomb de la hanche, la fente peu profonde, la jambe arrière quasi tendue, les pieds côte à côte et l'aplomb du milieu du pied. Deux limites. L'« impulsion » ne contrôle que l'extension, pas la flexion. « appuis séparés en largeur » n'a pas de contrôle et ne peut pas en avoir de profil.",
+   "summary": "Rack, fente et retour pieds joints sont justes et stables. Défauts mineurs : la flexion du jeté manque, et l'étape 1 ne se distingue presque pas de l'étape 0. Le disque fantôme à hauteur d'épaule encombre les étapes 2 et 3. La vignette est quasi identique à celle de clean_jerk."
+  },
+  {
+   "id": "sumo_deadlift",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Le texte « Prise entre les jambes, pieds écartés » n'est pas montré : de profil, ni l'écart des pieds ni la prise entre les jambes ne se voient. Le pied est dessiné sur toute sa longueur, sans raccourci de pointe tournée vers l'extérieur, et la cuisse est à peine raccourcie.",
+      "Ordre de profondeur faux : le bras proche passe DEVANT le genou proche, qu'il recouvre au niveau du coude. Au sumo, le genou proche est à l'extérieur de la main, donc plus près du spectateur, et doit masquer le bras. L'image enseigne une prise à l'extérieur des genoux, celle du soulevé conventionnel.",
+      "La silhouette est presque superposable au départ au sol de clean_jerk, étape 0 (buste 47° contre 57°, mêmes hanche et genou) : c'est un départ conventionnel ou d'épaulé à hanches basses, pas un sumo. « genoux suivant les pieds » est invisible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Position haute correcte : debout, genoux et hanches tendus sans bascule du bassin, bras tendus, barre contre le haut des cuisses (≈3-4 cm). L'écartement sumo reste invisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Image identique à l'étape 0 : mêmes défauts (prise lue à l'extérieur des genoux, sumo non identifiable). Rien n'indique le retour contrôlé « par le chemin inverse »."
+     ]
+    }
+   ],
+   "checks": "Ce qui est contrôlé l'est correctement : aplomb du milieu du pied, épaules au-dessus de la barre, bras tendus, genoux tendus, buste droit, hanches tendues sans être poussées vers l'avant en haut. Mais les consignes qui définissent le sumo ne sont pas contrôlées : pieds écartés, mains entre les jambes, genoux suivant les pieds. Rien ne détecte non plus l'ordre de profondeur bras/genou.",
+   "summary": "De profil, ce sumo est un soulevé conventionnel : la largeur d'appui et la prise entre les jambes, cœur de l'exercice et texte de l'étape 0, sont invisibles. Pire, le bras proche est dessiné devant le genou proche, ce qui enseigne une prise à l'extérieur des genoux. Les étapes 0 et 2 (même image) et la vignette sont trompeuses ; seule la position haute est juste."
+  },
+  {
+   "id": "sumo_high_pull",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Même pose que sumo_deadlift, étape 0 : « Pieds écartés, prise entre les jambes » ne se voit pas de profil, et le bras proche recouvre le genou proche, ce qui fait lire une prise à l'extérieur des genoux. C'est un départ conventionnel, pas sumo."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Extension des jambes et des hanches, bras encore tendus : l'ordre « étendre avant de tirer » est bien montré."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Coudes vers l'avant, pas vers le haut et l'extérieur : le bras est horizontal et pointe droit devant, le coude ≈70 px (≈30 cm) en avant de l'épaule et ≈15 px DEVANT la barre, à peine plus haut que l'épaule. L'avant-bras est très raccourci. Le dessin se lit comme une élévation frontale bras fléchis. Au tirage haut, le coude, écarté sur le côté, se projette près de l'aplomb de l'épaule, au-dessus et en arrière de la barre.",
+      "Barre à mi-poitrine (≈21 cm sous le menton) et non « sous le menton, contre le haut de la poitrine ». Elle reste à ≈5 cm du buste."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Même image que l'étape 1 : barre redescendue contre les cuisses, près du corps. La descente jusqu'au sol n'est pas montrée."
+     ]
+    }
+   ],
+   "checks": "Partiellement. « coudes plus hauts que la barre » et « coudes à peine au-dessus des épaules » sont vrais sur l'image, mais aucun contrôle ne dit « vers l'extérieur », ni n'interdit un coude en avant de la barre, et c'est justement le défaut visible. « sous le menton, contre le haut de la poitrine » ne contrôle qu'une distance barre–poitrine, pas la hauteur. Les consignes du brief (« réception stable », « réception nouvelle ») parlent de réception, sans objet ici. Les consignes sumo (pieds écartés, mains entre les jambes) ne sont pas contrôlées.",
+   "summary": "Deux images enseignent faux. Le départ se lit comme un conventionnel prise à l'extérieur des genoux. Le tirage haut, qui sert aussi de vignette, montre les coudes portés devant le corps, devant la barre, au lieu de vers le haut et l'extérieur. L'extension préalable et le retour aux cuisses sont justes."
+  },
+  {
+   "id": "zercher_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Barre au creux des coudes, contre le haut de l'abdomen, coudes juste devant le tronc, poings remontés devant la poitrine, debout pieds à plat : juste.",
+      "Le rack, prévu au matériel et dans la mise en place (« décrochage depuis un rack réglé »), n'est dessiné nulle part."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Squat juste : cuisses proches de l'horizontale, dos droit, buste ≈30°, talons au sol, barre à l'aplomb du milieu du pied, coude posé à la hauteur du haut de la cuisse.",
+      "Le disque fantôme de la position debout forme un halo pâle exactement autour de la tête de la figure accroupie : gêne de lecture, sans erreur."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0 : la position d'arrivée est juste, mais rien ne montre le « chemin inverse »."
+     ]
+    }
+   ],
+   "checks": "Oui. Barre à moins de 20 cm du sternum (le placement dans les plis des coudes est assuré par la prise « elbows »), cuisses proches de l'horizontale, aplomb du milieu du pied, jambes tendues debout. Ni « sans arrondir le tronc » ni « pieds à plat » n'ont de contrôle dédié, mais l'image les respecte.",
+   "summary": "Le Zercher est bien montré : barre dans les plis des coudes et près du corps, descente équilibrée, dos droit. Défauts mineurs : le rack annoncé est absent, le fantôme fait halo autour de la tête à l'étape 1, et le retour reprend l'image de départ."
+  }
+ ]
+}

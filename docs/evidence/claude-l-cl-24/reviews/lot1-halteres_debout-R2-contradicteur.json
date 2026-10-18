@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "farmer",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Défauts mineurs que j'ai vus et mesurés dans les SVG de final-out (2,275 unités par px) : (1) Étape 1, R2 ne le signale pas : les appuis ne s'accordent pas avec le fantôme. La pointe du pied arrière touche le sol vers x≈267 px, entièrement derrière le pied du fantôme (talon ≈283 px, pointe ≈345 px), soit environ 16 px derrière son talon et 78 px derrière sa pointe. Le talon avant se pose vers x≈332 px, donc à l'intérieur de l'empreinte du fantôme. Pour un premier pas, le pied arrière devrait rester sur place ; ici il semble avoir reculé. À taille d'app (320 px), l'image se lit pourtant sans ambiguïté comme une foulée de marche vers l'avant : corps avancé d'environ 26 px, attaque du talon avant, pointe arrière qui déroule. Elle n'enseigne aucun placement faux. (2) Talon avant à 9,4 unités (≈4 px) au-dessus du sol (y 920,6 pour un sol à 930), alors que le contact déclaré est near_heel. Imperceptible. (3) Pied arrière dessiné comme un bloc rigide, en appui sur sa seule pointe à environ 50°, sans flexion des orteils : stylisation. (4) Second haltère caché (profil). (5) Étape 2 : copie exacte du départ, acceptable comme arrêt debout. Écart de 224,7 entre les chevilles (≈42 cm) : c'est bien un petit pas. Contrôles : même analyse que R2. « Réguliers », « épaules remontées » et « une charge par main » ne sont pas réellement contrôlés."
+  },
+  {
+   "id": "db_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de faux trouvé. Étape 0 : épaule fléchie de 38°, coude de 142°, avant-bras vertical (0°), poignet neutre. L'haltère est à hauteur d'épaule (5 unités au-dessus), environ 45 px devant l'articulation, et à 77 unités (≈34 px, R2 indiquait ≈25 px) sous le menton. Le poing tient la poignée entre les deux disques, avant et arrière, ce qui est cohérent avec la prise neutre. C'est le départ classique en prise neutre, coudes devant, et non une position devant le visage. Étape 1 : bras vertical (176°, coude 5°), bras proche dessiné par-dessus la tête vers l'oreille (profondeur juste), haltère à l'aplomb de l'épaule (9,7) et au-dessus de la base d'appui, tronc à 0°, genoux tendus. À 320 px, l'image se lit bien. Mineurs : second haltère et bras lointain invisibles. « Près de chaque épaule » ne borne pas l'écart horizontal. « Côtes » est approché par l'angle du tronc."
+  },
+  {
+   "id": "db_lunge",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Fente arrière juste. Étape 1, mesures dans le SVG (2,26 unités par px) : le pied avant (proche) reste à la place du pied du fantôme (mêmes x de -26 à 114), mais flotte de 4,4 unités (≈2 px) au-dessus du sol. Imperceptible. Pointe du pied arrière au sol (930,7). Genou arrière : bas à environ 52 unités (≈23 px, ≈10 cm à l'échelle) au-dessus du sol, centre à 67,8. R2 annonçait ≈17 px, mais le genou est bien près du sol sans le toucher. Bassin entre les appuis. Tronc à 5°. Genou avant à environ 90°, tibia avant presque vertical. Jambe lointaine plus sombre (tibia 179 contre 189 en luminance). Mineurs : pied arrière en bloc rigide quasi vertical sur sa seule pointe, cheville ≈52 px au-dessus du sol (orteils non retournés). À taille d'app, il se lit comme « sur l'avant-pied, talon levé », sans appui faux. Les consignes de largeur et d'orientation du genou sont frontales, donc invisibles de profil. Second haltère caché."
+  },
+  {
+   "id": "front_raise",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur. Étape 0 : prise en pronation, haltère vu par le bout (hexagone), suspendu environ 20 px devant le haut de la cuisse. Épaule à 14°, coude souple (12°). Étape 1 : épaule à 88°, main à hauteur d'épaule (environ 3 px plus haut à cause du coude fléchi, imperceptible), tronc à 0°, longueur du bras constante (≈143 px dans les deux phases). Mineur, confirmé au zoom : le poing est dessiné sur la face de l'hexagone, alors que de profil le disque proche devrait cacher la main. C'est une erreur de profondeur iconique : à 320 px, on lit une main qui tient un haltère vu par le bout, et la prise n'est pas faussée. Un seul bras et un seul haltère sont visibles."
+  },
+  {
+   "id": "overhead_lunge",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Fente correcte. Étape 1 : géométrie des jambes identique à db_lunge. Le pied avant reste à la place du fantôme (≈2 px au-dessus du sol), la pointe arrière est au sol, le bas du genou arrière est à ≈23 px du sol. Tronc à 1°. Haltère à l'aplomb de l'épaule (0,56) et au-dessus du bassin, coude verrouillé. Bras proche dessiné par-dessus la tête (profondeur juste). Jambe lointaine plus sombre (tibia 188 contre 209 en luminance). Étape 0 : haltère entier dans le cadre (y≈15-42 px), à l'aplomb des pieds. Mineurs : pied arrière en pointe rigide quasi verticale ; bras libre presque entièrement caché (seul un petit fragment clair apparaît sous la hanche avant), sans rien de faux. Les consignes frontales (genou porteur, largeur entre les appuis) ne peuvent pas se montrer de profil."
+  }
+ ]
+}

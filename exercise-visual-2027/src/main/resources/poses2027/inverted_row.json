@@ -1,0 +1,112 @@
+{
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "low_bar"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -79.8,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -10,
+        "shoulder": 65.9,
+        "elbow": 0
+      },
+      "contacts": [
+        "hands@low_bar",
+        "near_heel",
+        "far_heel"
+      ]
+    },
+    {
+      "trunk": -61,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -10,
+        "shoulder": -2.6,
+        "elbow": 141.5
+      },
+      "contacts": [
+        "hands@low_bar",
+        "near_heel",
+        "far_heel"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Corps dans un axe, sans casser le bassin ; ne pas compenser par un élan du dos (hanche ni fléchie ni cambrée)",
+      "kind": "angle",
+      "subject": "near.hip",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "cueFr": "Pieds au sol, corps dans un axe : genoux tendus, sans flexion ni hyperextension",
+      "kind": "angle",
+      "subject": "near.knee",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "cueFr": "Bras allongés",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Tirer la poitrine vers les mains : en fin de tirage, la prise est contre le bas de la poitrine (à 25 cm au plus de l'épaule)",
+      "kind": "gap",
+      "subject": "near_hand",
+      "reference": "shoulder",
+      "frames": [
+        1
+      ],
+      "max": 130
+    },
+    {
+      "cueFr": "Tirer la poitrine vers les mains, pas le visage : la prise reste à distance du menton (29 cm au moins)",
+      "kind": "gap",
+      "subject": "near_hand",
+      "reference": "chin",
+      "frames": [
+        1
+      ],
+      "min": 150
+    },
+    {
+      "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : extension d'épaule de 40° au plus en fin de tirage",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        1
+      ],
+      "min": -40
+    },
+    {
+      "cueFr": "Pieds au sol, corps aligné sous la prise et incliné d'un bloc : les talons restent en place, le corps pivote autour d'eux (cheville à distance horizontale constante de la prise)",
+      "kind": "over",
+      "subject": "near_ankle",
+      "reference": "near_hand",
+      "min": 485,
+      "max": 505
+    }
+  ],
+  "noteFr": "Départ : couché sous la barre basse du rack (vue en bout), talons au sol, corps gainé d'un bloc des talons aux épaules, bras tendus, tête neutre ; Geste : coudes fléchis, la poitrine monte jusqu'à la barre en pivotant autour des talons, bassin dans l'axe ; Retour : bras tendus.",
+  "id": "inverted_row",
+  "family": "family/tirage_couche"
+}

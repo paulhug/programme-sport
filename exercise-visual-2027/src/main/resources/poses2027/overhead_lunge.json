@@ -1,0 +1,112 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "near_hand",
+      "grip": "neutral"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 179,
+        "elbow": 2
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "far": {
+        "hip": 2,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 8
+      }
+    },
+    {
+      "trunk": 1,
+      "neck": 0,
+      "near": {
+        "hip": 81,
+        "knee": 92,
+        "ankle": 0,
+        "shoulder": 180,
+        "elbow": 2
+      },
+      "contacts": [
+        "near_foot",
+        "far_toes"
+      ],
+      "far": {
+        "hip": -20,
+        "knee": 86,
+        "ankle": 36,
+        "shoulder": 1,
+        "elbow": 8
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "overhead_lunge",
+  "checks": [
+    {
+      "cueFr": "Une charge stable au-dessus d'une épaule.",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "max": 20
+    },
+    {
+      "cueFr": "Une charge stable au-dessus d'une épaule (bras chargé vertical).",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 5
+    },
+    {
+      "cueFr": "Stabilisez un haltère au-dessus de l'épaule (coude verrouillé).",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Descendre en fente en gardant le tronc vertical.",
+      "kind": "vertical",
+      "subject": "trunk",
+      "max": 3
+    },
+    {
+      "cueFr": "Descendre en fente : genou arrière près du sol, sans le poser.",
+      "kind": "above",
+      "subject": "far_knee",
+      "reference": "far_midfoot",
+      "frames": [
+        1
+      ],
+      "min": 15,
+      "max": 70
+    },
+    {
+      "cueFr": "Descendre en fente : bassin entre le pied avant et le pied arrière.",
+      "kind": "over",
+      "subject": "hip",
+      "reference": "near_midfoot",
+      "frames": [
+        1
+      ],
+      "min": 120
+    }
+  ],
+  "noteFr": "Départ debout, un haltère tenu bras verrouillé à la verticale au-dessus de l'épaule, l'autre bras le long du corps ; Geste : un pied reculé sur l'avant-pied, le pied avant resté en place, les deux genoux fléchis, genou arrière au-dessus du sol, tronc vertical et charge toujours à l'aplomb de l'épaule ; Retour debout en poussant dans le pied avant.",
+  "family": "family/debout_halteres"
+}

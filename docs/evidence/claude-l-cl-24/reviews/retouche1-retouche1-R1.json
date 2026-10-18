@@ -1,0 +1,77 @@
+{
+ "family": "retouche1",
+ "exercises": [
+  {
+   "id": "hip_thrust",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : haut du dos contre l'arête du banc (contact environ 12 cm sous l'épaule, donc sous les omoplates), bassin bas (fessiers environ 5 px au-dessus du sol), pieds à plat, mains sur la barre, nuque peu fléchie (15°). La barre est au pli de la hanche : son centre est environ 16 px au-dessus de la ligne du dessus de la cuisse, à la jonction ventre-cuisse, et le manchon touche le corps.",
+      "Prise un peu à côté de la barre : le poing touche le bord bas-droit du manchon, son centre est à environ 20 px (6 cm) de l'axe de la barre et il ne recouvre pas le point blanc de la barre. On lit bien « mains sur la barre », mais la main n'entoure pas la barre. Mineur.",
+      "Profondeur : l'avant-bras proche passe devant le disque proche. Or la main, placée entre la hanche et le disque, devrait être cachée par lui. C'est une convention de lisibilité qui n'enseigne rien de faux.",
+      "Le manchon de mousse vu en bout (disque bleu nuit d'environ 32 px autour du point blanc) ressemble au moyeu du disque : « barre protégée » reste peu lisible.",
+      "Les membres lointains sont presque entièrement cachés par les proches. C'est acceptable pour un geste bilatéral symétrique."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le défaut du premier tour est corrigé : la silhouette du pied est identique ligne par ligne dans les étapes 0 et 1 (talon à x=472-473, orteils à x=560 pour y=432), et le cadre du banc est identique (x 103-204, y 306-323). « Banc immobile et pieds stables » est respecté.",
+      "La position haute est juste. Hanche à 2°, sans flexion ni hyperextension. Épaules, hanches et genoux forment une ligne presque droite, qui descend un peu vers les genoux (dessus de la cuisse de y=254 à y=266). Tibias verticaux (3,5°), genoux à 90°, talons au sol, aucune cambrure.",
+      "La barre reste au pli des hanches : son centre est environ 17 px au-dessus du pli, et le manchon touche le corps.",
+      "Le haut du dos repose sur le banc sans s'y enfoncer (dessous du tronc à y≈297,5, plateau à y≈298). Le point de contact reste environ 11 cm sous l'épaule, comme au départ : le dos roule sur l'arête.",
+      "Même remarque qu'à l'étape 0 sur le poing : il touche le manchon à environ 20 px de l'axe et l'avant-bras passe devant le disque. Mineur.",
+      "Menton rentré (nuque à 20°), regard vers les genoux. C'est acceptable pour « nuque dans l'axe », sans extension de la tête."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique pixel pour pixel à l'étape 0 : le retour est bien la position de départ. Rien ne montre le chemin de descente ni le contrôle (pas de fantôme de la position haute). C'est la convention de la série et cela n'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui, avec des nuances. « Aligner cuisses et tronc ; ne pas cambrer » est mesuré par l'angle de la hanche (±5°, valeur 2°) : c'est un substitut honnête, puisque le tronc rigide ne peut pas dessiner d'extension lombaire. « Hanches à hauteur des genoux » passe à 14,4 px pour une limite de 15 : c'est juste à la limite, mais l'image montre une ligne presque droite. « Tibias verticaux » (3,5°) est un repère usuel ajouté, présenté comme tel. « Nuque dans l'axe » accepte jusqu'à 30° de flexion, ce qui est large, mais les valeurs dessinées (15° et 20°) restent un menton peu rentré. « Banc immobile et pieds stables » n'a pas de contrôle déclaré : c'est l'outil qui le garantit désormais, et je l'ai vérifié sur les pixels.",
+   "summary": "MINOR. La correction du premier tour est réussie : les pieds et le banc ne bougent pas entre le départ et la poussée. La barre est au pli des hanches dans les deux positions. La position haute est juste : tronc et cuisses alignés, tibias verticaux, genoux à 90°, pas de cambrure. La vignette est lisible. Restent des défauts qui n'enseignent rien de faux : le poing touche le manchon (à environ 6 cm de l'axe de la barre) au lieu d'entourer la barre, l'avant-bras passe devant le disque proche, le manchon de mousse ressemble au moyeu du disque, et l'étape 2 recopie le départ."
+  },
+  {
+   "id": "single_rdl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte. Appui sur le pied lointain, qui est le pied porteur : genou souple (11°), pied à plat, buste droit (2°). La jambe libre (proche, plus claire) a le genou fléchi et le pied décollé d'environ 8 cm, en arrière. L'haltère est en prise neutre dans la main proche, poing centré sur la poignée, le long de la cuisse. « Main opposée » est donc juste.",
+      "La latéralité ne se lit que par la convention proche/lointain, et discrètement : les cuisses se superposent. Seuls le genou libre, dessiné par-dessus la jambe porteuse, et la teinte plus claire du pied libre disent que la jambe levée est la proche."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La bascule depuis la hanche est nette : buste à 77°, dos droit. La jambe libre prolonge le buste (écart d'environ 3°), genou tendu (4°), orteils vers le sol, ce qui va avec « bassin face au sol ». Le genou porteur reste souple (14°) et le tibia porteur est vertical. Le pied porteur ne bouge pas : sa silhouette est identique ligne par ligne à l'étape 0. Tête dans l'axe.",
+      "Le défaut du premier tour est corrigé : le bras libre (lointain, plus sombre) est porté vers l'avant et le bas, et sa main est à environ 110 px de l'haltère. On ne peut plus lire un haltère tenu à deux mains.",
+      "L'haltère reste près de la jambe porteuse, à hauteur du genou, environ 20 px (9 cm) devant le milieu du pied. Il est dessiné devant la jambe porteuse lointaine, sans la traverser. Poing centré sur la poignée, coudes tendus. L'équilibre est plausible.",
+      "Observation : le bras chargé part environ 20° en arrière de la verticale de l'épaule (haltère environ 19 cm derrière l'aplomb de l'épaule). Cela traduit « garder la charge proche » par le gainage des dorsaux, pas une traction des bras (coude tendu). Rien de faux, mais c'est moins « pendu sous l'épaule » que ne l'annonce la note de la spec.",
+      "« Bassin face au sol » ne peut pas se vérifier de profil : seul le pied libre tourné vers le sol le suggère."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique pixel pour pixel à l'étape 0 : le retour est bien la position de départ. Rien ne montre le chemin inverse ni le contrôle. C'est la convention de la série et cela n'enseigne rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui. « Genou porteur souple » : 11° et 14°. « Basculer depuis la hanche » : 77°. « Jambe libre dans le prolongement du buste » : 2°. « Genou libre presque tendu » : 4°. « Ne pas tirer avec les bras » est mesuré par le coude du bras chargé (4°), ce qui est pertinent. « Ne pas creuser le dos en haut » est mesuré par l'inclinaison du buste en haut (valeur 2°) : substitut honnête et annoncé comme tel, puisque le tronc rigide ne dessine pas de lordose. Deux contrôles passent juste à la limite : la charge près de la base (39,3 pour 40) et le centre de masse à l'étape 0 (-7,8 pour ±8). L'image reste juste sur ces deux points. « L'amplitude dépend de la stabilité » n'a pas de contrôle, ce qui est logique : elle n'est pas dessinable.",
+   "summary": "MINOR. La correction du premier tour est réussie : le bras libre est porté vers l'avant, loin de l'haltère, et il n'y a plus de lecture à deux mains. L'haltère reste près de la jambe porteuse, et le corps est équilibré au-dessus du pied porteur, qui ne bouge pas. La bascule de hanche est juste, la jambe libre prolonge le buste, le genou porteur reste souple. Restent des réserves de lisibilité qui n'enseignent rien de faux : en étape 0, la « main opposée » ne se lit que par la convention proche/lointain ; le bras chargé part environ 20° en arrière ; l'étape 2 recopie le départ."
+  }
+ ]
+}
