@@ -54,8 +54,19 @@ object OutdoorLocationDevice {
     fun feed(n:Int,spacingMs:Long=2300) {repeat(n) {push();SystemClock.sleep(spacingMs)}}
     fun notificationShown()=context.getSystemService(NotificationManager::class.java).activeNotifications.any {it.id==OutdoorRecordingService.NOTICE}
     fun serviceDump()=shell("dumpsys activity services ${context.packageName}/com.programmesport.adaptive.OutdoorRecordingService")
-    fun serviceRunning()=serviceDump().contains("ServiceRecord{")
-    fun foregroundLocationService():Boolean {val d=serviceDump();return d.contains("isForeground=true") && d.contains("foregroundServiceType=0x00000008")}
+    /**
+     * Block of our own ServiceRecord only. `dumpsys activity services` always prints a
+     * "Last ANR service" header that may name another app's ServiceRecord.
+     */
+    private fun ownServiceBlock():String? {
+        val lines=serviceDump().lines()
+        val start=lines.indexOfFirst {it.contains("ServiceRecord{") && it.contains(context.packageName) && it.contains("OutdoorRecordingService")}
+        if(start<0) return null
+        val end=(start+1 until lines.size).firstOrNull {lines[it].contains("ServiceRecord{")} ?: lines.size
+        return lines.subList(start,end).joinToString("\n")
+    }
+    fun serviceRunning()=ownServiceBlock()!=null
+    fun foregroundLocationService():Boolean {val d=ownServiceBlock() ?: return false;return d.contains("isForeground=true") && d.contains("foregroundServiceType=0x00000008")}
     /** Active location requests registered by this package in the platform LocationManagerService. */
     fun locationRequestsOfApp():List<String> = shell("dumpsys location").lines()
         .filter {it.contains(context.packageName) && (it.contains("Request[") || it.contains("ProviderRequest") || it.contains("@+"))}

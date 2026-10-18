@@ -150,7 +150,8 @@ class Bench:
             time.sleep(10)
             event["writer_pid_alive_after"] = bool(self.sh(f"ps -A -o PID | grep -w {pid} || true", check=False))
             time.sleep(20)  # laisse au système le temps d'un éventuel redémarrage (attendu : aucun)
-            event["service_after"] = "ServiceRecord{" in self.sh(f"dumpsys activity services {APP}", check=False)
+            dump = self.sh(f"dumpsys activity services {APP}", check=False)
+            event["service_after"] = any("ServiceRecord{" in l and APP in l and "OutdoorRecordingService" in l for l in dump.splitlines())
         time.sleep(15)
         writer_text = self.finished(h)[1]
         open(os.path.join(self.out, f"{label}-writer.instrument.txt"), "w").write(writer_text)
