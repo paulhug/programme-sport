@@ -127,7 +127,7 @@ class NativeSportJournalTest {
     @Test fun repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution() = runBlocking {
         withTimeout(120_000) {
             var repo = Repository(h.open())
-            val activity = Activity("ride", "bike", now, "UTC", duration = 3600, activeDuration = 1800,
+            val activity = Activity("ride", "bike", now, "UTC", sources = emptyList(), duration = 3600, activeDuration = 1800,
                 effortContinuity = EffortContinuity.CONTINUOUS, rpe = 4.0)
             val raw = RawActivityObservation("tcx:synthetic", activity, receivedAt = now)
             assertEquals(1, repo.importActivityFile(listOf(raw)))
