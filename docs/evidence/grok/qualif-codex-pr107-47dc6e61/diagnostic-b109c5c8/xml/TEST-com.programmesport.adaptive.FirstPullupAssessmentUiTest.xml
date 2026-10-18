@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FirstPullupAssessmentUiTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-18T22:44:48.402Z" hostname="grok-bot-vm-478409253" time="7.603">
+  <properties/>
+  <testcase name="techniqueMustBeChosenAndPreviewRecreationWritesNothing" classname="com.programmesport.adaptive.FirstPullupAssessmentUiTest" time="6.306"/>
+  <testcase name="explicitlyChosenMomentumIsStoredAsPlannedAndNeverAsActualPerformance" classname="com.programmesport.adaptive.FirstPullupAssessmentUiTest" time="0.345"/>
+  <testcase name="widerGripWithoutCentimetersStartsAnEmptySubmaximalSession" classname="com.programmesport.adaptive.FirstPullupAssessmentUiTest" time="0.306"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
