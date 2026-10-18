@@ -3,6 +3,7 @@ package com.programmesport.outing
 import java.time.Instant
 import com.programmesport.OutingFigures
 import com.programmesport.RouteMath
+import com.programmesport.RouteNetworkRank
 import com.programmesport.RunMode
 import com.programmesport.RunningRoute
 import com.programmesport.TravelMode
