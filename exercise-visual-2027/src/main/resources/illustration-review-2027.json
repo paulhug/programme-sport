@@ -445,8 +445,8 @@
    "reviewed": "2026-10-18"
   },
   "chest_press": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (correcte).",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -536,8 +536,8 @@
    "reviewed": "2026-10-18"
   },
   "db_bench": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -945,8 +945,8 @@
    "reviewed": "2026-10-18"
   },
   "hack_squat": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Départ : Corps parfaitement vertical alors que le rail du chariot est incliné : le dos n'est pas en appui contre le chariot",
     "Départ : Coussin dorsal qui flotte, détaché du rail (écart visible) ; aucun coussin d'épaule n'est dessiné malgré « épaules sous les coussins »",
@@ -1185,8 +1185,8 @@
    "reviewed": "2026-10-18"
   },
   "incline_curl": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -1924,8 +1924,8 @@
    "reviewed": "2026-10-18"
   },
   "shoulder_machine": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (correcte).",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -2078,8 +2078,8 @@
    "reviewed": "2026-10-18"
   },
   "smith_squat": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Départ : Départ : la barre traverse le corps d'avant en arrière, avec des disques devant et derrière, ce qui est physiquement incohérent en vue de profil",
     "Départ : Départ : la barre n'est accrochée à aucun rail de la machine ; les montants sont vus de face alors que le corps est de profil",
@@ -2321,8 +2321,8 @@
    "reviewed": "2026-10-18"
   },
   "triceps_kickback": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",

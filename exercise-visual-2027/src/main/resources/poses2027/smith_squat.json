@@ -1,0 +1,105 @@
+{
+  "id": "smith_squat",
+  "setting": "floor",
+  "ghost": "flat",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "back"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "rail",
+      "to": "hands",
+      "angle": 90,
+      "offset": 0
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 5,
+      "neck": 0,
+      "near": {
+        "hip": 4,
+        "knee": 4,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 33,
+      "neck": -8,
+      "near": {
+        "hip": 113,
+        "knee": 114.5,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "thumb": 1,
+  "checks": [
+    {
+      "cueFr": "Barre guidée sur les trapèzes.",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "corps",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "cueFr": "Pieds adaptés à la trajectoire : pieds un peu en avant, la barre guidée passe à l'aplomb du talon (± 5 cm).",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "near_heel",
+      "signed": true,
+      "min": -26,
+      "max": 26
+    },
+    {
+      "cueFr": "Pieds stables : le centre de masse, charge comprise, reste au-dessus de l'arrière du pied.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "midfoot",
+      "signed": true,
+      "min": -90,
+      "max": 15
+    },
+    {
+      "cueFr": "Descendre sans laisser la barre entraîner le tronc : en bas, buste peu incliné (20 à 40°).",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": 20,
+      "max": 40
+    }
+  ],
+  "noteFr": "Squat à la Smith machine : barre sur le haut des trapèzes, tenue à deux mains, guidée par une glissière verticale. Départ : debout, pieds à plat un peu en avant de la barre (barre à l'aplomb du talon) ; Geste : descente le long de la glissière jusqu'aux cuisses proches de l'horizontale, buste incliné de 33° seulement, pieds à plat, la barre reste sur la même verticale, le départ en fantôme ; Retour : remontée par la même verticale, la position basse en fantôme."
+}

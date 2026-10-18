@@ -1,0 +1,119 @@
+{
+  "id": "chest_press",
+  "setting": "floor",
+  "ghost": "flat",
+  "supports": [
+    {
+      "kind": "incline_bench",
+      "angle": 82,
+      "offset": -30
+    },
+    {
+      "kind": "rail",
+      "to": "hands",
+      "angle": 0,
+      "offset": 0
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -8,
+      "neck": 0,
+      "near": {
+        "hip": 75,
+        "knee": 83,
+        "ankle": 0,
+        "shoulder": -25,
+        "elbow": 125,
+        "wrist": 0,
+        "upperArmOut": 50
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -8,
+      "neck": 0,
+      "near": {
+        "hip": 75,
+        "knee": 83,
+        "ankle": 0,
+        "shoulder": 66,
+        "elbow": 8,
+        "wrist": 0,
+        "upperArmOut": 20
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "noteFr": "Développé à la machine (presse pectorale) : assis, dos contre le dossier presque vertical, pieds à plat, poignée guidée sur une glissière horizontale à hauteur de poitrine. Départ : poignées tout près de la poitrine, coudes en arrière et ouverts d'environ 50° ; Geste : poignées poussées droit devant le long de la glissière, bras presque tendus (coude à 8°), dos au dossier, le départ en fantôme ; Retour : poignées revenues près de la poitrine, le geste en fantôme.",
+  "checks": [
+    {
+      "cueFr": "Gardez le dos en appui contre le dossier (incliné de 8°).",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -11,
+      "max": -5
+    },
+    {
+      "cueFr": "Réglez le siège pour placer les poignées autour de la poitrine : poignées à hauteur de poitrine.",
+      "kind": "above",
+      "subject": "near_hand",
+      "reference": "chest",
+      "min": -42,
+      "max": -12
+    },
+    {
+      "cueFr": "Poignées près de la poitrine.",
+      "kind": "gap",
+      "subject": "near_hand",
+      "reference": "chest",
+      "frames": [
+        0
+      ],
+      "max": 60
+    },
+    {
+      "cueFr": "Poignées près de la poitrine (devant elle, pas dedans).",
+      "kind": "over",
+      "subject": "near_hand",
+      "reference": "chest",
+      "signed": true,
+      "frames": [
+        0
+      ],
+      "min": 5
+    },
+    {
+      "cueFr": "Poussez les poignées devant vous.",
+      "kind": "over",
+      "subject": "near_hand",
+      "reference": "chest",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": 180
+    }
+  ],
+  "family": "family/assis_dossier_presse"
+}

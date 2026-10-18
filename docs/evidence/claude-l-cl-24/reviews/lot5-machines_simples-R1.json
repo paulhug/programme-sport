@@ -1,0 +1,165 @@
+{
+ "family": "machines_simples",
+ "exercises": [
+  {
+   "id": "leg_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le geste est juste : presse reconnaissable, dossier à environ 32°, glissière à 45°, plateau perpendiculaire à la glissière. Genoux à environ 94° (intérieur), bassin posé à la jonction dossier-assise. Au zoom 5x, la semelle est plaquée contre le plateau, centré sur la glissière.",
+      "Réserve principale (non bloquante au niveau 1) : le tronc et la tête ne reposent pas sur le dossier. Écart mesuré sur l'image 640 : 7 à 10 px sous le haut du dos, 14 à 17 px sous les lombaires, 16 à 27 px sous la nuque et la tête. Seul le fessier touche. Le tronc reste parallèle au dossier, donc on lit « allongé » à la taille réelle. Correction : abaisser le tronc d'environ 6 à 8 px, nuque à 0, tête posée.",
+      "« Sécurités réglées » n'est pas dessiné.",
+      "La main proche tient le poteau de la glissière à mi-cuisse, pas une poignée d'assise."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'extension est juste : le plateau glisse le long de l'axe à 45°, les genoux restent fléchis d'environ 12° (pas de verrouillage), la hanche garde la même hauteur au-dessus de l'assise. Le départ est en fantôme. Pieds plaqués au plateau.",
+      "Même écart de 2 à 4 cm entre le dos et le dossier, et même tête relevée, qu'à l'étape 0. La main repose sans poignée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour reprend l'image de départ, avec l'extension en fantôme : conforme. Mêmes réserves qu'à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Globalement oui. C1 (« bassin au dossier » : tronc à -58°) ne mesure que l'angle du tronc, pas le contact ; il passe alors que le dos flotte parallèle au dossier. C2 (hanche à hauteur constante au-dessus de l'assise) traduit bien « sans décoller le bassin ». C3 (genou à environ 90° en bas) et C4 (genou fléchi de 5 à 25° en haut) sont exacts.",
+   "summary": "Presse juste et lisible : pieds plaqués sur le plateau, trajectoire le long de la glissière à 45°, amplitude d'environ 90° jusqu'à une extension sans verrouillage, bassin immobile. Défauts non bloquants : le dos et la tête flottent de 2 à 7 cm au-dessus du dossier, seul le fessier touche (à corriger en priorité) ; sécurités absentes ; main au poteau. La vignette (extension) identifie l'exercice, l'écart dos-dossier y est visible."
+  },
+  {
+   "id": "hack_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Placement juste : le dos est plaqué contre le coussin du chariot, le coussin d'épaule est à la base de la nuque, le fessier en bas du coussin. La glissière (environ 56°) est parallèle au tronc. Jambes presque tendues sans hyperextension, pieds à plat loin devant ; l'axe de la glissière arrive au sol derrière les talons.",
+      "Machine simplifiée mais reconnaissable : glissière courte sur un seul poteau, ni plateau (le sol en tient lieu) ni sécurités.",
+      "Les poings sont levés devant le menton sans poignée : ils lisent comme une garde.",
+      "Il n'y a qu'un coussin d'épaule, plutôt sur le haut des trapèzes que sur le dessus des épaules. Acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La descente suit la glissière : le coussin d'épaule se déplace selon une direction de 59°, pour 56° pour le rail. Le buste garde l'inclinaison du chariot, le fessier reste au dossier, cuisses horizontales, genoux à l'aplomb des orteils, pieds à plat. Les hanches descendent le long du rail ; elles ne reculent pas comme dans un squat libre. Le départ est en fantôme.",
+      "Le haut du poteau est caché par le coussin sous le fessier : dans la vignette, cela évoque brièvement un perchoir. Mineur."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour reprend l'image de départ, avec la position basse en fantôme : conforme."
+     ]
+    }
+   ],
+   "checks": "Partiellement. C1 approche le contact par l'angle du tronc (55°). C2 cite « bassin toujours au dossier » mais ne mesure que la profondeur (hanche au plus 15 cm au-dessus du genou) : la partie « bassin au dossier » n'est pas contrôlée, même si l'image la montre.",
+   "summary": "Hack squat juste : dos et épaules au chariot, descente le long de la glissière, buste parallèle au rail, cuisses horizontales, pieds à plat, bassin au dossier. Défauts mineurs : machine très simplifiée (rail court sur un poteau, sans plateau ni sécurités), poings sans poignée devant le menton, un seul coussin d'épaule derrière la nuque. La vignette (position basse) distingue l'exercice."
+  },
+  {
+   "id": "smith_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Placement juste : la barre est vue en bout (disque translucide), le moyeu est centré sur le montant (x=313) et touche le haut des trapèzes derrière la nuque au zoom 8x. Les mains tiennent la barre. Pieds à plat, barre à l'aplomb du talon, donc pieds un peu en avant comme demandé.",
+      "« Butées réglées » est nommé par l'étape, mais aucune butée n'est dessinée.",
+      "Le montant est dessiné derrière le corps et son pied passe sous le talon : convention de profil, pas un appui faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La descente est verticale le long du montant : le moyeu reste sur l'axe à 4-6 px près, invisible à la taille réelle. Cuisses horizontales, buste à 33°, pieds à plat, barre toujours sur les trapèzes, départ en fantôme avec son disque.",
+      "Le centre de masse est à l'aplomb du talon : plausible avec une barre guidée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour reprend l'image de départ, avec la position basse en fantôme : conforme."
+     ]
+    }
+   ],
+   "checks": "Globalement oui. C1 mesure un contact barre-corps, pas spécifiquement les trapèzes ; c'est conforme visuellement. C2 (barre à l'aplomb du talon à ± 5 cm) est juste. C3 cite « au-dessus de l'arrière du pied », mais sa borne basse (-90) admet environ 4 cm derrière le talon ; la valeur mesurée en bas (-68,7) est déjà au talon. C4 (buste à 20-40°) est juste.",
+   "summary": "Smith juste : barre sur les trapèzes, trajectoire verticale guidée, pieds un peu en avant, cuisses horizontales, buste peu incliné, pieds à plat. Défauts mineurs : butées absentes alors que l'étape 0 les nomme ; borne lâche du contrôle de centre de masse. La vignette identifie la Smith."
+  },
+  {
+   "id": "chest_press",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Placement juste : siège réglé (poignée à hauteur de poitrine, juste devant le pectoral), dos au dossier à 8°, pieds à plat. Le coude est au plan du dos sans dépasser vers l'arrière ni traverser le dossier.",
+      "Non retenu (niveau 1) : un écart de 4 à 7 px subsiste au haut du dos et de 11 à 14 px aux lombaires (lordose) ; l'image se lit « dos appuyé »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Poussée droit devant sur la glissière horizontale, à la même hauteur, coude à environ 8° de l'extension. La glissière reste visible sous l'avant-bras. Ni projection ni haussement d'épaules.",
+      "Le fantôme du départ se réduit à une petite tache sous l'aisselle : sans conséquence."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour montre les poignées revenues à la poitrine, avec le bras tendu en fantôme : conforme."
+     ]
+    }
+   ],
+   "checks": "Oui. C1 approche le contact du dos par l'angle du tronc. C2 à C5 (hauteur de poitrine, poignée près de la poitrine, devant elle, poussée vers l'avant) disent exactement leur consigne.",
+   "summary": "Développé à la machine juste : réglage, dos au dossier, trajectoire horizontale guidée, amplitude complète, épaules stables. Rien à retenir au niveau 1. La vignette (extension) est distincte du développé épaules."
+  },
+  {
+   "id": "shoulder_machine",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Placement juste : dos au dossier, pieds à plat, poignée à hauteur d'épaule un peu devant, avant-bras vertical. La glissière, inclinée d'environ 10° vers l'arrière, passe par la poignée.",
+      "Non retenu : un écart de 4 à 6 px subsiste au haut du dos et de 9 à 11 px aux lombaires. La glissière frôle l'avant du visage : convention de profil, le guide étant latéral."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La poignée monte le long de la glissière (environ 12° vers l'arrière, pour environ 10° pour le rail) et reste sur le rail, coudes presque tendus, mains au-dessus de la tête. Le tronc est inchangé : le dos ne se creuse pas.",
+      "Le fantôme du départ se réduit à la main près du menton."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour reprend l'image de départ, avec le bras tendu en fantôme le long de la glissière : conforme."
+     ]
+    }
+   ],
+   "checks": "Oui. C1 approche le contact du dos par l'angle. C2 (poignées près des épaules, 30 à 120) est large mais juste. C3 (avant-bras vertical à 15° près) est cohérent avec la glissière à 10°. C4 (mains au-dessus de la tête) est exact.",
+   "summary": "Développé épaules à la machine juste en profil : dos au dossier, trajectoire guidée légèrement en arrière, amplitude jusqu'au-dessus de la tête, aucun creusement du dos. Rien à retenir au niveau 1. La vignette (position haute) est distincte du développé à la machine."
+  }
+ ]
+}

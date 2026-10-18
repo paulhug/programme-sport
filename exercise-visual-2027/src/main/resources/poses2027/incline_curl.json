@@ -1,0 +1,101 @@
+{
+ "id": "incline_curl",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "supinated"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "incline_bench",
+   "angle": 50,
+   "offset": 9
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -42,
+   "neck": 5,
+   "near": {
+    "hip": 38,
+    "knee": 89,
+    "ankle": 0,
+    "shoulder": -42,
+    "elbow": 5,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@incline_bench",
+    "back@incline_bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "supinated": true
+  },
+  {
+   "trunk": -42,
+   "neck": 5,
+   "near": {
+    "hip": 38,
+    "knee": 89,
+    "ankle": 0,
+    "shoulder": -42,
+    "elbow": 128,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@incline_bench",
+    "back@incline_bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "supinated": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Dos contre le banc incliné : le tronc reste couché sur le dossier à 50° (fesses, omoplates et tête au contact), sans élan du buste",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -43,
+   "max": -41
+  },
+  {
+   "cueFr": "Bras le long du corps, pendus à la verticale ; plier les coudes sans avancer les épaules ni les bras",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 8
+  },
+  {
+   "cueFr": "Les poignets restent dans leur amplitude confortable (dans l'axe de l'avant-bras)",
+   "kind": "angle",
+   "subject": "near.wrist",
+   "min": -8,
+   "max": 8
+  },
+  {
+   "cueFr": "Départ : bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 10
+  }
+ ],
+ "noteFr": "Assis sur un banc incliné à 50°, fesses, omoplates et tête contre le dossier, pieds à plat ; Départ : bras allongés pendus à la verticale, haltères en supination ; Geste : coudes fléchis, bras toujours verticaux (les épaules n'avancent pas), dos immobile ; Retour par le chemin inverse.",
+ "ghosts": [
+  null,
+  null,
+  1
+ ]
+}

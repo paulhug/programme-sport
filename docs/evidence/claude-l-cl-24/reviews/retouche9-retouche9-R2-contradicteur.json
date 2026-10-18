@@ -1,0 +1,36 @@
+{
+ "exercises": [
+  {
+   "id": "db_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Contact mesuré colonne par colonne sur step-0 et step-1 (arête du plateau à y 301) : la tête (x 94–110), le haut du dos et les omoplates (x 182–222) et les fesses (x 342–358) touchent le plateau, à 0 px. Le jour lombaire atteint au plus 13 px (x 286), soit environ 3,4 cm à environ 3,8 px/cm ; sous la nuque, il fait 13 à 14 px. Ce sont les courbures naturelles, pas un dos décollé. Étape 1 : l'avant-bras est vertical. Le bas de l'hexagone (y 217) arrive au ras de la poitrine (y ≈220) sans y entrer. La pointe du coude déborde de 3 à 4 px sur l'arête du plateau (y 304–305) : le bras est en abduction, donc à côté du banc, et ce n'est pas faux. La correction n'a rien cassé : bras, coude et pied sont bien placés (pied à plat au sol, y ≈442). Défauts mineurs confirmés : step-2 est une copie exacte de step-0, sans fantôme du retour ; le bras et l'haltère lointains sont exactement superposés, alors que le texte dit « un haltère par main ». Le contrôle d'angle du tronc est libellé « contact » mais ne mesure qu'un angle ; ici, le contact est bon à l'image."
+  },
+  {
+   "id": "db_thruster",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "step-2.png (« Pousser dans les pieds et prolonger l'extension vers le haut ») : le centre de l'haltère est à x 375, y 61, soit 21 px au-dessus du sommet du crâne (y 82). Il est pourtant à 47 px (≈22 cm, à ≈2,1 px/cm) devant le milieu du pied (talon x 300, orteils x 357, milieu ≈328) et à ≈34 px (≈16 cm) devant le nez (x 341). Le coude est à hauteur du nez, ≈35 px devant le visage. Le bras apparaît en pleine longueur (≈63 px, contre ≈62 px au verrouillage) à ≈40° au-dessus de l'horizontale : c'est une flexion pure dans le plan du profil, donc un développé devant le visage.",
+    "Trajectoire enseignée : rack x 353 → poussée x 375 (+22 px, ≈10 cm vers l'avant) → verrouillage x 324 (−51 px, ≈24 cm de recul). Le fantôme de step-3 matérialise ce recul. Avec deux haltères à largeur d'épaules, rien n'oblige à contourner le visage : la charge doit monter presque à l'aplomb. L'image enseigne de pousser vers l'avant puis de ramener, ce qui contredit la consigne « La charge reste proche ».",
+    "thumb.png reprend cette même position de poussée, haltère ≈20 cm devant le visage : c'est la première image vue de l'exercice."
+   ],
+   "notes": "Le défaut corrigé l'est bien : à la poussée, l'avant-bras est vertical sous l'haltère (contrôle à 0°). Mais c'est cet avant-bras vertical, combiné à une épaule à 130° et un coude à 54° dans le plan du profil, qui envoie l'haltère vers l'avant. R2 a mesuré la même avancée (≈47 px) et l'a classée « plausible ». Je la tiens pour une trajectoire fausse, à l'image et sur la vignette, et R1 l'a jugée MISLEADING. Contrôles : « La charge reste proche » n'est vérifié que par le centre de masse aux images 0 et 1. Aucun contrôle ne porte sur l'aplomb de l'haltère pendant la poussée (frame 3), alors qu'il est à 47 px du milieu du pied. Correction possible : épaule à ≈150–160° et coude à ≈25–35°, avant-bras toujours vertical, pour que l'haltère reste vers x 345–350, au ras du visage. On peut aussi montrer le bras en raccourci, dans le plan de l'omoplate. Les étapes 0, 1, 3 et 4 sont justes : rack posé, squat avant (hanche ≈25 px au-dessus du genou), verrouillage à l'aplomb du milieu du pied (x 324), retour avec son fantôme."
+  },
+  {
+   "id": "incline_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. J'ai calé une droite sur l'arête du dossier de step-0 (50,1°) et mesuré les jours perpendiculairement. La tête touche le haut du dossier (y 115). Le haut du dos et les omoplates touchent sur y 133–181 (0 px). Sous la nuque, le jour fait 4 à 11 px (y 121–127). Sous les lombaires, il fait 11 à 13 px sur y 229–259 et revient à 0 vers y 283, soit ≈3,3 cm : c'est la lordose naturelle, au bas du tronc. Les fesses posent sur l'assise (x 292–316) et la cuisse est à 1–6 px au-dessus. Les pieds touchent le sol. Geste juste : bras vertical derrière la ligne du tronc, coude immobile entre les étapes 0 et 1, poing fermé dans l'hexagone vu en bout (cohérent avec la supination). La correction n'a rien cassé. Défaut nouveau constaté, sans fausse leçon : sur step-2, le fantôme plat de l'avant-bras fléchi recouvre le dossier en tache pâle (x ≈222–247, y ≈212–257), juste sous le coude. La bande sombre semble coupée à cet endroit, mais le contact du dos au-dessus reste lisible. Mineurs confirmés : step-2 se lit comme step-0 (fantôme quasi masqué) ; bras et haltère lointains invisibles."
+  },
+  {
+   "id": "triceps_kickback",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. La main chargée est un poing fermé sur le manche : sur step-0, le manche dépasse des deux côtés du poing et l'haltère est vu en long (prise neutre) ; sur step-1 et sur la vignette, l'haltère est vertical et pivote avec l'avant-bras. Le bras reste immobile : seulement ≈2 % des pixels de la zone du bras diffèrent entre 0 et 1, et ils sont au coude. Les trois appuis sont réels : le poing libre touche le plateau à l'aplomb de l'épaule (x 415–421) ; le genou et le tibia lointains sont sur le banc ; le pied proche est au sol. Les membres lointains sont plus sombres (RVB ≈175–186, contre ≈203–211 pour les proches) et la jambe debout passe devant : la profondeur se lit. Le tibia lointain recouvre le coussin jusqu'à y 325–328, pour une arête à y 316, soit 9 à 12 px sur un coussin de 20 px. Il paraît un peu enfoncé, mais reste posé et lisible : mineur. Les orteils lointains dépassent du bout du banc (≈22 px), ce qui est plausible. Main d'appui en poing plutôt qu'à plat : plausible. Aucun contrôle ne vérifie le contact du genou et du tibia avec le plateau."
+  }
+ ]
+}

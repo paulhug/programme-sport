@@ -1,0 +1,159 @@
+{
+  "setting": "floor",
+  "ghost": "flat",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "pronated"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -92.5,
+      "neck": 7.0,
+      "near": {
+        "shoulder": 87.5,
+        "elbow": 0,
+        "wrist": 0,
+        "hip": -14.5,
+        "knee": 78,
+        "ankle": 0
+      },
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -92.5,
+      "neck": 7.0,
+      "near": {
+        "shoulder": -25.5,
+        "elbow": 113,
+        "wrist": 0,
+        "upperArmOut": 50,
+        "hip": -14.5,
+        "knee": 78,
+        "ankle": 0
+      },
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "db_bench",
+  "supports": [
+    {
+      "kind": "bench",
+      "anchor": "center"
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Les fesses restent sur le banc : dos et bassin posés sur le banc (omoplates, fesses et tête au contact), même position du buste en haut et en bas.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        0,
+        1
+      ],
+      "min": -93.5,
+      "max": -91.5
+    },
+    {
+      "cueFr": "Les fesses restent sur le banc : le bassin reste posé sur le plateau (hanche à hauteur du bassin posé, sans pont).",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "bench",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 30,
+      "max": 95
+    },
+    {
+      "cueFr": "Tenez les haltères au-dessus de la poitrine : bras allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Tenez les haltères au-dessus de la poitrine (à l'aplomb de l'épaule).",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "max": 20
+    },
+    {
+      "cueFr": "Poignets dans l'axe des avant-bras.",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "frames": [
+        0,
+        1
+      ],
+      "min": -5,
+      "max": 5
+    },
+    {
+      "cueFr": "Descendre en gardant les avant-bras sous les charges : avant-bras verticaux.",
+      "kind": "vertical",
+      "subject": "near_forearm",
+      "frames": [
+        0,
+        1
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Coudes légèrement orientés vers les hanches : de profil, le bras part de l'épaule vers les hanches.",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        1
+      ],
+      "min": -35,
+      "max": -10
+    },
+    {
+      "cueFr": "Descendre jusqu'au niveau de la poitrine : haltères au bord de la poitrine, pas dedans.",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "chest",
+      "frames": [
+        1
+      ],
+      "min": 0,
+      "max": 50
+    },
+    {
+      "cueFr": "Ne pas descendre au-delà de votre contrôle d'épaule : le coude ne descend pas sous le plateau du banc.",
+      "kind": "above",
+      "subject": "near_elbow",
+      "reference": "bench",
+      "frames": [
+        1
+      ],
+      "min": 0
+    }
+  ],
+  "family": "family/developpe_couche_halteres"
+}
