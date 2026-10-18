@@ -57,7 +57,7 @@ object Coach {
         effort * s.sets * (if (s.perSide) 2 else 1) + s.rest.toDouble() * (s.sets - 1).coerceAtLeast(0)
     } / 60).toInt().coerceAtLeast(1)
 
-    fun build(pack: Pack, input: Input, tests: List<TestResult>, now: Long, withoutEquipment: Boolean = false): CoachTrajectory {
+    fun build(pack: Pack, input: Input, tests: List<TestResult>, now: Long, withoutEquipment: Boolean = false, declaredRides: List<BikeReferences.DeclaredRide> = emptyList()): CoachTrajectory {
         val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
         val engine = Engine(pack, clock)
         val rec = engine.recommend(input)
@@ -72,11 +72,60 @@ object Coach {
             return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList(),periodization,recovery=recovery,anatomy=anatomy)
         val running = goals.filter { RunningGoals.protocol(pack,it) != null }.map { RunningPrograms.build(pack,input,tests,now,it.id) }
         running.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Course"} : $it" } }
+        // Les familles hybride et préhension entrent dans la même trajectoire glissante : un
+        // objectif actif reçoit sa proposition par son générateur dédié, ses blocages
+        // deviennent des notices lisibles — jamais une séance inventée pour couvrir l'objectif.
+        val hyroxGoals = goals.filter { g ->
+            g.exerciseTarget == null && pack.sports.firstOrNull { it.id == "hyrox" }?.qualities?.get(g.quality)?.let { it > 0 } == true
+        }
+        val hyrox = hyroxGoals.map { HyroxPrograms.build(pack, input, now, it.id) }
+        hyrox.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Hybride"} : $it" } }
         val gripGoals = goals.filter { g ->
             g.exerciseTarget?.exercise == "dead_hang" || (g.exerciseTarget == null && g.quality == "grip")
         }
         val grip = gripGoals.map { GripPrograms.build(pack, input, tests, now, it.id) }
         grip.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Préhension"} : $it" } }
+        // Enchaînements (brick) : un objectif course actif peut être servi par une séance
+        // enchaînée vélo→course en plus des propositions course pures ; les blocages deviennent
+        // des notices, aucune séance inventée pour couvrir.
+        // Enchaînements : les objectifs COURSE (brick vélo-course) et les objectifs
+        // MULTISPORT (qualité hybride — triathlon, duathlon, swimrun) reçoivent leurs
+        // propositions d'enchaînement ; les blocages deviennent des notices nommées.
+        val brick = goals.filter { g ->
+            RunningGoals.protocol(pack, g) != null ||
+                (g.exerciseTarget == null && g.quality in setOf("hybrid", "aerobic") && g.quality != "run")
+        }.map { g ->
+            val kind = if (RunningGoals.protocol(pack, g) != null) BrickPrograms.Kind.BIKE_RUN else BrickPrograms.Kind.TRIATHLON
+            BrickPrograms.build(pack, input, now, g.id, kind, declaredRides = declaredRides)
+        }
+        brick.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Enchaînement"} : $it" } }
+        // Préparation longue distance (famille 5) : un objectif hybride actif reçoit le
+        // calibrage IRONMAN par discipline (faits réels, palier unique, distances plafonnées) ;
+        // les notes de calibrage deviennent des notices nommées, jamais des séances inventées.
+        val longDistance = goals.filter { g -> g.exerciseTarget == null && g.quality == "hybrid" }
+            .map { g -> g to LongDistanceCalibration.calibrate(pack, input, now) }
+        longDistance.forEach { (g, cal) ->
+            cal.calibrations.forEach { c ->
+                notices += "${g.name} · ${c.discipline} : ${c.reason}"
+            }
+            cal.notes.forEach { n -> notices += "${g.name} : $n" }
+        }
+        // Substitution par douleur (famille 3) : chaque étape MAIN des plans proposés dont
+        // une zone anatomique est douloureuse reçoit sa substitution DITE en notice —
+        // remplaçant direct, sans zone douloureuse, matériel confirmé ; sans remplaçant
+        // honnête, aucune notice : le moteur n'invente ni substitution ni absence expliquée.
+        // Constat du pack actuel : la seule paire substituable réelle est pullup→low_row
+        // (douleur poignet, cable confirmé) et aucun template Coach ne contient pullup en
+        // MAIN — ce raccord restera silencieux tant que le pack n'évolue pas, ce qui est
+        // le comportement correct (aucune fabrication).
+        val proposed = (running.flatMap { it.plans } + hyrox.mapNotNull { it.plan } + grip.mapNotNull { it.plan })
+        proposed.forEach { plan ->
+            plan.steps.filter { it.block == Block.MAIN }.forEach { step ->
+                PlateauResponse.substitution(pack, step, input.pain, input.equipment, now)?.let { sub ->
+                    notices += "${plan.name} : ${sub.reason}"
+                }
+            }
+        }
         // All recorded sessions relevant to an exercise goal participate, not just the last three.
         // Their original warmup and work remain together; no independent doses are stacked.
         val relevant = input.sessions.filter { s -> s.finished?.let { it <= now } == true && goals.any { g ->
@@ -86,7 +135,7 @@ object Coach {
         }
         val extra = if (relevant.isEmpty()) emptyList() else Engine(pack.copy(templates=relevant),clock).recommend(input).plans
         val runningActive = running.isNotEmpty()
-        val all = (rec.plans.filterNot { runningActive && it.id == "easy_run" } + extra + running.flatMap { it.plans } + grip.mapNotNull { it.plan })
+        val all = (rec.plans.filterNot { runningActive && it.id == "easy_run" } + extra + running.flatMap { it.plans } + hyrox.mapNotNull { it.plan } + grip.mapNotNull { it.plan } + brick.mapNotNull { it.plan })
             .mapNotNull { plan ->
                 val extraBlocks = listOf(Block.CORE,Block.MOBILITY).filter { block -> plan.steps.none { it.block==block } }
                     .flatMap { block -> pack.templates.first { it.id=="foundation" }.steps.filter { it.block==block } }

@@ -603,6 +603,8 @@ data class Settings(
      * Assistant / IA.
      */
     val assistantBackend: String = "auto",
+    /** Fuseau des fenêtres de planning ; null conserve l’UTC historique. */
+    val timeZoneId: String? = null,
 )
 
 @Serializable

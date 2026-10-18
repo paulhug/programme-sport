@@ -6,6 +6,9 @@ import kotlinx.serialization.decodeFromString
 object Journal {
     val kinds =
         setOf(
+            "sport_engagement",
+            "assessment_battery",
+            "battery_result_link",
             "activity",
             "raw_activity",
             "outdoor_activity_link",
@@ -72,6 +75,18 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "sport_engagement" -> {
+                            val value = Codec.json.decodeFromString<SportEngagement>(e.payload)
+                            require(value.id == e.entity && SportJournalValidation.engagement(value))
+                        }
+                        "assessment_battery" -> {
+                            val value = Codec.json.decodeFromString<AssessmentBattery>(e.payload)
+                            require(value.id == e.entity && SportJournalValidation.battery(value))
+                        }
+                        "battery_result_link" -> {
+                            val value = Codec.json.decodeFromString<BatteryResultLink>(e.payload)
+                            require(value.entity == e.entity && SportJournalValidation.link(value))
+                        }
                         "outdoor_activity_link" -> {
                             val link = Codec.json.decodeFromString<OutdoorActivityLink>(e.payload)
                             require(link.recordingId.matches(Regex("[a-zA-Z0-9-]{1,100}")) &&
@@ -173,6 +188,7 @@ object Journal {
                         }
                         "settings" -> {
                             val settings = Codec.json.decodeFromString<Settings>(e.payload)
+                            settings.timeZoneId?.let { ZoneId.of(it) }
                             require(settings.interfaceLevel in setOf("simple", "advanced", "expert"))
                             require(settings.departure?.valid() != false)
                             require(settings.easyPace == null || settings.easyPace in PaceInput.range(TravelMode.RUN))

@@ -73,18 +73,24 @@ class Engine(val pack: Pack, val clock: Clock) {
                 }
         } else {
             val p = pack.sports.find { it.id == a.sport } ?: return Contribution(s, f, direct)
-            // No duration/RPE is fabricated. 60 min is an explicit software normalization, not
-            // physiological equivalence.
+            // Les faits à relire ne deviennent pas admissibles par le calcul de charge.
+            if (!ActivityFacts.isTrainingInput(a) || a.reviewState != ReviewState.VERIFIED || a.conflicts.isNotEmpty())
+                return Contribution(s, f, direct)
+            val verdict = ActiveDuration.verdict(a)
             val duration = ActiveDuration.admissibleSeconds(a) ?: 0L
             val time = min(1.0, duration / 3600.0)
-            val intensity =
-                when {
-                    a.rpe == null -> 0.25
-                    a.rpe!! < 4 -> 0.25
-                    a.rpe!! < 7 -> 0.5
-                    else -> 0.75
-                }
-            val dose = time * intensity
+            val intensity = when {
+                a.rpe == null -> 0.25
+                a.rpe!! < 4 -> 0.25
+                a.rpe!! < 7 -> 0.5
+                else -> 0.75
+            }
+            // Sport 52 : une durée rejetée n'est pas une preuve d'absence d'effort.
+            // Seul un ressenti déclaré et un temps écoulé documenté permettent le repli borné.
+            val rpe = a.rpe?.takeIf { it.isFinite() && it in 0.0..10.0 }
+            val dose = if (verdict.admissibility == ActiveDuration.Admissibility.REJECTED && (a.duration ?: 0) > 0) {
+                if (rpe != null) min(0.25, 0.25 * (rpe / 4.0).coerceIn(0.0, 1.0)) else 0.0
+            } else time * intensity
             p.qualities.forEach { (q, c) -> s[q] = c / 5 * dose }
             p.fatigue.forEach { (q, c) -> f[q] = c / 5 * dose }
             if (dose >= 0.5) direct += p.direct

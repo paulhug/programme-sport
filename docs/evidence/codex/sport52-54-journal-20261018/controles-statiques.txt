@@ -1,0 +1,19 @@
+$ git diff --cached --check
+
+code=0
+$ python3 tools/check_journal_kinds.py
+check_journal_kinds : OK — 20 `kind` ecrits en clair, tous declares parmi les 23 du journal.
+
+code=0
+$ python3 -m unittest discover -s tools -p test_check_journal_kinds.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.199s
+
+OK
+
+code=0
+$ python3 docs/evidence/codex/sport52-54-journal-20261018/verifier_frontiere.py
+OK : 29 fichiers dans le périmètre, aucun chevauchement Outdoor ; 11 déclarations uniques ; empreintes et verrous Gradle inchangés.
+
+code=0
