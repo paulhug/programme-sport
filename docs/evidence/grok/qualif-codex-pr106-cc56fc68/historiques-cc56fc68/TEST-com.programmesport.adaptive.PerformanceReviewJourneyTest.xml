@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PerformanceReviewJourneyTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-18T22:32:51.642Z" hostname="grok-bot-vm-478409253" time="7.894">
+  <properties/>
+  <testcase name="qualityTabCanOpenTheCorrespondingExerciseAnalysis[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="2.054"/>
+  <testcase name="runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.658"/>
+  <testcase name="datedRawHistoricalAndRecentValuesRemainDistinctOnScreen[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.531"/>
+  <testcase name="incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.322"/>
+  <testcase name="aFailedCalculationStaysUnavailableAndDoesNotShowCourse[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.089"/>
+  <testcase name="waitForIdleReturnsWhileADelayedCalculationIsStillReading[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.099"/>
+  <testcase name="readyProgressWithoutARunGroupHasNoCourseControl[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.168"/>
+  <testcase name="qualityTabCanOpenTheCorrespondingExerciseAnalysis" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="2.033"/>
+  <testcase name="runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.817"/>
+  <testcase name="datedRawHistoricalAndRecentValuesRemainDistinctOnScreen" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.549"/>
+  <testcase name="incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.24"/>
+  <testcase name="aFailedCalculationStaysUnavailableAndDoesNotShowCourse" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.067"/>
+  <testcase name="waitForIdleReturnsWhileADelayedCalculationIsStillReading" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.104"/>
+  <testcase name="readyProgressWithoutARunGroupHasNoCourseControl" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.135"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
