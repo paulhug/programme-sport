@@ -67,7 +67,9 @@ def main():
     authoring = json.load(open(authoring_p, encoding="utf-8"))
     for aid, a in authoring.items():
         if a.get("status") == "ACCEPTED" and a.get("lot"):
-            assert len([v for v in a.get("verdicts", []) if v in OK]) >= 2, f"{aid} : ACCEPTED sans deux verdicts favorables"
+            # Niveau 1 (machines guidées simples, décision du propriétaire du 18 octobre 2026) : un relecteur et son contradicteur.
+            need = 1 if a.get("level") == 1 else 2
+            assert len([v for v in a.get("verdicts", []) if v in OK]) >= need, f"{aid} : ACCEPTED sans {need} verdict(s) favorable(s)"
     pack = json.load(open(pack_p, encoding="utf-8"))
     names = {e["id"]: e["fr"] for e in pack["exercises"]}
     entries, rows = {}, []
@@ -85,9 +87,13 @@ def main():
         g = corrected.get(tid)
         if a and a.get("status") == "ACCEPTED" and a.get("lot"):
             given = [VERDICT_FR[v] for v in a["verdicts"]]
-            verdicts = f"tous deux : {given[0]}" if len(set(given)) == 1 else " et ".join(given)
-            show, reason = "AUTHORED", (f"Posture rédigée en angles articulaires avec son matériel (atelier {a['lot']}), admise par deux relecteurs "
-                                        f"indépendants et leur contradicteur au tour {a.get('round', 1)} ({verdicts}), étape par étape.")
+            if a.get("level") == 1:
+                show, reason = "AUTHORED", (f"Machine guidée dessinée simplement (atelier {a['lot']}, niveau 1) : placement, réglage essentiel et amplitude "
+                                            f"admis par un relecteur et son contradicteur au tour {a.get('round', 1)} ({given[0]}).")
+            else:
+                verdicts = f"tous deux : {given[0]}" if len(set(given)) == 1 else " et ".join(given)
+                show, reason = "AUTHORED", (f"Posture rédigée en angles articulaires avec son matériel (atelier {a['lot']}), admise par deux relecteurs "
+                                            f"indépendants et leur contradicteur au tour {a.get('round', 1)} ({verdicts}), étape par étape.")
         elif a and a.get("status") == "ACCEPTED":
             show, reason = "AUTHORED", "Posture rédigée en angles articulaires, admise par deux relecteurs indépendants, étape par étape."
         elif g and g.get("status") == "ACCEPTED" and g.get("reasonFr"):

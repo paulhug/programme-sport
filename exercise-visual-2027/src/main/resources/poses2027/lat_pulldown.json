@@ -1,0 +1,133 @@
+{
+ "id": "lat_pulldown",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "bench",
+   "anchor": "center",
+   "fit": true
+  },
+  {
+   "kind": "pad",
+   "id": "kneepad",
+   "at": "near_thigh",
+   "t": 0.82,
+   "side": "above",
+   "angle": 50
+  },
+  {
+   "kind": "pulley",
+   "to": "hands",
+   "height": 1150,
+   "offset": 0,
+   "angle": 400,
+   "column": "back"
+  }
+ ],
+ "held": [
+  {
+   "kind": "cable_bar",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -8,
+   "neck": 0,
+   "near": {
+    "hip": 92,
+    "knee": 95,
+    "ankle": 0,
+    "shoulder": 174,
+    "elbow": 2,
+    "wrist": 0,
+    "upperArmOut": 20,
+    "forearmOut": 20
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot",
+    "near_thigh@kneepad"
+   ]
+  },
+  {
+   "trunk": -15,
+   "neck": -4,
+   "near": {
+    "hip": 85,
+    "knee": 95,
+    "ankle": 0,
+    "shoulder": 10,
+    "elbow": 150,
+    "wrist": 0,
+    "upperArmOut": 32,
+    "forearmOut": 5
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot",
+    "near_thigh@kneepad"
+   ],
+   "anchor": "seat@bench"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "La barre passe devant le visage, jamais derrière la nuque.",
+   "kind": "over",
+   "subject": "near_hand",
+   "reference": "head",
+   "signed": true,
+   "min": 0
+  },
+  {
+   "cueFr": "Un léger angle du buste suffit ; pas de grand balancement.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -22,
+   "max": -3
+  },
+  {
+   "cueFr": "Tirer la barre devant la poitrine ; éviter le tirage derrière la nuque.",
+   "kind": "over",
+   "subject": "near_hand",
+   "reference": "shoulder",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "min": 20,
+   "max": 90
+  },
+  {
+   "cueFr": "Tirez les coudes vers le bas en amenant la barre devant vous, vers le haut de la poitrine.",
+   "kind": "above",
+   "subject": "near_hand",
+   "reference": "chest",
+   "frames": [
+    1
+   ],
+   "min": 10,
+   "max": 70
+  },
+  {
+   "cueFr": "Tirez les coudes vers le bas en amenant la barre devant vous, vers le haut de la poitrine.",
+   "kind": "gap",
+   "subject": "near_hand",
+   "reference": "chest",
+   "frames": [
+    1
+   ],
+   "max": 60
+  }
+ ],
+ "noteFr": "Départ assis, cuisses calées sous le coussin fixé au bâti, pieds à plat, bras allongés vers la poulie haute (prise un peu plus large que les épaules, bras légèrement écartés du plan du profil), buste à peine incliné en arrière ; Geste : barre tirée devant le visage jusqu'au haut de la poitrine, coudes descendus sous la barre (avant-bras quasi verticaux), buste incliné de 15° seulement ; Retour : image de départ. Colonne et pile de charges devant l'utilisateur."
+}

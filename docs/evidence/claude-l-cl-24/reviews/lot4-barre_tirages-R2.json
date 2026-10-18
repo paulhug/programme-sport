@@ -1,0 +1,104 @@
+{
+ "family": "barre_tirages",
+ "exercises": [
+  {
+   "id": "bar_rdl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le disque du fantôme (barre du départ debout) garde son anneau et son moyeu : on voit un cercle pâle derrière le buste et le bras, vers (325,265), qu'on peut prendre un instant pour un disque derrière la poitrine. La silhouette pâle debout qui le tient reste visible. C'est de la lisibilité seulement, la figure pleine est juste : hanches ≈ 65-70 px derrière les talons, tibias verticaux, genoux ≈ 34°, dos plat, nuque dans l'axe, manchon au contact du tibia juste sous le genou, à l'aplomb du milieu du pied (barre x≈300, pied 270-332), pied à plat."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le disque du fantôme de la charnière (anneau et moyeu) se trouve sous le disque plein, à hauteur des tibias : au premier regard, on croit voir deux disques empilés. Le torse et la tête pâles du fantôme (tête vers (395,190)) permettent de le rattacher à la silhouette. Lisibilité, pas de faux. La figure pleine est identique à l'étape 0 : c'est le fantôme qui dit « revenir », comme le veut le texte."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Les contrôles disent bien leur consigne : barre au contact des cuisses au départ puis le long des jambes en bas, aplomb du milieu du pied, tibias presque verticaux, hanches nettement derrière les talons et bien au-dessus des genoux, genoux souples (16° puis 34°), bras allongés, centre de masse devant le talon. Deux contrôles sont des lectures approchées. « Ne pas creuser le dos en haut » est vérifié par l'inclinaison du buste à 0°, pas par la courbure lombaire, que le buste rigide ne peut pas montrer. « L'amplitude dépend de la stabilité du bassin et du dos » est ramené à une plage de buste de 55-80° : on fixe une amplitude sans dire de quoi elle dépend. Aucun des deux n'enseigne de faux.",
+   "summary": "Charnière de hanche juste et lisible de profil. Départ debout : buste vertical, genoux légèrement fléchis, manchon contre le devant des cuisses, disque de 45 cm à l'échelle. En bas : bassin reculé, tibias verticaux, dos plat, barre contre les tibias sous les genoux et à l'aplomb du milieu du pied, loin du sol ; l'équilibre est plausible. Retour : même figure que le départ, avec la charnière en fantôme. La vignette (la charnière) distingue l'exercice, même à 96 px. Seul défaut : la lisibilité des disques fantômes, dessinés avec anneau et moyeu et non en aplat (cercle pâle derrière la poitrine à l'étape 1, deux disques empilés aux tibias à l'étape 2)."
+  },
+  {
+   "id": "power_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le pied et le bas du tibia sont presque entièrement sous le disque proche translucide : on devine l'appui (talon vers x≈300, orteils vers x≈357, à plat) plus qu'on ne le lit. C'est la convention du disque proche. Le reste est juste : disque au sol, manchon contre le tibia, barre à l'aplomb du milieu du pied (x≈333), épaules à peine devant la barre, hanches ≈ 30 px (≈ 13 cm) au-dessus des genoux, dos plat, bras tendus. C'est un départ bas mais dans les normes de l'épaulé."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Pied rigide : en extension, le pied proche est en « pointe » ; seul le bout des orteils touche le sol, vers (358,452), et les orteils ne se replient pas. En réalité, l'appui se fait sur la tête des métatarsiens, orteils à plat. À taille d'écran, l'image dit simplement « talons décollés » et n'enseigne pas de faute de geste.",
+      "Le disque du fantôme du premier tirage (anneau et moyeu) est à hauteur des genoux, devant les tibias de la figure pleine : au premier regard, on croit voir un second disque. La silhouette pâle en charnière derrière la figure permet de le rattacher. La figure pleine est juste pour une image en mouvement : hanches et genoux tendus, buste légèrement en arrière, bras tendus, manchon contre le haut des cuisses."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "La main et la prise en rack sont masquées par le manchon et le disque translucide, qui couvre aussi le menton : on ne voit pas comment la barre est tenue. C'est la convention, pas un faux. La réception est juste : barre posée sur l'avant des épaules, au contact de la gorge, coudes devant, talons au sol, cuisses au-dessus de l'horizontale, buste ≈ 16°, barre à l'aplomb du milieu du pied (x≈327, pied 302-360)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui dans l'ensemble : contact barre-tibias et barre-cuisses, aplomb du milieu du pied, bras tendus jusqu'à l'extension, triple extension, barre sur l'avant des épaules, coudes devant (84-85°), cuisses au-dessus de l'horizontale, centre de masse devant le talon, redressement. Réserves. Le contrôle « Départ au sol, dos stable : hanches plus hautes que les genoux, épaules au-dessus… » ne mesure que la position des épaules par rapport à la barre ; la hauteur des hanches est vérifiée par le contrôle suivant. « Hanches tendues » (max 2°) n'a pas de borne basse ; ici l'hyperextension vaut −10°, ce qui est acceptable. « Dos stable » n'est pas mesuré, seulement garanti par le buste rigide. « Ne pas apprendre une réception nouvelle sous fatigue… » n'est pas géométrique et n'est pas contrôlé (c'est déclaré).",
+   "summary": "Les quatre phases sont justes de profil : départ au sol, premier tirage en fantôme puis extension, réception en flexion partielle, redressement. La barre reste près du corps et à l'aplomb du milieu du pied à chaque phase, les talons sont au sol à la réception et les coudes devant. La vignette (la réception en flexion partielle) se distingue de l'épaulé en flexion. Défauts mineurs : pied rigide « en pointe » à l'extension, disque fantôme lisible comme un second disque, pied et prise en rack masqués par le disque translucide. Dans la vignette, la plaque claire de la hanche (gréement) évoque légèrement une main. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "squat_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Image identique à l'épaulé en puissance : le pied et le bas du tibia sont presque entièrement sous le disque translucide, l'appui se devine. Le reste est juste : disque au sol, manchon contre le tibia, barre à l'aplomb du milieu du pied, épaules à peine devant la barre, hanches au-dessus des genoux, dos plat."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Pied rigide « en pointe » à l'extension, sans repli des orteils : anatomiquement inexact, mais lu comme « talons décollés ».",
+      "Le disque du fantôme du premier tirage, à hauteur des genoux, peut se lire comme un second disque ; la silhouette pâle en charnière permet de le rattacher."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Dans la vignette surtout, la plaque claire de la hanche (gréement) couchée sur le haut de la cuisse horizontale ressemble à une main posée sur la cuisse, alors que les mains sont à la barre. C'est de la lisibilité. La réception est juste : squat complet, hanches ≈ 25 px sous les genoux, talons au sol, tibias à ≈ 36°, buste ≈ 24°, barre sur l'avant des épaules sous le menton, coudes devant, barre à l'aplomb du milieu du pied."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Aucun fantôme visible (ghosts = 4 : le fantôme est l'image elle-même), alors que les autres étapes, et l'étape 3 de l'épaulé en puissance, en ont un. Le « d'où l'on vient » (le squat) manque. Le texte « se redresser » reste montré : debout, jambes tendues, barre en rack, coudes devant, pieds au même endroit."
+     ]
+    }
+   ],
+   "checks": "Oui dans l'ensemble. Ce sont les contrôles de l'épaulé en puissance, plus deux contrôles propres justes : « hanches au niveau ou sous les genoux » (−57) et « buste presque vertical » (24°, max 28°). Mêmes réserves : le contrôle du départ qui annonce « hanches plus hautes que les genoux » ne mesure que la position des épaules par rapport à la barre, « hanches tendues » n'a pas de borne basse, « dos stable » n'est pas mesuré, et la consigne sur la fatigue n'est pas géométrique (c'est déclaré).",
+   "summary": "Le départ et l'extension sont communs avec l'épaulé en puissance. La réception en squat complet est crédible : hanches sous les genoux, talons au sol, buste assez droit, coudes hauts, barre sur l'avant des épaules et à l'aplomb du milieu du pied. Le redressement est juste. La vignette (le squat de réception) se distingue nettement de l'épaulé en puissance. Défauts mineurs : pied « en pointe », disque fantôme lisible comme un second disque, pied caché au départ, plaque de hanche qui évoque une main dans la vignette, étape 3 sans fantôme. Rien de faux n'est enseigné."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "suitcase",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "neutral"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 0,
+    "elbow": 4
+   },
+   "far": {
+    "hip": 2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": -25,
+    "elbow": 105
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 1,
+   "neck": 0,
+   "near": {
+    "hip": 14,
+    "knee": 3,
+    "ankle": 6,
+    "shoulder": 0,
+    "elbow": 4
+   },
+   "far": {
+    "hip": -12,
+    "knee": 6,
+    "ankle": 0,
+    "shoulder": -25,
+    "elbow": 105
+   },
+   "contacts": [
+    "far_foot",
+    "near_heel"
+   ],
+   "anchor": "far_foot"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Bras chargé allongé.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 8
+  },
+  {
+   "cueFr": "Une charge dans une main, le long du corps (sous l'épaule).",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "shoulder",
+   "max": 25
+  },
+  {
+   "cueFr": "Redressez-vous (de profil : buste vertical, ni penché en avant ni en arrière).",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "Marchez lentement : petit pas.",
+   "kind": "gap",
+   "subject": "near_ankle",
+   "reference": "far_ankle",
+   "frames": [
+    1
+   ],
+   "max": 230
+  }
+ ],
+ "ghost": "flat"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "leg_extension",
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": -12,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 8,
+        "elbow": 20,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench"
+      ]
+    },
+    {
+      "trunk": -12,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 10,
+        "ankle": 0,
+        "shoulder": 8,
+        "elbow": 20,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench"
+      ],
+      "anchor": "seat@bench"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : assis, dos au dossier incliné de 12°, cuisses horizontales sur l'assise jusqu'à 8 cm du genou, genoux à 90° dans l'axe du levier (pivot au genou), rouleau devant le bas des tibias, mains aux poignées de l'assise ; Geste : genoux tendus à 10° (pas de verrouillage), cuisses et bassin immobiles, le rouleau reste sur le bas des tibias ; Retour : image de départ, le geste en fantôme.",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "fit": true,
+      "offset": 60
+    },
+    {
+      "kind": "incline_bench",
+      "angle": 78,
+      "offset": 0
+    },
+    {
+      "kind": "roller",
+      "at": "near_shank",
+      "t": 0.85,
+      "side": "front",
+      "pivot": "near_knee",
+      "follow": true
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Le bassin ne se décolle pas.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "bench",
+      "min": 45,
+      "max": 66
+    },
+    {
+      "cueFr": "Gardez le dos et le bassin en appui.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -18,
+      "max": -6
+    },
+    {
+      "cueFr": "Tendre les genoux…",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "min": 0,
+      "max": 20
+    },
+    {
+      "cueFr": "…sans décoller les cuisses…",
+      "kind": "above",
+      "subject": "near_knee",
+      "reference": "bench",
+      "min": 45,
+      "max": 66
+    }
+  ],
+  "family": "family/assis_machine_jambes"
+}

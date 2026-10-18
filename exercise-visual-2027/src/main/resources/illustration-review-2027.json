@@ -100,8 +100,8 @@
    "reviewed": "2026-10-18"
   },
   "bar_curl": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -123,8 +123,8 @@
    "reviewed": "2026-10-18"
   },
   "bar_rdl": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (correcte et défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -174,8 +174,8 @@
    "reviewed": "2026-10-18"
   },
   "biceps_curl": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -408,8 +408,8 @@
    "reviewed": "2026-10-18"
   },
   "calf_seated": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Geste : Le genou et le coussin restent immobiles pendant que le pied entier monte : le tibia raccourcit d'environ 25 % entre le Départ et le Geste.",
     "Geste : Le plateau de support bascule et monte avec le pied (barre diagonale jusqu'au sol), alors qu'il devrait rester fixe et que les genoux devraient monter en poussant le coussin.",
@@ -544,8 +544,8 @@
    "reviewed": "2026-10-18"
   },
   "db_clean": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Étape 1 (Départ au sol) : Le tronc est environ 35 à 40 % plus long que dans les autres étapes, et les bras environ 40 % plus longs (bras 0,25 contre 0,16) : proportions incohérentes.",
     "Étape 1 (Départ au sol) : Charnière de hanche, genoux fléchis, haltères au niveau des tibias, dos plat : posture de départ plausible en elle-même.",
@@ -572,16 +572,16 @@
    "reviewed": "2026-10-18"
   },
   "db_front_squat": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
    "reviewed": "2026-10-18"
   },
   "db_hang_clean": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ en suspension : Haltères à mi-tibia, nettement sous les genoux : contredit la légende « haltères au-dessus des genoux » et la consigne « haltères aux cuisses ».",
     "1 · Départ en suspension : Buste presque horizontal (environ 60° d'inclinaison), bassin loin derrière les talons : c'est la position basse d'un soulevé de terre roumain, pas une position suspendue. Contredit « reculez légèrement les hanches ».",
@@ -621,8 +621,8 @@
    "reviewed": "2026-10-18"
   },
   "db_push_jerk": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "3 · Passer sous les haltères : Genoux fléchis d'environ 85°, cuisses à environ 30° sous l'horizontale : c'est un demi-squat, pas la « petite flexion » du jeté. La réception est plus profonde que la flexion d'élan de l'étape 2.",
     "3 · Passer sous les haltères : Buste penché d'environ 27° sous des charges tenues au-dessus de la tête : en jeté, le buste reste vertical.",
@@ -633,32 +633,32 @@
    "reviewed": "2026-10-18"
   },
   "db_push_press": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
    "reviewed": "2026-10-18"
   },
   "db_rdl": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
    "reviewed": "2026-10-18"
   },
   "db_row": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
    "reviewed": "2026-10-18"
   },
   "db_snatch": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Étape 1 (départ au sol) : Légende « Prise large au sol » : vocabulaire de l'arraché à la barre, contredit la prise à une main sur la poignée de l'haltère",
     "Étape 1 (départ au sol) : Tibias croisés en X : le tibia arrière penche vers l'arrière (genou derrière la cheville)",
@@ -834,8 +834,8 @@
    "reviewed": "2026-10-18"
   },
   "floor_press": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -922,8 +922,8 @@
    "reviewed": "2026-10-18"
   },
   "goblet_squat": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -960,8 +960,8 @@
    "reviewed": "2026-10-18"
   },
   "hammer_curl": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -1249,8 +1249,8 @@
    "reviewed": "2026-10-18"
   },
   "kb_clean": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Étape — Une main en prise, charge entre les jambes : Départ : le bras de travail est démesuré. De l'épaule à la main il mesure environ 1,6 fois l'autre bras de la même image et environ 1,5 fois le même bras debout (image 4). Proportion impossible.",
     "1 · Étape — Une main en prise, charge entre les jambes : Départ : la kettlebell pend à mi-tibia, loin derrière les talons, bras tendu écarté des cuisses. Ce n'est pas une prise « entre les jambes, près du corps ».",
@@ -1279,8 +1279,8 @@
    "reviewed": "2026-10-18"
   },
   "kb_snatch": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Étape — Départ depuis le balancement à une main : Départ : pose identique à kb_clean. Le bras de travail mesure environ 1,6 fois l'autre bras de la même image, proportion impossible.",
     "1 · Étape — Départ depuis le balancement à une main : Départ : la cloche pend sous les genoux, loin derrière les talons, et non près du corps.",
@@ -1305,8 +1305,8 @@
    "reviewed": "2026-10-18"
   },
   "kip_swing": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -1405,8 +1405,8 @@
    "reviewed": "2026-10-18"
   },
   "lat_pulldown": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Geste : Coude totalement replié (angle ≈ 0°) : l'avant-bras est superposé au bras et le dépasse jusqu'au menton, en traversant l'épaule ; le membre se lit comme un seul segment diagonal",
     "Geste : Le coude passe derrière le dossier : le bras traverse le dossier du siège",
@@ -1441,8 +1441,8 @@
    "reviewed": "2026-10-18"
   },
   "leg_curl": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Départ : Le rouleau bas est posé sur le dessus des tibias (face antérieure) et non derrière les mollets, au-dessus des talons : c'est le placement d'une extension de jambes",
     "Départ : Le rouleau est dessiné à cheval sur la jambe, comme s'il la traversait",
@@ -1453,8 +1453,8 @@
    "reviewed": "2026-10-18"
   },
   "leg_extension": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Départ : Le rouleau est majoritairement derrière les mollets (il dépasse du côté postérieur de la jambe) et non devant le bas du tibia : c'est le placement d'un leg curl",
     "Départ : Le rouleau est dessiné en travers de la jambe",
@@ -1495,16 +1495,16 @@
    "reviewed": "2026-10-18"
   },
   "low_row": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
    "reviewed": "2026-10-18"
   },
   "lying_leg_curl": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
    "issuesFr": [
     "Départ : Départ : la tête est orientée visage vers le haut (nez et œil vers le plafond) alors que le corps est couché sur le ventre, ce qui suppose une rotation du cou impossible",
     "Départ : Départ : les bras pendent sous le banc jusqu'au niveau du sol, une lecture confuse de la prise",
@@ -1587,8 +1587,8 @@
    "reviewed": "2026-10-18"
   },
   "overhead_triceps": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -1652,8 +1652,8 @@
    "reviewed": "2026-10-18"
   },
   "power_clean": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -1836,8 +1836,8 @@
    "reviewed": "2026-10-18"
   },
   "ring_pushup": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -2036,8 +2036,8 @@
    "reviewed": "2026-10-18"
   },
   "skullcrusher": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -2147,8 +2147,8 @@
    "reviewed": "2026-10-18"
   },
   "squat_clean": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -2180,8 +2180,8 @@
    "reviewed": "2026-10-18"
   },
   "straight_pulldown": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -2200,8 +2200,8 @@
    "reviewed": "2026-10-18"
   },
   "suitcase": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "1 · Départ : Écart des pieds démesuré, quasi en fente/grand écart, pour une marche lente",
     "1 · Départ : Les deux mains sont réunies devant le bassin sur l'haltère : on lit une prise à deux mains et non une charge dans une seule main",
@@ -2215,8 +2215,8 @@
    "reviewed": "2026-10-18"
   },
   "sumo_deadlift": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Les deux genoux s'effondrent fortement vers l'intérieur (genoux à 0,43/0,57 alors que les pieds restent à 0,18/0,82) : valgus marqué, contraire à « genoux suivant les pieds »",
     "Geste : Proportions absurdes : cuisses très courtes, tibias beaucoup plus longs que les cuisses",
@@ -2228,8 +2228,8 @@
    "reviewed": "2026-10-18"
   },
   "sumo_high_pull": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste (extension) : Les pieds passent d'un écartement sumo (0,18/0,82) à un écartement étroit (0,40/0,60) : les appuis changent pendant le mouvement",
     "Geste (extension) : La prise change : mains entre les genoux au départ puis à l'extérieur des cuisses, bras écartés",
@@ -2329,8 +2329,8 @@
    "reviewed": "2026-10-18"
   },
   "triceps_pushdown": {
-   "show": "LEGACY",
-   "reasonFr": "Planche d'origine jugée défauts mineurs par la revue et son contradicteur.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [],
    "shipped047": "legacy",
    "verdict047": "MINOR",
@@ -2465,8 +2465,8 @@
    "reviewed": "2026-10-18"
   },
   "wrist_curl": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Avant-bras : il pivote en entier autour du coude (environ 16°) et décolle de la cuisse, avec un espace visible au-dessus du genou ; c'est une élévation de l'avant-bras, pas une flexion du poignet",
     "Geste : Poignet : il reste dans l'axe de l'avant-bras et la main ne s'enroule pas, ce qui contredit « mobiliser seulement le poignet ; l'avant-bras reste posé »",
@@ -2477,8 +2477,8 @@
    "reviewed": "2026-10-18"
   },
   "wrist_extension": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
    "issuesFr": [
     "Geste : Avant-bras : il pivote en entier autour du coude et décolle de l'appui (espace visible au-dessus du genou) ; ce n'est pas le dos de la main qui se relève",
     "Geste : Poignet : il reste dans l'axe, sans extension visible, ce qui contredit « avant-bras en appui » et « relever le dos de la main »"

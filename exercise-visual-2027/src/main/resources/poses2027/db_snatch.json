@@ -1,0 +1,265 @@
+{
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "pronated"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 58,
+   "neck": -14,
+   "near": {
+    "hip": 133,
+    "knee": 108,
+    "ankle": 0,
+    "shoulder": 49,
+    "elbow": 3
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "far": {
+    "hip": 133,
+    "knee": 108,
+    "ankle": 0,
+    "shoulder": -4,
+    "elbow": 124
+   }
+  },
+  {
+   "trunk": -2,
+   "neck": 0,
+   "near": {
+    "hip": -8,
+    "knee": 6,
+    "ankle": -20,
+    "shoulder": 2,
+    "elbow": 3
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "dynamic": true,
+   "anchor": "none",
+   "dx": 227,
+   "far": {
+    "hip": -8,
+    "knee": 6,
+    "ankle": -20,
+    "shoulder": -30,
+    "elbow": 15
+   }
+  },
+  {
+   "trunk": 1,
+   "neck": 2,
+   "near": {
+    "hip": 18,
+    "knee": 50,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "anchor": "none",
+   "dx": -71,
+   "far": {
+    "hip": 18,
+    "knee": 50,
+    "ankle": 0,
+    "shoulder": 6,
+    "elbow": 18
+   }
+  },
+  {
+   "trunk": 1,
+   "neck": 2,
+   "near": {
+    "hip": -2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "far": {
+    "hip": -2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 6,
+    "elbow": 18
+   }
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 2,
+ "checks": [
+  {
+   "cueFr": "Haltère entre les pieds, bas, une main sur la poignée (sous les genoux).",
+   "kind": "above",
+   "subject": "near_knee",
+   "reference": "dumbbell",
+   "frames": [
+    0
+   ],
+   "min": 80
+  },
+  {
+   "cueFr": "Haltère entre les pieds : au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "near_midfoot",
+   "frames": [
+    0
+   ],
+   "max": 30
+  },
+  {
+   "cueFr": "Pieds à plat, poids au-dessus du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "frames": [
+    0
+   ],
+   "signed": true,
+   "min": -45,
+   "max": 30
+  },
+  {
+   "cueFr": "Accélérer avec l'extension des hanches : hanches tendues.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "max": 0
+  },
+  {
+   "cueFr": "Pousser le sol : genoux tendus, talons décollés.",
+   "kind": "angle",
+   "subject": "near.ankle",
+   "frames": [
+    1
+   ],
+   "max": -12
+  },
+  {
+   "cueFr": "La charge reste proche : haltère(s) contre la cuisse (de profil, la charge recouvre la cuisse).",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "cuisse proche",
+   "frames": [
+    1
+   ],
+   "max": 5,
+   "min": -80
+  },
+  {
+   "cueFr": "Recevoir bras allongé.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Stabiliser un bras au-dessus de l'épaule.",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "shoulder",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Recevoir au-dessus de la tête.",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "head_top",
+   "frames": [
+    2,
+    3
+   ],
+   "min": 40
+  },
+  {
+   "cueFr": "Genoux fléchis à la réception.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 35,
+   "max": 70
+  },
+  {
+   "cueFr": "Sans squat complet : hanches nettement au-dessus des genoux.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    2
+   ],
+   "min": 120
+  },
+  {
+   "cueFr": "Sans pencher le tronc.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    2,
+    3
+   ],
+   "min": -3,
+   "max": 5
+  },
+  {
+   "cueFr": "La réception est stable : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "frames": [
+    2,
+    3
+   ],
+   "signed": true,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "cueFr": "Se redresser : jambes tendues.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 5
+  }
+ ],
+ "id": "db_snatch",
+ "family": "family/triple_extension_halteres",
+ "ghost": "flat"
+}

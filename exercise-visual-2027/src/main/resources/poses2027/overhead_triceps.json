@@ -1,0 +1,115 @@
+{
+ "id": "overhead_triceps",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "pronated"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 180,
+    "elbow": 145,
+    "wrist": 0,
+    "upperArmOut": 20,
+    "forearmOut": -30
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Haltère tenu à deux mains au-dessus des épaules (bras tendus)",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "head_top",
+   "frames": [
+    0
+   ],
+   "min": 80
+  },
+  {
+   "cueFr": "Haltère tenu à deux mains au-dessus des épaules (à leur aplomb)",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "shoulder",
+   "frames": [
+    0
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Les bras restent levés : le bras reste presque vertical, coude vers le plafond",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 15
+  },
+  {
+   "cueFr": "Fléchir les coudes pour descendre derrière la tête",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "head",
+   "frames": [
+    1
+   ],
+   "signed": true,
+   "max": -40
+  },
+  {
+   "cueFr": "Descendre derrière la tête sans la toucher",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tête",
+   "frames": [
+    1
+   ],
+   "min": 5
+  },
+  {
+   "cueFr": "Le buste ne donne pas d'élan, étendre sans cambrer : tronc droit",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -2,
+   "max": 2
+  }
+ ],
+ "noteFr": "Debout, un seul haltère tenu à deux mains ; Départ : bras tendus au-dessus des épaules ; Geste : coudes fléchis, bras toujours levés (coudes vers le plafond), l'haltère descend derrière la tête ; Retour bras tendus, sans cambrer.",
+ "ghosts": [
+  null,
+  null,
+  1
+ ]
+}

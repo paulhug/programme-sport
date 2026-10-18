@@ -1,0 +1,89 @@
+{
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 3,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 6,
+        "elbow": 128,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "id": "hammer_curl",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Le buste ne donne pas d'élan (tronc droit, immobile)",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "cueFr": "Stabiliser le segment au-dessus du coude : le bras reste vertical, le buste n'avance pas",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 10
+    },
+    {
+      "cueFr": "Les poignets restent dans leur amplitude confortable (dans l'axe de l'avant-bras)",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -8,
+      "max": 8
+    },
+    {
+      "cueFr": "Départ : haltères le long du corps, bras allongés",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 10
+    }
+  ],
+  "noteFr": "Debout, un haltère dans chaque main en prise neutre (paumes face à face : manche dans le plan du profil) ; Départ : bras allongés le long du corps ; Geste : coudes fléchis en gardant la prise neutre, bras verticaux, buste immobile ; Retour par le même chemin.",
+  "family": "family/curl_debout"
+}

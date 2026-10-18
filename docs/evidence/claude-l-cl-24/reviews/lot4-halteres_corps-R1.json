@@ -1,0 +1,262 @@
+{
+ "family": "halteres_corps",
+ "exercises": [
+  {
+   "id": "db_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rien de faux : buste presque horizontal (78°) et dos plat, bras chargé tendu à la verticale sous l'épaule, un seul haltère en prise neutre (vu sur sa longueur, ce qui est juste pour cette prise), tenu par le milieu de la poignée, loin du sol. Bras lointain tendu et plus sombre, en appui sur le banc devant les épaules ; deux pieds à plat au sol.",
+      "Petit défaut de lisibilité : la main d'appui est un poing posé tout au bord gauche, presque sur le coin du plateau, plutôt qu'une paume bien posée sur le banc. Le banc, vu en bout (montant central et pied en T), se lit bien."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coude tiré en arrière le long du tronc, environ 80 px devant la hanche, avant-bras vertical, buste à la même inclinaison que sur le fantôme : c'est juste. L'haltère finit sous la taille, à hauteur de la hanche et environ 15 cm sous le ventre, plutôt que le long des côtes ; ça reste compatible avec « coude vers la hanche ». Il passe sur le côté de la cuisse proche sans la traverser. Pas d'épaule haussée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position haute : on voit la position d'arrivée, juste, mais rien du chemin inverse."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Inclinaison du buste, bras tendu vertical, coude derrière l'épaule mais devant la hanche, avant-bras vertical, bras d'appui tendu, centre de masse entre les pieds et la main : chacun dit sa consigne. Le contact « flanc » (±15) est un peu indulgent vu l'image (l'haltère est sous le ventre). La consigne « L'épaule ne remonte pas vers l'oreille » n'a aucun contrôle ; l'image ne la contredit pas.",
+   "summary": "Tirage sur un bras juste et lisible de profil. Défauts mineurs : l'étape de retour est une copie de l'étape 0, la main d'appui est posée sur le coin du plateau, et l'haltère finit à la hanche plutôt qu'aux côtes."
+  },
+  {
+   "id": "db_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rien de faux : tête, dos et bassin sur le banc, genoux à environ 80°, tibias verticaux, pieds à plat au sol, bras tendus à la verticale au-dessus de l'épaule, poignet dans l'axe. L'haltère est vu en bout (hexagone), ce qui est juste en pronation, et bien tenu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Avant-bras vertical sous l'haltère, haltère au milieu ou au bas de la poitrine (léger J vers les hanches, correct), coude à hauteur du plateau sans passer dessous, fesses sur le banc. Le bras est en grande partie caché par le tronc (abduction d'environ 50° de profil), mais le coude se lit."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position basse : le chemin inverse n'est pas montré."
+     ]
+    }
+   ],
+   "checks": "Oui. Buste à -90° et hanche posée sur le plateau traduisent bien « fesses sur le banc ». Bras tendus, haltère à l'aplomb de l'épaule, poignets dans l'axe, avant-bras verticaux, coudes vers les hanches, haltère au bord de la poitrine, coude pas sous le plateau (approximation prudente du contrôle d'épaule) : chacun dit sa consigne.",
+   "summary": "Développé couché correct : appuis justes, avant-bras sous les charges, vignette parlante. Seul défaut, mineur : l'étape de retour est une copie de l'étape 0."
+  },
+  {
+   "id": "floor_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Allongé au sol (tête, dos et bassin posés), genoux fléchis à environ 110°, pieds à plat, bras tendus à la verticale au-dessus de l'épaule, haltère vu en bout et bien tenu : juste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coude posé au sol sans s'y écraser, avant-bras vertical, haltère au-dessus de la poitrine, aucun pont : exactement le texte de l'étape."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position basse : le retour n'est pas montré."
+     ]
+    }
+   ],
+   "checks": "Oui. Buste à -90° et bassin posé pour « pas d'élan du dos », coude 12 à 40 px au-dessus du sol pour « contact doux », haltères encore au-dessus de la poitrine, genoux fléchis, avant-bras verticaux : tout correspond.",
+   "summary": "Floor press juste ; la vignette en position basse le distingue du développé couché. Défaut mineur : l'étape de retour est une copie de l'étape 0."
+  },
+  {
+   "id": "db_rdl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Debout, buste droit, haltères vus en bout (pronation) au contact de l'avant des cuisses, pieds à plat. Les genoux, fléchis de 12°, se devinent à peine : « genoux souples » est peu visible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Vraie charnière : hanches environ 50 px en arrière des talons, buste à 64°, dos plat, nuque dans l'axe, tibias presque verticaux. Haltères devant le haut du tibia, à environ 10 px du genou, loin du sol, bras tendus. Le fantôme de l'haltère de départ, un petit rectangle gris derrière l'avant-bras, est un peu ambigu."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position basse : le retour lent n'est pas montré. La fin, sans hyperextension, est juste."
+     ]
+    }
+   ],
+   "checks": "Oui, et ils sont précis : genoux souples, contact avec les cuisses, buste droit en fin, buste à 50-80°, hanches derrière les talons, tibias verticaux, hanches bien au-dessus des genoux, haltères près des jambes et loin du sol, centre de masse au milieu du pied, bras tendus. Le dos plat n'a pas de contrôle, mais il est visible.",
+   "summary": "Soulevé de terre roumain très juste : charnière et non squat, dos plat, charges près des jambes. Défauts mineurs : genoux souples à peine visibles, étape de retour identique à l'étape 0."
+  },
+  {
+   "id": "db_front_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Deux haltères en prise neutre, tête arrière contre l'avant de l'épaule, sous le menton, coudes devant (environ 45°), debout, pieds à plat : juste pour l'exercice.",
+      "Le texte de l'étape dit « Barre soutenue par les épaules » alors qu'il s'agit d'haltères : texte de la fiche à corriger. L'image a raison, pas le texte.",
+      "Le rack est un peu bas, comme le haut d'un curl marteau, mais l'haltère repose bien sur l'épaule."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Cuisses proches de l'horizontale, talons au sol, pieds à plat, buste à 35° sans dos arrondi, haltères toujours aux épaules, coudes devant, équilibre plausible, fantôme debout lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position basse."
+     ]
+    }
+   ],
+   "checks": "Oui : contact à l'avant de l'épaule, menton au-dessus des haltères, coudes devant, profondeur, buste au plus à 45°, jambes tendues debout, centre de masse sur le milieu du pied. Le premier contrôle corrige à juste titre le mot « Barre » en « Haltères ».",
+   "summary": "Squat avant aux haltères juste. Défauts mineurs : le mot « barre » dans le texte de l'étape 0, l'étape de retour copie de l'étape 0, un rack un peu bas."
+  },
+  {
+   "id": "goblet_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Kettlebell (matériel de la fiche) tenue à deux mains par la poignée, boule contre le haut de la poitrine à 1 ou 2 cm près, mains sous le menton, coudes sous les mains, pieds à plat : juste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Cuisses proches de l'horizontale, talons au sol, buste à 35°, charge restée contre la poitrine, coudes au-dessus des cuisses sans les traverser. « Genoux dans l'axe des pieds » ne se juge pas de profil, et rien de faux n'est montré."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position basse."
+     ]
+    }
+   ],
+   "checks": "Oui : contact avec le tronc, mains sous le menton, coudes sous les mains, profondeur, buste au plus à 45°, centre de masse sur le milieu du pied. « Genoux dans l'axe des pieds » n'a pas de contrôle et ne peut pas en avoir de profil.",
+   "summary": "Squat gobelet juste, et la vignette le distingue du squat avant par la kettlebell. Seul défaut, mineur : l'étape de retour est une copie de l'étape 0."
+  },
+  {
+   "id": "db_push_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rack stable : haltères en prise neutre contre l'avant de l'épaule, avant-bras vertical sous la charge, buste droit, pieds à plat."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Courte flexion verticale (genoux à environ 40°), buste droit, talons au sol, haltères restés aux épaules ; le fantôme debout montre que la flexion est courte."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Verrouillage juste : bras tendus près de l'oreille, haltères au-dessus de la tête et de l'épaule, jambes tendues sans seconde flexion. Le fantôme intermédiaire (haltère qui décolle, jambes tendues) indique l'ordre jambes puis bras, mais l'impulsion des jambes n'est pas visible en soi : ce fantôme ne montre que le bras et l'haltère."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Retour aux épaules avec le fantôme bras tendus : le chemin est montré."
+     ]
+    }
+   ],
+   "checks": "Oui : contact à l'avant de l'épaule, avant-bras verticaux, flexion de 30 à 55°, buste droit, jambes tendues et haltères décollés dans la phase intermédiaire, bras tendus, haltères au-dessus de la tête et de l'épaule, pas de seconde flexion, centre de masse sur le milieu du pied. Les deux contrôles de la phase intermédiaire portent sur une pose montrée seulement en fantôme.",
+   "summary": "Push press juste, ordre des phases lisible. Défaut mineur : la vignette par défaut montre la courte flexion, haltères aux épaules ; elle est peu distinctive et ressemble à un squat avant partiel, alors que la position bras tendus au-dessus identifierait mieux l'exercice."
+  },
+  {
+   "id": "db_thruster",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Haltères aux épaules, coudes devant, debout, pieds à plat : juste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Front squat juste : cuisses proches de l'horizontale, talons au sol, haltères aux épaules, fantôme debout."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Transition dynamique lisible : jambes presque tendues (genou à 22°), haltères au-dessus de la tête, fantôme du squat bas.",
+      "Deux réserves mineures : l'avant-bras penche d'environ 30° vers l'arrière, coude environ 14 cm devant l'haltère, donc l'avant-bras n'est pas sous la charge ; et les bras sont déjà à mi-poussée alors que les genoux ne sont pas encore tendus, ce qui est un peu précoce. Rien de dangereux pour une pose en mouvement."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Bras tendus, haltères à l'aplomb du milieu du pied, jambes tendues sans nouvelle flexion, fantôme de la transition visible : juste."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Retour au rack avec le fantôme bras tendus : juste."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : contact à l'avant de l'épaule, coudes devant, profondeur, buste, genoux de 8 à 32° et haltères au-dessus de l'épaule pour la transition, bras tendus, pas de nouvelle flexion, haltères au-dessus de la tête et du milieu du pied. « La charge reste proche », contrôlée seulement par le centre de masse sur le milieu du pied, est une approximation indirecte.",
+   "summary": "Thruster juste et bien séquencé, avec une vignette déclarée sur la transition qui le distingue. Défauts mineurs dans la transition : avant-bras incliné, coude devant la charge, poussée des bras un peu en avance sur les jambes."
+  }
+ ]
+}

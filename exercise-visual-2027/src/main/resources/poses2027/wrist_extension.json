@@ -1,0 +1,140 @@
+{
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "pronated"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "across": true,
+   "offset": -60
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 56,
+   "neck": -22,
+   "near": {
+    "hip": 56,
+    "knee": 90,
+    "ankle": -70,
+    "shoulder": 56,
+    "elbow": 90,
+    "wrist": -20
+   },
+   "far": {
+    "hip": 56,
+    "knee": 90,
+    "ankle": -70,
+    "shoulder": 29,
+    "elbow": 123,
+    "wrist": -15
+   },
+   "contacts": [
+    "near_knee",
+    "far_knee",
+    "near_forearm@bench"
+   ]
+  },
+  {
+   "trunk": 56,
+   "neck": -22,
+   "near": {
+    "hip": 56,
+    "knee": 90,
+    "ankle": -70,
+    "shoulder": 56,
+    "elbow": 90,
+    "wrist": 35
+   },
+   "far": {
+    "hip": 56,
+    "knee": 90,
+    "ankle": -70,
+    "shoulder": 29,
+    "elbow": 123,
+    "wrist": -15
+   },
+   "contacts": [
+    "near_knee",
+    "far_knee",
+    "near_forearm@bench"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "id": "wrist_extension",
+ "grip": "pronated",
+ "checks": [
+  {
+   "cueFr": "Avant-bras posé à plat sur le banc.",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "min": 84
+  },
+  {
+   "cueFr": "Avant-bras posé : le coude reste sur le banc.",
+   "kind": "over",
+   "subject": "near_elbow",
+   "reference": "bench",
+   "signed": true,
+   "max": 40
+  },
+  {
+   "cueFr": "Main hors du support : le poignet dépasse le bord du banc.",
+   "kind": "over",
+   "subject": "near_wrist",
+   "reference": "bench",
+   "signed": true,
+   "min": 92
+  },
+  {
+   "cueFr": "Mobiliser seulement le poignet : coude immobile, plié à angle droit.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "min": 86,
+   "max": 94
+  },
+  {
+   "cueFr": "Le buste ne donne pas d'élan : buste immobile.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 53,
+   "max": 59
+  },
+  {
+   "cueFr": "Les poignets restent dans leur amplitude confortable.",
+   "kind": "angle",
+   "subject": "near.wrist",
+   "min": -55,
+   "max": 55
+  },
+  {
+   "cueFr": "Relever le dos de la main : la main monte au-dessus de l'avant-bras.",
+   "kind": "above",
+   "subject": "near_hand",
+   "reference": "near_wrist",
+   "frames": [
+    1
+   ],
+   "min": 6
+  },
+  {
+   "cueFr": "Dans une petite amplitude.",
+   "kind": "angle",
+   "subject": "near.wrist",
+   "min": -30,
+   "max": 40
+  }
+ ],
+ "family": "family/poignet_banc",
+ "ghost": "flat"
+}

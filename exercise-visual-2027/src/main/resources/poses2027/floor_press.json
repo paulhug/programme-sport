@@ -1,0 +1,143 @@
+{
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "pronated"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -90,
+   "neck": 0,
+   "near": {
+    "shoulder": 90,
+    "elbow": 0,
+    "wrist": 0,
+    "hip": 45,
+    "knee": 110,
+    "ankle": 0
+   },
+   "contacts": [
+    "back",
+    "head",
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": -90,
+   "neck": 0,
+   "near": {
+    "shoulder": -23,
+    "elbow": 113,
+    "wrist": 0,
+    "upperArmOut": 50,
+    "hip": 45,
+    "knee": 110,
+    "ankle": 0
+   },
+   "contacts": [
+    "back",
+    "head",
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "id": "floor_press",
+ "checks": [
+  {
+   "cueFr": "Ne pas compenser par un élan du dos : le dos reste posé à plat au sol.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1
+   ],
+   "min": -91,
+   "max": -89
+  },
+  {
+   "cueFr": "Ne pas compenser par un élan du dos : le bassin reste posé au sol (hanche à hauteur du bassin posé, sans pont).",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "floor",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 30,
+   "max": 95
+  },
+  {
+   "cueFr": "Genoux fléchis, pieds à plat.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 80,
+   "max": 130
+  },
+  {
+   "cueFr": "Charges au-dessus du thorax : bras allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Charges au-dessus du thorax (à l'aplomb de l'épaule).",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "shoulder",
+   "frames": [
+    0
+   ],
+   "max": 20
+  },
+  {
+   "cueFr": "Avant-bras sous les haltères : avant-bras verticaux.",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "Bras au contact doux du sol : le coude touche le sol sans s'y écraser (centre du coude à hauteur du rayon du bras).",
+   "kind": "above",
+   "subject": "near_elbow",
+   "reference": "floor",
+   "frames": [
+    1
+   ],
+   "min": 12,
+   "max": 40
+  },
+  {
+   "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : la descente s'arrête au contact du sol, haltères encore au-dessus de la poitrine.",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "chest",
+   "frames": [
+    1
+   ],
+   "min": 0
+  }
+ ],
+ "family": "family/developpe_couche_halteres"
+}

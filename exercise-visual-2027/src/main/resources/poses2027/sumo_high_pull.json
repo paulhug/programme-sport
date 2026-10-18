@@ -1,0 +1,178 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands",
+      "onFloor": [
+        0
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 47,
+      "neck": -22,
+      "near": {
+        "hip": 132.5,
+        "knee": 95.5,
+        "ankle": 0,
+        "shoulder": 47,
+        "elbow": 0,
+        "wrist": 0,
+        "thighOut": 40,
+        "shankOut": 5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "dynamic": true,
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 11,
+        "elbow": 0,
+        "wrist": 0,
+        "thighOut": 23.5,
+        "shankOut": 23.5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "dynamic": true,
+      "trunk": -3,
+      "neck": 2,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 145,
+        "elbow": -118,
+        "wrist": 20,
+        "upperArmOut": 68,
+        "forearmOut": -56,
+        "thighOut": 23.5,
+        "shankOut": 23.5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "id": "sumo_high_pull",
+  "sequence": [
+    0,
+    1,
+    2,
+    1
+  ],
+  "thumb": 2,
+  "checks": [
+    {
+      "cueFr": "Barre au sol au-dessus du milieu des pieds",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        0
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Étendre les jambes et les hanches avant de tirer avec les bras : bras encore tendus",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0,
+        1
+      ],
+      "max": 3
+    },
+    {
+      "cueFr": "Étendre les jambes et les hanches : genoux tendus",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1,
+        2
+      ],
+      "max": 4
+    },
+    {
+      "cueFr": "Étendre les hanches : hanches tendues",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        1,
+        2
+      ],
+      "min": -3,
+      "max": 5
+    },
+    {
+      "cueFr": "Guider les coudes vers le haut : coudes plus hauts que la barre",
+      "kind": "above",
+      "subject": "near_elbow",
+      "reference": "barbell",
+      "frames": [
+        2
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Sans gêne d'épaule : coudes à peine au-dessus des épaules",
+      "kind": "above",
+      "subject": "near_elbow",
+      "reference": "shoulder",
+      "frames": [
+        2
+      ],
+      "min": -20,
+      "max": 60
+    },
+    {
+      "cueFr": "Barre près du corps : sous le menton, contre le haut de la poitrine",
+      "kind": "gap",
+      "subject": "barbell",
+      "reference": "chest",
+      "frames": [
+        2
+      ],
+      "max": 40
+    },
+    {
+      "cueFr": "Guider les coudes vers le haut et l'extérieur : coude au-dessus de l'épaule, pas en avant de la barre",
+      "kind": "over",
+      "subject": "near_elbow",
+      "reference": "barbell",
+      "frames": [
+        2
+      ],
+      "signed": true,
+      "max": 5
+    }
+  ],
+  "family": "family/epj_sumo",
+  "ghost": "flat",
+  "stance": {
+    "feet": 75,
+    "toesOut": 35,
+    "hands": 32
+  },
+  "ghosts": [
+    null,
+    null,
+    1,
+    2
+  ]
+}

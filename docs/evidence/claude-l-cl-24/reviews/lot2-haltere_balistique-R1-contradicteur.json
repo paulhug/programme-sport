@@ -1,0 +1,53 @@
+{
+ "exercises": [
+  {
+   "id": "db_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image fausse ou trompeuse. Défauts mineurs vus au zoom (z2/c0.png, c0f.png, c1f.png, c2.png, c3.png) : (1) Étape 0 : le bas des haltères est vers y 424-427 et le sol vers y 453, soit environ 26 à 28 px (une tête d'haltère, environ 12 cm) au-dessus du sol pour « Départ au sol ». Le pied est bien à plat, semelle au contact. Les épaules sont environ 24 px devant la poignée. Les tibias penchent d'environ 34°, genou devant l'haltère : c'est acceptable, puisque les haltères sont à côté des jambes. (2) Étape 1 : l'appui se fait sur le seul bout des orteils, pied rigide incliné d'environ 38°. C'est une limite du gréement (pas d'articulation des orteils) ; cela se lit bien comme « talons décollés ». (3) Étape 2 : la tête arrière de l'haltère recouvre l'avant de l'épaule, sous le menton. Les coudes sont devant (bras à environ 36° de la verticale), genoux à 62°, pieds à plat : juste. (4) La pièce claire sur la hanche n'est pas une main : c'est la plaque du bassin du mannequin. (5) La vignette (réception) est identique à celle de db_hang_clean et ne distingue pas le départ au sol."
+  },
+  {
+   "id": "db_hang_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image trompeuse. (1) Étape 0 : d'après le rapport, la poignée est 94 unités sous la hanche et 121,5 au-dessus du genou, soit à environ 44 % de la cuisse depuis la hanche : la mi-cuisse, à peine au-dessus. La position suspendue est juste (buste à 34°, genoux souples, dos plat). En revanche, le contrôle « pas plus haut que la mi-cuisse » (min 60) est plus lâche que sa consigne : la mi-cuisse serait vers 108. Il ne vérifie donc pas ce qu'il annonce, mais l'image est juste. (2) Étape 1 (z2/h1b.png) : la tête arrière de l'haltère fantôme (x 281-296, y 283-309) est d'un gris moyen, bien plus opaque que la silhouette fantôme. Elle semble flotter derrière la cuisse ; c'est un défaut de lisibilité, pas une erreur de geste. Même appui sur la pointe d'un pied rigide qu'en db_clean. (3) Étapes 2 et 3 : justes. (4) La vignette est identique à celle de db_clean."
+  },
+  {
+   "id": "db_push_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image fausse. (1) Étape 1 : la courte flexion (dip) nommée par la légende n'apparaît sur aucune image ; seule l'extension est montrée. L'image est incomplète, mais elle ne montre rien de contraire. Aucun contrôle ne revendique le dip. (2) Le corps avance d'environ 28 px parce qu'il monte sur l'avant-pied, ce qui est physiquement cohérent : le centre de masse passe au-dessus de l'avant-pied. Par rapport à l'épaule, l'haltère n'avance que d'environ 4 px et monte d'environ 35 px. La trajectoire reste donc verticale par rapport au corps : ce n'est pas une poussée vers l'avant. (3) Étape 2 (z2/j2.png) : le bras passe au niveau de l'oreille et le nez reste visible. L'haltère est à l'aplomb du milieu du pied (7,5), le buste vertical, les genoux à 36°, les pieds à plat : juste. La plaque fantôme du rack, d'un gris moyen, est seule devant la poitrine (x 322-338, y 140-168) et peut se lire comme un objet flottant. C'est mineur."
+  },
+  {
+   "id": "db_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image fausse, mais deux légendes sont à corriger avant livraison : « Prise large au sol » (étape 0) et « stabiliser la barre » (étape 3). C'est du vocabulaire de barre ; les images montrent à juste titre une prise à une main et un haltère. (1) Étape 0 (z2/s0f.png) : l'haltère est environ 28 px au-dessus du sol pour un départ au sol. Le bras proche et l'haltère sont dessinés par-dessus le tibia proche. Cet ordre de superposition suggère un haltère à l'extérieur du pied proche plutôt qu'« entre les pieds » : un bras passé entre les genoux serait masqué par la jambe proche. De plus, le contrôle « Haltère entre les pieds » ne mesure que la position avant-arrière. Prendre l'haltère à l'extérieur du pied est une variante courante, non dangereuse : c'est mineur. Le bras libre est caché à l'étape 0. (2) Étape 1 : le bras libre part en arrière (épaule -30°), main derrière la fesse : ce n'est pas faux. Le contrôle « genoux tendus, talons décollés » ne mesure que la cheville. (3) Étapes 2 et 3 : bras proche verrouillé au-dessus de l'épaule ; le bras libre pend devant la hanche, correctement derrière le tronc. Genoux à 50°, hanches bien au-dessus des genoux, buste vertical : juste."
+  },
+  {
+   "id": "suitcase",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image trompeuse. (1) Le cœur de la consigne (épaules au même niveau, ne pas s'incliner sur le côté) se joue dans le plan frontal et reste invisible de profil. La marche, elle, se joue dans le plan du profil et elle est bien montrée. La charge est bien dans une seule main : la main libre, vide, est visible. L'image ne peut pas enseigner l'anti-inclinaison, mais elle ne montre rien de contraire. Une vue de face serait préférable. (2) Bras libre (z2/w0.png) : coude environ 12 px derrière le dos, avant-bras horizontal vers l'avant, main devant l'abdomen (x 290-302, y 197-210). La posture est inhabituelle mais anatomiquement possible. (3) Étape 1 (z2/w1.png) : la tête avant de l'haltère fantôme (x 284-293) touche la tête arrière de l'haltère réel (x 293-306), d'où trois plaques apparentes. Le pied arrière reste à plat en fin d'appui : acceptable pour une marche lente. (4) Le contrôle « petit pas » donne 198 pour un maximum de 230 ; les autres contrôles disent bien leur consigne."
+  },
+  {
+   "id": "wrist_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune erreur de geste ni de placement. L'avant-bras est immobile sur le coussin, le coude sur le banc, le poignet au-delà du bord. Les loupes montrent bien la main basse puis enroulée vers le haut, et l'haltère est vu en bout, poignée en travers. Défauts mineurs : (1) Le surlignage rouge est sur la face inférieure des deux avant-bras : paume vers le plafond, c'est la face dorsale, celle des extenseurs, et non celle des fléchisseurs. C'est une erreur d'étiquetage musculaire, pas de geste. (2) Pour un genou au sol, la pointe des pieds flotte : le bas du pied est à y 416-422 vers x 90-130, alors que le sol (ombre) est vers y 436. Le cou-de-pied n'est pas posé (cheville -70°). (3) Le mouvement est minuscule sur la figure (environ 18 px) et seule la loupe le rend lisible. (4) La vignette n'a pas de loupe : elle est indiscernable de celle de wrist_extension."
+  },
+  {
+   "id": "wrist_extension",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image fausse. L'avant-bras reste posé et immobile, le coude sur le banc, la main hors du support, et l'amplitude est petite (-20° à +35°). Défauts mineurs : (1) Loupe de l'étape 1 (z2/wel1.png) : le court moignon d'avant-bras visible à gauche du pli du poignet tourne d'un bloc avec la main (environ 35°), sans pli visible au poignet. Regardée seule, la loupe pourrait suggérer un avant-bras qui se lève ; la figure principale lève l'ambiguïté. (2) Les pieds flottent, comme dans wrist_curl (pointe à environ 20 px au-dessus du sol). (3) Le mouvement est presque imperceptible sans la loupe (environ 16 px). (4) La vignette n'a pas de loupe et reste quasi identique à celle de wrist_curl."
+  }
+ ]
+}

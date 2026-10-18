@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "bar_rdl",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Mesures faites sur les PNG agrandis et sur les SVG.\n- Étape 0 : la main et la barre sont vers (303, 262), contre le devant de la cuisse. La barre est à environ 80 cm du sol, à l'aplomb du milieu du pied (talon ≈ 272, pointe ≈ 333). Tibia vertical, genou fléchi d'environ 17°, buste vertical.\n- Étape 1 : la barre reste à x ≈ 300, donc le trajet est vertical au-dessus du milieu du pied. Elle est à environ 40 cm du sol, sous la rotule, environ 2 cm devant le tibia vertical, et le moyeu se voit bien dans la main. Les hanches sont nettement derrière les talons, le dos plat et la nuque dans l'axe.\n- Bras : ils sont inclinés d'environ 15° vers l'arrière (épaule à x ≈ 337, barre à x ≈ 300, soit environ 16 cm). C'est un peu marqué, mais cohérent avec « grands dorsaux engagés, barre contre les jambes », et les coudes sont tendus.\n- Étape 2 : le fantôme de la position basse et son disque pâle restent bien au-dessus du sol et lisibles.\n- Vignette : elle montre la position basse, barre sous les genoux et jambes presque tendues, ce qui la distingue d'un soulevé de terre classique.\n- Seule réserve, déjà notée par R1 : le contrôle « ne pas creuser le dos » mesure l'inclinaison du buste et non la cambrure."
+  },
+  {
+   "id": "power_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune image n'enseigne un geste faux. Ce que j'ai cherché sans le trouver :\n- Étape 0 : tibias inclinés vers l'avant, genoux un peu devant la barre, barre au contact du tibia (x ≈ 333) et au-dessus du milieu du pied (pied de 300 à 357). Le disque est posé au sol. Les hanches sont environ 30 px (13 cm) plus hautes que les genoux, l'épaule à l'aplomb de la barre, les bras verticaux.\n- Étape 1 : la barre est contre le haut des cuisses, sur l'avant-pied et talon décollé, avec les épaules derrière la barre. La barre est environ 7 cm devant la base des orteils, ce qui est acceptable pour une image en mouvement.\n- Étape 2, défaut mineur relevé dans le SVG : le centre de la barre (moyeu en (332,7 ; 193,5) px) est environ 20 px sous le centre de la main (328,4 ; 173,7). Il reste un espace d'environ 3 cm entre la sphère de la main et le manchon, et le moyeu est caché par le bras proche. À 640 px, cela ne se voit pas. On lit un rack avant, avec coudes hauts (bras à 84° de la verticale), cuisses au-dessus de l'horizontale, talons au sol et barre au-dessus du milieu du pied.\n- Étape 3 : la main et la barre se touchent (tangentes). La barre est environ 13 cm sous le bas de la tête.\n- Autres défauts mineurs : l'étape 1 est chargée (deux disques, deux paires de jambes). La vignette, une réception partielle en rack avant, ressemble beaucoup à une vignette de squat avant (front_squat existe au catalogue) ; le nom de l'exercice lève l'ambiguïté. Comme l'a noté R1, le libellé du contrôle « dos stable : hanches… » ne mesure que les épaules par rapport à la barre."
+  },
+  {
+   "id": "squat_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict.\n- Étape 2 : hanches environ 24 px sous les genoux, talons au sol, buste à environ 24°, dos sans bascule visible. Genou légèrement devant la pointe du pied, barre au-dessus du milieu du pied (x ≈ 334, pied de 302 à 360), coudes hauts.\n- Étape 2, défaut mineur relevé dans le SVG : le moyeu (334 ; 293) est environ 22 px sous le centre de la main (331 ; 271), soit un espace d'environ 3,7 cm, et il est caché par le bras proche. La barre est environ 18 cm sous le bas de la tête, contre environ 13 cm à l'étape debout, en partie parce que la tête est relevée (cou à −20°). Le haut du disque arrive au menton. La barre est donc un peu basse, au niveau du haut du bras plutôt que sur le « plateau » des deltoïdes. À 640 px, cela se lit quand même comme une barre sur l'avant des épaules, sans enseigner de réception sur la poitrine.\n- Fantôme de l'étape 2 : son disque, à hauteur des hanches debout, est au-dessus de la barre reçue. C'est juste pour un épaulé en flexion, puisqu'on passe sous la barre.\n- Étape 3 : aucun fantôme (ghosts[3] = 4, la pose même de la figure). L'image ne trace pas le redressement, mais elle n'est pas fausse.\n- Vignette : un squat profond en rack avant, presque indiscernable d'une vignette de squat avant (front_squat existe au catalogue). À cette taille, la pièce pâle de la hanche peut se lire comme une main posée sur la cuisse, alors que les deux mains sont visibles au rack. Ces deux points sont mineurs."
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "id": "kb_clean",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "kettlebell",
+   "at": "near_hand",
+   "pendulum": true,
+   "onFloor": [
+    3
+   ],
+   "inFront": [
+    2
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 52,
+   "neck": -10,
+   "near": {
+    "hip": 80,
+    "knee": 36,
+    "ankle": 8,
+    "shoulder": 14,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 80,
+    "knee": 36,
+    "ankle": 8,
+    "shoulder": 45,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": -25,
+    "elbow": 90,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 5,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 30,
+    "elbow": 150,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 5,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 72,
+   "neck": -18,
+   "near": {
+    "hip": 124,
+    "knee": 70,
+    "ankle": 14,
+    "shoulder": 72,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 124,
+    "knee": 70,
+    "ankle": 14,
+    "shoulder": 25,
+    "elbow": 35,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": false
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 2,
+ "noteFr": "Départ : une main en prise, hanches reculées, la kettlebell ramenée entre les jambes ; le bras libre pend. Geste : hanches et genoux tendus, coude plié gardé près du buste, la cloche monte devant les hanches, près du corps. Réception : rack à une main, coude bas près des côtes, avant-bras vertical, poignet droit, la cloche posée contre l'avant-bras et la poitrine. Retour : charnière, la kettlebell reposée au sol juste devant les pieds.",
+ "checks": [
+  {
+   "cueFr": "Charnière de hanche préparée : hanches plus hautes que les genoux",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "min": 100,
+   "frames": [
+    0,
+    3
+   ]
+  },
+  {
+   "cueFr": "Charge entre les jambes : la cloche passe sous les hanches, derrière les genoux",
+   "kind": "over",
+   "subject": "kettlebell",
+   "reference": "near_knee",
+   "signed": true,
+   "max": -40,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Charge entre les jambes : la cloche passe sous les hanches, derrière les genoux",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "kettlebell",
+   "min": 60,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Étendre les hanches : hanches tendues, buste droit",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -3,
+   "max": 5,
+   "frames": [
+    1,
+    2
+   ]
+  },
+  {
+   "cueFr": "Étendre les hanches : hanches tendues, buste droit",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3,
+   "frames": [
+    1,
+    2
+   ]
+  },
+  {
+   "cueFr": "Garder le coude proche : bras le long du buste",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 32,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Garder le coude proche : la cloche monte près du corps",
+   "kind": "contact",
+   "subject": "kettlebell",
+   "reference": "corps",
+   "min": 0,
+   "max": 60,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Recevoir au front rack, coude près du corps : coude bas, bras près du buste",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 40,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Recevoir au front rack : avant-bras vertical sous la cloche",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "max": 10,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Recevoir au front rack : la cloche posée contre la poitrine (sur la face externe de l'avant-bras, elle déborde de profil sur la poitrine)",
+   "kind": "contact",
+   "subject": "kettlebell",
+   "reference": "tronc",
+   "min": -45,
+   "max": 0,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "La position reste contrôlée : le poids au-dessus du milieu du pied",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "signed": true,
+   "min": -30,
+   "max": 30,
+   "frames": [
+    2,
+    3
+   ]
+  },
+  {
+   "cueFr": "Reposer avec contrôle : la kettlebell au sol juste devant les pieds",
+   "kind": "over",
+   "subject": "kettlebell",
+   "reference": "near_toe",
+   "signed": true,
+   "min": 0,
+   "max": 60,
+   "frames": [
+    3
+   ]
+  }
+ ],
+ "family": "family/kb_one_arm",
+ "ghost": "flat"
+}

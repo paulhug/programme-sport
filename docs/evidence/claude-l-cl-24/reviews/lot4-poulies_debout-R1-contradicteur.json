@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "low_row",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 0 : assis sur un banc séparé, pieds à plat au sol, genoux à 90°, buste vertical, bras allongés à environ 20° sous l'horizontale. La poulie est devant, à hauteur des mains (459,222 px), et le câble descend d'environ 4°. Étape 1 : sur la ligne y=220, le centre de la barre (x≈209,5) se trouve environ 2,5 px derrière l'avant du ventre (x=212, mesuré à l'étape 0) ; son cercle mord donc d'environ 8 px sur la silhouette. Je le lis comme un contact barre-ventre, pas comme une barre qui traverse le corps. La main est 152 unités au-dessus de la hanche, soit environ 47 % du tronc (TRUNK=286) sous l'épaule : bas du sternum ou bas des côtes, conforme. Le coude passe environ 20-25 px derrière la ligne du dos (x≈151). Le câble reste horizontal au geste. L'avant-bras monte de 11 à 18° (géométriquement inévitable, puisque l'épaule n'est en extension que de 25°). Défauts mineurs confirmés : la pile reste strictement identique (diff nulle) ; le fantôme de l'étape 2 se réduit à un triangle pâle derrière le dos et à une bosse de 2-3 px devant le ventre (1194 px modifiés), donc le retour se lit comme une copie de l'étape 0 ; pas de cale-pieds ; la colonne est très courte (sommet environ 80 cm), une stylisation ; « épaules loin des oreilles » n'est pas contrôlé, mais l'épaule ne monte pas. Rien de faux n'est enseigné. Zooms : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review4/zoom-contra-poulies_debout-R1/lr_s1_90_110.png, lr_diff02.png."
+  },
+  {
+   "id": "straight_pulldown",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 0 : bras à environ 37° au-dessus de l'horizontale. La ligne épaule-poulie fait environ 47° et le câble main-poulie environ 61° : l'écart bras/câble atteint 20-24° et forme un coude visible à la main. C'est un défaut de placement, mais le geste enseigné (bras presque tendus, levés vers la poulie haute) n'est pas faux. Le bras proche passe devant le menton, ce qui est géométriquement cohérent de profil. Les pieds sont à plat (vérifié au zoom). Le bassin est en arrière des talons ; l'équilibre reste plausible même avec la traction du câble (estimation des moments autour des orteils, faite de mon côté, à peu près à l'équilibre). Étape 1 : bras vertical, coude au même pli, barre à environ 18 px (environ 8 cm) devant l'avant de la cuisse (cuisse x≈235, barre x≈254-267), dans le tiers haut de la cuisse. Le câble passe à environ 43 px devant le visage et à environ 30 px devant la poitrine, sans les toucher. Étape 2 : fantôme du bras descendu lisible devant les cuisses. Le dos ne montre pas de cambrure excessive. Défauts mineurs : pile immobile (diff nulle) ; « sans cambrer » n'est contrôlé que par l'angle du buste ; la vignette (départ) est moins typique que la fin, mais elle reste distinctive. Zooms : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review4/zoom-contra-poulies_debout-R1/sp_s0_180_60.png, sp_s1_180_100.png."
+  },
+  {
+   "id": "triceps_pushdown",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 0 : bras vertical à environ 3°, coude sur le côté du tronc (x≈258, tronc entre 232 et 293), avant-bras environ 10° au-dessus de l'horizontale, barre devant le haut du ventre (x=320, environ 27 px devant le buste). Le câble, à environ 16° de la verticale, passe à environ 58 px devant le visage. Étape 1 : seul le coude s'ouvre. Bras et buste sont identiques au pixel près hors avant-bras (seules la zone de l'avant-bras et le câble changent). La barre est à 8-15 px devant l'avant de la cuisse (x=256), dans le quart haut de la cuisse. Le câble, à environ 21° de la verticale, passe à environ 26-28 px devant la poitrine, sans la toucher. Étape 2 : fantôme de l'avant-bras tendu lisible. Défauts mineurs : pile immobile (diff nulle) ; câble fixé au centre de la sphère de poulie ; poulie environ 25 cm devant les mains, donc câble un peu oblique (un pushdown se fait souvent câble presque vertical) ; la vignette montre la fin, bras tendus, et se distingue d'une fin de tirage bras tendus surtout par le buste plus droit et le surlignage des triceps. « Sans écarter les coudes » ne peut pas se voir de profil, et l'image ne le contredit pas. Zooms : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review4/zoom-contra-poulies_debout-R1/tp_s0_200_100.png, tp_s1_200_100.png."
+  }
+ ]
+}

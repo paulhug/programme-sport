@@ -9,34 +9,31 @@
      "step": 0,
      "ok": true,
      "issues": [
-      "Rien de faux. Assis sur l'assise, fesses et arrière des cuisses posés dessus (contact vu au zoom), cuisses horizontales, genoux à 90°, tibias verticaux, pieds à plat au sol. Buste vertical. Bras presque tendus, environ 20° sous l'horizontale, dirigés vers la poulie posée à hauteur du bas des côtes. Le câble part du centre de la poignée (barre vue en bout) et arrive au centre de la roue, au bout du bras de la colonne. Il ne passe ni par les genoux ni par les cuisses.",
-      "Remarque : la main est un moignon arrondi autour de la poignée ; on ne lit pas l'orientation de la prise. C'est la convention de la barre vue en bout."
+      "Conforme : assis sur un banc face à la colonne, buste vertical, cuisses posées sur l'assise, genoux à 90°, tibias verticaux, pieds à plat au sol (le pied touche le sol, avec son ombre).",
+      "Bras allongés vers la poulie. Le poing est fermé sur la poignée (vue en bout). Le câble va à l'horizontale de la main à la poulie, au bout d'une potence courte ; la pile de poids est posée au sol. Rien ne flotte, rien ne traverse le corps.",
+      "Détail sans gravité : le bras descend d'environ 20° sous l'horizontale alors que le câble est horizontal. La station est un montant court (environ 80 cm) sans cale-pieds : c'est une variante plausible."
      ]
     },
     {
      "step": 1,
      "ok": true,
      "issues": [
-      "Rien de faux. Les coudes (135°) passent environ 25 px derrière la ligne du dos. L'avant-bras est presque horizontal le long du flanc et la poignée arrive contre l'avant de l'abdomen, au bas des côtes. Le câble est horizontal jusqu'à la roue. Buste, assise et pieds sont identiques à l'étape 0, les épaules restent basses, et le fantôme du départ est lisible."
+      "Conforme : poignée tirée au contact du ventre, à hauteur du bas des côtes. Le coude recule derrière la ligne du dos, le buste reste vertical, l'assise et les pieds ne changent pas. Le fantôme des bras tendus est lisible.",
+      "Défaut mineur : l'avant-bras remonte d'environ 20° vers la main (coude environ 27 px plus bas que la poignée) alors que le câble reste horizontal. L'alignement main-coude-câble est imparfait, mais l'image n'enseigne pas de faute.",
+      "Épaules basses : la consigne « épaules loin des oreilles » est respectée à l'image."
      ]
     },
     {
      "step": 2,
      "ok": true,
      "issues": [
-      "Défaut mineur de lisibilité : le fantôme du geste (étape 1) est presque entièrement caché derrière le corps. On n'en voit qu'une bosse pâle derrière le dos, vers x 120–150, y 200–250 : l'avant-bras et la poignée du fantôme disparaissent derrière le flanc. On peut prendre ce reste pour un dossier ou une ombre. La pose est identique à l'étape 0, ce qui est juste pour un retour."
-     ]
-    },
-    {
-     "step": -1,
-     "ok": true,
-     "issues": [
-      "La vignette montre le geste : coude derrière le dos, poignée au bas des côtes, câble horizontal. Elle est lisible et distinctive à 320 px."
+      "L'image de départ est correcte.",
+      "Lisibilité faible : le fantôme du geste est presque entièrement caché derrière le corps. Il n'en reste qu'une tache pâle derrière le dos, et l'image se distingue à peine de l'étape 0."
      ]
     }
    ],
-   "checks": "Oui. Buste −5..5 (0 aux deux images), coude ≤15 au départ, épaule −55..−15 au geste (−25 : sur l'image, le coude est bien derrière le dos), main 125..175 au-dessus de la hanche et 35..90 devant elle : chaque contrôle dit bien sa consigne. La consigne de la fiche « épaules loin des oreilles » n'a pas de contrôle déclaré, mais elle est respectée sur l'image.",
-   "summary": "Tirage assis juste : appuis, buste immobile, bras tendus vers une poulie à hauteur des côtes, puis coudes derrière le dos et poignée au bas des côtes avec un câble horizontal, sans collision. Seul défaut : au retour, le fantôme du geste est presque entièrement caché derrière le corps, d'où MINOR."
+   "checks": "Oui dans l'ensemble : buste -5..5°, coude ≤15° au départ, épaule -55..-15° pour les coudes en arrière, main au bas des côtes et contre le ventre (vérifié à l'œil). Réserve : la plage du buste admet un écart de 10° entre les deux images alors que le libellé dit « même inclinaison ». La consigne « épaules loin des oreilles » n'a pas de contrôle, mais l'image la respecte.",
+   "summary": "Tirage horizontal juste : appuis réels, buste immobile, poignée au bas des côtes, coude derrière le dos, câble horizontal. Défauts mineurs : à l'étape 1, l'avant-bras s'écarte d'environ 20° de l'axe du câble ; le retour est presque indiscernable du départ (fantôme caché). La vignette, qui montre le geste tiré, distingue bien l'exercice."
   },
   {
    "id": "straight_pulldown",
@@ -46,71 +43,61 @@
      "step": 0,
      "ok": true,
      "issues": [
-      "Geste juste : debout face à la colonne, buste incliné d'environ 25°, hanches en arrière, genoux souples (environ 20°), deux pieds à plat au sol. Les bras sont presque tendus, avec un léger pli, et levés environ 36° au-dessus de l'horizontale. Le câble va du centre de la poignée à la roue au bout du bras, en haut de la colonne. Le centre de masse est plausible au-dessus du milieu du pied.",
-      "Défaut mineur de lisibilité : le bras proche passe devant le menton et le bas du visage, qui sont masqués. La tête semble posée sur le bras. La projection de profil est exacte, mais la tête se lit mal.",
-      "Remarque : le bras (environ 36°) n'est pas dans l'axe du câble (environ 61°), ce qui fait un angle d'environ 25° à la poignée. Ce n'est pas faux, mais « bras allongés vers la poulie » serait plus évident avec un bras un peu plus levé."
+      "Conforme : charnière de hanche (buste à 25°), hanches au-dessus des talons, genoux souples, pieds à plat au sol.",
+      "Bras presque tendus, mains au-dessus des épaules. La poignée est tenue, le câble est rectiligne jusqu'à la poulie haute et ne touche pas le corps.",
+      "Le bras passe devant le menton : c'est anatomiquement juste pour cette élévation du bras avec le buste penché. Dos neutre, sans cambrure."
      ]
     },
     {
      "step": 1,
      "ok": true,
      "issues": [
-      "Rien de faux. Le bras est ramené par l'épaule jusqu'à la quasi-verticale, avec le même pli du coude. La poignée arrive devant le haut ou le milieu des cuisses, environ 60 px au-dessus du genou et environ 25 px devant la cuisse. La distance entre l'épaule et la main est constante (environ 125 px). Le buste et les jambes sont identiques. Le câble passe environ 30 px devant la poitrine et le visage. Le fantôme du départ est lisible."
+      "Conforme : le geste vient des épaules seules, les coudes gardent le même léger pli, la barre arrive devant les cuisses. Buste, jambes et pieds identiques ; fantôme lisible.",
+      "Le câble passe environ 25 px devant la poitrine : pas de traversée.",
+      "Détail : la barre s'arrête à environ 10-12 cm devant les cuisses, ce qui reste compatible avec « vers les cuisses »."
      ]
     },
     {
      "step": 2,
      "ok": true,
      "issues": [
-      "Rien de faux. On retrouve la pose de départ, et le fantôme du geste (avant-bras et poignée pâles devant les cuisses) est visible. Le défaut bras/menton de l'étape 0 est répété."
-     ]
-    },
-    {
-     "step": -1,
-     "ok": true,
-     "issues": [
-      "La vignette (départ, thumb 0) distingue bien l'exercice de l'extension triceps. À 320 px, le bras proche masque le menton et la tête paraît posée sur le bras. Lisibilité réduite, sans rien de faux."
+      "L'image de départ est correcte ; le fantôme de l'avant-bras devant la cuisse est lisible."
      ]
     }
    ],
-   "checks": "Globalement oui. Coude 5..25, genoux 10..30, mains au-dessus des épaules au départ, barre à hauteur des cuisses et devant elles, centre de masse au-dessus du milieu du pied : ces contrôles disent bien leur consigne. Imprécis : « même légère inclinaison du buste… sans cambrer ». La plage 18..32 n'impose pas l'égalité entre les deux images, même si les valeurs sont identiques (25), et un angle de tronc ne mesure pas la cambrure lombaire. L'image, elle, ne montre pas de cambrure.",
-   "summary": "Tirage bras tendus juste : charnière de hanche stable, genoux souples, appuis réels, bras qui pivotent à l'épaule sans changer le pli du coude, barre ramenée devant les cuisses, câble sans collision. Défauts mineurs : le bras proche masque le menton (départ, retour, vignette) et le bras de départ est un peu plus bas que l'axe du câble."
+   "checks": "Oui : coude 5-25°, buste 18-32°, genou 10-30°, mains au-dessus des épaules au départ, barre à hauteur des cuisses et devant elles, centre de masse au-dessus du milieu du pied. Réserve : « même inclinaison » et « même léger pli aux deux images » sont codés comme des plages par image ; les valeurs livrées sont toutefois identiques (25° et 12°).",
+   "summary": "Figure juste et lisible, sans défaut d'image notable. MINOR seulement pour l'arrêt de la barre un peu devant les cuisses et pour les contrôles « même... » codés en plages. La vignette (départ, déclarée) distingue bien l'exercice."
   },
   {
    "id": "triceps_pushdown",
-   "verdict": "CORRECT",
+   "verdict": "MINOR",
    "steps": [
     {
      "step": 0,
      "ok": true,
      "issues": [
-      "Rien à reprocher. Debout face à la colonne, buste à peine incliné (environ 12°), genoux souples, pieds à plat au sol. Le bras est vertical le long du flanc, coude au buste au niveau de la taille. L'avant-bras est fléchi à environ 100° et le poignet est dans l'axe. La poignée est devant le bas de la poitrine. Le câble monte presque verticalement jusqu'à la roue de la poulie haute, sans toucher le visage."
+      "Conforme : buste à 12°, genoux souples, pieds au sol. Le bras est vertical le long du flanc, le coude à la taille, l'avant-bras fléchi un peu au-dessus de l'horizontale, le poignet dans l'axe. La poignée est tenue devant le bas de la poitrine.",
+      "Le câble est quasi vertical jusqu'à la poulie haute, sans toucher le corps ; la pile est au sol."
      ]
     },
     {
      "step": 1,
      "ok": true,
      "issues": [
-      "Rien à reprocher. Le coude est tendu et reste au même endroit (≈264,224) : le geste tourne autour du coude, sans bouger l'épaule ni le buste. La poignée arrive devant le haut des cuisses, environ 12 px devant, sans s'y enfoncer. Le câble passe environ 20 px devant la poitrine. Le fantôme du départ est lisible."
+      "Conforme : seul le coude bouge. Le bras garde son angle, l'avant-bras est tendu et la poignée arrive devant le haut des cuisses. Buste et jambes identiques, donc pas d'appui du buste. Fantôme lisible.",
+      "Le câble passe environ 24 px devant la poitrine : pas de traversée."
      ]
     },
     {
      "step": 2,
      "ok": true,
      "issues": [
-      "Rien à reprocher. Retour à la pose de départ, avec le fantôme du geste (avant-bras tendu) bien visible."
-     ]
-    },
-    {
-     "step": -1,
-     "ok": true,
-     "issues": [
-      "La vignette montre la fin du geste : buste droit, coudes tendus, poignée devant les cuisses, triceps surligné. Elle se lit et se distingue de celle du tirage bras tendus."
+      "L'image de départ est correcte ; le fantôme de l'avant-bras tendu est visible."
      ]
     }
    ],
-   "checks": "Oui. Bras vertical ≤12° (valeur 3), épaule 10..20 (15 aux deux images), buste 6..18, coude 85..115 au départ et ≤12 au geste, poignet −10..10, barre devant le haut des cuisses : chaque contrôle dit bien sa consigne. « Même angle aux deux images » est contrôlé par une plage et non par une égalité, mais les valeurs livrées sont identiques.",
-   "summary": "Extension triceps juste : coude collé au flanc et immobile, seul le coude travaille, buste stable, appuis réels, poignée et câble cohérents avec la poulie haute, sans collision. Rien à reprocher."
+   "checks": "Oui : bras vertical ≤12°, épaule 10-20°, buste 6-18°, coude 85-115° puis ≤12°, poignet ±10°, barre devant le haut des cuisses. Réserve : « même angle » et « même inclinaison » sont codés en plages ; les valeurs livrées sont identiques. « Sans écarter les coudes » se joue hors du plan du profil.",
+   "summary": "Extension des triceps juste : coude fixe au flanc, seul l'avant-bras pivote, buste et appuis immobiles. Défaut mineur : la vignette (étape 1) montre des bras tendus sans le coude fléchi qui caractérise l'exercice ; à petite taille, elle ressemble à la fin d'un tirage bras tendus. Les contrôles « même... » sont codés en plages."
   }
  ]
 }

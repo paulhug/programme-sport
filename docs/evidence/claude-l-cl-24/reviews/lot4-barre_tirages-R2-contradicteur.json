@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "bar_rdl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Mesures prises dans les SVG (disque de 104 px, soit 45 cm). Étape 0 : barre en (303,262), au tiers haut des cuisses, au contact du devant de la cuisse (contrôle 2,4). Buste à 0°, genou à 16° (flexion visible mais faible, conforme à « genoux souples »). Étape 1 : barre en (301,360), juste sous le genou et contre le tibia vertical, à l'aplomb du milieu du pied (talon ≈ 272, orteils ≈ 332). Le bas du disque est à y = 412, soit ≈ 40 px (≈ 18 cm) au-dessus du sol : l'image n'enseigne pas qu'il faut toucher le sol. Dos plat, nuque dans l'axe. Le bras part vers l'arrière d'environ 15°, épaules devant la barre : c'est un placement juste, la barre est ramenée vers les jambes. Défauts de lisibilité sans rien de faux, déjà relevés par R2 et confirmés : les disques des fantômes ont un anneau et un moyeu, pas un aplat. À l'étape 1, on voit un cercle pâle derrière la poitrine ; à l'étape 2, deux disques semblent empilés à hauteur des tibias. Autre point mineur : à l'étape 2, le fantôme est la charnière (le « d'où l'on vient ») et non le départ, ce qui va avec « Revenir ». L'amplitude à l'étape 1 est assez profonde (buste à 74°, presque horizontal), mais le dos reste plat : rien de faux n'est montré."
+  },
+  {
+   "id": "power_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Mesures dans les SVG (disque de 100 px, soit 45 cm ; 1 px ≈ 0,45 cm). Étape 0 : disque posé au sol (bas à y = 454). Barre en (334,404), contre le tibia (contrôle 1,3), à l'aplomb du milieu du pied. Épaules environ 5 px devant la barre, hanches environ 25 px (≈ 11 cm) au-dessus des genoux, tibia incliné de 21° vers l'avant, genou à environ 8 cm devant la barre : c'est un départ d'épaulé plausible. Étape 1 : barre en (358,249), au haut des cuisses, à environ 14 px sous la hanche. Bras tendus, corps en extension légèrement en arrière. Cette image en mouvement montre bien sa phase. Le pied rigide se tient sur le bout des orteils (semelle à environ 31°, orteils non repliés). C'est anatomiquement approché mais lu comme « talons décollés ». Étape 2 : talons au sol (zoom du pied), cuisse à environ 38° sous l'horizontale (flexion partielle), barre en (333,193,5), à l'aplomb du milieu du pied. Réserve : la barre est au niveau de l'axe du bras horizontal, à environ 36 px devant le moignon de l'épaule, donc un peu basse et en avant par rapport à un vrai appui sur les deltoïdes. Le poing proche est environ 19 px (≈ 9 cm) au-dessus du centre de la barre. Ni l'un ni l'autre ne se voit : le moyeu est caché par le bras. Le rendu est identique à la convention de rack déjà validée pour le front squat du lot 1. Ce point de lisibilité ne rend pas l'image trompeuse. Étape 3 : debout, jambes tendues, rack (poing environ 11 px au-dessus de la barre), fantôme de la réception visible. Défauts mineurs, confirmés : disque du fantôme lisible comme un second disque aux étapes 1 et 2, pied caché sous le disque translucide à l'étape 0, plaque de hanche du gréement à l'allure de main à 320 px (rien de lisible à 96 px)."
+  },
+  {
+   "id": "squat_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Les étapes 0 et 1 sont communes à l'épaulé en puissance (mêmes mesures, mêmes réserves : pied rigide en pointe, disque fantôme, pied caché au départ). Étape 2 : squat complet, hanches environ 57 unités (≈ 11 cm) sous les genoux, buste à 24°, tibias à environ 36°, talons au sol (zoom du pied). Barre en (334,293), à l'aplomb du milieu du pied (pied ≈ 302-362), coudes devant (bras à 80° de la verticale). Le rack est identique à celui du front squat validé au lot 1 : la barre est un peu basse dans l'axe du bras, le moyeu est caché, le poing est au-dessus. C'est de la lisibilité, pas un faux. La plaque claire de la hanche, posée sur la cuisse, a l'allure d'une main à 640 et 320 px. Mais c'est un élément du gréement présent sur toutes les figures (le front squat validé l'a aussi), la main proche est visiblement à la barre, et à 96 px la plaque ne se lit plus : défaut mineur. Étape 3 : pas de fantôme visible, car la spec déclare ghosts[3] = 4, c'est-à-dire la même image que l'étape (probablement une faute pour 3). Le « se redresser » reste montré correctement : rien de faux. La vignette, sur la réception en squat, distingue bien l'exercice de l'épaulé en puissance."
+  }
+ ]
+}
