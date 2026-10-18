@@ -66,9 +66,16 @@ object OutdoorLocationDevice {
         return lines.subList(start,end).joinToString("\n")
     }
     fun serviceRunning()=ownServiceBlock()!=null
-    fun foregroundLocationService():Boolean {val d=ownServiceBlock() ?: return false;return d.contains("isForeground=true") && d.contains("foregroundServiceType=0x00000008")}
-    /** Active location requests registered by this package in the platform LocationManagerService. */
-    fun locationRequestsOfApp():List<String> = shell("dumpsys location").lines()
-        .filter {it.contains(context.packageName) && (it.contains("Request[") || it.contains("ProviderRequest") || it.contains("@+"))}
+    fun foregroundLocationService():Boolean {val d=ownServiceBlock() ?: return false;return d.contains("isForeground=true") && Regex("types=0*8\\b").containsMatchIn(d)}
+    /** Live listener registrations of this package (dumpsys location "listeners:" lines only, not the event log). */
+    fun locationRequestsOfApp():List<String> {
+        val live=Regex("^\\s+\\d+/"+Regex.escape(context.packageName)+"/[0-9A-Fa-f]+ Request\\[")
+        return shell("dumpsys location").lines().filter {live.containsMatchIn(it)}
+    }
+    /** Pushes fixes until the condition holds: fixes sent before the service registers are legitimately dropped by Android. */
+    fun feedUntil(label:String,timeoutMs:Long=90_000,condition:()->Boolean) {
+        val end=SystemClock.uptimeMillis()+timeoutMs
+        while(!condition()) {check(SystemClock.uptimeMillis()<end) {"Délai dépassé : $label"};push();SystemClock.sleep(2300)}
+    }
     fun clearRecordings() {recordings.deleteRecursively()}
 }

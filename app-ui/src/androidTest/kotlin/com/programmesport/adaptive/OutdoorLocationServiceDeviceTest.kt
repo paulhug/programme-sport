@@ -44,17 +44,18 @@ class OutdoorLocationServiceDeviceTest {
             assertTrue(D.notificationShown())
             val id=D.runtime.state.value.metadata!!.id
 
-            D.feed(6);D.waitUntil("positions au premier plan",30_000) {samples()>=4}
+            D.waitUntil("abonnement GPS du service",30_000) {D.locationRequestsOfApp().isNotEmpty()}
+            D.feedUntil("positions au premier plan") {samples()>=4}
             val foreground=samples()
 
             // Arrière-plan : l'Activity est arrêtée, le service de premier plan continue.
             D.shell("input keyevent KEYCODE_HOME");SystemClock.sleep(3000)
-            D.feed(6);D.waitUntil("positions en arrière-plan",30_000) {samples()>=foreground+4}
+            D.feedUntil("positions en arrière-plan") {samples()>=foreground+4}
             val background=samples()
 
             // Écran éteint (pas de Doze profond garanti dans la fenêtre du test).
             D.shell("input keyevent KEYCODE_SLEEP");SystemClock.sleep(3000)
-            D.feed(6);D.waitUntil("positions écran éteint",30_000) {samples()>=background+4}
+            D.feedUntil("positions écran éteint") {samples()>=background+4}
             val screenOff=samples()
             D.shell("input keyevent KEYCODE_WAKEUP");D.shell("wm dismiss-keyguard")
 
@@ -69,7 +70,7 @@ class OutdoorLocationServiceDeviceTest {
 
             OutdoorRecordingService.command(D.context,OutdoorRecordingService.RESUME)
             D.waitUntil("reprise") {phase()==OutdoorRecordingPhase.RECORDING}
-            D.feed(4);D.waitUntil("positions après reprise",30_000) {samples()>=screenOff+2}
+            D.feedUntil("positions après reprise") {samples()>=screenOff+2}
 
             OutdoorRecordingService.command(D.context,OutdoorRecordingService.STOP)
             D.waitUntil("fin") {phase()==OutdoorRecordingPhase.FINISHED}

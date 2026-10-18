@@ -34,7 +34,8 @@ class OutdoorProcessDeathDeviceTest {
         ActivityScenario.launch(MainActivity::class.java)
         OutdoorRecordingService.command(D.context,OutdoorRecordingService.START,OutdoorKind.HIKE,"SYNTHETIC mort processus")
         D.waitUntil("phase RECORDING") {D.runtime.state.value.phase==OutdoorRecordingPhase.RECORDING}
-        D.feed(5);D.waitUntil("positions",30_000) {D.runtime.state.value.samples>=3}
+        D.waitUntil("abonnement GPS du service",30_000) {D.locationRequestsOfApp().isNotEmpty()}
+        D.feedUntil("positions") {D.runtime.state.value.samples>=3}
         val id=D.runtime.state.value.metadata!!.id
         val tmp=File(marker.path+".tmp");tmp.writeText("${android.os.Process.myPid()} $id ${D.runtime.state.value.samples}");tmp.renameTo(marker)
         // Stay alive with the service, listener and Activity live until the host kills this PID.
