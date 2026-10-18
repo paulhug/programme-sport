@@ -53,6 +53,7 @@ import kotlinx.serialization.json.*
     var autoEnabled by remember { mutableStateOf(false) }
     var autoAnchor by remember { mutableStateOf<String?>(null) }
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
+    var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
     var resumeTick by remember { mutableIntStateOf(0) }
     var autoAttempt by remember { mutableIntStateOf(-1) }
@@ -126,7 +127,7 @@ import kotlinx.serialization.json.*
         }
         job=task;task.start()
     }
-    suspend fun showBackfill(launch: Boolean): HealthBackfillSlice? {
+    suspend fun showBackfill(launch: Boolean, phase: com.programmesport.experience.health.BackfillPhase = com.programmesport.experience.health.BackfillPhase.RECENT): HealthBackfillSlice? {
         val d=data ?: return null
         val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: run {
             backfillPhrase=null;backfillFrom=null;return null
@@ -138,8 +139,9 @@ import kotlinx.serialization.json.*
         val slice=d.prepareBackfill(
             com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,
             LocalDate.parse(saved.from),zone,anchor,archiveLast,true,null,launch,
-            "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}",
+            "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}", phase = phase,
         )
+        backfillFailures=slice.plan.cursor.failures.filter { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= LocalDate.now(zone).minusDays(2) }
         backfillPhrase=slice.plan.phraseFr
         backfillFrom=slice.from?.toString()
         return slice
@@ -164,13 +166,13 @@ import kotlinx.serialization.json.*
         activeRun=run
         completionMessage=if(run.partial)"Lecture partielle : ${run.records} enregistrements et ${run.pages} pages conservées. Consultez les tâches en échec ; aucune confirmation automatique."
             else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
-        if(automaticConfirmation && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(run.partial)) {
+        if(automaticConfirmation && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(run.partial) && requireNotNull(data).backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,run.request)) {
             val receipt=importer().confirm(run.id)
             val saved=SamsungImportChoice.decode(run.request)
             withContext(Dispatchers.IO) {
                 val store=requireNotNull(data)
-                store.setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
-                store.confirmBackfill(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT, LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}")
+                val covered=store.confirmBackfillRead(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT, run, LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}", ZoneId.of(saved.zone), automaticSlice = true)
+                if (covered && LocalDate.parse(saved.until) > LocalDate.now(ZoneId.of(saved.zone)) && run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true) store.setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
             }
             refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
         } else showBackfill(false)
@@ -179,21 +181,46 @@ import kotlinx.serialization.json.*
         val completed=importer().collect(id) { activeRun=it }
         finish(completed,auto)
     }
-    suspend fun launchAutomatic(ignoreQuiet: Boolean) {
+    suspend fun launchAutomatic(ignoreQuiet: Boolean, historyOnly: Boolean = false) {
         val d=requireNotNull(data)
-        refreshPending()
-        val stored=withContext(Dispatchers.IO) { d.setting("auto_last") }
-        val blocked=pendingIssue!=null || localIssue!=null || pendingState?.item!=null
-        val quiet=com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)
-        if(blocked || (!ignoreQuiet && quiet)) { showBackfill(false);return }
-        val slice=showBackfill(true) ?: return
-        val from=slice.from ?: return
-        val until=slice.untilExclusive ?: return
         val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return
         val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
+        val selection="${saved.zone}|${saved.families.sorted().joinToString(",")}|${saved.route}"
+        val stored=withContext(Dispatchers.IO) { d.setting("auto_last") }
+        if(!ignoreQuiet && com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)) { showBackfill(false);return }
         val anchor=com.programmesport.experience.health.HealthSync.automaticAnchor(stored).instant
-        val run=importer().begin(saved.copy(from=from.toString(),until=until.toString()),anchor)
-        activeRun=run;collect(run.id,true)
+        for(phase in if(historyOnly) listOf(com.programmesport.experience.health.BackfillPhase.HISTORY) else listOf(com.programmesport.experience.health.BackfillPhase.RECENT, com.programmesport.experience.health.BackfillPhase.HISTORY)) {
+            val slice=showBackfill(false,phase) ?: return
+            val from=slice.from ?: return
+            val until=slice.untilExclusive ?: return
+            val recent=saved.copy(from=from.toString(),until=until.toString(),automatic=true)
+            if(!d.backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,recent.json())) return
+            val pending=withContext(Dispatchers.IO) { d.pendingImports(HealthImportSource.SAMSUNG_DIRECT) }
+            val matching=pending.firstOrNull { it.run?.request?.let { request ->
+                val choice=(request["hcChoice"] as? JsonObject) ?: request
+                choice["automatic"]?.jsonPrimitive?.booleanOrNull == true && request["backfillSlice"]?.jsonPrimitive?.booleanOrNull == true && HealthRecentRead.sameSelection(request,recent.json()) && choice["from"]?.jsonPrimitive?.content==from.toString() && choice["until"]?.jsonPrimitive?.content==until.toString()
+            } == true }
+            if(phase == com.programmesport.experience.health.BackfillPhase.HISTORY && pending.isNotEmpty() && matching==null) return
+            if(phase == com.programmesport.experience.health.BackfillPhase.RECENT && pending.any { it.id != matching?.id && it.run?.let { run -> HealthRecentRead.allowed(run,recent.json()) } != true }) return
+            val launching=showBackfill(true,phase) ?: return
+            if(launching.from==null) return
+            try {
+                val id=matching?.id ?: importer().begin(recent, anchor, recentRefresh = phase == com.programmesport.experience.health.BackfillPhase.RECENT, backfillSlice = true).id
+                collect(id,true)
+                val completed=withContext(Dispatchers.IO) { d.run(id) }
+                if(completed?.status!=HealthImportStatus.CONFIRMED) {
+                    if(completed?.partial == true) d.failBackfill(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,selection,from,until,backfillFailureCode(completed))
+                    showBackfill(false)
+                    return
+                }
+            } catch(c: CancellationException) { throw c }
+            catch(t: Throwable) {
+                if(com.programmesport.ScreenFailures.fatal(t))throw t
+                val code=backfillFailureCode(t)
+                d.failBackfill(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,selection,from,until,code)
+                throw t
+            }
+        }
     }
     suspend fun initialize() {
         localIssue=null
@@ -306,6 +333,22 @@ import kotlinx.serialization.json.*
 
             Text(message,Modifier.testTag("samsung-data-status"))
             backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
+        backfillFailures.lastOrNull()?.let { failed ->
+            TextButton(enabled=!busy,onClick={ action {
+                val store=requireNotNull(data)
+                val encoded=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
+                val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
+                store.retryBackfill(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,"${saved.zone}|${saved.families.sorted().joinToString(",")}|${saved.route}",failed.from,failed.untilExclusive)
+                launchAutomatic(true,historyOnly=true)
+            } }) { Text("Réessayer cette période") }
+            TextButton(enabled=!busy,onClick={ action {
+                val store=requireNotNull(data)
+                val encoded=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
+                val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
+                withContext(Dispatchers.IO) { store.setting("auto_choice",saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString()) }
+                refresh()
+            } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
+        }
         localIssue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
         if(job!=null) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -427,13 +470,14 @@ import kotlinx.serialization.json.*
                     val saved=SamsungImportChoice.decode(run.request)
                     val receipt=importer().confirm(run.id)
                     withContext(Dispatchers.IO) {
-                        if(saved.automatic && !run.partial) {
-                            val store=requireNotNull(data)
-                            val cursor=com.programmesport.experience.health.HealthSync.decodeBackfill(store.setting(com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT)))
-                    if(cursor.pendingFrom?.toString()!=saved.from || cursor.pendingUntilExclusive?.toString()!=saved.until || store.setting("auto_choice")==null)
-                        store.setting("auto_choice",saved.json().toString())
-                            store.setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
-                            store.confirmBackfill(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT, LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}")
+                        val store=requireNotNull(data)
+                        if(saved.automatic && run.request["backfillSlice"]?.jsonPrimitive?.booleanOrNull != true)
+                            store.setting("auto_choice",saved.json().toString())
+                        if(!run.partial) {
+                                val covered=store.confirmBackfillRead(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT, run,
+                                LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.families.sorted().joinToString(",")}|${saved.route}",
+                                ZoneId.of(saved.zone), automaticSlice = false)
+                            if(covered && saved.automatic && LocalDate.parse(saved.until) > LocalDate.now(ZoneId.of(saved.zone)) && run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true) store.setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
                         }
                     }
                     refreshPending();form=false

@@ -1,0 +1,16 @@
+Exécution réelle, hors Gradle produit et hors Android :
+python3 tools/health-backfill-v2/verify-core.py --gradle-home /workspace/sport-toolchain/gradle-9.6.0 --java /workspace/work/integration-20261018/java17/bin/java --out /workspace/work/health-backfill-20261019/proof
+Code terminal : 0.
+Avant : 4 défauts reproduits sur extraction textuelle des méthodes du parent.
+Après : 26 méthodes HealthSyncTest via adaptateur portable + 8 BackfillLedgerChecks, réussies.
+Les fichiers *-COMPILATION.txt sont vides : le compilateur autonome n'a émis aucun diagnostic et a terminé avec succès. Ce ne sont pas des logs de build Android.
+Compilateur et stdlib de l'outillage Gradle installé : Kotlin 2.3.21 ; JDK 17.
+Aucune dépendance ou version du projet modifiée.
+
+Vérification syntaxique seule :
+javac -cp '/workspace/sport-toolchain/gradle-9.6.0/lib/*' -d /workspace/work/health-backfill-20261019 tools/health-backfill-v2/ParseKotlin.java
+java -cp '/workspace/work/health-backfill-20261019:/workspace/sport-toolchain/gradle-9.6.0/lib/*' ParseKotlin <fichiers .kt modifiés et ajoutés>
+Résultat : SYNTAXE.txt ; aucune résolution des types Android.
+
+Autres contrôles réellement exécutés : git diff --check ; conservation du nombre de tests HealthSync ; noms de réglages compatibles avec la regex existante ; intégrité du catalogue parent ; exclusion manifeste/chiffrement/illustrations/dépendances/moteurs Sport.
+Aucun test JUnit via Gradle, Robolectric, SDK réel, ART ou Galaxy exécuté pour cette livraison.

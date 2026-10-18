@@ -1,0 +1,4 @@
+AVANT 1 : à 16 h, la fenêtre récente confirmée à 9 h n'est plus proposée.
+AVANT 2 : l'ancienne couverture disjointe disparaît du curseur.
+AVANT 3 : une ancienne attente passe avant les derniers jours.
+AVANT 4 : la confirmation existante ne sait pas inscrire plusieurs années.

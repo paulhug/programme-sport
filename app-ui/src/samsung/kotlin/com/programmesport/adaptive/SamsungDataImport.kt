@@ -40,7 +40,7 @@ import kotlinx.serialization.json.*
             snapshot+changes
         }
     }
-    companion object { fun decode(value: JsonObject)=Json.decodeFromJsonElement(serializer(),value) }
+    companion object { fun decode(value: JsonObject)=Json.decodeFromJsonElement(serializer(),JsonObject(value.filterKeys { it != "backfillSlice" && it != "recentSnapshotOnly" })) }
 }
 
 internal class SamsungAssociatedGateway(private val transport: SamsungReadTransport, private val task: HealthImportTask, private val trace: SamsungReadTrace = SamsungReadTrace()): ArchiveGateway {
@@ -79,9 +79,9 @@ class SamsungDataImport(private val data: HealthDataStore, private val transport
     private fun gateway(task: HealthImportTask,id: String,trace: SamsungReadTrace): Pair<ArchiveGateway,String> = gatewayOverride?.invoke(task,id)
         ?: if(task.parent!=null) SamsungAssociatedGateway(transport,task,trace).let { it to it.stream }
         else SamsungReadPlan.decode(task.spec).reader(transport,id,trace)
-    suspend fun begin(choice: SamsungImportChoice, changedAfter: Instant? = null): HealthImportRun {
+    suspend fun begin(choice: SamsungImportChoice, changedAfter: Instant? = null, recentRefresh: Boolean = false, backfillSlice: Boolean = false): HealthImportRun {
         check(transport.granted(choice.permissions()).isNotEmpty()) { "SAMSUNG_PERMISSION_REQUIRED" }
-        return withContext(Dispatchers.IO) { data.begin(choice.json(),choice.tasks(changedAfter),source=HealthImportSource.SAMSUNG_DIRECT) }
+        return withContext(Dispatchers.IO) { data.begin(buildJsonObject { choice.json().forEach { (k,v) -> put(k,v) }; if (recentRefresh || backfillSlice) put("backfillSlice",true) },choice.tasks(changedAfter),source=HealthImportSource.SAMSUNG_DIRECT, recentRefresh=recentRefresh) }
     }
     suspend fun collect(id: String, progress: (HealthImportRun)->Unit = {}): HealthImportRun {
         withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
