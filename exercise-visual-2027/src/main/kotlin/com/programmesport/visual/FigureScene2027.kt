@@ -32,7 +32,7 @@ object FigureScene2027 {
 
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, exerciseId: String, nameFr: String, poses: List<Pose>,
               setting: SketchSetting, theme: AnatomyTheme, focus: Int, thumbnail: Boolean, wallX: Float?, descriptionTail: String,
-              world: AuthoredWorld = AuthoredWorld.EMPTY, machineSpec: AuthoredSpec? = null): ExerciseScene {
+              world: AuthoredWorld = AuthoredWorld.EMPTY, machineSpec: AuthoredSpec? = null, ghost: Int = 0): ExerciseScene {
         val palette = AnatomyPalette2027.of(theme)
         val colors = Equipment2027.colors(theme)
         val roles = if (thumbnail) setOf(MuscleRole.PRIMARY) else MuscleRole.entries.toSet()
@@ -55,7 +55,7 @@ object FigureScene2027 {
         // Cadre du corps seul, commun à toutes les étapes (placement de la loupe).
         val base = Triple(l, t, r)
         // Le matériel (atelier L-CL-24) entre dans le cadre : objets tenus de l'image montrée et du fantôme, supports.
-        val shownHeld = listOfNotNull(world.held.getOrNull(focus.coerceIn(poses.indices)), world.held.getOrNull(0).takeIf { !thumbnail && focus != 0 }).flatten()
+        val shownHeld = listOfNotNull(world.held.getOrNull(focus.coerceIn(poses.indices)), world.held.getOrNull(ghost).takeIf { !thumbnail && focus != ghost }).flatten()
         val gear = shownHeld.flatMap { EquipmentKit2027.extent(it) } + world.supports.flatMap { EquipmentKit2027.extent(it) } +
             (if (world.machine.isEmpty()) emptyList() else MachineKit2027.extent(world.machine, machineSpec!!))
         if (gear.isNotEmpty()) {
@@ -93,19 +93,20 @@ object FigureScene2027 {
         machineSpec?.let { MachineKit2027.draw(world.machine, it, focusIndex, front = false, c = colors, ops = ops) }
         fun heldOf(i: Int) = world.held.getOrElse(i) { emptyList() }
         // Un seul fantôme, la position de départ (comme les guides) : plusieurs superposés brouillaient le geste.
-        if (!thumbnail && focus != 0) {
+        // Fantôme : la position de départ, ou l'image que la spec désigne pour cette étape ([AuthoredSpec.ghosts]).
+        if (!thumbnail && focus != ghost) {
             val ghostAlpha = 0.34f
-            heldOf(0).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
+            heldOf(ghost).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
             if (world.ghost == "flat") {
                 // Aplat opaque de la teinte qu'aurait le fantôme translucide sur le fond : ses calques ne s'additionnent plus.
                 val flat = palette.skin.base.mix(palette.background, 1f - ghostAlpha)
-                mutableListOf<DrawOp>().also { painter.paint(poses.first(), emptyMap(), FigureStyle(ghost = true, fibers = false), it) }
+                mutableListOf<DrawOp>().also { painter.paint(poses[ghost], emptyMap(), FigureStyle(ghost = true, fibers = false), it) }
                     .forEach { op -> if (op is DrawOp.FillPath) ops += DrawOp.FillPath(op.path, Fill.Solid(flat), 1f, op.clip) }
-                heldOf(0).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
-            } else painter.paint(poses.first(), emptyMap(), FigureStyle(alpha = ghostAlpha, ghost = true, fibers = false), ops) {
-                heldOf(0).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
+                heldOf(ghost).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
+            } else painter.paint(poses[ghost], emptyMap(), FigureStyle(alpha = ghostAlpha, ghost = true, fibers = false), ops) {
+                heldOf(ghost).forEach { EquipmentKit2027.held(it, front = true, c = colors, alpha = ghostAlpha * 0.8f, ops = ops) }
             }
-            heldOf(0).forEach { EquipmentKit2027.over(it, colors, ghostAlpha * 0.8f, ops) }
+            heldOf(ghost).forEach { EquipmentKit2027.over(it, colors, ghostAlpha * 0.8f, ops) }
         }
         heldOf(focusIndex).forEach { EquipmentKit2027.held(it, front = false, c = colors, alpha = 1f, ops = ops) }
         painter.paint(focusPose, resolved, FigureStyle(fibers = !thumbnail, innerEdges = !thumbnail), ops) {

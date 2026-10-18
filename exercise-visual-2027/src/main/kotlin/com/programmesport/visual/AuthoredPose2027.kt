@@ -119,6 +119,12 @@ data class AuthoredSpec(
      * lisaient comme une jambe lancée en ciseaux (relecture du lot 1).
      */
     val ghost: String? = null,
+    /**
+     * Fantôme de chaque étape (indice d'image, aligné sur [sequence] ; null : le départ). Une étape qui dit deux temps
+     * (« incliner le buste puis se relever ») montre l'arrivée avec le premier temps en fantôme ; un retour peut montrer
+     * d'où il revient.
+     */
+    val ghosts: List<Int?>? = null,
 )
 
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */
@@ -308,6 +314,10 @@ object AuthoredPose2027 {
         spec.checks.forEach { ch -> if (ch.kind !in setOf("angle", "vertical", "over", "above", "gap", "contact")) add(PoseIssue(-1, "DECLARATION", "contrôle inconnu : ${ch.kind}", true)) }
         spec.grip?.let { if (it !in setOf("pronated", "supinated")) add(PoseIssue(-1, "DECLARATION", "prise inconnue : $it", true)) }
         spec.ghost?.let { if (it != "flat") add(PoseIssue(-1, "DECLARATION", "fantôme inconnu : $it", true)) }
+        spec.ghosts?.let { g ->
+            if (g.size != (spec.sequence?.size ?: spec.frames.size)) add(PoseIssue(-1, "DECLARATION", "fantômes : ${g.size} pour ${spec.sequence?.size ?: spec.frames.size} étapes", true))
+            g.filterNotNull().forEach { if (it !in spec.frames.indices) add(PoseIssue(-1, "DECLARATION", "fantôme vers une image absente ($it)", true)) }
+        }
         spec.thumb?.let { if (it !in 0 until (spec.sequence?.size ?: spec.frames.size)) add(PoseIssue(-1, "DECLARATION", "vignette vers une étape absente ($it)", true)) }
     }
 
@@ -629,7 +639,8 @@ object AuthoredPose2027 {
         val index = (figure.spec.sequence?.getOrNull(shown) ?: shown).coerceIn(figure.poses.indices)
         return FigureScene2027.scene(visual, painter, figure.spec.id, nameFr, figure.poses, setting, theme, index, thumbnail,
             figure.wallX?.let { it + 4f }, " Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.",
-            figure.world, figure.spec.takeIf { figure.world.machine.isNotEmpty() })
+            figure.world, figure.spec.takeIf { figure.world.machine.isNotEmpty() },
+            ghost = figure.spec.ghosts?.getOrNull(shown)?.coerceIn(figure.poses.indices) ?: 0)
     }
 }
 

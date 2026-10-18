@@ -139,6 +139,9 @@ mains à la barre ; à défaut, les pieds restent à ≈ 12 cm du sol au plus ba
 - `ghost: "flat"` (dans la spec) : fantôme du départ en aplat d'une seule teinte opaque. Translucide (par défaut), ses
   calques superposés s'additionnent sur les jambes (≈ 0,8 d'opacité) ; à employer dès que le corps se déplace et que
   les jambes du fantôme croisent celles de l'image (dips, tractions).
+- `ghosts` (dans la spec) : l'image en fantôme à chaque étape (alignée sur `sequence`, `null` : le départ). Une étape
+  qui dit deux temps (« incliner le buste puis se relever ») montre l'arrivée avec le premier temps en fantôme ; un
+  retour peut montrer d'où il revient. Absent, rien ne change.
 
 **Angles libres** (`free`, par exemple `"near.knee:-20..10"`) : l'outil les ajuste dans les limites humaines.
 - Coût : 100 par écart bloquant, plus l'excès au carré, plus 0,02 × l'écart à la valeur rédigée au carré. Il corrige
