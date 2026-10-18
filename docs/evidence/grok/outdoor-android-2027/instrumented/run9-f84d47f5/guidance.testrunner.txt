@@ -1,0 +1,8 @@
+10-18 20:53:00.345  7580  7604 I TestRunner: run started: 3 tests
+10-18 20:53:00.436  7580  7604 I TestRunner: started: declaredStagesAreSealedByTheDeviceKeystoreAndSurviveANewRuntime(com.programmesport.adaptive.OutdoorGuidanceDeviceTest)
+10-18 20:53:09.645  7580  7604 I TestRunner: finished: declaredStagesAreSealedByTheDeviceKeystoreAndSurviveANewRuntime(com.programmesport.adaptive.OutdoorGuidanceDeviceTest)
+10-18 20:53:09.672  7580  7604 I TestRunner: started: vibratePermissionIsGrantedAndTheScreenOffPathNeverThrows(com.programmesport.adaptive.OutdoorGuidanceDeviceTest)
+10-18 20:53:10.011  7580  7604 I TestRunner: finished: vibratePermissionIsGrantedAndTheScreenOffPathNeverThrows(com.programmesport.adaptive.OutdoorGuidanceDeviceTest)
+10-18 20:53:10.032  7580  7604 I TestRunner: started: frenchVoiceIsEitherReadyOrDeclaredUnavailable(com.programmesport.adaptive.OutdoorGuidanceDeviceTest)
+10-18 20:53:10.200  7580  7604 I TestRunner: finished: frenchVoiceIsEitherReadyOrDeclaredUnavailable(com.programmesport.adaptive.OutdoorGuidanceDeviceTest)
+10-18 20:53:10.223  7580  7604 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored

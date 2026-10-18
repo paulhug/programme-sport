@@ -1,0 +1,114 @@
+{
+ "generated": "2026-10-18T21:55:38.861620+02:00",
+ "serial": "emulator-5580",
+ "environment": {
+  "ro.build.version.sdk": "34",
+  "ro.build.version.release": "14",
+  "ro.build.fingerprint": "Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys",
+  "ro.product.cpu.abi": "x86_64",
+  "ro.kernel.qemu": "1",
+  "ro.hardware": "ranchu",
+  "ro.boot.qemu": "1",
+  "ro.product.model": "Android SDK built for x86_64",
+  "wm_size": "Physical size: 1080x2340",
+  "wm_density": "Physical density: 450",
+  "mem_total": "MemTotal:        3050212 kB",
+  "data_fs": "/dev/block/dm-38 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)",
+  "selinux": "Enforcing",
+  "animations": {
+   "window_animation_scale": "0",
+   "transition_animation_scale": "0",
+   "animator_duration_scale": "0"
+  },
+  "bluetooth_disabled_by_bench": true
+ },
+ "apks": {
+  "app-ui-debug.apk": "8de767140241609dc33722e709a826982dd0f53fc243db6ad7fc48499bfe0d34",
+  "app-ui-debug-androidTest.apk": "1660ade62c9430630fdb2cd1ec1148f9753277c12e30c517f4e81d5010201ee6"
+ },
+ "git_head": "318cb3eeacc795ffaacbeafee3f8141271193fba",
+ "results": [
+  {
+   "phase": "guidance",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+     "test": "declaredStagesAreSealedByTheDeviceKeystoreAndSurviveANewRuntime",
+     "status": "PASSED"
+    },
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+     "test": "vibratePermissionIsGrantedAndTheScreenOffPathNeverThrows",
+     "status": "PASSED"
+    },
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+     "test": "frenchVoiceIsEitherReadyOrDeclaredUnavailable",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 33.5
+  },
+  {
+   "phase": "guidance-service",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest",
+     "test": "guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 125.3
+  },
+  {
+   "phase": "service",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorLocationServiceDeviceTest",
+     "test": "duplicateStartWhileRecordingCreatesNoSecondRecording",
+     "status": "PASSED"
+    },
+    {
+     "class": "com.programmesport.adaptive.OutdoorLocationServiceDeviceTest",
+     "test": "recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 274.1
+  },
+  {
+   "phase": "death-kill-host",
+   "event": {
+    "phase": "death-kill",
+    "writer_pid": "10050",
+    "how": "kill",
+    "writer_pid_alive_after": false,
+    "service_after": false,
+    "writer_crash_reported": true
+   }
+  },
+  {
+   "phase": "death-kill-reader",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorProcessDeathDeviceTest",
+     "test": "reader",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 32.5
+  }
+ ]
+}

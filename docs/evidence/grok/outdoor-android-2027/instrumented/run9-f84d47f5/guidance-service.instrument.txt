@@ -1,0 +1,26 @@
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest:
+INSTRUMENTATION_STATUS: test=guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: grok_has_vibrator=true
+INSTRUMENTATION_STATUS: grok_vibrations=    createTime: 10-18 20:05:51.697, startTime: 10-18 20:05:51.739, endTime: 10-18 20:05:52.951, durationMs: 1254, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=1.0, frequencyHz=0.0, duration=300}, Step{amplitude=0.0, frequencyHz=0.0, duration=150}, Step{amplitude=1.0, frequencyHz=0.0, duration=300}, Step{amplitude=0.0, frequencyHz=0.0, duration=150}, Step{amplitude=1.0, frequencyHz=0.0, duration=300}], repeat=-1}}, originalEffect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=-1.0, frequencyHz=0.0, duration=300}, Step{amplitude=0.0, frequencyHz=0.0, duration=150}, Step{amplitude=-1.0, frequencyHz=0.0, duration=300}, Step{amplitude=0.0, frequencyHz=0.0, duration=150}, Step{amplitude=-1.0, frequencyHz=0.0, duration=300}], repeat=-1}}, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=NOTIFICATION Audio Usage= USAGE_UNKNOWN Flags=0, uid=10151, displayId=-1, opPkg=com.programmesport.adaptive.debug, reason=null} |     createTime: 10-18 20:06:36.869, startTime: 10-18 20:06:36.897, endTime: 10-18 20:06:36.898, durationMs: 29, status: cancelled_superseded, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=1.0, frequencyHz=0.0, duration=60}], repeat=-1}}, originalEffect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=-1.0, frequencyHz=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 109.897
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
