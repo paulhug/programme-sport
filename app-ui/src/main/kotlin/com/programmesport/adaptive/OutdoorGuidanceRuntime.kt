@@ -1,0 +1,155 @@
+package com.programmesport.adaptive
+
+import com.programmesport.RunningRoute
+import com.programmesport.nav.CourseCues
+import com.programmesport.nav.LiveGuidance
+import com.programmesport.outing.OutdoorFollow
+import com.programmesport.outing.OutdoorGuidanceUse
+import com.programmesport.outing.OutdoorKind
+import com.programmesport.outing.Roadbook
+import com.programmesport.outing.RoadbookFollow
+import com.programmesport.outing.RoadbookSheet
+import com.programmesport.privacy.ResumeSnapshotStore
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Ce que l'écran montre du guidage. Rien n'est calculé ici : tout vient d'[OutdoorFollow]. */
+data class OutdoorGuidanceView(
+    val active: Boolean = false,
+    val routeName: String? = null,
+    val announcing: Boolean = false,
+    val resumed: Boolean = false,
+    val update: LiveGuidance.Update? = null,
+    val lastCue: CourseCues.Cue? = null,
+    val quietFr: String? = null,
+    val sheet: RoadbookSheet.Sheet? = null,
+    val roadbook: RoadbookFollow.View? = null,
+    val message: String? = null,
+)
+
+/** Sortie des annonces : synthèse vocale et retour haptique. L'implémentation Android est [AndroidGuidanceOutput]. */
+interface GuidanceOutput {
+    fun speak(cue: CourseCues.Cue)
+    fun haptic(pattern: CourseCues.Haptic)
+    fun silence()
+}
+
+/**
+ * Guidage actif G52–G55 sur un tracé déjà reçu, pendant un enregistrement lancé volontairement.
+ * Aucune position propre : [onFix] reçoit la position déjà remise au journal par [OutdoorRecordingRuntime.accept].
+ * Aucun second journal : seul `resume.json` (distances, états, identifiants, sans coordonnées) est écrit,
+ * effacé à l'arrivée ou à l'arrêt du guidage, et purgé après 7 jours par [ResumeSnapshotStore].
+ */
+class OutdoorGuidanceRuntime(
+    resumeDir: File,
+    private val now: () -> Instant = Instant::now,
+    private val today: () -> LocalDate = { LocalDate.now() },
+) {
+    private val store = ResumeSnapshotStore(resumeDir.also { it.mkdirs() }, now)
+    private var follow: OutdoorFollow? = null
+    private var route: RunningRoute? = null
+    private var book: Roadbook? = null
+    private var lastSavedMs = 0L
+    @Volatile var output: GuidanceOutput? = null
+    private val mutable = MutableStateFlow(OutdoorGuidanceView())
+    val state: StateFlow<OutdoorGuidanceView> = mutable.asStateFlow()
+
+    /** Purge des instantanés expirés (7 jours). Les activités enregistrées ne sont jamais touchées. */
+    @Synchronized fun purgeExpired() { store.load() }
+
+    /**
+     * Lance le guidage sur [route]. Reprend l'instantané s'il porte la même clé de tracé, sinon part de zéro.
+     * Rend false si le tracé ne peut pas être suivi (pas de géométrie).
+     */
+    @Synchronized fun open(route: RunningRoute, kind: OutdoorKind, roadbook: Roadbook? = null, announce: Boolean = true): Boolean {
+        if (route.points.size < 2) { fail("Ce tracé n’a pas de géométrie suivable."); return false }
+        val b = roadbook ?: book?.takeIf { this.route?.id == route.id } ?: OutdoorGuidanceUse.roadbook(route, kind)
+        val sheet = OutdoorGuidanceUse.roadbookSheet(route, b, today())
+        val saved = store.load()?.takeIf { it.routeKey == sheet.routeKey }
+        val resumed = saved?.let { OutdoorGuidanceUse.follow(route, sheet, it, store.loadCues(), store.loadRoadbook()) }
+        val f = resumed ?: OutdoorGuidanceUse.follow(route, sheet) ?: run { fail("Le roadbook ne correspond pas à ce tracé."); return false }
+        if (resumed == null) { store.clear(); if (announce) f.startAnnouncements() }
+        follow = f; this.route = route; book = b
+        mutable.value = OutdoorGuidanceView(true, route.name, resumed?.cues?.snapshot()?.let { it.started && !it.stopped } ?: announce,
+            resumed != null, null, null, null, sheet, null)
+        save(force = true)
+        return true
+    }
+
+    /** Même position que celle du journal. N'écrit aucun échantillon. */
+    @Synchronized fun onFix(lat: Double, lon: Double, timeMs: Long, accuracyM: Double?) {
+        val f = follow ?: return
+        val tick = f.onFix(lat, lon, timeMs, accuracyM)
+        val cue = tick.hearing.cues.firstOrNull()
+        if (cue != null) say(cue)
+        mutable.value = mutable.value.copy(update = tick.update, lastCue = cue ?: mutable.value.lastCue,
+            quietFr = tick.hearing.quietFr, roadbook = tick.roadbook, message = null)
+        if (tick.update.state == LiveGuidance.State.FINISHED) { close(arrived = true); return }
+        save(force = cue != null)
+    }
+
+    /** Pause de l'enregistrement : le curseur ne compte pas le temps arrêté. */
+    @Synchronized fun hold() { follow?.holdGuidance() ?: return; save(force = true) }
+
+    /** Coupe les annonces vocales et haptiques ; le guidage visuel continue. */
+    @Synchronized fun stopAnnouncements() {
+        val f = follow ?: return
+        f.stopAnnouncements().cues.firstOrNull()?.let { mutable.value = mutable.value.copy(lastCue = it) }
+        output?.silence()
+        mutable.value = mutable.value.copy(announcing = false)
+        save(force = true)
+    }
+
+    /** Déclare ou modifie un point du roadbook sur le tracé suivi. Les confirmations dont le point a bougé sont perdues. */
+    @Synchronized fun declare(point: Roadbook.Point): Boolean {
+        val f = follow ?: return false; val r = route ?: return false; val b = book ?: return false
+        val next = runCatching { if (b.points.any { it.id == point.id }) b.replace(point) else b.declare(point) }
+            .getOrElse { fail(it.message ?: "Point refusé."); return false }
+        val sheet = OutdoorGuidanceUse.roadbookSheet(r, next, today())
+        val view = f.replaceRoadbook(sheet)
+        book = next
+        mutable.value = mutable.value.copy(sheet = sheet, roadbook = view)
+        save(force = true)
+        return true
+    }
+
+    @Synchronized fun remove(pointId: String) {
+        val f = follow ?: return; val r = route ?: return; val b = book ?: return
+        val next = b.remove(pointId); val sheet = OutdoorGuidanceUse.roadbookSheet(r, next, today())
+        mutable.value = mutable.value.copy(sheet = sheet, roadbook = f.replaceRoadbook(sheet)); book = next
+        save(force = true)
+    }
+
+    /** Fin du guidage (arrivée, arrêt, fin de sortie) : l'instantané de reprise est effacé. */
+    @Synchronized fun close(arrived: Boolean = false) {
+        val f = follow ?: return
+        if (!arrived) f.stopAnnouncements()
+        follow = null
+        store.clear()
+        output?.silence()
+        mutable.value = mutable.value.copy(active = false, announcing = false,
+            message = if (arrived) "Arrivée : guidage terminé." else "Guidage arrêté.")
+    }
+
+    val roadbook: Roadbook? @Synchronized get() = book
+
+    private fun say(cue: CourseCues.Cue) {
+        val out = output ?: return
+        if (!mutable.value.announcing) return
+        if (CourseCues.Channel.SPEECH in cue.channels) out.speak(cue)
+        if (CourseCues.Channel.HAPTIC in cue.channels) cue.haptic?.let(out::haptic)
+    }
+
+    private fun save(force: Boolean) {
+        val f = follow ?: return
+        val at = now().toEpochMilli()
+        if (!force && at - lastSavedMs < 10_000) return
+        val s = f.snapshot(); store.save(s.guidance, s.cues, s.roadbook); lastSavedMs = at
+    }
+
+    private fun fail(message: String) { mutable.value = mutable.value.copy(message = message) }
+}

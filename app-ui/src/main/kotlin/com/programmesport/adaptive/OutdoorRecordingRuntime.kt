@@ -48,6 +48,8 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     private val historyMutable=MutableStateFlow<List<OutingMetadata>>(emptyList())
     val history=historyMutable.asStateFlow()
+    /** Guidage actif (G52–G55) ouvert par la personne sur le tracé suivi ; reçoit la même position, sans second GPS. */
+    @Volatile var guidance: OutdoorGuidanceRuntime?=null
     @Volatile var serviceAttached=false
         internal set
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) {lock.withLock {block()}}
@@ -82,10 +84,11 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         val current=session ?: return@io
         if(current.phase!=RecorderPhase.RECORDING) return@io
         current.accept(lat,lon,at,accuracy,elevation)
+        guidance?.onFix(lat,lon,at.toEpochMilli(),accuracy)
         mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
     }
     suspend fun pause() = io {
-        val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState()
+        val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState();guidance?.hold()
         marks+=OutingMark(OutingMarkKind.PAUSE,at.toEpochMilli(),current.summary().samples.size)
         mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED)
     }
@@ -121,7 +124,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             store.appendMark(meta.id,OutingMark(OutingMarkKind.INTERRUPT,at.toEpochMilli(),store.readJournal(meta.id).size))
         }
         val current=session ?: OutdoorUse.Session.restore(requireNotNull(store.loadRecording(meta.id)).copy(phase=RecorderPhase.PAUSED),store.readMarks(meta.id),meta.plannedM,store)
-        current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null
+        current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null;guidance?.close()
         mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED)
     }
     suspend fun publication(id: String): com.programmesport.OutdoorPublication = io {
