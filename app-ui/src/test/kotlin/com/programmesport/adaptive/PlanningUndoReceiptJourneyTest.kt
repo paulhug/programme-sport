@@ -66,7 +66,9 @@ class PlanningUndoReceiptJourneyTest {
     private fun openRow(key: String) {
         compose.onNodeWithTag("planning-row-$key").performScrollTo().performClick()
         compose.awaitOrDump("feuille du cours", 10_000) { compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty() }
+        compose.expandPlanningSheet(compose)
     }
+    private fun sheetAction(tag: String) { compose.onNodeWithTag(tag).assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose) }
 
     /** Une écriture = une révision de plus du même engagement, et rien d'autre dans le journal sportif. */
     private fun assertOneMoreRevision(before: List<Entry>, after: List<Entry>, id: String) {
@@ -82,7 +84,7 @@ class PlanningUndoReceiptJourneyTest {
         compose.onAllNodesWithText(undo).assertCountEquals(0)
 
         // 1. Ajouter : chaque mercredi 18:30, 1 h.
-        compose.onNodeWithTag("planning-add").performScrollTo().performClick()
+        compose.onNodeWithTag("planning-add").performScrollTo().performClick(); compose.expandPlanningSheet(compose)
         compose.onNodeWithTag("planning-form-name").assertIsDisplayed().performTextReplacement("SYNTHETIC club")
         compose.onNodeWithTag("planning-form-sport-swim").assertIsDisplayed().performClick()
         compose.onNodeWithTag("planning-form-day-3").assertIsDisplayed().performClick()
@@ -103,7 +105,7 @@ class PlanningUndoReceiptJourneyTest {
 
         // 2. Modifier (tous les cours) : 19:00.
         openRow(key)
-        compose.onNodeWithTag("planning-action-edit").performClick()
+        sheetAction("planning-action-edit")
         compose.onNodeWithTag("planning-form-time").assertIsDisplayed().performTextReplacement("19:00")
         compose.onNodeWithTag("planning-form-submit").assertIsDisplayed().performClick()
         settled(vm, "modification écrite")
@@ -114,7 +116,7 @@ class PlanningUndoReceiptJourneyTest {
 
         // 3. Déplacer ce jour-là : mercredi 4/11 → jeudi 5/11 à 20:00.
         openRow(key)
-        compose.onNodeWithTag("planning-action-move_day").performClick()
+        sheetAction("planning-action-move_day")
         compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("05/11/2026")
         compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
         compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
@@ -129,7 +131,7 @@ class PlanningUndoReceiptJourneyTest {
 
         // 4. Rétablir le jour déplacé, puis 5. l'annuler ce jour-là.
         openRow(key)
-        compose.onNodeWithTag("planning-action-restore_day").performClick()
+        sheetAction("planning-action-restore_day")
         settled(vm, "rétablissement écrit")
         val j4 = journal(vm)
         assertOneMoreRevision(j3, j4, id)
@@ -137,7 +139,7 @@ class PlanningUndoReceiptJourneyTest {
         assertReceiptAndUndo()
 
         openRow(key)
-        compose.onNodeWithTag("planning-action-cancel_day").performClick()
+        sheetAction("planning-action-cancel_day")
         settled(vm, "annulation du jour écrite")
         val j5 = journal(vm)
         assertOneMoreRevision(j4, j5, id)
@@ -169,7 +171,7 @@ class PlanningUndoReceiptJourneyTest {
 
     @Test fun undoOfAnAddEndsTheSameIdentityAndUndoDisappearsWhenTheJournalChangedElsewhere() {
         val vm = model()
-        compose.onNodeWithTag("planning-add").performScrollTo().performClick()
+        compose.onNodeWithTag("planning-add").performScrollTo().performClick(); compose.expandPlanningSheet(compose)
         compose.onNodeWithTag("planning-form-name").performTextReplacement("SYNTHETIC judo")
         compose.onNodeWithTag("planning-form-day-3").performClick()
         compose.onNodeWithTag("planning-form-time").performTextReplacement("18:30")
@@ -187,7 +189,7 @@ class PlanningUndoReceiptJourneyTest {
         compose.onAllNodesWithText(undo).assertCountEquals(0)
 
         // Nouvelle écriture depuis l'écran, puis changement du journal hors de l'écran : l'annulation ne s'applique plus.
-        compose.onNodeWithTag("planning-add").performScrollTo().performClick()
+        compose.onNodeWithTag("planning-add").performScrollTo().performClick(); compose.expandPlanningSheet(compose)
         compose.onNodeWithTag("planning-form-name").performTextReplacement("SYNTHETIC natation")
         compose.onNodeWithTag("planning-form-day-5").performClick()
         compose.onNodeWithTag("planning-form-time").performTextReplacement("07:00")
@@ -213,7 +215,7 @@ class PlanningUndoReceiptJourneyTest {
         settled(vm, "cours initial lu")
         val j0 = journal(vm)
         openRow("course-${course.id}-$wednesday")
-        compose.onNodeWithTag("planning-action-end").performClick()
+        sheetAction("planning-action-end")
         compose.onNodeWithTag("planning-end-confirm").assertIsDisplayed().performClick()
         compose.awaitOrDump("confirmation de l'arrêt", 10_000) { compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Arrêter").onLast().performClick()
