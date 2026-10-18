@@ -23,10 +23,10 @@ Régénérer : `IllustrationAudit2027Capture` (AUDIT_DIR), puis le registre (`to
 | Verdict sur la bêta 0.47 : trompeuse | 79 |
 | Verdict sur la bêta 0.47 : incorrecte | 76 |
 | Verdict sur la bêta 0.47 : invérifiable | 0 |
-| Montré désormais : AUTHORED | 141 |
+| Montré désormais : AUTHORED | 142 |
 | Montré désormais : GUIDE | 5 |
 | Montré désormais : LEGACY | 16 |
-| Montré désormais : NONE | 39 |
+| Montré désormais : NONE | 38 |
 | Verdict favorable non soumis au contradicteur | 0 |
 
 ## Exercice par exercice
@@ -150,7 +150,7 @@ Régénérer : `IllustrationAudit2027Capture` (AUDIT_DIR), puis le registre (`to
 | Élévations latérales avec haltères (`lateral_raise`) | planche d'origine | défauts mineurs | — | LEGACY |
 | Flexion des jambes assise (`leg_curl`) | planche d'origine | trompeuse | Départ : Le rouleau bas est posé sur le dessus des tibias (face antérieure) et non derrière les mollets, au-dessus des talons : c'est le placement d'une extension de jambes<br>Départ : Le rouleau est dessiné à cheval sur la jambe, comme s'il la traversait<br>Retour : Même défaut que le Départ : rouleau sur le dessus des tibias | AUTHORED |
 | Extension des jambes assise (`leg_extension`) | planche d'origine | trompeuse | Départ : Le rouleau est majoritairement derrière les mollets (il dépasse du côté postérieur de la jambe) et non devant le bas du tibia : c'est le placement d'un leg curl<br>Départ : Le rouleau est dessiné en travers de la jambe<br>Départ : Axe de rotation au genou et flexion à 90° : correct<br>Retour : Même défaut que le Départ : rouleau derrière les mollets | AUTHORED |
-| Presse à cuisses (`leg_press`) | planche d'origine | trompeuse | Départ : Genoux fléchis d'environ 38° seulement : la position basse « jusqu'à la limite où le bassin reste posé » est très sous-représentée, les jambes sont presque tendues<br>Départ : Plateau orienté de travers par rapport au rail<br>Geste : Le tibia s'allonge d'environ 47 % par rapport au Départ (≈0,24 → ≈0,36) et la cuisse raccourcit (≈0,35 → ≈0,31) : proportions incohérentes entre phases, l'extension est obtenue en étirant le segment<br>Geste : Le plateau se déplace surtout à l'horizontale, pas le long du rail à 45°<br>Geste : La flèche au genou pointe vers le corps au lieu d'indiquer la poussée du plateau | NONE |
+| Presse à cuisses (`leg_press`) | planche d'origine | trompeuse | Départ : Genoux fléchis d'environ 38° seulement : la position basse « jusqu'à la limite où le bassin reste posé » est très sous-représentée, les jambes sont presque tendues<br>Départ : Plateau orienté de travers par rapport au rail<br>Geste : Le tibia s'allonge d'environ 47 % par rapport au Départ (≈0,24 → ≈0,36) et la cuisse raccourcit (≈0,35 → ≈0,31) : proportions incohérentes entre phases, l'extension est obtenue en étirant le segment<br>Geste : Le plateau se déplace surtout à l'horizontale, pas le long du rail à 45°<br>Geste : La flèche au genou pointe vers le corps au lieu d'indiquer la poussée du plateau | AUTHORED |
 | Balancements de jambe contrôlés (`leg_swing`) | figure 2027 convertie | trompeuse | Départ : Départ : la jambe libre est tendue derrière alors que la légende demande de la faire avancer<br>Départ : Départ : les avant-bras sont croisés devant la poitrine, aucune main ne tient le support<br>Départ : Départ : le poteau passe derrière le tronc et le bassin, comme s'il traversait le corps<br>Geste : Geste : la jambe libre est montrée devant (un fantôme derrière), soit l'inverse de « reculer légèrement la jambe »<br>Geste : Geste : toujours aucune main au support<br>Retour : Retour : même pose que le Départ, jambe derrière et aucune main sur l'appui | AUTHORED |
 | Tirage horizontal à la poulie (`low_row`) | planche d'origine | défauts mineurs | — | AUTHORED |
 | Flexion des jambes allongée (`lying_leg_curl`) | planche d'origine | incorrecte | Départ : Départ : la tête est orientée visage vers le haut (nez et œil vers le plafond) alors que le corps est couché sur le ventre, ce qui suppose une rotation du cou impossible<br>Départ : Départ : les bras pendent sous le banc jusqu'au niveau du sol, une lecture confuse de la prise<br>Geste : Geste : même tête retournée ; si on lit le corps sur le dos, la jambe qui monte à la verticale ferait plier le genou dans le mauvais sens<br>Retour : Retour : même tête retournée | AUTHORED |

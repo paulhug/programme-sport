@@ -1,0 +1,37 @@
+{
+ "family": "retouche10",
+ "exercises": [
+  {
+   "id": "leg_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Texte partiellement montré : « sécurités réglées » n'apparaît pas. Aucun butoir ni levier de sécurité n'est dessiné ; la main proche tient le montant vertical qui porte la glissière, ce qui se lit comme une poignée. Cela n'enseigne rien de faux.",
+      "Observation non retenue (niveau 1) : à la profondeur basse, flexion dorsale de cheville d'environ 34° (tibia contre semelle à environ 56°, conforme à la spec ankle 35). C'est élevé mais plausible, et talon comme pointe restent sur le plateau.",
+      "Contact vérifié au pixel : l'arrière du crâne repose sur l'extrémité haute du dossier (x 143-164, écart 0) ; sous la nuque, creux cervical de 15 px au plus (environ 4 cm). Haut du dos et omoplates en appui sur environ 30 px de dossier (x 209-236, écart 0). Arche lombaire de 12 px au plus en vertical (environ 3 cm perpendiculairement au dossier). Sacrum et fessiers au contact du bas du dossier et de l'assise (x 308-342, écart 0). Le buste n'est plus décollé : la retouche est faite.",
+      "Pieds à plat : toute la semelle, du talon à la pointe, longe la face du plateau, et le plateau est perpendiculaire à la glissière à 45°. Genoux pliés à environ 86-94°, cuisse presque verticale, bassin posé."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Aucun défaut retenu. Le plateau se déplace le long de la glissière : son croisement avec le rail passe d'environ (435,116) à (476,74), soit +41/-42 px, donc 45°. Buste, tête et bassin sont identiques au pixel près à l'étape 0 (seule la cuisse diffère dans la zone du tronc) : bassin non décollé. Genoux encore fléchis d'environ 12°, coude visible au genou, sans verrouillage. Semelle à plat sur le plateau. Position basse en fantôme pâle d'une seule teinte."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Aucun défaut retenu. Le retour reprend l'image de l'étape 0 (tronc identique, quelques pixels d'écart au contact de la tête), avec la position poussée en fantôme. Le pied fantôme n'a pas de plateau : c'est la convention du fantôme du corps seul. Conforme."
+     ]
+    }
+   ],
+   "checks": "Oui, pour l'essentiel. (1) Angle du buste -59,5°, dans [-62 ; -56] : buste à environ 30,5° au-dessus de l'horizontale pour un dossier à 32°. Cela dit « incliné comme le dossier », mais pas à lui seul le contact du bassin. (2) Hauteur de hanche au-dessus de l'assise constante (65,76 aux deux images), dans [58 ; 73] : cela dit bien « sans décoller le bassin ». (3) Genou à 86° en bas, dans [75 ; 100] : approximation raisonnable de « jusqu'à la limite où le bassin reste posé », qui est une limite individuelle et non un angle. (4) Genou à 12° en haut, dans [5 ; 25] : dit bien « sans verrouillage brutal ». Aucun contrôle ne prétend vérifier « les genoux suivent les pieds », invisible de profil ; c'est honnête.",
+   "summary": "La retouche est réussie. Tête (occiput), haut du dos et omoplates, sacrum et fessiers reposent sur le dossier ; seuls restent sans appui le creux de la nuque (environ 4 cm) et la cambrure lombaire naturelle (environ 3 cm), ce qui montre justement un bassin qui ne s'enroule pas. Les pieds sont à plat sur un plateau perpendiculaire à la glissière à 45°, et le plateau suit la glissière. Le bassin et le buste restent immobiles entre les images, avec des genoux à environ 86° en bas et 12° en haut. Machine simplifiée mais reconnaissable : dossier incliné, assise, montant, rail à 45°, plateau. La vignette (image poussée, déclarée thumb:1) distingue clairement l'exercice et montre aussi la tête et le haut du dos posés. Seul défaut, mineur : les « sécurités réglées » de l'étape 0 ne sont pas représentées. Rien d'enseigné faux. Fichier : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/retouche10/retouche10-R1.json"
+  }
+ ]
+}

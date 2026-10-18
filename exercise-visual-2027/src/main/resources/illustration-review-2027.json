@@ -1466,8 +1466,8 @@
    "reviewed": "2026-10-18"
   },
   "leg_press": {
-   "show": "NONE",
-   "reasonFr": "Démonstration retirée : aucune illustration existante n'est fidèle.",
+   "show": "AUTHORED",
+   "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 2 (défauts mineurs).",
    "issuesFr": [
     "Départ : Genoux fléchis d'environ 38° seulement : la position basse « jusqu'à la limite où le bassin reste posé » est très sous-représentée, les jambes sont presque tendues",
     "Départ : Plateau orienté de travers par rapport au rail",
