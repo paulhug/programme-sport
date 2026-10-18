@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "burpee_box",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant ; le verdict MINOR de R1 tient. Étape 0 : position basse de burpee juste. Mains à plat (x≈252–282 px) sous le bas de la poitrine, coudes en arrière et vers le haut (épaule en extension de 15°, coude à 55°), poitrine au sol, appui sur les orteils. La tête est à environ 11 px (≈29 unités SVG) de la face avant de la box (box 481–781 u, tête ≈452 u) : pas de contact. Le contrôle head_top se mesure depuis le centre de la box (−180 u pour un seuil de −160) et ne garantit donc qu'une marge de 10 u devant la face avant. Étape 1 : pieds à x≈205–255, un peu en arrière des mains de l'étape 0, à environ 125 px (≈60 cm à l'échelle d'une stature de 347 px) de la box. Bras tendus quasi horizontaux derrière, comme une préparation de saut : cohérent avec « mains hors de la trajectoire ». Étape 2 : talon ≈412, orteils ≈462 sur une box de 380 à 493 px (médio-pied centré). Genou à 90°, hanche reculée, bras devant. Centre de masse estimé ≈424 px, dans la base : réception plausible sur les deux pieds. Étape 3 : debout de l'autre côté, talon environ 49 px au-delà de la box, genoux à 168°, face à droite. L'image montre l'arrivée et non la descente, mais elle ne présente pas une réception jambes raides comme un atterrissage. Défauts mineurs confirmés : les mentions « (box hors champ) » et « (position debout recentrée dans le dessin) » sont contredites par l'image (défaut de texte) ; la vignette (réception sur la box) se confond avec un box jump."
+  },
+  {
+   "id": "handstand_walk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant. J'ai vérifié en zoom la cohérence de l'équilibre tête en bas : visage côté gauche (poitrine) en partie masqué par le bras, crâne à droite, doigts vers la droite (côté dos), pointes de pied tendues côté poitrine. C'est conforme à un équilibre réel (comme en marche au mur, où les doigts pointent à l'opposé du mur). Le sens de marche, vers les doigts et vers l'inclinaison, est juste. Étape 0 : bras tendus, mains à plat, hanche 37 u et centre de masse 34 u devant le poignet, dans le sens de marche. Étape 1 : la main proche est décollée d'environ 10 px et avancée d'environ 52 px. Le coude est fléchi à 40° et le pli du coude est du bon côté (l'avant-bras part vers les doigts) : ce n'est pas un coude à l'envers. Centre de masse 66 u devant le poignet d'appui. Ce coude plié s'écarte de « bras allongés » mais se lit comme le décollement d'un pas. Étape 2 : la jambe proche descend côté poitrine, la plante avant posée (≈452 px pour un sol à 455), orteils vers les mains ; l'autre jambe reste en l'air et les deux mains sont au sol. C'est une descente pas à pas valide et sans danger. Elle ne correspond pas à la « sortie latérale » annoncée dans la mise en place, mais celle-ci se joue hors du plan du profil et le texte de l'étape (« technique apprise ») reste respecté. Réserve mineure, déjà relevée par R1. La vignette (une main levée) est distinctive."
+  },
+  {
+   "id": "l_sit",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant. Le SVG confirme deux parallettes (support dip_bars) : la lointaine opaque derrière le corps, la proche translucide devant les cuisses, les tibias et les pieds. Les jambes passent donc bien entre les barres et ne sont pas posées dessus. Échelle : environ 200 px de long et 105 px de haut, pour une figure environ 1,45 fois plus grande que celle du burpee, soit à peu près 70 × 37 cm : crédible. Les poings sont au milieu de la barre. Étape 1 : bras verticaux tendus, jambes horizontales au-dessus du niveau de la barre. Le bas des fesses est environ 13 px au-dessus du dessus de la barre, avec un écart visible : on lit un appui, pas une assise. Centre de masse estimé ≈255 px pour un poignet à ≈250 : équilibre plausible. Le buste penché de 26° et le bassin environ 65 px derrière les mains donnent une équerre un peu penchée, sans être fausse. Étape 0 : groupé, pointe du pied environ 40 px au-dessus du sol. Elle recouvre les montants avant (x≈330–345), mais le montant proche translucide passe devant le pied : recouvrement de lecture seulement. Étape 2 : les cuisses descendent entre les deux barres, talons au sol devant la parallette (x≈420–460), bras toujours tendus. Vignette distinctive."
+  },
+  {
+   "id": "leg_swing",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant. Le geste est juste : la main proche tient la barre environ 70 px devant la hanche, la jambe d'appui est du côté de la barre, la jambe libre (lointaine) avance avec la hanche fléchie à 40° (hauteur modeste) puis recule (hanche à −18°, genou à 35°), buste à 0°. À l'étape 1, le pied arrière est décollé d'environ 8–10 px : on lit une oscillation, pas un pas. Barre à environ 1,0 m (514 u pour une stature d'environ 885 u), juste au-dessus de la hanche. Défaut de matériel mineur vu dans le SVG : le support est rendu comme deux barres de dips, une proche translucide décalée d'environ 2,6 px et une lointaine opaque cachée par les cuisses. En toute rigueur, le personnage est donc entre deux barres et non « de côté à un appui ». À 640 px, cela se lit comme une seule barre à double contour. Aux étapes 0 et 2, la pointe du pied libre dépasse les montants avant d'environ 13 u (~5 px) : elle est dessinée devant le montant opaque et derrière le translucide. C'est un recouvrement de profil, sans collision réelle possible dans l'une ou l'autre lecture du support, mais l'œil peut croire que le pied frappe le poteau. L'étape 2 reprend la pose de l'étape 0 avec la jambe arrière en fantôme : cohérent avec « chemin inverse »."
+  }
+ ]
+}

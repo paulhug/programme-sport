@@ -1,0 +1,100 @@
+{
+ "id": "ghd_hip_extension",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "pad",
+   "id": "hippad",
+   "at": "near_thigh",
+   "t": 0.36,
+   "side": "below",
+   "angle": 90,
+   "radius": 50
+  },
+  {
+   "kind": "pad",
+   "id": "ankle_hi",
+   "at": "near_shank",
+   "t": 0.86,
+   "side": "above",
+   "angle": 90,
+   "radius": 20
+  },
+  {
+   "kind": "pad",
+   "id": "ankle_lo",
+   "at": "near_shank",
+   "t": 0.86,
+   "side": "below",
+   "angle": 90,
+   "radius": 20
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 84,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 4,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 165,
+    "wrist": 0,
+    "upperArmOut": 35,
+    "forearmOut": 35
+   },
+   "contacts": [
+    "near_thigh@hippad",
+    "near_shank@ankle_hi",
+    "near_shank@ankle_lo"
+   ]
+  },
+  {
+   "trunk": 154,
+   "neck": 0,
+   "near": {
+    "hip": 70,
+    "knee": 4,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 165,
+    "wrist": 0,
+    "upperArmOut": 35,
+    "forearmOut": 35
+   },
+   "contacts": [
+    "near_thigh@hippad",
+    "near_shank@ankle_hi",
+    "near_shank@ankle_lo"
+   ],
+   "anchor": "none"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Revenir à l'alignement et s'y arrêter, sans relever le buste au-delà : tronc aligné avec les jambes",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -5,
+   "max": 5,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Garder la colonne stable, nuque comprise : la tête reste dans le prolongement du tronc",
+   "kind": "angle",
+   "subject": "neck",
+   "min": -8,
+   "max": 8
+  }
+ ],
+ "noteFr": "Couché face au sol sur le GHD, coussin sous le haut des cuisses (hanches libres au bord), chevilles verrouillées entre deux rouleaux, bras croisés sur la poitrine ; Geste : flexion de hanche de 70°, dos droit, tête dans l'axe ; Retour à l'alignement tronc-jambes, sans aller au-delà."
+}

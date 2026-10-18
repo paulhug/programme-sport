@@ -1,0 +1,119 @@
+{
+ "family": "poulies_debout",
+ "exercises": [
+  {
+   "id": "low_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Assis sur un banc plat face à la colonne, pieds à plat, genoux et hanches à 90°, buste vertical, bras allongés vers la poulie à hauteur du bas de la poitrine : conforme.",
+      "Barre vue de bout tenue ; câble continu, légèrement descendant, sans traverser le corps ; assise et appuis réels.",
+      "Remarque non bloquante : variante banc + colonne, pieds au sol sans repose-pieds. Le texte ne demande ni poulie basse ni plateforme."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Barre au contact du buste vers y≈220 px, soit le bas du sternum : limite haute de « bas des côtes », acceptable.",
+      "Coude derrière le plan du dos, buste vertical identique au départ, épaules basses.",
+      "Mineur : l'avant-bras monte d'environ 20° alors que le câble est horizontal, il n'est donc pas dans l'axe de traction.",
+      "Fantôme du départ lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ hors fantôme (vérifié au pixel).",
+      "Mineur : le fantôme du geste est presque invisible. On n'en voit qu'une tache pâle derrière le dos, l'avant-bras et la main étant masqués par le corps."
+     ]
+    },
+    {
+     "step": -1,
+     "ok": true,
+     "issues": [
+      "Vignette = position tirée, identifiable."
+     ]
+    }
+   ],
+   "checks": "Oui : les cinq contrôles (buste ±5°, coude ≤15° au départ, épaule −15/−55°, hauteur et avancée de la main) disent leur consigne. « Épaules loin des oreilles » n'est pas contrôlé mais est respecté à l'image.",
+   "summary": "Tirage horizontal assis juste. Défauts mineurs : fantôme du retour presque illisible, avant-bras incliné d'environ 20° par rapport au câble, barre plutôt au bas du sternum qu'au bas des côtes."
+  },
+  {
+   "id": "straight_pulldown",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Charnière légère (buste 25°), genoux souples, pieds au sol, bras presque tendus vers la poulie haute, mains au-dessus de la tête ; câble tendu jusqu'à la poulie à environ 2 m."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Mains au haut des cuisses, bras verticaux, même pli du coude, buste et jambes inchangés ; câble devant le visage, sans croisement ; fantôme lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ hors fantôme des bras abaissés, visible devant les cuisses."
+     ]
+    },
+    {
+     "step": -1,
+     "ok": true,
+     "issues": [
+      "Vignette = départ (thumb: 0 déclaré), distincte de celle de l'extension des triceps."
+     ]
+    }
+   ],
+   "checks": "Oui. Réserve : « sans cambrer » n'est mesuré que par l'inclinaison globale du buste. Aucune cambrure n'est visible.",
+   "summary": "Juste et lisible : seules les épaules travaillent, de la poulie haute jusqu'aux cuisses, buste stable, matériel correct."
+  },
+  {
+   "id": "triceps_pushdown",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Bras vertical au flanc, avant-bras légèrement au-dessus de l'horizontale, barre devant le bas de la poitrine, câble presque vertical vers la poulie haute ; triceps surligné du bon côté."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coudes tendus, barre juste devant le haut des cuisses sans pénétration, bras et buste inchangés ; fantôme de l'avant-bras horizontal visible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ hors fantôme du bras tendu."
+     ]
+    },
+    {
+     "step": -1,
+     "ok": true,
+     "issues": [
+      "Vignette = fin de geste, identifiable, distincte de celle du tirage bras tendus."
+     ]
+    }
+   ],
+   "checks": "Oui : bras vertical, épaule fixe, buste 6–18°, coude 85–115° puis ≤12°, poignet neutre, barre devant les cuisses. Chacun dit sa consigne.",
+   "summary": "Juste : seul le coude travaille, les coudes restent au flanc, le buste et les appuis sont immobiles, câble et poulie corrects."
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "family": "machines_assises",
+ "exercises": [
+  {
+   "id": "calf_seated",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Juste : assis droit, fesses au contact de l'assise, genoux à environ 90°, tibias quasi verticaux, mains au bord du siège. Le rouleau du levier est posé sur le bas des cuisses, juste en arrière du genou, et le touche. L'avant-pied est sur le support, le talon libre au-dessus du vide.",
+      "Pied engagé trop loin sur le support : le bord du support (x≈330) passe sous l'arrière du médio-pied. Seul le tiers arrière du pied dépasse (environ 23 px sur un pied de 73 px). Les têtes métatarsiennes sont environ 30 px à l'intérieur du support au lieu d'être au bord. Le talon reste libre, donc ce n'est pas un appui faux.",
+      "Matériel schématique : l'axe du levier est un disque gris posé sur la hanche, au niveau du poignet proche, et n'est rattaché à aucun bâti. Aucune pile ni charge n'est dessinée. La machine se lit comme un banc, une marche et un rouleau sur une tige.",
+      "La plante du pied est à environ 2 px au-dessus du support, le contact se fait surtout à la pointe : simple tolérance de dessin.",
+      "Les talons sont à la hauteur du support au départ, sans position basse en étirement. C'est conforme à la note de l'illustrateur, et la consigne ne demande pas d'étirement."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Juste : talons levés d'environ 23 px (cheville à -30°), genoux toujours à 90°. Le tibia garde sa longueur (≈107 px contre ≈104 px). Le genou et le rouleau montent d'environ 12 px, et le rouleau reste au contact de la cuisse. Le support est fixe (différence de pixels nulle) et les orteils restent au même point. Le bassin reste assis. Le fantôme du départ est lisible.",
+      "Le pied, dessiné rigide, pivote sur l'extrémité des orteils : seule la pointe touche le support, et la zone des têtes métatarsiennes est environ 7 px au-dessus. Dans le geste réel, on pousse par la plante de l'avant-pied, orteils à plat. L'image se lit « sur la pointe des pieds » : c'est une limite du dessin, pas un appui franchement faux.",
+      "Même levier flottant, articulé à la hanche, sans bâti ni charge."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ (md5 égal), selon la convention « Retour = image de départ ». Mêmes remarques qu'à l'étape 0. La vignette reprend l'étape 1 et distingue bien l'exercice."
+     ]
+    }
+   ],
+   "checks": "Les quatre contrôles citent les étapes 0 et 1. Les contrôles « over » sur l'orteil et le talon disent bien « avant-pied sur le support, talon dans le vide ». Ils n'imposent pas que le bord passe sous l'avant-pied : un pied engagé jusqu'au médio-pied passe. La partie « coussins sur les cuisses » n'est vérifiée par aucun contrôle ; elle est assurée par construction. Le contrôle « genou au moins 75° » et le contrôle « talon au moins 25 au-dessus du support » disent « talons levés, genoux fléchis ». « Sans rebond » ne peut pas se vérifier sur des poses fixes. Les consignes d'erreurs du brief (axe aligné, pile) ne sont citées par aucun contrôle.",
+   "summary": "Le geste est juste : support fixe, talon libre, genoux à 90° qui montent et poussent le rouleau sur le bas des cuisses, bassin assis. Les anciens défauts (tibia raccourci, support qui bascule) sont corrigés. Restent trois défauts mineurs : pied engagé jusqu'au médio-pied, pied rigide qui pivote sur la pointe des orteils, levier sans bâti ni charge. Fichier : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review3/machines_assises-R1.json"
+  },
+  {
+   "id": "lat_pulldown",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Juste : cuisses calées sous le rouleau près des genoux (contact vu), pieds à plat, buste à -8°, bras tendus à la verticale. La barre, vue de bout, est tenue dans le poing, sous la poulie haute, à l'aplomb du front. La géométrie de la machine est juste : colonne et pile devant l'utilisateur, poutre haute au-dessus de la tête.",
+      "Le bras proche passe devant le visage, ce qui est la projection d'un bras un peu écarté du plan. L'image reste lisible.",
+      "La largeur de prise est invisible de profil : c'est une limite de la vue.",
+      "Matériel schématique : le banc n'est pas rattaché au bâti, et la jambe de force du rouleau passe, translucide, devant la colonne et la pile."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Juste : barre au haut de la poitrine (environ 35 px sous le menton, juste devant la clavicule), avant-bras vertical sous la barre, coude descendu au niveau des côtes basses. Le buste est à -15°, soit 7° de plus qu'au départ. Le câble passe environ 15 px devant le nez. Le fantôme des bras levés est lisible. Les longueurs bras et avant-bras sont cohérentes avec le départ.",
+      "La pile reste immobile alors que la barre est tirée : représentation statique.",
+      "Le bras proche a le même ton que le buste et se lit surtout grâce aux surlignages."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ (md5 égal), selon la convention « Retour = image de départ ». La vignette reprend l'étape 1 et distingue bien l'exercice."
+     ]
+    }
+   ],
+   "checks": "Oui, pour l'essentiel. Le contrôle « main devant la tête » est respecté aux deux poses, mais avec seulement 15 au départ, et il ne vérifie pas le chemin entre les poses. Le contrôle « buste entre -22° et -3° » dit bien « léger angle » (-8° puis -15°), sans borner l'écart entre les poses. Les trois contrôles du geste disent bien « barre devant la poitrine, au haut de la poitrine ».",
+   "summary": "Les deux images enseignent le bon tirage : départ bras allongés sous la poulie, cuisses calées ; geste avec la barre au haut de la poitrine, nettement devant le visage, avant-bras verticaux, buste à 15°. Les anciens défauts (coude replié, bras dans le dossier, barre au menton) sont corrigés. Restent des défauts mineurs de matériel : banc indépendant, jambe de force du rouleau devant la pile, pile statique. Fichier : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review3/machines_assises-R1.json"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "clean_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. Mesures faites sur les PNG et les SVG ; 1 unité de la spec ≈ 0,18 cm, puisque la cuisse fait 236 unités pour ≈ 43 cm.\n\nCe qui est juste :\n- Étape 0 : la barre touche les tibias, à 55 % de la longueur du pied. Les épaules sont 11 unités devant la barre. Le bras proche passe devant le genou, ce qui correspond bien à une prise à l'extérieur des genoux.\n- Étape 1 : squat complet (hanches 54 unités sous les genoux), buste à 22°, talons au sol. Le moyeu est ≈ 12 cm devant le centre de l'épaule, juste au-dessus du bras et sous le menton, sans traverser le cou : la lecture front rack est juste.\n- Étapes 3 à 4 : la trajectoire est verticale. La barre au-dessus de la tête est à l'aplomb de sa position au rack (écart ≈ 5 unités, < 1 cm). C'est le corps qui avance sous la barre (dx 53).\n- Étape 4 : la barre est au milieu de l'appui, le tibia avant penche d'environ 10°, la jambe arrière est fléchie à 25°.\n\nDéfauts mineurs confirmés :\n- Coudes bas à la réception : bras à 28° sous l'horizontale.\n- La courte flexion avant le jeté n'est jamais montrée. L'étape 3 se distingue de l'étape 2 uniquement par les talons décollés. C'est une omission, rien de faux.\n- Pied arrière rigide qui ne touche le sol que par le bout des orteils, aux étapes 4 et 3.\n- Disque fantôme modelé au sol (anneaux, moyeu) aux étapes 1 à 5. Il reste nettement plus pâle que la vraie barre.\n- Le bras proche est dessiné par-dessus le disque proche : convention de lisibilité.\n- La vignette est identique à celle de split_jerk."
+  },
+  {
+   "id": "hang_power_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. Mesures sur PNG quadrillés, 1 px = 2,34 unités.\n\nCe qui est juste :\n- Étape 0 : barre à mi-cuisse (130 unités au-dessus du genou, 95 sous la hanche), au-dessus du milieu du pied (moyeu à x = 332 px, pied de 300 à 358 px). Elle est au contact de la cuisse.\n- Le pied ne se déplace pas entre les étapes.\n- Étape 3 : front rack coudes hauts. Le pli du coude reste lisible.\n- La tache claire en haut de la cuisse (étapes 0-1) appartient au modelé de la jambe : ce n'est pas une main lointaine mal placée.\n\nPoint que R1 n'a pas relevé, jugé non bloquant :\n- Étape 1 : la barre reste au contact du haut des cuisses (moyeu ≈ 2 cm devant la cuisse). Mais elle a avancé de ≈ 35 px (≈ 82 unités ≈ 15 cm) par rapport au fantôme de la suspension, et finit ≈ 3 cm devant le bout des orteils (moyeu à 367 px, orteils à 360 px).\n- Le trajet fantôme → barre réelle part donc en avant, à ≈ 35° de la verticale. Ce déport vers l'avant est exagéré, en partie parce que le pied rigide pivote sur la pointe des orteils.\n- Je ne le retiens pas comme bloquant : la barre reste collée au corps, ce qui est la consigne. La hanche reste au-dessus de l'avant du pied, donc l'équilibre en extension est plausible. Et la barre revient à l'aplomb du milieu du pied à l'étape 2 (325 px).\n\nDéfauts mineurs confirmés :\n- Pied en pointe à l'étape 1.\n- Réception à l'étape 2 au-dessus de la parallèle (cuisse ≈ 20° au-dessus de l'horizontale), mais coudes bas (bras à 31° sous l'horizontale).\n- Disque fantôme modelé visible à la cuisse aux étapes 1 à 3."
+  },
+  {
+   "id": "split_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. La géométrie est identique aux étapes 2 à 5 de clean_jerk.\n\nCe qui est juste :\n- Trajectoire verticale : la barre en fente est à l'aplomb de sa position au rack (< 1 cm). Le corps avance de 53 unités sous la barre.\n- Pied avant ≈ 34 cm en avant, pied arrière ≈ 47 cm en arrière : plus de recul que d'avancée, ce qui est plausible.\n- Barre à l'aplomb du centre de l'appui (9 unités de la hanche).\n- Tibia avant à ≈ 10°, jambe arrière fléchie à 25°, buste vertical.\n- Bras proche devant la tête au niveau de l'oreille : la tête est bien passée.\n- La tache orange sur la poitrine à l'étape 2 est un repère musculaire : sans effet sur le geste.\n\nDéfauts mineurs confirmés :\n- La courte flexion de genoux de l'exécution n'est jamais montrée. L'étape 1 montre la fin de l'impulsion (talons décollés) et se confond presque avec son fantôme. C'est une omission, pas une erreur.\n- Le texte « appuis séparés en largeur » ne se voit pas de profil. L'écart avant-arrière dessiné est juste : c'est le texte qu'il faut corriger.\n- Pied arrière rigide en pointe.\n- Disque fantôme modelé à hauteur d'épaule derrière la tête et le buste (étapes 2-3).\n- Vignette identique à celle de clean_jerk."
+  },
+  {
+   "id": "zercher_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. 1 px ≈ 2,26 unités.\n\nCe qui est juste :\n- Étape 0 : le centre de la barre (346, 182 px) est ≈ 10 px (≈ 4 cm) au-dessus de l'articulation du coude (345, 192 px), donc bien dans le pli. Il est à ≈ 2-3 cm de la surface de l'abdomen. Les coudes sont juste devant le tronc, les avant-bras verticaux.\n- Étape 1 : coude juste au-dessus de la cuisse (≈ 9 unités). La barre est au-dessus des cuisses sans les traverser.\n- Hanche à 21 unités au-dessus du genou : cuisses proches de l'horizontale.\n- Barre au-dessus du milieu du pied, talons au sol, dos droit, genou à l'aplomb des orteils.\n\nPoint que R1 n'a pas relevé, mineur :\n- À l'étape 1, le disque fantôme de la position debout forme un halo pâle autour de la tête de la figure accroupie. C'est une gêne de lecture : la vraie barre reste nettement aux coudes.\n\nDéfauts mineurs confirmés :\n- Le rack, annoncé par le titre, le matériel et la mise en place, n'est dessiné nulle part. C'est une omission, aucun usage faux n'est montré.\n- L'étape 2 est une copie de l'étape 0, sans fantôme de la position basse.\n- Avant-bras dessiné par-dessus le disque proche : convention."
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "burpee_box",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 0 (zoom ×4) : main proche à plat, doigts vers la tête, poignet vers x≈250 et bout des doigts vers x≈285, l'épaule étant vers x≈290. La main est donc sous le milieu ou le bas de la poitrine, avec le bras le long du tronc et le coude en haut vers l'arrière : c'est une position basse de pompe normale. Appui sur la pointe des pieds réel. Tête à environ 10 px de la box. Seule la poitrine touche le sol, les cuisses ne touchent pas : c'est acceptable pour un burpee et sans danger. Étape 1 : pieds à plat (x≈205-257) à l'endroit où étaient les mains du fantôme, genou devant la cheville, bras lancés derrière le bassin, équilibre plausible. Étape 2 : deux pieds à plat sur le plateau (y≈358), genoux à environ 90°, fesses qui dépassent d'environ 18 px le bord gauche (normal en squat). Box d'environ 46 × 53 cm pour une stature de 372 px, échelle plausible. Étape 3 : figure debout environ 55 px après le bord droit de la box, pieds à plat, tournée vers la droite. On ne voit que l'état final, pas la descente, et le poing du fantôme arrive à environ 5 px du dos : c'est un défaut mineur. Les légendes livrées dans CatalogueSketches.kt (l. 2734-2735) gardent « (box hors champ) » alors que la box est visible aux étapes 0 et 1, et l'étape 3 dit « recentrée » alors que la figure est au bord droit. C'est le texte qu'il faut corriger à l'intégration ; l'image n'enseigne rien de faux. La vignette (réception sur la box) ressemble probablement à celle de box_jump, qui existe au catalogue : elle distingue peu, sans rien enseigner de faux."
+  },
+  {
+   "id": "handstand_walk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Orientation vérifiée sur l'étape 0 : abdominaux (bande orange) à gauche et fessiers à droite, donc poitrine à gauche et dos à droite. Les doigts pointent à droite, côté dos. C'est juste : en équilibre, les doigts vont du côté du dos, qui est aussi le sens de marche. La main proche avance bien vers la droite à l'étape 1. Centre de masse environ 14 px au-delà du poignet, au-dessus de la paume (35 px de long). Étape 1 : main proche environ 50 px devant (≈ 25 cm), levée de 5 à 8 px seulement. C'est lisible mais discret. Le bras lointain reste vertical et porte le poids, centre de masse environ 26 px après le poignet lointain, encore sur la paume. Étape 2 (zooms) : deux mains à plat, doigts à droite. Pied proche sur l'avant-pied, orteils vers les mains, en contact au sol (y≈452). Le genou proche fléchit du bon côté, la face antérieure de la cuisse tournée vers les mains. Défauts mineurs confirmés. (1) La sortie est une descente d'une jambe côté poitrine, pas la « sortie latérale » de la mise en place. La légende dit seulement « avant de perdre le contrôle », et cette sortie volontaire reste légitime. (2) L'écart des jambes, mesuré à environ 166° (hanche lointaine en hyperextension d'environ 22-30° par rapport à l'axe du tronc), est très ample mais passager et sans danger. (3) Pieds à demi pointés, orientés côté poitrine (environ 30° hors de l'axe de la jambe) à l'étape 0. Rien de faux n'est enseigné sur les mains ni l'équilibre."
+  },
+  {
+   "id": "l_sit",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sur le risque « assis sur la parallette » (défaut de la version 047). Mesure par colonnes de pixels : bas des fesses à 6-9 px au-dessus du dessus de la barre sur les étapes 0 et 1 (x 180-200, barre à y≈334). C'est moins que les 10-12 px annoncés par R2, mais l'écart reste visible. Sur la vignette, l'écart est d'environ 8 px (et non 3). Bras verrouillés et verticaux, poing qui enserre la barre (y 335-351). L'image se lit donc en appui. Ordre de profondeur correct : barre et montant proches translucides par-dessus les jambes, barre et montant lointains masqués par les jambes. Les tibias et le pied de l'étape 0, puis les jambes de l'étape 2, passent donc entre les deux parallettes, sans rien traverser. Équilibre de l'étape 1 estimé au-dessus des mains (environ x 252 pour une main à x 250). Talons au sol à l'étape 2. Remarques mineures : l'appui « assis ou en appui » ne tient qu'à un écart mince d'environ 3-4 px à la taille d'un téléphone. Parallettes hautes d'environ 38 cm. Pieds en flexion. « Sans laisser les épaules remonter » n'a aucun contrôle, mais rien de visible ne le contredit."
+  },
+  {
+   "id": "leg_swing",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Ordre de profondeur vérifié aux pixels. Le montant proche, translucide, est dessiné par-dessus la jambe d'appui (x≈296-312). Le montant lointain, sombre, est caché par la cuisse d'appui puis visible devant le tibia. À y=390, le pied balancé couvre le montant lointain droit (x 439-445 couleur peau) : la jambe libre passe bien entre les deux barres et rien ne traverse le corps. La main proche enserre la barre proche à y≈225-236, avec la barre translucide par-dessus le poing : c'est une vraie prise, environ 75 px devant l'épaule, à hauteur de hanche. Barre à environ 0,54 de la stature (≈ 94 cm) : bonne hauteur. Le côté est juste : main côté appui, jambe lointaine balancée. Buste à 0°. Jambe à 40° devant (étape 0), puis 18° derrière avec le genou fléchi, sans cambrure (étape 1). Fantômes cohérents. Défauts mineurs confirmés : la station a deux barres alors que la consigne prévoit un seul appui, mais de profil les deux cadres se superposent et se lisent comme un seul. Le montant proche longe l'avant de la jambe d'appui sur toute sa hauteur et les orteils d'appui touchent l'extrémité de la barre de base (x≈332-337), ce qui fait paraître le poteau collé à la jambe sur la vignette. Rien de faux n'est enseigné."
+  }
+ ]
+}

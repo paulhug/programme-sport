@@ -1,0 +1,87 @@
+{
+ "family": "kb_balle",
+ "exercises": [
+  {
+   "id": "kb_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Charnière juste : tronc incliné d'environ 50°, genoux un peu fléchis, tibias presque verticaux, dos plat, nuque dans l'axe, les deux pieds au sol. La cloche est sous les hanches, derrière les cuisses, au-dessus du niveau des genoux : c'est bien le bas du balancement. Le bras de travail a la longueur de l'autre bras (environ 150 px chacun) : l'ancien défaut de proportion est corrigé. Le tronc a sa longueur normale.",
+      "Mineur : l'avant-bras et le poing proches sont dessinés par-dessus la cuisse proche (à mi-cuisse), alors qu'un bras qui passe entre les jambes serait caché par cette cuisse. On ne lit « entre les jambes » que par la cloche derrière les cuisses. On peut le lire comme une cloche qui passe à l'extérieur de la jambe.",
+      "Mineur : le poignet est à mi-cuisse plutôt que haut contre l'aine, ce qui reste acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Hanches et genoux tendus (plus de recurvatum), buste droit. Le coude est plié à environ 90°, collé au flanc, à peine derrière la ligne du dos (environ 7 px). La cloche monte devant le bassin, à moins d'un diamètre de cloche : c'est conforme à la légende.",
+      "Remarque : la cloche est dessinée à l'horizontale devant la main. C'est un instantané en mouvement, plausible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Rack juste : bras à environ 30° en avant de la verticale, coude bas au niveau de la taille, avant-bras vertical, poignet droit, main dans l'arceau à hauteur de clavicule. La cloche est contre l'avant-bras et la poitrine, et sa translucidité laisse lire l'avant-bras. L'ancien coude levé à l'horizontale est corrigé.",
+      "L'image ne peut pas montrer « passer la main autour » ni « sans choc ». Elle montre le résultat juste."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Charnière hanches et genoux pour reposer : dos plat, nuque neutre, pieds à plat, bras de travail vertical tenant la poignée. La cloche est juste devant les pointes de pied.",
+      "Mineur : le bas de la cloche (y≈445) reste 3 à 4 px au-dessus de la bande du sol (y≈449), sans ombre de contact, et recouvre de profil le bout des orteils.",
+      "Mineur : le bras libre est rejeté d'environ 45° vers l'arrière, main entre les cuisses à hauteur du genou, au lieu de pendre."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : charnière, hanches et buste tendus, coude proche (25° ≤ 32°), cloche près du corps, rack (avant-bras vertical, cloche contre le tronc), poids au-dessus du milieu du pied. Trois limites. « Entre les jambes » n'est mesuré que par « derrière les genoux et sous les hanches ». La tolérance de 40° pour « bras près du buste » est large (le rendu, 30°, est correct). « Au sol juste devant les pieds » ne contrôle que l'avance du centre de la cloche (9,9) : de profil, la cloche recouvre à moitié les orteils, et le contact au sol, raté de 3 à 4 px au rendu, n'est pas contrôlé.",
+   "summary": "Les quatre images enseignent le bon épaulé à un bras : balancement sous les hanches, extension coude plié collé, rack coude bas et avant-bras vertical, reposé en charnière dos plat. Les anciens défauts sont corrigés : bras démesuré, cloche à mi-tibia, recurvatum, rack coude levé. Restent des défauts mineurs : avant-bras devant la cuisse au départ, cloche finale qui flotte de 3 à 4 px, bras libre rejeté en arrière à l'étape 4."
+  },
+  {
+   "id": "kb_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même pose que le départ de l'épaulé, juste pour « départ depuis le balancement » : charnière dos plat, cloche sous les hanches derrière les cuisses, bras de longueur normale (l'ancien 1,6 fois l'autre bras est corrigé), deux pieds au sol.",
+      "Mineur : l'avant-bras proche est dessiné par-dessus la cuisse proche. « Entre les jambes » ne se lit que par la cloche."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Hanches et genoux tendus, buste droit, coude souple plié (environ 105°) près du flanc, cloche à hauteur de bassin à environ 9 px du corps : conforme. L'ancien bras tendu à l'horizontale (haut de swing) est corrigé.",
+      "Mineur : le coude est tiré environ 16 px derrière la ligne du dos. C'est un repère de coaching admis, mais le coude est plus en arrière qu'au flanc."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Verrouillage juste : bras tendu vertical à côté de la tête, main à l'aplomb de l'épaule et du milieu du pied, poignet droit, arceau dans la main, cloche sur l'avant-bras. Hanches et genoux tendus, buste droit.",
+      "Mineur : le bas de la cloche affleure le sommet du crâne (1 à 2 px de recouvrement). De profil, on peut croire qu'elle touche la tête."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Descente bras long : bras tendu à environ 35° au-dessus de l'horizontale, cloche retournée au-delà de la main, loin de l'avant-bras, buste droit, hanches tendues. Le fantôme du balancement donne la destination. L'ancien rack fautif est supprimé.",
+      "Remarque : la phase ne se lit comme une descente que par l'ordre des images et la légende."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : départ, accélération (hanches, buste, coude 60 à 130°, bras près du buste, cloche près du corps) et verrouillage (bras vertical, coude tendu, main à l'aplomb, poids au milieu du pied) disent leur consigne. Deux limites. « La cloche redescend devant, au bout du bras allongé » ne vérifie que le coude tendu, pas que la cloche est devant. « Entre les jambes » n'est approché que par « derrière les genoux et sous les hanches ».",
+   "summary": "La séquence enseigne un arraché juste : balancement, extension des hanches coude souple et cloche près du corps, verrouillage vertical au-dessus de l'épaule, descente bras long sans choc sur l'avant-bras. Les anciennes erreurs sont corrigées : bras démesuré, haut de swing, rack à la place de la descente. Restent des défauts mineurs : avant-bras sur la cuisse au départ, coude un peu en arrière à l'étape 2, cloche qui affleure le crâne au verrouillage, contrôle de descente partiel. La vignette du verrouillage distingue l'exercice."
+  }
+ ]
+}

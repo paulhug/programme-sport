@@ -1,0 +1,96 @@
+{
+ "family": "poulies_bancs",
+ "exercises": [
+  {
+   "id": "cable_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rien de faux. L'athlète est debout face à la poulie basse, à environ 40 cm des orteils. Buste vertical, tête neutre, bras allongés (coude à environ 6°), mains devant les cuisses. Le câble est tendu et droit de la poulie (à environ 12 cm du sol) jusqu'aux mains, sans toucher la cuisse. La loupe montre le côté pouce, l'ongle du pouce refermé sur la barre vue de bout : la supination est lisible. Pied à plat au sol.",
+      "Défaut cosmétique : la colonne de poulie est très basse (environ 55 cm à l'échelle du corps). On lit un boîtier au sol plus qu'une colonne, sans rien enseigner de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coudes fléchis (environ 130°), bras presque vertical (8°). Le coude a même un peu reculé (16° puis 8°) : il n'avance pas. Buste immobile (0°). Câble tendu depuis l'avant. Fantôme de l'avant-bras lisible. La loupe tourne avec la main et garde la supination, poignet aligné."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ, selon la convention du retour. Rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui. Le tronc à ±3° traduit « pas d'élan / buste qui n'avance pas ». Le bras vertical à 15° près sur le Geste traduit « coudes près du buste ». Le poignet à ±15° traduit « poignets confortables ».",
+   "summary": "Les trois images enseignent juste : face à la poulie basse, supination confirmée par la loupe, flexion des coudes sans déplacement du buste ni des coudes, câble tendu venant de l'avant. La vignette (Geste) identifie bien l'exercice. Seul défaut : la colonne de poulie est très courte, purement cosmétique."
+  },
+  {
+   "id": "cable_kickback",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "L'athlète est face à la poulie basse, buste incliné à 35°. Mains sur la poignée du montant, bras tendus. Sangle à la cheville de la jambe proche, câble presque horizontal et tendu jusqu'à la poulie au ras du sol. La jambe d'appui a le genou souple et le pied à plat au sol.",
+      "Le pied de la jambe libre n'est décollé que d'environ 10 à 13 px, soit 4 à 6 cm. L'écart est visible au zoom, mais à taille d'écran ce pied peut se lire comme posé."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La jambe recule depuis la hanche, de façon modérée (environ 12° au-delà de l'axe du tronc). Le buste, les bras et l'appui sont identiques au départ : pas de cambrure dessinée. La cuisse et le tibia de la jambe mobile ont la même longueur que ceux de la jambe d'appui. Le câble repart de la cheville et passe devant la jambe d'appui, dessiné par-dessus. Le fantôme est lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ, avec la même remarque sur le pied peu décollé."
+     ]
+    }
+   ],
+   "checks": "Globalement oui. « Sans déplacer le bassin » est contrôlé par le tronc entre 30 et 40° : c'est indirect, et la fourchette tolérerait 10° d'écart (ici 35° sur les deux images). L'extension de hanche limitée à 20° traduit bien « sans cambrer ». Le contrôle « pied qui ne porte pas » est juste, mais la marge visible est faible.",
+   "summary": "Image juste : face à la poulie basse, mains au support, sangle à la cheville, extension de hanche modérée sans bouger le buste. Le câble est cohérent avec la profondeur et les membres ont des longueurs égales. La vignette (Geste) est typique de l'exercice. Défaut mineur : au départ, le pied de la jambe libre est très peu décollé du sol."
+  },
+  {
+   "id": "ghd_hip_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "L'athlète est face au sol, tronc aligné avec les jambes, nuque dans l'axe. Le coussin est sous le haut des cuisses, son bord à environ 40 px en arrière de la hanche : le bassin est libre. Le bas du tibia est verrouillé entre deux rouleaux, pieds pointe vers le sol, entièrement dans le cadre. Le contact entre cuisse et coussin est réel, sans pénétration.",
+      "Matériel stylisé : deux poteaux séparés, sans châssis ni plaque de pieds. Le rouleau supérieur n'a pas d'attache visible, car elle est masquée par le tibia. Les bras repliés sous la poitrine ont le coude un peu écarté : c'est lisible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Flexion de hanche d'environ 70°, dos droit, tête dans le prolongement, poitrine tournée vers les jambes. Les jambes restent immobiles. Le bassin passe devant le coussin sans le chevaucher. Le fantôme est lisible.",
+      "Le bloc des bras repliés dépasse vers le coussin : un peu encombrant, mais sans collision."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour à l'alignement sans relever le buste au-delà."
+     ]
+    }
+   ],
+   "checks": "Oui. La hanche à ±5° au départ et au retour traduit « s'arrêter à l'alignement ». La nuque à ±8° traduit « colonne stable, nuque comprise ». La colonne n'est pas mesurée, mais elle est visuellement droite.",
+   "summary": "Les défauts graves de la version précédente ont disparu : athlète face au sol, hanches libres, chevilles verrouillées, flexion de hanche dos droit, retour strict à l'alignement. La vignette (Geste) distingue bien l'exercice. Restent un matériel stylisé (deux poteaux, pas de plaque de pieds, rouleau supérieur sans attache visible) et des bras repliés un peu écartés."
+  }
+ ]
+}

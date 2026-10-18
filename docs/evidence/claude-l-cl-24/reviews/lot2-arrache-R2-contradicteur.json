@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "hang_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Pas de réfutation. Étape 0 : barre à mi-cuisse, 111 unités (≈ 46 px) au-dessus du genou ; le manchon touche l'avant de la cuisse (zoom ×3) ; dos plat ; épaules 56 unités devant la barre ; bras un peu inclinés vers l'arrière (barre ramenée contre les cuisses) ; centre de masse à -11 du milieu du pied. Étape 1 : extension complète ; barre 63 unités devant la hanche et 7 au-dessus, au contact du pli de hanche ; épaules 92 unités derrière la barre ; pointe du pied au même x (≈ 340 px) que le pied à plat des étapes 0, 2 et 3, donc pas de glissement. Étape 2 : barre à -4 du milieu du pied, juste au-dessus du centre de la tête ; bras 7° en avant ; genou à 78° ; hanches 175 unités au-dessus des genoux ; pieds revenus à leur place. Étape 3 : conforme. Défauts mineurs, comme R2 : prise large illisible de profil ; pied rigide posé sur la pointe ; vignette identique au pixel près à celle de power_snatch (réception), sans le départ en suspension."
+  },
+  {
+   "id": "power_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Pas de réfutation. Étape 0 : disque posé au sol (écart ≈ 1 px) ; barre 16 unités devant le milieu du pied ; tibia en contact. L'axe de la barre passe à 23 unités devant l'axe du tibia ; le tibia renforcé au zoom en contraste élevé est tangent au moyeu, sans traversée visible. Dos plat (zoom), tête dans l'axe. Hanches seulement 29 unités (≈ 12 px) au-dessus des genoux, cuisses presque horizontales : départ bas mais réaliste en arraché. Étape 1 : partagée avec hang_snatch, conforme. Les pieds restent au même endroit sur les 4 images (pointe à ≈ 348-350 px). Étapes 2 et 3 : conformes, avec les mêmes mesures que hang_snatch. Défauts mineurs, comme R2 : disque fantôme au sol assez contrasté pour se lire en petit comme un second disque ; pied rigide sur la pointe ; prise large illisible de profil ; vignette identique à celle de hang_snatch."
+  },
+  {
+   "id": "squat_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Non réfuté, mais c'est le point le plus faible de la famille. Il touche aussi snatch_balance, qui a la même pose. À l'étape 2, l'épaule est 70 unités (≈ 29 px, ≈ 13 cm) derrière la barre. Bras inclinés de 15-16° vers l'avant, mesuré sur l'image : épaule ≈ (293, 270), main ≈ (320, 177). Moyeu ≈ 13 px devant le centre de la tête : la barre est au-dessus de l'avant du crâne, pas au-dessus de la nuque. Le bras passe à hauteur de l'oreille ; le visage reste devant. Équilibre limite : avec le modèle de masse de l'outil (fk.py), le centre de masse du corps seul est à -76 unités du milieu du pied, donc derrière le bord du talon (-70). Avec la barre de 20 kg déclarée (bar20), il est à -61, soit environ 1,6 cm à l'intérieur du talon ; avec 30 kg, à -56. Le contrôle « centre de masse ≥ -45 » de la réception stable, utilisé pour hang/power, aurait échoué ; il n'a pas été repris pour squat_snatch. Ce n'est pas bloquant : la barre reste à l'aplomb du milieu du pied (-4), ce qui est l'enseignement de l'étape. Le centre de masse ne se voit pas, et un œil non expert lit un squat bras tendus plausible. Pour un entraîneur, en revanche, on voit « bras en avant, assis sur les talons ». Le reste est conforme : hanches 61 unités sous les genoux, talons au sol (zoom), pieds fixes, étapes 0, 1 et 3 identiques à power_snatch. Mineurs déjà relevés : disque fantôme contrasté, pied sur la pointe, prise large illisible. La vignette distingue l'exercice."
+  },
+  {
+   "id": "snatch_balance",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Pas de réfutation. Étape 0 : moyeu derrière la nuque, à hauteur du trapèze, avant-bras vertical, coude dessous, barre à -10 du milieu du pied ; prise large illisible de profil, comme le dit R2. Étape 1 : barre à 20 unités au-dessus du sommet du crâne, à l'aplomb du milieu du pied (+1). Le bord du moyeu touche visuellement le haut de la tête (≈ 1 px). Physiquement, la barre de 28 mm passe environ 2 cm au-dessus : lecture « barre qui frôle la tête », pas « barre posée sur la tête ». L'impulsion n'est pas montrée. Étape 2 : même pose que l'étape 2 de squat_snatch. Mêmes réserves : bras 15° en avant, épaule 70 unités derrière la barre, barre au-dessus de l'avant du crâne, centre de masse à -61 avec la barre de 20 kg, à 1,6 cm du bord du talon. En plus, la superposition avec le fantôme montre les épaules reculer d'environ 51 px (≈ 22 cm) sous une barre qui reste au même x : en chute d'arraché, le tronc devrait rester sous la barre. Vu de près, c'est un écart de technique, mais la trajectoire verticale de la barre et la descente du corps sous la charge restent justes, donc ce n'est pas bloquant. Les pieds sont fixes sur les 4 images (pointe à ≈ 363-367 px). Étape 3 : conforme. Mineurs : deux disques superposés à l'étape 2, rack absent. La vignette (étape 1 sans fantôme, coudes encore fléchis) peut se lire comme une réception bras pliés : elle distingue mal l'exercice sans être fausse."
+  }
+ ]
+}

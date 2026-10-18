@@ -1,0 +1,186 @@
+{
+  "id": "kipping_toes_bar",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -8,
+      "neck": -4,
+      "near": {
+        "hip": -28,
+        "knee": 18,
+        "ankle": -35,
+        "shoulder": 184,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "dynamic": true
+    },
+    {
+      "trunk": -4,
+      "neck": 8,
+      "near": {
+        "hip": 30,
+        "knee": 0,
+        "ankle": -35,
+        "shoulder": 152,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "dynamic": true
+    },
+    {
+      "trunk": -50,
+      "neck": 14,
+      "near": {
+        "hip": 145,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 121,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "dynamic": true,
+      "far": {
+        "hip": 143,
+        "knee": 6,
+        "ankle": -30,
+        "shoulder": 121,
+        "elbow": 0
+      }
+    },
+    {
+      "trunk": -8,
+      "neck": -4,
+      "near": {
+        "hip": -28,
+        "knee": 18,
+        "ankle": -35,
+        "shoulder": 184,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "dynamic": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "noteFr": "Barre fixe murale (face au mur), balancement gymnique : Arc : bras allongés, poitrine passée devant la barre, hanches en extension, jambes derrière ; Creux : bras allongés qui repoussent la barre vers le bas (épaules nettement derrière la barre), hanches fléchies, jambes serrées devant ; Pieds à la barre : bassin enroulé et remonté, hanches fléchies au maximum, jambes tendues, la pointe des pieds touche la barre entre les mains, coudes toujours allongés, tête dans l'axe ; Retour : redescente des jambes dans l'arc avant le cycle suivant. Images en mouvement.",
+  "ghost": "flat",
+  "checks": [
+    {
+      "cueFr": "Passer par une petite forme en arc.",
+      "kind": "over",
+      "subject": "shoulder",
+      "reference": "pullbar",
+      "signed": true,
+      "frames": [
+        0
+      ],
+      "min": 20,
+      "max": 120
+    },
+    {
+      "cueFr": "Passer par une petite forme en arc.",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        0
+      ],
+      "min": -35,
+      "max": -10
+    },
+    {
+      "cueFr": "Passer en creux et repousser la barre.",
+      "kind": "over",
+      "subject": "shoulder",
+      "reference": "pullbar",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": -200,
+      "max": -60
+    },
+    {
+      "cueFr": "Passer en creux et repousser la barre.",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        1
+      ],
+      "min": 15,
+      "max": 45
+    },
+    {
+      "cueFr": "Ramenez les pieds vers la barre sans plier les coudes ni projeter la tête.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Ramenez les pieds vers la barre sans plier les coudes ni projeter la tête.",
+      "kind": "angle",
+      "subject": "neck",
+      "frames": [
+        2
+      ],
+      "min": -5,
+      "max": 20
+    },
+    {
+      "cueFr": "Enrouler le bassin et amener les pieds vers la barre.",
+      "kind": "gap",
+      "subject": "near_ankle",
+      "reference": "pullbar",
+      "frames": [
+        2
+      ],
+      "min": 70,
+      "max": 115
+    },
+    {
+      "cueFr": "Enrouler le bassin et amener les pieds vers la barre.",
+      "kind": "above",
+      "subject": "pullbar",
+      "reference": "near_ankle",
+      "frames": [
+        2
+      ],
+      "min": 40,
+      "max": 110
+    },
+    {
+      "cueFr": "Enrouler le bassin et amener les pieds vers la barre.",
+      "kind": "over",
+      "subject": "near_ankle",
+      "reference": "pullbar",
+      "frames": [
+        2
+      ],
+      "max": 85
+    }
+  ],
+  "thumb": 2,
+  "family": "family/kip_barre"
+}

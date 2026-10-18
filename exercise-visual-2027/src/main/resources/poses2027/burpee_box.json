@@ -1,0 +1,150 @@
+{
+ "id": "burpee_box",
+ "setting": "floor",
+ "supports": [
+  {
+   "kind": "box",
+   "height": 260
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 92,
+   "neck": -10,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 0,
+    "shoulder": -15,
+    "elbow": 125
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "chest",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true
+  },
+  {
+   "trunk": 42,
+   "neck": -14,
+   "anchor": "none",
+   "dx": -22,
+   "near": {
+    "hip": 85,
+    "knee": 75,
+    "ankle": 25,
+    "shoulder": -35,
+    "elbow": 10
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 38,
+   "neck": -14,
+   "anchor": "none",
+   "dx": 516,
+   "near": {
+    "hip": 95,
+    "knee": 90,
+    "ankle": 30,
+    "shoulder": 80,
+    "elbow": 10
+   },
+   "contacts": [
+    "near_foot@box",
+    "far_foot@box"
+   ]
+  },
+  {
+   "trunk": 3,
+   "neck": 0,
+   "anchor": "none",
+   "dx": 450,
+   "near": {
+    "hip": 8,
+    "knee": 12,
+    "ankle": 8,
+    "shoulder": 5,
+    "elbow": 15
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "checks": [
+  {
+   "cueFr": "Revenir sur les pieds, mains hors de la trajectoire.",
+   "kind": "over",
+   "subject": "near_wrist",
+   "reference": "hip",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "max": -40
+  },
+  {
+   "cueFr": "Sautez sur la box et amortissez sur les deux pieds.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 40,
+   "max": 110
+  },
+  {
+   "cueFr": "Sautez sur la box et amortissez sur les deux pieds.",
+   "kind": "over",
+   "subject": "near_midfoot",
+   "reference": "box",
+   "frames": [
+    2
+   ],
+   "max": 80
+  },
+  {
+   "cueFr": "Descendre de l'autre côté avec contrôle.",
+   "kind": "over",
+   "subject": "near_heel",
+   "reference": "box",
+   "signed": true,
+   "frames": [
+    3
+   ],
+   "min": 180
+  },
+  {
+   "cueFr": "Effectuer le passage au sol devant la box.",
+   "kind": "over",
+   "subject": "head_top",
+   "reference": "box",
+   "signed": true,
+   "frames": [
+    0
+   ],
+   "max": -160
+  }
+ ],
+ "ghosts": [
+  null,
+  null,
+  1,
+  2
+ ],
+ "thumb": 2
+}

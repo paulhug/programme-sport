@@ -1,0 +1,197 @@
+{
+ "family": "halteres_bras",
+ "exercises": [
+  {
+   "id": "bar_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le fantôme du haut (barre à hauteur de poitrine) se lit surtout par le disque pâle. L'avant-bras fantôme est presque invisible : il ne ressort qu'après renforcement du contraste, entre le coude (275,200) et le moyeu (325,155). Le disque fantôme paraît donc un peu détaché de la main. Lisibilité seulement."
+     ]
+    }
+   ],
+   "checks": "Oui pour le tronc (0° ± 2), le bras vertical (7-8° ≤ 12) et le poignet (0°). Le contrôle « Départ : barre devant les cuisses, bras allongés » ne mesure que l'angle du coude (6°) : la position de la barre devant les cuisses n'est pas contrôlée. On la voit pourtant juste sur l'image.",
+   "summary": "Curl à la barre debout, juste. Au départ (étape 0), barre devant les cuisses, bras allongés, coude au flanc, loupe en supination vue côté pouce, ongle du pouce à l'avant. En haut (étape 1), coude fléchi à environ 52° (angle intérieur), bras vertical (8°) au flanc, poignet dans l'axe, buste immobile. La loupe tourne bien avec l'avant-bras, et la barre est à hauteur du bas de la poitrine. L'échelle du disque est plausible : environ 105 px pour un sujet de 420 px. Le disque proche est translucide, les pieds sont à plat et les genoux souples. La vignette (position haute) distingue l'exercice. Seul défaut : le fantôme de l'étape 2 est peu lisible."
+  },
+  {
+   "id": "biceps_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le fantôme du départ (haltère bras pendant) est presque entièrement caché derrière la cuisse. Il n'en dépasse qu'une languette gris pâle d'environ 6 × 17 px, à l'avant de la cuisse (≈ 301-307, 255-272), qu'on peut prendre pour un artefact plutôt que pour l'haltère de départ. Aucun avant-bras fantôme n'est visible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Tronc à 0°. Bras à 3° puis 6° (≤ 10). Coude sous l'épaule : écart de 9 puis 18 px (≤ 30), ce qui dit bien « les coudes restent près du même emplacement ». Poignets à 0°. Départ à 6°.",
+   "summary": "Curl haltères debout, juste. Haltères vus en bout (prise en supination) et loupe côté pouce, cohérente du bas vers le haut. Coude fixe au flanc (bras à 6°), flexion à environ 52° (angle intérieur), poignet droit, buste sans élan, mêmes appuis au retour. Échelle de l'haltère plausible. La vignette (position haute) est lisible. Seul défaut : à l'étape 1, le fantôme du départ se réduit à une languette grise qui sort de la cuisse."
+  },
+  {
+   "id": "hammer_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le fantôme du départ est caché aux deux tiers par la cuisse : on voit une tête d'haltère grise et un bout de manche qui sortent de l'avant de la cuisse (≈ 320-340, 245-275), sans avant-bras fantôme. On le reconnaît comme fantôme, mais il est incomplet."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Tronc à 0°. Bras à 3 puis 6° (≤ 10). Poignets à 0°. Départ coude à 6°. La prise neutre n'est pas contrôlée, mais aucune consigne déclarée ne la cite.",
+   "summary": "Curl marteau juste. Le haltère est vu sur sa longueur, manche dans le plan du profil, ce qui montre la prise neutre. Au départ, il est horizontal, main au milieu du manche, poing fermé. En haut, il reste perpendiculaire à l'avant-bras, et la prise neutre est conservée. Coude au flanc, bras vertical, buste immobile. Retour avec fantôme du haut lisible (étape 2). Il n'y a pas de loupe, mais l'orientation du manche suffit. La vignette (haut) distingue l'exercice du curl en supination. Défaut mineur : fantôme partiel à l'étape 1."
+  },
+  {
+   "id": "incline_curl",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Le dos ne repose pas sur le dossier. Une bande de fond dégagée sépare le haut du dos et le coussin. Elle mesure environ 20 px à hauteur des épaules (y≈160 : coussin jusqu'à x≈160, dos à partir de x≈182), puis environ 24 px à mi-dos (y≈250 : coussin jusqu'à x≈236, dos à partir de x≈262). Elle se referme seulement vers les fessiers (2 px à y≈300). Soit environ 5 à 6 cm de vide à l'échelle du personnage. L'étape dit « Dos contre le banc incliné » et le placement « épaules contre le dossier ». L'image montre au contraire les épaules décollées du dossier, ce qui est justement l'erreur classique de cet exercice. Le contact déclaré back@incline_bench n'est pas réalisé.",
+      "Pour le reste, c'est juste : bras pendus à la verticale (épaule en extension), haltère en supination vu en bout, pieds à plat au sol, assise réelle sur le siège."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Le même vide entre le dos et le dossier persiste ; il est aussi visible sur la vignette, qui reprend cette position.",
+      "Le geste est juste : coude immobile, bras vertical (épaules et bras n'avancent pas), flexion à environ 52° (angle intérieur), poignet dans l'axe. L'haltère passe devant l'abdomen, ce qui est plausible, le bras étant à l'extérieur du tronc."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Le même vide entre le dos et le dossier persiste.",
+      "Le fantôme de la position haute est presque entièrement caché derrière le tronc. On ne voit qu'une bande pâle d'avant-bras sur le coussin et un coin d'hexagone (617 px différents de l'étape 0). L'étape 2 se lit donc comme une copie de l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Non, pour le contrôle principal. « Dos contre le banc incliné : le tronc suit le dossier » ne mesure que l'angle du tronc (-40°, parallèle au dossier), pas le contact. Il passe alors que le dos est à environ 20-25 px du coussin. Les contrôles du bras vertical (0°), du poignet (0°) et du départ (5°) disent bien leur consigne.",
+   "summary": "La trajectoire du curl incliné est juste : bras vertical fixe, coude qui n'avance pas, supination. Mais les trois images et la vignette montrent le buste décollé du dossier (vide de 20 à 25 px sur tout le haut du dos), contre le texte de l'étape 0 et la consigne « épaules contre le dossier ». L'appui enseigné est faux. Il faut amener le dos (omoplates et haut du dos) au contact du coussin. Accessoirement, il faudrait rendre visible le fantôme de l'étape 2."
+  },
+  {
+   "id": "overhead_triceps",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "« À deux mains » n'est pas lisible : un seul bras est visible (le bras lointain est confondu avec le proche) et le haltère est vu en bout, manche transversal tenu comme une petite barre. La tenue la plus enseignée (haltère vertical, paumes sous le disque supérieur) n'est pas celle-ci. Ce n'est pas faux pour autant, et rien de dangereux n'est montré."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. « Haltère tenu à deux mains au-dessus des épaules » ne mesure que la hauteur au-dessus de la tête (128 px) et l'aplomb (3,6 px), pas les deux mains (la spec tient l'haltère par near_hand). Le reste dit bien sa consigne : bras presque vertical (2° puis 0°), haltère derrière la tête (-60 px), sans la toucher (11 px), tronc droit sans cambrure.",
+   "summary": "Le geste est juste. Au départ, bras tendus à la verticale au-dessus des épaules, triceps surligné du bon côté (vers l'avant, bras levé). À l'étape 1, coude vers le plafond, à hauteur du sommet du crâne, avant-bras qui descend derrière la tête, haltère à la nuque, poing fermé sur le manche, poignet dans l'axe. Le fantôme du départ est lisible, le tronc ne cambre pas, les pieds sont à plat, la vue de profil est adaptée. La vignette (position basse) est lisible. Défauts mineurs : la tenue à deux mains n'est pas montrée, et le manche est transversal plutôt que l'haltère vertical tenu sous le disque."
+  },
+  {
+   "id": "skullcrusher",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le disque proche est dessiné derrière les avant-bras : leurs pixels ne sont pas teintés, alors que la tête l'est à l'étape 1. Ce choix de lisibilité contredit l'ordre de profondeur (disque à l'extérieur des mains), sans conséquence pédagogique. La barre EZ n'est pas reconnaissable de profil (pas de loupe), comme pour une barre droite."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le bord inférieur du disque translucide recouvre le haut de la tête (y≈232-248). À 640 px, la tête reste visible à travers le disque. Sur la vignette, à 320 px, le disque semble posé sur le visage, ce qui peut se lire comme un contact barre-tête, justement l'erreur que l'étape demande d'éviter. Le moyeu (la barre) reste à environ 35-40 px (≈ 9-10 cm) au-dessus du front : « près du front » au sens large."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui, mais la tolérance « près du front » est large : le contact est mesuré à 43 px pour un plafond à 50, soit environ 10 cm. Bras tendus au-dessus des épaules (5 px, coude à 2°), bras presque vertical (0 puis 5°), dos à plat (-90°) et poignets à 0° disent bien leur consigne.",
+   "summary": "Extension allongée juste. Tête, dos et fessiers sur le banc, pieds à plat au sol. Au départ, barre au-dessus des épaules, bras tendus. Puis flexion des coudes, bras quasi verticaux, coudes vers le plafond, barre au-dessus du front sans contact et poignets dans l'axe. Retour avec fantôme lisible. Défauts mineurs de lisibilité : le disque translucide chevauche la tête à l'étape 1 et sur la vignette (impression de contact), le disque est dessiné derrière les bras, et la barre EZ ne se distingue pas."
+  },
+  {
+   "id": "triceps_kickback",
+   "verdict": "INCORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Le haltère n'est pas tenu : la main proche est dessinée ouverte, à plat, doigts tendus (effet de flatHands, appliqué aussi à la main chargée). Le manche traverse la paume vers (300,200) et les doigts dépassent d'environ 40 px sous le manche (jusqu'à y≈243), soit environ 11 cm. On voit un objet embroché dans une main ouverte, pas une prise neutre fermée.",
+      "Le muscle surligné en rouge sur le bras lointain d'appui (vertical, main sur le banc) laisse penser que ce bras travaille aussi.",
+      "Le reste est juste : bras chargé à l'horizontale le long du tronc, coude fléchi à environ 90°, avant-bras pendant à la verticale, haltère en prise neutre (manche dans le plan du profil), main d'appui à plat sur le banc, tibia lointain posé sur le banc, pied proche à plat au sol, nuque dans l'axe."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Même défaut de prise : la main est à plat dans le prolongement de l'avant-bras, avec le manche vertical qui la traverse à la base de la paume (x≈215). Les doigts tendus dépassent d'environ 50 px (≈ 13 cm) derrière le manche. La vignette (cette position) montre le même défaut.",
+      "Le geste est juste : avant-bras allongé derrière dans le prolongement du bras, bras immobile, buste immobile, fantôme du départ lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Même main ouverte traversée par le manche qu'à l'étape 0. Le fantôme de l'extension est lisible.",
+      "Remarque secondaire : le pied lointain (cou-de-pied sur le banc, talon en l'air) déborde du bout du banc. Ses orteils (x≈88) dépassent le coussin (x≈113) à l'horizontale, dans le vide. C'est plausible, mais ce pied paraît volumineux."
+     ]
+    }
+   ],
+   "checks": "Oui pour les angles : bras à l'horizontale (90°) et collé au tronc (épaule à -12°), avant-bras vertical au départ (2°), coude tendu (3°), buste incliné immobile (78°), poignet à 0°. Mais aucun contrôle ne porte sur la main qui tient la charge : le contrôle du poignet passe alors que la main est ouverte.",
+   "summary": "La trajectoire de l'extension buste incliné est juste (bras fixe le long du tronc, avant-bras qui passe de la verticale à l'horizontale derrière), ainsi que les appuis genou et main sur le banc et la prise neutre. Mais dans toutes les images, vignette comprise, le haltère traverse une main ouverte aux doigts tendus : il n'est pas tenu. L'image de la prise est fausse. Il faut fermer la main chargée sur le manche (flatHands réservé à la main d'appui). Il faudrait aussi retirer le surlignage musculaire du bras d'appui."
+  }
+ ]
+}

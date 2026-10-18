@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "hang_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Pas de réfutation. Mesures (réplique fk de l'illustrateur, image zoomée) : étape 0, barre 110 unités (~21 cm) au-dessus du genou, à mi-cuisse, contact avec l'avant de la cuisse (~59 unités de l'axe de la cuisse) ; épaules 56 unités devant la barre ; bras tendus ; centre de masse à -11 du milieu du pied. Étape 1 : barre au pli de hanche (63 unités devant le centre de la hanche, ce qui fait le contact avec le bassin) ; la pointe du pied reste ~7 unités derrière celle du fantôme, donc pas de saut. Étape 2 : barre à -3,9 du milieu du pied, bras inclinés d'environ 7° vers l'avant (barre ~6 cm devant l'épaule, au-dessus du milieu de la tête), hanches bien au-dessus des genoux. Étape 3 : bras quasi verticaux, barre à 9 unités de l'épaule. Défauts mineurs confirmés : prise large lisible seulement par le raccourcissement des bras ; à l'extension, le pied est un bloc rigide posé sur sa pointe (talon levé d'environ 9 cm, sans orteils repliés), mais l'appui sur l'avant du pied se lit ; le disque fantôme, cerclé et modelé, est plus contrasté que la silhouette fantôme ; la vignette (étape 2) a la même pose que celle de power_snatch et ne montre pas le départ suspendu. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "power_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Pas de réfutation. Étape 0 : bas du disque au sol (écart 1,9), barre 16 unités devant le milieu du pied (avant-pied), environ 1 cm devant l'avant du tibia (contact), épaules 26 unités devant la barre, hanches 29 unités (~5 cm) au-dessus des genoux. Cuisses quasi horizontales, angle hanche-tronc ~38° : départ bas mais plausible. Dos plat au zoom, tête neutre. La forme claire sur la cuisse est la bandelette ilio-tibiale, pas une main. Étape 1 : la barre avance d'environ 19 unités (3,5 cm) entre le sol et le pli de hanche, ce qui reste vertical et près du corps ; appui sur la pointe. Étapes 2 et 3 : même pose que hang_snatch, bras ~7° vers l'avant, barre au-dessus du milieu du pied. Défauts mineurs : prise large implicite ; pied rigide sur la pointe à l'extension ; le disque fantôme au sol (contour gris ~188 contre ~233 pour la silhouette fantôme, anneaux et moyeu) n'est pas en aplat. En vignette réduite (160 px), il se lit presque comme un vrai disque posé derrière les tibias, sans induire de geste faux. Vignette identique à celle de hang_snatch."
+  },
+  {
+   "id": "squat_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sur la réception (étape 2), sans aboutir. Mesures : bras inclinés de 15° (fk) à ~17° (image) vers l'avant ; barre 70 unités (~13 cm, ~30 px) devant l'épaule. Le moyeu (x≈319) est au-dessus du tiers avant de la tête, qui va d'environ 285 à 330 px : la barre est au-dessus du front, pas de la nuque. Buste à 20° et tibias à 35°. Selon la réplique fk, le centre de masse est à -56 du milieu du pied avec 30 kg, soit dans les 10 % arrière de l'appui ; le corps seul est derrière le talon. Le contrôle de centre de masse [-45 ; 30], utilisé pour la réception de power_snatch, n'a pas été repris pour cette étape, et il échouerait. Je ne bloque pas pour trois raisons. La barre est à l'aplomb du milieu du pied (-4,4). Les bras sont dans le prolongement du buste (épaule à 185°), donc il n'y a pas de bras qui « tombent vers l'avant » au sens d'une évaluation fitness. Enfin, l'image ne paraît pas basculer en arrière. C'est un écart à l'idéal d'haltérophilie (bras verticaux, barre au-dessus de la nuque, buste plus incliné), pas un placement faux. À reprendre si possible : buste ~30° et bras plus verticaux. Autres défauts mineurs : pied rigide sur la pointe à l'étape 1, disque fantôme au sol modelé et contrasté, prise large implicite. Les étapes 0, 1 et 3 sont conformes. La vignette (squat bras verrouillés) distingue bien l'exercice."
+  },
+  {
+   "id": "snatch_balance",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Pas de réfutation. Étape 0 : barre au contact du haut du dos, derrière la nuque (barre x≈4,5, surface du dos ≈ -5, rayon ~7), genoux tendus, barre à -9,7 du milieu du pied. Le coude est replié à ~121° de flexion en 3D, environ 26 cm sous la main : on lit plutôt une prise moyenne, invisible de profil de toute façon. Étape 1 : la barre monte d'environ 35 unités (6,6 cm) et reste à l'aplomb du milieu du pied (0,8), 20 unités (~4 cm) au-dessus du sommet du crâne, donc elle ne traverse pas la tête. Le coude est fléchi à ~61° en 3D, mais le bras, écarté de 70° hors du plan, paraît presque tendu de profil, ce qui reste cohérent avec « pousser sous la barre ». La courte impulsion n'est pas illustrée. Étape 2 : même pose que la réception de squat_snatch, avec les mêmes réserves non bloquantes (bras ~15-17° vers l'avant, barre au-dessus du front, centre de masse fk dans les 10 % arrière de l'appui, aucun contrôle de centre de masse déclaré). Les épaules reculent d'environ 23 cm par rapport au départ, mais la barre reste au-dessus des appuis. Étape 3 : conforme. Lisibilité : aux étapes 1 et 2, le disque fantôme est presque superposé au disque réel ; en vignette réduite, les deux disques forment une sorte de tambour. Le rack n'est pas dessiné. La vignette (étape 1) ressemble à une réception d'arraché en puissance et ne montre pas le départ sur les trapèzes, sans être fausse."
+  }
+ ]
+}

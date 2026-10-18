@@ -1,0 +1,83 @@
+{
+ "family": "retouche8",
+ "exercises": [
+  {
+   "id": "sumo_deadlift",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Loupe (zoom x4) juste et lisible à 640 px : vue de dessus avant à droite, deux empreintes de pied écartées (≈315 px de centre à centre dans le zoom) pointes vers l'avant et vers l'extérieur (pied proche en bas vers le bas, pied lointain en haut vers le haut), barre verticale qui coupe les deux pieds à ≈2 cm derrière leur milieu, deux mains sur la barre entre les pieds (rapport mains/pieds ≈0,43, soit 32/75). Elle dit juste : écart sumo, pointes ouvertes, prise entre les jambes, barre au-dessus du milieu des pieds.",
+      "Mineur : les mains de la loupe sont deux simples disques sur la barre, sans forme de main ni légende ; on les comprend par le contexte (entre les pieds), mais un débutant peut les prendre pour des bagues de barre.",
+      "Mineur : le côté lointain n'est que très peu plus sombre (pied lointain ≈RVB 204 contre 215-224 pour le proche) ; la distinction proche/lointain de la loupe repose surtout sur l'orientation des pointes.",
+      "Bras proche derrière le genou proche (zoom x5) : l'avant-bras descend verticalement de l'épaule, disparaît sous l'extrémité de la cuisse et sous la rotule, puis derrière le tibia jusqu'au moyeu ; le genou est bien lu à l'extérieur de la main. Épaules à l'aplomb de la barre, bras tendus et verticaux, moyeu (x≈304) au-dessus du milieu du pied (x≈303), barre à ≈2 cm des tibias, tibias à ≈11° de la verticale, dos sans arrondi visible.",
+      "Observation, pas un défaut : hanches à hauteur des genoux (cuisses quasi horizontales) ; départ bas, mais cohérent avec un buste à 47° et des bras verticaux au-dessus d'une barre à 22 cm ; plausible pour un sumo.",
+      "Vignette : départ avec la loupe, correct. Mineur : la loupe y fait ≈70 px de diamètre sur 320 px et chaque pied ≈12 px ; c'est à peine lisible, et illisible si la vignette est affichée plus petite. Ce n'est pas faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Debout, genoux et hanches tendus, buste vertical, bras tendus, barre devant le haut des cuisses ; le fantôme du départ (silhouette accroupie et disque au sol) montre d'où l'on vient. Au point de chevauchement (zoom x10), la cuisse proche est dessinée devant l'avant-bras : la main reste lue en dedans de la cuisse.",
+      "Mineur (cosmétique) : une plage pâle du dessin musculaire, en haut de la cuisse proche, juste derrière le moyeu (≈4 x 15 cm), peut se lire comme un poing pendu devant la cuisse ; elle n'est que la carte musculaire.",
+      "La loupe montre encore la barre du départ ; elle reste vraie vue de dessus, car la barre est à la verticale du milieu des pieds (≈4 cm devant)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour : position du départ, barre au sol, mains toujours sur la barre (reposer avant de relâcher la prise), avec en fantôme la position debout d'où l'on revient (silhouette debout et disque aux cuisses). La règle « fantôme = position d'où l'on vient » est cohérente avec l'étape 1.",
+      "Mineur : en dehors du fantôme, l'image est identique à l'étape 0 ; « avec contrôle » et « par le chemin inverse » ne se lisent que par le fantôme, sans repère de trajectoire."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. « Barre au-dessus du milieu des pieds », « bras tendus » (toutes les images), « genoux tendus » et « buste droit / hanches tendues sans les pousser en avant » (image haute) disent bien leurs consignes ; « creuser le dos » est approché par l'angle du buste et de la hanche, ce qui est honnête pour un tronc à un segment. « Engagez les hanches en gardant la charge proche : épaules au-dessus de la barre » est une traduction un peu lâche (c'est un repère de placement plus qu'une mesure de la charge proche, déjà couverte par le premier contrôle). Aucun contrôle ne prétend vérifier « mains entre les jambes » ni « genoux suivant les pieds » : ces consignes reposent sur le placement des pieds et des mains et sur la loupe, pas sur un contrôle.",
+   "summary": "Les défauts relevés à la relecture précédente sont corrigés et je l'ai vu sur l'image. La loupe vue de dessus montre juste l'écart sumo, les pointes ouvertes, la barre au-dessus du milieu des pieds et la prise entre les pieds. La jambe proche passe devant le bras proche au départ, et la cuisse devant la main en haut. Le retour montre en fantôme la position haute. Le départ (buste à 47°, épaules à l'aplomb de la barre, bras verticaux, tibias presque verticaux) et le verrouillage (sans tirer avec les bras, sans hyperextension) sont justes. Restent des défauts mineurs qui n'enseignent rien de faux : les mains de la loupe sont de simples disques, le contraste proche/lointain est faible, une plage musculaire pâle peut passer pour un poing à l'étape 1, l'étape 2 est identique au départ hors du fantôme, et la loupe est minuscule sur la vignette."
+  },
+  {
+   "id": "sumo_high_pull",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même départ que le soulevé sumo, juste : loupe correcte (pieds écartés, pointes ouvertes, mains entre les pieds sur la barre au-dessus du milieu des pieds), avant-bras proche qui passe derrière le genou proche (zoom x5), épaules au-dessus de la barre, bras tendus. Mêmes réserves mineures : mains de la loupe en simples disques, côté lointain à peine plus sombre."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Jambes et hanches tendues, buste vertical, bras encore tendus, barre devant le haut des cuisses : l'image montre bien l'extension avant le tirage. Le fantôme du départ est visible.",
+      "Mineur (cosmétique) : même plage pâle de la carte musculaire en haut de la cuisse proche, juste derrière le moyeu, qui peut se lire comme une main."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Coude (zoom x7 avec contraste renforcé) : il est au-dessus de l'épaule (≈11 cm au-dessus de l'articulation, soit au ras du haut de l'épaule) et ≈10 cm en arrière du moyeu. L'avant-bras redescend vers l'avant jusqu'à la barre, poignet sous le coude. Le bras est court de profil, ce qui suggère l'écartement. La barre est au haut de la poitrine, ≈15 cm sous le menton, et reste à la verticale du milieu des pieds ; le fantôme montre la barre aux cuisses. Plus de lecture « élévation frontale » : le coude n'est pas en avant de la barre.",
+      "Mineur : le disque proche (45 cm, gris foncé semi-transparent) recouvre toute l'épaule, le coude et l'avant-bras. Le sujet même de l'étape ne se lit qu'en transparence, à faible contraste : la bande jaune de l'avant-bras se voit, la pointe du coude se devine.",
+      "Mineur (limite du profil) : « vers l'extérieur » ne se voit pas ; seul le bras raccourci le suggère, et la loupe ne montre pas les coudes. Rien de faux n'est montré pour autant (le coude n'est ni devant la barre ni sous l'épaule).",
+      "Vignette (tirage haut) : barre au haut de la poitrine, debout, loupe. Mineur : à 320 px, le bras est entièrement caché par le disque et le coude ne se lit pas du tout. La vignette dit « barre tirée à la poitrine » sans montrer les coudes hauts, et un œil non averti pourrait y voir une position de rack. Ce n'est pas faux, mais c'est peu lisible ; la loupe y est aussi minuscule (≈70 px)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Barre revenue devant les cuisses, bras tendus, avec en fantôme le tirage haut (disque fantôme à la poitrine, au-dessus du moyeu actuel) : on lit une descente verticale, près du corps.",
+      "Mineur : le fantôme plat se confond avec le corps, si bien que seul le disque fantôme dit d'où l'on vient, pas les coudes hauts. La pose au sol (« reposer la charge sous contrôle », dans l'exécution) n'est pas montrée, mais le texte de l'étape ne la demande pas."
+     ]
+    }
+   ],
+   "checks": "Globalement oui, avec des formulations plus larges que ce qui est mesuré. Les contrôles « barre au sol au-dessus du milieu des pieds », « bras encore tendus » (images 0 et 1), « genoux tendus » et « hanches tendues » (images 1 et 2) et « coudes plus hauts que la barre » disent leur consigne. Trois écarts. (1) Le contrôle 8 est intitulé « coude au-dessus de l'épaule, pas en avant de la barre » mais ne mesure que le décalage horizontal coude/barre ; la hauteur relève du contrôle 6. (2) Le contrôle 6 (« coudes à peine au-dessus des épaules ») a un minimum de -20 unités, soit ≈4 cm : il accepterait un coude sous l'épaule, contrairement à son intitulé. La valeur livrée (+55,6, près du maximum de 60) est néanmoins conforme à l'image. (3) Le contrôle 7 « sous le menton, contre le haut de la poitrine » ne mesure que l'écart barre/poitrine (≈5 cm), pas la hauteur ; il ne s'applique qu'à l'image haute, pas à la descente de l'étape 3. « Vers l'extérieur » est invérifiable de profil, et « pas en avant de la barre » le remplace honnêtement contre la lecture « élévation frontale ».",
+   "summary": "Les corrections demandées sont visibles : loupe d'appui juste, jambe proche devant le bras proche au départ, retour avec le tirage haut en fantôme, coude au-dessus de l'épaule et en arrière de la barre au tirage haut (plus de lecture « élévation frontale »). L'ordre du geste est juste : extension complète bras tendus, puis tirage, puis descente verticale près du corps. Je ne vois aucun placement, trajectoire, ordre ou appui faux. Défauts mineurs : à l'étape 2 et sur la vignette, le disque proche masque le coude et l'avant-bras, qui ne se lisent qu'en transparence (pas du tout sur la vignette) ; « vers l'extérieur » reste invisible de profil ; les mains de la loupe sont de simples disques ; plusieurs intitulés de contrôles promettent plus qu'ils ne mesurent (coude au-dessus de l'épaule, sous le menton)."
+  }
+ ]
+}

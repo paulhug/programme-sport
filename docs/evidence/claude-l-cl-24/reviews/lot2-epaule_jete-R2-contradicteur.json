@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "clean_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. J'ai mesuré (zooms ×3 à ×7, fk.py sur la spec) : départ au sol avec la barre contre l'avant du tibia (moyeu ≈9 px devant l'axe du tibia), au-dessus du milieu du pied, hanches 11 cm au-dessus des genoux et épaules juste devant la barre. Au rack (étapes 1 et 2), le moyeu touche le relief clavicule-deltoïde sous le menton, sans traverser le cou. Coudes devant, mais bas (≈30° sous l'horizontale). Barre verticale du rack à la fente : moyeu x≈329 puis x≈328 px. Fente juste : tibia avant incliné de ≈11°, pied arrière sur la pointe. Défaut le plus sérieux, sans être bloquant : la flexion du jeté (dip) n'apparaît nulle part. L'étape 3 ne diffère de l'étape 2 que par les talons levés (cheville -17°) : l'impulsion se lit comme une montée sur pointes jambes tendues. C'est un instant vrai (la fin de la poussée), mais l'image est incomplète : le texte d'exécution doit porter la flexion. Autres défauts mineurs : le disque fantôme au sol, modelé (anneaux et moyeu), reste visible entre les pieds aux étapes 3 à 5. Le pied arrière, rigide, n'appuie que sur la pointe. La vignette (fente) est quasi identique à celle de split_jerk."
+  },
+  {
+   "id": "hang_power_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. Suspension juste : barre 55 px au-dessus du genou, à mi-hauteur hanche-genou, contre l'avant de la cuisse, épaules devant la barre, bras tendus. Le point le plus discutable est l'étape 1. Pieds fixes, la barre avance de ≈86 unités (≈16 cm, 37 px) entre la suspension et l'extension, pour 46 px de montée. Elle finit ≈3,5 cm devant le bout des orteils (moyeu x≈367 contre orteil x≈360), puis recule de ≈20 cm à la réception. Comme elle reste collée au pli de hanche et que les jambes sont verticales sur pointes, c'est plausible pour une image en mouvement, mais en limite haute. Par comparaison avec le fantôme, on peut y lire une trajectoire en avant un peu exagérée. Le pied, rigide, est en pointe. Réception à cuisses ≈16-20° au-dessus de l'horizontale : encore une réception en puissance, mais basse. Coudes bas à l'étape 2 (≈31° sous l'horizontale), horizontaux à l'étape 3 : petite incohérence. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "split_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. Au rack (zoom ×7), le moyeu est posé contre l'avant de l'épaule, sous le menton. Il ne traverse ni le cou ni la tête. En fente : barre à la verticale du rack (x≈328 px), sur la hanche et au centre de la base. Pied avant à plat, tibia avant ≈11°, jambe arrière à 25° sur la pointe, bras verrouillés dans l'alignement de l'oreille. Défauts mineurs, comme pour clean_jerk : le dip n'est jamais montré. L'étape 1 se superpose presque exactement au fantôme de l'étape 0 : seuls les talons montent, on lit « monter sur pointes ». L'image reste un instant vrai de la fin de l'impulsion. Le pied arrière est en pointe rigide. Le disque fantôme, à hauteur d'épaule, apparaît derrière la poitrine et la tête aux étapes 2 et 3. « Appuis séparés en largeur » ne peut pas se voir de profil : c'est le texte qui est ambigu, l'écart avant-arrière dessiné est juste. Les petits pas ne sont pas montrés. La vignette est la même que celle de clean_jerk."
+  },
+  {
+   "id": "zercher_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. Barre dans le pli du coude : centre du disque (345,183) juste au-dessus de la pointe du coude (≈342,195), entre le bras et l'avant-bras. Elle est contre le haut du ventre, à quelques pixels, et ne traverse pas le tronc. En bas (étape 1) : barre ≈17 px au-dessus du dessus de la cuisse, sans la traverser. Coude posé près de la cuisse, bras presque vertical (≈10° vers l'avant), talons à plat, buste à 30° rigide, barre à l'aplomb du milieu du pied, genou au-dessus des orteils. Défauts mineurs : le rack du titre et du matériel n'est jamais dessiné, ce qui est une omission et n'enseigne rien de faux. Le disque fantôme fait un halo pâle autour de la tête à l'étape 1 ; il ne se confond pas avec une barre sur la nuque, car le vrai disque, foncé, est aux coudes. L'étape 2 reprend exactement l'étape 0. Ni « mains rapprochées » ni « pieds à plat » n'ont de contrôle dédié, mais l'image les respecte."
+  }
+ ]
+}

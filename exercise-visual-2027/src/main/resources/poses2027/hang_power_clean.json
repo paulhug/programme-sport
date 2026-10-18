@@ -1,0 +1,230 @@
+{
+ "id": "hang_power_clean",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "barbell",
+   "at": "hands",
+   "atByFrame": {
+    "2": "front_rack",
+    "3": "front_rack"
+   }
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 35,
+   "neck": -15,
+   "near": {
+    "hip": 53,
+    "knee": 30,
+    "ankle": 0,
+    "shoulder": 22.5,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "dynamic": true,
+   "trunk": -8,
+   "neck": 6,
+   "near": {
+    "hip": -10,
+    "knee": 5,
+    "ankle": -23,
+    "shoulder": 9,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "dx": 110.6
+  },
+  {
+   "trunk": 25,
+   "neck": -18,
+   "near": {
+    "hip": 95,
+    "knee": 95,
+    "ankle": 0,
+    "shoulder": 84,
+    "elbow": 155,
+    "wrist": 63.5
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dx": -219.6
+  },
+  {
+   "trunk": -2,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 83,
+    "elbow": 155,
+    "wrist": 60
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 2,
+ "checks": [
+  {
+   "cueFr": "Départ en suspension : barre au-dessus des genoux, à mi-cuisse",
+   "kind": "above",
+   "subject": "barbell",
+   "reference": "near_knee",
+   "frames": [
+    0
+   ],
+   "min": 60
+  },
+  {
+   "cueFr": "Départ en suspension : barre au-dessus des genoux, à mi-cuisse (sous le pli de hanche)",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "barbell",
+   "frames": [
+    0
+   ],
+   "min": 60
+  },
+  {
+   "cueFr": "Départ en suspension : reculez légèrement les hanches, buste incliné dos plat",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0
+   ],
+   "min": 25,
+   "max": 45
+  },
+  {
+   "cueFr": "Départ en suspension : bras tendus",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 3
+  },
+  {
+   "cueFr": "La charge reste proche : barre au-dessus du milieu du pied",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "frames": [
+    0
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Accélérer par l'extension des hanches : hanches tendues",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "max": 2
+  },
+  {
+   "cueFr": "Pousser le sol : genoux tendus",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Pousser le sol : chevilles en extension (talons décollés)",
+   "kind": "angle",
+   "subject": "near.ankle",
+   "frames": [
+    1
+   ],
+   "max": -10
+  },
+  {
+   "cueFr": "Étendez vivement les hanches avec la barre proche du corps (barre au haut des cuisses)",
+   "kind": "gap",
+   "subject": "barbell",
+   "reference": "hip",
+   "frames": [
+    1
+   ],
+   "max": 95
+  },
+  {
+   "cueFr": "Recevoir sur les épaules : barre posée sur l'avant des épaules",
+   "kind": "gap",
+   "subject": "barbell",
+   "reference": "shoulder",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 75
+  },
+  {
+   "cueFr": "Passer les coudes devant",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "frames": [
+    2
+   ],
+   "min": 55
+  },
+  {
+   "cueFr": "Recevoir en flexion partielle, sans squat complet : hanches au-dessus des genoux",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    2
+   ],
+   "min": 30
+  },
+  {
+   "cueFr": "La réception est stable : barre au-dessus du milieu du pied",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 20
+  },
+  {
+   "cueFr": "Se redresser : jambes tendues",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 4
+  }
+ ],
+ "ghost": "flat"
+}

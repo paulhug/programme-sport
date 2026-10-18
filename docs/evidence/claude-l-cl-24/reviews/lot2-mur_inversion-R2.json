@@ -1,0 +1,130 @@
+{
+ "family": "mur_inversion",
+ "exercises": [
+  {
+   "id": "burpee_box",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Légende contredite : le texte dit « (box hors champ) », mais la box est dessinée à droite, à environ 10 px de la tête. Le geste montre bien le passage au sol devant la box : c'est la légende qu'il faut corriger, pas le corps.",
+      "Corps plausible : position basse de pompe, poitrine au sol, main proche à plat sous le bas de la poitrine, coude replié vers l'arrière, appui sur la pointe des pieds. Seule la poitrine touche le sol, cuisses et bassin restent à environ 15 px au-dessus : rien de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Même contradiction : le texte dit « (box hors champ) » alors que la box est visible.",
+      "Corps vérifié : accroupi, pieds à plat à l'endroit où étaient les mains dans le fantôme. Genou devant la cheville. Bras lancés derrière le bassin, hors de la trajectoire. Centre de masse au-dessus du talon et du milieu du pied, plausible pour une phase d'élan."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Rien à reprocher : réception les deux pieds à plat au milieu du plateau, genoux à environ 90°, bassin en arrière, bras devant. Centre de masse estimé au-dessus des pieds."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "La figure debout est au bord droit (x 545-595 sur 640), pas « recentrée dans le dessin ». Elle est bien de l'autre côté, à environ 50 px après la box, pied à plat.",
+      "Seule la position finale debout est montrée, pas la descente amortie.",
+      "Le poing du fantôme touche le haut du dos de la figure : en petit, on peut croire que le fantôme la pousse."
+     ]
+    }
+   ],
+   "checks": "Oui, chaque contrôle dit sa consigne : poignet derrière la hanche (étape 1), genou à 40-110° et pied sur la box (étape 2), talon au-delà de la box (étape 3), tête devant la box (étape 0). « Les deux pieds » n'est vérifié que sur le pied proche, le pied lointain étant caché car le geste est symétrique.",
+   "summary": "Corps justes sur les quatre images. Défauts mineurs : les parenthèses des légendes 0-1 (« box hors champ ») et 3 (« recentrée ») ne correspondent plus au dessin. À l'étape 3, la descente n'est montrée que par sa position finale et le poing du fantôme touche le dos de la figure. La vignette (réception sur la box) se lit comme un box jump, sans le burpee. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "handstand_walk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rien à reprocher : équilibre cohérent tête en bas, poitrine à gauche, côté dos à droite. Mains à plat, doigts vers le dos (sens de marche). Bassin et centre de masse au-dessus de la paume, environ 15-20 px devant le poignet. Jambes serrées, pointes tendues, tête entre les bras, coudes verrouillés."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Juste : la main proche se lève d'environ 7 cm et avance d'environ 25 cm, coude fléchi d'environ 40°. Le bras lointain reste vertical, main à plat, et porte le poids. Par rapport au fantôme, le corps s'est décalé d'environ 10 px vers l'avant : c'est le transfert de poids. Seule la première main est montrée, « puis l'autre » reste implicite."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "La sortie montrée est une descente en fente du côté de la poitrine, à l'opposé du sens de marche. C'est une sortie contrôlée légitime, mais pas la « sortie latérale » que cite la mise en place, non dessinable de profil.",
+      "Écart entre les jambes d'environ 160° (hanche proche à environ 137°, l'autre en extension d'environ 26-30°) : presque un grand écart de gymnaste, très ample.",
+      "Le reste est juste : genou fléchi vers les mains, pied sur l'avant-pied, orteils vers les mains, bras tendus, mains à plat."
+     ]
+    }
+   ],
+   "checks": "Oui. Bassin et centre de masse au-dessus de la paume avec coude à 0° (étape 0). Poignet proche en avant du lointain, levé au-dessus du sol, centre de masse au-dessus de la main lointaine (étape 1). La sortie n'a aucun contrôle : acceptable.",
+   "summary": "Mains à plat et équilibre tête en bas justes : orientation cohérente, doigts dans le sens de marche, centre de masse sur la paume. Le pas de main est lisible, appui unique sur le bras lointain. Défauts mineurs à l'étape 2 : la fente arrière ne correspond pas à la sortie latérale citée en mise en place, et l'écart des jambes (≈ 160°) est très ample."
+  },
+  {
+   "id": "l_sit",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Coude à 0° sur toutes les étapes, genou à 0° et cuisse horizontale (étape 1), pieds décollés (étape 0). Les épaules et le bassin n'ont aucun contrôle, mais aucun contrôle ne dit faux.",
+   "summary": "Les trois images sont justes. Parallettes : la proche translucide devant, la lointaine sombre derrière, barre dans l'axe du corps qui traverse le poing (vraie prise), bras verrouillés. Étape 0 : groupé, tibias pendants entre les barres. Étape 1 : jambes horizontales, fesses à 10-12 px au-dessus de la barre (appui, pas assis), centre de masse au-dessus des mains. Étape 2 : jambes qui descendent entre les barres, talons au sol devant. Échelle plausible, environ 35 x 68 cm. Remarques sans défaut : pieds en flexion plutôt que pointés ; écart fesses-barre d'environ 3 px seulement sur la vignette."
+  },
+  {
+   "id": "leg_swing",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Lisibilité : le montant arrière de la barre proche longe le bord avant de la jambe d'appui, de la hanche jusqu'au milieu du pied. Sur la vignette, le poteau paraît collé à la jambe. La profondeur est juste, mais la lecture est ambiguë en petit.",
+      "Matériel : l'appui est une station à deux barres parallèles, le pratiquant se tient entre les deux. La consigne parle d'un seul appui fixe : la seconde barre est superflue, sans rien enseigner de faux.",
+      "Le geste est juste : la main proche tient la barre proche à hauteur de taille. La jambe lointaine (côté opposé à l'appui) est balancée devant à 40°, hauteur modeste. Buste vertical, jambe d'appui tendue, pied à plat."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Juste : la jambe lointaine recule légèrement (hanche en extension d'environ 18°, genou fléchi à 35°), pointe du pied en l'air à environ 9 px du sol. Buste et bassin immobiles."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Même image que l'étape 0, avec le fantôme de la jambe arrière : retour vers l'avant, cohérent avec l'oscillation. Même défaut de lisibilité du montant collé à la jambe."
+     ]
+    }
+   ],
+   "checks": "Oui. Tronc entre -3° et 3° : le buste ne suit pas. Hanche à 25-50° (étape 0) : hauteur modeste. Hanche entre -25° et -8° (étape 1) : légèrement derrière.",
+   "summary": "Les erreurs de la version 047 sont corrigées : main sur l'appui, jambe opposée qui avance puis recule légèrement, buste immobile. Défauts mineurs : l'appui est une station à deux barres alors que la consigne en prévoit un seul, et le montant arrière longe la jambe d'appui sur toute sa hauteur, ce qui le fait paraître collé sur la vignette."
+  }
+ ]
+}

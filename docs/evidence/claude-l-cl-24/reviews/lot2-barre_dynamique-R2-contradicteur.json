@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "kipping_pullup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image fausse ou trompeuse. Étape 0 (arc) : poitrine nettement devant la barre (barre à x≈292, poitrine vers x≈345), visage devant le bras, genou fléchi dans le bon sens, pieds pointés à environ 25 px de l'ombre, sans appui. Étape 1 (creux) : épaules derrière la barre (x≈265), hanches fléchies, pieds devant à x≈370, soit environ 28 px (≈15 cm) de la platine murale, sans contact ; le bras proche couvre le visage, donc le menton rentré ne se lit pas (mineur). Étape 2 : point bas du menton à y≈64 contre y≈75 pour le centre de la barre, donc menton juste au-dessus. Coude à (305,121), juste derrière le contour avant du thorax : il est le long du flanc et tiré vers le bas, pas rejeté derrière le dos. La barre est devant le cou avec environ 1 à 5 px d'écart, sans traverser la tête. Étape 3 : coude à environ 125°, en avant de la barre (x≈311) et sous la main, haut du bras à environ 45° vers l'avant et le haut, épaules derrière la barre. C'est une phase « repousser » plausible. Proportions stables. Défauts mineurs : visage masqué au creux, barre presque au contact du cou, vignette (étape 0, arc) identique au départ de kipping_toes_bar et sans traction, donc peu distinctive. Les contrôles disent bien l'arc, le creux et le menton ; rien ne contrôle l'étape 4."
+  },
+  {
+   "id": "kipping_toes_bar",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur. Étapes 0 et 1 : arc et creux justes ; au creux, bras tendus inclinés d'environ 30° et épaules bien derrière la barre, donc la poussée se lit. Pointes de pieds à x≈395, soit environ 30 px de la platine (x≈425), sans contact. Étape 2, que j'ai zoomée ×8 : coudes tendus, tête dans l'axe derrière le bras, tronc incliné d'environ 45° entre les épaules (≈287,145) et les hanches (≈363,228), bassin enroulé. Longueur épaule-prise d'environ 113 px contre 111 à l'étape 1, donc proportions stables. La pointe du pied proche touche le dessus de la barre (y≈17-24, haut de la barre à y≈24). Deux imprécisions mineures. D'abord, une petite pointe (le pied lointain, dessiné sous le contour de la main) dépasse d'environ 9 px derrière la barre (x≈294-301, y≈21-27), soit à peu près 5 cm « par-dessus » la barre. Ensuite, le pied proche cache le départ de la potence alors que la potence, en bout de barre, devrait passer devant les pieds : l'ordre de profondeur est inversé, sans enseigner d'appui faux. Étape 3 : copie exacte de l'étape 0 avec un fantôme confondu ; elle montre la forme d'arrivée en arc, ce qui est juste mais peu parlant pour « redescendre ». Contrôles : deux contrôles de l'arc citent « Passer par une petite forme en arc. », une consigne de kipping_pullup absente de cette fiche ; « Enrouler le bassin » ne mesure que la position des chevilles ; l'étape 4 n'a aucun contrôle. Ce sont des défauts de spec, pas d'image. La vignette (étape 2) distingue bien l'exercice."
+  },
+  {
+   "id": "bar_muscleup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune image fausse. Étape 1 : main sur la barre devant le bas des pectoraux, coude (≈300,187) sous la barre et le long du tronc, buste incliné en arrière. Genoux repliés d'environ 70° (cuisses à environ 44° devant, tibias vers l'arrière) : c'est plus que « un peu fléchis », mais aucune impulsion n'est montrée, donc mineur. Étape 2 : épaule (≈340,127) environ 23 px devant et 30 px au-dessus de la barre (317,156). Coude (≈290,126) derrière et en haut, haut du bras à l'horizontale le long du dos, avant-bras qui revient vers la barre par le dessus : la prise haute se lit. La barre est tangente au bas du ventre (contour du ventre à y≈152, haut de la barre à y≈152) ; les cuisses passent environ 12 px dessous, hanche derrière la barre, jambes devant en contrepoids. C'est plausible. La tête est à environ 16 px (≈11 cm) de l'aplomb de la platine et au-dessus d'elle, sans contact. Les poignets ne sont pas encore au-dessus de la barre (avant-bras à environ 43°) : c'est une phase intermédiaire. Étape 3 : la barre est réellement incrustée dans la cuisse. Le cercle de barre (x 314-320, centre 317,157, rayon ≈3) est entièrement dans la silhouette de la cuisse, dont le bord avant est à x≈323-324. Le bord avant de la barre est donc 3,5 px à l'intérieur et son centre environ 6,5 px (≈2,5 à 7 cm). Le placement enseigné (barre au haut des cuisses, bras tendus, hanches au-dessus de la barre, épaules légèrement devant) reste juste, et la main proche tient la barre par-dessus le contour : à 640 px, cela se lit comme un contact. Je le garde en mineur, à corriger (barre tangente au contour avant). Les contrôles disent bien la poitrine, les épaules, l'appui et le centre de masse ; rien sur la redescente. La vignette (transition) est distinctive."
+  },
+  {
+   "id": "ring_muscleup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur. L'anneau reste à hauteur fixe (centre ≈295,145) aux quatre images pendant que le corps monte, sous une sangle verticale : c'est juste. Étape 0 : main enroulée sur le bas de l'anneau, bras tendus, pieds décollés. Étape 1 : anneau devant le haut des pectoraux, main au bas de l'anneau vers le bas de la poitrine, coude (≈270,189) bas, derrière et le long du corps, buste incliné en arrière, jambes tendues un peu devant. Étape 2 : épaules (≈322,127) devant et au-dessus de la main, coude (≈267,126) en arrière, avant-bras qui passe dans l'anneau jusqu'à son bas, ce qui correspond à la géométrie d'un poignet par-dessus l'anneau. L'anneau chevauche le flanc, donc il est près des côtes ; c'est une projection juste puisque l'anneau est latéral, contrairement à une barre. Étape 3 : appui bras tendus, main à l'intérieur du bas de l'anneau, anneau contre la hanche. La sangle traverse la tête en bande grise translucide de 3 à 4 px (valeur ≈150 contre 220 pour la tête), exactement sur l'oreille. C'est la projection exacte d'une sangle latérale et la tête reste lisible, mais c'est ambigu à petite taille (mineur). La fausse prise n'est pas distinguable à cette échelle ; aucune image ne montre clairement une prise fausse pour autant. Contrôles : « en conservant les anneaux près des côtes » ne mesure que les épaules, pas l'écart anneau-buste ; « dip contrôlé » ne contrôle que la position finale. La vignette (transition) est distinctive."
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "family": "poids_corps",
+ "exercises": [
+  {
+   "id": "kip_swing",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "L'arc se lit, mais ce sont surtout les hanches qui le font (jambes environ 20° en arrière). Les épaules sont presque à l'aplomb des mains (environ 5 px), la poitrine dépasse à peine la ligne des bras, et le centre de la silhouette est environ 22 px derrière la barre : le corps est sous la barre, voire derrière, alors que l'arc est la phase avant du balancement. Comme l'amplitude annoncée est petite, l'image n'enseigne pas de faux placement.",
+      "Conformes : pieds dégagés (environ 20 px au-dessus de l'ombre au sol), pointes tendues, bras tendus, main refermée sur la barre, bras le long des oreilles et visage visible devant le bras."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La forme creuse est juste : bras devant la tête (épaules refermées), tête derrière la ligne des bras, épaules environ 25 px derrière la barre, hanches légèrement fléchies, genoux tendus, pointes tendues. Le fantôme de l'arc montre le sens du passage.",
+      "Les pieds parcourent environ 160 px (de x≈220 à x≈400), les épaules environ 20 px : le balayage des jambes domine l'image, alors que le texte demande de partir des épaules, « sans grand coup de jambes ». Les genoux restent tendus : aucun coup de genoux n'est montré.",
+      "La pointe des pieds arrive à environ 25 px de la platine de fixation de la potence (x≈426). Il n'y a pas de contact, mais la marge est faible si un mur est sous-entendu."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour à l'arc, identique au départ, avec le fantôme de la forme creuse : le chemin inverse se lit bien. La fin de l'exécution (« retrouvez la suspension stable ») n'a pas d'image, mais l'étape demande seulement de revenir par le chemin inverse."
+     ]
+    }
+   ],
+   "checks": "Oui : les 6 contrôles disent leur consigne. Ils portent sur les bras allongés (coude ≤5°), les genoux presque tendus (≤12°), l'arc (hanches en extension de 10 à 25°, épaules ≥175°) et la forme creuse (épaules entre 140 et 168°, hanches fléchies de 15 à 30°). Limites : « jambes proches » n'est pas mesuré par l'angle du genou ; seule la symétrie du rendu le garantit. « Un peu en arrière » (épaules à l'arc) n'a pas de borne haute. Aucun contrôle ne porte sur la position du corps par rapport à la barre (poitrine devant ou derrière), d'où un arc dessiné sous la barre, voire derrière.",
+   "summary": "Le geste est juste et se lit bien de profil : arc, puis forme creuse, puis retour à l'arc ; mains fixes, bras et genoux tendus, pieds dégagés. Deux défauts mineurs : l'arc vient surtout des hanches, avec le corps sous la barre ou derrière (pas devant), et le balayage des jambes domine visuellement le passage en forme creuse. La vignette (forme creuse, sans fantôme) distingue bien l'exercice."
+  },
+  {
+   "id": "ring_pushup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : la main est dans l'anneau, poing refermé sur l'arc bas, doigts visibles sous l'anneau. La sangle tombe verticalement sous son ancrage et passe le long du bras. Les bras sont tendus à l'aplomb des épaules, le corps est gainé d'un bloc (talons, bassin et épaules alignés), la tête est neutre et la pointe des pieds touche le sol. Anneaux à environ 80 px du sol (environ 45 cm), donc bas ; inclinaison d'environ 35° au départ. L'anneau (environ 36 px) est à la bonne échelle."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le bas de la pompe est juste : corps toujours aligné, poitrine à hauteur des anneaux, anneau à côté de la poitrine, coudes fléchis vers l'arrière (environ 53°), extension d'épaule modérée, sans chute de l'épaule.",
+      "L'appui des pieds n'est pas fixe : la pointe du pied recule d'environ 13 px (environ 7 cm) entre le départ et le bas. Le pied pivote autour du talon (x≈144 dans les deux images) au lieu des orteils, et le fantôme laisse voir une pointe de pied pâle devant le pied actuel. C'est peu visible à 640 px, mais cela contredit un peu « pieds fixes » et « mêmes appuis ».",
+      "L'anneau descend d'environ 5 px entre les deux images (sangle allongée d'environ 3 cm) : invisible à l'œil.",
+      "L'avant-bras est incliné d'environ 30° (coude environ 30 px derrière la main). C'est cohérent avec des coudes serrés ; la main est au niveau du milieu ou du bas de la poitrine.",
+      "La sangle paraît plus pâle entre y≈260 et y≈350, là où le fantôme du départ la recouvre : artefact de rendu sans conséquence.",
+      "En bas, le corps est presque horizontal (environ 13°) : la « forte inclinaison » conseillée ne se voit qu'au départ."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le retour est identique au départ, avec le fantôme de la position basse sous le corps. On retrouve le même décalage d'environ 13 px entre le pied du fantôme et le pied actuel."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : alignement (hanche à ±3°, genoux tendus), bras allongés au départ, sangle verticale, poitrine à hauteur des anneaux, anneau proche de la poitrine en bas, extension d'épaule ≤45°. Les conversions d'unités citées (8, 11 et 21 cm) sont cohérentes entre elles. Limites : le contrôle « sangle verticale » ne vérifie que l'écart horizontal (l'anneau descend d'environ 5 px). « Anneaux proches » est mesuré dans le plan du profil (anneau–poitrine ≤21 cm), et non l'écartement latéral que vise sans doute la consigne. Aucun contrôle ne fixe le point d'appui des orteils, d'où le glissement observé.",
+   "summary": "La pompe inclinée aux anneaux est juste et se lit bien de profil. Le matériel est bien placé : sangle verticale sous l'ancrage, anneau tenu, à la bonne échelle. Défauts mineurs : la pointe des pieds recule d'environ 7 cm entre le haut et le bas (visible sur le fantôme) et la sangle pâlit sous le fantôme. La vignette (position basse, anneau à la poitrine) distingue bien l'exercice."
+  }
+ ]
+}
