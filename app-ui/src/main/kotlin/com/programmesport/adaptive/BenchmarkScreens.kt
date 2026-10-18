@@ -24,15 +24,18 @@ fun BenchmarkHub(
     /** Protocole demandé depuis Programmes 2027 (« Passer le test ») ; consommé une fois ouvert. */
     request: String? = null,
     consumed: () -> Unit = {},
+    assessmentStarted: (() -> Unit)? = null,
     started: () -> Unit,
 ) {
     var batteriesOpen by rememberSaveable { mutableStateOf(false) }
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
+    var requestedOrigin by rememberSaveable { mutableStateOf<String?>(null) }
+    var assessmentOpen by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var view by rememberSaveable { mutableStateOf("prepare") }
     LaunchedEffect(request) {
         val id = request ?: return@LaunchedEffect
-        if (vm.pack.tests.any { it.id == id && it.guided != null }) { goalsOpen = false; selected = id; view = "prepare" }
+        if (vm.pack.tests.any { it.id == id && it.guided != null }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
         consumed()
     }
     if (batteriesOpen) {
@@ -58,8 +61,8 @@ fun BenchmarkHub(
         return
     }
     Page("Tests physiques", "Protocoles internes · repères datés, sans échéance obligatoire") {
-        Secondary(if (selected == null) "Retour" else "Tous les tests") {
-            if (selected == null) back() else selected = null
+        Secondary(if (requestedOrigin != null) "Retour à Programmes" else if (selected == null) "Retour" else "Tous les tests") {
+            if (requestedOrigin != null || selected == null) back() else selected = null
         }
         if (protocol == null) {
             SignatureSurface(SignatureTone.WARM) {
@@ -68,9 +71,11 @@ fun BenchmarkHub(
                 Text("Préparez un test, suivez son déroulement et enregistrez votre résultat. Les séances adaptatives compatibles sont proposées séparément.")
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
-                WideButton("Batteries d’évaluation", Modifier.testTag("tests-batteries")) { batteriesOpen = true }
+                WideButton("Batteries d’évaluation", modifier = Modifier.testTag("tests-batteries")) { batteriesOpen = true }
             }
-            FirstPullupAssessment(vm, state, started)
+            val pullup = protocols.firstOrNull { it.id == "pullup_max" }
+            if (pullup != null && planning.reference(pullup, state.input(vm.pack)) == null && state.tests.none { it.protocol == pullup.id })
+                FirstPullupAssessment(vm, state, exercise = exercise, started = assessmentStarted ?: started)
             Text("Choisir un protocole", style = MaterialTheme.typography.titleLarge)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(family == "run", { family = "run" }, label = { Text("Course") })
@@ -78,7 +83,7 @@ fun BenchmarkHub(
             }
             Field("Rechercher un test", query, { query = it }, "Luc Léger, Cooper, 5 km…")
             Empty(
-                "Les tests maximaux sont espacés et demandent un repère facile récent. Les prises de repères habituelles restent accessibles depuis Aujourd’hui."
+                "Les tests maximaux sont espacés et se préparent à partir d’un repère facile récent."
             )
             val visible = protocols.filter { (family == "all" || it.guided!!.mode.isRun) && searchText(it.name).contains(searchText(query)) }
                 .sortedBy { if (it.guided!!.mode.isRun) 0 else 1 }
@@ -108,10 +113,16 @@ fun BenchmarkHub(
         } else {
             val previous =
                 state.benchmarks.filter { it.protocol.id == protocol.id }.maxByOrNull { it.created }
-            var description by
-                rememberSaveable(protocol.id) {
-                    mutableStateOf(previous?.conditions?.description ?: "")
+            val assessmentGrip = state.sessions.filter { protocol.id == "pullup_max" && it.plan.id == "first-markers-pullup" && it.finished != null }
+                .maxByOrNull { it.started }?.let { session ->
+                    session.plan.reasons.firstOrNull { it.startsWith("Prise :") }?.let { session.id to it }
                 }
+            var description by rememberSaveable(protocol.id) {
+                mutableStateOf(previous?.conditions?.description ?: assessmentGrip?.second ?: "")
+            }
+            LaunchedEffect(protocol.id, assessmentGrip?.first) {
+                if (description.isBlank()) assessmentGrip?.second?.let { description = it }
+            }
             var weight by rememberSaveable(protocol.id) { mutableStateOf("") }
             var sound by rememberSaveable(protocol.id) { mutableStateOf(false) }
             val suggested = planning.suggestedDose(protocol, state.input(vm.pack))
@@ -123,6 +134,7 @@ fun BenchmarkHub(
             var error by rememberSaveable(protocol.id) { mutableStateOf<String?>(null) }
             SignatureSurface(SignatureTone.CALM) {
                 Text(protocol.name, style = MaterialTheme.typography.headlineSmall)
+                if (requestedOrigin != null) Secondary("Tous les tests") { selected = null; assessmentOpen = false }
                 Text(protocol.instruction)
                 vm.pack.exercises
                     .find { it.id == protocol.guided!!.exercise }
@@ -142,6 +154,15 @@ fun BenchmarkHub(
             }
             if (view == "prepare" && protocol.guided!!.mode.isRun) {
                 RunningBenchmarkSetup(vm, state, protocol, started)
+            } else if (view == "prepare" && planning.reference(protocol, state.input(vm.pack)) == null) {
+                SignatureSurface(SignatureTone.CALM) {
+                    Text("D'abord, un repère facile", style = MaterialTheme.typography.titleLarge)
+                    Text("Ce test se prépare à partir d'une prise de repères de moins de 7 jours : deux séries faciles, sans aller à l'échec.")
+                    if (protocol.id == "pullup_max") {
+                        if (!assessmentOpen) WideButton("Faire ma première prise de repères", modifier = Modifier.testTag("benchmark-first-assessment")) { assessmentOpen = true }
+                        else FirstPullupAssessment(vm, state, initiallyOpen = true, exercise = exercise, started = assessmentStarted ?: started)
+                    } else Text("Aucune prise de repères guidée n'existe encore pour ce test. Une séance facile qui contient cet exercice, avec deux séries complètes et une technique confirmée, en tient lieu.")
+                }
             } else if (view == "prepare") {
                 SignatureSurface(SignatureTone.CALM) {
                     Text("Préparation et conditions", style = MaterialTheme.typography.titleLarge)

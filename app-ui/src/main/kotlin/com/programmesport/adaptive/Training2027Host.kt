@@ -7,6 +7,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -147,6 +149,7 @@ internal fun TrainingPreviewHost(
     onDismiss: () -> Unit,
     exercise: (Exercise) -> Unit,
     route: () -> Unit,
+    startLabel: String = "Commencer cette séance",
 ) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val journal by vm.state.collectAsStateWithLifecycle()
@@ -177,7 +180,7 @@ internal fun TrainingPreviewHost(
     }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
-            TrainingPreview2027(scene, busy, error, onStart, onDismiss, { id -> exercises[id]?.let(exercise) }, route, guide)
+            TrainingPreview2027(scene, busy, error, onStart, onDismiss, { id -> exercises[id]?.let(exercise) }, route, guide, startLabel)
         }
     }
 }
@@ -185,7 +188,9 @@ internal fun TrainingPreviewHost(
 /** Le bilan d'une séance terminée, juste après ou depuis l'historique ; une série s'y corrige. */
 @Composable
 internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: Boolean, close: () -> Unit, exercise: (Exercise) -> Unit,
-    editActivity: (() -> Unit)? = null) {
+    editActivity: (() -> Unit)? = null,
+    returnToTest: (() -> Unit)? = null,
+    returnToPrograms: (() -> Unit)? = null) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val zone = remember { ZoneId.systemDefault() }
     // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
@@ -200,7 +205,21 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
                 send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
                 busy = busy, inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }, editActivity = editActivity,
-                onDelete = { vm.deleteWorkout(s.id); close() })
+                onDelete = { vm.deleteWorkout(s.id); close() },
+                assessment = if (s.plan.id != "first-markers-pullup") null else ({
+                    val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
+                    SignatureSurface(SignatureTone.CALM) {
+                        Text("${reading.repetitions} répétitions réellement validées", modifier = Modifier.testTag("first-pullup-repetitions"))
+                        if (reading.retained) Text("Repère retenu : vous pouvez préparer le test de tractions jusqu'au ${date(reading.until!!)}. Les autres conditions de sécurité restent à vérifier.", modifier = Modifier.testTag("first-pullup-retained"))
+                        else {
+                            Text("Repère non retenu", modifier = Modifier.testTag("first-pullup-rejected"))
+                            reading.reasons.forEach { Text(it) }
+                            Text("Refaites la prise de repères pour préparer le test. Les séries réalisées restent dans le journal.")
+                        }
+                        returnToTest?.let { WideButton(if (reading.retained) "Préparer le test de tractions" else "Revenir au test de tractions", onClick = it) }
+                        returnToPrograms?.let { Secondary("Retour à Programmes", onClick = it) }
+                    }
+                }))
         }
     }
 }

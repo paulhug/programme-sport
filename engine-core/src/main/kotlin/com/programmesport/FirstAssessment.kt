@@ -63,7 +63,7 @@ object FirstAssessment {
         val note: String? = null,
     ) {
         fun described(): String = buildList {
-            add(if (strict) "strictes déclarées" else "non strictes déclarées")
+            add(if (strict) "stricte" else if (kipping) "avec élan" else "non stricte déclarée")
             if (kipping) add("balancement employé")
             note?.let { add(it) }
         }.joinToString(", ")
@@ -114,8 +114,8 @@ object FirstAssessment {
 
         val id = "first-markers-pullup"
         val gripText = "Prise : ${grip.described()}."
-        val techniqueText = "Technique déclarée : ${technique.described()}."
-        val hardNote = "Cette série N'EST PAS un test maximal : arrêtez chaque série dès que la technique change, " +
+        val techniqueText = "Technique prévue : ${technique.described()}."
+        val hardNote = "Ce n'est pas un test maximal : arrêtez chaque série dès que la technique change, " +
             "aucun échec n'est recherché, et le résultat ne sera jamais converti en score de test."
         val loadUnknown = "Charge : poids du corps — aucune charge additionnelle présumée. " +
             "Si vous ajoutez un lest, saisissez la charge réellement utilisée ; elle reste inconnue tant que rien n'est réalisé."
@@ -138,7 +138,7 @@ object FirstAssessment {
             "$id-pullup", "pullup", Block.MAIN, 2, reps = 2, rest = 120,
             load = Load(LoadKind.BODYWEIGHT),
             rir = 3,
-            instruction = "Traction $gripText $techniqueText $hardNote $loadUnknown",
+            instruction = "Traction $gripText $techniqueText Départ bras tendus, épaules contrôlées ; monter le menton au-dessus de la barre puis redescendre sous contrôle. Pour une répétition stricte : sans élan ni balancement. Ne validez pas une répétition incomplète. $hardNote $loadUnknown",
             purpose = "Première prise de repères sous-maximale : construire une référence réelle, pas mesurer un maximum.",
         )
         val cooldown = listOf(
@@ -160,7 +160,7 @@ object FirstAssessment {
                 techniqueText,
                 hardNote,
                 loadUnknown,
-                "Prochaine étape : une fois cette référence réalisée et validée, le test standardisé (pullup_max) devient abordable ; le test maximal reste gouverné par ses propres conditions de sécurité.",
+                "Prochaine étape : le bilan indique si ce repère est retenu. La préparation du test reste soumise à ses conditions de sécurité.",
             ).distinct(),
         )
 

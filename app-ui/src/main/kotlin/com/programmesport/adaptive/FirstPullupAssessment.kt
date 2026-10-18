@@ -10,16 +10,18 @@ import com.programmesport.*
 
 /** Uses FirstAssessment and the ordinary session/result persistence. No parallel test store. */
 @Composable
-internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, started: () -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
+internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen: Boolean = false, exercise: (Exercise) -> Unit = {}, started: () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     var gripName by rememberSaveable { mutableStateOf<String?>(null) }
     var bar by rememberSaveable { mutableStateOf(false) }
-    var strict by rememberSaveable { mutableStateOf(false) }
+    var strict by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var centimeters by rememberSaveable { mutableStateOf("") }
+    var preview by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val busy by vm.busy.collectAsState()
     SignatureSurface(SignatureTone.CALM) {
         Text("Première évaluation de tractions", style = MaterialTheme.typography.titleLarge)
-        Text("Sans historique, sans mesure obligatoire en centimètres. Une prise de repères sous-maximale, pas un test au maximum.")
+        Text("Une prise de repères facile, pas un test au maximum.")
         Secondary(if (open) "Fermer la préparation" else "Préparer ma première évaluation") { open = !open }
         if (open) {
             FilterChip(bar, { bar = !bar }, label = { Text("Une barre de traction est disponible ici") })
@@ -28,25 +30,36 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, started: () ->
                 FilterChip(gripName == category.name, { gripName = category.name }, label = { Text(category.label) },
                     modifier = Modifier.testTag("first-pullup-grip-${category.name}"))
             }
-            FilterChip(strict, { strict = !strict }, label = { Text("Je prévois une exécution stricte, sans balancement") })
-            val grip = gripName?.let { FirstAssessment.GripWidth(FirstAssessment.GripCategory.valueOf(it)) }
-            if (grip != null && bar) {
+            Text("Votre exécution")
+            FilterChip(strict == true, { strict = true; preview = false }, label = { Text("Stricte, sans élan") },
+                modifier = Modifier.testTag("first-pullup-strict"))
+            FilterChip(strict == false, { strict = false; preview = false }, label = { Text("Avec de l'élan") },
+                modifier = Modifier.testTag("first-pullup-momentum"))
+            Field("Largeur en centimètres · facultatif", centimeters, { centimeters = it; preview = false },
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
+                help = "La catégorie de prise suffit. Indiquez seulement une mesure réellement connue.")
+            val cm = if (centimeters.isBlank()) null else decimal(centimeters)
+            val validCm = centimeters.isBlank() || cm != null && cm.isFinite() && cm > 0
+            if (!validCm) Text("Vérifiez la mesure facultative ou laissez-la vide.", color = MaterialTheme.colorScheme.error)
+            val grip = gripName?.let { FirstAssessment.GripWidth(FirstAssessment.GripCategory.valueOf(it), cm) }
+            val technique = strict?.let { FirstAssessment.DeclaredTechnique(strict = it, kipping = !it) }
+            if (grip != null && bar && technique != null && validCm) {
                 val input = state.input(vm.pack)
                 val report = FirstAssessment.build(vm.pack, input.copy(equipment = input.equipment.map {
                     if (it.id == "pullbar") it.copy(confirmed = true) else it
-                }), System.currentTimeMillis(), grip, FirstAssessment.DeclaredTechnique(strict))
+                }), System.currentTimeMillis(), grip, technique)
                 report.blockers.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
                 val plan = report.plan
                 if (plan != null) {
-                    plan.steps.forEach { step ->
-                        Text("${vm.pack.exercises.find { it.id == step.exercise }?.fr ?: step.exercise} : ${step.label()} · ${step.load.label()} · repos ${step.rest} s. ${step.instruction}")
-                    }
-                    plan.reasons.forEach { Text(it) }
-                    Text("Validez uniquement les répétitions faites. Si vous ne pouvez pas réaliser une série, passez-la ou arrêtez la séance. Retrouvez vos séries dans le journal ; elles ne deviennent pas un score maximal.")
-                    Button(enabled = !busy, onClick = {
-                        vm.startFirstAssessment(plan, grip, FirstAssessment.DeclaredTechnique(strict), bar,
-                            onError = { error = it }, onSaved = started)
-                    }, modifier = Modifier.testTag("first-pullup-start")) { Text("Commencer la prise de repères") }
+                    Text("Validez seulement les répétitions faites. La technique prévue ne remplace pas la confirmation de chaque série réalisée.")
+                    Button(enabled = !busy, onClick = { preview = true },
+                        modifier = Modifier.testTag("first-pullup-preview")) { Text("Voir la séance") }
+                    if (preview) TrainingPreviewHost(vm, plan, busy, error,
+                        onStart = {
+                            vm.startFirstAssessment(plan, grip, technique, bar,
+                                onError = { error = it }, onSaved = { preview = false; started() })
+                        }, onDismiss = { preview = false }, exercise = exercise, route = { },
+                        startLabel = "Commencer la prise de repères")
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

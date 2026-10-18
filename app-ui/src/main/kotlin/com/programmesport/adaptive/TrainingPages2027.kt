@@ -42,6 +42,7 @@ internal fun TrainingPreview2027(
     route: (() -> Unit)? = null,
     /** Comprendre la séance (famille 12) : fermé par défaut, ouvert sur place. */
     guide: com.programmesport.experience.pedagogy.SessionGuideScene? = null,
+    startLabel: String = "Commencer cette séance",
 ) {
     var why by rememberSaveable(scene.planId) { mutableStateOf(false) }
     var understand by rememberSaveable(scene.planId) { mutableStateOf(false) }
@@ -101,7 +102,7 @@ internal fun TrainingPreview2027(
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("plan-start-error")) }
                 if (scene.run && route != null) OutlinedButton(route, Modifier.fillMaxWidth()) { Text("Préparer le parcours") }
                 Button(onStart, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-start")) {
-                    Text("Commencer cette séance")
+                    Text(startLabel)
                 }
             }
         }
@@ -192,6 +193,7 @@ internal fun TrainingRecap2027(
     editActivity: (() -> Unit)? = null,
     /** Retrait ciblé de cet entraînement. Les objectifs ne sont pas concernés. */
     onDelete: (() -> Unit)? = null,
+    assessment: (@Composable () -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
@@ -203,6 +205,7 @@ internal fun TrainingRecap2027(
             Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-outcome"))
             Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        assessment?.invoke()
         // Texte agrandi : les deux chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Metric("${report.totals.setsDone}", "séries sur ${report.totals.setsPlanned}")

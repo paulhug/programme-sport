@@ -845,7 +845,10 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
-                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }) {
+                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }, assessmentStarted = {
+                        testsOpen = false
+                        liveOpen = true
+                    }) {
                         testsOpen = false
                         programsHubOpen = false
                         tab = 0
@@ -1031,6 +1034,12 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
     trainingRecapId?.let { id ->
         state.sessions.firstOrNull { it.id == id && it.finished != null }?.let { session ->
             TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null; restoreSearch() }, showExercise,
+                returnToTest = {
+                    trainingRecapId = null; liveOpen = false; programsHubOpen = true
+                    testRequest = "pullup_max"; testsOpen = true
+                }, returnToPrograms = {
+                    trainingRecapId = null; liveOpen = false; testsOpen = false; programsHubOpen = true
+                },
                 editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } })
         }
     }

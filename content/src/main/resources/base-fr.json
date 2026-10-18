@@ -14638,7 +14638,7 @@
         "minimumDays": 21,
         "windowDays": 35,
         "family": "pull",
-        "conditionsHint": "Décrire la barre et la largeur de prise en cm. Aucun lest dans ce profil."
+        "conditionsHint": "Décrivez la barre et votre prise : rapprochée, largeur d’épaules ou plus large que les épaules. Les centimètres sont facultatifs. Sans lest."
       }
     },
     {

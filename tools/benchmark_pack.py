@@ -3,7 +3,7 @@ def protocols():
     rows = [
         ('pullup_max', 'Tractions strictes MAX', 'pullup', 'MAX_REPS', None, 21, 35, 'pull',
          'Pronation, largeur de prise fixe à décrire. Départ immobile, coudes tendus ; menton clairement au-dessus de la barre. Aucun kipping. Pause basse de 2 secondes au maximum. Arrêter au premier échec technique ou à une répétition incomplète.',
-         'Décrire la barre et la largeur de prise en cm. Aucun lest dans ce profil.'),
+         'Décrivez la barre et votre prise : rapprochée, largeur d’épaules ou plus large que les épaules. Les centimètres sont facultatifs. Sans lest.'),
         ('pushup_max', 'Pompes MAX continu', 'pushup', 'MAX_REPS', None, 21, 35, 'push',
          'Corps aligné, extension complète. Choisir une profondeur fixe (environ 90° au coude ou cible matérielle) et la décrire. Pause haute de 2 secondes au maximum. Arrêter au premier échec technique ; compter seulement les répétitions valides.',
          'Décrire la profondeur, le support, la position des mains et des pieds. Pompes au sol, sans lest.'),

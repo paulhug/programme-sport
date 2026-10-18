@@ -1,0 +1,45 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (No such file or directory)
+Observed package id 'build-tools;36.0.0' in inconsistent location '/workspace/sport-sdk/android-sdk/build-tools/36.0.0' (Expected '/workspace/sport-sdk/build-tools/36.0.0')
+Observed package id 'platform-tools' in inconsistent location '/workspace/sport-sdk/android-sdk/platform-tools' (Expected '/workspace/sport-sdk/platform-tools')
+Observed package id 'platforms;android-37.0' in inconsistent location '/workspace/sport-sdk/android-sdk/platforms/android-37.0' (Expected '/workspace/sport-sdk/platforms/android-37.0')
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':domain-model:compileKotlin' (registered by plugin 'org.jetbrains.kotlin.jvm').
+> Could not resolve all files for configuration ':domain-model:compileClasspath'.
+   > Did not resolve 'org.jetbrains.kotlinx:kotlinx-serialization-bom:1.9.0' which is part of the dependency lock state
+   > Did not resolve 'org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.9.0' which is part of the dependency lock state
+   > Did not resolve 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0' which is part of the dependency lock state
+   > Did not resolve 'org.jetbrains:annotations:13.0' which is part of the dependency lock state
+   > Did not resolve 'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.9.0' which is part of the dependency lock state
+   > Did not resolve 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0' which is part of the dependency lock state
+   > Did not resolve 'org.jetbrains.kotlin:kotlin-stdlib:2.4.20' which is part of the dependency lock state
+   > Could not resolve org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0.
+     Required by:
+         project ':domain-model'
+      > No cached version of org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0 available for offline mode.
+      > No cached version of org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0 available for offline mode.
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.4.20.
+     Required by:
+         project ':domain-model'
+      > No cached version of org.jetbrains.kotlin:kotlin-stdlib:2.4.20 available for offline mode.
+      > No cached version of org.jetbrains.kotlin:kotlin-stdlib:2.4.20 available for offline mode.
+> There are 4 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 21s
+1 actionable task: 1 executed

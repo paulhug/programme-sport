@@ -206,6 +206,6 @@ class FirstTrainingTest {
         )
         assertTrue(ok.blockers.isEmpty())
         assertTrue(ok.plan!!.reasons.any { it.contains("45 cm déclarés") })
-        assertTrue(ok.plan!!.reasons.any { it.contains("non strictes déclarées") })
+        assertTrue(ok.plan!!.reasons.any { it.contains("Technique prévue : non stricte déclarée") })
     }
 }
