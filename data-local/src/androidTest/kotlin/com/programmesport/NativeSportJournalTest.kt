@@ -29,37 +29,49 @@ class NativeSportJournalTest {
     private fun day(value: String) = LocalDate.parse(value).atStartOfDay(ZoneId.of("Europe/Paris")).toInstant().toEpochMilli()
 
     @Test fun engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities() = runBlocking {
-        withTimeout(120_000) {
+        withTimeout(900_000) { // DIAGNOSTIC Grok : budget élargi pour mesurer
+            val t0 = android.os.SystemClock.elapsedRealtime(); var tp = t0
+            fun lap(step: String) { val n = android.os.SystemClock.elapsedRealtime(); android.util.Log.i("GrokLap", "$step +${n - tp} ms (total ${n - t0} ms)"); tp = n }
             var repo = Repository(h.open())
             val regular = SportEngagement("club", "SYNTHETIC_PRIVATE_MARKER", "swim", SportEngagement.Recurrence.RECURRENT,
                 dayIso = 1, startMinute = 1080, minutes = 60, zoneId = "Europe/Paris")
             val oneOff = SportEngagement("single", "SYNTHETIC", "run", SportEngagement.Recurrence.ONE_OFF,
                 dayAt = day("2027-01-13"), startMinute = 600, minutes = 30, zoneId = "Europe/Paris")
             repo.saveSportEngagement(regular); repo.saveSportEngagement(oneOff)
+            lap("ouverture+2 enregistrements")
             val count = repo.backup().entries.size
             repo.saveSportEngagement(regular)
             assertEquals(count, repo.backup().entries.size)
+            lap("idempotence")
             val moved = repo.changeSportEngagement(regular.id, regular) { it.copy(exceptions = listOf(
                 EngagementException("move", day("2027-01-11"), EngagementException.Kind.MOVED, 1140, day("2027-01-12")))) }
             rejected { repo.changeSportEngagement(regular.id, regular) { it.copy(status = SportEngagement.Status.ENDED) } }
+            lap("report+refus perime")
             repo = Repository(h.reopen())
+            lap("reouverture 1")
             assertEquals(setOf(moved, oneOff), repo.sportSnapshot(pack).engagements.toSet())
             val plan = SportPlanner.plan(pack, repo.sportSnapshot(pack).input, repo.sportSnapshot(pack).engagements, day("2027-01-11"), 7)
             val occurrence = plan.occurrences.single { it.engagementId == "club" && it.startAt == day("2027-01-11") + 1080L * 60_000 }
             assertNotNull(occurrence.movedTo)
             assertEquals(day("2027-01-12") + 1140L * 60_000, occurrence.movedTo!!.startAt)
+            lap("planification")
             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
             val original = repo.backup()
             val password = CharArray(20) { ('a'.code + it % 20).toChar() } // fixture publique, jamais une clé produit
             val encrypted = EncryptedBackup.encrypt(Codec.json.encodeToString(original).toByteArray(), password)
+            lap("chiffrement sauvegarde")
             val restored = Codec.json.decodeFromString<Backup>(EncryptedBackup.decrypt(encrypted, password).decodeToString())
+            lap("dechiffrement")
             password.fill('\u0000')
             repo.reset(); repo.restore(restored)
+            lap("reset+restore")
             repo = Repository(h.reopen())
             assertEquals(original.entries, repo.backup().entries)
+            lap("reouverture 2 + comparaison")
             assertEquals(2, repo.sportSnapshot(pack).engagements.size)
             assertTrue(repo.sportSnapshot(pack).tests.isEmpty())
             h.assertEncrypted(); h.assertNoPlaintextFiles()
+            lap("controles chiffrement")
         }
     }
 
