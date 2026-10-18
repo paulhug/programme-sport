@@ -48,6 +48,8 @@ class OutdoorGuidanceRuntime(
     resumeDir: File,
     private val now: () -> Instant = Instant::now,
     private val today: () -> LocalDate = { LocalDate.now() },
+    /** Roadbook déclaré (avec coordonnées), chiffré et supprimable ; null : roadbook en mémoire seulement. */
+    private val roadbooks: OutdoorRoadbookStore? = null,
 ) {
     private val store = ResumeSnapshotStore(resumeDir.also { it.mkdirs() }, now)
     private var follow: OutdoorFollow? = null
@@ -67,7 +69,9 @@ class OutdoorGuidanceRuntime(
      */
     @Synchronized fun open(route: RunningRoute, kind: OutdoorKind, roadbook: Roadbook? = null, announce: Boolean = true): Boolean {
         if (route.points.size < 2) { fail("Ce tracé n’a pas de géométrie suivable."); return false }
-        val b = roadbook ?: book?.takeIf { this.route?.id == route.id } ?: OutdoorGuidanceUse.roadbook(route, kind)
+        val b = roadbook ?: book?.takeIf { this.route?.id == route.id }
+            ?: roadbooks?.load(route.id, com.programmesport.OfflineCoverage.geometryKey(route))?.takeIf { it.kind == kind }
+            ?: OutdoorGuidanceUse.roadbook(route, kind)
         val sheet = OutdoorGuidanceUse.roadbookSheet(route, b, today())
         val saved = store.load()?.takeIf { it.routeKey == sheet.routeKey }
         val resumed = saved?.let { OutdoorGuidanceUse.follow(route, sheet, it, store.loadCues(), store.loadRoadbook()) }
@@ -111,7 +115,7 @@ class OutdoorGuidanceRuntime(
             .getOrElse { fail(it.message ?: "Point refusé."); return false }
         val sheet = OutdoorGuidanceUse.roadbookSheet(r, next, today())
         val view = f.replaceRoadbook(sheet)
-        book = next
+        book = next; keep(r, next)
         mutable.value = mutable.value.copy(sheet = sheet, roadbook = view)
         save(force = true)
         return true
@@ -120,7 +124,7 @@ class OutdoorGuidanceRuntime(
     @Synchronized fun remove(pointId: String) {
         val f = follow ?: return; val r = route ?: return; val b = book ?: return
         val next = b.remove(pointId); val sheet = OutdoorGuidanceUse.roadbookSheet(r, next, today())
-        mutable.value = mutable.value.copy(sheet = sheet, roadbook = f.replaceRoadbook(sheet)); book = next
+        mutable.value = mutable.value.copy(sheet = sheet, roadbook = f.replaceRoadbook(sheet)); book = next; keep(r, next)
         save(force = true)
     }
 
@@ -136,6 +140,25 @@ class OutdoorGuidanceRuntime(
     }
 
     val roadbook: Roadbook? @Synchronized get() = book
+
+    /**
+     * Efface le roadbook conservé de ce parcours (étapes et pauses déclarées). Si le guidage est actif sur ce parcours,
+     * il continue avec le roadbook de base (départ et arrivée du tracé). L'activité enregistrée n'est pas touchée.
+     */
+    @Synchronized fun forgetRoadbook(route: RunningRoute, kind: OutdoorKind): Boolean {
+        val removed = roadbooks?.delete(route.id) ?: false
+        val f = follow
+        if (f != null && this.route?.id == route.id) {
+            val base = OutdoorGuidanceUse.roadbook(route, kind); val sheet = OutdoorGuidanceUse.roadbookSheet(route, base, today())
+            book = base; mutable.value = mutable.value.copy(sheet = sheet, roadbook = f.replaceRoadbook(sheet), message = "Roadbook effacé de cet appareil.")
+            save(force = true)
+        } else if (this.route?.id == route.id) book = null
+        return removed
+    }
+
+    private fun keep(route: RunningRoute, b: Roadbook) {
+        runCatching { roadbooks?.save(route.id, b) }.onFailure { mutable.value = mutable.value.copy(message = "Roadbook non conservé sur l’appareil ; il reste actif pour cette sortie.") }
+    }
 
     private fun say(cue: CourseCues.Cue) {
         val out = output ?: return

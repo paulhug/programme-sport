@@ -7,8 +7,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Activité extérieure. Le moteur ne déduit pas le sport d'une allure. */
-enum class OutdoorKind { RUN, WALK, HIKE, TRAIL, BIKE, MTB, LONG_DISTANCE }
+// OutdoorKind : déclaration du laboratoire retirée ; le produit la tient déjà (engine-core, ActivityRecorder.kt, @Serializable, mêmes valeurs).
 
 enum class StageRole { LINK, LOOP, OUT_AND_BACK }
 

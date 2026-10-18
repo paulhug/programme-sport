@@ -151,6 +151,12 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     if(view.phase in setOf(OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) Button({dialog="resume"},enabled=!pending,modifier=Modifier.testTag("recording-resume")) {Text("Reprendre")}
                     if(active) OutlinedButton({dialog="stop"},enabled=!pending,modifier=Modifier.testTag("recording-stop")) {Text("Terminer")}
                 }
+                // G52–G55 : guidage branché sur le même flux de positions que l'enregistrement (aucun second GPS).
+                val guidance=runtime.guidance
+                if(active && guidance!=null && route!=null && view.metadata!!.routeId==route.id) {
+                    val here by runtime.position.collectAsStateWithLifecycle()
+                    OutdoorGuidancePanel(guidance,route,view.metadata!!.kind,here.fix)
+                }
                 if(view.phase==OutdoorRecordingPhase.FINISHED) {
                     Text("Après la sortie",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("recording-after"))
                     val receipt=journalReceipt

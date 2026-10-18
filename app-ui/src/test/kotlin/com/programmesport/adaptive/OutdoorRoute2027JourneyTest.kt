@@ -14,6 +14,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
 import com.programmesport.experience.outdoor.*
+import com.programmesport.experience.outdoor.OfflineCoverage // explicite : :outdoor-follow apporte aussi com.programmesport.OfflineCoverage (laboratoire)
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test

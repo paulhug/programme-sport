@@ -41,3 +41,13 @@ Source : `paulhug/programme-sport-lab`, `grok/g55-chaine-outdoor`, code `75a1eb3
 - Tests : `OutdoorUse.guidance*|roadbook*|follow` devient `OutdoorGuidanceUse.*`. Dans `PrivacyDefaultsTest`, `OutdoorFacade`, non porté, est remplacé par `LiveGuidance(route)`.
 - `OutdoorChainTest` n'est pas porté : il passe par la session et la façade du laboratoire. Son équivalent produit est le test de chaîne sur le runtime Android (`app-ui`).
 - `gradle.lockfile` : écrit par `--write-locks`. Toutes ses coordonnées sont déjà verrouillées dans `engine-core` et `map-v2`, donc `verification-metadata.xml` est inchangé.
+
+## Écart de copie (2)
+
+- `outing/CoursePlan.kt` : la déclaration `enum class OutdoorKind` du laboratoire est retirée. Le produit la déclare déjà
+  dans `engine-core` (`outing/ActivityRecorder.kt`, `@Serializable`, mêmes valeurs). Les deux sur le même classpath faisaient
+  échouer `OutingMetadata` à l'exécution (`NoSuchFieldError … OutdoorKind$Companion`). Garde-fou : `SingleDeclarationTest`.
+- Un contrôle d'unicité des noms qualifiés (outdoor-follow contre tous les `src/main` du dépôt) ne trouve plus aucun doublon.
+- Collision de nom simple restante : `com.programmesport.OfflineCoverage` (objet, laboratoire) contre l'enum
+  `com.programmesport.experience.outdoor.OfflineCoverage`. Les FQN diffèrent ; seul un test d'app-ui important les deux paquets
+  en `*` l'utilisait de façon ambiguë : import explicite ajouté dans `OutdoorRoute2027JourneyTest.kt`.

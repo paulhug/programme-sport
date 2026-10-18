@@ -28,7 +28,8 @@ open class SportApplication : Application() {
         EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-recordings")))
     protected open fun createOutdoorRecordingRuntime() = OutdoorRecordingRuntime(createOutingStore())
     /** Guidage G52–G55 : instantanés de reprise sans coordonnées, purgés après 7 jours ; aucune activité n'y est rangée. */
-    protected open fun createOutdoorGuidanceRuntime() = OutdoorGuidanceRuntime(java.io.File(noBackupFilesDir,"outdoor-guidance"))
+    protected open fun createOutdoorGuidanceRuntime() = OutdoorGuidanceRuntime(java.io.File(noBackupFilesDir,"outdoor-guidance"),
+        roadbooks=OutdoorRoadbookStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-roadbooks"))))
     val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this) } }
     val outdoorRecording by lazy { createOutdoorRecordingRuntime().also { it.guidance=outdoorGuidance } }
     val sessionPack by lazy { ContentPack.load() }
