@@ -100,7 +100,7 @@ class FirstPullupProgramJourneyTest {
             compose.runOnIdle {
                 vm.message.value = null
                 log("#$n ENVOI $kind expectedRevision=${rev(vm.state.value.live)} result=${result?.id}")
-                vm.action(kind, result, onSaved = { committed = true; log("#$n ONSAVED $kind") })
+                vm.action(kind, result, onSaved = { committed = true; log("#$n ONSAVED $kind ui.rev(au rappel)=${rev(vm.state.value.live)} ui.actual=${vm.state.value.live?.actual?.size}") })
             }
             compose.awaitOrDump("engagement de $kind") { (committed || vm.message.value != null) && !vm.busy.value }
             val after = decisions()
