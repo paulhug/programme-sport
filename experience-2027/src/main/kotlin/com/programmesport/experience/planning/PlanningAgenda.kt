@@ -188,7 +188,7 @@ object PlanningAgenda {
         }
 
         for (p in input.proposals) {
-            val start = p.slot.dayAt + p.slot.startMinute * 60_000L
+            val start = p.slot.startAt
             val date = PlanningWords.localDate(start, zone)
             placed += date to ProposedRow(
                 key = "proposal-${p.slot.dayAt}-${p.slot.startMinute}",

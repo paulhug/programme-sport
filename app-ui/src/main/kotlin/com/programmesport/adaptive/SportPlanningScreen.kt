@@ -15,11 +15,11 @@ import java.util.UUID
 
 /** Hôte persistant des composants Claude : les reçus suivent la transaction, jamais une copie optimiste. */
 @Composable
-internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit) {
+internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit, nowMillis: () -> Long = System::currentTimeMillis) {
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = System.currentTimeMillis() } }
+    var now by remember { mutableLongStateOf(nowMillis()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
     val current = snapshot
     if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
     val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
@@ -37,6 +37,8 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var attempted by remember { mutableStateOf(false) }
     var move by remember { mutableStateOf<PlannedRow?>(null) }
     var moveDraft by remember { mutableStateOf(MoveDraft("", "")) }
+    var unresolvedMove by remember { mutableStateOf<SportPlanner.UnresolvedOccurrence?>(null) }
+    var temporalError by remember { mutableStateOf<String?>(null) }
     var ending by remember { mutableStateOf<PlanningIntent?>(null) }
     var receipt by remember { mutableStateOf<String?>(null) }
     var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
@@ -45,20 +47,42 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         if (busy) return
         val expected = current.engagements
         val updated = PlanningWrites.apply(input.engagements, intent).map(SportPlanningBinding::domain)
+        // Une déclaration civile ne vaut pas choix d'un instant ambigu. Pas d'écriture de remplacement.
+        temporalError = SportPlanningBinding.unresolvedChange(vm.pack, current, updated, intent, now, zone)
+        if (temporalError != null) return
         vm.run {
             vm.repo.replaceSportEngagements(expected, updated, zone)
             val fresh = vm.repo.sportSnapshot(vm.pack)
-            val after = SportPlanningBinding.input(vm.pack, fresh, System.currentTimeMillis(), zone).first
+            val after = SportPlanningBinding.input(vm.pack, fresh, nowMillis(), zone).first
             receipt = PlanningReceipts.of(intent, input.engagements, zone, input.proposals, after.proposals).textFr
             undoBefore = if (intent is PlanningIntent.End) null else expected
             undoAfter = updated
-            form = false; rowKey = null; move = null
+            form = false; rowKey = null; move = null; unresolvedMove = null; temporalError = null
         }
     }
     BackHandler(onBack = back)
     Page(scene.titleFr, scene.subtitleFr) {
         Secondary("Retour", back)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        ready.second.unresolved.forEach { issue ->
+            SignatureSurface(SignatureTone.CALM) {
+                Text("Horaire à préciser", style = MaterialTheme.typography.titleMedium)
+                Text(issue.reason, Modifier.testTag("planning-unresolved-reason"))
+                Text("Aucun instant n'a été choisi. Corrigez l'heure déclarée ; le reste du planning est conservé.")
+                TextButton({
+                    temporalError = null; attempted = false
+                    if (issue.subject == SportPlanner.UnresolvedOccurrence.Subject.MOVE_TARGET && issue.resolvedOriginStartAt != null) {
+                        unresolvedMove = issue
+                        val d = issue.localDate
+                        moveDraft = MoveDraft("%02d/%02d/%d".format(d.dayOfMonth, d.monthValue, d.year), PlanningWords.hm(issue.localStartMinute))
+                    } else {
+                        editing = input.engagements.first { it.id == issue.engagementId }
+                        draft = PlanningForm.draftOf(editing!!, today); form = true
+                    }
+                }, enabled = !busy, modifier = Modifier.testTag("planning-correct-unresolved")) { Text("Corriger l'horaire") }
+            }
+        }
+        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-time-error")) }
         Planning2027(scene,
             onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
             onRow = { rowKey = it.key },
@@ -78,6 +102,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         }, enabled = !busy) { Text("Annuler la modification") }
     }
     if (form) ModalBottomSheet(onDismissRequest = { form = false }) {
+        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         EngagementForm2027(if (editing == null) PlanningForm.TITLE_ADD else PlanningForm.TITLE_EDIT,
             draft, { draft = it }, if (attempted) PlanningForm.check(draft, today, editing != null) else null,
             "Enregistrer", onSubmit = {
@@ -105,7 +130,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     }
     if (selected is ProposedRow) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
         val proposed = ready.second.proposals.firstOrNull { p -> p.proposal.plan?.plan?.id == selected.planId &&
-            p.slot.dayAt + p.slot.startMinute * 60_000L == selected.startAt }
+            p.slot.startAt == selected.startAt }
         ProposalSheet2027(PlanningAgenda.proposalSheet(selected, input),
             onView = { proposed?.proposal?.plan?.plan?.let(preview) },
             onStart = { proposed?.let { p -> vm.startPlannedSession(p.slot, p.proposal) { rowKey = null; back() } } })
@@ -116,6 +141,24 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             onSubmit = { attempted = true; PlanningForm.toMove(moveDraft, row,
                 input.engagements.firstOrNull { it.id == row.engagementId }, today) { UUID.randomUUID().toString() }?.let(::write) },
             onClose = { move = null })
+    } }
+    unresolvedMove?.let { issue -> ModalBottomSheet(onDismissRequest = { unresolvedMove = null }) {
+        val courseZone = ZoneId.of(issue.zoneId)
+        val courseToday = Instant.ofEpochMilli(now).atZone(courseZone).toLocalDate()
+        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        MoveForm2027("Corriger l'horaire du déplacement", issue.label, moveDraft, { moveDraft = it },
+            if (attempted) PlanningForm.checkMove(moveDraft, courseToday) else null,
+            onSubmit = {
+                attempted = true
+                if (PlanningForm.checkMove(moveDraft, courseToday).ok) {
+                    val origin = requireNotNull(issue.resolvedOriginStartAt)
+                    val originDay = Instant.ofEpochMilli(origin).atZone(courseZone).toLocalDate()
+                    val targetDay = requireNotNull(PlanningForm.parseDate(moveDraft.dateText, courseToday))
+                    val minute = requireNotNull(PlanningForm.parseTime(moveDraft.timeText))
+                    write(PlanningIntent.MoveOn(issue.engagementId, CivilInstant.startOfDay(originDay, courseZone),
+                        CivilInstant.startOfDay(targetDay, courseZone), minute, UUID.randomUUID().toString()))
+                }
+            }, onClose = { unresolvedMove = null })
     } }
     ending?.let { intent -> Confirm("Arrêter ce cours ?", "Les activités réalisées restent dans le journal.", "Arrêter", { ending = null }) {
         write(intent); ending = null

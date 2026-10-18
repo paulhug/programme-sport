@@ -25,17 +25,25 @@ import java.time.ZoneId
  *
  * Pur : aucune écriture, aucune horloge interne (l'instant est reçu), le fuseau
  * de chaque engagement est respecté (récurrences évaluées en heure locale).
+ *
+ * Heures civiles (correctif P1 changement d'heure) : toute heure déclarée
+ * (engagement, déplacement, fenêtre de disponibilité) est convertie en instant
+ * par [CivilInstant.resolve] — jamais par `minuit + minutes`. Une heure
+ * inexistante ou ambiguë n'est jamais placée silencieusement : voir
+ * [UnresolvedOccurrence]. Les durées (cours, créneaux) sont des durées écoulées.
  */
 object SportPlanner {
-
-    private const val DAY = 86_400_000L
 
     /** Une occurrence concrète d'un engagement sur un jour donné. */
     data class EngagementOccurrence(
         val engagementId: String,
         val label: String,
         val sport: String,
-        /** Début (epoch ms), dans le fuseau de l'engagement. */
+        /**
+         * Début (epoch ms) de l'occurrence D'ORIGINE : instant réel où l'heure
+         * civile déclarée ([SportEngagement.startMinute]) est affichée dans le
+         * fuseau de l'engagement ce jour-là (changements d'heure inclus).
+         */
         val startAt: Long,
         val minutes: Int,
         /** Annulée pour ce jour (exception CANCELLED) : le créneau redevient libre. */
@@ -46,10 +54,53 @@ object SportPlanner {
 
     /** Un créneau libre candidat pour une séance complémentaire. */
     data class FreeSlot(
+        /** Premier instant du jour civil (fuseau des réglages). */
         val dayAt: Long,
+        /** Heure civile locale de début (minutes depuis minuit), telle qu'affichée. */
         val startMinute: Int,
+        /** Durée RÉELLE disponible (minutes écoulées), bornée à la fin de fenêtre. */
         val minutes: Int,
+        /**
+         * Instant réel de début = [startMinute] du jour civil [dayAt] dans le fuseau
+         * des réglages. À utiliser à la place de `dayAt + startMinute * 60 000`,
+         * faux les jours de changement d'heure.
+         */
+        val startAt: Long,
     )
+
+    /**
+     * Occurrence dont l'heure civile ne désigne pas UN instant (heure inexistante
+     * au printemps, ambiguë à l'automne). Elle n'est JAMAIS placée silencieusement
+     * dans [Plan.occurrences] : elle est dite ici et dans [Plan.discarded], et son
+     * intervalle d'incertitude est retiré des créneaux libres (aucune séance
+     * proposée par-dessus). L'utilisateur confirme l'horaire réel.
+     */
+    data class UnresolvedOccurrence(
+        val engagementId: String,
+        val label: String,
+        val sport: String,
+        val zoneId: String,
+        /** ORIGIN = l'occurrence déclarée ; MOVE_TARGET = l'heure de déplacement. */
+        val subject: Subject,
+        val issue: CivilInstant.Issue,
+        /** Jour civil et heure civile en cause, dans [zoneId]. */
+        val localDate: LocalDate,
+        val localStartMinute: Int,
+        val minutes: Int,
+        val cancelled: Boolean,
+        /** Instants réels possibles (heure ambiguë : deux) ; vide pour une heure inexistante. */
+        val candidateStarts: List<Long>,
+        /** Origine résolue (si seule la cible du déplacement est en cause), sinon null. */
+        val resolvedOriginStartAt: Long?,
+        /** Cible de déplacement résolue (si seule l'origine est en cause), sinon null. */
+        val resolvedMovedStartAt: Long?,
+        /** Intervalle conservateur retiré des créneaux libres ; null si rien n'est occupé. */
+        val blockedFrom: Long?,
+        val blockedUntil: Long?,
+        val reason: String,
+    ) {
+        enum class Subject { ORIGIN, MOVE_TARGET }
+    }
 
     /** Une séance complémentaire proposée, avec sa raison complète. */
     data class ProposedSession(
@@ -68,6 +119,8 @@ object SportPlanner {
         val discarded: List<String>,
         /** Bornes de l'horizon réellement planifié. */
         val horizonDays: Int,
+        /** Occurrences à heure inexistante/ambiguë, dites et non placées (voir [UnresolvedOccurrence]). */
+        val unresolved: List<UnresolvedOccurrence> = emptyList(),
     )
 
     /**
@@ -92,45 +145,48 @@ object SportPlanner {
     ): Plan {
         require(horizonDays in 1..31) { "Horizon de planification raisonnable exigé (1..31 jours)." }
         val zone = ZoneId.of(input.settings.zoneIfAny())
+        // Horizon = jours CIVILS de l'utilisateur [aujourd'hui, aujourd'hui + horizonDays),
+        // en instants réels : un engagement d'un autre fuseau est retenu si son
+        // instant tombe dans cet horizon, même si sa date locale diffère.
+        val today = Instant.ofEpochMilli(nowAt).atZone(zone).toLocalDate()
+        val horizonStart = CivilInstant.startOfDay(today, zone)
+        val horizonEnd = CivilInstant.startOfDay(today.plusDays(horizonDays.toLong()), zone)
         val occurrences = mutableListOf<EngagementOccurrence>()
+        val unresolved = mutableListOf<UnresolvedOccurrence>()
+        val discarded = mutableListOf<String>()
 
-        // 1. Occurrences : chaque engagement vivant, jour par jour, dans SON fuseau.
+        // 1. Occurrences : chaque engagement vivant, jour civil par jour civil, dans
+        // SON fuseau ; l'heure civile déclarée est convertie par CivilInstant.
         engagements.filter { it.status == SportEngagement.Status.ACTIVE }.forEach { e ->
             val eZone = ZoneId.of(e.zoneId)
-            for (offset in 0 until horizonDays) {
-                val dayLocal = Instant.ofEpochMilli(nowAt).atZone(zone).toLocalDate().plusDays(offset.toLong())
-                val dayStartLocal = dayLocal.atStartOfDay(eZone)
-                val dayStartMs = dayStartLocal.toInstant().toEpochMilli()
-                when (e.recurrence) {
-                    SportEngagement.Recurrence.RECURRENT -> {
-                        val iso = e.dayIso
-                        if (iso != null && dayLocal.dayOfWeek.value == iso && inValidity(e, dayStartMs, nowAt)) {
-                            occurrences += occurrence(e, dayStartMs, eZone)
-                        }
-                    }
-                    SportEngagement.Recurrence.ONE_OFF -> {
-                        val dayAt = e.dayAt
-                        if (dayAt != null && inValidity(e, dayAt, nowAt)) {
-                            val localDay = Instant.ofEpochMilli(dayAt).atZone(eZone).toLocalDate()
-                            if (localDay == dayLocal) occurrences += occurrence(e, dayStartMs, eZone)
-                        }
-                    }
+            val first = Instant.ofEpochMilli(horizonStart).atZone(eZone).toLocalDate()
+            val last = Instant.ofEpochMilli(horizonEnd - 1).atZone(eZone).toLocalDate()
+            var date = first
+            while (!date.isAfter(last)) {
+                val dayStartMs = CivilInstant.startOfDay(date, eZone)
+                val nextDayStartMs = CivilInstant.startOfDay(date.plusDays(1), eZone)
+                val matches = when (e.recurrence) {
+                    SportEngagement.Recurrence.RECURRENT -> e.dayIso != null && date.dayOfWeek.value == e.dayIso
+                    SportEngagement.Recurrence.ONE_OFF -> e.dayAt?.let { localDate(it, eZone) == date } == true
                 }
+                if (matches && inValidity(e, dayStartMs, nextDayStartMs, nowAt)) {
+                    buildOccurrence(e, date, eZone, horizonStart, horizonEnd, occurrences, unresolved)
+                }
+                date = date.plusDays(1)
             }
         }
+        unresolved.forEach { discarded += it.reason }
 
-        // 2. Doublons d'occurrences (deux engagements au même moment) : conflit de
-        // créneaux DIT, jamais résolu silencieusement — l'utilisateur décide.
-        val discarded = mutableListOf<String>()
-        // Conflits : deux engagements DISTINCTS qui se CHEVAUCHENT (intervalles,
-        // pas seulement mêmes débuts) — dit, jamais résolu silencieusement
-        // (l'utilisateur décide), et le placement continue ailleurs.
-        val activeOnes = occurrences.filter { !it.cancelled }
+        // 2. Conflits : deux engagements DISTINCTS dont les occurrences EFFECTIVES
+        // (déplacement inclus, annulées exclues) se CHEVAUCHENT en instants réels —
+        // dit, jamais résolu silencieusement (l'utilisateur décide), et le
+        // placement continue ailleurs.
+        val effective = occurrences.filter { !it.cancelled }.map { it.movedTo ?: it }
         val conflicts = mutableListOf<String>()
-        for (i in activeOnes.indices) {
-            for (j in i + 1 until activeOnes.size) {
-                val a = activeOnes[i]
-                val b = activeOnes[j]
+        for (i in effective.indices) {
+            for (j in i + 1 until effective.size) {
+                val a = effective[i]
+                val b = effective[j]
                 if (a.engagementId == b.engagementId) continue
                 val aEnd = a.startAt + a.minutes * 60_000L
                 val bEnd = b.startAt + b.minutes * 60_000L
@@ -142,49 +198,48 @@ object SportPlanner {
         }
         discarded += conflicts.distinct()
 
-        // 3. Créneaux libres : fenêtres horaires des réglages, hors engagements
-        // actifs (les occurrences annulées libèrent leur créneau).
-        val busy = occurrences.filter { !it.cancelled && it.movedTo == null }.map { it.startAt to it.minutes }
-        val movedBusy = occurrences.mapNotNull { it.movedTo }.map { it.startAt to it.minutes }
-        val allBusy = (busy + movedBusy)
+        // 3. Créneaux libres : fenêtres horaires des réglages (heures civiles du
+        // fuseau utilisateur), hors engagements actifs (les occurrences annulées
+        // libèrent leur créneau) et hors intervalles d'incertitude des heures non
+        // résolues. Toutes les comparaisons se font en instants réels.
+        val busy = occurrences.filter { !it.cancelled && it.movedTo == null }.map { it.startAt to it.startAt + it.minutes * 60_000L }
+        val movedBusy = occurrences.mapNotNull { it.movedTo }.map { it.startAt to it.startAt + it.minutes * 60_000L }
+        val uncertainBusy = unresolved.mapNotNull { u -> u.blockedFrom?.let { f -> u.blockedUntil?.let { t -> f to t } } }
+        val allBusy = busy + movedBusy + uncertainBusy
         val freeSlots = mutableListOf<FreeSlot>()
         for (offset in 0 until horizonDays) {
-            val dayLocal = Instant.ofEpochMilli(nowAt).atZone(zone).toLocalDate().plusDays(offset.toLong())
-            val dayStartMs = dayLocal.atStartOfDay(zone).toInstant().toEpochMilli()
+            val dayLocal = today.plusDays(offset.toLong())
+            val dayStartMs = CivilInstant.startOfDay(dayLocal, zone)
             val windows = input.settings.windows
             if (windows.size < 2) continue
             val fromMin = parseHm(windows[0])
             val toMin = parseHm(windows.last())
             if (fromMin == null || toMin == null || toMin <= fromMin) continue
-            // SPORT 54 — créneaux libres à durée RéELLE : chaque créneau porte
-            // le temps réellement disponible jusqu'au prochain engagement (ou la
-            // fin de la fenêtre). Le placement exige que la séance TIENNE
-            // entièrement : une séance de 45 min ne peut jamais chevaucher un
-            // engagement adjacent — le défaut des créneaux fixes de 30 min est
-            // corrigé. Pas de démarrage de 15 min pour éviter les découpages
-            // inutiles ; frontière de jour respectée (la fenêtre reste le jour
-            // local, les engagements absolus chevauchants sont déjà écartés).
+            // SPORT 54 — créneaux libres à durée RÉELLE : chaque créneau porte
+            // le temps réellement disponible (minutes écoulées) jusqu'au prochain
+            // engagement ou la fin RÉELLE de la fenêtre. Le placement exige que la
+            // séance TIENNE entièrement. Pas de démarrage de 30 min (heure civile).
+            val windowEnd = CivilInstant.windowEnd(dayLocal, toMin, zone)
+            val skipped = mutableListOf<String>()
             var minute = fromMin
             while (minute + 30 <= toMin) {
-                val slotStart = dayStartMs + minute * 60_000L
-                val overlapsStart = allBusy.any { (start, mins) ->
-                    slotStart < start + mins * 60_000L && start <= slotStart
-                }
-                if (!overlapsStart) {
-                    // Durée libre réelle : jusqu'au prochain engagement qui
-                    // commence APRÈS le créneau, IMPÉRATIVEMENT bornée à la fin
-                    // réelle de la fenêtre de disponibilité (complément Sport 54 :
-                    // un engagement suivant commençant après la fenêtre ne doit
-                    // jamais étendre le créneau au-delà de celle-ci).
-                    val windowEnd = dayStartMs + toMin * 60_000L
-                    val nextBusyStart = allBusy.filter { (start, _) -> start > slotStart }
-                        .minOfOrNull { it.first }
-                    val freeUntilMs = minOf(nextBusyStart ?: windowEnd, windowEnd)
-                    val freeMs = freeUntilMs - slotStart
-                    val freeMinutes = (freeMs / 60_000L).toInt()
-                    if (freeMinutes >= 30) freeSlots += FreeSlot(dayStartMs, minute, freeMinutes)
+                val slotStart = CivilInstant.exactOrNull(dayLocal, minute, zone)
+                if (slotStart == null) {
+                    // Heure inexistante ou ambiguë : aucun créneau inventé à cette heure.
+                    skipped += formatHm(minute)
+                } else if (slotStart < windowEnd) {
+                    val overlapsStart = allBusy.any { (start, end) -> slotStart < end && start <= slotStart }
+                    if (!overlapsStart) {
+                        val nextBusyStart = allBusy.filter { (start, _) -> start > slotStart }.minOfOrNull { it.first }
+                        val freeUntilMs = minOf(nextBusyStart ?: windowEnd, windowEnd)
+                        val freeMinutes = ((freeUntilMs - slotStart) / 60_000L).toInt()
+                        if (freeMinutes >= 30) freeSlots += FreeSlot(dayStartMs, minute, freeMinutes, slotStart)
+                    }
                 }
                 minute += 30
+            }
+            if (skipped.isNotEmpty()) {
+                discarded += "Le $dayLocal, changement d'heure dans ${zone.id} : aucun créneau proposé à ${skipped.joinToString(", ")} (heure inexistante ou ambiguë) — aucun horaire inventé."
             }
         }
 
@@ -228,7 +283,7 @@ object SportPlanner {
                     continue
                 }
             }
-            val slotStartAt = slot.dayAt + slot.startMinute * 60_000L
+            val slotStartAt = slot.startAt
             val request = SessionOnDemandRequest(
                 kind = kind, minutes = minutes, bodyweightOnly = false, gymSetup = false,
                 focus = null, runKind = null, multisportKind = null,
@@ -254,34 +309,94 @@ object SportPlanner {
             proposals += ProposedSession(slot, proposal, reason)
         }
 
-        return Plan(occurrences.sortedBy { it.startAt }, proposals, discarded.distinct(), horizonDays)
+        return Plan(occurrences.sortedBy { it.startAt }, proposals, discarded.distinct(), horizonDays, unresolved.sortedBy { it.localDate })
     }
 
     // — occurrences —
 
-    private fun occurrence(e: SportEngagement, dayStartMs: Long, zone: ZoneId): EngagementOccurrence {
-        val startAt = dayStartMs + e.startMinute * 60_000L
-        val day = Instant.ofEpochMilli(dayStartMs).atZone(zone).toLocalDate()
-        val cancelled = e.exceptions.any { it.kind == EngagementException.Kind.CANCELLED && sameLocalDay(it.day, dayStartMs, zone) }
-        val moved = e.exceptions.firstOrNull { it.kind == EngagementException.Kind.MOVED && sameLocalDay(it.day, dayStartMs, zone) }
-        val movedOccurrence = moved?.let { m ->
-            val newDayMs = m.movedDay ?: dayStartMs
-            val newStart = newDayMs + (m.movedStartMinute ?: e.startMinute) * 60_000L
-            EngagementOccurrence(e.id, e.label, e.sport, newStart, e.minutes, cancelled = false, movedTo = null)
+    /**
+     * Construit l'occurrence du jour civil [date] (fuseau [eZone]) : origine =
+     * heure civile déclarée, déplacement = heure civile du jour civil de
+     * déplacement, chacune convertie par [CivilInstant]. Une heure inexistante ou
+     * ambiguë n'est jamais convertie en instant arbitraire : elle produit une
+     * [UnresolvedOccurrence] (et aucune [EngagementOccurrence], pour ne jamais
+     * exposer d'origine ou de déplacement inventé).
+     */
+    private fun buildOccurrence(
+        e: SportEngagement,
+        date: LocalDate,
+        eZone: ZoneId,
+        horizonStart: Long,
+        horizonEnd: Long,
+        out: MutableList<EngagementOccurrence>,
+        unresolvedOut: MutableList<UnresolvedOccurrence>,
+    ) {
+        val origin = CivilInstant.resolve(date, e.startMinute, eZone)
+        // Appartenance à l'horizon : instant d'origine (ou sa première lecture possible).
+        val anchor = when (origin) {
+            is CivilInstant.Resolution.Exact -> origin.at
+            is CivilInstant.Resolution.Ambiguous -> origin.earlier
+            is CivilInstant.Resolution.Nonexistent -> origin.transitionAt
         }
-        return EngagementOccurrence(e.id, e.label, e.sport, startAt, e.minutes, cancelled, movedOccurrence)
+        if (anchor < horizonStart || anchor >= horizonEnd) return
+        val cancelled = e.exceptions.any { it.kind == EngagementException.Kind.CANCELLED && localDate(it.day, eZone) == date }
+        val moved = e.exceptions.firstOrNull { it.kind == EngagementException.Kind.MOVED && localDate(it.day, eZone) == date }
+        val movedDate = moved?.let { m -> m.movedDay?.let { localDate(it, eZone) } ?: date }
+        val movedMinute = moved?.let { m -> m.movedStartMinute ?: e.startMinute }
+        val target = if (moved != null) CivilInstant.resolve(movedDate!!, movedMinute!!, eZone) else null
+
+        val originAt = (origin as? CivilInstant.Resolution.Exact)?.at
+        val targetAt = (target as? CivilInstant.Resolution.Exact)?.at
+        if (originAt != null && (target == null || targetAt != null)) {
+            val movedOccurrence = targetAt?.let { EngagementOccurrence(e.id, e.label, e.sport, it, e.minutes, cancelled = false, movedTo = null) }
+            out += EngagementOccurrence(e.id, e.label, e.sport, originAt, e.minutes, cancelled, movedOccurrence)
+            return
+        }
+        // Au moins une heure civile non résolue. Occupation conservatrice :
+        // - la cible du déplacement occupe toujours (même règle historique que movedBusy) ;
+        // - sans déplacement, l'origine occupe si elle n'est pas annulée.
+        if (origin !is CivilInstant.Resolution.Exact) {
+            val occupies = !cancelled && moved == null
+            val block = if (occupies) CivilInstant.uncertaintyInterval(origin, e.minutes) else null
+            unresolvedOut += unresolved(e, eZone, UnresolvedOccurrence.Subject.ORIGIN, origin, date, e.startMinute,
+                cancelled, null, targetAt, block)
+        }
+        if (target != null && target !is CivilInstant.Resolution.Exact) {
+            val block = CivilInstant.uncertaintyInterval(target, e.minutes)
+            unresolvedOut += unresolved(e, eZone, UnresolvedOccurrence.Subject.MOVE_TARGET, target, movedDate!!, movedMinute!!,
+                cancelled, originAt, null, block)
+        }
     }
 
-    private fun sameLocalDay(dayMs: Long, otherMs: Long, zone: ZoneId): Boolean =
-        Instant.ofEpochMilli(dayMs).atZone(zone).toLocalDate() == Instant.ofEpochMilli(otherMs).atZone(zone).toLocalDate()
+    private fun unresolved(
+        e: SportEngagement, eZone: ZoneId, subject: UnresolvedOccurrence.Subject, r: CivilInstant.Resolution,
+        date: LocalDate, minute: Int, cancelled: Boolean, originAt: Long?, movedAt: Long?, block: Pair<Long, Long>?,
+    ): UnresolvedOccurrence {
+        val issue = requireNotNull(CivilInstant.issueOf(r))
+        val what = if (subject == UnresolvedOccurrence.Subject.ORIGIN) "l'occurrence" else "le déplacement"
+        val hm = formatHm(minute)
+        val reason = when (issue) {
+            CivilInstant.Issue.NONEXISTENT ->
+                "Changement d'heure : $what de ${e.label} le $date à $hm (${eZone.id}) n'existe pas (heure sautée) — aucun horaire inventé ; confirmez l'heure réelle du cours."
+            CivilInstant.Issue.AMBIGUOUS ->
+                "Changement d'heure : $what de ${e.label} le $date à $hm (${eZone.id}) est ambiguë (heure répétée deux fois) — aucun des deux horaires n'est choisi ; confirmez l'heure réelle du cours."
+        }
+        val candidates = (r as? CivilInstant.Resolution.Ambiguous)?.let { listOf(it.earlier, it.later) } ?: emptyList()
+        return UnresolvedOccurrence(
+            e.id, e.label, e.sport, eZone.id, subject, issue, date, minute, e.minutes, cancelled, candidates,
+            originAt, movedAt, block?.first, block?.second, reason,
+        )
+    }
 
-    private fun inValidity(e: SportEngagement, dayStartMs: Long, nowAt: Long): Boolean {
+    private fun localDate(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+
+    private fun inValidity(e: SportEngagement, dayStartMs: Long, nextDayStartMs: Long, nowAt: Long): Boolean {
         val from = e.fromAt
-        if (from != null && dayStartMs + DAY < from) return false
+        if (from != null && nextDayStartMs < from) return false
         val until = e.untilAt
         if (until != null && dayStartMs > until) return false
         // Les jours entièrement passés ne sont pas planifiés.
-        return dayStartMs + DAY > nowAt
+        return nextDayStartMs > nowAt
     }
 
     // — petites aides —

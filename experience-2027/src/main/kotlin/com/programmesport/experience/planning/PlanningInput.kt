@@ -76,8 +76,8 @@ data class Occurrence2027(
     val movedTo: Occurrence2027? = null,
 )
 
-/** Miroir de `SportPlanner.FreeSlot` : [dayAt] = minuit local (fuseau de l'utilisateur), [startMinute] depuis minuit. */
-data class FreeSlot2027(val dayAt: Long, val startMinute: Int, val minutes: Int)
+/** Miroir en mémoire de `SportPlanner.FreeSlot` : [startMinute] est civil, [startAt] est le seul instant à utiliser. */
+data class FreeSlot2027(val dayAt: Long, val startMinute: Int, val minutes: Int, val startAt: Long)
 
 /**
  * Ce que l'écran montre d'une `SessionOnDemandProposal` (absente de cette branche : seule la partie affichée est
@@ -124,7 +124,7 @@ data class DoneActivity2027(
  *     engagements = engagements.map(::toExperience),            // y compris SUSPENDED (ligne « Reprendre »)
  *     occurrences = plan.occurrences.map(::toExperience),        // movedTo compris
  *     proposals = plan.proposals.map { ProposedSession2027(FreeSlot2027(it.slot.dayAt, it.slot.startMinute,
- *         it.slot.minutes), SessionProposal2027(…voir SessionProposal2027…), it.reason) },
+ *         it.slot.minutes, it.slot.startAt), SessionProposal2027(…voir SessionProposal2027…), it.reason) },
  *     discarded = plan.discarded,
  *     activities = journal.activities(depuis = hier 00:00, jusqu'à = fin de l'horizon).map(::toExperience),
  *     nowAt = nowAt,
