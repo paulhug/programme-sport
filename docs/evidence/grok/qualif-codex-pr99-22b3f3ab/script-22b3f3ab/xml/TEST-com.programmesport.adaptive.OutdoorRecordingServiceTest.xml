@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingServiceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:31:05.230Z" hostname="grok-bot-vm-478409253" time="3.93">
+  <properties/>
+  <testcase name="activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt[34]" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.347"/>
+  <testcase name="realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance[34]" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.063"/>
+  <testcase name="storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved[34]" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.04"/>
+  <testcase name="permissionRefusalNeverSubscribesAndRevocationRemovesAnExistingSubscription[34]" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.029"/>
+  <testcase name="activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="3.222"/>
+  <testcase name="realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.075"/>
+  <testcase name="storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.044"/>
+  <testcase name="permissionRefusalNeverSubscribesAndRevocationRemovesAnExistingSubscription" classname="com.programmesport.adaptive.OutdoorRecordingServiceTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

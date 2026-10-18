@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorJournalJourneyTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:44:01.773Z" hostname="grok-bot-vm-478409253" time="5.603">
+  <properties/>
+  <testcase name="failedThirdWriteRollsBackRawActivityAndAssociationTogether" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="2.712"/>
+  <testcase name="healthArrivalAfterOutdoorUsesExistingPossibleDuplicateReview" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.087"/>
+  <testcase name="finishedActualMeasurementFlowsToJournalProgressAndHostInputWithoutPlannedDistance" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.147"/>
+  <testcase name="voluntaryLongPauseIsReadableButNeverInflatesTheCoachTrainingDose" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.062"/>
+  <testcase name="laterHealthRevisionPreservesLinkedGpsAndAnExplicitlyClearedManualDuration" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.078"/>
+  <testcase name="changedFingerprintDoesNotRewriteAnExistingAssociation" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.044"/>
+  <testcase name="partialAndAbsentMeasurementsRemainReadableWithoutRecordsOrTrainingReferences" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.076"/>
+  <testcase name="deletionClearsCanonicalProjectionsWithoutDeletingOrResurrectingTheTrace" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.043"/>
+  <testcase name="repeatedConfirmationAndRepositoryReopenHaveOneStableAssociation" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.039"/>
+  <testcase name="plausibleHealthObservationRequiresExplicitChoiceAndRetainsBothProvenances" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.047"/>
+  <testcase name="conflictingMeasurementsCannotBeSilentlyLinkedAndSeparateChoiceIsExplicit" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.038"/>
+  <testcase name="portableRestoreChecksAnExistingCentralFingerprintEvenAfterThePrivateTraceWasDeleted" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="2.13"/>
+  <testcase name="manualCorrectionKeepsRawSourceAndTraceImmutableAndWinsLaterFusion" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

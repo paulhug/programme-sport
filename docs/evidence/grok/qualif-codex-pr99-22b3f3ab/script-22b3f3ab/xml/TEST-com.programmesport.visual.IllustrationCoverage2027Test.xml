@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.IllustrationCoverage2027Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:28:36.958Z" hostname="grok-bot-vm-478409253" time="0.128">
+  <properties/>
+  <testcase name="currentCatalogueHasExactlyOneExplicitUnillustratedAdditionToTheFrozenSnapshot" classname="com.programmesport.visual.IllustrationCoverage2027Test" time="0.07"/>
+  <testcase name="missingHistoricalEntryOrMissingDeclarationNeverSilentlyPasses" classname="com.programmesport.visual.IllustrationCoverage2027Test" time="0.02"/>
+  <testcase name="aCatalogueDeclarationCannotPretendToBeAnAdmission" classname="com.programmesport.visual.IllustrationCoverage2027Test" time="0.0"/>
+  <testcase name="aNewUndeclaredExerciseStillFailsAuditAndCanNeverAcquireAnImage" classname="com.programmesport.visual.IllustrationCoverage2027Test" time="0.011"/>
+  <testcase name="anAdditionCannotOverrideHistoryOrLackAReasonOrOutliveItsCatalogueEntry" classname="com.programmesport.visual.IllustrationCoverage2027Test" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

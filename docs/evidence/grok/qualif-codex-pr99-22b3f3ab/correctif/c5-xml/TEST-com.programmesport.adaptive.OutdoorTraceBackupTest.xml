@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorTraceBackupTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:44:13.694Z" hostname="grok-bot-vm-478409253" time="4.881">
+  <properties/>
+  <testcase name="authenticatedButInvalidStructureAndOversizeFilesAreRefusedBeforePublication" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="1.763"/>
+  <testcase name="existingDifferentIdentityIsNeverOverwrittenAndNoPendingFileBecomesAnActivity" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.659"/>
+  <testcase name="tooManyFramesRefuseWholeExportWithoutCreatingPartialArchive" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.016"/>
+  <testcase name="explicitPortableEncryptedTraceRestoresWithAnotherDeviceKeyAndPreservesSegments" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.892"/>
+  <testcase name="wrongPasswordTamperingAndTruncationLeaveDestinationUntouched" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.918"/>
+  <testcase name="interruptedProcessFinishedImmediatelyRemainsUnqualifiedAfterPrivateAndPortableRestore" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.63"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

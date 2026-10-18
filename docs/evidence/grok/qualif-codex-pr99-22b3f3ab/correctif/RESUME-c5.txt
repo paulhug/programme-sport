@@ -1,0 +1,10 @@
+com.programmesport.adaptive.ActiveDurationUiTest tests 2 fail 0 err 0 skip 0
+com.programmesport.adaptive.ExerciseIllustration2027JourneyTest tests 11 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorJournalJourneyTest tests 13 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingCommandGuardTest tests 2 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingJourneyTest tests 3 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingRuntimeTest tests 7 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRecordingServiceTest tests 8 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorRestorePublicationTest tests 2 fail 0 err 0 skip 0
+com.programmesport.adaptive.OutdoorTraceBackupTest tests 6 fail 0 err 0 skip 0
+com.programmesport.adaptive.RouteItineraryJourneyTest tests 1 fail 0 err 0 skip 0

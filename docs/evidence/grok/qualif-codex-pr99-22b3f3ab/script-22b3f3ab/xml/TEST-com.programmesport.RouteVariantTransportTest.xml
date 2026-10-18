@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteVariantTransportTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:29:02.624Z" hostname="grok-bot-vm-478409253" time="0.145">
+  <properties/>
+  <testcase name="refusalStopsImmediatelyAndRetainsAnAlreadyReceivedGeometry" classname="com.programmesport.RouteVariantTransportTest" time="0.113"/>
+  <testcase name="cancellationDoesNotSendTheNextProbeOrPublishAnInventedRoute" classname="com.programmesport.RouteVariantTransportTest" time="0.008"/>
+  <testcase name="existingServicePublishesBothReceivedVariantsWithoutInventingRelief" classname="com.programmesport.RouteVariantTransportTest" time="0.018"/>
+  <testcase name="twoIdenticalRepliesKeepOneRealGeometryAndNeverAThirdProbe" classname="com.programmesport.RouteVariantTransportTest" time="0.003"/>
+  <testcase name="manyLegsUseOnlyOneProbeAndAnInvalidPlanSendsNothing" classname="com.programmesport.RouteVariantTransportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -85,8 +85,12 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("sketch-animate").assertDoesNotExist()
         compose.onNodeWithTag("sketch-enlarge").assertDoesNotExist()
         assertTrue(exercise.technique.steps.isNotEmpty())
-        compose.onNodeWithText(exercise.technique.setup, substring = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(exercise.technique.steps.first(), substring = true).performScrollTo().assertIsDisplayed()
+        // La fiche complète porte la technique ; le repère « S'installer » de l'étape Découverte (LearningPath) en reprend
+        // volontairement la première ligne : on vise donc la section de la fiche, pas un texte supposé unique à l'écran.
+        compose.onNode(hasText(exercise.technique.setup, substring = true) and hasAnyAncestor(hasTestTag("exercise-sheet-setup")))
+            .performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(exercise.technique.steps.first(), substring = true) and hasAnyAncestor(hasTestTag("exercise-sheet-steps")))
+            .performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("return-from-exercise").assertExists()
     }
 

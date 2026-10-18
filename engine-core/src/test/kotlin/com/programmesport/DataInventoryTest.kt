@@ -24,7 +24,7 @@ class DataInventoryTest {
         // annoncé, ou conservé sans qu'on le sache. Les deux sont des défauts.
         val written = listOf(
             "goal", "goal_program", "activity", "raw_activity", "session", "decision",
-            "observation", "pain", "test", "benchmark", "route", "equipment",
+            "observation", "pain", "test", "benchmark", "assessment_battery", "battery_result_link", "sport_engagement", "route", "equipment",
             "assistant_turn", "conversation_meta", "settings", "sync_run",
         ).map { entry(it) }
         assertEquals(emptySet<String>(), DataInventory.uncategorisedKinds(written))

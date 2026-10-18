@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteNetworkRankTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-18T14:27:43.029Z" hostname="grok-bot-vm-478409253" time="0.062">
+  <properties/>
+  <testcase name="publicLoopTrailShareStaysTheShortSentierOnly" classname="com.programmesport.RouteNetworkRankTest" time="0.025"/>
+  <testcase name="trailPreferenceAsksForSupportedImportanceNotNature" classname="com.programmesport.RouteNetworkRankTest" time="0.004"/>
+  <testcase name="syntheticCarriageStillLeadingIsNotAMountainTrail" classname="com.programmesport.RouteNetworkRankTest" time="0.007"/>
+  <testcase name="blankNatureClassIsUnknownAndCarriagewayKeepsAccents" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="footVariantIsPresentedFirstOnlyInsideTheDetourCap" classname="com.programmesport.RouteNetworkRankTest" time="0.004"/>
+  <testcase name="unknownRestrictedAndRoadModeAreNotPromoted" classname="com.programmesport.RouteNetworkRankTest" time="0.002"/>
+  <testcase name="ceillacOneWayDoesNotCountGravelAsTrail" classname="com.programmesport.RouteNetworkRankTest" time="0.017"/>
+  <testcase name="syntheticSentierOutranksAnEqualFootShareOfChemin" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="identicalGeometriesStayIdentical" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <testcase name="syntheticCheminIsNotTitledAsASentier" classname="com.programmesport.RouteNetworkRankTest" time="0.002"/>
+  <system-out><![CDATA[CEILLAC aller simple : part à pied 0.491 (avant, avec route empierrée 0.620), voirie 2817.8 m
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
