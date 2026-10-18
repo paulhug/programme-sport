@@ -112,7 +112,7 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                 }
             } else key(e.id) {
                 ExerciseSketches[e.id]?.let { SketchCard(it, e.id, e.fr) }
-                    ?: Text("Aucune illustration admise pour cet exercice. Les consignes écrites restent la référence.", modifier = Modifier.testTag("exercise-unillustrated"))
+                    ?: Text(ExerciseIllustration2027.unavailableReason(e.id), modifier = Modifier.testTag("exercise-unillustrated"))
             }
 
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
@@ -519,7 +519,7 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         if (pictured) Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->
             drawing(visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
         }
-        else Text(ExerciseIllustration2027.WITHDRAWN_FR, style = MaterialTheme.typography.bodyMedium,
+        else Text(exerciseId?.let { ExerciseIllustration2027.unavailableReason(it) } ?: ExerciseIllustration2027.WITHDRAWN_FR, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("exercise-sketch-withdrawn"))
         controls()
         if (sketch.backdrop == "scap") {

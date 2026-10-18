@@ -1,0 +1,9 @@
+{
+  "historicalVersion": "L-CL-24 · 2026-10-18",
+  "entries": {
+    "swim_freestyle": {
+      "reasonFr": "Aucune illustration admise : le crawl en piscine est présent dans le catalogue courant mais absent du snapshot de revue L-CL-24. Ses explications écrites restent disponibles ; aucune image n'est présentée comme relue.",
+      "catalogueReference": "content/src/main/resources/base-fr.json#swim_freestyle"
+    }
+  }
+}

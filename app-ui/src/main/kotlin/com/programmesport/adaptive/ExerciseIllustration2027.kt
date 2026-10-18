@@ -22,6 +22,8 @@ import com.programmesport.anatomy.AnatomyV2
 import com.programmesport.visual.AuthoredPose2027
 import com.programmesport.visual.ExerciseVisual2027
 import com.programmesport.visual.FigurePainter
+import com.programmesport.visual.IllustrationCoverage2027
+import com.programmesport.visual.IllustrationCoverageOrigin
 import com.programmesport.visual.IllustrationReview2027
 import com.programmesport.visual.IllustrationShow
 import java.util.concurrent.ConcurrentHashMap
@@ -41,7 +43,7 @@ internal object ExerciseIllustration2027 {
     /** Ce qui est montré pour [exerciseId], en tenant compte de ce qui existe vraiment (guide, posture, planche). */
     fun kind(exerciseId: String): IllustrationKind {
         val sketch = ExerciseSketches[exerciseId]
-        return when (runCatching { IllustrationReview2027.show(exerciseId) }.getOrDefault(IllustrationShow.NONE)) {
+        return when (runCatching { IllustrationCoverage2027.resolve(exerciseId).show }.getOrDefault(IllustrationShow.NONE)) {
             IllustrationShow.GUIDE -> if (ExplorerGuides.has(exerciseId)) IllustrationKind.GUIDE else IllustrationKind.NONE
             IllustrationShow.AUTHORED -> IllustrationReview2027.authored(exerciseId)
                 ?.takeIf { sketch == null || (it.spec.sequence?.size ?: it.spec.frames.size) == sketch.sequence.size }
@@ -53,6 +55,11 @@ internal object ExerciseIllustration2027 {
 
     /** La 3D (prototype) d'un guide ne se montre que si la revue a admis ce guide : un guide retiré l'est aussi en 3D. */
     fun shows3D(exerciseId: String) = kind(exerciseId) == IllustrationKind.GUIDE
+
+    fun unavailableReason(exerciseId: String): String = runCatching {
+        val coverage = IllustrationCoverage2027.resolve(exerciseId)
+        if (coverage.origin == IllustrationCoverageOrigin.HISTORICAL_REVIEW) WITHDRAWN_FR else coverage.reasonFr
+    }.getOrDefault("Aucune illustration admise pour cet exercice. Les consignes écrites restent la référence.")
 
     /** Pourquoi rien n'est montré, en une phrase pour la fiche (jamais une caution). */
     const val WITHDRAWN_FR = "Démonstration retirée : l'illustration de ce mouvement ne le montrait pas fidèlement. Les consignes écrites restent la référence."

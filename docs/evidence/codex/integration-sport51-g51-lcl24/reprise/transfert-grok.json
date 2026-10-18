@@ -1,0 +1,82 @@
+{
+  "source_reference": "705ce5992f8d475bdbfa33fd902d46f8705c7ede",
+  "requested_checkpoint": "85aca1682dd29baf9d3f8e79cc1f0de6eac1d264",
+  "pull_request": 100,
+  "files": [
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorJournalDeviceTest.kt",
+      "mode": "100644",
+      "upstream_blob": "d37709f0b9bf74994bde27a79a8c53beb55f9eb9"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorLocationDeniedDeviceTest.kt",
+      "mode": "100644",
+      "upstream_blob": "290fe98948e491269bc29b0acc41741e4997ec96"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorLocationDeviceSupport.kt",
+      "mode": "100644",
+      "upstream_blob": "52f7389c70084fa298ce272ea87743e9194cdc26"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorLocationServiceDeviceTest.kt",
+      "mode": "100644",
+      "upstream_blob": "a90443648bf7a9f3df9153d17788078d3cf527bd"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorProcessDeathDeviceTest.kt",
+      "mode": "100644",
+      "upstream_blob": "e3b09bdea7139343d763afaab4709e9546c559d9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+      "mode": "100644",
+      "upstream_blob": "db8a68258766446dbf1c29f1ffda2fa968519640"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingCommandGuardTest.kt",
+      "mode": "100644",
+      "upstream_blob": "5ab6483c8c85075d576006b3250adbba11e3e782"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+      "mode": "100644",
+      "upstream_blob": "9cc94ef02a79ad7efeb7a1220ed28bb0a7f96df0"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt",
+      "mode": "100644",
+      "upstream_blob": "6bee27cb7e7204c798d75bdb1c1806da7eaabebd"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt",
+      "mode": "100644",
+      "upstream_blob": "e1e2f30bb2a7e02b4ed4cbe3e7e4a185b6dc9713"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorUse.kt",
+      "mode": "100644",
+      "upstream_blob": "7c487378b644246472de0d81592235c2dc8ef4a3"
+    },
+    {
+      "path": "tools/grok-instrumented/README.md",
+      "mode": "100644",
+      "upstream_blob": "6a9ae7d3cd63a98112ec0556b7772783adfdab6c"
+    },
+    {
+      "path": "tools/grok-instrumented/avd.sh",
+      "mode": "100755",
+      "upstream_blob": "ed38a83a89dbdc17736206b2a77e9f83cd0660f1"
+    },
+    {
+      "path": "tools/grok-instrumented/run.py",
+      "mode": "100644",
+      "upstream_blob": "63903e1d9cbea5a1bbe301f38407e22160b5a0fa"
+    },
+    {
+      "path": "tools/secret-test-fixtures.json",
+      "mode": "100644",
+      "upstream_blob": "7325441f75b4362476906eb13afc466992dba2d1"
+    }
+  ]
+}

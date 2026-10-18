@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Registre de revue des illustrations (L-CL-22). Prouvé : chaque exercice du catalogue a une entrée et une raison ;
+ * Registre de revue des illustrations (L-CL-22). Prouvé : chaque exercice courant est revu historiquement ou explicitement déclaré sans image ;
  * chaque posture rédigée admise se construit sans écart bloquant ; aucune posture rédigée n'est embarquée sans avoir
  * été admise ; le registre se dit revue visuelle, pas validation professionnelle. Ces tests ne valident pas les
  * images : la revue visuelle de chaque étape l'a fait (planche de contrôle).
@@ -24,7 +24,13 @@ class IllustrationRegister2027Test {
 
     @Test fun everyExerciseOfTheCatalogueHasAnEntryAndAReason() {
         val pack = ContentPack.load()
-        pack.exercises.forEach { e -> assertTrue("${e.id} absent du registre", e.id in register.entries) }
+        val issues = IllustrationCoverage2027.issues(pack.exercises.map { it.id }.toSet())
+        assertTrue(issues.joinToString(" ; "), issues.isEmpty())
+        pack.exercises.forEach { e ->
+            val coverage = IllustrationCoverage2027.resolve(e.id)
+            assertTrue("${e.id} : couverture non déclarée", coverage.origin != IllustrationCoverageOrigin.UNDECLARED)
+            assertTrue("${e.id} : raison", coverage.reasonFr.isNotBlank())
+        }
         register.entries.forEach { (id, e) ->
             assertTrue("$id : raison", e.reasonFr.isNotBlank())
             assertTrue("$id : verdict 0.47 « ${e.verdict047} »", e.verdict047 in verdicts)

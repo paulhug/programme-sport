@@ -10,6 +10,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.programmesport.ContentPack
+import com.programmesport.visual.IllustrationCoverage2027
+import com.programmesport.visual.IllustrationCoverageOrigin
 import com.programmesport.visual.IllustrationReview2027
 import com.programmesport.visual.IllustrationShow
 import org.junit.Assert.assertEquals
@@ -46,7 +48,13 @@ class ExerciseIllustration2027JourneyTest {
         assertEquals(mapOf(IllustrationShow.AUTHORED to 80, IllustrationShow.GUIDE to 5,
             IllustrationShow.LEGACY to 40, IllustrationShow.NONE to 76),
             register.values.groupingBy { it.show }.eachCount())
-        pack.exercises.forEach { e -> assertTrue("${e.id} absent du registre", e.id in register) }
+        val issues = IllustrationCoverage2027.issues(pack.exercises.map { it.id }.toSet())
+        assertTrue(issues.joinToString(" ; "), issues.isEmpty())
+        pack.exercises.filter { it.id !in register }.forEach { e ->
+            assertEquals(IllustrationCoverageOrigin.DECLARED_WITHOUT_IMAGE, IllustrationCoverage2027.resolve(e.id).origin)
+            assertEquals(IllustrationKind.NONE, ExerciseIllustration2027.kind(e.id))
+            assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
+        }
         register.forEach { (id, entry) ->
             assertTrue("$id : raison", entry.reasonFr.isNotBlank())
             when (entry.show) {
@@ -64,6 +72,22 @@ class ExerciseIllustration2027JourneyTest {
             // Un guide retiré par la revue ne revient pas par la 3D.
             if (entry.show != IllustrationShow.GUIDE) assertTrue("$id : 3D d'un guide non admis", !ExerciseIllustration2027.shows3D(id))
         }
+    }
+
+    @Test fun swimmingRemainsReadableWithoutClaimingAVisualReview() {
+        val pack = ContentPack.load()
+        val exercise = pack.exercises.single { it.id == "swim_freestyle" }
+        compose.setContent { MaterialTheme { ExerciseDetailScreen(exercise, "Retour au catalogue", pack = pack, onBack = {}) } }
+        compose.onNodeWithText(exercise.fr).assertExists()
+        compose.onNodeWithTag("exercise-unillustrated").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(IllustrationCoverage2027.resolve(exercise.id).reasonFr).assertExists()
+        compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
+        compose.onNodeWithTag("sketch-animate").assertDoesNotExist()
+        compose.onNodeWithTag("sketch-enlarge").assertDoesNotExist()
+        assertTrue(exercise.technique.steps.isNotEmpty())
+        compose.onNodeWithText(exercise.technique.setup, substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(exercise.technique.steps.first(), substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("return-from-exercise").assertExists()
     }
 
     @Test fun anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription() {

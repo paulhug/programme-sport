@@ -64,6 +64,7 @@ class OutdoorRecordingJourneyTest {
             service.onStartCommand(nextIntent(),0,3);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.RECORDING}
             compose.onNodeWithTag("recording-stop").performScrollTo().performClick();compose.onNodeWithTag("recording-confirm").performClick()
             service.onStartCommand(nextIntent(),0,4);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.FINISHED}
+            compose.onNodeWithTag("recording-trace-expand").performScrollTo().performClick()
             compose.onNodeWithTag("recording-export").performScrollTo().assertExists()
             assertEquals(0,app.outdoorRecording.state.value.samples)
             assertEquals(15000.0,app.outdoorRecording.state.value.metadata!!.plannedM!!,.001)
