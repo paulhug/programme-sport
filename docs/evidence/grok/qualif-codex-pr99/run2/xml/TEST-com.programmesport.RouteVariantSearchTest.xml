@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteVariantSearchTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-18T13:39:41.532Z" hostname="grok-bot-vm-478409253" time="0.022">
+  <properties/>
+  <testcase name="reliefBreaksRestrictionsAndAnUnrelatedPairStayHonest" classname="com.programmesport.RouteVariantSearchTest" time="0.011"/>
+  <testcase name="stopsWhenTheConstraintIsRefusedTheClockEndsOrTheCallDrops" classname="com.programmesport.RouteVariantSearchTest" time="0.001"/>
+  <testcase name="oneGeometryNoGeometryAndARejectedBodyDoNotInventAPath" classname="com.programmesport.RouteVariantSearchTest" time="0.001"/>
+  <testcase name="hikeOpensOrdinaryThenImportanceAndNothingElse" classname="com.programmesport.RouteVariantSearchTest" time="0.001"/>
+  <testcase name="differentTracesAreRankedDuplicatesStayOneAndARoadIsNotAMountainTrail" classname="com.programmesport.RouteVariantSearchTest" time="0.005"/>
+  <testcase name="otherModesLoopsAndLongTreksStayOnOneRequest" classname="com.programmesport.RouteVariantSearchTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
