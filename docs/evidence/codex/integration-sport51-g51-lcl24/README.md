@@ -2,7 +2,7 @@
 
 18 octobre 2026. Livraison de code **en attente de qualification Kotlin/Android**. Branche exclusive : `codex/integration-sport51-g51-lcl24-20261018`. Aucun APK, changement de version/signature, modification de CI ou fusion.
 
-Base exacte : `f7602b1ae0a0705beafe95e2b8e7e75894ad93c7`. Destination de la PR : `work/substantial-convergence-20261017`. Le commit publié est identifié dans la PR ; un checkpoint suivant fixe son SHA. Ni Work ni Samsung ni les branches des contributeurs ne sont modifiées.
+Base exacte : `f7602b1ae0a0705beafe95e2b8e7e75894ad93c7`. Destination de la PR : `work/substantial-convergence-20261017`. Commit de code publié : `dbf91c6c9e53e54a70d1382109e11773db7f7b39` ; PR [#99](https://github.com/paulhug/programme-sport/pull/99). Le commit suivant ajoute uniquement cette identification et l’inventaire, sans modifier le code. Ni Work ni Samsung ni les branches des contributeurs ne sont modifiées.
 
 ## Mandat et références
 
