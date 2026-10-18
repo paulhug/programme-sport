@@ -1,0 +1,89 @@
+{
+ "generated": "2026-10-18T20:11:47.829714+02:00",
+ "serial": "emulator-5580",
+ "environment": {
+  "ro.build.version.sdk": "34",
+  "ro.build.version.release": "14",
+  "ro.build.fingerprint": "Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys",
+  "ro.product.cpu.abi": "x86_64",
+  "ro.kernel.qemu": "1",
+  "ro.hardware": "ranchu",
+  "ro.boot.qemu": "1",
+  "ro.product.model": "Android SDK built for x86_64",
+  "wm_size": "Physical size: 1080x2340",
+  "wm_density": "Physical density: 450",
+  "mem_total": "MemTotal:        3050212 kB",
+  "data_fs": "/dev/block/dm-38 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,resgid=1065,errors=panic)",
+  "selinux": "Enforcing",
+  "animations": {
+   "window_animation_scale": "0",
+   "transition_animation_scale": "0",
+   "animator_duration_scale": "0"
+  },
+  "bluetooth_disabled_by_bench": true
+ },
+ "apks": {
+  "app-ui-debug.apk": "ee40d577843d7d01705ad89ad443f76dc5c7217b67deee46323f3b467bcb5a61",
+  "app-ui-debug-androidTest.apk": "ec2c94fef2233208dffb4253d017e69f63997f62141d821576df4da0ded30c87"
+ },
+ "git_head": "9c257de3c5c9e68f71e3d447136d4cda9cbcb761",
+ "results": [
+  {
+   "phase": "guidance-service",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest",
+     "test": "guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 141.2
+  },
+  {
+   "phase": "guidance",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+     "test": "declaredStagesAreSealedByTheDeviceKeystoreAndSurviveANewRuntime",
+     "status": "PASSED"
+    },
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+     "test": "vibratePermissionIsGrantedAndTheScreenOffPathNeverThrows",
+     "status": "PASSED"
+    },
+    {
+     "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+     "test": "frenchVoiceIsEitherReadyOrDeclaredUnavailable",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 32.4
+  },
+  {
+   "phase": "service",
+   "cases": [
+    {
+     "class": "com.programmesport.adaptive.OutdoorLocationServiceDeviceTest",
+     "test": "duplicateStartWhileRecordingCreatesNoSecondRecording",
+     "status": "FAILED"
+    },
+    {
+     "class": "com.programmesport.adaptive.OutdoorLocationServiceDeviceTest",
+     "test": "recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation",
+     "status": "PASSED"
+    }
+   ],
+   "instrumentation_complete": true,
+   "process_crashed": false,
+   "timed_out": false,
+   "wall_seconds": 292.6
+  }
+ ]
+}
