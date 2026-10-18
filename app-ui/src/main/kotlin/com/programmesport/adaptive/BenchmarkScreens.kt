@@ -68,7 +68,7 @@ fun BenchmarkHub(
                 Text("Préparez un test, suivez son déroulement et enregistrez votre résultat. Les séances adaptatives compatibles sont proposées séparément.")
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
-                WideButton("Batteries d’évaluation", Modifier.testTag("tests-batteries")) { batteriesOpen = true }
+                WideButton("Batteries d’évaluation", modifier = Modifier.testTag("tests-batteries")) { batteriesOpen = true }
             }
             FirstPullupAssessment(vm, state, started)
             Text("Choisir un protocole", style = MaterialTheme.typography.titleLarge)

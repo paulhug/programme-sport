@@ -100,7 +100,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     }
     Page("Coach multisport", "Une trajectoire commune à vos objectifs, fondée sur vos données") {
         Secondary("Retour",back)
-        WideButton("Planning et cours", Modifier.testTag("coach-planning")) { planningOpen = true }
+        WideButton("Planning et cours", modifier = Modifier.testTag("coach-planning")) { planningOpen = true }
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {
