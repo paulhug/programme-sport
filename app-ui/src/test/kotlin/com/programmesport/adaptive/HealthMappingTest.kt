@@ -161,10 +161,14 @@ class HealthMappingTest {
                     it.contains("WRITE_")
             }
         )
-        // The user-started training runtime now has one explicit specialUse foreground
-        // service. Location/background sensor services remain forbidden.
-        assertEquals(setOf("android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"),
+        // Services explicitement autorisés : séance et enregistrement Outdoor démarrés depuis l'interface.
+        // Aucun accès permanent à la localisation ni service de capteurs Santé.
+        assertEquals(setOf("android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE", "android.permission.FOREGROUND_SERVICE_LOCATION"),
             info.requestedPermissions.orEmpty().filter { it.contains("FOREGROUND_SERVICE") }.toSet())
+        assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.ACCESS_BACKGROUND_LOCATION"))
+        val outdoor = context.packageManager.getServiceInfo(android.content.ComponentName(context, OutdoorRecordingService::class.java), 0)
+        assertFalse(outdoor.exported)
+        assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION, outdoor.foregroundServiceType)
         val rationale =
             Intent(Intent.ACTION_VIEW_PERMISSION_USAGE)
                 .addCategory("android.intent.category.HEALTH_PERMISSIONS")

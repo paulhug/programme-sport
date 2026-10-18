@@ -1,0 +1,86 @@
+{
+ "id": "zercher_squat",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "barbell",
+   "at": "elbows"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -3,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 26,
+    "elbow": 140,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 30,
+   "neck": -18,
+   "near": {
+    "hip": 115,
+    "knee": 120,
+    "ankle": 0,
+    "shoulder": 40,
+    "elbow": 140,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Barre dans les plis des coudes, près du corps (à moins de 20 cm du sternum)",
+   "kind": "gap",
+   "subject": "barbell",
+   "reference": "chest",
+   "max": 105
+  },
+  {
+   "cueFr": "Fléchissez hanches et genoux jusqu'à une profondeur contrôlée : cuisses proches de l'horizontale",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    1
+   ],
+   "min": -10,
+   "max": 40
+  },
+  {
+   "cueFr": "Ne pas accélérer au prix d'un déséquilibre : barre au-dessus du milieu du pied",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "max": 25
+  },
+  {
+   "cueFr": "Retrouvez une position stable : debout, jambes tendues",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0
+   ],
+   "max": 4
+  }
+ ],
+ "ghost": "flat"
+}

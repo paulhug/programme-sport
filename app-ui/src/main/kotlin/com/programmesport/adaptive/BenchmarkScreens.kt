@@ -26,6 +26,7 @@ fun BenchmarkHub(
     consumed: () -> Unit = {},
     started: () -> Unit,
 ) {
+    var batteriesOpen by rememberSaveable { mutableStateOf(false) }
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var view by rememberSaveable { mutableStateOf("prepare") }
@@ -33,6 +34,12 @@ fun BenchmarkHub(
         val id = request ?: return@LaunchedEffect
         if (vm.pack.tests.any { it.id == id && it.guided != null }) { goalsOpen = false; selected = id; view = "prepare" }
         consumed()
+    }
+    if (batteriesOpen) {
+        AssessmentBatteryScreen(vm, { batteriesOpen = false }) { id, results ->
+            selected = id; view = if (results) "results" else "prepare"; batteriesOpen = false
+        }
+        return
     }
     var correcting by rememberSaveable { mutableStateOf<String?>(null) }
     var family by rememberSaveable { mutableStateOf("all") }
@@ -61,6 +68,7 @@ fun BenchmarkHub(
                 Text("Préparez un test, suivez son déroulement et enregistrez votre résultat. Les séances adaptatives compatibles sont proposées séparément.")
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
+                WideButton("Batteries d’évaluation", Modifier.testTag("tests-batteries")) { batteriesOpen = true }
             }
             FirstPullupAssessment(vm, state, started)
             Text("Choisir un protocole", style = MaterialTheme.typography.titleLarge)

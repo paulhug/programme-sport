@@ -26,7 +26,8 @@ import kotlinx.coroutines.flow.map
 /** Experience CW-OUTDOOR-005; data commands remain owned by the existing runtime/repository. */
 @Composable
 internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:RunningRoute?,onPrivateLocation:()->Unit, onOpenActivity:(Activity)->Unit = {},
-    guidanceVibration:Boolean=true,onGuidanceVibration:((Boolean)->Unit)?=null) {
+    guidanceVibration:Boolean=true,onGuidanceVibration:((Boolean)->Unit)?=null,
+    guidanceHost: (@Composable (OutdoorGuidanceRuntime, RunningRoute, OutdoorKind, OutdoorLocationFix?) -> Unit)? = null) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repository=(context.applicationContext as SportApplication).repo
@@ -156,7 +157,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 val guidance=runtime.guidance
                 if(active && guidance!=null && route!=null && view.metadata!!.routeId==route.id) {
                     val here by runtime.position.collectAsStateWithLifecycle()
-                    OutdoorGuidancePanel(guidance,route,view.metadata!!.kind,here.fix,guidanceVibration,onGuidanceVibration)
+                    guidanceHost?.invoke(guidance, route, view.metadata!!.kind, here.fix)
                 }
                 if(view.phase==OutdoorRecordingPhase.FINISHED) {
                     Text("Après la sortie",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("recording-after"))

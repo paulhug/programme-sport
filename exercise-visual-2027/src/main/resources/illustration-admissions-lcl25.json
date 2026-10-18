@@ -1,0 +1,629 @@
+{
+  "sourceSha": "abb08de0f36db288fe294b619f183f30ed66c3e2",
+  "historicalRegisterSha256": "84f8a26c0eb2462bea30aca229557e845df0b38f8369a3b2f032c19da23f3c25",
+  "entries": {
+    "bar_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "bar_muscleup": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Étape 1 — Suspension : Bras démesurés (environ trois fois la longueur du tronc) et tronc écrasé",
+        "Étape 1 — Suspension : Jambes en grenouille, genoux au sol et pieds sous la ligne du sol : l'athlète paraît accroupi au sol, pas suspendu à la barre",
+        "Étape 2 — Tirage haut : Avant-bras réduit à un moignon (environ un quart de la longueur du bras), mains en boule sous la barre",
+        "Étape 2 — Tirage haut : Barre masquée par le tronc : elle passe derrière le corps alors qu'elle doit rester devant la poitrine",
+        "Étape 2 — Tirage haut : Jambes écartées en A au lieu d'être serrées et gainées",
+        "Étape 3 — Transition : Cuisses allongées d'environ 70 % par rapport à l'étape 2 (proportions instables d'une image à l'autre)"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "bar_rdl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (correcte et défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "biceps_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "burpee_box": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "4 · Descendre de l'autre côté : La jambe éloignée traverse la box : le montant gauche passe dans le tibia et le plateau coupe le genou.",
+        "4 · Descendre de l'autre côté : La figure est debout du côté de départ, face à la box : aucune descente de l'autre côté n'est représentée."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "cable_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Départ : Orientation inversée : l'athlète regarde vers la droite, la poulie basse est derrière lui (à gauche), alors que la consigne dit « Face à la poulie basse ».",
+        "Départ : Le câble arrive par l'arrière et traverse la fesse/la cuisse pour rejoindre la main.",
+        "Geste : Le câble venant de l'arrière entre dans le dos et traverse le tronc pour atteindre les mains placées devant la poitrine : impossible avec une poulie dans le dos, la résistance tirerait les mains vers l'arrière.",
+        "Geste : Flexion des coudes et coudes près du buste corrects en eux-mêmes (bras masqué par le tronc, avant-bras jusqu'à hauteur d'épaule).",
+        "Retour : Même dessin que le Départ : poulie derrière l'athlète, câble qui traverse la hanche."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "cable_kickback": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Geste : La jambe qui recule est allongée d'environ 20 à 25 % (cuisse et tibia plus longs que ceux de la jambe d'appui) pour que le pied reste au sol.",
+        "Geste : Extension de hanche d'environ 40° avec le tronc parfaitement vertical et sans cambrure, au-delà de l'amplitude physiologique (environ 10 à 20°).",
+        "Geste : Le pied traîne au sol loin derrière : lecture d'une fente arrière glissée plutôt que d'une extension de hanche jambe levée."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "calf_seated": {
+      "show": "AUTHORED",
+      "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
+      "issuesFr": [
+        "Geste : Le genou et le coussin restent immobiles pendant que le pied entier monte : le tibia raccourcit d'environ 25 % entre le Départ et le Geste.",
+        "Geste : Le plateau de support bascule et monte avec le pied (barre diagonale jusqu'au sol), alors qu'il devrait rester fixe et que les genoux devraient monter en poussant le coussin.",
+        "Geste : L'avant-pied quitte la position d'appui du départ : la mécanique de la machine est fausse."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "clean_jerk": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "2 · Réceptionner l'épaulé : Réception : la barre, dessinée d'avant en arrière, traverse le cou et la gorge",
+        "2 · Réceptionner l'épaulé : Réception : l'avant-bras replié se superpose au bras ; l'ensemble se lit comme des bras tendus vers l'avant qui tiennent la barre, pas comme un front rack (coudes hauts, barre posée sur l'avant des épaules)",
+        "2 · Réceptionner l'épaulé : Réception : tronc penché d'environ 50° vers l'avant, hanches loin derrière les talons ; en squat avant la barre tomberait, le tronc devrait être presque vertical",
+        "3 · Se redresser, front rack : Front rack : la barre passe à travers le cou, au niveau du menton",
+        "3 · Se redresser, front rack : Front rack : les bras semblent tendus vers l'avant, au-delà du disque avant ; la barre devrait reposer sur les deltoïdes antérieurs",
+        "4 · Impulsion des jambes : Impulsion : flexion courte, tronc vertical : ok"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "db_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Étape 1 (Départ au sol) : Le tronc est environ 35 à 40 % plus long que dans les autres étapes, et les bras environ 40 % plus longs (bras 0,25 contre 0,16) : proportions incohérentes.",
+        "Étape 1 (Départ au sol) : Charnière de hanche, genoux fléchis, haltères au niveau des tibias, dos plat : posture de départ plausible en elle-même.",
+        "Étape 2 (Pousser / extension des hanches) : Station debout statique, bras pendants, haltères à mi-cuisses : ni triple extension (chevilles, genoux, hanches), ni montée sur les pointes, ni haussement d'épaules. La phase d'accélération n'est pas montrée.",
+        "Étape 2 (Pousser / extension des hanches) : Avant-bras allongé (environ 0,23 contre 0,15 pour le bras)."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "db_front_squat": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "db_hang_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "1 · Départ en suspension : Haltères à mi-tibia, nettement sous les genoux : contredit la légende « haltères au-dessus des genoux » et la consigne « haltères aux cuisses ».",
+        "1 · Départ en suspension : Buste presque horizontal (environ 60° d'inclinaison), bassin loin derrière les talons : c'est la position basse d'un soulevé de terre roumain, pas une position suspendue. Contredit « reculez légèrement les hanches ».",
+        "1 · Départ en suspension : Pas d'erreur anatomique : genoux légèrement fléchis dans le bon sens, dos plat."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "db_push_jerk": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "3 · Passer sous les haltères : Genoux fléchis d'environ 85°, cuisses à environ 30° sous l'horizontale : c'est un demi-squat, pas la « petite flexion » du jeté. La réception est plus profonde que la flexion d'élan de l'étape 2.",
+        "3 · Passer sous les haltères : Buste penché d'environ 27° sous des charges tenues au-dessus de la tête : en jeté, le buste reste vertical.",
+        "3 · Passer sous les haltères : Cuisses environ 45 % et tibias environ 30 % plus longs qu'en position debout : les jambes changent de longueur d'une étape à l'autre."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "db_push_press": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "db_rdl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "db_row": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "db_snatch": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Étape 1 (départ au sol) : Légende « Prise large au sol » : vocabulaire de l'arraché à la barre, contredit la prise à une main sur la poignée de l'haltère",
+        "Étape 1 (départ au sol) : Tibias croisés en X : le tibia arrière penche vers l'arrière (genou derrière la cheville)",
+        "Étape 1 (départ au sol) : Bras libre tendu vers l'avant à environ 45°, sans rôle",
+        "Étape 1 (départ au sol) : Tronc environ 40 % plus long qu'aux étapes 3-4",
+        "Étape 3 (réception) : Bras au-dessus de la tête environ 35 % plus court que le bras pendant des étapes 1-2 : l'haltère est à peine au-dessus du crâne",
+        "Étape 3 (réception) : Tronc incliné d'environ 27° alors que la consigne 3 demande de ne pas pencher le tronc"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "floor_press": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "ghd_hip_extension": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Départ : Départ : athlète dessiné sur le dos (visage vers le plafond) alors que l'extension de hanche au GHD se fait ventre vers le bas",
+        "Départ : Départ : le coussin dépasse nettement l'articulation de la hanche, le bassin n'est pas « libre au bord du support »",
+        "Départ : Départ : bras pendants derrière le dos (épaule en extension d'environ 65°), mains ramenées vers les hanches : pose inhabituelle",
+        "Départ : Départ : pieds coupés par le bord du cadre ; le tibia traverse la plaque de pieds",
+        "Geste : Geste : le buste bascule tête en bas vers l'arrière, poitrine et visage tournés à l'opposé des jambes : c'est une hyperextension d'environ 67° sous l'horizontale, impossible à la hanche, et non une flexion de hanche",
+        "Geste : Geste : le haut du tronc chevauche l'extrémité du coussin (pénétration dans le support)"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "goblet_squat": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "hammer_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "handstand_walk": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Geste : Bras étirés : l'humérus du bras proche et l'avant-bras du bras éloigné atteignent presque le double de leur longueur au Départ (proportions impossibles)",
+        "Geste : Les deux mains avancent ensemble d'environ 70 à 100 px alors que la légende dit « une main, puis l'autre »",
+        "Geste : Épaules, bassin et pieds ne bougent pas : le corps reste vertical, très en arrière des mains, ce qui donne un appui et un équilibre impossibles",
+        "Geste : Bras éloigné dessiné comme un seul long segment qui passe derrière la tête",
+        "Retour : Image identique au Départ avec une flèche vers l'arrière : aucune sortie n'est montrée (retour sur les pieds) et l'image suggère une marche à reculons"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "hang_power_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Étape 1 · Départ (suspension) : Barre dessinée sous les genoux, au haut des tibias (barre ≈ 0,77, genoux ≈ 0,71), alors que la légende dit « barre au-dessus des genoux » et la consigne 1 « barre à mi-cuisse ».",
+        "Étape 1 · Départ (suspension) : Buste presque horizontal (≈ 25° au-dessus de l'horizontale) : c'est une suspension sous les genoux ou un bas de soulevé de terre, pas le départ en suspension à mi-cuisse.",
+        "Étape 1 · Départ (suspension) : Barre dessinée de face (deux disques visibles) sur un corps de profil : projection mixte, la barre traverse les jambes."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "hang_snatch": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Étape 1 · Départ (prise large, suspension) : Barre au haut des tibias, sous les genoux, alors que la consigne 1 dit « à la suspension, au-dessus des genoux ».",
+        "Étape 1 · Départ (prise large, suspension) : Buste presque horizontal : position de bas de soulevé, pas de suspension.",
+        "Étape 1 · Départ (prise large, suspension) : La prise large n'est pas lisible : la barre est dessinée de face sur un corps de profil."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "kb_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "1 · Étape — Une main en prise, charge entre les jambes : Départ : le bras de travail est démesuré. De l'épaule à la main il mesure environ 1,6 fois l'autre bras de la même image et environ 1,5 fois le même bras debout (image 4). Proportion impossible.",
+        "1 · Étape — Une main en prise, charge entre les jambes : Départ : la kettlebell pend à mi-tibia, loin derrière les talons, bras tendu écarté des cuisses. Ce n'est pas une prise « entre les jambes, près du corps ».",
+        "1 · Étape — Une main en prise, charge entre les jambes : Départ : le tronc est étiré (épaule-hanche ≈ 0,32 contre 0,23 à 0,27 sur les figures debout).",
+        "2 · Étape — Étendre les hanches ; garder le coude proche : Geste : le genou avant passe derrière la ligne hanche-cheville, soit un recurvatum visible d'environ 15 à 20° (le genou plie vers l'arrière).",
+        "2 · Étape — Étendre les hanches ; garder le coude proche : Geste : l'humérus du bras de travail fait environ la moitié de celui de l'autre bras. Coude et cloche restent toutefois proches du corps, ce qui est acceptable.",
+        "3 · Étape — Passer la main autour de la poignée ; recevoir sans choc au front rack : Réception : le coude est levé à l'horizontale devant, à hauteur d'épaule, et l'avant-bras est replié sur le bras. Ce n'est pas le rack kettlebell (coude bas contre les côtes, avant-bras vertical, cloche posée sur l'extérieur de l'avant-bras contre la poitrine). L'image contredit aussi « gardez le coude près du corps »."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "kb_snatch": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "1 · Étape — Départ depuis le balancement à une main : Départ : pose identique à kb_clean. Le bras de travail mesure environ 1,6 fois l'autre bras de la même image, proportion impossible.",
+        "1 · Étape — Départ depuis le balancement à une main : Départ : la cloche pend sous les genoux, loin derrière les talons, et non près du corps.",
+        "2 · Étape — Accélérer par les hanches, coude souple près du corps : Geste : bras tendu verrouillé à l'horizontale, cloche à bout de bras à hauteur d'épaule. C'est le haut d'un swing, pas la traction d'arraché (coude fléchi, cloche qui monte près du corps). L'image contredit la légende et la consigne 2.",
+        "2 · Étape — Accélérer par les hanches, coude souple près du corps : Geste : la cloche pend verticalement sous la main au lieu de prolonger l'avant-bras.",
+        "4 · Étape — Redescendre par une trajectoire apprise, sans choc contre l'avant-bras : Retour : l'image reprend le rack fautif de l'épaulé (coude levé à l'horizontale devant, cloche au cou) au lieu de la descente depuis le bras tendu au-dessus de la tête jusqu'au balancement. Aucune trajectoire de descente n'est lisible, et le rack ne fait pas partie de l'arraché."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "kip_swing": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "kipping_pullup": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : la barre traverse la tête à hauteur des yeux, la tête passe à travers la barre et le menton reste sous la barre.",
+        "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : le bras proche est replié en triangle derrière le dos. Le coude est loin derrière le tronc, sous l'épaule, et la main remonte derrière la tête jusqu'à la barre. Cette configuration d'épaule est impossible en suspension et ne correspond pas à « tirez les coudes » (coudes vers le bas, contre les côtes).",
+        "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : le second bras est masqué, une seule main est visible sur la barre.",
+        "3 · Étape — Tirer pour amener le menton au niveau de la barre : Traction : les tibias sont soudain beaucoup plus longs qu'aux images 1, 2 et 4 (environ 0,19 contre 0,12), d'où des proportions incohérentes d'une image à l'autre."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "kipping_toes_bar": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Étape 1 — arc : Tibias très courts (environ 0,11, plus courts que l'avant-bras) : jambes tassées pour garder les pieds au-dessus du sol",
+        "Étape 1 — arc : Pieds à quelques pixels de la ligne de sol : barre trop basse pour une suspension",
+        "Étape 2 — creux : Bras et épaules figés à la verticale : la poussée de la barre vers le bas (consigne 2 et légende « repousser la barre ») n'est pas montrée",
+        "Étape 2 — creux : Mêmes tibias raccourcis, pieds proches du sol",
+        "Étape 3 — pieds à la barre : Jambes environ 70 % plus longues qu'aux étapes 1, 2 et 4 (cuisse 0,25 au lieu de 0,18, tibia 0,25 au lieu de 0,11) alors que le tronc raccourcit (0,20 au lieu de 0,26) : en enchaînant les images, les jambes s'allongent et le tronc se tasse",
+        "Étape 3 — pieds à la barre : Tronc presque caché derrière les cuisses, réduit à un petit trapèze violet ; les jambes recouvrent les bras et arrivent au niveau du visage, le bassin enroulé n'est pas lisible"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "l_sit": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (défauts mineurs et correcte), étape par étape.",
+      "issuesFr": [
+        "Départ : Les deux parallettes sont placées l'une derrière l'autre dans l'axe du corps au lieu d'être de chaque côté des hanches : une main est en arrière du bassin et l'autre en avant",
+        "Départ : Bassin et cuisses posés visuellement sur la parallette avant : l'athlète paraît assis dessus et non soutenu par les bras tendus",
+        "Départ : Flèche vers le bas sans rapport avec le groupé",
+        "Geste : Jambes tendues couchées le long de la parallette avant (cuisses sur la barre) : l'équerre semble assise au lieu d'être tenue en appui",
+        "Geste : Flèche vers le bas alors que le mouvement consiste à allonger les jambes vers l'avant",
+        "Retour : Montre le groupé avec une flèche vers le haut alors que la légende dit « reposer les pieds »"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "lat_pulldown": {
+      "show": "AUTHORED",
+      "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
+      "issuesFr": [
+        "Geste : Coude totalement replié (angle ≈ 0°) : l'avant-bras est superposé au bras et le dépasse jusqu'au menton, en traversant l'épaule ; le membre se lit comme un seul segment diagonal",
+        "Geste : Le coude passe derrière le dossier : le bras traverse le dossier du siège",
+        "Geste : Longueur de l'avant-bras incohérente : environ 0,15 au Départ contre 0,22 au Geste (+47 %)",
+        "Geste : La barre finit devant la bouche/le menton, pas au haut de la poitrine comme le disent la légende et la consigne 3 ; la barre passe derrière la tête",
+        "Geste : Les avant-bras ne sont pas verticaux sous la barre comme au bas d'un vrai tirage vertical"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "leg_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
+      "issuesFr": [
+        "Départ : Le rouleau bas est posé sur le dessus des tibias (face antérieure) et non derrière les mollets, au-dessus des talons : c'est le placement d'une extension de jambes",
+        "Départ : Le rouleau est dessiné à cheval sur la jambe, comme s'il la traversait",
+        "Retour : Même défaut que le Départ : rouleau sur le dessus des tibias"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "leg_extension": {
+      "show": "AUTHORED",
+      "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
+      "issuesFr": [
+        "Départ : Le rouleau est majoritairement derrière les mollets (il dépasse du côté postérieur de la jambe) et non devant le bas du tibia : c'est le placement d'un leg curl",
+        "Départ : Le rouleau est dessiné en travers de la jambe",
+        "Départ : Axe de rotation au genou et flexion à 90° : correct",
+        "Retour : Même défaut que le Départ : rouleau derrière les mollets"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "leg_swing": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Départ : Départ : la jambe libre est tendue derrière alors que la légende demande de la faire avancer",
+        "Départ : Départ : les avant-bras sont croisés devant la poitrine, aucune main ne tient le support",
+        "Départ : Départ : le poteau passe derrière le tronc et le bassin, comme s'il traversait le corps",
+        "Geste : Geste : la jambe libre est montrée devant (un fantôme derrière), soit l'inverse de « reculer légèrement la jambe »",
+        "Geste : Geste : toujours aucune main au support",
+        "Retour : Retour : même pose que le Départ, jambe derrière et aucune main sur l'appui"
+      ],
+      "shipped047": "rig",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "low_row": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "lying_leg_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Machine guidée dessinée simplement (atelier L-CL-24, niveau 1) : placement, réglage essentiel et amplitude admis par un relecteur et son contradicteur au tour 1 (défauts mineurs).",
+      "issuesFr": [
+        "Départ : Départ : la tête est orientée visage vers le haut (nez et œil vers le plafond) alors que le corps est couché sur le ventre, ce qui suppose une rotation du cou impossible",
+        "Départ : Départ : les bras pendent sous le banc jusqu'au niveau du sol, une lecture confuse de la prise",
+        "Geste : Geste : même tête retournée ; si on lit le corps sur le dos, la jambe qui monte à la verticale ferait plier le genou dans le mauvais sens",
+        "Retour : Retour : même tête retournée"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "overhead_triceps": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "power_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "power_snatch": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "1 · Départ au sol : Image identique au départ de l'épaulé : la prise large ne se voit pas et les hanches ne sont pas abaissées comme en arraché",
+        "1 · Départ au sol : Bras plus longs que les jambes (environ 0,43 contre 0,35)",
+        "2 · Extension des hanches : Image identique à l'épaulé : debout complètement tendu, bras droits, barre juste au-dessus des genoux, ce qui correspond à une prise serrée ; avec une prise large d'arraché la barre arriverait au pli de hanche : la position enseignée est celle de l'épaulé",
+        "2 · Extension des hanches : Tête basculée en arrière, regard vers le plafond ; pas de triple extension"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "ring_muscleup": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "1 · Suspension : Tronc écrasé : épaule-hanche environ 0,14 contre 0,25 sur les autres images.",
+        "1 · Suspension : Tibias et pieds passent sous la ligne de sol.",
+        "1 · Suspension : Le corps semble assis ou accroupi au sol au lieu d'être suspendu bras tendus, pieds décollés.",
+        "1 · Suspension : Bras démesurément longs par rapport au tronc.",
+        "3 · Transition : La transition (buste qui bascule vers l'avant au-dessus des anneaux, fausse prise) est invisible en vue de face.",
+        "3 · Transition : L'image montre seulement le corps plus haut, coudes écartés à l'horizontale, ce qui contredit « anneaux près des côtes »."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "ring_pushup": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "skullcrusher": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "snatch_balance": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Départ : Départ : les mains sont collées aux épaules, alors que la prise large est annoncée",
+        "Départ : Départ : la barre est dessinée d'avant en arrière, avec des disques devant et derrière, au lieu d'être vue en bout",
+        "Réception en squat : Réception : les bras tendus partent du sommet de la tête au lieu des épaules (membre qui traverse la tête)",
+        "Réception en squat : Réception : les mains sont serrées, sans prise large ; le tronc est très penché alors que les bras restent verticaux",
+        "Stabiliser : Stabiliser : les bras sortent encore de la tête ; l'épaule n'est pas reliée aux bras"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "split_jerk": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Départ : Départ : les bras sont tendus vers l'avant à l'horizontale au lieu d'une barre en front rack posée sur les épaules",
+        "Départ : Départ : la barre traverse le cou et la tête d'avant en arrière, avec des disques devant et derrière",
+        "Impulsion : Impulsion : flexion des genoux plausible, mais même barre qui traverse le cou et mêmes bras tendus",
+        "Réception en fente : Réception : les bras tendus sortent du sommet de la tête au lieu des épaules",
+        "Réception en fente : Réception : la fente est trop profonde, cuisse avant horizontale et tibia arrière presque à plat au sol ; au jeté, la jambe arrière doit rester quasi tendue, sur l'avant du pied",
+        "Réception en fente : Réception : la légende parle d'appuis séparés « en largeur » alors que l'écart dessiné est avant-arrière"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "squat_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "squat_snatch": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "2 · Accélérer / extension des hanches : Geste : image identique au pixel près à l'étape 2 de l'épaulé. Buste vertical, bras tendus, barre suspendue juste au-dessus des genoux : position incompatible avec la prise large d'arraché (barre au pli de hanche en extension complète), donc on enseigne une prise étroite",
+        "2 · Accélérer / extension des hanches : Geste : position statique, pieds à plat, sans triple extension ni haussement d'épaules ; la consigne « accélérer près du corps » n'est pas illustrée",
+        "2 · Accélérer / extension des hanches : Geste : pieds décalés d'avant en arrière d'environ une longueur de pied"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "straight_pulldown": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "suitcase": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "1 · Départ : Écart des pieds démesuré, quasi en fente/grand écart, pour une marche lente",
+        "1 · Départ : Les deux mains sont réunies devant le bassin sur l'haltère : on lit une prise à deux mains et non une charge dans une seule main",
+        "1 · Départ : L'égalité de hauteur des épaules ne se voit pas de profil",
+        "2 · Geste (marcher) : Jambes simplement inversées dans la même grande fente statique : la marche n'est pas montrée",
+        "2 · Geste (marcher) : L'inclinaison latérale du tronc, cœur de la consigne, est invisible de profil",
+        "3 · Retour : Copie du Départ ; la légende « mêmes appuis » n'a pas de sens pour une marche"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "sumo_deadlift": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Geste : Les deux genoux s'effondrent fortement vers l'intérieur (genoux à 0,43/0,57 alors que les pieds restent à 0,18/0,82) : valgus marqué, contraire à « genoux suivant les pieds »",
+        "Geste : Proportions absurdes : cuisses très courtes, tibias beaucoup plus longs que les cuisses",
+        "Geste : La prise change de largeur : mains entre les genoux au départ, puis à l'extérieur des cuisses en position haute, bras écartés coudes pliés vers l'extérieur",
+        "Geste : La barre semble flotter devant les cuisses, mains aux extrémités des disques"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    },
+    "sumo_high_pull": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 2 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Geste (extension) : Les pieds passent d'un écartement sumo (0,18/0,82) à un écartement étroit (0,40/0,60) : les appuis changent pendant le mouvement",
+        "Geste (extension) : La prise change : mains entre les genoux au départ puis à l'extérieur des cuisses, bras écartés",
+        "Geste (tirage haut) : Coudes hauts et vers l'extérieur, barre au niveau de la poitrine : tirage plausible",
+        "Geste (tirage haut) : Mais toujours debout pieds serrés, ce n'est plus un sumo"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "triceps_pushdown": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-18"
+    },
+    "wrist_curl": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Geste : Avant-bras : il pivote en entier autour du coude (environ 16°) et décolle de la cuisse, avec un espace visible au-dessus du genou ; c'est une élévation de l'avant-bras, pas une flexion du poignet",
+        "Geste : Poignet : il reste dans l'axe de l'avant-bras et la main ne s'enroule pas, ce qui contredit « mobiliser seulement le poignet ; l'avant-bras reste posé »",
+        "Geste : Bras libre toujours en l'air"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "wrist_extension": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Geste : Avant-bras : il pivote en entier autour du coude et décolle de l'appui (espace visible au-dessus du genou) ; ce n'est pas le dos de la main qui se relève",
+        "Geste : Poignet : il reste dans l'axe, sans extension visible, ce qui contredit « avant-bras en appui » et « relever le dos de la main »"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-18"
+    },
+    "zercher_squat": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec son matériel (atelier L-CL-24), admise par deux relecteurs indépendants et leur contradicteur au tour 1 (tous deux : défauts mineurs), étape par étape.",
+      "issuesFr": [
+        "Départ : Barre dessinée dans l'axe avant-arrière qui traverse le tronc (disque arrière derrière le dos, disque avant devant les mains), au lieu d'être vue en bout, devant le ventre, dans les plis des coudes",
+        "Départ : Coudes à mi-épaisseur du tronc, collés au flanc : une barre tenue dans leurs plis passerait dans l'abdomen, alors qu'au Zercher les coudes sont devant le corps",
+        "Départ : Pieds décalés d'avant en arrière d'environ une longueur de pied (jambe éloignée en diagonale) : posture fendue au lieu de pieds côte à côte",
+        "Départ : Jambes courtes : la cuisse (0,15) fait 0,6 fois le tronc",
+        "Départ : Mains rapprochées devant la poitrine : ok",
+        "Geste : Le disque arrière de la barre est dessiné sur le bas du dos et les fessiers : la barre traverse le corps"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-10-18"
+    }
+  }
+}

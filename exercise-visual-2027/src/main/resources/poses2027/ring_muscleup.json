@@ -1,0 +1,155 @@
+{
+  "id": "ring_muscleup",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "rings"
+    }
+  ],
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 6,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 176,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@rings"
+      ]
+    },
+    {
+      "trunk": -22,
+      "neck": 10,
+      "near": {
+        "hip": 4,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": -25,
+        "elbow": 148,
+        "wrist": 0,
+        "upperArmOut": 15
+      },
+      "contacts": [
+        "hands@rings"
+      ]
+    },
+    {
+      "trunk": 45,
+      "neck": 5,
+      "near": {
+        "hip": 75,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": -45,
+        "elbow": 130,
+        "wrist": 0,
+        "upperArmOut": 15
+      },
+      "contacts": [
+        "hands@rings"
+      ]
+    },
+    {
+      "trunk": 6,
+      "neck": 0,
+      "near": {
+        "hip": 10,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 4,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@rings"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "noteFr": "Anneaux suspendus (sangles verticales), muscle-up strict sans élan : Suspension bras allongés, corps immobile sous les anneaux ; Tirage haut : anneaux amenés au bas de la poitrine, contre les côtes, buste incliné en arrière, coudes le long du corps ; Transition : buste qui bascule en avant au-dessus des anneaux, anneaux gardés près des côtes, coudes fléchis en arrière, épaules au-dessus et en avant des mains, jambes légèrement devant ; Appui : bras allongés, anneaux contre les hanches, buste presque droit. Centre de masse à l'aplomb des anneaux à chaque image.",
+  "checks": [
+    {
+      "cueFr": "Tirez les anneaux vers le bas de la poitrine.",
+      "kind": "above",
+      "subject": "chest",
+      "reference": "rings",
+      "frames": [
+        1
+      ],
+      "min": 5,
+      "max": 60
+    },
+    {
+      "cueFr": "Tirez les anneaux vers le bas de la poitrine.",
+      "kind": "gap",
+      "subject": "chest",
+      "reference": "rings",
+      "frames": [
+        1
+      ],
+      "max": 70
+    },
+    {
+      "cueFr": "Passez les épaules au-dessus des mains en conservant les anneaux près des côtes.",
+      "kind": "above",
+      "subject": "shoulder",
+      "reference": "rings",
+      "frames": [
+        2
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Passez les épaules au-dessus des mains en conservant les anneaux près des côtes.",
+      "kind": "over",
+      "subject": "shoulder",
+      "reference": "rings",
+      "signed": true,
+      "frames": [
+        2
+      ],
+      "min": 0,
+      "max": 130
+    },
+    {
+      "cueFr": "Finissez en dip contrôlé jusqu’à l’appui",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        3
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Finissez en dip contrôlé jusqu’à l’appui",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "rings",
+      "frames": [
+        3
+      ],
+      "min": 0,
+      "max": 80
+    },
+    {
+      "cueFr": "La position reste contrôlée pendant toute la séquence. Arrêter avant de compenser avec un élan involontaire.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "rings",
+      "max": 25
+    }
+  ],
+  "thumb": 2,
+  "family": "family/muscleup_strict"
+}

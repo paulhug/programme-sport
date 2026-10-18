@@ -29,6 +29,11 @@ data class OutdoorGuidanceView(
     val sheet: RoadbookSheet.Sheet? = null,
     val roadbook: RoadbookFollow.View? = null,
     val message: String? = null,
+    val lastFixTimeMs: Long? = null,
+    val cueAtMs: Long? = null,
+    val pausedByUser: Boolean = false,
+    val lengthM: Double? = null,
+    val maneuvers: List<LiveGuidance.Maneuver> = emptyList(),
 )
 
 /** Sortie des annonces : synthèse vocale et retour haptique. L'implémentation Android est [AndroidGuidanceOutput]. */
@@ -59,6 +64,21 @@ class OutdoorGuidanceRuntime(
     private var book: Roadbook? = null
     private var lastSavedMs = 0L
     @Volatile var output: GuidanceOutput? = null
+    @Volatile private var voiceAllowed = true
+    @Volatile private var turnsAllowed = true
+    @Volatile private var waypointsAllowed = true
+
+    @Synchronized fun preferences(voice: Boolean, turns: Boolean, waypoints: Boolean) {
+        voiceAllowed = voice; turnsAllowed = turns; waypointsAllowed = waypoints
+        if (!voice) output?.pause()
+    }
+    @Synchronized fun pauseGuidance() {
+        follow?.holdGuidance() ?: return
+        mutable.value = mutable.value.copy(pausedByUser = true)
+        output?.pause(); save(force = true)
+    }
+    @Synchronized fun resumeGuidance() { mutable.value = mutable.value.copy(pausedByUser = false) }
+
     private val mutable = MutableStateFlow(OutdoorGuidanceView())
     val state: StateFlow<OutdoorGuidanceView> = mutable.asStateFlow()
 
@@ -81,18 +101,20 @@ class OutdoorGuidanceRuntime(
         if (resumed == null) { store.clear(); if (announce) f.startAnnouncements() }
         follow = f; this.route = route; book = b
         mutable.value = OutdoorGuidanceView(true, route.name, resumed?.cues?.snapshot()?.let { it.started && !it.stopped } ?: announce,
-            resumed != null, null, null, null, sheet, null)
+            resumed != null, null, null, null, sheet, null, lengthM = f.guidance.lengthM, maneuvers = f.guidance.maneuvers)
         save(force = true)
         return true
     }
 
     /** Même position que celle du journal. N'écrit aucun échantillon. */
     @Synchronized fun onFix(lat: Double, lon: Double, timeMs: Long, accuracyM: Double?) {
+        if (mutable.value.pausedByUser) return
         val f = follow ?: return
         val tick = f.onFix(lat, lon, timeMs, accuracyM)
         val cue = tick.hearing.cues.firstOrNull()
         mutable.value = mutable.value.copy(update = tick.update, lastCue = cue ?: mutable.value.lastCue,
-            quietFr = tick.hearing.quietFr, roadbook = tick.roadbook, message = mutable.value.message?.takeIf { it in STICKY })
+            quietFr = tick.hearing.quietFr, roadbook = tick.roadbook, message = mutable.value.message?.takeIf { it in STICKY },
+            lastFixTimeMs = timeMs, cueAtMs = if (cue != null) timeMs else mutable.value.cueAtMs)
         if (cue != null) say(cue)
         if (tick.update.state == LiveGuidance.State.FINISHED) { close(arrived = true); return }
         save(force = cue != null)
@@ -173,9 +195,11 @@ class OutdoorGuidanceRuntime(
     private fun say(cue: CourseCues.Cue) {
         val out = output ?: return
         if (!mutable.value.announcing) return
+        if (!turnsAllowed && cue.kind in setOf(CourseCues.Kind.APPROACH, CourseCues.Kind.NOW)) return
+        if (!waypointsAllowed && cue.kind in setOf(CourseCues.Kind.WAYPOINT_AHEAD, CourseCues.Kind.WAYPOINT_REACHED)) return
         // Une sortie vocale ou haptique défaillante n'arrête ni le guidage ni l'enregistrement : le texte reste affiché.
         runCatching {
-            if (CourseCues.Channel.SPEECH in cue.channels) out.speak(cue)
+            if (voiceAllowed && CourseCues.Channel.SPEECH in cue.channels) out.speak(cue)
             if (CourseCues.Channel.HAPTIC in cue.channels) cue.haptic?.let(out::haptic)
         }.onFailure { mutable.value = mutable.value.copy(message = ANNOUNCE_FAILED) }
     }

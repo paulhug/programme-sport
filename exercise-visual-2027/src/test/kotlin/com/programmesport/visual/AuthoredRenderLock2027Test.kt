@@ -23,9 +23,24 @@ import kotlin.math.abs
  *   tools/v2/harness.sh run com.programmesport.visual.AuthoredRenderLock2027
  */
 class AuthoredRenderLock2027Test {
+    @Test fun everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock() {
+        val historical = AuthoredRenderLock2027.read()
+        val additional = AuthoredRenderLock2027.read("authored-render-lock-lcl25.json")
+        val now = AuthoredRenderLock2027.compute()
+        assertEquals(80, historical.size)
+        assertEquals(54, additional.size)
+        assertTrue(historical.keys.intersect(additional.keys).isEmpty())
+        assertEquals(historical.keys + additional.keys, now.keys)
+        assertEquals(now.keys, IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys)
+        additional.forEach { (id, steps) ->
+            assertEquals(id, steps.keys, now.getValue(id).keys)
+            steps.forEach { (step, signature) -> assertTrue("$id/$step a changé depuis sa revue", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step))) }
+        }
+    }
+
     @Test fun everyAdmittedFigureRendersExactlyAsReviewed() {
         val lock = AuthoredRenderLock2027.read()
-        val now = AuthoredRenderLock2027.compute()
+        val now = AuthoredRenderLock2027.compute().filterKeys { it in lock }
         assertEquals("postures verrouillées et postures du dépôt", lock.keys, now.keys)
         val changed = now.flatMap { (id, steps) ->
             steps.mapNotNull { (step, sig) ->
@@ -82,8 +97,8 @@ object AuthoredRenderLock2027 {
 
     private fun lockFile() = dir("src", "test", "resources").let { File(it, "authored-render-lock.json") }
 
-    fun read(): Map<String, Map<String, Signature>> {
-        val text = lockFile().readText()
+    fun read(name: String = "authored-render-lock.json"): Map<String, Map<String, Signature>> {
+        val text = File(dir("src", "test", "resources"), name).readText()
         // Format ligne à ligne : « id step skeleton count sum squares ».
         return text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split(' ') }
             .groupBy({ it[0] }, { it[1] to Signature(it[2], it[3].toInt(), it[4].toDouble(), it[5].toDouble()) })

@@ -1,0 +1,108 @@
+{
+ "id": "kip_swing",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "pullbar"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 5,
+   "neck": -5,
+   "near": {
+    "hip": -18,
+    "knee": 6,
+    "ankle": -35,
+    "shoulder": 183,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": -7,
+   "neck": 10,
+   "near": {
+    "hip": 22,
+    "knee": 4,
+    "ankle": -35,
+    "shoulder": 158,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "dynamic": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "checks": [
+  {
+   "cueFr": "Gardez les bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 5
+  },
+  {
+   "cueFr": "Jambes proches, sans grand coup de genoux : genoux presque tendus",
+   "kind": "angle",
+   "subject": "near.knee",
+   "max": 12
+  },
+  {
+   "cueFr": "Petite forme en arc : hanches légèrement ouvertes (extension de 10 à 25°)",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    0
+   ],
+   "min": -25,
+   "max": -10
+  },
+  {
+   "cueFr": "Petite forme en arc, épaules ouvertes : bras dans le prolongement du tronc ou un peu en arrière",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    0
+   ],
+   "min": 175
+  },
+  {
+   "cueFr": "Passer en forme creuse à partir des épaules : épaules refermées (bras devant la ligne du tronc)",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    1
+   ],
+   "min": 140,
+   "max": 168
+  },
+  {
+   "cueFr": "Forme creuse : hanches légèrement fléchies, jambes serrées un peu devant (flexion de 15 à 30°)",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "min": 15,
+   "max": 30
+  }
+ ],
+ "noteFr": "Départ : suspendu à la barre fixe, mains fixes, bras allongés, petite forme en arc (épaules ouvertes, poitrine passée devant les bras, hanches légèrement en extension, jambes serrées un peu en arrière) ; Geste : forme creuse à partir des épaules (bras refermés devant, poitrine en arrière de la barre, hanches légèrement fléchies, jambes tendues serrées devant) ; Retour : petite forme en arc par le même chemin."
+}

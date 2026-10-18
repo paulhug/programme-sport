@@ -1,0 +1,97 @@
+{
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 3,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 6,
+        "elbow": 128,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "id": "biceps_curl",
+  "grip": "supinated",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "supinated"
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Le buste ne se balance pas (tronc droit, immobile)",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "cueFr": "Coudes près du buste : le bras reste vertical le long du corps, les épaules n'avancent pas",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 10
+    },
+    {
+      "cueFr": "Les coudes restent près du même emplacement (sous l'épaule)",
+      "kind": "over",
+      "subject": "near_elbow",
+      "reference": "shoulder",
+      "max": 30
+    },
+    {
+      "cueFr": "Poignets droits (dans l'axe de l'avant-bras)",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -8,
+      "max": 8
+    },
+    {
+      "cueFr": "Départ : bras allongés le long du corps",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 10
+    }
+  ],
+  "noteFr": "Debout, un haltère dans chaque main, paumes vers l'avant (prise en supination, haltères vus en bout) ; Départ : bras allongés, coudes près du buste, poignets droits ; Geste : coudes fléchis, bras immobiles et verticaux, buste droit sans élan ; Retour lent au départ, mêmes appuis.",
+  "family": "family/curl_debout"
+}

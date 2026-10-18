@@ -1,0 +1,87 @@
+{
+  "id": "cable_curl",
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 16,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 8,
+        "elbow": 130,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Debout face à la poulie basse, barre de poulie en supination (loupe) tenue bras allongés ; Geste : coudes fléchis près du buste, bras verticaux, buste immobile ; Retour bras allongés. Le câble part de la poulie basse devant les pieds et reste tendu.",
+  "grip": "supinated",
+  "supports": [
+    {
+      "kind": "pulley",
+      "to": "hands",
+      "height": 70,
+      "offset": 220,
+      "angle": 70
+    }
+  ],
+  "held": [
+    {
+      "kind": "cable_bar",
+      "at": "hands"
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Le buste ne donne pas d'élan : fléchir les coudes sans faire avancer le buste",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "cueFr": "Fléchir les coudes près du buste : le bras reste vertical le long du corps",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 15,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Les poignets restent dans leur amplitude confortable (alignés sur l'avant-bras)",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -15,
+      "max": 15
+    }
+  ],
+  "family": "family/debout_poulie"
+}

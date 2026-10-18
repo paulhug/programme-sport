@@ -1,0 +1,129 @@
+{
+ "setting": "floor",
+ "ghost": "flat",
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 1,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 43,
+    "elbow": 152,
+    "wrist": -20
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 35,
+   "neck": -18,
+   "near": {
+    "hip": 119,
+    "knee": 122,
+    "ankle": 0,
+    "shoulder": 75,
+    "elbow": 153,
+    "wrist": -2
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "id": "db_front_squat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "checks": [
+  {
+   "cueFr": "Haltères soutenus par les épaules : posés sur l'avant des épaules (de profil, la tête arrière de l'haltère recouvre l'épaule).",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tronc",
+   "frames": [
+    0,
+    1
+   ],
+   "min": -45,
+   "max": 0
+  },
+  {
+   "cueFr": "Les haltères restent proches des épaules : à hauteur d'épaule, sous le menton.",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "dumbbell",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 20
+  },
+  {
+   "cueFr": "Coudes devant.",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 32
+  },
+  {
+   "cueFr": "Fléchir hanches et genoux jusqu'à une profondeur contrôlée : cuisses proches de l'horizontale.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    1
+   ],
+   "min": -20,
+   "max": 30
+  },
+  {
+   "cueFr": "Descendre sans déformer le tronc : buste redressé.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "max": 45
+  },
+  {
+   "cueFr": "Debout : jambes tendues.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0
+   ],
+   "max": 6
+  },
+  {
+   "cueFr": "Ne pas accélérer au prix d'un déséquilibre : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    0,
+    1
+   ],
+   "min": -40,
+   "max": 40
+  }
+ ],
+ "family": "family/squat_avant"
+}

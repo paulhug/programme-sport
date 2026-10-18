@@ -1,0 +1,126 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands",
+      "onFloor": [
+        0
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 47,
+      "neck": -22,
+      "near": {
+        "hip": 132.5,
+        "knee": 95.5,
+        "ankle": 0,
+        "shoulder": 47,
+        "elbow": 0,
+        "wrist": 0,
+        "thighOut": 40,
+        "shankOut": 5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 11,
+        "elbow": 0,
+        "wrist": 0,
+        "thighOut": 23.5,
+        "shankOut": 23.5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "id": "sumo_deadlift",
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 0,
+  "checks": [
+    {
+      "cueFr": "Barre au-dessus du milieu des pieds",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        0
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Engagez les hanches en gardant la charge proche : épaules au-dessus de la barre",
+      "kind": "over",
+      "subject": "shoulder",
+      "reference": "barbell",
+      "frames": [
+        0
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Sans tirer avec les bras : bras tendus",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 3
+    },
+    {
+      "cueFr": "Finir debout : genoux tendus",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "max": 4
+    },
+    {
+      "cueFr": "Ne pas creuser le dos en haut : buste droit",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": -3,
+      "max": 3
+    },
+    {
+      "cueFr": "Ne pas creuser le dos en haut : hanches tendues sans les pousser en avant",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        1
+      ],
+      "min": -3,
+      "max": 5
+    }
+  ],
+  "family": "family/epj_sumo",
+  "ghost": "flat",
+  "stance": {
+    "feet": 75,
+    "toesOut": 35,
+    "hands": 32
+  },
+  "ghosts": [
+    null,
+    null,
+    1
+  ]
+}

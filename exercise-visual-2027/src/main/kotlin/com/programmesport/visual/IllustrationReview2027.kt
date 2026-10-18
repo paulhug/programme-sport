@@ -45,6 +45,10 @@ data class IllustrationEntry(
 @Serializable
 data class IllustrationRegister(val version: String, val methodFr: String, val entries: Map<String, IllustrationEntry>)
 
+@Serializable
+private data class IllustrationAdmissions(val sourceSha: String, val historicalRegisterSha256: String,
+    val entries: Map<String, IllustrationEntry>)
+
 object IllustrationReview2027 {
     private val json = Json { ignoreUnknownKeys = false }
 
@@ -55,9 +59,23 @@ object IllustrationReview2027 {
     }
 
     /** Ce que la revue admet pour [exerciseId] ; un exercice absent du registre n'est pas montré. */
-    fun show(exerciseId: String): IllustrationShow = register.entries[exerciseId]?.show ?: IllustrationShow.NONE
+    fun show(exerciseId: String): IllustrationShow = entry(exerciseId)?.show ?: IllustrationShow.NONE
 
-    fun entry(exerciseId: String): IllustrationEntry? = register.entries[exerciseId]
+    /** Les nouvelles admissions ne modifient ni le snapshot ni ses preuves historiques. */
+    val effectiveEntries: Map<String, IllustrationEntry> by lazy {
+        val raw = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl25.json")).use { it.readBytes() }
+        val extra = json.decodeFromString(IllustrationAdmissions.serializer(), raw.decodeToString())
+        val historical = requireNotNull(javaClass.getResourceAsStream("/illustration-review-2027.json")).use { it.readBytes() }
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(historical).joinToString("") { "%02x".format(it) }
+        require(extra.sourceSha == "abb08de0f36db288fe294b619f183f30ed66c3e2" && extra.historicalRegisterSha256 == hash)
+        require(extra.entries.size == 54 && extra.entries.all { (id, value) ->
+            value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
+                register.entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
+        })
+        register.entries + extra.entries
+    }
+
+    fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]
 
     private val figures = ConcurrentHashMap<String, Result<AuthoredFigure>>()
 

@@ -1,0 +1,104 @@
+{
+ "id": "calf_seated",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "bench",
+   "anchor": "center",
+   "fit": true
+  },
+  {
+   "kind": "box",
+   "height": 80,
+   "anchor": "center",
+   "offset": 125
+  },
+  {
+   "kind": "roller",
+   "id": "kneepad",
+   "at": "near_thigh",
+   "t": 0.86,
+   "side": "above",
+   "pivot": "hip"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 2,
+   "neck": 6,
+   "near": {
+    "hip": 92,
+    "knee": 92,
+    "ankle": 0,
+    "shoulder": -5,
+    "elbow": 8,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes@box",
+    "far_toes@box",
+    "seat@bench"
+   ]
+  },
+  {
+   "trunk": 2,
+   "neck": 6,
+   "near": {
+    "hip": 99,
+    "knee": 90,
+    "ankle": -30,
+    "shoulder": -5,
+    "elbow": 8,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@bench",
+    "near_toes@box",
+    "far_toes@box"
+   ],
+   "anchor": "seat@bench"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Avant-pieds sur le support ; coussins sur les cuisses.",
+   "kind": "over",
+   "subject": "near_toe",
+   "reference": "box",
+   "signed": true,
+   "min": -80,
+   "max": -30
+  },
+  {
+   "cueFr": "Avant-pieds sur le support ; coussins sur les cuisses.",
+   "kind": "over",
+   "subject": "near_heel",
+   "reference": "box",
+   "signed": true,
+   "max": -165
+  },
+  {
+   "cueFr": "Lever les talons sans rebond ; les genoux restent fléchis.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "min": 75
+  },
+  {
+   "cueFr": "Lever les talons sans rebond ; les genoux restent fléchis.",
+   "kind": "above",
+   "subject": "near_heel",
+   "reference": "box",
+   "frames": [
+    1
+   ],
+   "min": 25
+  }
+ ],
+ "noteFr": "Départ assis sur l'assise, avant-pieds sur le support (talons dans le vide, à hauteur du support), coussin du levier sur le bas des cuisses, genoux à 90°, mains aux bords du siège ; Geste : talons levés, chevilles en flexion plantaire, genoux toujours fléchis : les genoux montent et poussent le coussin, l'avant-pied ne bouge pas, le bassin reste assis ; Retour : image de départ."
+}

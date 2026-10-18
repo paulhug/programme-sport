@@ -15,7 +15,16 @@ class PedagogyResources2027Test {
         assertEquals(5, full.size)
         assertEquals(essentials.size, essentials.toSet().size)
         assertTrue(full.intersect(essentials.toSet()).isEmpty())
-        assertEquals(ids, full + essentials)
+        val catalogueOnly = setOf("swim_freestyle")
+        assertTrue(catalogueOnly.intersect(full + essentials).isEmpty())
+        assertEquals(ids, full + essentials + catalogueOnly)
+        catalogueOnly.forEach { id ->
+            val exercise = ContentPack.load().exercises.single { it.id == id }
+            assertNull(EssentialGuides.of(id))
+            val sheet = ExerciseSheets.of(exercise, null, false)
+            assertEquals(PedagogyTier.CATALOGUE, sheet.tier)
+            assertTrue(sheet.setup.isNotEmpty() && sheet.execution.isNotEmpty() && sheet.stopFr.isNotBlank())
+        }
         essentials.forEach { id ->
             val guide = requireNotNull(EssentialGuides.of(id))
             assertEquals(id, guide.exerciseId)

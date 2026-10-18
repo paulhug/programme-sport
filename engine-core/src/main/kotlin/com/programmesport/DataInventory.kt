@@ -62,9 +62,14 @@ object DataInventory {
             setOf("observation", "pain"),
         ),
         Category(
+            "sport_planning", "Engagements sportifs prévus",
+            "Vos cours et engagements prévus, leurs horaires et leurs exceptions. Les activités réalisées, résultats et objectifs sont conservés.",
+            setOf("sport_engagement"),
+        ),
+        Category(
             "tests", "Tests et repères",
-            "Vos résultats de tests guidés et les repères qui en découlent.",
-            setOf("test", "benchmark"),
+            "Vos résultats de tests guidés, leurs repères, vos batteries d’évaluation et leurs associations. Les engagements prévus sont conservés.",
+            setOf("test", "benchmark", "assessment_battery", "battery_result_link"),
         ),
         Category(
             "routes", "Parcours et matériel",

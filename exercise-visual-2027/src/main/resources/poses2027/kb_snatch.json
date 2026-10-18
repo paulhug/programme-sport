@@ -1,0 +1,287 @@
+{
+ "id": "kb_snatch",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "kettlebell",
+   "at": "near_hand",
+   "pendulum": true,
+   "inFront": [
+    2
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 52,
+   "neck": -10,
+   "near": {
+    "hip": 80,
+    "knee": 36,
+    "ankle": 8,
+    "shoulder": 14,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 80,
+    "knee": 36,
+    "ankle": 8,
+    "shoulder": 45,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": -30,
+    "elbow": 105,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 5,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 2,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 4,
+    "ankle": 0,
+    "shoulder": 179,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 0,
+    "knee": 4,
+    "ankle": 0,
+    "shoulder": 5,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 125,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 5,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 2,
+ "checks": [
+  {
+   "cueFr": "Départ depuis le balancement : charnière de hanche, hanches plus hautes que les genoux",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "min": 100,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Départ depuis le balancement : la cloche passe entre les jambes, sous les hanches, derrière les genoux",
+   "kind": "over",
+   "subject": "kettlebell",
+   "reference": "near_knee",
+   "signed": true,
+   "max": -40,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Départ depuis le balancement : la cloche passe entre les jambes, sous les hanches, derrière les genoux",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "kettlebell",
+   "min": 60,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Accélérer par les hanches : hanches tendues, buste droit",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -3,
+   "max": 5,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Accélérer par les hanches : hanches tendues, buste droit",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Coude souple : le coude plie",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "min": 60,
+   "max": 130,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Coude souple près du corps : bras près du buste",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 35,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Accélérer la kettlebell près du corps",
+   "kind": "contact",
+   "subject": "kettlebell",
+   "reference": "corps",
+   "min": 0,
+   "max": 50,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Stabiliser au-dessus de l'épaule, tronc contrôlé : hanches tendues",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -3,
+   "max": 5,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Stabiliser au-dessus de l'épaule, tronc contrôlé : debout, buste droit",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 4,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Stabiliser au-dessus de l'épaule : bras vertical",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 8,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Stabiliser au-dessus de l'épaule : bras tendu",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 5,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Stabiliser au-dessus de l'épaule : la main à l'aplomb de l'épaule",
+   "kind": "over",
+   "subject": "near_hand",
+   "reference": "shoulder",
+   "max": 25,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "La position reste contrôlée : le poids au-dessus du milieu du pied",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "signed": true,
+   "min": -30,
+   "max": 30,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Redescendre en gardant le tronc contrôlé : buste droit",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -5,
+   "max": 5,
+   "frames": [
+    3
+   ]
+  },
+  {
+   "cueFr": "Redescendre par une trajectoire apprise : la cloche redescend devant, au bout du bras allongé",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 5,
+   "frames": [
+    3
+   ]
+  }
+ ],
+ "noteFr": "Départ : balancement à une main, hanches reculées, la kettlebell entre les jambes ; le bras libre pend. Geste : hanches tendues, coude souple plié près du buste, la cloche accélérée monte devant le corps. Réception : bras tendu à la verticale au-dessus de l'épaule, poignet droit, la cloche posée sur l'avant-bras. Retour : la cloche redescend devant, bras allongé, buste droit, vers le balancement (départ en fantôme).",
+ "family": "family/kb_one_arm",
+ "ghost": "flat"
+}

@@ -1,0 +1,221 @@
+{
+  "sourceSha": "abb08de0f36db288fe294b619f183f30ed66c3e2",
+  "poses": [
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/bar_curl.json",
+      "gitBlobSha": "2c99331ea08de206465e235e03b0a332a7ac6b56"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/bar_muscleup.json",
+      "gitBlobSha": "13fcd3a4ee8f3f32a2faa9500ddabd2a0e02aa59"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/bar_rdl.json",
+      "gitBlobSha": "1807dccd6e4565841b6397619b12b76fe17d4a1e"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/biceps_curl.json",
+      "gitBlobSha": "0bbd180e272c622373cdb3b9517e720f597dc2d2"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/burpee_box.json",
+      "gitBlobSha": "99e6df46a91c4aece26e781ef9fde60e63304e5e"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/cable_curl.json",
+      "gitBlobSha": "842f81bdbbf57a84466cdbf23d03cb1fef2c4025"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/cable_kickback.json",
+      "gitBlobSha": "c6f147864f0fb23cb0b79a080bf8a77e59ac035a"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/calf_seated.json",
+      "gitBlobSha": "4a11d3039f72f73f7a25d4106b27f4febfbbdc0c"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/clean_jerk.json",
+      "gitBlobSha": "953cafaab15169ae2f32c5e4586f171404b4ba76"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_clean.json",
+      "gitBlobSha": "6b32df83f818f7ddbb2863dd8bcab9a0acd4fbc1"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_front_squat.json",
+      "gitBlobSha": "457d849f9ca13550f094d36573290cb4d87c732a"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_hang_clean.json",
+      "gitBlobSha": "55ad6443b9bc00010a9673f71d6963e79c6c6009"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_push_jerk.json",
+      "gitBlobSha": "fc9d6b5707fa3f222994b2144564380a93b338d7"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_push_press.json",
+      "gitBlobSha": "d3c6c6dc7043e2a94b7e8014a835c3a6ef4fc43e"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_rdl.json",
+      "gitBlobSha": "a2cb30e561f67b94aa627424da5e29571bb749b9"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_row.json",
+      "gitBlobSha": "bc4caf08a937350167d855cde5cb20cd81961ae5"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/db_snatch.json",
+      "gitBlobSha": "307cd78cf9e40df8c1d1b20283611abfc46d14b5"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/floor_press.json",
+      "gitBlobSha": "ba180020531e1008accb4d3c4f3eda6e2c375797"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/ghd_hip_extension.json",
+      "gitBlobSha": "35b0de8a96b9798c29b5f97ec10cc3bce7451214"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/goblet_squat.json",
+      "gitBlobSha": "74b8edc330a5174c58c2b2d8c3ba8e5a58e2acea"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/hammer_curl.json",
+      "gitBlobSha": "9455643df3a9b32cf62fa8251075dc1399903b04"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/handstand_walk.json",
+      "gitBlobSha": "94d864c7aece563fc4c454714d590d11195fe0e1"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/hang_power_clean.json",
+      "gitBlobSha": "2c53b6c21d4405f0c08880ba56f9beece9a2b117"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/hang_snatch.json",
+      "gitBlobSha": "635dd532fcf599faab6318ece99d69d61f3304be"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/kb_clean.json",
+      "gitBlobSha": "ac70b17c59d98478ec4a15346e93b9a17f732104"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/kb_snatch.json",
+      "gitBlobSha": "969ea2e88ff5c87bfb6f61f5d0d186564f4e132a"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/kip_swing.json",
+      "gitBlobSha": "0c324b770bde6bd0ca0c3332a4b339361b77d19b"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/kipping_pullup.json",
+      "gitBlobSha": "342f1a123677784172bade047b9c2122119be80c"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/kipping_toes_bar.json",
+      "gitBlobSha": "3c74d12c4cd3f079d84ce7f1a10ff2219f6025f1"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/l_sit.json",
+      "gitBlobSha": "34ef26560af353f7b8f45d31ec2f9e828bd6cea8"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/lat_pulldown.json",
+      "gitBlobSha": "f5f48c8a9cbe8a060de2dfa675cc4f12dd81f20d"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/leg_curl.json",
+      "gitBlobSha": "a5d29292d57d4ceba656ef8890e3beb43217b763"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/leg_extension.json",
+      "gitBlobSha": "f4d95b6d78679efcbd95355134badf05955eeec9"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/leg_swing.json",
+      "gitBlobSha": "f729e17728d33a1872db3a000d78514c77ac7ff7"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/low_row.json",
+      "gitBlobSha": "cc9d0c63e7ff0c929e4c7032cd35fd9971b6bebf"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/lying_leg_curl.json",
+      "gitBlobSha": "704ac912b727f66f8741feadadd8c81d8e7f2018"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/overhead_triceps.json",
+      "gitBlobSha": "63f5c575e0d7bfd0237a2ee69664c4ccdccef0dd"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/power_clean.json",
+      "gitBlobSha": "cb5109fb0f2db03964963fa4ffbcc43b4e6ad4a9"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/power_snatch.json",
+      "gitBlobSha": "00ee55d4b22f20026592f9acdca7d0108d55d5c7"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/ring_muscleup.json",
+      "gitBlobSha": "563f8305d7275a381f213cc95c643014625d084b"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/ring_pushup.json",
+      "gitBlobSha": "34942840cfa39602b4edcc18932a8c929fd2a918"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/skullcrusher.json",
+      "gitBlobSha": "02b6c812271d0b265f4dd6d598bee7d9f00e1b5a"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/snatch_balance.json",
+      "gitBlobSha": "84a3a286e94098410c32e3f7ac601e0c6ebc3c63"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/split_jerk.json",
+      "gitBlobSha": "294ddf7bbc45135e771a05570112129591b77809"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/squat_clean.json",
+      "gitBlobSha": "7ca1a4c5959a4cf03874356344f1fe52bfba1e6a"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/squat_snatch.json",
+      "gitBlobSha": "2224d2ad91b2abf67c5becaf9beb25747d18735c"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/straight_pulldown.json",
+      "gitBlobSha": "766f0af00ffb46ea0320e84a62f63e9f893ce3c2"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/suitcase.json",
+      "gitBlobSha": "517e33e52dc59bc7b5926bcceb32cb796338f933"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/sumo_deadlift.json",
+      "gitBlobSha": "82f525183c52c3137bacf4a384a3bbc894b08a8b"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/sumo_high_pull.json",
+      "gitBlobSha": "d0f979527a365f6e91b397f92db8b6c540adec1e"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/triceps_pushdown.json",
+      "gitBlobSha": "19291d0b3dad92c564667846dbcdebb425bcaabe"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/wrist_curl.json",
+      "gitBlobSha": "9aa997feb0d7ccf911dec05f91d7e6c1bc8351d3"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/wrist_extension.json",
+      "gitBlobSha": "552f3c461aa9bc80541df45e0f5e1bd4a269bf91"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027/zercher_squat.json",
+      "gitBlobSha": "89a60fce9ca6767c642e9f7f2766400627744c19"
+    }
+  ]
+}

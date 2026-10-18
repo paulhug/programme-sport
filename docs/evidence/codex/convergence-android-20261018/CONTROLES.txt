@@ -1,0 +1,36 @@
+$ git diff --cached --check
+
+code=0
+$ python3 tools/check_journal_kinds.py
+check_journal_kinds : OK — 20 `kind` ecrits en clair, tous declares parmi les 23 du journal.
+
+code=0
+$ python3 -m unittest discover -s tools -p test_check_journal_kinds.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.236s
+
+OK
+
+code=0
+$ python3 tools/check_illustration_coverage.py
+Catalogue : 202 exercices ; snapshot : 201 entrées ; 1 absence d'image explicitement déclarée. Aucun verdict ajouté au snapshot.
+
+code=0
+$ python3 -m unittest discover -s tools -p test_illustration_coverage.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+
+code=0
+$ python3 docs/evidence/codex/convergence-android-20261018/verifier_convergence.py
+OK : 54 poses identiques à la source admise ; registre, verrou et 80 poses historiques inchangés ; 134/5/21/41 ; réglages compatibles ; manifeste et vérification stricte inchangés ; ancien panneau de banc absent des raccords produit.
+
+code=0
+$ /workspace/work/integration-20261018/java17/bin/java docs/evidence/codex/convergence-android-20261018/contre-epreuves/PlanningDst.java
+2026-10-25 attendu=18:00 obtenu=17:00
+2027-03-28 attendu=18:00 obtenu=19:00
+
+code=0

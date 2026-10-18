@@ -1,0 +1,248 @@
+{
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 58,
+   "neck": -14,
+   "near": {
+    "hip": 133,
+    "knee": 108,
+    "ankle": 0,
+    "shoulder": 49,
+    "elbow": 3
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": -2,
+   "neck": 0,
+   "near": {
+    "hip": -8,
+    "knee": 6,
+    "ankle": -20,
+    "shoulder": 2,
+    "elbow": 3
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "dynamic": true,
+   "anchor": "none",
+   "dx": 227
+  },
+  {
+   "trunk": 14,
+   "neck": -4,
+   "near": {
+    "hip": 46,
+    "knee": 62,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 152,
+    "wrist": -30
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "anchor": "none",
+   "dx": -135
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 42,
+    "elbow": 152,
+    "wrist": -20
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 2,
+ "checks": [
+  {
+   "cueFr": "Départ au sol : haltères bas, près des tibias (sous les genoux).",
+   "kind": "above",
+   "subject": "near_knee",
+   "reference": "dumbbell",
+   "frames": [
+    0
+   ],
+   "min": 80
+  },
+  {
+   "cueFr": "Haltères près des tibias, la charge reste proche (au-dessus du pied).",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "near_midfoot",
+   "frames": [
+    0
+   ],
+   "max": 40
+  },
+  {
+   "cueFr": "Pieds à plat, poids au-dessus du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "frames": [
+    0
+   ],
+   "signed": true,
+   "min": -45,
+   "max": 30
+  },
+  {
+   "cueFr": "Accélérer par l'extension des hanches : hanches tendues.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "max": 0
+  },
+  {
+   "cueFr": "Pousser le sol : genoux tendus.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "Pousser le sol jusqu'aux chevilles (talons décollés).",
+   "kind": "angle",
+   "subject": "near.ankle",
+   "frames": [
+    1
+   ],
+   "max": -12
+  },
+  {
+   "cueFr": "La charge reste proche : haltère(s) contre la cuisse (de profil, la charge recouvre la cuisse).",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "cuisse proche",
+   "frames": [
+    1
+   ],
+   "max": 5,
+   "min": -80
+  },
+  {
+   "cueFr": "Recevoir sur les épaules : haltères posés sur l'avant des épaules (de profil, la tête arrière de l'haltère recouvre l'épaule).",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tronc",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 0,
+   "min": -45
+  },
+  {
+   "cueFr": "Recevoir sur les épaules : haltères à hauteur des épaules.",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "shoulder",
+   "frames": [
+    2,
+    3
+   ],
+   "min": -15,
+   "max": 40
+  },
+  {
+   "cueFr": "Recevoir sur les épaules (sous le menton, pas devant le visage).",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "dumbbell",
+   "frames": [
+    2,
+    3
+   ],
+   "min": 25
+  },
+  {
+   "cueFr": "Recevoir en flexion partielle : genoux fléchis.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 40,
+   "max": 80
+  },
+  {
+   "cueFr": "Recevoir en flexion partielle, pas en squat complet : hanches au-dessus des genoux.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    2
+   ],
+   "min": 100
+  },
+  {
+   "cueFr": "La réception est stable : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "frames": [
+    2,
+    3
+   ],
+   "signed": true,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "cueFr": "Se redresser pour terminer : genoux tendus.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Se redresser pour terminer : hanches tendues, buste droit.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    3
+   ],
+   "min": -3,
+   "max": 3
+  }
+ ],
+ "id": "db_clean",
+ "family": "family/triple_extension_halteres",
+ "ghost": "flat"
+}

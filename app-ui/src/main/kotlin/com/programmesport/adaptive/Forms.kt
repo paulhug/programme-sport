@@ -216,6 +216,17 @@ fun ActivityForm(
     var error by remember { mutableStateOf<String?>(null) }
     var candidate by remember { mutableStateOf<Activity?>(null) }
     var removing by remember {mutableStateOf(false)}
+    val edited = buildSet {
+        if (sport != old?.sport) add("sport")
+        if (at != inputDate(old?.at ?: 0L)) add("at")
+        if (minutes != (old?.duration?.let { number(it / 60.0) } ?: "")) add("duration")
+        if (km != (old?.distanceM?.let { number(it / 1000) } ?: "")) add("distanceM")
+        if (rpe != (old?.rpe?.let(::number) ?: "")) add("rpe")
+        if (carried != (old?.carriedKg?.let(::number) ?: "")) add("carriedKg")
+        if (note != (old?.notes ?: "")) add("notes")
+        if (context != (old?.context ?: "normal")) add("context")
+    }
+
     FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
         old?.sources?.firstOrNull {it.recordId?.startsWith("outdoor:")==true}?.let {source ->
             Empty("Source GPS conservée séparément. Corriger cette fiche ne modifie pas les positions enregistrées.")
@@ -287,7 +298,7 @@ fun ActivityForm(
                 "Les ${old.sets.size} séries guidées sont conservées. Cet écran corrige les informations générales de l’activité."
             )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        WideButton("Enregistrer") {
+        ExplainedAction("Enregistrer", if (old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
             try {
                 val duration = minutes.takeIf { it.isNotBlank() }?.let(::decimal)
                 val distance = km.takeIf { it.isNotBlank() }?.let(::decimal)
@@ -336,7 +347,8 @@ fun ActivityForm(
                         reviewState = old?.reviewState ?: ReviewState.VERIFIED,
                         conflicts = old?.conflicts ?: emptyMap(),
                     )
-                if (Deduplication.candidates(a, history).isNotEmpty()) candidate = a else save(a)
+                val corrected = ActivityFormCorrection.apply(old, a, edited)
+                if (Deduplication.candidates(corrected, history).isNotEmpty()) candidate = corrected else save(corrected)
             } catch (e: Exception) {
                 error =
                     e.message?.takeIf { it.startsWith("Une activité") }

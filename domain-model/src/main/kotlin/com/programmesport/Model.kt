@@ -605,6 +605,11 @@ data class Settings(
      * Assistant / IA.
      */
     val assistantBackend: String = "auto",
+    /** Fuseau de planification ; null conserve le repli UTC des anciennes archives. */
+    val timeZoneId: String? = null,
+    val guidanceVoice: Boolean = true,
+    val guidanceTurns: Boolean = true,
+    val guidanceWaypoints: Boolean = true,
 )
 
 @Serializable

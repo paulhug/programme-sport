@@ -24,6 +24,12 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
                 initialRoadmapId: String? = null) {
+    var planningOpen by rememberSaveable { mutableStateOf(false) }
+    if (planningOpen) {
+        BackHandler { planningOpen = false }
+        SportPlanningScreen(vm, { planningOpen = false }, preview)
+        return
+    }
     var revealDetails by rememberSaveable { mutableStateOf(false) }
     val detailed = state.settings.interfaceLevel != "simple" || revealDetails
     var section by rememberSaveable { mutableStateOf("trajectory") }
@@ -51,7 +57,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
     val input=remember(state.entries) { state.input(vm.pack) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) {
-        Coach.build(vm.pack,input,state.tests,tick,withoutEquipment).also { vm.noteProposal(it, input, state.tests, tick) }
+        SportDirector.overview(vm.pack,input,state.tests,tick,withoutEquipment).trajectory.also { vm.noteProposal(it, input, state.tests, tick) }
     }
     val report=calculation.value
     val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
@@ -94,6 +100,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     }
     Page("Coach multisport", "Une trajectoire commune à vos objectifs, fondée sur vos données") {
         Secondary("Retour",back)
+        WideButton("Planning et cours", Modifier.testTag("coach-planning")) { planningOpen = true }
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {

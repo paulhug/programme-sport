@@ -1,0 +1,54 @@
+package com.programmesport.adaptive
+
+import com.programmesport.*
+import com.programmesport.experience.planning.*
+import java.time.ZoneId
+
+/** Copie des champs moteur vers l'Experience admise L-CL-25, sans moteur de calendrier parallèle. */
+internal object SportPlanningBinding {
+    const val DST_REFUSAL = "Les horaires du changement d’heure ne peuvent pas encore être confirmés. Aucun cours ni activité n’a été modifié."
+    fun experience(e: SportEngagement) = Engagement2027(e.id, e.label, e.sport,
+        Engagement2027.Recurrence.valueOf(e.recurrence.name), e.dayIso, e.dayAt, e.startMinute, e.minutes,
+        e.zoneId, e.fromAt, e.untilAt, Engagement2027.Status.valueOf(e.status.name), e.exceptions.map {
+            EngagementException2027(it.id, it.day, EngagementException2027.Kind.valueOf(it.kind.name), it.movedStartMinute, it.movedDay)
+        })
+    fun domain(e: Engagement2027) = SportEngagement(e.id, e.label, e.sport,
+        SportEngagement.Recurrence.valueOf(e.recurrence.name), e.dayIso, e.dayAt, e.startMinute, e.minutes,
+        e.zoneId, e.fromAt, e.untilAt, SportEngagement.Status.valueOf(e.status.name), e.exceptions.map {
+            EngagementException(it.id, it.day, EngagementException.Kind.valueOf(it.kind.name), it.movedStartMinute, it.movedDay)
+        })
+    private fun occurrence(e: SportPlanner.EngagementOccurrence): Occurrence2027 = Occurrence2027(
+        e.engagementId, e.label, e.sport, e.startAt, e.minutes, e.cancelled, e.movedTo?.let(::occurrence))
+    fun input(pack: Pack, snapshot: SportJournalSnapshot, now: Long, zoneId: String): Pair<PlanningInput2027, SportPlanner.Plan> {
+        val input = snapshot.input.copy(settings = snapshot.input.settings.copy(timeZoneId = zoneId))
+        val planning = requireNotNull(SportDirector.overview(pack, input, snapshot.tests, now,
+            engagements = snapshot.engagements, horizonDays = 14).planning ?: SportPlanner.plan(pack, input, emptyList(), now, 14))
+        // Ne pas présenter comme heure locale une addition de minutes écoulées qui traverse un changement d'heure.
+        // La correction du planificateur appartient à Mistral ; aucune heure de remplacement n'est fabriquée ici.
+        planning.occurrences.forEach { occurrence ->
+            val engagement = snapshot.engagements.single { it.id == occurrence.engagementId }
+            val local = java.time.Instant.ofEpochMilli(occurrence.startAt).atZone(ZoneId.of(engagement.zoneId))
+            require(local.hour * 60 + local.minute == engagement.startMinute) { DST_REFUSAL }
+            occurrence.movedTo?.let { moved ->
+                val exception = engagement.exceptions.single { java.time.Instant.ofEpochMilli(it.day).atZone(ZoneId.of(engagement.zoneId)).toLocalDate() == local.toLocalDate() }
+                val actual = java.time.Instant.ofEpochMilli(moved.startAt).atZone(ZoneId.of(engagement.zoneId))
+                require(actual.hour * 60 + actual.minute == exception.movedStartMinute) { DST_REFUSAL }
+            }
+        }
+        planning.proposals.forEach { proposed ->
+            val date = java.time.Instant.ofEpochMilli(proposed.slot.dayAt).atZone(ZoneId.of(zoneId)).toLocalDate()
+            require(date.plusDays(1).atStartOfDay(ZoneId.of(zoneId)).toInstant().toEpochMilli() - proposed.slot.dayAt == 86_400_000L) { DST_REFUSAL }
+        }
+        return PlanningInput2027(snapshot.engagements.map(::experience), planning.occurrences.map(::occurrence),
+            planning.proposals.map { p ->
+                val proposal = requireNotNull(p.proposal.plan)
+                ProposedSession2027(FreeSlot2027(p.slot.dayAt, p.slot.startMinute, p.slot.minutes),
+                    SessionProposal2027(proposal.plan.name, proposal.estimatedMinutes, p.proposal.request.kind.label,
+                        p.proposal.request.kind.sport, proposal.plan.id), p.reason)
+            }, planning.discarded,
+            snapshot.input.activities.filter { ActivityFacts.isCompleted(it) }.map {
+                DoneActivity2027(it.id, it.sport, sports[it.sport] ?: it.sport,
+                    it.at, it.duration, ActiveDuration.admissibleSeconds(it))
+            }, now, zoneId, planning.horizonDays) to planning
+    }
+}

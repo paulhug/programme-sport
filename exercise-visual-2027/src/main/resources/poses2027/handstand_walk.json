@@ -1,0 +1,147 @@
+{
+  "id": "handstand_walk",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 184,
+      "neck": -12,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -30,
+        "shoulder": 180,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 184,
+      "neck": -12,
+      "dynamic": true,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -30,
+        "shoulder": 184,
+        "elbow": 40,
+        "wrist": 60
+      },
+      "far": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -30,
+        "shoulder": 174,
+        "elbow": 0
+      },
+      "contacts": [
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 135,
+      "neck": -10,
+      "dynamic": true,
+      "near": {
+        "hip": 138,
+        "knee": 29,
+        "ankle": 10,
+        "shoulder": 145,
+        "elbow": 0
+      },
+      "far": {
+        "hip": -30,
+        "knee": 0,
+        "ankle": -30,
+        "shoulder": 145,
+        "elbow": 0
+      },
+      "contacts": [
+        "far_hand",
+        "near_hand",
+        "near_toes"
+      ],
+      "flatHands": true,
+      "anchor": "far_hand"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2
+  ],
+  "ghost": "flat",
+  "checks": [
+    {
+      "cueFr": "Montez en équilibre contrôlé, bras allongés et bassin au-dessus de la base d'appui.",
+      "kind": "over",
+      "subject": "hip",
+      "reference": "near_wrist",
+      "signed": true,
+      "frames": [
+        0
+      ],
+      "min": 0,
+      "max": 85
+    },
+    {
+      "cueFr": "Montez en équilibre contrôlé, bras allongés et bassin au-dessus de la base d'appui.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Équilibre déjà maîtrisé : le centre de masse au-dessus de la paume.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "near_wrist",
+      "signed": true,
+      "frames": [
+        0
+      ],
+      "min": 15,
+      "max": 65
+    },
+    {
+      "cueFr": "Transférer légèrement le poids et avancer une main, puis l'autre.",
+      "kind": "over",
+      "subject": "near_wrist",
+      "reference": "far_wrist",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": 60,
+      "max": 160
+    },
+    {
+      "cueFr": "Transférer légèrement le poids et avancer une main, puis l'autre.",
+      "kind": "above",
+      "subject": "near_wrist",
+      "reference": "floor",
+      "frames": [
+        1
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Transférer légèrement le poids et avancer une main, puis l'autre.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "far_wrist",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": 20,
+      "max": 95
+    }
+  ]
+}

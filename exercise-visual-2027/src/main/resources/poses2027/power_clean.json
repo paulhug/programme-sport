@@ -1,0 +1,318 @@
+{
+  "setting": "floor",
+  "ghost": "flat",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands",
+      "onFloor": [
+        0
+      ],
+      "atByFrame": {
+        "3": "front_rack",
+        "4": "front_rack"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 58,
+      "neck": -20,
+      "near": {
+        "hip": 133.5,
+        "knee": 96.5,
+        "ankle": 0,
+        "shoulder": 56,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "near_toes"
+      ]
+    },
+    {
+      "trunk": 56,
+      "neck": -18,
+      "near": {
+        "hip": 96,
+        "knee": 43,
+        "ankle": 0,
+        "shoulder": 50.5,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "near_toes"
+      ]
+    },
+    {
+      "dynamic": true,
+      "trunk": -8,
+      "neck": 6,
+      "near": {
+        "hip": -10,
+        "knee": 5,
+        "ankle": -23,
+        "shoulder": 9,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_toes",
+        "far_toes"
+      ]
+    },
+    {
+      "trunk": 16,
+      "neck": -15,
+      "near": {
+        "hip": 68,
+        "knee": 83,
+        "ankle": 0,
+        "shoulder": 100,
+        "elbow": 155,
+        "wrist": 65
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "near_toes"
+      ]
+    },
+    {
+      "trunk": -2,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 83,
+        "elbow": 155,
+        "wrist": 60
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    2,
+    3,
+    4
+  ],
+  "ghosts": [
+    null,
+    1,
+    2,
+    3
+  ],
+  "thumb": 2,
+  "id": "power_clean",
+  "checks": [
+    {
+      "cueFr": "Départ au sol : barre près des tibias",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "jambe proche",
+      "frames": [
+        0
+      ],
+      "min": -2,
+      "max": 12
+    },
+    {
+      "cueFr": "Départ au sol : barre au-dessus du milieu du pied",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        0
+      ],
+      "max": 20
+    },
+    {
+      "cueFr": "Départ au sol, dos stable : hanches plus hautes que les genoux, épaules au-dessus ou un peu devant la barre",
+      "kind": "over",
+      "subject": "shoulder",
+      "reference": "barbell",
+      "signed": true,
+      "frames": [
+        0
+      ],
+      "min": 0,
+      "max": 40
+    },
+    {
+      "cueFr": "Départ au sol : hanches plus hautes que les genoux",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        0
+      ],
+      "min": 25
+    },
+    {
+      "cueFr": "Pousser le sol (premier temps) : la barre monte près des jambes jusqu'aux genoux",
+      "kind": "above",
+      "subject": "barbell",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": -5,
+      "max": 45
+    },
+    {
+      "cueFr": "Pousser le sol : la charge reste proche (barre contre les jambes)",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "corps",
+      "frames": [
+        1
+      ],
+      "min": -2,
+      "max": 12
+    },
+    {
+      "cueFr": "Pousser le sol : la charge reste au-dessus du milieu du pied",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        1
+      ],
+      "max": 20
+    },
+    {
+      "cueFr": "Pousser le sol puis accélérer : bras encore tendus, la barre n'est pas tirée avec les bras",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "max": 3
+    },
+    {
+      "cueFr": "Accélérer par l'extension des hanches : hanches tendues",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        2
+      ],
+      "max": 2
+    },
+    {
+      "cueFr": "Pousser le sol : genoux tendus",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        2
+      ],
+      "max": 8
+    },
+    {
+      "cueFr": "Pousser le sol : chevilles en extension (talons décollés)",
+      "kind": "angle",
+      "subject": "near.ankle",
+      "frames": [
+        2
+      ],
+      "max": -10
+    },
+    {
+      "cueFr": "Étendre les hanches en gardant la barre près du corps (barre contre le haut des cuisses)",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "cuisse proche",
+      "frames": [
+        2
+      ],
+      "min": -2,
+      "max": 12
+    },
+    {
+      "cueFr": "Recevoir sur les épaules : barre posée sur l'avant des épaules, contre le haut du buste",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "corps",
+      "frames": [
+        3,
+        4
+      ],
+      "min": -6,
+      "max": 8
+    },
+    {
+      "cueFr": "Passer les coudes devant",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "frames": [
+        3,
+        4
+      ],
+      "min": 55
+    },
+    {
+      "cueFr": "Recevoir en flexion partielle : cuisses au-dessus de l'horizontale (hanches nettement plus hautes que les genoux)",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        3
+      ],
+      "min": 60
+    },
+    {
+      "cueFr": "La réception est stable : barre au-dessus du milieu du pied",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        3,
+        4
+      ],
+      "max": 20
+    },
+    {
+      "cueFr": "La réception est stable : centre de masse, charge comprise, au-dessus du pied, en avant du talon",
+      "kind": "over",
+      "subject": "com",
+      "reference": "near_heel",
+      "signed": true,
+      "frames": [
+        3,
+        4
+      ],
+      "min": 15
+    },
+    {
+      "cueFr": "Se redresser pour terminer : jambes tendues",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        4
+      ],
+      "max": 4
+    },
+    {
+      "cueFr": "Se redresser pour terminer : buste droit",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        4
+      ],
+      "min": -4,
+      "max": 3
+    }
+  ],
+  "family": "family/epaule_sol"
+}

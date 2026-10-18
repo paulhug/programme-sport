@@ -17,9 +17,23 @@ import org.robolectric.annotation.Config
 class PedagogyInventoryPlatformTest {
     @Test fun everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts() {
         val pack = ContentPack.load()
-        assertEquals(pack.exercises.map { it.id }.toSet(), ExerciseSketches.keys)
+        val unillustrated = com.programmesport.visual.IllustrationCoverage2027.unillustrated.entries.keys
+        assertEquals(setOf("swim_freestyle"), unillustrated)
+        assertEquals(pack.exercises.map { it.id }.toSet() - unillustrated, ExerciseSketches.keys)
         val rows = pack.exercises.sortedBy { it.id }.map { e ->
-            val sketch = ExerciseSketches.getValue(e.id)
+            val sketch = ExerciseSketches[e.id]
+            if (sketch == null) {
+                val coverage = com.programmesport.visual.IllustrationCoverage2027.resolve(e.id)
+                assertEquals(com.programmesport.visual.IllustrationCoverageOrigin.DECLARED_WITHOUT_IMAGE, coverage.origin)
+                assertEquals(com.programmesport.visual.IllustrationShow.NONE, coverage.show)
+                assertTrue(e.technique.setup.isNotBlank() && e.technique.steps.isNotEmpty())
+                assertEquals(IllustrationKind.NONE, ExerciseIllustration2027.kind(e.id))
+                return@map buildJsonObject {
+                    put("exercise_id", e.id); put("legacy_sketch", false); put("frame_count", 0)
+                    put("accessible_fallback", true); put("explorer_authoritative", false)
+                    put("absence_reason", coverage.reasonFr)
+                }
+            }
             val frames = sketch.sequence
             assertTrue(e.id, frames.isNotEmpty())
             assertTrue(e.id, frames.all { it.text.isNotBlank() })

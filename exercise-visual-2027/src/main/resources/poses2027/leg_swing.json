@@ -1,0 +1,99 @@
+{
+ "id": "leg_swing",
+ "setting": "floor",
+ "supports": [
+  {
+   "kind": "dip_bars",
+   "height": 500
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 22,
+    "elbow": 32,
+    "upperArmOut": 15
+   },
+   "far": {
+    "hip": 40,
+    "knee": 12,
+    "ankle": 5,
+    "shoulder": 0,
+    "elbow": 12
+   },
+   "contacts": [
+    "hands@dip_bars",
+    "near_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 22,
+    "elbow": 32,
+    "upperArmOut": 15
+   },
+   "far": {
+    "hip": -18,
+    "knee": 35,
+    "ankle": 0,
+    "shoulder": 0,
+    "elbow": 12
+   },
+   "contacts": [
+    "hands@dip_bars",
+    "near_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Le buste ne suit pas le balancement.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "La hauteur reste modeste.",
+   "kind": "angle",
+   "subject": "far.hip",
+   "frames": [
+    0
+   ],
+   "min": 25,
+   "max": 50
+  },
+  {
+   "cueFr": "Ramenez-la sous vous puis légèrement derrière sans cambrer.",
+   "kind": "angle",
+   "subject": "far.hip",
+   "frames": [
+    1
+   ],
+   "min": -25,
+   "max": -8
+  }
+ ],
+ "ghost": "flat",
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "thumb": 0
+}

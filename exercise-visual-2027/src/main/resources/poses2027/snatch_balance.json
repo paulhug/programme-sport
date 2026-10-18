@@ -1,0 +1,201 @@
+{
+ "id": "snatch_balance",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "barbell",
+   "at": "back",
+   "atByFrame": {
+    "1": "hands",
+    "2": "hands",
+    "3": "hands"
+   }
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 9,
+   "neck": 0,
+   "near": {
+    "hip": 4,
+    "knee": 4,
+    "ankle": 0,
+    "shoulder": -12,
+    "elbow": 196,
+    "wrist": 0,
+    "upperArmOut": 42,
+    "forearmOut": 15
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 16,
+   "neck": 14,
+   "near": {
+    "hip": 71,
+    "knee": 90,
+    "ankle": 0,
+    "shoulder": 165,
+    "elbow": 20,
+    "wrist": 0,
+    "upperArmOut": 70,
+    "forearmOut": 10
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true,
+   "anchor": null,
+   "dx": 0
+  },
+  {
+   "trunk": 20,
+   "neck": 4,
+   "near": {
+    "hip": 125,
+    "knee": 140,
+    "ankle": 0,
+    "shoulder": 185,
+    "elbow": 0,
+    "wrist": 0,
+    "upperArmOut": 33,
+    "forearmOut": 33
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "anchor": null,
+   "dx": 0
+  },
+  {
+   "trunk": 2,
+   "neck": 10,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 180,
+    "elbow": 0,
+    "wrist": 0,
+    "upperArmOut": 33,
+    "forearmOut": 33
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 1,
+ "checks": [
+  {
+   "cueFr": "Départ debout, barre sur les trapèzes : la barre est à l'aplomb du milieu du pied.",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    0
+   ],
+   "min": -25,
+   "max": 15
+  },
+  {
+   "cueFr": "Barre sur les trapèzes, départ debout : genoux presque tendus avant l'impulsion.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Pousser activement sous la barre : la barre passe au-dessus de la tête.",
+   "kind": "above",
+   "subject": "barbell",
+   "reference": "head_top",
+   "frames": [
+    1
+   ],
+   "min": 8,
+   "max": 60
+  },
+  {
+   "cueFr": "Pousser sous la barre en descendant : genoux déjà fléchis.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "min": 60
+  },
+  {
+   "cueFr": "La charge reste proche : pendant la poussée, la barre reste à l'aplomb du milieu du pied.",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "min": -15,
+   "max": 15
+  },
+  {
+   "cueFr": "Recevoir en squat avec les bras allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 3
+  },
+  {
+   "cueFr": "Réception stable : barre à l'aplomb du milieu du pied.",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    2,
+    3
+   ],
+   "min": -15,
+   "max": 15
+  },
+  {
+   "cueFr": "Recevoir en squat : hanches plus basses que les genoux.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    2
+   ],
+   "max": -20
+  },
+  {
+   "cueFr": "Se redresser : jambes tendues sous la barre.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 5
+  }
+ ],
+ "noteFr": "Départ debout, barre sur les trapèzes en prise large, coudes sous la barre ; Poussée : après une courte impulsion, le corps descend, genoux fléchis, pendant que les bras poussent la barre au-dessus de la tête ; Réception en squat complet, bras verrouillés, barre à l'aplomb du milieu du pied ; Redressement debout, barre stabilisée.",
+ "family": "family/arrache",
+ "ghost": "flat"
+}

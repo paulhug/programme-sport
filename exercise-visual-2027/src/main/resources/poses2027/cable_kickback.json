@@ -1,0 +1,116 @@
+{
+ "id": "cable_kickback",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "low_bar"
+  },
+  {
+   "kind": "pulley",
+   "to": "near_ankle",
+   "height": 60,
+   "offset": 290,
+   "angle": 70
+  }
+ ],
+ "held": [
+  {
+   "kind": "ankle_strap"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 35,
+   "neck": -10,
+   "near": {
+    "hip": 55,
+    "knee": 40,
+    "ankle": 20,
+    "shoulder": 80,
+    "elbow": 6,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 35,
+    "knee": 12,
+    "ankle": 0,
+    "shoulder": 80,
+    "elbow": 6,
+    "wrist": 0
+   },
+   "contacts": [
+    "far_foot",
+    "hands@low_bar"
+   ]
+  },
+  {
+   "trunk": 35,
+   "neck": -10,
+   "near": {
+    "hip": -12,
+    "knee": 10,
+    "ankle": 0,
+    "shoulder": 80,
+    "elbow": 6,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 35,
+    "knee": 12,
+    "ankle": 0,
+    "shoulder": 80,
+    "elbow": 6,
+    "wrist": 0
+   },
+   "contacts": [
+    "far_foot",
+    "hands@low_bar"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Reculer la jambe sans déplacer le bassin : le buste garde la même inclinaison",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 30,
+   "max": 40
+  },
+  {
+   "cueFr": "Reculer la jambe depuis la hanche sans cambrer : extension de hanche dans l'amplitude physiologique (20° au plus)",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -20,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Sangle à la cheville de la jambe libre : son pied ne porte pas",
+   "kind": "above",
+   "subject": "near_toe",
+   "reference": "floor",
+   "min": 12,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Sangle à la cheville de la jambe libre : son pied ne porte pas",
+   "kind": "above",
+   "subject": "near_heel",
+   "reference": "floor",
+   "min": 12,
+   "frames": [
+    0
+   ]
+  }
+ ],
+ "noteFr": "Face à la poulie basse, mains sur la poignée du montant de la machine, buste incliné de 35° ; sangle à la cheville de la jambe proche, libre (pied levé) ; Geste : la jambe recule depuis la hanche (extension de 12° par rapport au buste), bassin et buste immobiles, câble tendu depuis la poulie basse ; Retour jambe sous soi."
+}

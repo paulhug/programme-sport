@@ -77,7 +77,7 @@ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: Runni
 }
 
 @Composable
-private fun RoadbookSection(guidance: OutdoorGuidanceRuntime, view: OutdoorGuidanceView, here: com.programmesport.OutdoorLocationFix?, route: RunningRoute, kind: OutdoorKind) {
+internal fun RoadbookSection(guidance: OutdoorGuidanceRuntime, view: OutdoorGuidanceView, here: com.programmesport.OutdoorLocationFix?, route: RunningRoute, kind: OutdoorKind) {
     val sheet = view.sheet ?: return
     Text("Roadbook", style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("roadbook"))
     sheet.points.forEach { p ->

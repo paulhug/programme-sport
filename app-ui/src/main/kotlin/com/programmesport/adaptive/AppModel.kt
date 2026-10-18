@@ -314,6 +314,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Snapshot())
 
+    val sportState = repo.observeSportSnapshots(pack)
+        .catch { message.value = "Le planning sportif ne peut pas être lu. Aucune donnée n’a été réinitialisée." }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun startPlannedSession(slot: SportPlanner.FreeSlot, shown: SessionOnDemandProposal, done: () -> Unit) = run {
+        val fresh = repo.sportSnapshot(pack)
+        val clock = activeSession.runtime.clock.now()
+        val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate()
+        require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
+        require(!fresh.input.live) { "Terminez la séance ou le test en cours avant de commencer." }
+        val current = SportPlanningBinding.input(pack, fresh, clock.wall, fresh.input.settings.timeZoneId ?: "UTC").second.proposals
+            .singleOrNull { it.slot == slot }?.proposal
+        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consultez la nouvelle proposition." }
+        val plan = requireNotNull(current.plan).plan
+        val session = SessionReducer.start(UUID.randomUUID().toString(), plan, clock.wall, clock)
+        repo.start(session, Decision(UUID.randomUUID().toString(), clock.wall, plan.id,
+            listOf("Séance proposée au planning, commencée après confirmation.")), fresh.entries.filterNot { it.deleted }.map { it.id }.toSet())
+        if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
+        done()
+    }
+
     init {
         // Revocation also releases the cached native conversation and any pending old generation.
         viewModelScope.launch {
@@ -800,7 +821,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     it.id == plan.id
                 }
             val coachCandidates = Coach.build(pack,input,snapshot.tests,System.currentTimeMillis()).candidates
-            val approved =
+            val planningSnapshot = repo.sportSnapshot(pack)
+            val planningNow = System.currentTimeMillis()
+            val zone = ZoneId.of(planningSnapshot.input.settings.timeZoneId ?: "UTC")
+            val today = java.time.Instant.ofEpochMilli(planningNow).atZone(zone).toLocalDate()
+            val planned = if (plan.id.startsWith("on-demand-")) SportPlanningBinding.input(pack, planningSnapshot, planningNow, zone.id).second.proposals.filter {
+                    java.time.Instant.ofEpochMilli(it.slot.dayAt).atZone(zone).toLocalDate() == today
+                }.mapNotNull { it.proposal.plan?.plan }.firstOrNull { it.steps == plan.steps && it.calibration == plan.calibration }?.copy(id = plan.id) else null
+            val approved = planned ?:
                 coachCandidates.firstOrNull { it.id==plan.id && it.steps==plan.steps && it.calibration==plan.calibration }
                     ?: compatible
                     ?: if (plan.id.startsWith("custom-running-")) {

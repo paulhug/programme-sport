@@ -168,8 +168,9 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
                 CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics) {
                     // Guidage Outdoor : le réglage haptique suit aussi les vibrations écran éteint (VIBRATE).
-                    LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
-                        it.hapticsAllowed=state.settings.haptics; it.vibrationAllowed=state.settings.guidanceVibration } }
+                    LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration,state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
+                        it.hapticsAllowed=state.settings.haptics; it.vibrationAllowed=state.settings.guidanceVibration }
+                        (application as SportApplication).outdoorGuidance.preferences(state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) }
                     // A reset/restore invalidates all old forms; a simple app lock preserves them.
                     key(dataEpoch) {
                         val contentHolder = rememberSaveableStateHolder()

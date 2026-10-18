@@ -1,0 +1,27 @@
+{
+ "id": "bar_rdl",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [{"kind": "barbell", "at": "hands"}],
+ "frames": [
+  {"trunk": 0, "neck": 0, "near": {"hip": 10, "knee": 16, "ankle": 0, "shoulder": 12, "elbow": 0, "wrist": 0}, "contacts": ["near_foot", "far_foot"]},
+  {"trunk": 74, "neck": -8, "near": {"hip": 108, "knee": 34, "ankle": 0, "shoulder": 59, "elbow": 0, "wrist": 0}, "contacts": ["near_foot", "far_foot"]}
+ ],
+ "sequence": [0, 1, 0],
+ "ghosts": [null, null, 1],
+ "thumb": 1,
+ "checks": [
+  {"cueFr": "Barre près des cuisses : au départ, la barre touche le devant des cuisses", "kind": "contact", "subject": "barbell", "reference": "cuisse proche", "frames": [0], "min": -3, "max": 10},
+  {"cueFr": "Genoux souples : légèrement fléchis au départ", "kind": "angle", "subject": "near.knee", "frames": [0], "min": 8, "max": 25},
+  {"cueFr": "Ne pas creuser le dos en haut : buste droit, sans se pencher en arrière", "kind": "angle", "subject": "trunk", "frames": [0], "min": -3, "max": 4},
+  {"cueFr": "Ne pas tirer avec les bras : bras allongés", "kind": "angle", "subject": "near.elbow", "frames": [0, 1], "max": 3},
+  {"cueFr": "Reculer le bassin : en bas, les hanches sont nettement en arrière des talons", "kind": "over", "subject": "hip", "reference": "near_heel", "signed": true, "frames": [1], "max": -40},
+  {"cueFr": "Reculer le bassin (et non plier les genoux) : tibias presque verticaux", "kind": "vertical", "subject": "near_shank", "frames": [1], "max": 10},
+  {"cueFr": "Genoux souples : fléchis sans descendre en squat", "kind": "angle", "subject": "near.knee", "frames": [1], "min": 15, "max": 40},
+  {"cueFr": "Engager les hanches : en bas, les hanches restent bien plus hautes que les genoux", "kind": "above", "subject": "hip", "reference": "near_knee", "frames": [1], "min": 150},
+  {"cueFr": "Garder la charge proche de votre base d'appui : en bas, la barre est au-dessus du milieu du pied", "kind": "over", "subject": "barbell", "reference": "midfoot", "signed": true, "frames": [1], "min": -15, "max": 25},
+  {"cueFr": "Garder la charge proche : la barre longe les jambes", "kind": "contact", "subject": "barbell", "reference": "corps", "frames": [1], "min": -3, "max": 15},
+  {"cueFr": "L'amplitude dépend de la stabilité du bassin et du dos : buste incliné sans dépasser l'horizontale", "kind": "angle", "subject": "trunk", "frames": [1], "min": 55, "max": 80},
+  {"cueFr": "Charge proche de la base d'appui : centre de masse, charge comprise, au-dessus du pied, en avant du talon", "kind": "over", "subject": "com", "reference": "near_heel", "signed": true, "frames": [0, 1], "min": 15}
+ ]
+}
