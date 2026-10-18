@@ -46,7 +46,8 @@ class NativeSportJournalTest {
             assertEquals(setOf(moved, oneOff), repo.sportSnapshot(pack).engagements.toSet())
             val plan = SportPlanner.plan(pack, repo.sportSnapshot(pack).input, repo.sportSnapshot(pack).engagements, day("2027-01-11"), 7)
             val occurrence = plan.occurrences.single { it.engagementId == "club" && it.startAt == day("2027-01-11") + 1080L * 60_000 }
-            assertEquals(day("2027-01-12") + 1140L * 60_000, occurrence.movedTo)
+            assertNotNull(occurrence.movedTo)
+            assertEquals(day("2027-01-12") + 1140L * 60_000, occurrence.movedTo!!.startAt)
             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
             val original = repo.backup()
             val password = CharArray(20) { ('a'.code + it % 20).toChar() } // fixture publique, jamais une clé produit
