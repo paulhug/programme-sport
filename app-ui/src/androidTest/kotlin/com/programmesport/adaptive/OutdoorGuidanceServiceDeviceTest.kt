@@ -32,6 +32,14 @@ class OutdoorGuidanceServiceDeviceTest {
     private val guidance get() = D.app.outdoorGuidance
     private val resume get() = File(D.app.noBackupFilesDir, "outdoor-guidance/resume.json")
 
+    // Seules comptent les vibrations créées pendant ce test : l’historique de vibrator_manager garde les runs précédents.
+    private val since = System.currentTimeMillis()
+    private val created = Regex("createTime: (\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3})")
+    private fun createdAt(line: String): Long? = created.find(line)?.groupValues?.get(1)?.let {
+        runCatching { java.text.SimpleDateFormat("yyyy MM-dd HH:mm:ss.SSS", java.util.Locale.ROOT)
+            .parse("${java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)} $it")!!.time }.getOrNull()
+    }
+
     @Before fun setUp() {
         assumeTrue("localisation non accordée par le script hôte",
             D.context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
@@ -73,9 +81,14 @@ class OutdoorGuidanceServiceDeviceTest {
         SystemClock.sleep(2000)
         val dump = D.shell("dumpsys vibrator_manager")
         val ours = dump.lines().filter { it.contains(D.context.packageName) || it.contains("uid=${android.os.Process.myUid()}") }
+            .filter { (createdAt(it) ?: 0L) >= since - 1000 }
+        // WARN (hors tracé) = 3 × 300 ms, une seule fois (repeat=-1), usage NOTIFICATION ; jamais d’attribut alarme.
+        val warn = ours.filter { it.contains("Usage=NOTIFICATION") && it.contains("repeat=-1") && Regex("duration=300\\}").findAll(it).count() >= 3 }
         InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply {
-            putString("grok_has_vibrator", hasVibrator.toString()); putString("grok_vibrations", ours.take(6).joinToString(" | ").take(1500)) })
-        if (hasVibrator) assertTrue("vibration du guidage écran éteint visible dans vibrator_manager", ours.isNotEmpty())
+            putString("grok_has_vibrator", hasVibrator.toString()); putString("grok_since", since.toString())
+            putString("grok_vibrations_fresh", ours.size.toString()); putString("grok_vibrations", warn.take(2).joinToString(" | ").take(1500)) })
+        assertTrue("aucun attribut alarme", ours.none { it.contains("Usage=ALARM") })
+        if (hasVibrator) assertTrue("vibration WARN du guidage écran éteint créée pendant ce test dans vibrator_manager", warn.isNotEmpty())
         D.shell("input keyevent KEYCODE_WAKEUP"); D.shell("wm dismiss-keyguard")
 
         OutdoorRecordingService.command(D.context, OutdoorRecordingService.STOP)
