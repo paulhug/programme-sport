@@ -204,6 +204,7 @@ class Training2027JourneyTest {
         tap("training-finish")
         compose.onNodeWithTag("training-finish-body").assertTextEquals(
             "Seules les 2 séries validées seront comptées. 3 étapes non faites ne seront pas déclarées réalisées.")
+        compose.onNodeWithTag("training-finish-confirm").assertTextEquals("Arrêter et garder les 2 séries")
         bottom("training-finish-confirm")
         assertEquals(Stage.ABORTED, store.session.stage)
         compose.onNodeWithTag("training-recap-outcome").assertTextEquals("Séance partiellement réalisée : vos 2 séries faites comptent, la séance ne compte pas comme réalisée")
@@ -218,6 +219,19 @@ class Training2027JourneyTest {
         val corrected = store.session.actual.first { it.step == "b" }
         assertEquals(original.id, corrected.id); assertEquals(original.at, corrected.at); assertEquals(7, corrected.reps)
         assertUnder("training-recap-line-b", "corrigée")
+    }
+
+    /** CV-SEANCE-6 : sans série, l'arrêt ne promet pas « sans enregistrer » ; la séance reste dans l'historique, abandonnée. */
+    @Test fun stoppingWithoutAnySetSaysTheSessionStaysInTheHistory() {
+        val store = Store(); show(store)
+        compose.onNodeWithTag("training-finish").assertTextEquals("Arrêter la séance")
+        tap("training-finish")
+        compose.onNodeWithTag("training-finish-body").assertTextEquals(
+            "Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; vous pourrez l'y supprimer.")
+        compose.onNodeWithTag("training-finish-confirm").assertTextEquals("Arrêter sans rien compter")
+        bottom("training-finish-confirm")
+        assertEquals(Stage.ABORTED, store.session.stage)
+        assertTrue(store.session.actual.isEmpty())
     }
 
     /**

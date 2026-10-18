@@ -122,8 +122,14 @@ data class LiveActions(
     val canReorder: Boolean = false,
 )
 
-/** Terminer dit exactement ce qui sera compté. */
-data class FinishChoice(val kind: ActionKind, val titleFr: String, val bodyFr: String, val actionFr: String)
+/** Terminer dit exactement ce qui sera compté (TRAINING-2027 §2.6, décision CV-SEANCE-6). */
+data class FinishChoice(val kind: ActionKind, val titleFr: String, val bodyFr: String, val actionFr: String) {
+    /**
+     * Le bouton qui ouvre la confirmation (repris de Work, `8225d4e9`). Un arrêt se dit toujours « Arrêter la séance »,
+     * même sans série : la séance reste dans l'historique comme « abandonnée », « Annuler » promettrait le contraire.
+     */
+    fun entryFr(): String = if (kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance"
+}
 
 data class LastSet(val result: SetResult, val stepNameFr: String, val textFr: String)
 
@@ -192,13 +198,18 @@ object LiveSessions {
         }
 
         val remaining = s.plan.steps.filter { it.id !in s.done + s.skipped }
-        val finish = if (remaining.isEmpty())
-            FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
+        val finish = when {
+            remaining.isEmpty() -> FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
                 "Toutes les étapes sont faites ou volontairement passées. ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
                 "Terminer")
-        else FinishChoice(ActionKind.ABORT, "Arrêter la séance ici ?",
-            "${when (s.actual.size) { 0 -> "Aucune série validée : rien ne sera compté comme réalisé."; 1 -> "Seule la série validée sera comptée."; else -> "Seules les ${s.actual.size} séries validées seront comptées." }} ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
-            "Arrêter et enregistrer")
+            // Sans série, l'abandon reste une ligne de l'historique (ActivityOutcome) : on le dit, sans rien compter.
+            s.actual.isEmpty() -> FinishChoice(ActionKind.ABORT, "Arrêter sans aucune série ?",
+                "Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; vous pourrez l'y supprimer.",
+                "Arrêter sans rien compter")
+            else -> FinishChoice(ActionKind.ABORT, "Arrêter la séance ici ?",
+                "${if (s.actual.size == 1) "Seule la série validée sera comptée." else "Seules les ${s.actual.size} séries validées seront comptées."} ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
+                if (s.actual.size == 1) "Arrêter et garder la série" else "Arrêter et garder les ${s.actual.size} séries")
+        }
 
         val actions = LiveActions(
             ready = can(ActionKind.READY), extend = can(ActionKind.EXTEND),

@@ -782,7 +782,7 @@ private fun SessionToolsEntry(scene: LiveScene, busy: Boolean, openTools: () -> 
     if (scene.focus is Focus.Closed) tools()
     else ActionPair(Modifier.fillMaxWidth(), start = tools, end = {
         TextButton(finish, enabled = !busy, modifier = Modifier.testTag("training-finish")) {
-            Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter ici")
+            Text(scene.actions.finish.entryFr())
         }
     })
 }
@@ -825,7 +825,7 @@ private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, 
             "Recommencer", busy, "training-restart-confirm", { confirmRestart = false }) {
             send(TrainingCommand.Act(ActionKind.RESET_SESSION)); confirmRestart = false
         }
-        if (scene.focus !is Focus.Closed) ToolRow(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance ici",
+        if (scene.focus !is Focus.Closed) ToolRow(scene.actions.finish.entryFr(),
             "training-finish-tool", !busy, finish)
     }
 }
@@ -897,7 +897,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, change: (SetDraft) 
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-resume")) { Text("Reprendre") }
                 is Focus.AllDone -> Button({ setConfirm(true) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-all-done-finish")) {
-                    Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter et enregistrer")
+                    Text(scene.actions.finish.entryFr())
                 }
                 is Focus.Closed -> Unit
             }
