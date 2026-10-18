@@ -21,6 +21,27 @@ class OutdoorRecordingRuntimeTest {
     private fun runtime()=OutdoorRecordingRuntime(OutingStore(EncryptedOutingPersistence(root){key})){time}
     private fun next(seconds:Long) {time=time.plusSeconds(seconds)}
     private suspend fun start(r:OutdoorRecordingRuntime) {r.refresh();r.start(OutdoorKind.WALK,"Sortie synthétique",15000.0,"prepared",true,true)}
+    @Test fun departureZoneSurvivesTravelProcessDeathAndInterruptedFinishWithoutNewIdentity()=runBlocking {
+        val original=java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Paris"))
+            time=Instant.parse("2026-10-19T21:30:00Z")
+            val first=runtime();start(first)
+            val meta=first.state.value.metadata!!
+            assertEquals("Europe/Paris",meta.departureZone)
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Tokyo"))
+            val recovered=runtime();recovered.refresh()
+            assertEquals(meta,recovered.state.value.metadata)
+            assertEquals(OutdoorRecordingPhase.INTERRUPTED,recovered.state.value.phase)
+            next(60);recovered.finish()
+            val reopened=runtime();reopened.refresh()
+            assertEquals(listOf(meta.id),reopened.store.ids());assertEquals(meta,reopened.state.value.metadata)
+            val publication=reopened.publication(meta.id)
+            assertEquals("Europe/Paris",publication.raw.activity.zone)
+            assertEquals(java.time.LocalDate.of(2026,10,19),com.programmesport.ActivityCivilTime.day(publication.raw.activity))
+            assertFalse(publication.qualified);assertTrue(reopened.state.value.incomplete)
+        } finally {java.util.TimeZone.setDefault(original)}
+    }
     @Test fun consentAndPermissionAreBothRequiredAndRefusalCreatesNoJournal()= runBlocking {
         val r=runtime()
         assertTrue(runCatching {r.start(OutdoorKind.WALK,"Refus",null,null,false,true)}.isFailure)

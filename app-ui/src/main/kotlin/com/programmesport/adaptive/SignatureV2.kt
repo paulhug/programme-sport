@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import com.programmesport.ActivityCivilTime
 import com.programmesport.ActivityFacts
 import com.programmesport.HumanDuration
 
@@ -170,10 +171,10 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
     openHealthMetric: (String) -> Unit = { navigate("health") }) {
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
-    val recent = remember(state.activities, today) { state.activities.filter {
-        ActivityFacts.isObserved(it) && Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() in today.minusDays(6)..today
+    val recent = remember(state.activities, today, zone) { state.activities.filter {
+        ActivityFacts.isObserved(it) && ActivityCivilTime.day(it, zone) in today.minusDays(6)..today
     } }
-    val activeDays = recent.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
+    val activeDays = recent.map { ActivityCivilTime.day(it, zone) }.distinct().size
     val motion = rememberSportMotion()
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }

@@ -1,8 +1,9 @@
 package com.programmesport
 
 import com.programmesport.outing.*
-import java.security.MessageDigest
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
 
 /** Android integration contract, not a second recorder or a prescription engine. */
 data class OutdoorPublication(val raw: RawActivityObservation, val fingerprint: String, val qualified: Boolean) {
@@ -70,12 +71,14 @@ object OutdoorJournal {
             OutdoorKind.HIKE -> "hike"
             OutdoorKind.BIKE, OutdoorKind.MTB, OutdoorKind.LONG_DISTANCE -> "bike"
         }
-        val activity = Activity("outdoor-$id", sport, start, "UTC", duration=duration,
+        val activity = Activity("outdoor-$id", sport, start, meta.departureZone ?: "UTC", duration=duration,
             distanceM=distance, activeDuration=active, effortContinuity=continuity, sources=listOf(source),
             context=if(meta.kind==OutdoorKind.TRAIL) "trail" else "normal",
             notes=meta.title,
             state=if(complete) ActivityState.COMPLETED else ActivityState.PARTIAL,
-            fieldSources=buildMap { if(distance!=null) put("distanceM",source); if(duration!=null) put("duration",source); if(active!=null) put("activeDuration",source); put("effortContinuity",source) },
+            fieldSources=buildMap {
+                if(meta.departureZone!=null) put("zone", Source(Origin.IMPORTED,"Fuseau déclaré par l’appareil au départ",rawId,start))
+                if(distance!=null) put("distanceM",source); if(duration!=null) put("duration",source); if(active!=null) put("activeDuration",source); put("effortContinuity",source) },
             rawObservationIds=setOf(rawId), reviewState=if(qualified) ReviewState.VERIFIED else ReviewState.TO_REVIEW)
         return OutdoorPublication(RawActivityObservation(rawId,activity,application="Programme Sport Outdoor",receivedAt=receivedAt),
             sourceFingerprint(meta,saved.samples,marks),qualified)
@@ -83,10 +86,8 @@ object OutdoorJournal {
 
     /** Same normalized source identity for publication and authenticated portable restoration. */
     internal fun sourceFingerprint(meta:OutingMetadata,samples:List<GpsSample>,marks:List<OutingMark>):String {
-        val digest=MessageDigest.getInstance("SHA-256")
-        listOf(Codec.json.encodeToString(meta),Codec.json.encodeToString(samples),Codec.json.encodeToString(marks))
-            .forEach {digest.update(it.toByteArray(Charsets.UTF_8));digest.update(0.toByte())}
-        return digest.digest().joinToString("") {"%02x".format(it.toInt() and 255)}
+        return OutdoorSourceIdentity.fingerprint(Codec.json.encodeToJsonElement(meta).jsonObject,
+            Codec.json.encodeToString(samples),Codec.json.encodeToString(marks))
     }
 
     /** A validated correction may also deliberately clear a value. Null must not be refilled by a later source. */

@@ -33,20 +33,20 @@ private fun weekHeadline(week: List<Activity>): String {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
-    val week = remember(activities, today) {
+    val week = remember(activities, today, zone) {
         activities.filter { ActivityFacts.isObserved(it) &&
-            Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() in today.minusDays(6)..today }
+            ActivityCivilTime.day(it, zone) in today.minusDays(6)..today }
     }
     val verified = week.filterNot(::activityNeedsReview)
     val known = verified.mapNotNull { it.duration }
     val toReview = week.size - verified.size
     ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else weekHeadline(week)) {
-        val activeDays=week.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
+        val activeDays=week.map { ActivityCivilTime.day(it, zone) }.distinct().size
         if(week.isNotEmpty()) SignatureWeekMetrics(known.takeIf { it.isNotEmpty() }?.sum()?.div(60), activeDays, expanded)
         else Text("Vos activités enregistrées apparaîtront ici.",style=MaterialTheme.typography.bodyMedium)
         val points = (6 downTo 0).map { offset ->
             val day = today.minusDays(offset.toLong())
-            val records = week.filter { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() == day }
+            val records = week.filter { ActivityCivilTime.day(it, zone) == day }
             val durations = records.filterNot(::activityNeedsReview).mapNotNull { it.duration }
             val uncertain = records.count(::activityNeedsReview)
             ProductChartPoint(day.toString(), day.format(DateTimeFormatter.ofPattern("EEE d", Locale.FRENCH)),

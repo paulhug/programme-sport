@@ -133,10 +133,11 @@ fun HistoryScreen(
     var count by rememberSaveable { mutableIntStateOf(30) }
     var query by rememberSaveable { mutableStateOf("") }
     var sport by rememberSaveable { mutableStateOf("all") }
-    val matching = remember(state.activities, query, sport) {
+    val displayZone = java.time.ZoneId.systemDefault()
+    val matching = remember(state.activities, query, sport, displayZone) {
         val words = searchText(query).split(' ').filter { it.isNotBlank() }
         state.activities.filter { activity ->
-            val day = java.time.Instant.ofEpochMilli(activity.at).atZone(java.time.ZoneId.of(activity.zone))
+            val day = ActivityCivilTime.at(activity, displayZone)
             val haystack = searchText(listOf(sports[activity.sport], activity.notes, activityDateLabel(activity), day.toLocalDate().toString(),
                 day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)),
                 activity.sources.joinToString { it.name }, activity.sets.joinToString { row -> vm.pack.exercises.find { it.id == row.exercise }?.fr.orEmpty() }).joinToString(" "))
@@ -160,8 +161,8 @@ fun HistoryScreen(
         Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
         matching.take(count)
             .forEachIndexed { index, a ->
-                val month = java.time.Instant.ofEpochMilli(a.at).atZone(java.time.ZoneId.of(a.zone)).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH))
-                val previous = matching.getOrNull(index - 1)?.let { old -> java.time.Instant.ofEpochMilli(old.at).atZone(java.time.ZoneId.of(old.zone)).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)) }
+                val month = ActivityCivilTime.at(a).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH))
+                val previous = matching.getOrNull(index - 1)?.let { old -> ActivityCivilTime.at(old).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)) }
                 if (month != previous) Overline(month)
                 key(a.id) {
                 Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {

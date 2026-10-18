@@ -64,7 +64,7 @@ internal fun searchItems(pack: Pack, state: Snapshot): List<SearchItem> {
     }
     val activities = state.activities.filter { ActivityFacts.isObserved(it) && !AssistantModelPrivacy.containsHealth(it) }.map { a ->
         val sport = sports[a.sport] ?: Readable.planFr(a.sport)
-        SearchItem(SearchKind.ACTIVITY, a.id, sport, listOfNotNull(date(a.at), a.duration?.let { HumanDuration.seconds(it) },
+        SearchItem(SearchKind.ACTIVITY, a.id, sport, listOfNotNull(activityDateLabel(a), a.duration?.let { HumanDuration.seconds(it) },
             a.distanceM?.let { "${number(it / 1000)} km" }).joinToString(" · "), at = a.at)
     }
     val routes = state.routes.map { r ->

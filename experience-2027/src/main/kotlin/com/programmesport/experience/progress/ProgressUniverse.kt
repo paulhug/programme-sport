@@ -1,6 +1,7 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
+import com.programmesport.ActivityCivilTime
 import com.programmesport.ActivityFacts
 import com.programmesport.ActivityState
 import com.programmesport.BenchmarkMode
@@ -90,17 +91,20 @@ data class ProgressDetail(
  */
 object ActivityWhen {
     const val DATE_ONLY = "Date déclarée ; heure inconnue"
-    fun label(a: Activity): String {
+    fun label(a: Activity, display: ZoneId = ZoneId.systemDefault()): String {
         val dateOnly = a.context == DATE_ONLY
-        val zone = runCatching { ZoneId.of(a.zone) }.getOrDefault(ZoneId.of("UTC"))
+        val zone = ActivityCivilTime.zone(a, display)
         val text = Instant.ofEpochMilli(a.at).atZone(zone).format(DateTimeFormatter.ofPattern(if (dateOnly) "d MMM yyyy" else "d MMM yyyy · HH:mm", Locale.FRENCH))
-        return text + if (dateOnly) " · heure inconnue" else ""
+        return text + (if (dateOnly) " · heure inconnue" else "") +
+            ActivityCivilTime.context(a, display).takeIf { a.id.startsWith("outdoor-") && it.isNotBlank() }?.let { " · $it" }.orEmpty()
     }
 }
 
 object ProgressUniverse {
     private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRANCE)
     private fun dateFr(at: Long, zone: ZoneId) = DATE.format(Instant.ofEpochMilli(at).atZone(zone))
+    private fun activityDate(input: ProgressInputs, id: String, at: Long): String =
+        input.activities.firstOrNull { it.id == id }?.let { DATE.format(ActivityCivilTime.at(it, input.zone)) } ?: dateFr(at, input.zone)
     private fun needsReview(a: Activity) = ActivityFacts.outdoorNeedsReview(a) || a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()
     fun paceFr(secondsPerKm: Double): String = Math.round(secondsPerKm).toInt().let { "%d:%02d /km".format(it / 60, it % 60) }
 
@@ -120,14 +124,13 @@ object ProgressUniverse {
         val now = input.now.toEpochMilli()
         val today = input.now.atZone(input.zone).toLocalDate()
         val observed = input.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
-        val firstDay = observed.minOfOrNull { Instant.ofEpochMilli(it.at).atZone(input.zone).toLocalDate() } ?: today
+        val firstDay = observed.minOfOrNull { ActivityCivilTime.day(it, input.zone) } ?: today
         val start: LocalDate = input.period.days?.let { today.minusDays(it - 1) } ?: firstDay
-        val from = start.atStartOfDay(input.zone).toInstant().toEpochMilli()
-        val inPeriod = observed.filter { it.at >= from }
+        val inPeriod = observed.filter { ActivityCivilTime.day(it, input.zone) >= start }
         val known = inPeriod.filterNot(::needsReview).mapNotNull { it.duration }
         val missing = inPeriod.count { !needsReview(it) && it.duration == null }
         val review = inPeriod.count(::needsReview)
-        val days = inPeriod.map { Instant.ofEpochMilli(it.at).atZone(input.zone).toLocalDate() }.distinct().size
+        val days = inPeriod.map { ActivityCivilTime.day(it, input.zone) }.distinct().size
         val facts = ProgressFacts(
             "${DATE.format(start)} → ${DATE.format(today)}",
             activitiesFr(inPeriod),
@@ -162,12 +165,12 @@ object ProgressUniverse {
         val best = review.fastestHistorical?.takeIf { it.activity != latest.activity }
         val compare = when {
             latest.reviewRequired -> "Activité à relire : exclue des comparaisons"
-            best != null -> "Meilleure comparable : ${paceFr(best.paceSecondsPerKm!!)} (${dateFr(best.at, input.zone)})"
+            best != null -> "Meilleure comparable : ${paceFr(best.paceSecondsPerKm!!)} (${activityDate(input, best.activity, best.at)})"
             review.fastestHistorical?.activity == latest.activity -> "Meilleure allure sur cette distance (±5 %)"
             else -> "Pas encore de course comparable (même distance ±5 %)"
         }
         val spark = review.rows.filter { it.paceSecondsPerKm != null }.takeLast(8).map { -it.paceSecondsPerKm!! }.let(::normalize)
-        val whenFr = input.activities.firstOrNull { it.id == latest.activity }?.let(ActivityWhen::label) ?: dateFr(latest.at, input.zone)
+        val whenFr = input.activities.firstOrNull { it.id == latest.activity }?.let { ActivityWhen.label(it, input.zone) } ?: dateFr(latest.at, input.zone)
         return ProgressLine("run", ProgressDomain.RUN, "Dernière course", latestFr, whenFr, compare, spark)
     }
 
@@ -177,7 +180,7 @@ object ProgressUniverse {
         val points = review.rows.filter { it.paceSecondsPerKm != null }.map { p ->
             val near = reference != null && p.distanceM != null && kotlin.math.abs(p.distanceM!! - reference) <= reference * .05
             val usual = p.context in setOf("normal", "test")
-            ChartPoint(p.activity, Instant.ofEpochMilli(p.at), p.paceSecondsPerKm!!, paceFr(p.paceSecondsPerKm!!), dateFr(p.at, input.zone),
+            ChartPoint(p.activity, Instant.ofEpochMilli(p.at), p.paceSecondsPerKm!!, paceFr(p.paceSecondsPerKm!!), activityDate(input, p.activity, p.at),
                 listOfNotNull(p.distanceM?.let { Prescriptions.distanceFr(it) }, if (!near) "distance différente" else null, if (!usual) "contexte ${p.context}" else null).joinToString(" · ").ifBlank { null },
                 comparable = near && usual, kind = PointKind.CALCULATED)
         }
@@ -185,7 +188,7 @@ object ProgressUniverse {
         val byId = points.associateBy { it.id }
         val rows = review.rows.sortedByDescending { it.at }.map { p ->
             val point = byId[p.activity]
-            DetailRow(p.activity, input.activities.firstOrNull { it.id == p.activity }?.let(ActivityWhen::label) ?: dateFr(p.at, input.zone),
+            DetailRow(p.activity, input.activities.firstOrNull { it.id == p.activity }?.let { ActivityWhen.label(it, input.zone) } ?: dateFr(p.at, input.zone),
                 if (p.reviewRequired) "à relire" else listOfNotNull(p.distanceM?.let { Prescriptions.distanceFr(it) }, p.durationSeconds?.let { HumanDuration.seconds(it) }, p.paceSecondsPerKm?.let(::paceFr)).joinToString(" · ").ifBlank { "durée ou distance non renseignée" },
                 listOfNotNull(if (point != null && !point.comparable && point.noteFr?.contains("distance différente") == true) "distance différente" else null,
                     p.context.takeIf { it != "normal" }?.let { "contexte $it" }).joinToString(" · ").ifBlank { null },

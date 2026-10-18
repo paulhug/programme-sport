@@ -56,7 +56,7 @@ internal fun activityNeedsReview(activity: Activity) =
 /** Calendar density is a view of journal entries, never an assertion about unrecorded exercise. */
 @Composable internal fun ProductActivityCalendar(activities:List<Activity>,from:LocalDate,through:LocalDate) {
     val zone=ZoneId.systemDefault();val first=maxOf(from,through.minusDays(89))
-    val counts=remember(activities,zone) { activities.groupingBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.eachCount() }
+    val counts=remember(activities,zone) { activities.groupingBy { ActivityCivilTime.day(it, zone) }.eachCount() }
     val days=(0..java.time.temporal.ChronoUnit.DAYS.between(first,through)).map(first::plusDays)
     val leading=first.dayOfWeek.value-1;val rows=(leading+days.size+6)/7
     var selected by rememberSaveable(first.toString(),through.toString()) { mutableStateOf(through.toString()) }
@@ -92,7 +92,7 @@ internal fun activityNeedsReview(activity: Activity) =
         TextButton({selected=day.minusDays(1).toString()},enabled=day>first) { Text("Jour précédent") }
         TextButton({selected=day.plusDays(1).toString()},enabled=day<through) { Text("Jour suivant") }
     }
-    val dayActivities = remember(activities, selected) { activities.filter { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() == day }.sortedByDescending { it.at } }
+    val dayActivities = remember(activities, selected, zone) { activities.filter { ActivityCivilTime.day(it, zone) == day }.sortedByDescending { it.at } }
     TextButton({ details = true }, enabled = dayActivities.isNotEmpty(), modifier = Modifier.testTag("calendar-day-details")) { Text("Explorer cette journée") }
     if(first>from)Text("Le calendrier montre les 90 derniers jours de cette période. Les totaux ci-dessus portent sur toute la période.",style=MaterialTheme.typography.bodySmall)
     if (details) FormDialog("Activités du ${frDay(day)}", { details = false }) {
@@ -163,7 +163,7 @@ internal fun activityNeedsReview(activity: Activity) =
             if (activity.corrected) Text("Corrigée après enregistrement", Modifier.testTag("activity-record-corrected"), style = MaterialTheme.typography.labelLarge)
             Text(sports[activity.sport] ?: activity.sport, style=MaterialTheme.typography.headlineLarge)
             Text(stamp, Modifier.testTag("activity-record-time"), style=MaterialTheme.typography.titleMedium)
-            Text("${contextLabel(activity.context)} · ${activity.zone}", style=MaterialTheme.typography.bodyMedium)
+            Text(listOf(contextLabel(activity.context), ActivityCivilTime.context(activity)).filter { it.isNotBlank() }.joinToString(" · "), style=MaterialTheme.typography.bodyMedium)
         }
         val facts = listOf(
             (if (activity.activeDuration != null || activity.effortContinuity != EffortContinuity.PAR_DEFAULT) "Temps écoulé · pauses comprises" else "Durée") to (activity.duration?.let { "${HumanDuration.seconds(it.toLong())} · $it secondes" } ?: "Non renseignée"),

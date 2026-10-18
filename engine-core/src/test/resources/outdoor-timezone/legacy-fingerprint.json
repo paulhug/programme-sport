@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "id": "legacy-zone",
+    "kind": "WALK",
+    "title": "Trace synthétique",
+    "consentedAt": 1792445400000,
+    "plannedM": null,
+    "routeId": null
+  },
+  "samples": [],
+  "marks": [
+    {
+      "kind": "START",
+      "timeMs": 1792445400000,
+      "afterSamples": 0
+    },
+    {
+      "kind": "STOP",
+      "timeMs": 1792445460000,
+      "afterSamples": 0
+    }
+  ],
+  "fingerprint": "295f9f58faaebc83b1d882251da89174f79fbda75f77a6451ca264665bb831ca"
+}

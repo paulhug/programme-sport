@@ -9,6 +9,8 @@ import kotlinx.serialization.json.Json
 @Serializable data class OutingMetadata(
     val id: String, val kind: OutdoorKind, val title: String,
     val consentedAt: Long, val plannedM: Double? = null, val routeId: String? = null,
+    /** Contexte de l'appareil au départ volontaire ; aucune déduction GPS. Null = historique inconnu. */
+    val departureZone: String? = null,
 )
 @Serializable private data class OutingFrame(
     val metadata: OutingMetadata? = null, val sample: GpsSample? = null, val mark: OutingMark? = null,
@@ -33,6 +35,7 @@ interface OutingPersistence {
 class OutingStore(private val storage: OutingPersistence) {
     private val json = Json { ignoreUnknownKeys = true }
     fun create(metadata: OutingMetadata) {
+        require(metadata.departureZone == null || metadata.departureZone in java.time.ZoneId.getAvailableZoneIds())
         require(metadata.id.isNotBlank() && metadata.title.length <= 300)
         require(metadata.plannedM == null || metadata.plannedM.isFinite() && metadata.plannedM >= 0)
         check(storage.lines(metadata.id).isEmpty()) { "Cet enregistrement existe déjà." }
@@ -48,6 +51,7 @@ class OutingStore(private val storage: OutingPersistence) {
             com.programmesport.Codec.json.decodeFromString<OutingFrame>(it)
         }
         val meta=requireNotNull(decoded.first().metadata)
+        require(meta.departureZone == null || meta.departureZone in java.time.ZoneId.getAvailableZoneIds())
         require(meta.id==id && meta.title.length<=300 && meta.consentedAt>=0 &&
             (meta.plannedM==null || meta.plannedM.isFinite() && meta.plannedM>=0))
         require(decoded.count {it.metadata!=null}==1 && decoded.all {
