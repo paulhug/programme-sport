@@ -219,8 +219,18 @@ object AuthoredWorld2027 {
             "front_rack" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.951f, back = false, r = Equipment2027.BAR_R), 0f, false, h.grip, resting))
             "hips" -> listOf(HeldPlacement(h.kind, hipCrease(p, if (h.pad) PAD_R else Equipment2027.BAR_R), 0f, false, h.grip, resting, h.pad))
             "chest" -> listOf(HeldPlacement(h.kind, onTorso(p, 0.72f, back = false, r = radius(h.kind, h.grip, 0f)), 0f, false, h.grip, resting))
+            // Zercher : la barre au creux des coudes, sur la bissectrice du pli (bras et avant-bras l'enserrent).
+            "elbows" -> listOf(HeldPlacement(h.kind, elbowCrook(p, Equipment2027.BAR_R), 0f, false, h.grip, resting))
             else -> error("held.at inconnu : $at")
         }
+    }
+
+    /** Creux du coude proche : à l'intérieur du pli, au contact du bras et de l'avant-bras (≈ 2 cm de chair). */
+    fun elbowCrook(p: Pose, r: Float): Vec {
+        val e = p.elbow(Near.NEAR)
+        val u = (p.shoulderOf(Near.NEAR) - e).let { it * (1f / it.length) }; val f = (p.wrist(Near.NEAR) - e).let { it * (1f / it.length) }
+        val b = (u + f).let { if (it.length < 1e-3f) u.rot(deg(90f)) else it * (1f / it.length) }
+        return e + b * (r + 12f)
     }
 
     /**

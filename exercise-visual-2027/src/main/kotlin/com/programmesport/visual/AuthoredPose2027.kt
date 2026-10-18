@@ -285,7 +285,7 @@ object AuthoredPose2027 {
         spec.supports.forEach { if (it.kind !in AuthoredWorld2027.SURFACES + AuthoredWorld2027.BARS) add(PoseIssue(-1, "DECLARATION", "support inconnu : ${it.kind}", true)) }
         spec.held.forEach { h ->
             if (h.kind !in AuthoredWorld2027.HELD_KINDS) add(PoseIssue(-1, "DECLARATION", "objet inconnu : ${h.kind}", true))
-            if (h.at !in setOf("hands", "near_hand", "far_hand", "back", "front_rack", "hips", "chest")) add(PoseIssue(-1, "DECLARATION", "objet ${h.kind} : position inconnue ${h.at}", true))
+            if (h.at !in setOf("hands", "near_hand", "far_hand", "back", "front_rack", "hips", "chest", "elbows")) add(PoseIssue(-1, "DECLARATION", "objet ${h.kind} : position inconnue ${h.at}", true))
             h.onFloor.forEach { if (it !in spec.frames.indices) add(PoseIssue(-1, "DECLARATION", "objet ${h.kind} au sol dans une image absente ($it)", true)) }
         }
         spec.frames.forEachIndexed { i, f ->

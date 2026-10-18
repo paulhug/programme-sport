@@ -83,7 +83,7 @@ Chaque appui existe aussi côté `far_`.
 
 | `kind` | Placement (`at`) |
 | --- | --- |
-| `barbell` (disques de 45 cm), `ez_bar` | `hands`, `back` (≈ 6 cm sous C7), `front_rack`, `hips` (pli de hanche), `chest` |
+| `barbell` (disques de 45 cm), `ez_bar` | `hands`, `back` (≈ 6 cm sous C7), `front_rack`, `hips` (pli de hanche), `chest`, `elbows` (Zercher, au creux des coudes) |
 | `dumbbell` | un haltère par main ; `grip` : `pronated` ou `supinated` (vu en bout), `neutral` (vu de côté) |
 | `kettlebell` | la boule prolonge l'axe de la main ; `pendulum` : elle pend à la verticale dans les images immobiles |
 | `medball` | contre la poitrine |
