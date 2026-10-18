@@ -1,0 +1,23 @@
+--------- beginning of main
+10-18 23:15:28.407 10401 10419 I TestRunner: run started: 5 tests
+10-18 23:15:28.427 10401 10419 I TestRunner: started: selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds(com.programmesport.NativeSportJournalTest)
+10-18 23:15:49.219 10401 10419 I TestRunner: finished: selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds(com.programmesport.NativeSportJournalTest)
+10-18 23:15:49.247 10401 10419 I TestRunner: started: invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact(com.programmesport.NativeSportJournalTest)
+10-18 23:15:59.305 10401 10419 I TestRunner: finished: invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact(com.programmesport.NativeSportJournalTest)
+10-18 23:15:59.329 10401 10419 I TestRunner: started: batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure(com.programmesport.NativeSportJournalTest)
+10-18 23:16:22.353 10401 10419 I TestRunner: finished: batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure(com.programmesport.NativeSportJournalTest)
+10-18 23:16:22.380 10401 10419 I TestRunner: started: repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution(com.programmesport.NativeSportJournalTest)
+10-18 23:16:34.141 10401 10419 I TestRunner: finished: repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution(com.programmesport.NativeSportJournalTest)
+10-18 23:16:34.169 10401 10419 I TestRunner: started: engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities(com.programmesport.NativeSportJournalTest)
+10-18 23:20:37.043 10401 10419 E TestRunner: failed: engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities(com.programmesport.NativeSportJournalTest)
+10-18 23:20:37.053 10401 10419 E TestRunner: ----- begin exception -----
+10-18 23:20:37.053 10401 10419 E TestRunner: kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 120000 ms
+10-18 23:20:37.053 10401 10419 E TestRunner: 	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:189)
+10-18 23:20:37.053 10401 10419 E TestRunner: 	at kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:157)
+10-18 23:20:37.053 10401 10419 E TestRunner: 	at kotlinx.coroutines.EventLoopImplBase$DelayedRunnableTask.run(EventLoop.common.kt:505)
+10-18 23:20:37.053 10401 10419 E TestRunner: 	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+10-18 23:20:37.053 10401 10419 E TestRunner: 	at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
+10-18 23:20:37.053 10401 10419 E TestRunner: 	at java.lang.Thread.run(Thread.java:1012)
+10-18 23:20:37.053 10401 10419 E TestRunner: ----- end exception -----
+10-18 23:20:37.079 10401 10419 I TestRunner: finished: engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities(com.programmesport.NativeSportJournalTest)
+10-18 23:20:37.110 10401 10419 I TestRunner: run finished: 5 tests, 1 failed, 0 ignored
