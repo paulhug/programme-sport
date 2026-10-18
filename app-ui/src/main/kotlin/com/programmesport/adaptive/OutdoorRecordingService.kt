@@ -29,7 +29,16 @@ class OutdoorRecordingService : Service() {
                 .putExtra("kind",kind.name).putExtra("title",title).putExtra("consent",action==START || action==RESUME)
             plannedM?.let {i.putExtra("plannedM",it)};routeId?.let {i.putExtra("routeId",it)}
             // START/RESUME are called only by the visible UI after its own consent dialog.
-            if(action==START || action==RESUME) context.startForegroundService(i) else context.startService(i)
+            if(action==START || action==RESUME) {
+                // Refuse BEFORE startForegroundService(): once Android has been asked for a foreground
+                // service, a service that stops without startForeground() crashes the whole process
+                // (ForegroundServiceDidNotStartInTimeException, reproduced on API 34 by
+                // OutdoorLocationDeniedDeviceTest). A refusal must never take down the app.
+                val runtime=(context.applicationContext as SportApplication).outdoorRecording
+                if(!permitted(context)) {runtime.failure("Localisation non autorisée : aucun démarrage.");return}
+                try {context.startForegroundService(i)}
+                catch(_:IllegalStateException) {runtime.failure("Android a refusé le service de localisation. Reprenez depuis l’application visible.")}
+            } else context.startService(i)
         }
     }
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
@@ -67,6 +76,8 @@ class OutdoorRecordingService : Service() {
         val action=intent?.action
         if(action !in setOf(START,RESUME,PAUSE,STOP)) {stopSelf();return START_NOT_STICKY}
         if(action==START || action==RESUME) {
+            // Defensive only: command() already refuses without permission. Reaching this branch after
+            // startForegroundService() still lets Android end the process (no location type allowed).
             if(intent?.getBooleanExtra("consent",false)!=true || !permitted(this)) {fail("Localisation non autorisée : aucun démarrage.");return START_NOT_STICKY}
             try {startForeground(NOTICE,notification(false),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)}
             catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprenez depuis l’application visible.");return START_NOT_STICKY}

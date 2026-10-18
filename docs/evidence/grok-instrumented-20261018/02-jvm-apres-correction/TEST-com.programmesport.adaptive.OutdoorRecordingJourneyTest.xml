@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-18T10:27:31.829Z" hostname="grok-bot-vm-478409253" time="4.975">
+  <properties/>
+  <testcase name="cancellingTheDistinctConsentNeverStartsARecording" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="3.663"/>
+  <testcase name="recordingIsReachableInTheExistingOutdoorPlannerHost" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.852"/>
+  <testcase name="visibleCommandsStartPauseRestoreTheInterfaceResumeAndFinishTheActualService" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.408"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>
