@@ -471,7 +471,12 @@ object HealthSync {
             plan.kind == BackfillKind.RETRY -> CatchUpAction.RESUME to "Reprendre ${spanFr(request)}"
             else -> null to null
         }
+        val pending = request?.takeIf { f.pendingPartial }?.let {
+            "${spanFr(it).replaceFirstChar { c -> c.uppercase() }} : lu en partie, en attente de votre vérification ci-dessus. " +
+                "Confirmer conserve ce qui a été lu ; la période sera relue en entier ensuite. Annuler la relit à la prochaine ouverture."
+        }
         val note = when {
+            pending != null -> pending
             stopped -> "Le rattrapage s’est arrêté au ${backfillDay(edge!!)} : ${sourceFr(f.channel)} n’a pas renvoyé la période " +
                 "${spanFr(request!!, knownYear = edge.year)} (${if (f.failures == 2) "deux" else f.failures} essais). Vos données récentes continuent d’être lues."
             f.newSelectionFr != null -> "Nouvelle sélection (${f.newSelectionFr}) : rien n’est encore relu pour elle."
@@ -487,7 +492,36 @@ object HealthSync {
             secondaryFr = edge?.takeIf { stopped }?.let { "Arrêter le rattrapage au ${if (it.year == f.today.year) it.format(DAY_MONTH) else backfillDay(it)}" },
             primaryNoteFr = CATCH_UP_NOTE_FR.takeIf { primary != null },
             noteFr = listOfNotNull(note, done).joinToString(" ").ifEmpty { null },
+            readAllFr = readAllFr(plan, stopped || f.pendingPartial),
+            historyFr = historyFr(plan, f.historyPermission),
+            historyActionFr = HISTORY_ACTION_FR.takeIf { plan.unreadableBefore != null && f.historyPermission == HistoryPermission2027.AVAILABLE },
         )
+    }
+
+    const val HISTORY_ACTION_FR = "Autoriser l’historique ancien"
+
+    /** Les périodes de [BACKFILL_WINDOW_DAYS] jours qui restent ; au-delà de trois, la lecture d'un coup est proposée. */
+    fun remainingPeriods(plan: BackfillPlan): Int {
+        val from = plan.remainingFrom ?: return 0
+        val through = plan.remainingUntilInclusive ?: return 0
+        if (from.isAfter(through)) return 0
+        val days = java.time.temporal.ChronoUnit.DAYS.between(from, through) + 1
+        return ((days + BACKFILL_WINDOW_DAYS - 1) / BACKFILL_WINDOW_DAYS).toInt()
+    }
+
+    private fun readAllFr(plan: BackfillPlan, blocked: Boolean): String? {
+        if (blocked || remainingPeriods(plan) <= 3) return null
+        return "Lire toute la période restante (${spanFr(plan.remainingFrom!!, plan.remainingUntilInclusive!!)})"
+    }
+
+    /** CV-SANTE-9 : la limite de Health Connect, et le moyen de la lever quand il existe. */
+    private fun historyFr(plan: BackfillPlan, permission: HistoryPermission2027?): String? {
+        val floor = plan.unreadableBefore ?: return null
+        return when (permission) {
+            HistoryPermission2027.AVAILABLE -> "Non lisible : avant le ${backfillDay(floor)}. Health Connect ne donne l’historique ancien qu’avec une autorisation distincte."
+            HistoryPermission2027.UNSUPPORTED -> "Cette version de Health Connect ne permet pas de lire avant le ${backfillDay(floor)}."
+            null -> null
+        }
     }
 
     /** Une ligne d'un fait du bloc, telle qu'elle se lit : « Lu et conservé : du 21 août au 17 octobre 2026, et aujourd’hui jusqu’à 09:12. » */
@@ -1003,9 +1037,19 @@ data class CatchUpFacts(
     val failures: Int = 0,
     val lastResult: CatchUpResult? = null,
     val newSelectionFr: String? = null,
+    /**
+     * Health Connect seulement (CV-SANTE-9) : l'état de `FEATURE_READ_HEALTH_DATA_HISTORY` quand [BackfillPlan.unreadableBefore]
+     * borne la lecture ; null : autre canal, ou rien d'illisible.
+     */
+    val historyPermission: HistoryPermission2027? = null,
+    /** Un import lu en partie attend la vérification de la personne, sur la période en cours de rattrapage (CV-SANTE-10). */
+    val pendingPartial: Boolean = false,
 )
 
-enum class CatchUpAction { READ_RECENT, READ_OLDER, RESUME, RETRY_PERIOD, STOP_HERE }
+/** L'autorisation d'historique ancien de Health Connect : demandable, ou absente de cette version. */
+enum class HistoryPermission2027 { AVAILABLE, UNSUPPORTED }
+
+enum class CatchUpAction { READ_RECENT, READ_OLDER, RESUME, RETRY_PERIOD, STOP_HERE, READ_ALL_REMAINING, ALLOW_HISTORY }
 
 data class CatchUpScene(
     /** « Rattrapage de l’historique · Samsung Health direct ». */
@@ -1021,4 +1065,12 @@ data class CatchUpScene(
     val primaryNoteFr: String?,
     /** Au plus une note : arrêt, nouvelle sélection, résultat de la dernière période, fin du rattrapage. */
     val noteFr: String?,
+    /**
+     * Plus de trois périodes restent (CV-SANTE-8) : « Lire toute la période restante (du 1 janvier 2024 au 20 septembre
+     * 2026) », par le parcours « Lire toute la période » (pages enchaînées, aperçu, une seule confirmation).
+     */
+    val readAllFr: String? = null,
+    /** Health Connect : la limite d'historique et, si la version le permet, « Autoriser l'historique ancien » (CV-SANTE-9). */
+    val historyFr: String? = null,
+    val historyActionFr: String? = null,
 )

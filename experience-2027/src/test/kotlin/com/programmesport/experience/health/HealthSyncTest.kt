@@ -837,4 +837,35 @@ class HealthSyncTest {
             }
         }
     }
+
+    // ---------------------------------------------------------------- CV-SANTE-8, 9, 10
+
+    @Test fun moreThanThreePeriodsLeftOffersToReadTheWholeRestWithOnePreview() {
+        val long = BackfillCursor(horizon = day("2024-01-01"), historyAuthorized = true, confirmedFrom = day("2026-08-21"), confirmedUntilExclusive = day("2026-10-19"))
+        val s = catchUp(long, horizon = "2024-01-01")
+        assertTrue(HealthSync.remainingPeriods(plan("2026-10-18", "2024-01-01", cursor = long)) > 3)
+        assertEquals("Lire toute la période restante (du 1 janvier 2024 au 20 août 2026)", s.readAllFr)
+        assertEquals("une période seule reste lue période par période", null, catchUp(samsung).readAllFr)
+    }
+
+    @Test fun theHealthConnectHistoryLimitIsSaidWithItsWayOutWhenItExists() {
+        val hc = BackfillCursor(horizon = day("2026-07-24"), confirmedFrom = day("2026-09-18"), confirmedUntilExclusive = day("2026-10-19"))
+        fun scene(p: HistoryPermission2027?) = HealthSync.catchUp(CatchUpFacts(BackfillChannel.HEALTH_CONNECT,
+            plan("2026-10-18", "2026-07-24", cursor = hc, historyAuthorized = false, floor = "2026-09-18"), today18, zone, historyPermission = p))
+        val can = scene(HistoryPermission2027.AVAILABLE)
+        assertEquals("Non lisible : avant le 18 septembre 2026. Health Connect ne donne l’historique ancien qu’avec une autorisation distincte.", can.historyFr)
+        assertEquals("Autoriser l’historique ancien", can.historyActionFr)
+        val cannot = scene(HistoryPermission2027.UNSUPPORTED)
+        assertEquals("Cette version de Health Connect ne permet pas de lire avant le 18 septembre 2026.", cannot.historyFr)
+        assertNull("sans moyen, pas de bouton", cannot.historyActionFr)
+        assertNull(catchUp(samsung).historyFr)
+    }
+
+    @Test fun aPartialImportWaitingOnThePersonSaysWhoMustActAndWhatEachChoiceDoes() {
+        val older = samsung.copy(confirmedFrom = day("2026-09-18"))
+        val s = HealthSync.catchUp(CatchUpFacts(BackfillChannel.SAMSUNG_DIRECT, plan("2026-10-18", "2026-07-24", cursor = older), today18, zone, pendingPartial = true))
+        assertEquals("Du 21 août au 17 septembre 2026 : lu en partie, en attente de votre vérification ci-dessus. " +
+            "Confirmer conserve ce qui a été lu ; la période sera relue en entier ensuite. Annuler la relit à la prochaine ouverture.", s.noteFr)
+        assertNull("pendant l'attente, pas de lecture d'un coup", s.readAllFr)
+    }
 }
