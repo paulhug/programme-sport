@@ -27,7 +27,16 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-2",
@@ -51,7 +60,16 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeSheetTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-3",
@@ -83,7 +101,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+          "module": "app-ui",
+          "cas": 7,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-4",
@@ -113,7 +152,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeGuardTest",
+          "module": "app-ui",
+          "cas": 15,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-5",
@@ -136,7 +196,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SportLab46LoadUiTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-6",
@@ -161,7 +230,22 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionStopTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.training.SessionStopTest",
+          "module": "experience-2027",
+          "cas": 3,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionStopTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.Training2027JourneyTest",
+          "module": "app-ui",
+          "cas": 9,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-7",
@@ -191,7 +275,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeCompactSheetTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-8",
@@ -221,7 +326,28 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.training.UnknownLoadIntegrationTest",
+          "module": "experience-2027",
+          "cas": 2,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-9",
@@ -244,7 +370,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+          "module": "app-ui",
+          "cas": 7,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-10",
@@ -268,7 +403,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeCompactSheetTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-11",
@@ -291,7 +435,16 @@
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.SessionOnDemandConversationTest",
+          "module": "engine-core",
+          "cas": 17,
+          "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SEANCE-12",
@@ -314,7 +467,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandJournalStartTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OnDemandJournalStartTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandJournalStartTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-1",
@@ -338,7 +500,16 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-2",
@@ -361,7 +532,16 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupAssessmentUiTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-3",
@@ -386,7 +566,22 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupFeedbackTest",
+          "module": "app-ui",
+          "cas": 7,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupJournalTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-4",
@@ -411,7 +606,22 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupAssessmentUiTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt"
+        },
+        {
+          "classe": "com.programmesport.FirstTrainingTest",
+          "module": "engine-core",
+          "cas": 8,
+          "source": "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-5",
@@ -434,7 +644,16 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-6",
@@ -471,7 +690,34 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt",
         "experience-2027/src/test/kotlin/com/programmesport/experience/programs/BatteryJournalBindingTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+          "module": "app-ui",
+          "cas": 8,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.experience.programs.BatteryJournalBindingTest",
+          "module": "experience-2027",
+          "cas": 6,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/programs/BatteryJournalBindingTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-TESTS-7",
@@ -495,7 +741,22 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.FirstPullupJournalTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-1",
@@ -518,7 +779,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-2",
@@ -541,7 +811,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-3",
@@ -569,7 +848,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt",
         "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+          "module": "app-ui",
+          "cas": 8,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt"
+        },
+        {
+          "classe": "com.programmesport.experience.outdoor.OutingNoticeCoherenceTest",
+          "module": "experience-2027",
+          "cas": 4,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-4",
@@ -592,7 +892,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorPositionHonesty2027Test",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-5",
@@ -615,7 +924,16 @@
       ],
       "tests_de_reception": [
         "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+          "module": "experience-2027",
+          "cas": 3,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-6",
@@ -641,7 +959,22 @@
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.OutdoorUse49ReadTest",
+          "module": "engine-core",
+          "cas": 3,
+          "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt"
+        },
+        {
+          "classe": "com.programmesport.GeoFidelityTest",
+          "module": "engine-core",
+          "cas": 6,
+          "source": "engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-7",
@@ -664,7 +997,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-8",
@@ -687,7 +1029,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+          "module": "app-ui",
+          "cas": 8,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-9",
@@ -713,7 +1064,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+          "module": "app-ui",
+          "cas": 8,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+        },
+        {
+          "classe": "com.programmesport.OutingNotificationTest",
+          "module": "engine-core",
+          "cas": 7,
+          "source": "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+          "module": "app-ui",
+          "cas": 7,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-10",
@@ -736,7 +1108,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorLocationUiTest",
+          "module": "app-ui",
+          "cas": 24,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-11",
@@ -766,7 +1147,34 @@
         "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceGeometryTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/MeasuredTraceMapStyleTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+        },
+        {
+          "classe": "com.programmesport.MeasuredTraceTest",
+          "module": "engine-core",
+          "cas": 9,
+          "source": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt"
+        },
+        {
+          "classe": "com.programmesport.MeasuredTraceGeometryTest",
+          "module": "engine-core",
+          "cas": 3,
+          "source": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceGeometryTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.MeasuredTraceMapStyleTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MeasuredTraceMapStyleTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-12",
@@ -797,7 +1205,40 @@
         "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.OutdoorRecordingJournalTest",
+          "module": "engine-core",
+          "cas": 8,
+          "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt"
+        },
+        {
+          "classe": "com.programmesport.LongGpxTest",
+          "module": "engine-core",
+          "cas": 9,
+          "source": "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt"
+        },
+        {
+          "classe": "com.programmesport.LongGpxReceptionSafetyTest",
+          "module": "engine-core",
+          "cas": 5,
+          "source": "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.LongGpxSafJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.RecordedTraceExportTest",
+          "module": "engine-core",
+          "cas": 5,
+          "source": "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-13",
@@ -820,7 +1261,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-14",
@@ -843,7 +1293,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-OUTDOOR-15",
@@ -866,7 +1325,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-1",
@@ -891,7 +1359,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
         "experience-2027/src/test/kotlin/com/programmesport/experience/journal/TraceDeletionReceptionTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/TraceDeletionReceptionJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+        },
+        {
+          "classe": "com.programmesport.experience.journal.TraceDeletionReceptionTest",
+          "module": "experience-2027",
+          "cas": 3,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/TraceDeletionReceptionTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.TraceDeletionReceptionJourneyTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/TraceDeletionReceptionJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-2",
@@ -914,7 +1403,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+          "module": "app-ui",
+          "cas": 13,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-3",
@@ -940,7 +1438,22 @@
         "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt"
       ],
-      "contre_epreuves_locales": "43 Kotlin autonomes (outdoor/), restauration complète non exécutée"
+      "contre_epreuves_locales": "43 Kotlin autonomes (outdoor/), restauration complète non exécutée",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.OutdoorTimezoneTest",
+          "module": "engine-core",
+          "cas": 6,
+          "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.OutdoorCivilDateJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-4",
@@ -964,7 +1477,22 @@
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/ActivityFormCorrectionTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.ActivityFormCorrectionTest",
+          "module": "engine-core",
+          "cas": 3,
+          "source": "engine-core/src/test/kotlin/com/programmesport/ActivityFormCorrectionTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-5",
@@ -987,7 +1515,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-6",
@@ -1010,7 +1547,16 @@
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.OutdoorJournalContractTest",
+          "module": "engine-core",
+          "cas": 4,
+          "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-7",
@@ -1032,7 +1578,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-8",
@@ -1055,7 +1610,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-9",
@@ -1077,7 +1641,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+          "module": "app-ui",
+          "cas": 13,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-10",
@@ -1102,7 +1675,22 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-11",
@@ -1124,7 +1712,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+          "module": "app-ui",
+          "cas": 13,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-12",
@@ -1147,7 +1744,16 @@
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.OutdoorJournalContractTest",
+          "module": "engine-core",
+          "cas": 4,
+          "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-JOURNAL-13",
@@ -1169,7 +1775,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthPlatformStoreTest",
+          "module": "app-ui",
+          "cas": 16,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-1",
@@ -1196,7 +1811,22 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt"
       ],
-      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+          "module": "app-ui",
+          "cas": 9,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthRecentReadStoreTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-2",
@@ -1220,7 +1850,16 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
       ],
-      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+          "module": "app-ui",
+          "cas": 9,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-3",
@@ -1245,7 +1884,22 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
       ],
-      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.health.BackfillLedgerTest",
+          "module": "experience-2027",
+          "cas": 9,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+          "module": "app-ui",
+          "cas": 9,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-4",
@@ -1272,7 +1926,28 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.health.HealthSyncTest",
+          "module": "experience-2027",
+          "cas": 26,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthAutoJourneyTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthOpeningFactsTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-5",
@@ -1295,7 +1970,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-6",
@@ -1320,7 +2004,22 @@
       "tests_de_reception": [
         "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.health.HealthSyncTest",
+          "module": "experience-2027",
+          "cas": 26,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthOpeningFactsTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-7",
@@ -1347,7 +2046,22 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthBackfillHostTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthCatchUp2027JourneyTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-8",
@@ -1370,7 +2084,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+          "module": "app-ui",
+          "cas": 9,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-9",
@@ -1392,7 +2115,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthAutoAndroidTest",
+          "module": "app-ui",
+          "cas": 15,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-10",
@@ -1415,7 +2147,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+          "module": "app-ui",
+          "cas": 9,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-SANTE-11",
@@ -1439,7 +2180,22 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.HealthHistoryFailureJourneyTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-1",
@@ -1462,7 +2218,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-2",
@@ -1490,7 +2255,28 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
         "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt",
         "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+          "module": "app-ui",
+          "cas": 11,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.visual.AuthoredRenderLock2027Test",
+          "module": "exercise-visual-2027",
+          "cas": 2,
+          "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt"
+        },
+        {
+          "classe": "com.programmesport.visual.IllustrationRegister2027Test",
+          "module": "exercise-visual-2027",
+          "cas": 3,
+          "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-3",
@@ -1512,7 +2298,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+          "module": "app-ui",
+          "cas": 11,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-4",
@@ -1541,7 +2336,34 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerConvergencePlatformTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.StableGuideReading2027Test",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.VisualPreparationThreadTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerConvergencePlatformTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+          "module": "app-ui",
+          "cas": 11,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-5",
@@ -1563,7 +2385,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+          "module": "app-ui",
+          "cas": 8,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-6",
@@ -1586,7 +2417,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-7",
@@ -1609,7 +2449,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-8",
@@ -1633,7 +2482,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+          "module": "app-ui",
+          "cas": 11,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-GUIDES-9",
@@ -1656,7 +2514,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+          "module": "app-ui",
+          "cas": 8,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-COMMUN-1",
@@ -1683,7 +2550,34 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistenceContractTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.EntityLifecycleJourneyTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistenceContractTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.WeeklyBudgetHostJourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-COMMUN-2",
@@ -1706,7 +2600,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.EntityLifecycleJourneyTest",
+          "module": "app-ui",
+          "cas": 5,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-COMMUN-3",
@@ -1730,7 +2633,16 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.adaptive.SessionChangeSheetTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-COMMUN-4",
@@ -1757,7 +2669,22 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SportNamesConvergenceTest.kt"
       ],
-      "contre_epreuves_locales": "2 méthodes Claude via adaptateur autonome + 4 contrôles purs, pas JUnit/Android"
+      "contre_epreuves_locales": "2 méthodes Claude via adaptateur autonome + 4 contrôles purs, pas JUnit/Android",
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.experience.journal.SportNamesTest",
+          "module": "experience-2027",
+          "cas": 2,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SportNamesConvergenceTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportNamesConvergenceTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     },
     {
       "id": "CV-MOTEURS-1",
@@ -1812,7 +2739,138 @@
         "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt",
         "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
-      ]
+      ],
+      "preuves_lot29": [
+        {
+          "classe": "com.programmesport.SessionOnDemandQualificationTest",
+          "module": "engine-core",
+          "cas": 3,
+          "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt"
+        },
+        {
+          "classe": "com.programmesport.CwEngines002GoldenTest",
+          "module": "engine-core",
+          "cas": 1,
+          "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt"
+        },
+        {
+          "classe": "com.programmesport.FreeRunGoalProgressTest",
+          "module": "engine-core",
+          "cas": 13,
+          "source": "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.RunningGoalRealizedRunsTest",
+          "module": "app-ui",
+          "cas": 10,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalRealizedRunsTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.FreeRunGoalJourneyTest",
+          "module": "app-ui",
+          "cas": 1,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.SportPlannerAndroidReceptionTest",
+          "module": "engine-core",
+          "cas": 6,
+          "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt"
+        },
+        {
+          "classe": "com.programmesport.SportPlannerWeeklyBudgetsTest",
+          "module": "engine-core",
+          "cas": 12,
+          "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt"
+        },
+        {
+          "classe": "com.programmesport.SportPlannerContradictoryExceptionsTest",
+          "module": "engine-core",
+          "cas": 9,
+          "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt"
+        },
+        {
+          "classe": "com.programmesport.WeeklyBudgetsHostTest",
+          "module": "engine-core",
+          "cas": 7,
+          "source": "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.WeeklyBudgetsBindingTest",
+          "module": "app-ui",
+          "cas": 2,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest",
+          "module": "app-ui",
+          "cas": 6,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.WeeklyBudgetHostJourneyTest",
+          "module": "app-ui",
+          "cas": 4,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt"
+        },
+        {
+          "classe": "com.programmesport.experience.planning.WeeklyBudgetsTest",
+          "module": "experience-2027",
+          "cas": 10,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt"
+        },
+        {
+          "classe": "com.programmesport.SportPlannerGoalAttributionTest",
+          "module": "engine-core",
+          "cas": 4,
+          "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt"
+        },
+        {
+          "classe": "com.programmesport.RunTrainingZonesLabelTest",
+          "module": "engine-core",
+          "cas": 2,
+          "source": "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt"
+        },
+        {
+          "classe": "com.programmesport.MobilityAdmissibleBudgetTest",
+          "module": "engine-core",
+          "cas": 2,
+          "source": "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt"
+        },
+        {
+          "classe": "com.programmesport.experience.planning.PlanningRefusalsTest",
+          "module": "experience-2027",
+          "cas": 6,
+          "source": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt"
+        },
+        {
+          "classe": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+          "module": "app-ui",
+          "cas": 3,
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
+        }
+      ],
+      "interpretation_lot29": "Tests référencés présents dans le run réussi ; pas preuve exhaustive de la décision, statut fonctionnel conservé."
     }
-  ]
+  ],
+  "qualification_code_lot29": {
+    "sha_code": "e662a2e234b2d43209a7c8ad73d32dd2246c4d25",
+    "run": 39319178205,
+    "job": 118288437373,
+    "cas_distincts": 3504,
+    "echecs": 0,
+    "erreurs": 0,
+    "ignores": 0,
+    "cas_par_module": {
+      "app-ui": 1338,
+      "connectors": 6,
+      "content": 3,
+      "data-local": 36,
+      "domain-model": 96,
+      "engine-core": 1628,
+      "exercise-visual-2027": 71,
+      "experience-2027": 326
+    },
+    "limite": "Résultats du code figé seulement ; les statuts partiels ne deviennent pas complets. SDK privé/ART/Galaxy non validés."
+  }
 }

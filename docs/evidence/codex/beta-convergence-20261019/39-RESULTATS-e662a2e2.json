@@ -1,0 +1,5121 @@
+{
+  "sha_code": "e662a2e234b2d43209a7c8ad73d32dd2246c4d25",
+  "source_claude": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+  "run": 39319178205,
+  "job": 118288437373,
+  "url": "https://github.com/paulhug/programme-sport/actions/runs/39319178205",
+  "conclusion": "success",
+  "cas_distincts": 3504,
+  "echecs": 0,
+  "erreurs": 0,
+  "ignores": 0,
+  "compilation_stricte": "réussie en 9 min 33",
+  "app_ui_entiere": "réussie en 19 min 43, sans filtre",
+  "compilation_instrumentee_publique": "réussie en 52 s ; aucune APK assemblée",
+  "execution_instrumentee": "non exécutée",
+  "samsung_officiel": "SDK privé non fourni ; non compilé dans cette configuration",
+  "galaxy": "non validé",
+  "contre_epreuve_historique_mobilite": "un cas réellement rouge sur le moteur historique fbb09642, puis octets courants restaurés ; deux cas après correctif verts",
+  "etapes": [
+    {
+      "name": "Compiler l’assemblage et tous les tests hôtes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Prouver le défaut mobilité sur le moteur historique",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Réception ciblée des moteurs et de l’Experience",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Parcours Android réels sous Robolectric",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Régressions transversales après les parcours ciblés",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13
+    },
+    {
+      "name": "Suite app-ui complète sur le même SHA",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Compiler les sources instrumentées publiques sans APK",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Rendre les résultats visibles sans artefact privé",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Conserver les preuves techniques internes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "Signaler une preuve manquante",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    }
+  ],
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.ActiveDurationUiTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveDurationUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionAndroidTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ActivityTimestampJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityTimestampJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AnatomyMediaV2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AnatomyMediaV2Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AndroidGuidanceOutputTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AndroidGuidanceOutputTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AndroidSceneViewportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AndroidSceneViewportTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AppLockControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AppLockControllerTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AppLockJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AppLockJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AppObjectSearchTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AppObjectSearchTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantActivityRecreationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLifecyclePlatformTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantBoundaryConvergenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantContextRestoreTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantContextRestoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantContextV2JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLifecyclePlatformTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantMemoryIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantMemoryJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantMemoryJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantPreparationLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPreparationLifecycleTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantProgramIntegrationTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProgramIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPurgeRaceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantReviewJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantReviewJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantRuntimeEvidenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantSavedObjectsJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSavedObjectsJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantSavedObjectsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSavedObjectsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantSessionPrefillTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionPrefillTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantSessionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantThreadContentTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RecetteGalaxyRegressionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantThreadPlatformTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantViewportStoreTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantViewportStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkAudioFocusTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkAudioFocusTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CalibrationJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CapacitiesJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CapacitiesJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachCalculationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCalculationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachCycleJourneyTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachNavigationSyncTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachNavigationSyncTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ColdRepositoryRecoveryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ConversationManagementTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ConversationManagementTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DataLifecycleDeletionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RecetteGalaxyRegressionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DataManagementJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DayChoiceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DayChoiceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DesignSystemJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DesignSystemJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DiagnosticsJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DiagnosticsJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.DiagnosticsSurfaceTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DiagnosticsSurfaceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialExportRelayTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialInterimMigrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EffortFieldsV2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EffortFieldsV2Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EncryptedCloudBudgetStoreTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedCloudBudgetStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EnduranceReviewV2JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EntityLifecycleJourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExerciseSearchRecipeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSearchRecipeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExperienceConvergenceJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExperienceConvergencePerformanceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExperienceConvergencePerformanceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerConvergencePlatformTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerNativeTypographyConvergenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FeatureFinderRecipeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureFinderRecipeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FirstPullupAssessmentUiTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FirstPullupFeedbackTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FirstPullupJournalTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FirstUse2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstUse2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FixturePhasesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FixturePhasesTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.FreeRunGoalJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GlobalSearch2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GlobalSearch2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GlobalSearchIntegrationJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalDraftFormsJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalProgramComposerJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GpxImportOwnershipTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GpxImportOwnershipTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/GuideThumbnailAndroidTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthAutoJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthBackfillHostTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthCatchUp2027JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthDenseHistory2027Test",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseHistory2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthFineSessionPerformanceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistoryFailureJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryPlatform2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthIntegrationTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthJourneyTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthLongArchive2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthLongArchive2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthMappingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMappingTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMixedArchiveStressTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthMultiYearDense2027Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMultiYearDense2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthOpeningFactsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPlatformPerformanceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPlatformReadCostTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformReadCostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPlatformStoreTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPortableRecoveryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPortableRoundTripTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPortableRoundTripTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthRecentReadStoreTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthStreamingStamp2027Test",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthStreamingStamp2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSync2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthWindowPrivacyLifecycleTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthWindowPrivacyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.IllustrationAudit2027Capture",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/IllustrationAudit2027Capture.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.InferenceIdentityBindingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/InferenceIdentityBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/InferencePreparationRaceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.JournalScreenLocalStoreTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/JournalScreenLocalStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.KnowledgeJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/KnowledgeJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LargeText2027IntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LargeText2027IntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LiveEditJourneyTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LiveSessionNavigationStateTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveSessionNavigationStateTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LocalAssistantRuntimeTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LocalAssistantRuntimeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LocalIntegrationTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LocalIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LocalModelProviderTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LocalModelProviderTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.LongGpxSafJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapCameraInsetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapCameraInsetTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapGestureTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapGestureTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLabelImagesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLayersTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreCacheProtocolTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreCancellationBoundaryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreStyleTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreTransportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreTransportTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapNativeLifetimeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MeasureLifecycleJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MeasureLifecycleJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MeasuredTraceMapStyleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MeasuredTraceMapStyleTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ModelFileIntegrityTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ModelFileIntegrityTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Movement3D2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Movement3DNativePipelineTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.MovementPreparationPlatformTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MovementPreparationPlatformTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Multisport49HostTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Multisport49HostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Multisport49JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Multisport49JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapStyleEpochTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeRenderWitnessTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeRenderWitnessTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeTaskWorkerTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NavigationLabels2027Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NavigationLabels2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NavigationRoutesTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NavigationRoutesTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.NearbyVenueJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NearbyVenueJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ObservationProgressJourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ObservationProgressJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OfflineMapJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OnDemandJournalStartTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandJournalStartTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraTargetTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorCivilDateJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorGuidanceExperienceBindingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceExperienceBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorGuidanceGpxTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceGpxTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorGuidancePanelTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidancePanelTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationControllerTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorMap2027Capture",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMap2027Capture.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMap2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorMapFirstHostTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapFirstHostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPlanning2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPlatformBoundaryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPositionDiagnosticGateTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnosticGateTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnosticTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPositionHonesty2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorPresentationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPresentationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingCommandGuardTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingCommandGuardTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRenderDiagnosticJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookRouteDeletionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorShell2027JourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorShell2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorUse49JourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUse49JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PainFollowupIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PainFollowupJourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PainFollowupJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Pedagogy2027JourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Pedagogy2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyInventoryPlatformTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyResources2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PerformanceReviewJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCivilCorrectionJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningDstBoundaryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningDstBoundaryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningGoalsTyped2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningSheetReachabilitySmallTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetReachabilityTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningSheetReachabilityTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetReachabilityTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlatformDurableRecoveryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PrivacyOwnerRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PrivacyOwnerRecoveryTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PrivacySurfaceLifecycleTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ProductChartGapsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProductChartGapsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ProgramStatusCurrentHeadTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramStatusCurrentHeadTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Programs2027PlatformJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Programs2027PlatformJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Progress2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressGoalLifecycleJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressRhythm2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RecetteGalaxyRegressionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RecoveryIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RemoteInferenceBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RepositoryFixturePumpTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RepositoryFixturePumpTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RepositoryRestoreSafetyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreSafetyAuditTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteItineraryJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RoutePlaceChainJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RoutePlaceChainJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteProfileInspectionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteProgressUiTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteProgressUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteServiceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteWaypointsDragTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Run52ProductShellTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunSessionHostTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionHostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningBenchmarkJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunningGoalRealizedRunsTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalRealizedRunsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalsJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunningProgramsJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningProgramsJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SecondaryFormsJourneyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SecondaryFormsJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityAudit027IntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionChangeCompactSheetTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionChangeGuardTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionChangeSheetTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionChangeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionScore2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionScore2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.ShuttleAudioTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ShuttleAudioTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SketchFigure2027JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SketchFigure2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Sport47HostTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Sport47HostTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportConvergenceJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportConvergenceJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportLab46LoadUiTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportLab46PersistenceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46PersistenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportNamesConvergenceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportNamesConvergenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.StableGuideReading2027Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.StartupNavigationJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/StartupNavigationJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.StatesAndHealthCharts2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/StatesAndHealthCharts2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.SyncCrashRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SyncCrashRegressionTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.TempoConvergence2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/TempoConvergence2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayResponsiveRecipeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.TraceDeletionReceptionJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/TraceDeletionReceptionJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Training2027JourneyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.UiJourneyTest",
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.UpgradeTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/UpgradeTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.UsabilityControlJourneyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.UsabilityControlSheetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.UsabilityControlUiTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlUiTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.V2InteractionsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/V2InteractionsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisibleTileLoaderTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisibleTileLoaderTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisualComponentsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualComponentsTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisualPreparationThreadTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Wave2AccessibilityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2AccessibilityTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Wave2PerformanceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.Wave2SavedStateJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2SavedStateJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.WeeklyBudgetHostJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistenceContractTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.WeeklyBudgetsBindingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "app-ui",
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsPersistenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteVariantTransportTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "connectors",
+      "source": "connectors/src/test/kotlin/com/programmesport/RouteVariantTransportTest.kt"
+    },
+    {
+      "name": "com.programmesport.ContentEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "content",
+      "source": "content/src/test/kotlin/com/programmesport/ContentEvidenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.KnowledgePacksTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "content",
+      "source": "content/src/test/kotlin/com/programmesport/KnowledgePacksTest.kt"
+    },
+    {
+      "name": "com.programmesport.OfflineMapStoreTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "data-local",
+      "source": "data-local/src/test/kotlin/com/programmesport/OfflineMapStoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.EncryptedArchiveTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "data-local",
+      "source": "data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "data-local",
+      "source": "data-local/src/test/kotlin/com/programmesport/healtharchive/ReviewedHealthPagesTest.kt"
+    },
+    {
+      "name": "com.programmesport.HumanDurationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/HumanDurationTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.EventIdentityTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/EventIdentityTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.EventReconstructionTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/EventReconstructionTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthCorrectionsTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthCoverageTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthCoverageTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthEpisodesTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthImportIdentityTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.HealthReasoningTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthReasoningTest.kt"
+    },
+    {
+      "name": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "domain-model",
+      "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplayTest.kt"
+    },
+    {
+      "name": "com.programmesport.ActiveConsumersTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ActiveConsumersTest.kt"
+    },
+    {
+      "name": "com.programmesport.ActiveDurationIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ActiveDurationIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.ActiveDurationTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ActiveDurationTest.kt"
+    },
+    {
+      "name": "com.programmesport.ActivityCivilTimeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ActivityCivilTimeTest.kt"
+    },
+    {
+      "name": "com.programmesport.ActivityFormCorrectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ActivityFormCorrectionTest.kt"
+    },
+    {
+      "name": "com.programmesport.ActivityFusionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ActivityFusionTest.kt"
+    },
+    {
+      "name": "com.programmesport.AdaptiveRoadmapEngineTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AdaptiveRoadmapEngineTest.kt"
+    },
+    {
+      "name": "com.programmesport.AppDestinationsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AppDestinationsTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssessmentBatteryTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssessmentBatteryTypedCausesTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantConversationPromptTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantConversationPromptTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantEngineDiagnosisTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantReplyComposerTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantGatewayTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantGatewayTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantGreetingAndSafetyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantGreetingAndSafetyTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantHealthMetricContextTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantHealthMetricContextTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantHealthTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantHealthTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantIntakeTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantIntakeTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantIntelligenceTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantModelPrivacyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantModelPrivacyTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantMultisport49Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantMultisport49Test.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantOnDemandIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantOnDemandIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantOrchestratorTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantOrchestratorTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantPlanEnvelopeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantPlanEnvelopeTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantPrivacyPolicyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantPrivacyPolicyTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantPromptBudgetTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantPromptBudgetTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantPromptRoutingTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantPromptRoutingTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantReplyComposerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantReplyComposerTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantReplyGuardTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantReplyGuardTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantSelectedContextTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantSelectedContextTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantSignalsTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantSignalsTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantTurnPlannerTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantTurnPlannerTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantTurnRunnerTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantTurnRunnerTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantViewportPolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantViewportPolicyTest.kt"
+    },
+    {
+      "name": "com.programmesport.AssistantWithoutModelTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantReplyComposerTest.kt"
+    },
+    {
+      "name": "com.programmesport.AthleteContextInRequestTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AthleteContextTest.kt"
+    },
+    {
+      "name": "com.programmesport.AthleteContextTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AthleteContextTest.kt"
+    },
+    {
+      "name": "com.programmesport.AuditRegressionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AuditRegressionTest.kt"
+    },
+    {
+      "name": "com.programmesport.BenchmarkTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/BenchmarkTest.kt"
+    },
+    {
+      "name": "com.programmesport.CalibrationPlanningTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt"
+    },
+    {
+      "name": "com.programmesport.ChartSamplingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ChartSamplingTest.kt"
+    },
+    {
+      "name": "com.programmesport.CloudBudgetLedgerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CloudBudgetLedgerTest.kt"
+    },
+    {
+      "name": "com.programmesport.CoachCycle029Test",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt"
+    },
+    {
+      "name": "com.programmesport.CoachExtensionTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CoachExtensionTest.kt"
+    },
+    {
+      "name": "com.programmesport.CoachPlannerCoherenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.ConnectorRegistryTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SyncCoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.ContentSearchTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ContentSearchTest.kt"
+    },
+    {
+      "name": "com.programmesport.ContributionCoherenceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ContributionCoherenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.ConvergedSettingsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ConvergedSettingsTest.kt"
+    },
+    {
+      "name": "com.programmesport.ConversationToRoadmapTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunningGoalFromConversationTest.kt"
+    },
+    {
+      "name": "com.programmesport.CorrectionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CorrectionTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002BodyweightOnlyWarmupTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002BodyweightOnlyWarmupTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002ContractsTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002GoldenTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002HybridPainSafetyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002HybridPainSafetyTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002RareCodesTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002RareCodesTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002TypedTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002TypedTest.kt"
+    },
+    {
+      "name": "com.programmesport.CwEngines002VmaUnitsDefectTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002VmaUnitsDefectTest.kt"
+    },
+    {
+      "name": "com.programmesport.DataInventoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/DataInventoryTest.kt"
+    },
+    {
+      "name": "com.programmesport.DetailedBodyLocationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/DetailedBodyLocationTest.kt"
+    },
+    {
+      "name": "com.programmesport.DigestCollisionsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/DigestCollisionsTest.kt"
+    },
+    {
+      "name": "com.programmesport.EditorialUserDataTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/EditorialUserDataTest.kt"
+    },
+    {
+      "name": "com.programmesport.EffortScaleTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/EffortScaleTest.kt"
+    },
+    {
+      "name": "com.programmesport.EncryptedBackupTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/EncryptedBackupTest.kt"
+    },
+    {
+      "name": "com.programmesport.EnduranceProgressTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt"
+    },
+    {
+      "name": "com.programmesport.EngineTest",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/EngineTest.kt"
+    },
+    {
+      "name": "com.programmesport.EquipmentRangeTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/EquipmentRangeTest.kt"
+    },
+    {
+      "name": "com.programmesport.ExerciseProgressTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ExerciseProgressTest.kt"
+    },
+    {
+      "name": "com.programmesport.ExtendedRunningTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ExtendedRunningTest.kt"
+    },
+    {
+      "name": "com.programmesport.FirstTrainingTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt"
+    },
+    {
+      "name": "com.programmesport.FollowUpQueriesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/FollowUpQueriesTest.kt"
+    },
+    {
+      "name": "com.programmesport.FreeRunGoalProgressTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt"
+    },
+    {
+      "name": "com.programmesport.GeoFidelityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt"
+    },
+    {
+      "name": "com.programmesport.GoalLifecycleCleanupTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/GoalLifecycleCleanupTest.kt"
+    },
+    {
+      "name": "com.programmesport.GoalLifecycleTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/GoalLifecycleTest.kt"
+    },
+    {
+      "name": "com.programmesport.GoalProgramsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/GoalProgramsTest.kt"
+    },
+    {
+      "name": "com.programmesport.GpxExportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/GpxExportTest.kt"
+    },
+    {
+      "name": "com.programmesport.GpxImportTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/GpxImportTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthAutoScheduleTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthAutoScheduleTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthBrowseWindowTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthBrowseWindowTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthDashboardTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthDashboardTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthImportTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthImportTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthMetricAggregatesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthMetricAggregatesTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthMetricExplorerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthMetricExplorerTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthPlatformFactsTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthPlatformFactsTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthSourcePriorityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthSourcePriorityTest.kt"
+    },
+    {
+      "name": "com.programmesport.HealthTechnicalPreviewTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HealthTechnicalPreviewTest.kt"
+    },
+    {
+      "name": "com.programmesport.HyroxProgramsTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt"
+    },
+    {
+      "name": "com.programmesport.IgnFootPreferenceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/IgnFootPreferenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.InferenceDiagnosisTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/InferenceDiagnosisTest.kt"
+    },
+    {
+      "name": "com.programmesport.InferenceMemoryPolicyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/InferenceMemoryPolicyTest.kt"
+    },
+    {
+      "name": "com.programmesport.InputSecurityTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/InputSecurityTest.kt"
+    },
+    {
+      "name": "com.programmesport.LiveSessionEditingTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/LiveSessionEditingTest.kt"
+    },
+    {
+      "name": "com.programmesport.LiveSuggestionsTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/LiveSuggestionsTest.kt"
+    },
+    {
+      "name": "com.programmesport.LocalModelBenchmarkTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/LocalModelBenchmarkTest.kt"
+    },
+    {
+      "name": "com.programmesport.LocalModelWindowTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/AssistantPromptBudgetTest.kt"
+    },
+    {
+      "name": "com.programmesport.LocalModelsTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/LocalModelsTest.kt"
+    },
+    {
+      "name": "com.programmesport.LongGpxReceptionSafetyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt"
+    },
+    {
+      "name": "com.programmesport.LongGpxTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt"
+    },
+    {
+      "name": "com.programmesport.MeasuredTraceGeometryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceGeometryTest.kt"
+    },
+    {
+      "name": "com.programmesport.MeasuredTraceTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt"
+    },
+    {
+      "name": "com.programmesport.MeasurementIntakeTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MeasurementIntakeTest.kt"
+    },
+    {
+      "name": "com.programmesport.MobilityAdmissibleBudgetTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt"
+    },
+    {
+      "name": "com.programmesport.MountainRouteLimitTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MountainRouteLimitTest.kt"
+    },
+    {
+      "name": "com.programmesport.MultisportOnDemandTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MultisportOnDemandTest.kt"
+    },
+    {
+      "name": "com.programmesport.MultisportSessionTypeTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/MultisportSessionTypeTest.kt"
+    },
+    {
+      "name": "com.programmesport.ObjectSearchTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ObjectSearchTest.kt"
+    },
+    {
+      "name": "com.programmesport.ObservationAnalyticsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ObservationAnalyticsTest.kt"
+    },
+    {
+      "name": "com.programmesport.ObservationComparisonTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ObservationComparisonTest.kt"
+    },
+    {
+      "name": "com.programmesport.OfflineAntimeridianTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OfflineAntimeridianTest.kt"
+    },
+    {
+      "name": "com.programmesport.OfflineCorridorTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OfflineCorridorTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutdoorCapacityBoundaryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorCapacityBoundaryTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutdoorJournalContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutdoorProgressTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutdoorRecordingJournalTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutdoorTimezoneTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutdoorUse49ReadTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutingFiguresTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutingFiguresTest.kt"
+    },
+    {
+      "name": "com.programmesport.OutingNotificationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt"
+    },
+    {
+      "name": "com.programmesport.PaceInputTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PaceInputTest.kt"
+    },
+    {
+      "name": "com.programmesport.PaceQuestionsTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PaceQuestionsTest.kt"
+    },
+    {
+      "name": "com.programmesport.PainFollowupTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PainFollowupTest.kt"
+    },
+    {
+      "name": "com.programmesport.PainPhrasesTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PainPhrasesTest.kt"
+    },
+    {
+      "name": "com.programmesport.PerformanceReviewTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt"
+    },
+    {
+      "name": "com.programmesport.PortableHealthBackupTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PortableHealthBackupTest.kt"
+    },
+    {
+      "name": "com.programmesport.PrescriptionPlanningTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt"
+    },
+    {
+      "name": "com.programmesport.PromptWindowDiagnosisTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/PromptWindowDiagnosisTest.kt"
+    },
+    {
+      "name": "com.programmesport.ProposalFreshnessTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ProposalFreshnessTest.kt"
+    },
+    {
+      "name": "com.programmesport.QualityReviewTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/QualityReviewTest.kt"
+    },
+    {
+      "name": "com.programmesport.RawInferenceMetricsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RawInferenceMetricsTest.kt"
+    },
+    {
+      "name": "com.programmesport.RecetteAssistantBatteryTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RecetteAssistantBatteryTest.kt"
+    },
+    {
+      "name": "com.programmesport.RecipeDurationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RecipeDurationTest.kt"
+    },
+    {
+      "name": "com.programmesport.RecordedAssistantContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RecordedAssistantContractTest.kt"
+    },
+    {
+      "name": "com.programmesport.RecordedTraceExportTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt"
+    },
+    {
+      "name": "com.programmesport.RemoteModelListingTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RemoteModelListingTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteDurationTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteDurationTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteFreshnessTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteFreshnessTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteItineraryTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteItineraryTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteMathTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteMathTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteNetworkRankTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteNetworkRankTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteTerrainTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteTerrainTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteTerrainUnknownRecipeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteTerrainUnknownRecipeTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteVariantSearchTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteVariantSearchTest.kt"
+    },
+    {
+      "name": "com.programmesport.RouteWaypointEditsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RouteWaypointEditsTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunSessionsOnDemandTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunTrainingZonesLabelTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunZoneUnitsIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunZoneUnitsIntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunningBenchmarkTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunningBenchmarkTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunningGoalFromConversationTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunningGoalFromConversationTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunningGoalToolTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunningGoalFromConversationTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunningGoalsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunningGoalsTest.kt"
+    },
+    {
+      "name": "com.programmesport.RunningProgramsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt"
+    },
+    {
+      "name": "com.programmesport.SamsungHealthMatrixTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SamsungHealthMatrixTest.kt"
+    },
+    {
+      "name": "com.programmesport.ScreenFailuresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/ScreenFailuresTest.kt"
+    },
+    {
+      "name": "com.programmesport.SecurityAudit027Test",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SecurityAudit027Test.kt"
+    },
+    {
+      "name": "com.programmesport.SessionEquipmentSelectionTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionEquipmentSelectionTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionFocusTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandBridgeTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandConversationTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandQualificationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandTest",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionOnDemandVolumeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionTest.kt"
+    },
+    {
+      "name": "com.programmesport.SessionTimeTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SessionTimeTest.kt"
+    },
+    {
+      "name": "com.programmesport.SpecificWarmupTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SpecificWarmupTest.kt"
+    },
+    {
+      "name": "com.programmesport.SpokenProposalIssuesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SpokenProposalIssuesTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportConsolidationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportIntegrationReadinessTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportJournalSnapshotTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportJournalSnapshotTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportLab46IntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerAndroidReceptionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerCivilTimePolicyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerCivilTimePolicyTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerContradictionsStructureTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictionsStructureTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerContradictoryExceptionsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerDstTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerDstTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerGoalAttributionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerHorizonPastSlotsTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerHorizonPastSlotsTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerPreferredDaysEvidenceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerPreferredDaysTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportPlannerWeeklyBudgetsTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt"
+    },
+    {
+      "name": "com.programmesport.SportReceptionLoopTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt"
+    },
+    {
+      "name": "com.programmesport.StructuredAvailabilityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/StructuredAvailabilityTest.kt"
+    },
+    {
+      "name": "com.programmesport.StructuredAvailabilityZoneTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/StructuredAvailabilityZoneTest.kt"
+    },
+    {
+      "name": "com.programmesport.SyncCoreTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SyncCoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.SyncRunsTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/SyncRunsTest.kt"
+    },
+    {
+      "name": "com.programmesport.TeachingTimerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/TeachingTimerTest.kt"
+    },
+    {
+      "name": "com.programmesport.TrainingProgramsTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/TrainingProgramsTest.kt"
+    },
+    {
+      "name": "com.programmesport.TravelModeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/TravelModeTest.kt"
+    },
+    {
+      "name": "com.programmesport.WeeklyBudgetsHostTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "engine-core",
+      "source": "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.AuthoredPose2027Test",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredPose2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.visual.AuthoredRenderLock2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.visual.ExerciseVisualsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/ExerciseVisualsTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.GuideThumbnailsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/GuideThumbnailsTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationCoverage2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.visual.IllustrationRegister2027Test",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.visual.SketchRig2027Test",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/SketchRig2027Test.kt"
+    },
+    {
+      "name": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/explorer/ExerciseExplorerTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/ExerciseGuideTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.rig3d.FaultStudyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/rig3d/FaultStudyTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.rig3d.MuscleZonesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/rig3d/MuscleZonesTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.rig3d.ReadingCourseTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/rig3d/ReadingCourseTest.kt"
+    },
+    {
+      "name": "com.programmesport.visual.rig3d.Rig3DTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "exercise-visual-2027",
+      "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/rig3d/Rig3DTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/assistant/AssistantExperienceTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/assistant/AssistantReadinessTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/assistant/AssistantResumeTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.chart.TimeGapsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/chart/TimeGapsTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.discovery.FirstUseTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/discovery/FirstUseTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.engines.DecisionExplainerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/engines/DecisionExplainerTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.engines.TrajectoryExplainerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.BackfillLedgerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.HealthBriefTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthBriefTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthConvergenceFactsTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.HealthEngineTest",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.HealthHistoryTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.HealthSyncTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.health.HealthUniverseTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.journal.ActivityOutcomesTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/ActivityOutcomesTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.journal.SportNamesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.journal.TraceDeletionReceptionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/TraceDeletionReceptionTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorConfidenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorOutingTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorPlanningBindingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPlanningBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorPlanningTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPlanningTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorReceptionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReceptionTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorReliefTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.OutingNoticeCoherenceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.outdoor.PlaceAdmissionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/PlaceAdmissionTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.pedagogy.Family12Test",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/pedagogy/Family12Test.kt"
+    },
+    {
+      "name": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/pedagogy/PedagogyTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.planning.PlanningRefusalsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.planning.WeeklyBudgetsTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.programs.BatteryJournalBindingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/programs/BatteryJournalBindingTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.programs.ProgramsHubTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/programs/ProgramsHubTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.progress.OutdoorCivilPresentationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/OutdoorCivilPresentationTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.progress.ProgressPeriodBoundaryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/ProgressPeriodBoundaryTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.progress.ProgressRhythmTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/ProgressRhythmTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/ProgressUniverseTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.search.GlobalSearchTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/search/GlobalSearchTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.search.GlobalSearchVolumeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/search/GlobalSearchVolumeTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.today.TodayComposerTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayComposerTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.today.TodayInteractionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayInteractionTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.LivePresenceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/LivePresenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.OnDemandTypedAdapterTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandTypedAdapterTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.OnDemandWordsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandWordsTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.PlanDurationConvergenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/PlanDurationConvergenceTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.SessionScoreTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionScoreTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.SessionStopTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionStopTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.SessionSwitchJourneyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.SessionSwitchRepeatedDurationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchRepeatedDurationTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.TrainingEngineTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt"
+    },
+    {
+      "name": "com.programmesport.experience.training.UnknownLoadIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "experience-2027",
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt"
+    }
+  ],
+  "cas_par_module": {
+    "app-ui": 1338,
+    "connectors": 6,
+    "content": 3,
+    "data-local": 36,
+    "domain-model": 96,
+    "engine-core": 1628,
+    "exercise-visual-2027": 71,
+    "experience-2027": 326
+  },
+  "groupes_cibles": [
+    {
+      "modules": {
+        "engine-core": [
+          "com.programmesport.CoachPlannerCoherenceTest",
+          "com.programmesport.SportConsolidationTest",
+          "com.programmesport.SportPlannerGoalAttributionTest",
+          "com.programmesport.AssessmentBatteryTypedCausesTest",
+          "com.programmesport.AssessmentBatteryTest",
+          "com.programmesport.MountainRouteLimitTest",
+          "com.programmesport.RouteVariantSearchTest",
+          "com.programmesport.OutingNotificationTest",
+          "com.programmesport.RecordedTraceExportTest",
+          "com.programmesport.RunTrainingZonesLabelTest",
+          "com.programmesport.MobilityAdmissibleBudgetTest"
+        ],
+        "connectors": [
+          "com.programmesport.RouteVariantTransportTest"
+        ],
+        "experience-2027": [
+          "com.programmesport.experience.training.OnDemandTypedAdapterTest",
+          "com.programmesport.experience.training.SessionSwitchJourneyTest",
+          "com.programmesport.experience.programs.BatteryJournalBindingTest",
+          "com.programmesport.experience.planning.PlanningRefusalsTest",
+          "com.programmesport.experience.outdoor.OutingNoticeCoherenceTest",
+          "com.programmesport.experience.training.SessionSwitchRepeatedDurationTest",
+          "com.programmesport.experience.health.BackfillLedgerTest",
+          "com.programmesport.experience.health.HealthSyncTest"
+        ],
+        "exercise-visual-2027": []
+      },
+      "cas": 216
+    },
+    {
+      "modules": {
+        "app-ui": [
+          "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+          "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+          "com.programmesport.adaptive.SessionChangeGuardTest",
+          "com.programmesport.adaptive.OnDemandJournalStartTest",
+          "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+          "com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest",
+          "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+          "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+          "com.programmesport.adaptive.LongGpxSafJourneyTest",
+          "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+          "com.programmesport.adaptive.HealthPortableRecoveryTest",
+          "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+          "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+          "com.programmesport.adaptive.SportConvergenceJourneyTest",
+          "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+          "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+          "com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest",
+          "com.programmesport.adaptive.HealthCatchUp2027JourneyTest",
+          "com.programmesport.adaptive.HealthHistoryFailureJourneyTest",
+          "com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest",
+          "com.programmesport.adaptive.HealthOpeningFactsTest",
+          "com.programmesport.adaptive.HealthBackfillHostTest",
+          "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+          "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+          "com.programmesport.adaptive.Multisport49HostTest",
+          "com.programmesport.adaptive.OfflineMapJourneyTest",
+          "com.programmesport.adaptive.VisualPreparationThreadTest",
+          "com.programmesport.adaptive.ExplorerConvergencePlatformTest"
+        ]
+      },
+      "cas": 120
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "base": "fbb0964271eee36d2635c5d10d15c922283e2f64",
+  "sha": "e662a2e234b2d43209a7c8ad73d32dd2246c4d25",
+  "fichiers": [
+    {
+      "statut": "M",
+      "chemin": ".github/workflows/codex-beta-qualification.yml"
+    },
+    {
+      "statut": "M",
+      "chemin": "HANDOFF.md"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCatchUp2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecording2027.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingBinding.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/main/kotlin/com/programmesport/adaptive/VisualPreparation.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/Multisport49HostTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/Planning2027Demo.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningGoalsTyped2027JourneyTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportConvergenceJourneyTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.json"
+    },
+    {
+      "statut": "M",
+      "chemin": "docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/contracts/L-CL-29-RECEPTION.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/33-RACCORDS-LCL29.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/34-PREPARATION-NATIVE.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/35-RECEPTION-APRES-APPUI-COMPLETE.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/35-RESULTATS-cde77a63.json"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/36-AFFINITE-MAIN-PREPARATIONS-VISUELLES.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/36-RESULTATS-9cd20bdf.json"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/37-REGRESSION-SANTE.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/37-RESULTATS-d2b9886f.json"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/38-ATTENTE-CARTE-HORS-LIGNE.md"
+    },
+    {
+      "statut": "A",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/38-RESULTATS-d486b29e.json"
+    },
+    {
+      "statut": "M",
+      "chemin": "docs/evidence/codex/beta-convergence-20261019/provenance.json"
+    },
+    {
+      "statut": "M",
+      "chemin": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "engine-core/src/main/kotlin/com/programmesport/SportJournalSnapshot.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredWorld2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/MachineKit2027.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/health/BackfillLedger.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRecording.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningGoals.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningInput.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningRefusals.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryJournalBinding.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningFixture.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt"
+    },
+    {
+      "statut": "A",
+      "chemin": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchRepeatedDurationTest.kt"
+    },
+    {
+      "statut": "M",
+      "chemin": "tools/beta-convergence/compile-qualification.py"
+    },
+    {
+      "statut": "M",
+      "chemin": "tools/beta-convergence/coverage-input.tsv"
+    },
+    {
+      "statut": "M",
+      "chemin": "tools/beta-convergence/verify-assembly.py"
+    },
+    {
+      "statut": "A",
+      "chemin": "tools/beta-convergence/verify-mobility-regression.py"
+    }
+  ]
+}
