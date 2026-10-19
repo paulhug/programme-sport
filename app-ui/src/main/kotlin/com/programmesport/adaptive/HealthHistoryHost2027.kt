@@ -89,7 +89,7 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     LaunchedEffect(data, key, from, through, resolution, refresh, retry) {
         try { read = readHealthHistory2027(data, key, from, through, resolution, zone) { read = HistoryRead.Reading(it) } }
         catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; read = HistoryRead.Refused }
+        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; read = HistoryRead.Failed }
     }
     val scene = remember(read, from, through, resolution, source, today, all) {
         val scene=HealthHistory.scene(HistoryInputs(key.metric, key.unit, HealthCatalog.spec(key.metric).shortFr,

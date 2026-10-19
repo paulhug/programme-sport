@@ -49,6 +49,8 @@ sealed interface HistoryRead {
     data class Ready(val buckets: List<HistoryBucket>) : HistoryRead
     /** Lecture abandonnée : l'archive a changé pendant la lecture (synchronisation, correction). Réessayer suffit. */
     data object Refused : HistoryRead
+    /** L-CL-28 : panne de lecture distincte du changement d’empreinte, aucune donnée effacée. */
+    data object Failed : HistoryRead
     /** Lecture refusée par la plateforme : trop de mesures à cette échelle pour une lecture entière (jamais partielle). */
     data object TooDense : HistoryRead
 }
@@ -193,6 +195,7 @@ object HealthHistory {
             is HistoryRead.Reading -> return empty("Lecture de l'archive : ${grouped(read.scanned)} enregistrements parcourus…")
             HistoryRead.Refused -> return empty("Lecture interrompue : l'archive a changé pendant la lecture (une synchronisation ou une correction). " +
                 "Rien n'est perdu ; réessayez.", retry = true)
+            HistoryRead.Failed -> return empty("Lecture impossible : l'archive locale n'a pas pu être lue. Rien n'a été effacé.", retry = true)
             HistoryRead.TooDense -> {
                 // Jamais une lecture partielle : on propose où lire en entier. Échelle plus large d'abord, sinon la dernière année.
                 val coarser = HistoryResolution.entries.firstOrNull { it.ordinal > r.ordinal }

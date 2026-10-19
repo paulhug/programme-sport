@@ -886,7 +886,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     ?.let { dao.head("test:${it.testId}")?.deleted == false } == true }) { "Les épreuves manquantes restent manquantes." }
             }
             val next = old.copy(status = status)
-            if (old.status == AssessmentBattery.Status.PARTIAL && status == AssessmentBattery.Status.IN_PROGRESS)
+            if (old.status in setOf(AssessmentBattery.Status.PARTIAL, AssessmentBattery.Status.COMPLETED) && status == AssessmentBattery.Status.IN_PROGRESS)
                 append("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt, sourceId = "battery-resume:$id")
             else appendSport("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt)
             next

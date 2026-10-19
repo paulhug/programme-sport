@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,9 +87,12 @@ internal fun Planning2027(
     budget: BudgetSection? = null,
     onEditBudget: () -> Unit = {},
     prototypeFr: String? = null,
+    openUnplacedRequest: Long = 0L,
 ) {
     var open by rememberSaveable { mutableStateOf(listOf<String>()) }
     var unplacedOpen by rememberSaveable { mutableStateOf(false) }
+    val unplacedTarget = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(openUnplacedRequest) { if (openUnplacedRequest > 0) { unplacedOpen = true; unplacedTarget.bringIntoView() } }
     Column(modifier.fillMaxWidth().testTag("planning"), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
         prototypeFr?.let {
             Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.fillMaxWidth().testTag("planning-prototype")) {
@@ -120,7 +124,7 @@ internal fun Planning2027(
             }
         }
         budget?.let { BudgetSection2027(it, onEditBudget) }
-        scene.unplaced?.let { u -> UnplacedLine2027(u, unplacedOpen) { unplacedOpen = !unplacedOpen } }
+        scene.unplaced?.let { u -> UnplacedLine2027(u, unplacedOpen, modifier = Modifier.bringIntoViewRequester(unplacedTarget)) { unplacedOpen = !unplacedOpen } }
         if (scene.suspended.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Cours suspendus")
             scene.suspended.forEach { s ->
@@ -216,8 +220,8 @@ private fun Modifier.dashedOutline(color: Color, radius: Dp) = drawBehind {
 
 /** « 1 séance non placée · Pourquoi ? », repliée ; dépliée, chaque raison. Jamais d'écart silencieux. */
 @Composable
-private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, toggle: () -> Unit) {
-    Column(Modifier.fillMaxWidth().testTag("planning-unplaced"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, modifier: Modifier = Modifier, toggle: () -> Unit) {
+    Column(modifier.fillMaxWidth().testTag("planning-unplaced"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Surface(onClick = toggle, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { stateDescription = if (open) "déplié" else "replié" }.testTag("planning-unplaced-toggle")) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

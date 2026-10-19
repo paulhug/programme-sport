@@ -55,7 +55,7 @@ SANTE-7|HealthSync.kt SyncHubScreen.kt HealthCatchUp2027.kt HealthConnectDataEnt
 SANTE-8|HealthConnectDataEntry.kt SamsungHealthDataEntry.kt|HealthBackfillV2PersistenceTest.kt|partiel|Confirmation manuelle longue reçue ; bouton de scène et mesure par année à recevoir/qualifier.
 SANTE-9|HealthConnectDataEntry.kt|HealthAutoAndroidTest.kt|partiel|Autorisation historique existante ; action dans scène rattrapage à recevoir, aucun consentement nouveau implicite.
 SANTE-10|HealthPendingImport.kt HealthBackfillHost.kt|HealthBackfillV2PersistenceTest.kt|partiel|Attentes et reprise v2 préservées ; scène explicite import partiel attendue.
-SANTE-11|HealthHistoryHost2027.kt HealthHistory.kt|HealthHistory2027JourneyTest.kt|partiel|État Failed et différenciation refus/erreur de lecture attendus de Claude puis raccord hôte.
+SANTE-11|HealthHistoryHost2027.kt HealthHistory.kt|HealthHistory2027JourneyTest.kt HealthHistoryFailureJourneyTest.kt|partiel|HistoryRead.Failed Claude reçu ; vraie exception du lecteur distinguée de la modification d’empreinte. Réessai sans effacement ; contre-épreuve SQLite fermée/Compose à exécuter.
 GUIDES-1|TrainingSession.kt ExerciseDetails.kt|ExerciseSheet2027JourneyTest.kt|partiel|Textes d'étape et matériel à vérifier selon contenu admis ; aucune retouche graphique autorisée.
 GUIDES-2|ExerciseDetails.kt ExerciseIllustration2027.kt|ExerciseIllustration2027JourneyTest.kt|partiel|Absence explicite du crawl et registre historique préservés ; phrase/lecteur vide à harmoniser avec Claude.
 GUIDES-3|ExerciseIllustration2027.kt|ExerciseIllustration2027JourneyTest.kt|partiel|Sémantique TalkBack des vignettes à recevoir et éprouver ; pas de nouveau dessin.

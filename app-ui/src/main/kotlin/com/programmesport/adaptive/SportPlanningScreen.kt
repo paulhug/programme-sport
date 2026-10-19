@@ -39,6 +39,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
     // placés après ce retour sortaient de la composition : le reçu et « Annuler la modification » étaient perdus.
     // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
+    var openUnplacedRequest by rememberSaveable { mutableLongStateOf(0L) }
     var goalKey by rememberSaveable { mutableStateOf<String?>(null) }
     var rowKey by remember { mutableStateOf<String?>(null) }
     var form by remember { mutableStateOf(false) }
@@ -154,7 +155,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         goalKey?.let { id -> PlanningGoals.sheet(id, scene, input)?.let { sheet ->
             ModalBottomSheet(onDismissRequest = { goalKey = null }) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-                    GoalSheet2027(sheet, { row -> goalKey = null; rowKey = row.key }, { goalKey = null },
+                    GoalSheet2027(sheet, { row -> goalKey = null; rowKey = row.key }, { goalKey = null; openUnplacedRequest++ },
                         { goalKey = null; openGoal(id) }, { goalKey = null; chooseGoals() })
                 }
             }
@@ -165,7 +166,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             onRestore = { write(PlanningIntent.RestoreOn(it.engagementId, it.occurrenceDay)) },
             onResume = { write(PlanningIntent.Resume(it.engagementId)) },
             modifier = Modifier.testTag("sport-planning-live"),
-            budget = BudgetWords.section(input.weeklyBudget ?: WeeklyBudget2027()), onEditBudget = ::editBudget)
+            budget = BudgetWords.section(input.weeklyBudget ?: WeeklyBudget2027()), onEditBudget = ::editBudget, openUnplacedRequest = openUnplacedRequest)
         if (budgetSaving) Text("Enregistrement ou lecture du temps disponible…", Modifier.testTag("budget-pending"))
         budgetError?.takeIf { budgetEdit == null }?.let { Text(it, Modifier.testTag("budget-error").semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
         budgetReceipt?.let { text ->

@@ -1427,13 +1427,14 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "État Failed et différenciation refus/erreur de lecture attendus de Claude puis raccord hôte.",
+      "blocage_ou_prochaine_action": "HistoryRead.Failed Claude reçu ; vraie exception du lecteur distinguée de la modification d’empreinte. Réessai sans effacement ; contre-épreuve SQLite fermée/Compose à exécuter.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt"
       ]
     },
     {

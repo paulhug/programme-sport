@@ -744,8 +744,8 @@ object HealthSync {
         return BackfillPlan(
             cursor, request, kind, treatedFrom, treatedUntilInclusive,
             remaining?.first, remaining?.second, refusalFr, phrase,
-            unreadableBefore = floor?.takeIf { edge -> cursor.horizon?.isBefore(edge) == true },
-            otherRefusal = refusalFr != null && floor == null,
+            unreadableBefore = permissionFloor?.takeIf { edge -> requestedHorizon.isBefore(edge) },
+            otherRefusal = refusalFr != null && permissionFloor == null,
         )
     }
 

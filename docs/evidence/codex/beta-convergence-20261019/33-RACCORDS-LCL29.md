@@ -22,3 +22,9 @@ CI interne du nouveau SHA : compilation app et tous tests hôtes ; contre-épreu
 ## Limites et action suivante
 
 Lire les journaux terminés du nouveau SHA, corriger les erreurs de compilation et chaque rouge démontré, puis figer le code pour qualification. Les échecs app-ui historiques ne sont ni ignorés ni présumés verts. Préparer/recevoir la qualification indépendante seulement sur l'arbre stabilisé. Source Samsung privée non fournie à la CI publique : raccord SDK à vérifier dans son canal officiel ; pas de substitut de SDK ou de clé. Aucune preuve Galaxy, décalage GPS et lenteur des tuiles restent ouverts. Aucune APK utilisateur, signature, keystore, permission, secret, dépendance, Release ou fusion Samsung/main.
+
+## Première compilation du lot et correction
+
+Run 39292146330, job 118195264100, SHA 3e765035c0f8f479f7534a00281b72335b0653a5 : compilation arrêtée après 3 min 29 sur HealthSync.kt, paramètre `floor` inexistant dans le helper, dont le nom réel est `permissionFloor`. Aucun test Kotlin/Android exécuté dans ce run ; pas de qualification attribuée. Correction de ce raccord, sans modification de politique.
+
+Réception supplémentaire L-CL-28 : HistoryRead.Failed et message Claude exact, hôte ne prétendant plus que l'archive a changé quand une lecture lève une exception ; refus pour changement d'empreinte conservé. Contre-épreuves pure et vraie base SQLite fermée/Compose écrites, à exécuter. Le lien « Voir les séances non placées » ouvre désormais la section réelle ; il ne se contente pas de fermer la feuille. Reprises d'une batterie dont le résultat supprimé avait rendu l'état partiel : date de nouvelle action manuelle conservée aussi, aucun ancien résultat ressuscité.
