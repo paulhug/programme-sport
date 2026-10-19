@@ -71,6 +71,16 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
     if (receipt != stamp()) HistoryRead.Refused else HistoryRead.Ready(result)
 }
 
+/**
+ * CV-SANTE-11 (L-CL-28) : ce qu'une exception de lecture veut dire à l'écran. [HistoryRead.Refused] reste réservé au
+ * changement d'empreinte, rendu par [readHealthHistory2027] lui-même ; une limite de vue est [HistoryRead.TooDense] ; toute
+ * autre erreur ordinaire (SQLite, E/S, état) est [HistoryRead.Failed]. Annulation et erreurs fatales ne sont jamais avalées.
+ */
+internal fun historyReadFailure(t: Throwable): HistoryRead {
+    if (t is CancellationException || ScreenFailures.fatal(t)) throw t
+    return if (healthViewLimit(t)) HistoryRead.TooDense else HistoryRead.Failed
+}
+
 @Composable
 internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds: Pair<LocalDate, LocalDate>,
     zone: ZoneId, today: LocalDate, refresh: Int, onDay: (SeriesKey, LocalDate) -> Unit, onBack: () -> Unit) {
@@ -89,7 +99,7 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     LaunchedEffect(data, key, from, through, resolution, refresh, retry) {
         try { read = readHealthHistory2027(data, key, from, through, resolution, zone) { read = HistoryRead.Reading(it) } }
         catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; read = HistoryRead.Refused }
+        catch (t: Throwable) { read = historyReadFailure(t) }
     }
     val scene = remember(read, from, through, resolution, source, today, all) {
         val scene=HealthHistory.scene(HistoryInputs(key.metric, key.unit, HealthCatalog.spec(key.metric).shortFr,

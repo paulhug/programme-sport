@@ -47,10 +47,41 @@ sealed interface HistoryRead {
     /** Lecture en cours : enregistrements parcourus (la plateforme ne connaît pas le total à l'avance). */
     data class Reading(val scanned: Long) : HistoryRead
     data class Ready(val buckets: List<HistoryBucket>) : HistoryRead
-    /** Lecture abandonnée : l'archive a changé pendant la lecture (synchronisation, correction). Réessayer suffit. */
+    /**
+     * Lecture abandonnée : l'empreinte de l'archive a changé pendant la lecture (synchronisation, correction). Réessayer
+     * suffit. Réservé à ce changement d'empreinte (CV-SANTE-11, L-CL-28) : une erreur de lecture ou de stockage est [Failed].
+     */
     data object Refused : HistoryRead
     /** Lecture refusée par la plateforme : trop de mesures à cette échelle pour une lecture entière (jamais partielle). */
     data object TooDense : HistoryRead
+    /**
+     * Lecture impossible : erreur réelle de lecture ou de stockage local (CV-SANTE-11, L-CL-28). L'archive n'est pas
+     * modifiée par cet échec ; réessayer. Ce n'est ni « l'archive a changé », ni une absence de mesure.
+     */
+    data object Failed : HistoryRead
+}
+
+/**
+ * Ce que le rattrapage v2 d'un canal a réellement couvert pour une source (CV-SANTE-5, L-CL-28) : les plages confirmées
+ * de `BackfillLedger.ranges` (disjointes, bornes incluses, déjà bornées à hier) et la limite d'historique de Health
+ * Connect. Une source sans couverture connue (fichier, ancienne archive) n'en a pas : ses vides restent « aucune mesure
+ * de cette source ».
+ */
+data class SourceCoverage(
+    val channel: BackfillChannel,
+    val covered: List<Pair<LocalDate, LocalDate>>,
+    /** Avant ce jour, Health Connect ne lit pas sans l'autorisation d'historique ; null : pas de limite connue. */
+    val unreadableBefore: LocalDate? = null,
+)
+
+/** Ce qu'est une période sans mesure. */
+enum class GapKind {
+    /** Lue entièrement et conservée : l'absence de mesure est documentée. */
+    COVERED_EMPTY,
+    /** Pas encore relue (en tout ou partie) : ni zéro, ni absence. */
+    UNREAD,
+    /** Avant la limite d'historique de Health Connect, sans l'autorisation. */
+    NOT_AUTHORIZED,
 }
 
 data class HistoryInputs(
@@ -65,6 +96,8 @@ data class HistoryInputs(
     val source: String? = null,
     val today: LocalDate,
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** Couverture du rattrapage par source (`SeriesKey.sourceKey`) ; vide : non fournie (aucune affirmation de couverture). */
+    val coverage: Map<String, SourceCoverage> = emptyMap(),
 )
 
 data class ResolutionChoice(val resolution: HistoryResolution, val enabled: Boolean, val recommended: Boolean, val whyNotFr: String?,
@@ -95,6 +128,8 @@ data class HistoryColumn(
     val partialFr: String? = null,
     /** Écart avec la période précédente qui a des mesures, sans précision inventée ; null sans base de comparaison. */
     val compareFr: String? = null,
+    /** Sans mesure : relue (absence documentée), pas encore relue, ou non lisible ; null : mesures, ou couverture inconnue. */
+    val gap: GapKind? = null,
 )
 
 data class HistoryScene(
@@ -117,6 +152,8 @@ data class HistoryScene(
     val fallback: Crumb? = null,
     /** Libellé du bouton de [fallback] (« Voir par année », « Ouvrir 2026 »). */
     val fallbackFr: String? = null,
+    /** Canal dont une période montrée reste à relire : « Lire les périodes restantes » ouvre son écran. Null : rien à relire. */
+    val catchUp: BackfillChannel? = null,
 )
 
 object HealthHistory {
@@ -193,6 +230,8 @@ object HealthHistory {
             is HistoryRead.Reading -> return empty("Lecture de l'archive : ${grouped(read.scanned)} enregistrements parcourus…")
             HistoryRead.Refused -> return empty("Lecture interrompue : l'archive a changé pendant la lecture (une synchronisation ou une correction). " +
                 "Rien n'est perdu ; réessayez.", retry = true)
+            HistoryRead.Failed -> return empty("Lecture impossible : l'archive locale n'a pas pu être lue. Elle n'a pas été modifiée ; " +
+                "rien n'est effacé. Réessayez.", retry = true)
             HistoryRead.TooDense -> {
                 // Jamais une lecture partielle : on propose où lire en entier. Échelle plus large d'abord, sinon la dernière année.
                 val coarser = HistoryResolution.entries.firstOrNull { it.ordinal > r.ordinal }
@@ -205,11 +244,23 @@ object HealthHistory {
             }
             is HistoryRead.Ready -> read.buckets.filter { it.series.metric == input.metric && it.series.unit == input.unit }
         }
-        if (buckets.isEmpty()) return empty("Aucune mesure de cette donnée sur la période. Ce n'est pas une valeur nulle : rien n'a été reçu.")
+        if (buckets.isEmpty()) {
+            // Sans mesure, ce que la couverture démontre d'abord : relue sans mesure, ou pas encore relue.
+            val gaps = input.coverage.values.map { it to gapOf(it, input.from, input.through, input.today) }
+            val unread = gaps.firstOrNull { it.second == GapKind.UNREAD }?.first
+            val status = when {
+                gaps.isEmpty() -> "Aucune mesure de cette donnée sur la période. Ce n'est pas une valeur nulle : rien n'a été reçu."
+                unread != null -> "Aucune mesure reçue pour l'instant : cette période n'est pas encore entièrement relue depuis ${HealthChannels.channelFr(unread.channel)}. Ce n'est ni un zéro ni une absence."
+                gaps.all { it.second == GapKind.NOT_AUTHORIZED } -> "Cette période n'est pas lisible sans l'autorisation d'historique Health Connect. Ce n'est ni un zéro ni une absence."
+                else -> "Période relue entièrement depuis ${gaps.filter { it.second == GapKind.COVERED_EMPTY }.joinToString(" et ") { HealthChannels.channelFr(it.first.channel) }} : aucune mesure de cette donnée. Absence documentée, pas un zéro."
+            }
+            return empty(status).copy(catchUp = unread?.channel)
+        }
         val bySource = buckets.groupBy { it.series.sourceKey }
         val chosen = input.source?.takeIf { it in bySource } ?: bySource.maxBy { (_, list) -> list.sumOf { it.count } }.key
         val sources = bySource.map { (key, list) -> SourceChip(key, list.first().sourceFr, list.sumOf { it.count }, key == chosen) }.sortedByDescending { it.count }
         val mine = bySource.getValue(chosen).associateBy { start(it.from, r) }
+        val known = input.coverage[chosen]
 
         // Valeur affichée d'une case : moyenne des mesures, ou moyenne journalière des totaux vérifiés.
         fun mean(b: HistoryBucket): BigDecimal? = when {
@@ -253,7 +304,11 @@ object HealthHistory {
             val periodEnd = minOf(next(d, r).minusDays(1), input.through)
             val from = maxOf(d, input.from)
             val m = b?.let(::mean)
+            val gap = if (b == null) known?.let { gapOf(it, from, periodEnd, input.today) } else null
             val detail = when {
+                gap == GapKind.UNREAD -> "${label(d, r, true)} : pas encore relu depuis ${HealthChannels.channelFr(known!!.channel)} — ni zéro ni absence"
+                gap == GapKind.NOT_AUTHORIZED -> "${label(d, r, true)} : non lisible sans l'autorisation d'historique Health Connect"
+                gap == GapKind.COVERED_EMPTY -> "${label(d, r, true)} : relu entièrement, aucune mesure reçue (absence documentée)"
                 b == null -> "${label(d, r, true)} : aucune mesure de cette source"
                 interval && m == null -> "${label(d, r, true)} : ${grouped(b.count)} intervalles reçus ; total non vérifié à cette échelle — ouvrez la période pour les totaux journaliers"
                 interval -> "${label(d, r, true)} : ${fmt(m!!, true)} par jour en moyenne sur ${b.verifiedDays} jour${if (b.verifiedDays!! > 1) "s" else ""} vérifiés, total ${fmt(b.verifiedTotal!!)}"
@@ -276,12 +331,18 @@ object HealthHistory {
                 low = if (b == null || interval) null else y(b.min),
                 high = if (b == null) null else if (interval) m?.let(::y) else y(b.max),
                 mid = m?.let(::y), count = b?.count ?: 0, detailFr = detail + (partial?.let { " (période incomplète : $it)" } ?: ""),
-                drill = drill.takeIf { b != null }, partialFr = partial, compareFr = b?.let { compare(it, m, d) })
+                drill = drill.takeIf { b != null }, partialFr = partial, compareFr = b?.let { compare(it, m, d) }, gap = gap)
             d = next(d, r); i++
         }
         val withData = columns.count { it.count > 0 }
         val count = mine.values.sumOf { it.count }
-        val coverage = "Mesures sur $withData ${if (withData > 1) r.pluralFr else r.unitFr} des $total de la période · ${grouped(count)} mesure${if (count > 1) "s" else ""}" +
+        fun n(k: GapKind) = columns.count { it.gap == k }
+        fun periodsFr(x: Int) = "$x ${if (x > 1) r.pluralFr else r.unitFr}"
+        val coverage = "Mesures sur $withData ${if (withData > 1) r.pluralFr else r.unitFr} des $total de la période" +
+            (n(GapKind.UNREAD).takeIf { it > 0 }?.let { " · ${periodsFr(it)} pas encore relu${if (r == HistoryResolution.YEAR) "e" else ""}${if (it > 1) "s" else ""}" } ?: "") +
+            (n(GapKind.COVERED_EMPTY).takeIf { it > 0 }?.let { " · ${periodsFr(it)} relu${if (r == HistoryResolution.YEAR) "e" else ""}${if (it > 1) "s" else ""} sans mesure" } ?: "") +
+            (n(GapKind.NOT_AUTHORIZED).takeIf { it > 0 }?.let { " · ${periodsFr(it)} non lisible${if (it > 1) "s" else ""}" } ?: "") +
+            " · ${grouped(count)} mesure${if (count > 1) "s" else ""}" +
             (if (sources.size > 1) " · ${sources.size} sources, montrées séparément" else "")
         val means = mine.values.mapNotNull { b -> mean(b)?.let { b to it } }
         val summary = if (means.size < 2) null else {
@@ -292,7 +353,26 @@ object HealthHistory {
                 "la ${spec.higherWordFr} : ${fmt(highV, true)} (${label(highB.from, r, true)}). Dernière mesure : ${fmt(latest.latest)} le ${DAY.format(latest.latestAt.atZone(input.zone).toLocalDate())}."
         }
         return HistoryScene(spec.shortFr, resolutions, crumbs, sources, columns, axis?.ticks.orEmpty(), legend, null, false, coverage, summary,
-            listOfNotNull("${spec.shortFr}, ${sources.first { it.selected }.labelFr}, par ${r.unitFr}", coverage, summary).joinToString(". "))
+            listOfNotNull("${spec.shortFr}, ${sources.first { it.selected }.labelFr}, par ${r.unitFr}", coverage, summary).joinToString(". "),
+            catchUp = known?.channel?.takeIf { n(GapKind.UNREAD) > 0 })
+    }
+
+    /**
+     * Ce qu'est une période sans mesure pour une couverture : aujourd'hui (relu à chaque ouverture) n'est jamais compté
+     * couvert. Entièrement dans des plages confirmées → [GapKind.COVERED_EMPTY] ; entièrement avant la limite
+     * d'historique → [GapKind.NOT_AUTHORIZED] ; sinon (même en partie) → [GapKind.UNREAD].
+     */
+    fun gapOf(c: SourceCoverage, from: LocalDate, through: LocalDate, today: LocalDate): GapKind {
+        val end = minOf(through, today.minusDays(1))
+        if (end < from) return GapKind.UNREAD
+        c.unreadableBefore?.let { floor -> if (end < floor) return GapKind.NOT_AUTHORIZED }
+        var edge = from
+        for ((a, b) in c.covered.sortedBy { it.first }) {
+            if (a > edge) break
+            if (b >= edge) edge = b.plusDays(1)
+            if (edge > end) return GapKind.COVERED_EMPTY
+        }
+        return GapKind.UNREAD
     }
 
     private fun grouped(n: Long): String = if (n < 10_000) n.toString() else n.toString().reversed().chunked(3).joinToString(" ").reversed()

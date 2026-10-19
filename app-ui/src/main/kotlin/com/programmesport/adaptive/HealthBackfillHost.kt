@@ -71,6 +71,17 @@ internal suspend fun HealthDataStore.prepareBackfill(channel: BackfillChannel, h
     HealthBackfillSlice(plan.copy(cursor = persisted), plan.request?.from, plan.request?.untilExclusive)
 }
 
+/**
+ * L-CL-28 : le plan v2 d'une sélection pour l'affichage, sans écrire le registre (ni horizon, ni marque, ni migration).
+ * Même calcul que [prepareBackfill] avec `launch = false`, phase HISTORY (la prochaine période ancienne).
+ */
+internal suspend fun HealthDataStore.peekBackfillPlan(channel: BackfillChannel, horizon: LocalDate, zone: ZoneId,
+    anchor: Instant?, archiveLastDay: LocalDate?, historyAuthorized: Boolean, permissionFloor: LocalDate?, selection: String,
+    now: Instant = Instant.now()): BackfillPlan = withContext(Dispatchers.IO) {
+    HealthSync.planBackfill(now.atZone(zone).toLocalDate(), anchor, archiveLastDay, zone, cursor(channel, selection), horizon,
+        historyAuthorized, permissionFloor, BackfillPhase.HISTORY)
+}
+
 /** Ancienne API bornée : conservée pour les callers historiques ; les imports réels utilisent le reçu ci-dessous. */
 internal suspend fun HealthDataStore.confirmBackfill(channel: BackfillChannel, from: LocalDate, untilExclusive: LocalDate, selection: String) = withContext(Dispatchers.IO) {
     updateCursor(channel, selection) { HealthSync.confirmBackfillPending(it, from, untilExclusive) }

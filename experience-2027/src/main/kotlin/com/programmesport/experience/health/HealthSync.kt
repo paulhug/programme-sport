@@ -122,6 +122,16 @@ object HealthSync {
     fun inSentence(title: String): String =
         if (title.length > 1 && title[0].isUpperCase() && title[1].isLowerCase()) title.replaceFirstChar { it.lowercase(Locale.FRANCE) } else title
 
+    /**
+     * La garantie, dite vraie pour tous les canaux (CV-SANTE-4, L-CL-28) : les archives Samsung Health direct et Health
+     * Connect conservent seules à l'ouverture ce que vous avez autorisé (PROJECT-LAWS). Avant : « Aucun import n’est
+     * confirmé à votre place : chaque lecture passe par un aperçu. »
+     */
+    const val GUARANTEE_FR = "Rien n’entre dans votre journal sans votre accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
+        "autorisée pour une sélection précise. Une lecture incomplète attend toujours votre vérification."
+    /** Ces lectures automatiques Health Connect (aperçu du journal sportif) attendent toujours l'aperçu : c'est leur fait, pas une règle générale. */
+    const val CONFIRM_FR = "demandée à chaque aperçu de ces lectures"
+
     /** Au-delà, une lecture automatique réussie est trop ancienne pour que la catégorie retirée en cache l'âge. */
     const val STALE_AFTER_MS = 36L * 3_600_000
 
@@ -243,7 +253,7 @@ object HealthSync {
                 stage == SyncStage.READING -> "en préparation"
                 else -> "rien en attente"
             }, if (waiting) SyncStepState.DONE else if (stage == SyncStage.READING) SyncStepState.WAITING else SyncStepState.WAITING),
-            SyncStep("confirm", "Votre confirmation", "toujours demandée, jamais automatique", if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
+            SyncStep("confirm", "Votre confirmation", CONFIRM_FR, if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
             SyncStep("journal", "Journal", journalFact(f, waiting, lastOk), journalState(f, waiting)),
         )
         val facts = buildList {
@@ -274,7 +284,7 @@ object HealthSync {
             SyncStage.STALE -> SyncAction.READ_NOW to "Relire maintenant"
         }
         val never = listOf(
-            "Aucun import n’est confirmé à votre place : chaque lecture passe par un aperçu.",
+            GUARANTEE_FR,
             "Une mesure absente n’est jamais un zéro, et une absence ne vaut pas suppression.",
             "Une correction faite à la source arrive comme une révision datée ; vos propres choix (exclure une mesure, préférer une source) la suivent.",
             "Rien n’est envoyé à un serveur, à une IA ni à un annonceur.",

@@ -53,12 +53,15 @@ class HealthSyncTest {
         assertEquals(SyncStage.AWAITING_YOU, s.stage)
         assertEquals("12 éléments attendent votre confirmation.", s.headlineFr)
         assertEquals(SyncStepState.CURRENT, s.steps.single { it.key == "confirm" }.state)
-        assertEquals("toujours demandée, jamais automatique", s.steps.single { it.key == "confirm" }.factFr)
+        // L-CL-28 : vrai pour ces lectures (aperçu), sans promettre « jamais automatique » pour les archives.
+        assertEquals("demandée à chaque aperçu de ces lectures", s.steps.single { it.key == "confirm" }.factFr)
+        assertFalse(s.steps.joinToString { it.factFr }.contains("jamais automatique"))
         assertEquals(SyncStepState.WAITING, s.steps.single { it.key == "journal" }.state)
         assertEquals("en attente", s.steps.single { it.key == "journal" }.state.wordFr())
         assertFalse(s.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
         assertEquals(SyncAction.REVIEW, s.primary)
-        assertTrue(s.neverFr.first().startsWith("Aucun import n’est confirmé à votre place"))
+        assertTrue(s.neverFr.first().startsWith("Rien n’entre dans votre journal sans votre accord"))
+        assertTrue(s.neverFr.first().contains("synchronisation à l’ouverture autorisée"))
         assertEquals("Un aperçu attend votre confirmation.", HealthSync.scene(facts(manual = true)).headlineFr)
     }
 
