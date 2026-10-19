@@ -30,7 +30,7 @@ class SessionSwitchTest {
         assertEquals(1, s.questionIndex)
         assertNull(s.crumbFr)
         assertEquals("Fermer", s.backFr)
-        assertEquals("Garder Haut du corps — force", s.keepFr)
+        assertEquals("Garder « Haut du corps — force »", s.keepFr)
         // Indisponible : visible, désactivé, avec sa raison.
         assertEquals(SwitchTile("swim", "Natation", "Aucun lieu de baignade connu", false, false), s.tiles.last())
 

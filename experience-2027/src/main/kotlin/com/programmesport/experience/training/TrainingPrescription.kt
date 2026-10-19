@@ -137,6 +137,21 @@ object Prescriptions {
     }
 
     /**
+     * Une charge que rien ne détermine encore (CV-SEANCE-8) : « Charge à choisir sur place (Paire d'haltères) », avec le
+     * nom du matériel du catalogue, jamais son identifiant ni « inconnue ». Aucun kilo n'est inventé ; la saisie reste
+     * exigée avant validation. Une charge connue garde [loadFr].
+     */
+    fun loadFr(load: Load, equipmentFr: String?): String =
+        if (load.kg == null && load.kind !in NO_NUMBER) "Charge à choisir sur place" + (equipmentFr?.trim()?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: "")
+        else loadFr(load)
+
+    /** En grand : « À choisir », puis « sur place · notez la charge utilisée ». */
+    fun loadParts(load: Load, equipmentFr: String?): Pair<String, String?> =
+        if (load.kg == null && load.kind !in NO_NUMBER) "À choisir" to "sur place · notez la charge utilisée" else loadParts(load)
+
+    private val NO_NUMBER = setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)
+
+    /**
      * La charge en deux temps, pour un affichage en grand : le chiffre, puis sa convention.
      * « 57,5 kg » + « au total, barre comprise » ; le poids du corps n'a pas de chiffre.
      */

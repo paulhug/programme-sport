@@ -109,7 +109,7 @@ class SessionSwitch2027JourneyTest {
         compose.onNodeWithTag("switch-tile-run").performClick()
         compose.onNodeWithTag("switch-crumb").assertTextEquals("Course à pied · Footing facile")
         compose.onNodeWithTag("switch-question").assertTextEquals("Combien de temps avez-vous ?")
-        compose.onNodeWithTag("switch-keep").assertTextEquals("Garder Haut du corps — force").performClick()
+        compose.onNodeWithTag("switch-keep").assertTextEquals("Garder « Haut du corps — force »").performClick()
         assertEquals(1, kept)
     }
 

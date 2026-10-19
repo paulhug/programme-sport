@@ -23,6 +23,17 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.programmesport.experience.training.OnDemandLines2027
+import com.programmesport.experience.training.RefusalAction2027
+import com.programmesport.experience.training.RefusalScene2027
+import com.programmesport.experience.training.SessionSwitch
+import com.programmesport.experience.training.SwitchConfirmScene
+import com.programmesport.experience.training.SwitchOnSiteScene
 import com.programmesport.experience.training.SwitchProposal
 import com.programmesport.experience.training.SwitchScene
 import com.programmesport.experience.training.SwitchStep
@@ -33,6 +44,11 @@ import com.programmesport.experience.training.SwitchTile
  * avance ; le fil (« Musculation · Full Body · 45 min ») dit ce qui est déjà choisi ; la séance prévue reste à un
  * toucher (« Garder … ») à chaque étape. Présentation pure de `SessionSwitch` : l'hôte garde les réponses, demande la
  * proposition au moteur et lance la séance.
+ *
+ * Étendu (CV-SEANCE-3, 4, 7, 8) : pratique, confirmation ponctuelle (case jamais cochée d'office pour la natation),
+ * matériel (« Choisir sur place »), « Autre durée », refus prévisible avec ses actions, proposition unique avec
+ * « À savoir », « Voir la séance complète » et « Commencer ». Les nouveaux gestes ont des valeurs par défaut : un hôte
+ * qui ne les raccorde pas encore garde l'ancien parcours.
  */
 @Composable
 internal fun SessionSwitch2027(
@@ -43,6 +59,12 @@ internal fun SessionSwitch2027(
     onDetail: () -> Unit,
     onKeep: () -> Unit,
     modifier: Modifier = Modifier,
+    onConfirm: (Boolean) -> Unit = {},
+    onContinue: () -> Unit = {},
+    onToggleOnSite: (String) -> Unit = {},
+    onOtherMinutes: (Int) -> Unit = {},
+    onRefusalAction: (RefusalAction2027) -> Unit = {},
+    onElsewhere: () -> Unit = {},
 ) {
     val motion = rememberForegroundMotion()
     Column(modifier.fillMaxWidth().testTag("switch"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -57,15 +79,26 @@ internal fun SessionSwitch2027(
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(scene.questionFr, Modifier.semantics { heading() }.testTag("switch-question"), style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold)
+            if (scene.step == SwitchStep.SPORT) Text(scene.promiseFr, Modifier.testTag("switch-promise"),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // Avancer entre par la droite, revenir par la gauche ; mouvement réduit : rien ne glisse.
         AnimatedContent(scene, transitionSpec = { depthTransition(motion, if (targetState.step.ordinal >= initialState.step.ordinal) 1 else -1) },
             contentKey = { it.step to (it.proposal?.javaClass) }, label = "switch-step") { s ->
             when (s.step) {
                 SwitchStep.SPORT -> TileGrid(s.tiles, if (largeText()) 1 else 2, onTile)
-                SwitchStep.TYPE -> TileGrid(s.tiles, 1, onTile)
-                SwitchStep.DURATION -> DurationTiles(s.tiles, onTile)
-                SwitchStep.PROPOSAL -> ProposalPane(s.proposal, onStart, onDetail, onBack)
+                SwitchStep.PRACTICE, SwitchStep.TYPE -> TileGrid(s.tiles, 1, onTile)
+                SwitchStep.CONFIRM -> s.confirm?.let { ConfirmPane(it, onConfirm, onContinue, onElsewhere) }
+                SwitchStep.DURATION -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DurationTiles(s.tiles, onTile)
+                    s.otherMinutes?.let { OtherDuration(it, onOtherMinutes) }
+                }
+                SwitchStep.EQUIPMENT -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TileGrid(s.tiles, 1, onTile)
+                    s.onSite?.let { OnSitePane(it, onToggleOnSite, onContinue) }
+                }
+                SwitchStep.REFUSED -> s.refusal?.let { RefusalPane(it, onRefusalAction) }
+                SwitchStep.PROPOSAL -> ProposalPane(s.proposal, onStart, onDetail, onBack, onRefusalAction)
             }
         }
         scene.keepFr?.let {
@@ -139,7 +172,7 @@ private fun DurationTile(t: SwitchTile, modifier: Modifier, onTile: (String) -> 
 }
 
 @Composable
-private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -> Unit, onBack: () -> Unit) {
+private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -> Unit, onBack: () -> Unit, onRefusalAction: (RefusalAction2027) -> Unit) {
     when (p) {
         is SwitchProposal.Ready -> Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
             modifier = Modifier.fillMaxWidth().testTag("switch-proposal")) {
@@ -158,11 +191,14 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
                 if (p.highlightsFr.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     p.highlightsFr.forEach { Text("· $it", style = MaterialTheme.typography.bodyMedium) }
                 }
+                p.gapFr?.takeIf { g -> p.know?.linesFr?.contains(g) != true }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("switch-gap")) }
+                p.know?.takeIf { it.linesFr.isNotEmpty() || it.engineFr.isNotEmpty() }?.let { KnowBlock(it) }
                 p.whyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-start")) { Text("Commencer") }
-                OutlinedButton(onDetail, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-detail")) { Text("Voir le détail") }
+                OutlinedButton(onDetail, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-detail")) { Text(SessionSwitch.SEE_FULL_FR) }
+                Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-start")) { Text(SessionSwitch.START_FR) }
             }
         }
+        is SwitchProposal.Refused -> RefusalPane(p.scene, onRefusalAction)
         is SwitchProposal.None -> Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-none"),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(p.reasonFr, style = MaterialTheme.typography.bodyLarge)
@@ -171,3 +207,82 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
         SwitchProposal.Preparing, null -> Reading2027("Le moteur compose une séance avec vos choix…", tag = "switch-preparing")
     }
 }
+
+/** « À savoir » : trois lignes au plus, puis, en petit, les mots du moteur non reconnus. */
+@Composable
+private fun KnowBlock(k: OnDemandLines2027) {
+    Column(Modifier.fillMaxWidth().testTag("switch-know"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(k.titleFr, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        k.linesFr.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        k.engineFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** La case de confirmation ponctuelle : toute la ligne se touche (48 dp), « Continuer » attend la case cochée. */
+@Composable
+private fun ConfirmPane(c: SwitchConfirmScene, onConfirm: (Boolean) -> Unit, onContinue: () -> Unit, onElsewhere: () -> Unit) {
+    Column(Modifier.fillMaxWidth().testTag("switch-confirm"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(c.checked, role = Role.Checkbox) { onConfirm(it) }.testTag("switch-confirm-box"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Checkbox(c.checked, null)
+            Text(c.labelFr, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        }
+        c.requiredFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-confirm-required")) }
+        Text("Pour cette séance seulement : votre profil ne change pas.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onContinue, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-continue"), enabled = c.continueEnabled) { Text("Continuer") }
+        c.elsewhereFr?.let { TextButton(onElsewhere, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-elsewhere")) { Text(it) } }
+    }
+}
+
+/** « Choisir sur place » : une case par matériel, puis « Continuer ». */
+@Composable
+private fun OnSitePane(o: SwitchOnSiteScene, onToggle: (String) -> Unit, onContinue: () -> Unit) {
+    Column(Modifier.fillMaxWidth().testTag("switch-onsite"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(o.introFr, style = MaterialTheme.typography.bodyMedium)
+        o.items.forEach { t ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(t.selected, enabled = t.enabled, role = Role.Checkbox) { onToggle(t.id) }
+                .testTag("switch-onsite-${t.id}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Checkbox(t.selected, null, enabled = t.enabled)
+                Column(Modifier.weight(1f)) {
+                    Text(t.titleFr, style = MaterialTheme.typography.bodyLarge)
+                    t.detailFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+        }
+        Button(onContinue, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-continue")) { Text("Continuer") }
+    }
+}
+
+/** « Autre durée » : de 5 en 5 min, dans les bornes du moteur. */
+@Composable
+private fun OtherDuration(range: IntRange, onMinutes: (Int) -> Unit) {
+    var m by remember(range) { mutableIntStateOf(((range.first + range.last) / 2 / 5 * 5).coerceIn(range)) }
+    Column(Modifier.fillMaxWidth().testTag("switch-other"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton({ m = (m - 5).coerceIn(range) }, Modifier.size(56.dp).testTag("switch-other-less"), enabled = m - 5 >= range.first,
+                contentPadding = PaddingValues(0.dp)) { Text("−") }
+            Text(SessionSwitch.minutesFr(m), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-other-value"), textAlign = TextAlign.Center)
+            OutlinedButton({ m = (m + 5).coerceIn(range) }, Modifier.size(56.dp).testTag("switch-other-more"), enabled = m + 5 <= range.last,
+                contentPadding = PaddingValues(0.dp)) { Text("+") }
+        }
+        Button({ onMinutes(m) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-other-ok")) { Text("Choisir ${SessionSwitch.minutesFr(m)}") }
+    }
+}
+
+/** « Pas de séance guidée pour l'instant » : une phrase par refus connu, ses actions, puis les mots du moteur en petit. */
+@Composable
+private fun RefusalPane(r: RefusalScene2027, onAction: (RefusalAction2027) -> Unit) {
+    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-refusal"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(r.titleFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        r.linesFr.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        r.actions.forEachIndexed { i, a ->
+            val m = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-refusal-action-${a.action.name}")
+            if (i == 0) Button({ onAction(a) }, m) { Text(a.labelFr) } else OutlinedButton({ onAction(a) }, m) { Text(a.labelFr) }
+        }
+        r.engineFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
