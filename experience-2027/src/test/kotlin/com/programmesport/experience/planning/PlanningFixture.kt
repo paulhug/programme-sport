@@ -53,6 +53,27 @@ object PlanningFixture {
         horizonDays = 14,
     )
 
+    /*
+     * §A.7 — les objectifs que `Coach.focusedGoals` rendrait : deux dans le programme « Prépa printemps » (ordre choisi :
+     * 10 km puis tractions), un hors programme que le moteur n'a pas pu servir (UNSERVED). Une seconde séance proposée
+     * lundi 26 sert les tractions.
+     */
+    val program = PlanningProgram2027("p-printemps", "Prépa printemps", goalOrder = listOf("g-10k", "g-pull"))
+    val goals = listOf(
+        PlanningGoal2027("g-endurance", "Endurance générale"),
+        PlanningGoal2027("g-pull", "Tractions : 10 répétitions", "p-printemps"),
+        PlanningGoal2027("g-10k", "10 km en 50 min", "p-printemps"),
+    )
+    val strength = ProposedSession2027(FreeSlot2027(day(date(10, 26)), 17 * 60, 60),
+        SessionProposal2027("Force haut du corps", 45, "Musculation", "strength", "plan-force", goalsServed = listOf("g-pull")),
+        "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de vos engagements.")
+    val withGoals = input.copy(
+        proposals = listOf(run.copy(proposal = run.proposal.copy(goalsServed = listOf("g-10k"))), strength),
+        goals = goals,
+        programs = listOf(program),
+        goalSelection = GoalSelection2027.ALL_ACTIVE,
+    )
+
     private var n = 0
     val ids: () -> String = { "id-${++n}" }
 }

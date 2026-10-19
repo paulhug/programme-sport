@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -47,7 +49,8 @@ import java.time.ZoneId
  * Planning sportif vivant 2027 (décisions docs/contracts/PLANNING-GUIDANCE-EXPERIENCE-20261018.md §A) : l'agenda des
  * quatorze jours, les trois natures (Prévu : contour ; Proposé : contour pointillé ; Fait : fond plein et coche), la
  * raison de chaque créneau, les écarts dits, la feuille d'un cours, la feuille d'ajout, le reçu (D6) et la section
- * compacte « Cette semaine » d'Entraînement. Présentation pure de `PlanningAgenda` / `PlanningForm` : les écritures
+ * compacte « Cette semaine » d'Entraînement ; §A.7 : la ligne « Utile à : … » d'une séance proposée, la bande « Pour vos
+ * objectifs » (par programme) et la feuille d'un objectif. Présentation pure de `PlanningAgenda` / `PlanningForm` : les écritures
  * sont des `PlanningIntent` que l'hôte traduit (Codex : journal + `SportPlanner.plan`). [Planning2027Prototype] les
  * applique en mémoire et le dit à l'écran ; l'écran final ne porte pas ce bandeau.
  */
@@ -72,7 +75,9 @@ private object PlanningIcons {
 /**
  * L'agenda : « Ajouter un cours ou une activité » en tête, puis les jours, la ligne repliée des séances non placées et
  * les cours suspendus. [prototypeFr] (prototype seulement) dit ce qui n'est pas encore raccordé. [openDone] nul : une
- * ligne « Fait » ne s'ouvre pas.
+ * ligne « Fait » ne s'ouvre pas. §A.7 : « Pour vos objectifs » entre les jours et les séances non placées ([onGoal]
+ * ouvre la feuille d'un objectif, [onChooseGoals] le choix des objectifs du Coach) ; chaque nouvelle valeur de
+ * [revealUnplaced] déplie les séances non placées et les amène à l'écran (« Voir les séances non placées »).
  */
 @Composable
 internal fun Planning2027(
@@ -84,9 +89,20 @@ internal fun Planning2027(
     modifier: Modifier = Modifier,
     openDone: ((DoneRow) -> Unit)? = null,
     prototypeFr: String? = null,
+    onGoal: (GoalLine) -> Unit = {},
+    onChooseGoals: () -> Unit = {},
+    revealUnplaced: Int = 0,
 ) {
     var open by rememberSaveable { mutableStateOf(listOf<String>()) }
     var unplacedOpen by rememberSaveable { mutableStateOf(false) }
+    val unplacedView = remember { BringIntoViewRequester() }
+    LaunchedEffect(revealUnplaced) {
+        if (revealUnplaced > 0) {
+            unplacedOpen = true
+            withFrameNanos { }
+            unplacedView.bringIntoView()
+        }
+    }
     Column(modifier.fillMaxWidth().testTag("planning"), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
         prototypeFr?.let {
             Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.fillMaxWidth().testTag("planning-prototype")) {
@@ -117,7 +133,8 @@ internal fun Planning2027(
                 }
             }
         }
-        scene.unplaced?.let { u -> UnplacedLine2027(u, unplacedOpen) { unplacedOpen = !unplacedOpen } }
+        scene.goals?.let { GoalsBand2027(it, onGoal, onChooseGoals) }
+        scene.unplaced?.let { u -> UnplacedLine2027(u, unplacedOpen, Modifier.bringIntoViewRequester(unplacedView)) { unplacedOpen = !unplacedOpen } }
         if (scene.suspended.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Cours suspendus")
             scene.suspended.forEach { s ->
@@ -181,6 +198,9 @@ internal fun PlanningRow2027(
             Text(nature, style = MaterialTheme.typography.bodySmall, color = if (row is ProposedRow) c.primary else quiet,
                 modifier = Modifier.testTag("planning-nature-${row.key}"))
         }
+        if (!compact && row is ProposedRow) row.servesFr?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, modifier = Modifier.testTag("planning-serves-${row.key}"))
+        }
         if (!compact && row is PlannedRow) row.zoneFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
         if (!compact && row is PlannedRow) row.restoreFr?.let {
             TextButton(onRestore, Modifier.heightIn(min = 48.dp).testTag("planning-restore-${row.key}"), contentPadding = PaddingValues(horizontal = 0.dp)) {
@@ -206,8 +226,8 @@ private fun Modifier.dashedOutline(color: Color, radius: Dp) = drawBehind {
 
 /** « 1 séance non placée · Pourquoi ? », repliée ; dépliée, chaque raison. Jamais d'écart silencieux. */
 @Composable
-private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, toggle: () -> Unit) {
-    Column(Modifier.fillMaxWidth().testTag("planning-unplaced"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, modifier: Modifier = Modifier, toggle: () -> Unit) {
+    Column(modifier.fillMaxWidth().testTag("planning-unplaced"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Surface(onClick = toggle, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { stateDescription = if (open) "déplié" else "replié" }.testTag("planning-unplaced-toggle")) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -218,6 +238,85 @@ private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, toggle: () -> Unit)
         if (open) u.reasonsFr.forEachIndexed { i, r ->
             Text(r, Modifier.padding(horizontal = 16.dp).testTag("planning-unplaced-reason-$i"), style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+/**
+ * « Pour vos objectifs » (§A.7) : les objectifs que le Coach sert, groupés par programme dans l'ordre du programme, et
+ * pour chacun ce que l'agenda en fait (« 1 séance proposée utile », « Aucune séance proposée utile sur 14 jours »).
+ * Une ligne touchée ouvre la feuille de l'objectif ; « Choisir les objectifs du Coach » mène au choix existant.
+ */
+@Composable
+internal fun GoalsBand2027(band: GoalsBand, onGoal: (GoalLine) -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().testTag("planning-goals"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(band.titleFr, Modifier.fillMaxWidth().semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            band.subtitleFr?.let { Text(it, Modifier.testTag("planning-goals-subtitle"), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+        }
+        band.emptyFr?.let { Text(it, Modifier.testTag("planning-goals-empty"), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+        band.groups.forEachIndexed { i, g ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                g.titleFr?.let { Text(it, Modifier.testTag("planning-goals-group-$i"), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant) }
+                g.goals.forEach { line ->
+                    Surface(onClick = { onGoal(line) }, shape = RoundedCornerShape(14.dp), color = c.surfaceVariant.copy(alpha = .45f),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-${line.goalId}")) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(line.titleFr, style = MaterialTheme.typography.titleSmall)
+                                line.detailFr?.let {
+                                    Text(it, Modifier.testTag("planning-goal-detail-${line.goalId}"), style = MaterialTheme.typography.bodySmall,
+                                        color = if (line.served == 0) c.onSurfaceVariant else c.primary)
+                                }
+                            }
+                            Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), c.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+        TextButton(onChoose, Modifier.heightIn(min = 48.dp).testTag("planning-goals-choose"), contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(band.chooseFr, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/**
+ * La feuille d'un objectif (§A.7) : son programme, ses séances proposées utiles (touchées : leur feuille), ou la phrase
+ * qui dit qu'il n'en a pas et le chemin vers les raisons du moteur ; « Voir l'objectif », « Choisir les objectifs du
+ * Coach ». Aucune priorité n'est dite : le planificateur n'en applique pas.
+ */
+@Composable
+internal fun GoalSheet2027(
+    sheet: GoalSheet,
+    onProposal: (ProposedRow) -> Unit,
+    onSeeUnplaced: () -> Unit,
+    onOpenGoal: () -> Unit,
+    onChoose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-goal-sheet"),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Overline(sheet.overlineFr)
+            FitText(sheet.titleFr, MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
+            sheet.programFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-program"), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+        }
+        sheet.proposals.forEachIndexed { i, s ->
+            Column(Modifier.testTag("planning-goal-session-$i"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(s.dayFr, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                PlanningRow2027(s.row, onClick = { onProposal(s.row) }, compact = true)
+            }
+        }
+        sheet.noneFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-none"), style = MaterialTheme.typography.bodyMedium) }
+        sheet.seeUnplacedFr?.let {
+            OutlinedButton(onSeeUnplaced, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-unplaced")) { Text(it) }
+        }
+        OutlinedButton(onOpenGoal, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-open")) { Text(sheet.openGoalFr) }
+        TextButton(onChoose, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-choose")) { Text(sheet.chooseFr) }
+        Text(sheet.noteFr, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
 }
 
@@ -306,6 +405,12 @@ internal fun ProposalSheet2027(sheet: ProposalSheet, onView: () -> Unit, onStart
             FitText(sheet.titleFr, MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
             Text(sheet.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(sheet.detailFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (sheet.servesFr != null || sheet.programFr != null) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            sheet.servesFr?.let { Text(it, Modifier.testTag("planning-proposal-serves"), style = MaterialTheme.typography.titleSmall) }
+            sheet.programFr?.let {
+                Text(it, Modifier.testTag("planning-proposal-program"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         Text(sheet.reasonFr, style = MaterialTheme.typography.bodyMedium)
         sheet.startFr?.let { Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("planning-proposal-start")) { Text(it) } }
@@ -436,13 +541,15 @@ private sealed interface PlanningOverlay {
     data object Add : PlanningOverlay
     data class Edit(val engagementId: String) : PlanningOverlay
     data class Move(val key: String) : PlanningOverlay
+    data class Goal(val goalId: String) : PlanningOverlay
 }
 
 /**
  * Hôte du PROTOTYPE : l'agenda complet, ses feuilles et ses reçus, avec les écritures appliquées EN MÉMOIRE
  * (`PlanningPrototype.reduce`) et sans recalcul des séances du Coach — ce que [prototype] dit à l'écran. En produit,
  * l'hôte Codex garde la même composition et remplace `write` par : journal, `SportPlanner.plan`, nouvel
- * `PlanningInput2027`, reçu avec les propositions avant / après. [newId] fournit les identifiants neufs.
+ * `PlanningInput2027`, reçu avec les propositions avant / après. [newId] fournit les identifiants neufs. §A.7 :
+ * [onOpenGoal] mène à la fiche existante de l'objectif, [onChooseGoals] au choix des objectifs du Coach.
  */
 @Composable
 internal fun Planning2027Prototype(
@@ -452,8 +559,11 @@ internal fun Planning2027Prototype(
     onViewSession: (String?) -> Unit = {},
     onStartSession: (String?) -> Unit = {},
     onWrite: (PlanningIntent) -> Unit = {},
+    onOpenGoal: (String) -> Unit = {},
+    onChooseGoals: () -> Unit = {},
 ) {
     var input by remember { mutableStateOf(initial) }
+    var revealUnplaced by remember { mutableIntStateOf(0) }
     var before by remember { mutableStateOf<PlanningInput2027?>(null) }
     var receipt by remember { mutableStateOf<PlanningReceipt?>(null) }
     var receiptKey by remember { mutableIntStateOf(0) }
@@ -490,7 +600,10 @@ internal fun Planning2027Prototype(
                 onRow = { row -> overlay = when (row) { is PlannedRow -> PlanningOverlay.Course(row.key); is ProposedRow -> PlanningOverlay.Proposal(row.key); is DoneRow -> null } },
                 onRestore = { row -> write(PlanningIntent.RestoreOn(row.engagementId, row.occurrenceDay)) },
                 onResume = { s -> write(PlanningIntent.Resume(s.engagementId)) },
-                prototypeFr = if (prototype) PLANNING_PROTOTYPE_FR else null)
+                prototypeFr = if (prototype) PLANNING_PROTOTYPE_FR else null,
+                onGoal = { overlay = PlanningOverlay.Goal(it.goalId) },
+                onChooseGoals = onChooseGoals,
+                revealUnplaced = revealUnplaced)
             // La place du reçu, pour que la dernière ligne ne passe pas dessous.
             if (receipt != null) Spacer(Modifier.height(80.dp))
         }
@@ -548,6 +661,15 @@ internal fun Planning2027Prototype(
                         attempted = true
                         PlanningForm.toMove(move, row, input.engagements.firstOrNull { it.id == row.engagementId }, today, newId)?.let(::write)
                     }, onClose = { overlay = null })
+            }
+        }
+        is PlanningOverlay.Goal -> PlanningGoals.sheet(o.goalId, scene, input)?.let { sheet ->
+            {
+                GoalSheet2027(sheet,
+                    onProposal = { row -> overlay = PlanningOverlay.Proposal(row.key) },
+                    onSeeUnplaced = { overlay = null; revealUnplaced++ },
+                    onOpenGoal = { overlay = null; onOpenGoal(sheet.goalId) },
+                    onChoose = { overlay = null; onChooseGoals() })
             }
         }
         null -> null

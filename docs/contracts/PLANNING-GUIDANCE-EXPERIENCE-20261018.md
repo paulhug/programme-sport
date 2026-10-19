@@ -62,6 +62,54 @@ applicatif ; appeler `SportPlanner.plan` à l'ouverture et après chaque écritu
 l'horizon ; `Settings.timeZoneId` = fuseau de l'appareil. Adaptateur : `SportPlanner.Plan` → `PlanningInput2027`
 (mêmes champs, voir le code).
 
+### A.7 Objectifs, programme et planning
+19 octobre 2026. Lu en lecture seule sur `codex/beta-convergence-20261019` (`57461b2c`) : `SportPlanner.plan` parcourt
+`Coach.focusedGoals(input)` (objectifs `ACTIVE`/`MAINTAIN`, filtrés par `Settings.coachGoalIds`, **triés par
+identifiant**), propose au plus une séance par objectif et une par jour, et écrit « Objectif X : … » dans `discarded`
+quand il ne peut pas ; chaque `ProposedSession.proposal.plan.goalsServed` liste les objectifs suivis que la séance sert
+(`Coach.serves`) ; `Goal.programId` → `GoalProgram` (titre, statut, `goalOrder`). `ProposedSession` n'expose **pas**
+l'objectif pour lequel le créneau a été cherché (il n'est que dans la phrase `reason`), et `Goal.priority` n'est pas
+appliquée par le planificateur (son commentaire dit « par priorité », son code trie par identifiant).
+
+- **Pour quel objectif est une séance proposée** : sur la ligne même, sous « Proposée par le Coach · … », « Utile à :
+  10 km en 50 min » (ou plusieurs objectifs séparés par « · », dans l'ordre du moteur), tiré de `goalsServed`. La feuille
+  de la séance répète la ligne et ajoute « Programme Prépa printemps » quand un objectif servi appartient à un
+  programme. Quand le moteur exposera l'objectif visé (CW-PLANNING-002) : « Pour : 10 km en 50 min · utile aussi à :
+  Tractions ». Une séance qui ne sert aucun objectif suivi ne dit rien ; aucun objectif n'est tiré de `reason`.
+- **« Pour vos objectifs »**, entre les jours et les séances non placées : « Tous vos objectifs actifs » ou « Les
+  objectifs choisis pour le Coach » (`coachGoalIds`), puis les objectifs **par programme** (« Programme Prépa
+  printemps », « · en pause », « · terminé », « · archivé »), dans le `goalOrder` du programme, puis « Sans
+  programme » ; sans aucun programme en jeu, une seule liste sans titre. Chaque objectif dit « 1 séance proposée
+  utile », « N séances proposées utiles » ou « Aucune séance proposée utile sur 14 jours ». Ce compte n'est dit que si
+  chaque proposition porte ses `goalsServed` : sinon il serait faux par omission, et rien n'est dit. Aucun objectif
+  suivi : « Aucun objectif actif : le Coach ne propose pas de séance complémentaire. » (ou « Aucun objectif choisi pour
+  le Coach : … »).
+- **Deux objectifs pour une même semaine** : le moteur place un objectif après l'autre, une séance par jour ; celui
+  qui reste sans créneau apparaît dans « Pour vos objectifs » avec « Aucune séance proposée utile sur 14 jours », et sa
+  feuille mène à « Voir les séances non placées », qui déplie la raison du moteur telle quelle (§A.3). **Aucune
+  priorité, aucun « en premier », aucun arbitrage n'est dit** : le planificateur n'en applique pas d'exposé. Une même
+  séance qui sert deux objectifs les nomme tous les deux.
+- **Un programme suivi** n'a pas d'agenda à part : il apparaît comme titre de groupe dans « Pour vos objectifs » et en
+  ligne de la feuille d'une séance ; son statut est dit tel quel. L'agenda ne montre ni phase, ni échéance, ni allure
+  du programme (non exposées au planning).
+- **Toucher pour comprendre ou changer** : toucher un objectif ouvre sa feuille (surtitre « Objectif », nom tel que
+  donné par la personne, programme, ses séances proposées utiles avec leur jour, touchées : la feuille de la séance ;
+  ou la phrase « Aucune séance… » et « Voir les séances non placées »), puis « Voir l'objectif » (fiche existante de
+  l'objectif) et « Choisir les objectifs du Coach » (choix existant, `coachGoalIds`), aussi au pied de la bande. Note :
+  « Le Coach place ses séances autour de vos cours, une par jour au plus. Une séance sans créneau n'est pas placée : sa
+  raison est dite sous l'agenda. » Ces gestes n'écrivent rien dans le planning : changer d'objectifs passe par les
+  écrans existants, puis `SportPlanner.plan` est rappelé (§A.4).
+- **Raccord Codex** (en plus de §A.6, KDoc de `PlanningInput.kt`) : `goalsServed = it.proposal.plan!!.goalsServed.map
+  { g -> g.id }`, `FreeSlot2027.startAt = it.slot.startAt` (instant réel, juste les jours de changement d'heure),
+  `goals = Coach.focusedGoals(input).map { PlanningGoal2027(it.id, it.name, it.programId) }`, `programs` = les
+  `GoalProgram` désignés, `goalSelection` d'après `coachGoalIds` ; `onOpenGoal` / `onChooseGoals` vers les écrans
+  existants. `goals = null` : l'agenda ne dit rien des objectifs.
+- **Manques moteur (CW-PLANNING-002)** : exposer sur `ProposedSession` l'identifiant de l'objectif pour lequel le
+  créneau a été cherché (`goalId`) ; donner aux écarts « Objectif X : … » de `discarded` un objectif et une cause typés
+  (aucune discipline, aucun créneau, créneau trop court, bloqueur) pour que la feuille d'un objectif dise sa propre
+  raison sans lire de phrase ; dire l'ordre réellement appliqué entre objectifs (identifiant aujourd'hui, `priority`
+  si le moteur l'adopte) — tant qu'il n'est pas exposé, l'Experience n'en dit rien.
+
 ## B. Guidage Outdoor actif
 
 ### B.1 La carte reste au centre
@@ -111,9 +159,14 @@ bandeau « Prototype : … » que l'hôte réel n'affiche pas.
 
 | Composant | Fichiers | Ce qui est réel | Ce qu'attend le raccord |
 | --- | --- | --- | --- |
-| Planning | `experience-2027/…/planning/` (`PlanningInput`, `PlanningAgenda`, `PlanningIntent`, `PlanningForm`, `PlanningWords`, `PlanningPrototype`) ; `app-ui/…/Planning2027.kt` (`Planning2027`, `PlanningWeek2027`, `PlanningTodayLine2027`, feuilles, `Planning2027Prototype`) | agenda, trois natures, raison, non placés, cours suspendus, feuilles, formulaires et validation, reçus avec « Annuler », intentions | `SportPlanner.Plan` + journal → `PlanningInput2027` (KDoc de `PlanningInput.kt`, champ à champ) ; `PlanningIntent` → écritures ; recalcul après chaque écriture ; « Cette semaine » dans Entraînement, ligne dans Aujourd'hui ; « Voir la séance » et « Commencer » vers l'aperçu existant |
+| Planning | `experience-2027/…/planning/` (`PlanningInput`, `PlanningAgenda`, `PlanningIntent`, `PlanningForm`, `PlanningWords`, `PlanningPrototype`, `PlanningGoals` §A.7) ; `app-ui/…/Planning2027.kt` (`Planning2027`, `PlanningWeek2027`, `PlanningTodayLine2027`, feuilles, `GoalsBand2027`, `GoalSheet2027`, `Planning2027Prototype`) | agenda, trois natures, raison, non placés, cours suspendus, feuilles, formulaires et validation, reçus avec « Annuler », intentions | `SportPlanner.Plan` + journal → `PlanningInput2027` (KDoc de `PlanningInput.kt`, champ à champ) ; `PlanningIntent` → écritures ; recalcul après chaque écriture ; « Cette semaine » dans Entraînement, ligne dans Aujourd'hui ; « Voir la séance » et « Commencer » vers l'aperçu existant |
 | Guidage | `experience-2027/…/outdoor/OutdoorGuidanceSession.kt` (+ `OutdoorGuidanceDemo.kt`, sortie synthétique du prototype) ; `app-ui/…/OutdoorGuidance2027.kt` (`GuidanceTopBand2027`, `GuidanceBottomBand2027`, commandes, feuille « Annonces », cadre autour du slot carte, `OutdoorGuidancePrototype2027`) | états B.2 et leurs mots, phrase G53 telle quelle, pictogrammes, préférences et canaux à jouer (`CuePlayback2027`), pause et reprise, arrêt du guidage distinct de la sortie | `LiveGuidance.Update` + annonce `CourseCues.hear` → `GuidanceInput2027` (KDoc, `valueOf(name)`) ; voix et vibreur depuis `CuePlayback2027` ; préférences persistées ; carte native dans le slot ; notification D3 |
 
 Preuves : JUnit `PlanningAgendaTest`, `PlanningFormTest`, `OutdoorGuidanceSessionTest` (module 241/241) ; Robolectric
 `Planning2027JourneyTest` 7/7 et `OutdoorGuidance2027JourneyTest` 7/7, captures 411 dp et 360 dp × police 200 %. Pas
 de Galaxy : la lecture au soleil, le pouce, TalkBack et la voix réelle restent à vérifier sur appareil.
+
+§A.7 (19 octobre 2026) : JUnit `PlanningGoalsTest` 9/9 (module `experience-2027` 379/379) ; Robolectric
+`Planning2027JourneyTest` 9/9 (séance « Utile à », bande « Pour vos objectifs », feuille d'un objectif servi et d'un
+objectif sans séance, « Voir les séances non placées », feuille de la séance avec son programme ; captures 411 dp et
+360 dp × police 200 %, rien de coupé).

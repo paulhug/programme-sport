@@ -48,6 +48,30 @@ object Planning2027Demo {
         horizonDays = 14,
     )
 
+    /*
+     * §A.7 — les objectifs que `Coach.focusedGoals` rendrait : « 10 km en 50 min » et « Tractions : 10 répétitions » dans
+     * le programme « Prépa printemps » (dans cet ordre), « Endurance générale » hors programme, que le moteur n'a pas pu
+     * servir (UNSERVED). Le footing sert le 10 km ; une séance de force proposée lundi 26 sert les tractions.
+     */
+    val program = PlanningProgram2027("demo-printemps", "Prépa printemps", goalOrder = listOf("demo-10k", "demo-pull"))
+    val goals = listOf(
+        PlanningGoal2027("demo-endurance", "Endurance générale"),
+        PlanningGoal2027("demo-pull", "Tractions : 10 répétitions", "demo-printemps"),
+        PlanningGoal2027("demo-10k", "10 km en 50 min", "demo-printemps"),
+    )
+    val withGoals = input.copy(
+        proposals = listOf(
+            input.proposals.single().let { it.copy(proposal = it.proposal.copy(goalsServed = listOf("demo-10k"))) },
+            ProposedSession2027(FreeSlot2027(day(10, 26), 17 * 60, 60),
+                SessionProposal2027("Force haut du corps", 45, "Musculation", "strength", "demo-force", goalsServed = listOf("demo-pull")),
+                "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de vos engagements."),
+        ),
+        goals = goals,
+        programs = listOf(program),
+        goalSelection = GoalSelection2027.ALL_ACTIVE,
+    )
+    val strength = "proposal-${day(10, 26)}-${17 * 60}"
+
     /** Identifiants neufs du prototype (« demo-1 », « demo-2 »…), un compteur par hôte. */
     fun ids(): () -> String { var n = 0; return { "demo-${++n}" } }
 

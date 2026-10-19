@@ -76,14 +76,20 @@ data class Occurrence2027(
     val movedTo: Occurrence2027? = null,
 )
 
-/** Miroir de `SportPlanner.FreeSlot` : [dayAt] = minuit local (fuseau de l'utilisateur), [startMinute] depuis minuit. */
-data class FreeSlot2027(val dayAt: Long, val startMinute: Int, val minutes: Int)
+/**
+ * Miroir de `SportPlanner.FreeSlot` : [dayAt] = premier instant du jour civil (fuseau de l'utilisateur), [startMinute]
+ * heure civile depuis minuit, [startAt] l'instant réel de début (`it.slot.startAt`), seul à utiliser : `dayAt +
+ * startMinute` est faux les jours de changement d'heure. Le défaut ne sert qu'aux bancs sans changement d'heure.
+ */
+data class FreeSlot2027(val dayAt: Long, val startMinute: Int, val minutes: Int, val startAt: Long = dayAt + startMinute * 60_000L)
 
 /**
  * Ce que l'écran montre d'une `SessionOnDemandProposal` (absente de cette branche : seule la partie affichée est
  * gardée). Adaptateur : `titleFr = p.plan!!.plan.name`, `minutes = p.plan!!.estimatedMinutes`,
  * `disciplineFr = p.request.kind.label`, `sport = p.request.kind.sport` (le moteur n'émet une `ProposedSession` que si
  * `p.plan != null`). [planId] sert à « Voir la séance » (aperçu existant) : `p.plan!!.plan.id`.
+ * [goalsServed] (§A.7) : `p.plan!!.goalsServed.map { it.id }` — les objectifs suivis que la séance sert selon
+ * `Coach.serves`, dans l'ordre du moteur ; vide = elle n'en sert aucun ; null = non copié (rien n'est dit).
  */
 data class SessionProposal2027(
     val titleFr: String,
@@ -92,10 +98,52 @@ data class SessionProposal2027(
     val disciplineFr: String,
     val sport: String,
     val planId: String? = null,
+    val goalsServed: List<String>? = null,
 )
 
-/** Miroir de `SportPlanner.ProposedSession` : [reason] est affichée telle quelle (dates rendues en mots locaux). */
-data class ProposedSession2027(val slot: FreeSlot2027, val proposal: SessionProposal2027, val reason: String)
+/**
+ * Miroir de `SportPlanner.ProposedSession` : [reason] est affichée telle quelle (dates rendues en mots locaux).
+ * [placedForGoalId] (§A.7) : l'objectif pour lequel le planificateur a cherché ce créneau. **Pas encore exposé** par
+ * `SportPlanner` (il n'est que dans la phrase [reason], qui ne se lit pas) : nul jusqu'au relais CW-PLANNING-002, puis
+ * `it.goalId`.
+ */
+data class ProposedSession2027(
+    val slot: FreeSlot2027,
+    val proposal: SessionProposal2027,
+    val reason: String,
+    val placedForGoalId: String? = null,
+)
+
+/**
+ * Un objectif que le planning sert (§A.7) : miroir de `Goal` pour chaque objectif de `Coach.focusedGoals(input)` — la
+ * liste même que `SportPlanner.plan` parcourt. Adaptateur : `PlanningGoal2027(g.id, g.name, g.programId)`.
+ */
+data class PlanningGoal2027(
+    val id: String,
+    /** Le nom donné par la personne (« 10 km en 50 min »), tel quel. */
+    val nameFr: String,
+    val programId: String? = null,
+)
+
+/**
+ * Miroir de `GoalProgram` (§A.7), pour les programmes qu'un objectif de [PlanningInput2027.goals] désigne. Adaptateur :
+ * `PlanningProgram2027(p.id, p.title, Status.valueOf(p.status.name), p.goalOrder)`.
+ */
+data class PlanningProgram2027(
+    val id: String,
+    val titleFr: String,
+    val status: Status = Status.ACTIVE,
+    /** Ordre des objectifs choisi dans le programme (`goalOrder`), repris pour les ranger. */
+    val goalOrder: List<String> = emptyList(),
+) {
+    enum class Status { ACTIVE, PAUSED, COMPLETE, ARCHIVED }
+}
+
+/**
+ * Quels objectifs le Coach suit (§A.7), copie de `Settings.coachGoalIds` : `null` → [ALL_ACTIVE] (tous les objectifs
+ * actifs), un ensemble → [CHOSEN].
+ */
+enum class GoalSelection2027 { ALL_ACTIVE, CHOSEN }
 
 /**
  * Une activité réalisée du journal (`Activity`, état COMPLETED) : la seule chose qui rend un cours « Fait ».
@@ -124,7 +172,11 @@ data class DoneActivity2027(
  *     engagements = engagements.map(::toExperience),            // y compris SUSPENDED (ligne « Reprendre »)
  *     occurrences = plan.occurrences.map(::toExperience),        // movedTo compris
  *     proposals = plan.proposals.map { ProposedSession2027(FreeSlot2027(it.slot.dayAt, it.slot.startMinute,
- *         it.slot.minutes), SessionProposal2027(…voir SessionProposal2027…), it.reason) },
+ *         it.slot.minutes, it.slot.startAt), SessionProposal2027(…, goalsServed = it.proposal.plan!!.goalsServed.map { g -> g.id }),
+ *         it.reason) },                                         // placedForGoalId : relais CW-PLANNING-002
+ *     goals = Coach.focusedGoals(input).map { PlanningGoal2027(it.id, it.name, it.programId) },
+ *     programs = snapshot.programs.filter { p -> goals.any { it.programId == p.id } }.map(::toExperience),
+ *     goalSelection = if (input.settings.coachGoalIds == null) ALL_ACTIVE else CHOSEN,
  *     discarded = plan.discarded,
  *     activities = journal.activities(depuis = hier 00:00, jusqu'à = fin de l'horizon).map(::toExperience),
  *     nowAt = nowAt,
@@ -144,4 +196,11 @@ data class PlanningInput2027(
     /** Fuseau de l'utilisateur (`Settings.timeZoneId`, celui de l'appareil). */
     val zoneId: String,
     val horizonDays: Int = 14,
+    /**
+     * Les objectifs que le planning sert (§A.7), dans l'ordre de `Coach.focusedGoals` ; null = non raccordé (l'agenda ne
+     * dit rien des objectifs), vide = aucun objectif suivi (l'agenda le dit).
+     */
+    val goals: List<PlanningGoal2027>? = null,
+    val programs: List<PlanningProgram2027> = emptyList(),
+    val goalSelection: GoalSelection2027? = null,
 )

@@ -265,6 +265,69 @@ class Planning2027JourneyTest {
         assertEquals(1, opened)
     }
 
+    @Test fun eachProposedSessionSaysWhichGoalItServesAndAGoalLeftOutLeadsToTheReasons() {
+        var openedGoal: String? = null
+        var chose = 0
+        themed { Planning2027Prototype(demo.withGoals, demo.ids(), onWrite = { writes += it }, onOpenGoal = { openedGoal = it }, onChooseGoals = { chose++ }) }
+        // Sur la ligne même : pour quel objectif est la séance (objectifs servis du moteur), sans ouvrir la raison.
+        text("planning-serves-${demo.footing}").assertTextEquals("Utile à : 10 km en 50 min")
+        text("planning-serves-${demo.strength}").assertTextEquals("Utile à : Tractions : 10 répétitions")
+        // « Pour vos objectifs » : le programme dans son ordre, puis les objectifs hors programme.
+        compose.onNodeWithTag("planning-goals").performScrollTo()
+        text("planning-goals-subtitle").assertTextEquals("Tous vos objectifs actifs")
+        text("planning-goals-group-0").assertTextEquals("Programme Prépa printemps")
+        text("planning-goals-group-1").assertTextEquals("Sans programme")
+        text("planning-goal-detail-demo-10k").assertTextEquals("1 séance proposée utile")
+        text("planning-goal-detail-demo-endurance").assertTextEquals("Aucune séance proposée utile sur 14 jours")
+        compose.onNodeWithTag("planning-goal-demo-endurance").assertHeightIsAtLeast(48.dp)
+        capture("agenda-objectifs")
+
+        // L'objectif laissé de côté : sa feuille le dit et mène aux raisons du moteur.
+        compose.onNodeWithTag("planning-goal-demo-endurance").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("planning-goal-sheet").assertExists()
+        text("planning-goal-sheet-none").assertTextEquals("Aucune séance proposée utile sur 14 jours")
+        compose.onAllNodesWithText("priorit", substring = true, ignoreCase = true).assertCountEquals(0)
+        compose.onNodeWithTag("planning-goal-sheet-unplaced").performScrollTo().assertTextEquals("Voir les séances non placées").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("planning-goal-sheet").assertCountEquals(0)
+        text("planning-unplaced-reason-0").assertTextEquals(demo.UNSERVED)
+
+        // Comprendre ou changer : la fiche de l'objectif, le choix des objectifs du Coach (écrans existants de l'hôte).
+        compose.onNodeWithTag("planning-goal-demo-pull").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("planning-goal-sheet-open").performScrollTo().assertTextEquals("Voir l'objectif").performClick()
+        compose.waitForIdle()
+        assertEquals("demo-pull", openedGoal)
+        compose.onNodeWithTag("planning-goals-choose").performScrollTo().assertTextEquals("Choisir les objectifs du Coach").performClick()
+        assertEquals(1, chose)
+
+        // L'objectif servi : sa séance, son jour ; touchée, la feuille de la séance dit à quoi elle sert et son programme.
+        compose.onNodeWithTag("planning-goal-demo-10k").performScrollTo().performClick()
+        compose.waitForIdle()
+        text("planning-goal-sheet-program").assertTextEquals("Programme Prépa printemps")
+        compose.onAllNodesWithTag("planning-goal-sheet-none", useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithText("17:00\u00A0–\u00A017:45 · Footing facile", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("planning-goal-session-0").performScrollTo().performClick()
+        compose.waitForIdle()
+        text("planning-proposal-serves").assertTextEquals("Utile à : 10 km en 50 min")
+        text("planning-proposal-program").assertTextEquals("Programme Prépa printemps")
+        capture("feuille-seance-objectif")
+        assertTrue("comprendre n'écrit rien", writes.isEmpty())
+    }
+
+    @Test fun captureTheGoalSheetsServedAndLeftOut() {
+        val s = PlanningAgenda.scene(demo.withGoals)
+        var which by mutableStateOf("demo-10k")
+        themed { SheetOver { GoalSheet2027(PlanningGoals.sheet(which, s, demo.withGoals)!!, {}, {}, {}, {}) } }
+        compose.onNodeWithText("10 km en 50 min").assertExists()
+        capture("feuille-objectif")
+        which = "demo-endurance"
+        compose.waitForIdle()
+        text("planning-goal-sheet-none").assertExists()
+        capture("feuille-objectif-sans-seance")
+    }
+
     @Config(qualifiers = "fr-rFR-w360dp-h2000dp")
     @Test fun atLargeTextOnASmallScreenNothingIsCut() {
         var view by mutableIntStateOf(0)
@@ -274,17 +337,24 @@ class Planning2027JourneyTest {
                 0 -> Planning2027Prototype(demo.input, demo.ids())
                 1 -> Page("Entraînement") { PlanningWeek2027(PlanningAgenda.week(scene), {}, {}) }
                 2 -> SheetOver { CourseSheet2027(PlanningAgenda.courseSheet(judo, demo.input), {}) }
-                else -> SheetOver { EngagementForm2027(PlanningForm.TITLE_ADD, EngagementDraft(name = "Judo", sport = "martial_arts", days = setOf(2, 4),
+                4 -> Planning2027Prototype(demo.withGoals, demo.ids())
+                5 -> SheetOver { GoalSheet2027(PlanningGoals.sheet("demo-endurance", PlanningAgenda.scene(demo.withGoals), demo.withGoals)!!, {}, {}, {}, {}) }
+                6 -> SheetOver { ProposalSheet2027(PlanningAgenda.proposalSheet(PlanningAgenda.scene(demo.withGoals).days.flatMap { it.rows }
+                    .single { it.key == demo.footing } as ProposedRow, demo.withGoals), {}, {}) }
+                3 -> SheetOver { EngagementForm2027(PlanningForm.TITLE_ADD, EngagementDraft(name = "Judo", sport = "martial_arts", days = setOf(2, 4),
                     timeText = "18:30", minutes = 90), {}, null, "Ajouter au planning", {}, {}) }
+                else -> {}
             }
         }
         compose.onNodeWithTag("planning-why-${demo.footing}").performScrollTo().performClick()
         assertNothingCut()
         compose.onNodeWithTag("planning-add").assertHeightIsAtLeast(48.dp)
         capture("agenda-360dp-200")
-        listOf(1 to "cette-semaine-360dp-200", 2 to "feuille-cours-360dp-200", 3 to "feuille-ajout-360dp-200").forEach { (v, name) ->
+        listOf(1 to "cette-semaine-360dp-200", 2 to "feuille-cours-360dp-200", 3 to "feuille-ajout-360dp-200",
+            4 to "agenda-objectifs-360dp-200", 5 to "feuille-objectif-360dp-200", 6 to "feuille-seance-objectif-360dp-200").forEach { (v, name) ->
             view = v
             compose.waitForIdle()
+            if (v == 4) compose.onNodeWithTag("planning-goals").performScrollTo()
             assertNothingCut()
             capture(name)
         }

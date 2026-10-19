@@ -56,6 +56,11 @@ data class ProposedRow(
     val startable: Boolean,
     val planId: String?,
     override val natureFr: String = PlanningAgenda.PROPOSED,
+    /** Les objectifs servis (`goalsServed`), null quand le moteur ne les a pas transmis (§A.7). */
+    val goalIds: List<String>? = null,
+    val placedForGoalId: String? = null,
+    /** « Utile à : 10 km en 50 min » ; « Pour : … · utile aussi à : … » quand l'objectif visé est exposé ; sinon rien. */
+    val servesFr: String? = null,
 ) : PlanningRow {
     val whyFr: String get() = PlanningAgenda.WHY
 }
@@ -96,6 +101,8 @@ data class PlanningScene(
     val suspended: List<SuspendedLine>,
     /** Rien du tout à montrer : la phrase d'accueil (§A.5) remplace les jours. */
     val emptyFr: String?,
+    /** « Pour vos objectifs » (§A.7), entre les jours et les séances non placées ; null tant que non raccordé. */
+    val goals: GoalsBand? = null,
 )
 
 /** La section compacte « Cette semaine » d'Entraînement : aujourd'hui et les deux jours suivants. */
@@ -129,6 +136,10 @@ data class ProposalSheet(
     val viewFr: String,
     val startFr: String?,
     val noteFr: String,
+    /** La ligne « Utile à : … » de la séance (§A.7), si le moteur l'a transmise. */
+    val servesFr: String? = null,
+    /** « Programme Prépa printemps », quand un objectif servi appartient à un programme. */
+    val programFr: String? = null,
 )
 
 object PlanningAgenda {
@@ -150,7 +161,7 @@ object PlanningAgenda {
         val unused = input.activities.sortedBy { it.at }.toMutableList()
         val placed = mutableListOf<Pair<LocalDate, PlanningRow>>()
 
-        for (o in input.occurrences.sortedBy { it.startAt }) {
+        for (o in input.occurrences.sortedBy { (if (it.cancelled) it else it.movedTo ?: it).startAt }) {
             val e = byId[o.engagementId]
             val eZone = e?.let { runCatching { ZoneId.of(it.zoneId) }.getOrNull() } ?: zone
             val originDate = PlanningWords.localDate(o.startAt, eZone)
@@ -188,7 +199,8 @@ object PlanningAgenda {
         }
 
         for (p in input.proposals) {
-            val start = p.slot.dayAt + p.slot.startMinute * 60_000L
+            // L'instant réel du moteur : `dayAt + startMinute` est faux les jours de changement d'heure.
+            val start = p.slot.startAt
             val date = PlanningWords.localDate(start, zone)
             placed += date to ProposedRow(
                 key = "proposal-${p.slot.dayAt}-${p.slot.startMinute}",
@@ -199,6 +211,9 @@ object PlanningAgenda {
                 reasonFr = PlanningWords.humanizeDates(p.reason),
                 startable = date == today,
                 planId = p.proposal.planId,
+                goalIds = p.proposal.goalsServed,
+                placedForGoalId = p.placedForGoalId,
+                servesFr = PlanningGoals.servesFr(p, input),
             )
         }
 
@@ -226,6 +241,7 @@ object PlanningAgenda {
             unplaced = unplaced(input.discarded),
             suspended = suspended,
             emptyFr = if (nothing) WELCOME else null,
+            goals = PlanningGoals.band(input),
         )
     }
 
@@ -287,6 +303,8 @@ object PlanningAgenda {
             viewFr = "Voir la séance",
             startFr = if (row.startable) "Commencer" else null,
             noteFr = "Le Coach la replace si vos cours changent.",
+            servesFr = row.servesFr,
+            programFr = PlanningGoals.programsFr(listOfNotNull(row.placedForGoalId) + row.goalIds.orEmpty(), input),
         )
     }
 
