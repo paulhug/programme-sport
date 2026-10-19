@@ -25,14 +25,27 @@ class SessionChangeTest {
 
     @Test fun onlyEngineSportsAreSelectableAndTheOthersStayVisible() {
         val rows = sessionChangeSports()
-        assertEquals(listOf("strength", "run", "mobility"), rows.filter { it.enabled }.map { it.id })
+        assertEquals(listOf("strength", "run", "hyrox", "swim", "bike", "climb", "walk", "ruck", "mobility"), rows.filter { it.enabled }.map { it.id })
         assertEquals(listOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS), rows.first { it.id == "strength" }.kinds)
         assertEquals(listOf(SessionKind.RUN), rows.first { it.id == "run" }.kinds)
-        listOf("hyrox", "swim", "bike", "climb", "walk", "ruck", "other").forEach { id ->
+        listOf("other", "trail", "hike", "mtb", "row").forEach { id ->
             val row = rows.first { it.id == id }
             assertFalse(row.enabled)
             assertEquals(SESSION_CHANGE_UNSUPPORTED, row.disabledReason)
         }
+    }
+
+    @Test fun editorialNamesFollowTheAcceptedSessionWithoutChangingItsPrescription() {
+        val facts = OnDemandLocalFacts(goals = listOf(goal()))
+        val proposed = SessionChange.consult(pack, facts, now, SessionKind.STRENGTH, 45, false)
+        val accepted = SessionChange.accept(proposed, now + 1)
+        val started = requireNotNull(SessionChange.sessionToStart(accepted))
+        val offered = requireNotNull(proposed.consultation.proposal.plan).plan
+        assertEquals(offered.steps, started.plan.steps)
+        assertEquals(offered.id, started.plan.id)
+        assertEquals("Musculation · Full Body", started.plan.name)
+        assertEquals(started.plan.name, requireNotNull(SessionChange.preview(pack, proposed)).title)
+        assertTrue(started.actual.isEmpty());assertTrue(started.done.isEmpty())
     }
 
     @Test fun shortcutsDoNotDefineTheAllowedRange() {

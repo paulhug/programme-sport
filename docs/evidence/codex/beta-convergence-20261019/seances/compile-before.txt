@@ -1,0 +1,18 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt:364:77: error: unresolved reference 'SessionSwitch'.
+            return "$main : ce que laissent ${budgetMinutes?.let { "vos " + SessionSwitch.minutesFr(it) } ?: "la durée choisie"}, échauffement et retour au calme compris."
+                                                                            ^^^^^^^^^^^^^
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt:375:51: error: unresolved reference 'SessionSwitch'.
+            est < asked -> "Plus courte que vos ${SessionSwitch.minutesFr(asked)} : la séance s'arrête à ce que votre historique justifie."
+                                                  ^^^^^^^^^^^^^
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt:376:42: error: unresolved reference 'SessionSwitch'.
+            est > asked -> "Vous aviez ${SessionSwitch.minutesFr(asked)} : environ ${SessionSwitch.minutesFr(est - asked)} de plus."
+                                         ^^^^^^^^^^^^^
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt:376:86: error: unresolved reference 'SessionSwitch'.
+            est > asked -> "Vous aviez ${SessionSwitch.minutesFr(asked)} : environ ${SessionSwitch.minutesFr(est - asked)} de plus."
+                                                                                     ^^^^^^^^^^^^^
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt:449:69: error: unresolved reference 'SessionSwitch'.
+        OnDemandAction2027.SEE_WITH_MINUTES -> "Voir la séance en ${SessionSwitch.minutesFr(minutes ?: 0)}"
+                                                                    ^^^^^^^^^^^^^
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt:471:46: error: unresolved reference 'SessionSwitch'.
+            "Cette séance demande au moins ${SessionSwitch.minutesFr(m)}." to listOf(action(OnDemandAction2027.SEE_WITH_MINUTES, m))
+                                             ^^^^^^^^^^^^^

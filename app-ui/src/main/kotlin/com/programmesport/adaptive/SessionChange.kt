@@ -7,6 +7,7 @@ import com.programmesport.Block
 import com.programmesport.HumanDuration
 import com.programmesport.OnDemandConsultation
 import com.programmesport.OnDemandHostState
+import com.programmesport.experience.training.*
 import com.programmesport.OnDemandLocalFacts
 import com.programmesport.Pack
 import com.programmesport.Session
@@ -104,8 +105,15 @@ internal object SessionChange {
         )
     }
 
-    fun accept(view: SessionChangeView, now: Long): SessionChangeView =
-        view.copy(consultation = SessionOnDemandBridge.accept(view.consultation, now))
+    fun accept(view: SessionChangeView, now: Long): SessionChangeView {
+        val accepted = SessionOnDemandBridge.accept(view.consultation, now)
+        val started = accepted.started ?: return view.copy(consultation = accepted)
+        val title = OnDemandWords.sessionTitleFr(view.editorialRequest())
+        // Le nom accepté suit la séance au journal ; doses, identités et empreinte de prescription sont intactes.
+        val named = started.copy(plan = started.plan.copy(name = title),
+            initialPlan = started.initialPlan?.copy(name = title))
+        return view.copy(consultation = accepted.copy(started = named))
+    }
 
     fun refuse(view: SessionChangeView): SessionChangeView =
         view.copy(consultation = SessionOnDemandBridge.refuse(view.consultation))
@@ -126,6 +134,14 @@ internal object SessionChange {
         }.distinct().map { id -> names[id] ?: id }
     }
 }
+
+/** Adaptation des énumérations, sans reconstruire ni interpréter une prescription. */
+internal fun SessionChangeView.editorialRequest() = OnDemandRequest2027(
+    OnDemandKind2027.valueOf(kind.name), requestedMinutes,
+    runKind?.let { OnDemandRunKind2027.valueOf(it.name) },
+    multisportKind?.let { OnDemandMultisportKind2027.valueOf(it.name) },
+    focus?.let { OnDemandFocus2027.valueOf(it.name) },
+)
 
 internal fun onDemandStartAllowed(session: Session): Boolean =
     session.id.startsWith("on-demand-session-") &&
@@ -297,12 +313,12 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
     plan.steps.forEach { step ->
         val label = BLOCK_LABELS[step.block] ?: step.block.name
         val last = sections.lastOrNull()
-        val row = previewStep(step, exerciseNames)
+        val row = previewStep(step, exerciseNames, view.editorialRequest(), plan.steps)
         if (last != null && last.block == step.block) sections[sections.lastIndex] = last.copy(steps = last.steps + row)
         else sections += SessionPreviewSection(step.block, label, listOf(row))
     }
     return SessionPreview(
-        title = plan.name,
+        title = OnDemandWords.sessionTitleFr(view.editorialRequest()),
         typeFr = "${view.runKind?.label ?: view.multisportKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${if(view.kind in setOf(SessionKind.WALK,SessionKind.RUCK,SessionKind.HYROX)) sportName(view.kind.sport) else view.kind.label}",
         estimatedMinutes = offered.estimatedMinutes,
         requestedMinutes = view.requestedMinutes,
@@ -313,7 +329,7 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
     )
 }
 
-private fun previewStep(step: Step, names: Map<String, String>): SessionPreviewStep {
+private fun previewStep(step: Step, names: Map<String, String>, request: OnDemandRequest2027, steps: List<Step>): SessionPreviewStep {
     val known = names[step.exercise]
     val dose = listOfNotNull(
         step.reps?.let { "$it répétitions" },
@@ -322,7 +338,7 @@ private fun previewStep(step: Step, names: Map<String, String>): SessionPreviewS
     )
     val doseText = if (dose.isEmpty()) "répétitions, durée et distance non indiquées" else dose.joinToString(" · ")
     val lines = mutableListOf(
-        "${step.sets} ${if (step.sets > 1) "séries" else "série"} · $doseText${if (step.perSide) " par côté" else ""}",
+        OnDemandWords.continuousDoseFr(step) ?: "${step.sets} ${if (step.sets > 1) "séries" else "série"} · $doseText${if (step.perSide) " par côté" else ""}",
         "Charge : ${step.load.label()}",
         "Repos : ${HumanDuration.seconds(step.rest.toLong(), HumanDuration.Precision.SPORT_REST)}",
     )
@@ -337,7 +353,7 @@ private fun previewStep(step: Step, names: Map<String, String>): SessionPreviewS
     return SessionPreviewStep(
         id = step.id,
         exerciseId = step.exercise,
-        nameFr = known ?: step.exercise,
+        nameFr = OnDemandWords.stepTitleFr(request, step, steps, known),
         nameMissing = known == null,
         purposeFr = step.purpose.ifBlank { "Objectif non indiqué" },
         instructionFr = step.instruction.ifBlank { "Consigne non indiquée" },

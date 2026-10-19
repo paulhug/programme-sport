@@ -1,0 +1,2 @@
+Catalogue réel : 3 contrôles purs réussis ; ancien test limité à 3 sports périmé depuis Sport49
+SportNames : 2 méthodes Claude exécutées via adaptateur autonome, 4 contrôles des raccords purs réussis ; pas JUnit/Android
