@@ -18,10 +18,12 @@ Contrat Claude lu à `f11af17c2359e1236df4f71a76e3c728212b954e` sur `claude/yout
 
 | Entrée | Sortie |
 | --- | --- |
-| `SessionOnDemand.proposeExplained` | `OnDemandBridge` |
-| `RunSessionsOnDemand.explain` + la requête | `OnDemandBridge` |
-| `MultisportOnDemand.explain` + la requête | `OnDemandBridge` |
-| `HyroxPrograms.explain` + la requête | `OnDemandBridge` |
+| `SessionOnDemand.proposeExplained` + `SessionProof?` | `OnDemandBridge` |
+| `RunSessionsOnDemand.explain` + la requête + `SessionProof?` | `OnDemandBridge` |
+| `MultisportOnDemand.explain` + la requête + `SessionProof?` | `OnDemandBridge` |
+| `HyroxPrograms.explain` + la requête + `SessionProof?` | `OnDemandBridge` |
+
+`SessionProof` est facultative et vaut `null` par défaut. Les appels déjà écrits compilent sans la passer.
 
 `OnDemandBridge` n'est pas un type d'écran. Il porte les types déjà écrits :
 
@@ -112,7 +114,7 @@ Chaque étape : `StepPrescriptions.of(plan, intents)`, puis `Prescriptions.of(st
 | `paceTestAt` | `at` de `RUN_ZONES_FROM_LEGER`, sinon `basisAt` d'une allure Léger | null pour Cooper, allure déclarée ou allure prudente |
 | Durée estimée | `proposal.plan.estimatedMinutes`, ou `Coach.estimateMinutes` pour un `explain` direct | null sans plan |
 | Budget | `facts.budgetMinutes`, sinon `request.minutes` | pas de 45 min inventé |
-| Confirmations | plan natation + `SUPERVISED_POOL_RULE` ; plan vélo sans `EQUIPMENT_NOT_CONFIRMED` | pas de case cochée sur un refus |
+| Confirmations effectives | seulement `SessionProof` : `supervisedPool` ou `indoorBike` vrai, et accès moteur `GRANTED` | une preuve absente reste absente ; une règle ou un refus ne coche pas la case |
 | Matériel de séance affiché | noms du catalogue pour `SESSION_EQUIPMENT_CONFIRMED` | — |
 
 `replacedPlannedFr` reste null : le moteur ne nomme pas la séance prévue remplacée. L'hôte le fournit.
@@ -144,9 +146,34 @@ la même chaîne dans `notices` ni dans `blockers`.
 pont, pas la liste brute de `words.actions`. `RunSessionsOnDemand.explain` seul ne propose que le Luc Léger ;
 `SessionOnDemand.proposeExplained` ajoute la course facile.
 
-La requête n'a pas `poolConfirmed` ni `indoorBikeConfirmed` (le contrat L-CL-26 les nomme). Jusqu'à un champ
-moteur, Codex traduit la case de `SwitchChoice` vers `sessionEquipment` (`pool`, `bike`) pour cette séance
-seulement. Le pont ne l'invente pas.
+## Confirmations
+
+`SUPERVISED_POOL_RULE` est un rappel du pack. L'absence de `EQUIPMENT_NOT_CONFIRMED` signifie que le
+moteur a laissé passer le matériel, pas que l'utilisateur a coché une case. `sessionEquipment` borne
+l'accès du jour ; il ne prouve ni la surveillance ni le choix « vélo d'intérieur ».
+
+`from(..., proof)` accepte une `SessionProof` facultative. Sans argument, ou avec une preuve vide, le
+comportement des anciens appels est conservé : `report.confirmations` reste vide. Le plan et les raisons
+restent ceux du moteur, la même instance de plan.
+
+`OnDemandBridge.confirmation` (`ConfirmationReading`) sépare :
+
+| Fait | Source | Effet |
+| --- | --- | --- |
+| Accès `GRANTED` / `DENIED` / `NOT_IN_PLAY` | plan du sport, ou refus `POOL_NOT_CONFIRMED` / `EQUIPMENT_NOT_CONFIRMED` | le pont ne réévalue pas l'équipement |
+| `packRule` | avis `SUPERVISED_POOL_RULE` | rappel, jamais une confirmation |
+| `preselected` | vélo seulement : accès accordé et l'id `bike` n'est pas dans `SESSION_EQUIPMENT_NOT_PERMANENT` | l'interface peut présenter la case cochée ; le rapport ne l'est pas |
+| `proven` | `SessionProof` | seule preuve de case cochée |
+| `stillRequired` | accès `GRANTED` et case non prouvée | `missingBeforeStart` : Codex bloque le départ |
+| `report.confirmations` | `proven` et accès `GRANTED` | les mots « confirmée pour cette séance seulement » |
+
+La natation n'est jamais présélectionnée. Un signal d'alerte laisse la preuve dans `confirmation.proof`
+mais n'écrit aucune confirmation effective et retire toutes les actions. Une case cochée alors que le
+moteur a refusé l'accès ne crée ni plan ni confirmation.
+
+La requête n'a toujours pas `poolConfirmed` ni `indoorBikeConfirmed`. Proposition pour Claude, sans
+modification de son Compose : [relais](relays/CLAUDE-CONFIRMATIONS-SEANCE-20261019.md). Jusqu'à ces
+champs, Codex passe `SessionProof` à côté de la requête. Il ne traduit pas la case vers `sessionEquipment`.
 
 ## Écarts avec L-CL-26
 
@@ -163,6 +190,9 @@ seulement. Le pont ne l'invente pas.
    autrement que par `RefusalContext2027.cooperInHistory`, alimenté par le fait `COOPER_ESTIMATE`.
 5. La sortie longue trop courte transmet `longestConfirmedRunMinutes` depuis `facts.referenceSeconds`, pas
    depuis la phrase.
+6. `OnDemandReport2027` n'a pas de champ « confirmation encore requise ». Le pont le porte dans
+   `ConfirmationReading.missingBeforeStart`, pas dans un type d'écran. `report.confirmations` ne contient
+   que les cases prouvées. La présélection du vélo (`preselected`) n'est pas une confirmation.
 
 ## Preuve
 
@@ -170,4 +200,5 @@ seulement. Le pont ne l'invente pas.
 ./gradlew :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest
 ```
 
-JVM 17 (toolchain du module). Les rapports viennent des moteurs réels. Huit tests, zéro échec.
+JVM 17 (toolchain du module). Les rapports viennent des moteurs réels. Neuf tests, zéro échec :
+les huit preuves du pont, plus `confirmationsComeOnlyFromAHostProof`.

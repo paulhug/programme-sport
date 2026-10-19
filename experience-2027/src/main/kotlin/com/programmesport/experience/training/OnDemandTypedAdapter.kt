@@ -25,6 +25,9 @@ import com.programmesport.StepPrescriptions
  * Aucune valeur n'est inventée : un fait absent reste absent. Une interdiction de sécurité
  * (signal d'alerte) ne propose aucune action. Le plan n'est pas recopié ni recomposé.
  *
+ * Une confirmation ([OnDemandConfirmation2027]) ne sort que d'une [SessionProof] fournie par
+ * l'hôte. Un avis du moteur, une règle du pack ou l'accès au matériel ne la fabriquent pas.
+ *
  * Les mots et le Compose de `SessionSwitch` restent ceux de Claude. [sessionSwitchScene] produit
  * le [RefusalScene2027] que `SwitchOption.refusal` et `SwitchProposal.Refused` attendent
  * (contrat L-CL-26, lu à `f11af17c`).
@@ -67,9 +70,65 @@ object OnDemandTypedAdapter {
         val runReference: RunReferenceReading?,
         /** Identifiants déclarés absents du catalogue. Jamais transformés en charge. */
         val unknownEquipmentIds: List<String>,
+        /**
+         * Disponibilité du matériel, règle du pack et preuve hôte, séparées.
+         * [OnDemandReport2027.confirmations] n'en retient que la partie effective.
+         */
+        val confirmation: ConfirmationReading,
     )
 
-    fun from(explained: SessionOnDemand.ExplainedProposal, pack: Pack, now: Long): OnDemandBridge {
+    /**
+     * Case réellement cochée pour cette séance. Null ou [SessionProof] vide : aucune preuve,
+     * donc aucune confirmation. L'hôte la tire de `SwitchChoice.confirmed` ; le moteur ne l'a pas.
+     */
+    data class SessionProof(
+        /** « Je nage aujourd'hui dans une piscine surveillée ». Jamais déduite du profil. */
+        val supervisedPool: Boolean = false,
+        /** « J'ai un vélo d'intérieur pour cette séance ». Jamais déduite du profil. */
+        val indoorBike: Boolean = false,
+    )
+
+    /** Ce que le moteur a déjà tranché sur l'accès au matériel. Ce n'est pas une case cochée. */
+    enum class EquipmentAccess { NOT_IN_PLAY, GRANTED, DENIED }
+
+    /**
+     * Une confirmation possible. [proven] vient de l'hôte. [preselected] dit seulement si l'interface
+     * peut présenter la case cochée au départ (vélo enregistré) : elle n'écrit rien dans le rapport.
+     */
+    data class ConfirmationSlot(
+        val kind: OnDemandConfirmation2027,
+        val access: EquipmentAccess,
+        /** Rappel du pack (`SUPERVISED_POOL_RULE`). Jamais une preuve. */
+        val packRule: Boolean,
+        /** Présélection d'interface. Vrai seulement pour le vélo déjà confirmé dans l'inventaire permanent. */
+        val preselected: Boolean,
+        /** Case cochée transmise par [SessionProof]. */
+        val proven: Boolean,
+        /** Le moteur a proposé une séance, et la case n'est pas encore prouvée. */
+        val stillRequired: Boolean,
+    )
+
+    /** Lecture technique. Pas un type d'écran. */
+    data class ConfirmationReading(
+        /** Preuve reçue. Absente : les deux cases sont fausses. */
+        val proof: SessionProof,
+        val slots: List<ConfirmationSlot>,
+    ) {
+        /** Confirmations effectives : case prouvée et accès déjà accordé par le moteur. */
+        val effective: Set<OnDemandConfirmation2027> =
+            slots.filter { it.proven && it.access == EquipmentAccess.GRANTED }.map { it.kind }.toSet()
+
+        /** Encore exigées avant le départ d'une séance que le moteur a proposée. */
+        val missingBeforeStart: Set<OnDemandConfirmation2027> =
+            slots.filter { it.stillRequired }.map { it.kind }.toSet()
+    }
+
+    fun from(
+        explained: SessionOnDemand.ExplainedProposal,
+        pack: Pack,
+        now: Long,
+        proof: SessionProof? = null,
+    ): OnDemandBridge {
         val proposal = explained.proposal
         val plan = proposal.plan?.plan
         return assemble(
@@ -83,17 +142,36 @@ object OnDemandTypedAdapter {
             intents = explained.intents,
             pack = pack,
             now = now,
+            proof = proof,
         )
     }
 
-    fun from(explained: RunSessionsOnDemand.Explained, request: SessionOnDemandRequest, pack: Pack, now: Long): OnDemandBridge =
-        fromReport(request, explained.report.plan, explained.report.blockers, explained.report.notices, explained.refusals, explained.notices, explained.intents, pack, now)
+    fun from(
+        explained: RunSessionsOnDemand.Explained,
+        request: SessionOnDemandRequest,
+        pack: Pack,
+        now: Long,
+        proof: SessionProof? = null,
+    ): OnDemandBridge =
+        fromReport(request, explained.report.plan, explained.report.blockers, explained.report.notices, explained.refusals, explained.notices, explained.intents, pack, now, proof)
 
-    fun from(explained: MultisportOnDemand.Explained, request: SessionOnDemandRequest, pack: Pack, now: Long): OnDemandBridge =
-        fromReport(request, explained.report.plan, explained.report.blockers, explained.report.notices, explained.refusals, explained.notices, explained.intents, pack, now)
+    fun from(
+        explained: MultisportOnDemand.Explained,
+        request: SessionOnDemandRequest,
+        pack: Pack,
+        now: Long,
+        proof: SessionProof? = null,
+    ): OnDemandBridge =
+        fromReport(request, explained.report.plan, explained.report.blockers, explained.report.notices, explained.refusals, explained.notices, explained.intents, pack, now, proof)
 
-    fun from(explained: HyroxPrograms.Explained, request: SessionOnDemandRequest, pack: Pack, now: Long): OnDemandBridge =
-        fromReport(request, explained.report.plan, explained.report.blockers, explained.report.notes, explained.refusals, explained.notices, explained.intents, pack, now)
+    fun from(
+        explained: HyroxPrograms.Explained,
+        request: SessionOnDemandRequest,
+        pack: Pack,
+        now: Long,
+        proof: SessionProof? = null,
+    ): OnDemandBridge =
+        fromReport(request, explained.report.plan, explained.report.blockers, explained.report.notes, explained.refusals, explained.notices, explained.intents, pack, now, proof)
 
     /** Cause d'écran d'une raison. Le texte historique est joint, il ne décide pas. */
     fun refusalOf(reason: SportReasons.Reason): Refusal2027 {
@@ -138,9 +216,10 @@ object OnDemandTypedAdapter {
         intents: Map<String, StepPrescriptions.Intent>,
         pack: Pack,
         now: Long,
+        proof: SessionProof?,
     ): OnDemandBridge = assemble(
         request, plan, plan?.let { Coach.estimateMinutes(it) }, blockers, notices.distinct(),
-        refusalReasons, noticeReasons, intents, pack, now,
+        refusalReasons, noticeReasons, intents, pack, now, proof,
     )
 
     private fun assemble(
@@ -154,6 +233,7 @@ object OnDemandTypedAdapter {
         intents: Map<String, StepPrescriptions.Intent>,
         pack: Pack,
         now: Long,
+        proof: SessionProof?,
     ): OnDemandBridge {
         val prescriptions = plan?.let { StepPrescriptions.of(it, intents) }.orEmpty()
         val refusals = refusalReasons.map(::refusalOf)
@@ -166,6 +246,7 @@ object OnDemandTypedAdapter {
             .flatMap { it.facts.equipmentIds }
             .distinct()
         val chain = if (plan?.sport == "hyrox") HyroxChain.of(plan, intents) else null
+        val confirmation = confirmationOf(request, plan, noticeReasons, refusalReasons, proof)
         return OnDemandBridge(
             plan = plan,
             report = OnDemandReport2027(
@@ -175,7 +256,7 @@ object OnDemandTypedAdapter {
                 volume = volumeOf(noticeReasons),
                 paceTestAt = paceTestAt(noticeReasons, prescriptions),
                 carried = carriedOf(noticeReasons, prescriptions),
-                confirmations = confirmationsOf(request, plan, noticeReasons, refusalReasons),
+                confirmations = confirmation.effective,
                 sessionEquipmentFr = equipmentNames(pack, noticeReasons),
                 notices = noticeTexts,
                 blockers = blockers,
@@ -193,6 +274,7 @@ object OnDemandTypedAdapter {
             context = context,
             runReference = reference,
             unknownEquipmentIds = unknownEquipment,
+            confirmation = confirmation,
         )
     }
 
@@ -348,20 +430,71 @@ object OnDemandTypedAdapter {
         }
     }
 
-    private fun confirmationsOf(
+    /**
+     * Trois faits distincts : l'accès au matériel (décision du moteur), la règle du pack, la case cochée.
+     * [SessionProof] absente : les cases restent non prouvées. Le plan n'est pas relu ni reconstruit.
+     */
+    private fun confirmationOf(
         request: SessionOnDemandRequest,
         plan: Plan?,
         notices: List<SportReasons.Reason>,
         refusals: List<SportReasons.Reason>,
-    ): Set<OnDemandConfirmation2027> {
-        if (plan == null) return emptySet()
-        return buildSet {
-            if (request.kind == SessionKind.SWIM && notices.any { it.code == SportReasons.Code.SUPERVISED_POOL_RULE })
-                add(OnDemandConfirmation2027.SUPERVISED_POOL)
-            if (request.kind == SessionKind.BIKE && refusals.none { it.code == SportReasons.Code.EQUIPMENT_NOT_CONFIRMED })
-                add(OnDemandConfirmation2027.INDOOR_BIKE)
+        proof: SessionProof?,
+    ): ConfirmationReading {
+        val given = proof ?: SessionProof()
+        val slots = buildList {
+            if (request.kind == SessionKind.SWIM) add(swimConfirmation(plan, notices, refusals, given))
+            if (request.kind == SessionKind.BIKE) add(bikeConfirmation(request, plan, notices, refusals, given))
         }
+        return ConfirmationReading(given, slots)
     }
+
+    private fun swimConfirmation(
+        plan: Plan?,
+        notices: List<SportReasons.Reason>,
+        refusals: List<SportReasons.Reason>,
+        proof: SessionProof,
+    ): ConfirmationSlot {
+        val access = access(plan, "swim", refusals.any { it.code == SportReasons.Code.POOL_NOT_CONFIRMED })
+        val proven = proof.supervisedPool
+        return ConfirmationSlot(
+            kind = OnDemandConfirmation2027.SUPERVISED_POOL,
+            access = access,
+            packRule = notices.any { it.code == SportReasons.Code.SUPERVISED_POOL_RULE },
+            preselected = false,
+            proven = proven,
+            stillRequired = access == EquipmentAccess.GRANTED && !proven,
+        )
+    }
+
+    private fun bikeConfirmation(
+        request: SessionOnDemandRequest,
+        plan: Plan?,
+        notices: List<SportReasons.Reason>,
+        refusals: List<SportReasons.Reason>,
+        proof: SessionProof,
+    ): ConfirmationSlot {
+        val access = access(plan, "bike", refusals.any { it.code == SportReasons.Code.EQUIPMENT_NOT_CONFIRMED })
+        val punctual = "bike" in request.sessionEquipment && "bike" in equipmentIds(notices, SportReasons.Code.SESSION_EQUIPMENT_NOT_PERMANENT)
+        val proven = proof.indoorBike
+        return ConfirmationSlot(
+            kind = OnDemandConfirmation2027.INDOOR_BIKE,
+            access = access,
+            packRule = false,
+            preselected = access == EquipmentAccess.GRANTED && !punctual,
+            proven = proven,
+            stillRequired = access == EquipmentAccess.GRANTED && !proven,
+        )
+    }
+
+    private fun access(plan: Plan?, sport: String, denied: Boolean): EquipmentAccess = when {
+        denied -> EquipmentAccess.DENIED
+        plan?.sport == sport -> EquipmentAccess.GRANTED
+        else -> EquipmentAccess.NOT_IN_PLAY
+    }
+
+    private fun equipmentIds(notices: List<SportReasons.Reason>, code: SportReasons.Code): Set<String> =
+        notices.filter { it.code == code }.flatMap { it.facts.equipmentIds }.toSet()
 
     private fun equipmentNames(pack: Pack, notices: List<SportReasons.Reason>): List<String> {
         val ids = notices

@@ -460,6 +460,119 @@ class OnDemandTypedAdapterTest {
         assertTrue(OnDemandTypedAdapter.sessionSwitchScene(throughSession).predictable)
     }
 
+    @Test fun confirmationsComeOnlyFromAHostProof() {
+        val poolReady = propose(input(history()), kind = SessionKind.SWIM, minutes = 45)
+        val poolOpen = OnDemandTypedAdapter.from(poolReady, pack, now)
+        val poolChecked = OnDemandTypedAdapter.from(poolReady, pack, now, OnDemandTypedAdapter.SessionProof(supervisedPool = true))
+        assertNotNull(poolOpen.plan)
+        assertSame(poolReady.proposal.plan!!.plan, poolOpen.plan)
+        assertSame(poolOpen.plan, poolChecked.plan)
+        assertEquals(poolOpen.refusalReasons, poolChecked.refusalReasons)
+        assertEquals(poolOpen.noticeReasons.map { it.code }, poolChecked.noticeReasons.map { it.code })
+        val poolSlot = poolOpen.confirmation.slots.single()
+        assertEquals(OnDemandConfirmation2027.SUPERVISED_POOL, poolSlot.kind)
+        assertEquals(OnDemandTypedAdapter.EquipmentAccess.GRANTED, poolSlot.access)
+        assertTrue(poolSlot.packRule)
+        assertFalse(poolSlot.preselected)
+        assertFalse(poolSlot.proven)
+        assertTrue(poolSlot.stillRequired)
+        assertTrue(poolOpen.report.confirmations.isEmpty())
+        assertEquals(setOf(OnDemandConfirmation2027.SUPERVISED_POOL), poolOpen.confirmation.missingBeforeStart)
+        assertFalse(said(poolOpen).any { "confirmé" in it })
+        assertEquals(setOf(OnDemandConfirmation2027.SUPERVISED_POOL), poolChecked.report.confirmations)
+        assertTrue(poolChecked.confirmation.missingBeforeStart.isEmpty())
+        assertTrue(said(poolChecked).any { it.startsWith("Piscine surveillée confirmée pour cette séance seulement") })
+        assertEquals(1, said(poolChecked).count { it.startsWith("Piscine surveillée confirmée") })
+
+        val poolMissing = OnDemandTypedAdapter.from(propose(without("pool"), kind = SessionKind.SWIM, minutes = 45), pack, now)
+        assertNull(poolMissing.plan)
+        assertTrue(poolMissing.refusalReasons.any { it.code == SportReasons.Code.POOL_NOT_CONFIRMED })
+        assertEquals(OnDemandTypedAdapter.EquipmentAccess.DENIED, poolMissing.confirmation.slots.single().access)
+        assertFalse(poolMissing.confirmation.slots.single().packRule)
+        assertTrue(poolMissing.report.confirmations.isEmpty())
+        assertTrue(poolMissing.confirmation.missingBeforeStart.isEmpty())
+        val poolForced = OnDemandTypedAdapter.from(
+            propose(without("pool"), kind = SessionKind.SWIM, minutes = 45), pack, now,
+            OnDemandTypedAdapter.SessionProof(supervisedPool = true),
+        )
+        assertNull(poolForced.plan)
+        assertTrue(poolForced.confirmation.slots.single().proven)
+        assertTrue(poolForced.report.confirmations.isEmpty())
+
+        val bikeReady = propose(input(history()), kind = SessionKind.BIKE, minutes = 45)
+        val bikeOpen = OnDemandTypedAdapter.from(bikeReady, pack, now)
+        val bikeChecked = OnDemandTypedAdapter.from(bikeReady, pack, now, OnDemandTypedAdapter.SessionProof(indoorBike = true))
+        assertNotNull(bikeOpen.plan)
+        assertSame(bikeReady.proposal.plan!!.plan, bikeOpen.plan)
+        assertSame(bikeOpen.plan, bikeChecked.plan)
+        assertTrue(bikeOpen.confirmation.slots.single().preselected)
+        assertTrue(bikeOpen.report.confirmations.isEmpty())
+        assertEquals(setOf(OnDemandConfirmation2027.INDOOR_BIKE), bikeOpen.confirmation.missingBeforeStart)
+        assertFalse(said(bikeOpen).any { "confirmé" in it })
+        assertEquals(setOf(OnDemandConfirmation2027.INDOOR_BIKE), bikeChecked.report.confirmations)
+        assertTrue(bikeChecked.confirmation.slots.single().preselected)
+        assertTrue(said(bikeChecked).any { it.startsWith("Vélo d'intérieur confirmé pour cette séance seulement") })
+
+        val profile = without("bike")
+        assertFalse(profile.equipment.first { it.id == "bike" }.confirmed)
+        val punctualExplained = propose(profile, kind = SessionKind.BIKE, minutes = 45, sessionEquipment = setOf("bike"))
+        val punctual = OnDemandTypedAdapter.from(punctualExplained, pack, now, OnDemandTypedAdapter.SessionProof(indoorBike = true))
+        val punctualOpen = OnDemandTypedAdapter.from(punctualExplained, pack, now)
+        assertNotNull(punctual.plan)
+        assertFalse(profile.equipment.first { it.id == "bike" }.confirmed)
+        assertFalse(punctual.confirmation.slots.single().preselected)
+        assertTrue(punctual.noticeReasons.any { it.code == SportReasons.Code.SESSION_EQUIPMENT_NOT_PERMANENT && "bike" in it.facts.equipmentIds })
+        assertEquals(setOf(OnDemandConfirmation2027.INDOOR_BIKE), punctual.report.confirmations)
+        assertTrue(punctualOpen.report.confirmations.isEmpty())
+        assertEquals(setOf(OnDemandConfirmation2027.INDOOR_BIKE), punctualOpen.confirmation.missingBeforeStart)
+        assertSame(punctualOpen.plan, punctual.plan)
+
+        val bikeMissing = OnDemandTypedAdapter.from(propose(without("bike"), kind = SessionKind.BIKE, minutes = 45), pack, now)
+        assertNull(bikeMissing.plan)
+        assertTrue(bikeMissing.refusalReasons.any { it.code == SportReasons.Code.EQUIPMENT_NOT_CONFIRMED })
+        assertEquals(OnDemandTypedAdapter.EquipmentAccess.DENIED, bikeMissing.confirmation.slots.single().access)
+        assertFalse(bikeMissing.confirmation.slots.single().preselected)
+        assertTrue(bikeMissing.report.confirmations.isEmpty())
+        val bikeForced = OnDemandTypedAdapter.from(
+            propose(without("bike"), kind = SessionKind.BIKE, minutes = 45), pack, now,
+            OnDemandTypedAdapter.SessionProof(indoorBike = true),
+        )
+        assertNull(bikeForced.plan)
+        assertTrue(bikeForced.confirmation.proof.indoorBike)
+        assertTrue(bikeForced.report.confirmations.isEmpty())
+
+        val flagged = propose(
+            input(history(), pain = listOf(Pain("pf", "dos", "left", 8, now - DAY, "normal", setOf("zone"), redFlag = true))),
+            kind = SessionKind.SWIM, minutes = 45,
+        )
+        val banned = OnDemandTypedAdapter.from(flagged, pack, now, OnDemandTypedAdapter.SessionProof(supervisedPool = true))
+        assertNull(banned.plan)
+        assertTrue(banned.refusalReasons.any { it.code == SportReasons.Code.RED_FLAG_PAIN })
+        assertTrue(banned.actions.isEmpty())
+        assertTrue(banned.report.confirmations.isEmpty())
+        assertTrue(banned.confirmation.proof.supervisedPool)
+        assertEquals(OnDemandTypedAdapter.EquipmentAccess.NOT_IN_PLAY, banned.confirmation.slots.single().access)
+        assertTrue(banned.confirmation.missingBeforeStart.isEmpty())
+
+        val direct = MultisportOnDemand.explain(
+            pack, input(history()), now, SessionKind.SWIM, 45,
+            input(history()).equipment.filter { it.confirmed }.map { it.id }.toSet(),
+        )
+        val legacy = OnDemandTypedAdapter.from(direct, request(SessionKind.SWIM, 45), pack, now)
+        assertNotNull(legacy.plan)
+        assertTrue(legacy.confirmation.slots.single().packRule)
+        assertTrue(legacy.report.confirmations.isEmpty())
+        assertEquals(setOf(OnDemandConfirmation2027.SUPERVISED_POOL), legacy.confirmation.missingBeforeStart)
+        assertFalse(legacy.confirmation.proof.supervisedPool)
+        assertFalse(legacy.confirmation.proof.indoorBike)
+    }
+
+    private fun said(bridge: OnDemandTypedAdapter.OnDemandBridge): List<String> =
+        OnDemandWords.lines(bridge.report, zone, now).linesFr
+
+    private fun without(id: String, base: Input = input(history())) =
+        base.copy(equipment = base.equipment.map { if (it.id == id) it.copy(confirmed = false) else it })
+
     private fun propose(
         input: Input,
         tests: List<TestResult> = emptyList(),
