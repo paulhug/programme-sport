@@ -196,6 +196,8 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
                 p.know?.takeIf { it.linesFr.isNotEmpty() || it.engineFr.isNotEmpty() }?.let { KnowBlock(it) }
                 p.whyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 OutlinedButton(onDetail, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-detail")) { Text(SessionSwitch.SEE_FULL_FR) }
+                p.startRefusedFr?.let { Text(it, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-start-error"),
+                    style = MaterialTheme.typography.bodyMedium) }
                 Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-start")) { Text(SessionSwitch.START_FR) }
             }
         }

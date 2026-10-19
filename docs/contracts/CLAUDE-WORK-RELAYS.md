@@ -136,7 +136,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-008 | Arrêt d'une séance sans série : mots alignés sur l'historique « abandonnée » ; poids porté noté à la fin d'une marche chargée (`carriedKg`) (CV-SEANCE-5, 6) | C → W | P1 | non | À LIVRER PAR CLAUDE (mots, `TrainingSession.kt`), puis À FAIRE PAR WORK |
 | CW-TODAY-003 | Actions du jour : un nom par action (« Changer ma séance » / « Choisir une séance », « Réglages d'aujourd'hui », « Me reposer aujourd'hui », « Noter une activité déjà faite », « Écarter pour aujourd'hui ») ; pendant une séance, « Reprendre la séance » seulement (CV-SEANCE-9, 10) | C → W | P2 | non | LIVRÉ PAR CLAUDE (`ae0f9a6b` : `DayActions`, héros « Reprendre la séance », Entraînement en attente) ; À RACCORDER PAR CODEX |
 | CW-PROGRAMS-002 | Tests physiques : première prise de repères proposée sur place, consigne de prise sans centimètres, ligne « Repère retenu / non retenu », exécution sans valeur par défaut, carte réduite, « Retour à Programmes », contre-test WF-01 et recette (CV-TESTS-1 à 7 ; WF-01, WF-02) | C → W | P1 | non | À FAIRE PAR WORK ; ligne de bilan **LIVRÉE PAR CLAUDE** (`MarkerVerdicts` dans `TrainingReport.kt`, `openMarker` de `TrainingRecap2027` ; [ASSESSMENT-BATTERIES-EXPERIENCE-20261018](ASSESSMENT-BATTERIES-EXPERIENCE-20261018.md) §1) : Work branche les deux actions et teste le chaînage |
-| CW-PROGRAMS-003 | Batteries de tests (Sport 54, PR #105) : section de Programmes, page d'une batterie (six états, repos réel, préparation, blocages et leur action, bilan par épreuve comparé à la cible et à la fois précédente, résultat supprimé ou corrigé), « Composer une batterie », reçus D6 ; adaptateur `SportJournalSnapshot` + `AssessmentBatteryEngine.build` → `BatteryInput2027`, intentions → opérations du dépôt, « Préparer l'épreuve » → test guidé existant puis `recordBatteryResult`, « Retour à la batterie », ligne de Progrès ([ASSESSMENT-BATTERIES-EXPERIENCE-20261018](ASSESSMENT-BATTERIES-EXPERIENCE-20261018.md) §2 et §4) | C → Codex | P2 | non (après qualification de #105) | **COMPOSANTS LIVRÉS PAR CLAUDE** (`programs/Batter*.kt`, `Battery2027.kt`) — À RACCORDER PAR CODEX |
+| CW-PROGRAMS-003 | Batteries de tests (Sport 54, PR #105) : section de Programmes, page d'une batterie (six états, repos réel, préparation, blocages et leur action, bilan par épreuve comparé à la cible et à la fois précédente, résultat supprimé ou corrigé), « Composer une batterie », reçus D6 ; adaptateur `SportJournalSnapshot` + `AssessmentBatteryEngine.build` → `BatteryInput2027`, intentions → opérations du dépôt, « Préparer l'épreuve » → test guidé existant puis `recordBatteryResult`, « Retour à la batterie », ligne de Progrès ([ASSESSMENT-BATTERIES-EXPERIENCE-20261018](ASSESSMENT-BATTERIES-EXPERIENCE-20261018.md) §2 et §4) | C → Codex | P2 | non (après qualification de #105) | **RÉSOLU** — composants Claude (`programs/Batter*.kt`, `Battery2027.kt`) raccordés dans Programmes par Codex (vérifié sur `da826ee6`, L-CL-29) |
 | CW-OUTDOOR-006 | Compléments à CW-OUTDOOR-005 : suppression selon l'état du journal, confirmation qui montre ce qui sera écrit, Marche ≠ « hike », fuseau local, ouverture sans réécriture de provenance (`Forms.kt`), fiche canonique et retrait, statut d'une sortie non retenue (raisons typées), trace absente, récapitulatif, historique, sauvegarde et restauration, erreurs (CV-JOURNAL-1 à 13) | C → W | P1 | non | Fiche « Sortie et sources », `JournalStatus`, `TraceDeletion` et contrat §1.4/§2 LIVRÉS PAR CLAUDE (`d615e4a3`) ; À FAIRE PAR WORK/CODEX (raisons persistées, points d'entrée, fuseau, provenance) |
 | CW-OUTDOOR-007 | Enregistrement : une seule entrée « Commencer » et coque V2, page sortie avec état et barre fixe (signatures fusionnées avec D3), sortie en cours visible hors d'Outdoor, lexique, pause / reprise / interruption, notification d'enregistrement (D3, déjà relayé à Cursor en CW-DESIGN-008/009 : raccord réaffecté à Work), autorisations (CV-OUTDOOR-1 à 3, 7 à 10) | C → W | P1 | oui (Galaxy : écran éteint, arrêt par le système Samsung, pouce, soleil) | Feuille « Commencer la sortie » (`OutdoorStart`, `OutdoorStart2027`), ligne d'état `OutingRecordingLine` (`OutingRecordingLine2027`), barre de reprise et avis (`OutingBadge2027`, `LiveOutingBar`, avis d'arrêt) LIVRÉS PAR CLAUDE (CV-OUTDOOR-1, 2 pour la ligne, 3 ; miroirs `OutdoorKind2027`, `OutdoorRecordingPhase2027`, adaptateur en tête de `OutdoorRecording.kt`) ; page sortie (`OutdoorOuting2027` : ligne d'état, barre fixe `OutingCommandBar2027` avec questions de reprise et de fin, « Ne plus suivre le tracé », sortie non enregistrée ; `recordingControls` de Work → `recording` + `onCommand`, `guidance`/`returnToStart` D3 gardés) LIVRÉE PAR CLAUDE ; puis À FAIRE PAR WORK (entrée, autorisations, service, barre dans `MainActivity`, notification vers la page sortie, avis après un arrêt, mesure batterie) |
 | CW-OUTDOOR-008 | Faits du parcours et « Avant de partir » : `RouteFigures` (incertitude dite, jargon retiré, durées à 5 min), heure limite seulement sur une durée justifiée, phrase de mode retirée ; `planReading` dans `PrepInputs` ; zones hors ligne sans jargon (CV-OUTDOOR-5, 6, 15) | C → W | P1 | non | `RouteFigures` LIVRÉ PAR CLAUDE (`9f16d8d3`) ; `OutdoorPreparation`, faits de `OutdoorRoute` et miroir `PlanReading2027` LIVRÉS PAR CLAUDE (CV-OUTDOOR-4 à 6) ; puis À FAIRE PAR WORK (`planReading`, « Estimer en marche », notes du parcours, phrase de mode) |
@@ -454,21 +454,21 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
 
 ### CW-TRAINING-008, CW-PLANNING-003, CW-OUTDOOR-010, CW-PROGRAMS-003, CW-ENGINES-003 — L-CL-29 (2026-10-19)
 
-Destinataire : Codex (#112, HEAD vérifié `3ce4791d`). Contrat : [L-CL-29-RECEPTION](L-CL-29-RECEPTION.md). Demandes de
-capacité ou de réception, aucune décision Experience déléguée :
-- **CW-TRAINING-008** : appliquer `docs/convergence/l-cl-29/session-switch-reception-3ce4791d.patch`, pour
-  `SessionSwitchHost2027` aux trois entrées et la réception training/today fusionnée. Ensuite, raccorder `onAction`
-  (escalade, objectif HYROX, allure, Luc Léger, préférences, séance ouverte) et `onOpenOutdoor`.
+Destinataire : Codex (#112, HEAD vérifiés `3ce4791d`, puis `6a7994da` et `da826ee6`). Contrat :
+[L-CL-29-RECEPTION](L-CL-29-RECEPTION.md). Demandes de capacité ou de réception, aucune décision Experience déléguée :
+- **CW-TRAINING-008** : le parcours unique est déjà reçu par Codex (`SessionSwitchHost.kt`, `6309bdf7`) ; l'ancien correctif
+  `session-switch-reception-3ce4791d.patch` est retiré. Reste à appliquer
+  `docs/convergence/l-cl-29/session-switch-host-findings-6a7994da.patch` (trois constats ciblés, contrat §1), vérifié
+  par `git apply --check` sur `6a7994da` et `da826ee6`.
 - **CW-PLANNING-003** : `refusals`, `placedForGoalId` et l'ordre `examinedGoalIds` de #127 vers `PlanningInput2027`,
-  champ à champ.
+  champ à champ ; recevoir `PlanningRefusals.kt` et `PlanningGoals.kt` (absents de `da826ee6`).
 - **CW-OUTDOOR-010** : recevoir `OutdoorRecording.kt` (L-CL-26) et passer `notice` depuis `OutdoorRecordingRuntime.notice`
   (#126).
-- **CW-PROGRAMS-003** : recevoir les composants batteries Experience dans `AssessmentBatteryScreen` (écarts du contrat,
-  §4).
+- **CW-PROGRAMS-003** : **résolu** — Programmes utilise `Battery2027` et `BatteriesSection2027` (contrat §4).
 - **CW-ENGINES-003** (moteur, non Experience) : `BUDGET_TOO_SHORT` en mobilité annonce une durée qui reste refusée
-  (`firstFeasibleBudget` ≠ contrôle).
+  (`firstFeasibleBudget` ≠ contrôle). L'écran ne boucle plus (garde `withoutRepeatedDuration`), mais l'annonce reste fausse.
 
-Statut : **ouvert**.
+Statut : **ouvert** (sauf CW-PROGRAMS-003, résolu).
 
 ### CW-PROGRAMS-001 — Programmes 2027
 

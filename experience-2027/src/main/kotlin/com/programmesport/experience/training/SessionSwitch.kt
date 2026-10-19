@@ -119,6 +119,8 @@ sealed interface SwitchProposal {
         val gapFr: String? = null,
         /** « À savoir » (`OnDemandWords.lines`) ; null ou vide : pas de bloc. */
         val know: OnDemandLines2027? = null,
+        /** Le départ a été refusé (revalidation, séance déjà ouverte) : dit au-dessus de « Commencer », inactif. Rien n'est écrit. */
+        val startRefusedFr: String? = null,
     ) : SwitchProposal
 
     /** Aucune séance ne tient dans ces choix ; la raison vient du moteur (forme d'avant CV-SEANCE-3, gardée). */
@@ -208,6 +210,15 @@ object SessionSwitch {
             gapFr = OnDemandWords.gapFr(requestedMinutes, preview.minutes)?.takeIf { g -> preview.know?.linesFr?.contains(g) != true },
             know = preview.know,
         )
+
+    /**
+     * L-CL-29 : un refus ne repropose jamais la durée déjà refusée. Le moteur peut redire la même borne (« au moins
+     * 16 min » refusé à 16 min, mobilité, CW-ENGINES-003) : sans cette garde, « Voir la séance en 16 min » boucle.
+     * [askedMinutes] : la durée de la demande refusée.
+     */
+    fun withoutRepeatedDuration(r: RefusalScene2027, askedMinutes: Int?): RefusalScene2027 =
+        r.copy(actions = r.actions.filter { a -> a.action != OnDemandAction2027.SEE_WITH_MINUTES ||
+            (a.minutes != null && (askedMinutes == null || a.minutes > askedMinutes)) })
 
     /** « 45 min », « 1 h », « 1 h 15 ». */
     fun minutesFr(m: Int): String = when {

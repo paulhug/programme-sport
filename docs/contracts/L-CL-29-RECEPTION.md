@@ -1,61 +1,38 @@
 # L-CL-29 — réception Codex : Changer ma séance réel, planning multi-objectifs, sortie en cours
 
-19 octobre 2026. Branche Claude `claude/youthful-faraday-jfif52`, partie de `f8ffce65`. HEAD de la convergence vérifié :
-`codex/beta-convergence-20261019` @ `3ce4791d`. PR lues : #126 (`64de7b18`, notification de sortie) et #127
-(`27febf1f`, attribution des objectifs). Seules les différences **nouvelles** sont décrites ici.
+19 octobre 2026. Branche Claude `claude/youthful-faraday-jfif52`, partie de `f8ffce65`. HEAD de la convergence vérifiés :
+`codex/beta-convergence-20261019` @ `3ce4791d`, puis `6a7994da` et `da826ee6` (dernier, sans changement sur les fichiers
+de ce lot). PR lues : #126 (`64de7b18`, notification de sortie) et #127 (`27febf1f`, attribution des objectifs). Seules les
+différences **nouvelles** sont décrites ici.
 
-## 1. « Changer ma séance » : un seul parcours, branché sur le vrai moteur
+## 1. « Changer ma séance » : trois constats sur l'hôte réel
 
-**Constat.** `SessionSwitch` (scène) et `SessionSwitch2027` (écran) n'ont jamais atteint #112. L'application réelle montre
-encore `SessionChangeSheetContent` : un formulaire, la piscine cochée comme un « équipement », les refus en texte brut, les
-avis `joinToString`.
+Codex a reçu le parcours unique (`SessionSwitchHost.kt`, `6309bdf7`) aux trois entrées : Aujourd'hui, Entraînement,
+Assistant. Causes typées, confirmations ponctuelles piscine/vélo, prescription complète et revalidation y sont. Le
+correctif complet préparé sur `3ce4791d` ferait doublon : il est **retiré**.
 
-**Livré, vérifié sur le HEAD Codex** — correctif exact
-[`docs/convergence/l-cl-29/session-switch-reception-3ce4791d.patch`](../convergence/l-cl-29/session-switch-reception-3ce4791d.patch),
-qui s'applique proprement : `git apply --check` sur `3ce4791d`.
+Restent trois écarts, corrigés par
+[`docs/convergence/l-cl-29/session-switch-host-findings-6a7994da.patch`](../convergence/l-cl-29/session-switch-host-findings-6a7994da.patch)
+(5 fichiers, +126/−8 ; `git apply --check` propre sur `6a7994da` et `da826ee6`) :
 
-- `SessionSwitchHost2027` remplace `SessionChangeSheetContent` aux trois entrées : Aujourd'hui, Entraînement, Assistant.
-  La signature est la même, plus `plannedFr`, `initialState`, `onAction` et `onOpenOutdoor`. L'ancienne feuille reste
-  compilée pour ses tests.
-- **Causes typées.** `SessionOnDemand.proposeExplained`, codes `SportReasons`, convertis par `refusalOf` et `noticeOf`.
-  Aucune phrase n'est lue pour choisir une cause. `OnDemandReport2027.noticeKinds` passe à `OnDemandWords.lines` la nature
-  typée de chaque avis. Seuls les ajustements de plan, qui n'ont pas encore de code, gardent `OnDemandPhrases`.
-- **Confirmations ponctuelles.** Natation : `pool` ; vélo d'intérieur : `bike`. Elles s'ajoutent au matériel confirmé de
-  cette seule demande (`sessionEquipmentIds`), jamais au profil. La case de la natation n'est jamais cochée d'office.
-- **Refus actionnables.**
-  - Refus prévisibles calculés par appel pur dès que les types sont montrés (VMA sans test, HYROX sans objectif,
-    escalade).
-  - « Voir une course facile » et « Voir la séance en N min » sont traitées dans la feuille.
-  - Les autres actions passent par `onAction`, sinon elles ne sont pas montrées (aucun bouton mort).
-  - Une durée déjà refusée n'est jamais reproposée.
-- **Prescription complète.** `PlanPreviews.of(plan, …, SessionWords, know)` puis `SessionSwitch.ready` : même titre, même
-  durée (`PlanDurations`), même « À savoir » que « Voir la séance complète ». `LoadKind.EQUIPMENT_UNKNOWN` se dit
-  « Charge à choisir sur place (nom du matériel) », jamais « Inconnue ».
-- **Départ et revalidation.** `SessionChangeController` est conservé : jeton, demande exacte, empreinte de contexte
-  (`sessionContextFingerprint`). Viennent ensuite `SessionChange.accept`, `sessionToStart` et l'`onStart` de l'hôte
-  (`startOnDemand`). Un refus du départ garde la proposition lisible mais non lançable, avec « Rien n'est écrit ».
-- **Réception de L-CL-26.** Le correctif contient aussi les fichiers training et today nécessaires, fusionnés à trois
-  avec les modifications Codex : `EQUIPMENT_UNKNOWN`, `resolveEquipment`, `PlanDurationPresentation`. Il ne contient pas
-  de remplacement en bloc.
-  - Le test `TodayResponsiveRecipeTest` lit désormais `DayActions.WHY_HIDE_FR`, soit « Masquer les raisons » (décision
-    CV-SEANCE-10, alignée sur Entraînement).
+| Constat (reproduit sur `6a7994da`) | Ce que voit la personne | Correctif |
+| --- | --- | --- |
+| Une durée déjà refusée est reproposée | Mobilité 15 min : « Voir la séance en 16 min », puis à 16 min de nouveau « Voir la séance en 16 min » ; 5 sauts sans issue | `SessionSwitch.withoutRepeatedDuration(scène, minutes demandées)` : seule une durée plus longue que la demande refusée est proposée, une fois |
+| Le matériel dit à l'Assistant est perdu | « Une séance de muscu sans matériel » ouvre la feuille sur « Avec quel matériel ? » | `initialState` reprend le matériel pour musculation, poids du corps et HYROX : `fullEquipment == false` → Sans matériel ; `sessionEquipment` → Choisir sur place, déjà validé ; `fullEquipment == true` → Mon matériel. `gymSetup` seul ne dit pas lequel : la question reste posée |
+| Un départ refusé masque la proposition | « Rien ne tient dans ces choix » remplace la séance ; seul « Modifier mes choix » reste | Refus de départ séparé (`SwitchProposal.Ready.startRefusedFr`, tag `switch-start-error`, annoncé par TalkBack) : dans la carte, juste au-dessus de « Commencer » inactif, et dans « Voir la séance complète » ; la proposition reste lisible jusqu'au prochain choix |
 
-**Tests exécutés sur `3ce4791d` + correctif.**
-- JVM `experience-2027` : 324 tests, dont 3 échecs, ceux déjà connus de #112 (Outdoor, Family12, Pedagogy).
-- Robolectric `SessionSwitchHost2027JourneyTest` : 5/5, avec le vrai `ContentPack` et le vrai moteur, en 360 dp :
-  - natation : case puis proposition puis départ ;
-  - VMA refusée puis course facile ;
-  - retour arrière jusqu'à la fermeture ;
-  - refus de revalidation ;
-  - police à 200 % et recréation.
-- Non-régression `*Today*`, `*Training*`, `*SessionChange*`, `*SessionSwitch*`, `*Assistant*`, `*OnDemand*` : 163 tests,
-  1 échec (le test de libellé ci-dessus), corrigé, puis 1/1.
+Aucune règle moteur, aucune écriture ni revalidation n'est changée : `SessionChangeController`, `SessionChange.accept` et
+`sessionToStart` restent le seul chemin de départ.
 
-**Moteur, à relayer (non modifié ici).**
+**Tests.**
+- JVM `SessionSwitchRepeatedDurationTest` (2), dans le correctif et sur la branche Claude (412/412).
+- Robolectric `SessionSwitchHostFindingsTest` (3, 360 dp, vrai `ContentPack`, vrais moteurs) : **3/3 rouges sans le
+  correctif, verts avec**. Avec `SessionSwitchTypedJourneyTest` et `SessionSwitchTypedHostTest` : 9/9.
+
+**Moteur, à relayer (non modifié ici, CW-ENGINES-003).**
 - `SessionOnDemand` : en mobilité, `BUDGET_TOO_SHORT` annonce `requiredMinutes = 16` pour 15 min, puis refuse encore à
-  16 min.
-- `firstFeasibleBudget` calcule sur `reduceToFit`, alors que le contrôle porte sur la séance non réduite.
-- La feuille ne boucle pas, mais la durée annoncée est fausse.
+  16 min, car `firstFeasibleBudget` calcule sur `reduceToFit` alors que le contrôle porte sur la séance non réduite.
+- Avec la garde, la feuille ne boucle plus, mais la durée annoncée reste fausse.
 
 ## 2. Planning à plusieurs objectifs (#127)
 
@@ -106,28 +83,16 @@ Tests sur la branche Claude : JVM 410/410, dont `PlanningRefusalsTest` (6) ; Rob
 Tests : `OutingNoticeCoherenceTest` (4), `OutdoorRecordingTest` et `OutdoorStart2027JourneyTest` mis à jour (nouveau
 détail), barre à 200 % dans `PlanningGoalsTyped2027JourneyTest`.
 
-**Raccord Codex.** `OutdoorRecording.kt` (L-CL-26) n'est pas encore dans #112 : le recevoir avec ce lot, puis passer
+**Raccord Codex.** `OutdoorRecording.kt` (L-CL-26) n'est toujours pas dans #112 (`da826ee6`) : le recevoir avec ce lot, puis passer
 `notice` depuis `OutdoorRecordingRuntime.notice` (#126). La réduction des animations est respectée : pulsation de la barre
 par `rememberForegroundMotion`.
 
-## 4. Batteries d'évaluation : continuité, sans reconstruction
+## 4. Batteries d'évaluation : continuité vérifiée
 
-L'écran Codex `AssessmentBatteryScreen` (`cd425a95`) n'utilise pas les composants Experience livrés
-(`programs/Batteries.kt`, `Battery2027.kt`, contrat ASSESSMENT-BATTERIES-EXPERIENCE §2). Écarts constatés, à corriger en
-recevant ces composants, sans changer le moteur Sport 54 :
-
-| Écart | Écran Codex | Décision Experience |
-| --- | --- | --- |
-| Entrée | depuis Tests, « Retour aux tests » | section « Batteries de tests » de Programmes ; « Retour à Programmes » ; depuis le test guidé, « Retour à la batterie » |
-| États | « Prévue », « Terminée », « Abandonnée · résultats conservés » | « À faire · 3 épreuves », « En cours · épreuve 2 sur 3 », « Faite le 8 octobre », « Arrêtée · 1 épreuve sur 3 faite » |
-| Action d'épreuve | « Passer l'épreuve » | « Préparer l'épreuve » (aucun test maximal sans sa préparation) |
-| Blocages | phrases du moteur, en couleur d'erreur | cause et action (§2.5), jamais la couleur d'erreur |
-| Fin | « Terminer la batterie » manuel | statut issu des épreuves faites ; « Interrompre », « Arrêter cette batterie » |
-| Résultat supprimé | « Il reste manquant » | « Résultat supprimé : à refaire » et avis de page |
-
-« Associer le relevé du … » (association volontaire après la mort du processus) est une capacité Work utile. Elle n'a
-pas encore de mots Experience ; à garder telle quelle jusqu'à leur arrivée.
+Sur `6a7994da` et `da826ee6`, Programmes affiche `BatteriesSection2027` et la page `Battery2027` (composants Experience
+livrés), avec « Retour à Programmes » réel et le résultat concurrent préservé (`4ee66877`). Aucun écart nouveau : rien à
+reconstruire, CW-PROGRAMS-003 est résolu.
 
 ## 5. Captures (synthétiques, Robolectric, pas Galaxy)
 
-[`docs/evidence/claude-l-cl-29/`](../evidence/claude-l-cl-29/README.md).
+[`docs/evidence/claude-l-cl-29/`](../evidence/claude-l-cl-29/README.md). `switch-06` et `switch-07` : hôte Codex `6a7994da` + correctif ciblé ; `switch-01` à `05` : correctif retiré, écrans identiques à l'hôte Codex.
