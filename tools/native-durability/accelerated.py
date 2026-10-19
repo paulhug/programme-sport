@@ -42,6 +42,8 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "platform":
+        return suite_plan("full")[1:]
     if campaign == "beta":
         # Même banc de production : étendre la sélection, pas remplacer ses preuves.
         # Le budget comprend PBKDF2 sans en changer la dose ni les algorithmes.
@@ -210,7 +212,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform"), default="full")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)

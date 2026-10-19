@@ -1,5 +1,5 @@
 name: Codex — qualification native interne de la convergence bêta
-# Nouvelle réception sur l’arbre consolidé des ports 41–50 ; aucun résultat précédent transféré.
+# Diagnostic ciblé des neuf méthodes plateforme ; ce run ne prétend pas remplacer la campagne beta.
 on:
   push:
     branches: ['codex/beta-convergence-20261019']
@@ -67,7 +67,7 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
       - name: Exécuter SQLCipher, migrations, plateforme et le banc Outdoor canonique
         timeout-minutes: 45
-        run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native
+        run: python3 tools/native-durability/accelerated.py --campaign platform --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |

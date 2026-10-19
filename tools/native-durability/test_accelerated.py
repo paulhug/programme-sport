@@ -15,6 +15,17 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_platform_diagnostic_keeps_all_nine_cases_fine_history_and_process_reader(self):
+        plan=module.suite_plan("platform")
+        self.assertEqual(module.suite_plan("full")[1:],plan)
+        self.assertEqual(1,len(plan))
+        name,args,timeout,fine=plan[0]
+        self.assertEqual("platform",name)
+        self.assertTrue(fine)
+        self.assertIn("--force-stop",args)
+        self.assertEqual(9,len(args[args.index("--classes")+1].split(",")))
+        self.assertEqual(600,timeout)
+
     def test_beta_uses_the_existing_library_harness_and_all_required_integrity_classes(self):
         row = module.suite_plan("beta")[0]
         self.assertEqual("beta-library", row[0])

@@ -1,0 +1,28 @@
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__file__).with_name('ui_platform.py'))
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+
+class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_failure_keeps_the_exact_case_phase_and_source_line_without_any_message(self):
+        row=dict(class_='unused',test='nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation',
+            status='failed',failure_category='AssertionError',last_phase='RASTER_PIXELS_VISIBLE',duration_ms=42,
+            message='PRIVATE fixture value',payload='PRIVATE archive')
+        row['class']='com.programmesport.adaptive.NativePlatformDurabilityTest'
+        log='PRIVATE exception message\n at com.programmesport.adaptive.NativePlatformDurabilityTest.nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation(NativePlatformDurabilityTest.kt:123)\n'
+        result=module.case_diagnostics({'tests':[row]},log)
+        self.assertEqual(row['test'],result[0]['test']);self.assertEqual(42,result[0]['duration_ms'])
+        self.assertEqual(123,result[1]['failed_test_source_locations'][0]['line'])
+        self.assertNotIn('PRIVATE',str(result));self.assertNotIn('message',result[0]);self.assertNotIn('payload',result[0])
+    def test_success_does_not_emit_a_previous_failures_stack(self):
+        result=module.case_diagnostics({'tests':[{'status':'passed','test':'case'}]},' at com.programmesport.adaptive.NativePlatformDurabilityTest.old(NativePlatformDurabilityTest.kt:999)')
+        self.assertEqual(1,len(result))
+    def test_foreign_frames_and_duplicate_locations_are_omitted(self):
+        frame=' at com.programmesport.adaptive.NativePlatformDurabilityTest.probe(NativePlatformDurabilityTest.kt:9)'
+        result=module.case_diagnostics({'tests':[{'status':'failed'}]},frame+'\n'+frame+'\n at private.Person.value(Personal.kt:7)')
+        self.assertEqual(1,len(result[1]['failed_test_source_locations']))
+        self.assertNotIn('private',str(result));self.assertNotIn('Personal',str(result))
+
+if __name__=='__main__':unittest.main()

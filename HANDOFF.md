@@ -1,3 +1,7 @@
+## Checkpoint 52 — preuve native Outdoor et diagnostic plateforme ciblé
+
+Run39335356792 /786a45a4 : bibliothèque33 + lecteurforce-stop1 verts ; Outdoor15exécutions/14méthodes et deux événements de mort réels verts ; plateforme8/9, lecteur non exécuté, job rouge conservé. Preuve `48-RESULTAT-NATIF.json`, détail `52-NATIVE-OUTDOOR-ET-DIAGNOSTIC.md`. Journaux techniques enrichis sans données/exceptionmessage ; prochaine campagne native limitée aux neuf méthodes plateforme, explicitement distincte de beta. Production/Kotlin inchangés, hôte complet3e7e0bb1 en cours.
+
 ## Checkpoint 51 — ciblé exploité, gate complet conditionnel
 
 SHA 8330345d : compilations strictes vertes, 95 JVM verts, 131/135 app-ui ; quatre gestes/sélecteurs corrigés sans modification des textes ni garanties. Reçu `49-RESULTAT-CIBLE.json`, détail `51-STABILISATION-ET-GATE.md`. Le nouveau commit lance la qualification hôte complète après ciblés verts, et la native consolidée sur le même SHA. Aucun résultat futur présumé ; Samsung/Galaxy ouverts.

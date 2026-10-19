@@ -14,6 +14,24 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 PACKAGE='com.programmesport.adaptive.debug'
 RUNNER=PACKAGE+'.test/androidx.test.runner.AndroidJUnitRunner'
 
+def case_diagnostics(result, log):
+    """Only technical identities/locations; never exception messages or archive values."""
+    rows=[]
+    for test in result.get('tests',[]):
+        row={key:test.get(key) for key in ('class','test','status','failure_category','last_phase','duration_ms')}
+        rows.append(row)
+    failed=any(row['status'] not in ('passed',) for row in rows)
+    if failed:
+        # Kotlin source locations of disposable platform tests only; no arbitrary stack/payload output.
+        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence)Test\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence)Test\.kt):([0-9]+)\)'
+        locations=[]
+        for method,file,line in re.findall(pattern,log):
+            frame=dict(method=method,file=file,line=int(line))
+            if frame not in locations:locations.append(frame)
+        rows.append(dict(failed_test_source_locations=locations[:20]))
+    return rows
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--serial',required=True);p.add_argument('--adb',default='adb');p.add_argument('--server-port',type=int,default=5037)
@@ -64,7 +82,9 @@ def main():
     (a.output/'instrumentation.txt').write_text(log)
     result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})
-    (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');module.classify(result)
+    (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    print('NATIVE_PLATFORM_CASES '+json.dumps(case_diagnostics(result,log),ensure_ascii=False),flush=True)
+    module.classify(result)
     module.validate_selection(result,a.classes.split(','))
     if a.force_stop:
         module.force_stop(adb,call,a.output,a.timeout,package=PACKAGE,runner=RUNNER,
