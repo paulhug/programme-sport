@@ -1,0 +1,92 @@
+Moteur Android d'origine 82461af4 (#106). Fichiers de test copiés de la branche (API antérieure + adaptateur/stub avant). Commande: ./gradlew --dependency-verification=strict --rerun-tasks :engine-core:test --tests <7 suites> (JDK openjdk version "21.0.12.1" 2026-08-18 LTS, 2026-10-19 02:18 CEST)
+com.programmesport.SportPlannerAndroidReceptionTest 6 fail 4 err 0
+PASS A5a Android storage validation still refuses contradictory or duplicate same-day exceptions | 
+FAIL A2 journal snapshot and director path apply the verified completed history | org.junit.ComparisonFailure: expected:<2026-11-1[7] 15:00> but was:<2026-11-1[5] 15:00>
+PASS A1 Android non-completed states never create a day preference | 
+FAIL A3 outdoor recordings needing review never count, verified ones do | org.junit.ComparisonFailure: expected:<2026-11-1[7] 15:00> but was:<2026-11-1[5] 15:00>
+FAIL A4 weekly budgets through SportDirector - Thursday, and null keeps the historic call | org.junit.ComparisonFailure: expected:<2026-11-1[9] 15:00> but was:<2026-11-1[7] 15:00>
+FAIL A5b director path blocks both slots of a contradictory occurrence and says it | java.lang.AssertionError: séance sur un créneau incertain : 2026-11-19 18:00
+com.programmesport.SportPlannerCivilTimePolicyTest 8 fail 0 err 0
+PASS nonexistent class is unresolved with no candidate and no invented start | 
+PASS cancelled ambiguous class is reported but occupies nothing | 
+PASS ambiguous class is listed unresolved with both real candidates and blocks its uncertainty | 
+PASS move toward a nonexistent hour is unresolved and keeps the exact origin | 
+PASS move from an ambiguous origin to an exact hour exposes the exact target only | 
+PASS civil instant resolves exact ambiguous and nonexistent hours without choosing | 
+PASS free slot startAt is the real instant of the displayed hour and feeds the proposal | 
+PASS every placed time equals its declared local hour across both transitions | 
+com.programmesport.SportPlannerContradictoryExceptionsTest 9 fail 7 err 0
+FAIL C6b move target on the skipped spring-forward hour competing with another move | java.lang.AssertionError: séance 2027-03-27 18:00 sur un créneau dont la disponibilité n'est pas établie (2027-03-27 18:00)
+FAIL C1 cancelled and moved on the same origin - no slot of uncertain availability is used | java.lang.AssertionError: [EngagementOccurrence(engagementId=club, label=Cours synthétique, sport=strength, startAt=1795107600000, minutes=60, cancelled=true, movedTo=EngagementOccurrence(engagementId
+FAIL C5 out-of-horizon origin moved into the horizon and cancelled | java.lang.AssertionError: [EngagementOccurrence(engagementId=club, label=Cours synthétique, sport=strength, startAt=1795021200000, minutes=60, cancelled=true, movedTo=EngagementOccurrence(engagementId
+FAIL C7 restored contradictory exceptions are kept intact and treated conservatively | java.lang.AssertionError: séance 2026-11-19 18:00 sur un créneau dont la disponibilité n'est pas établie (2026-11-19 18:00)
+FAIL C4 move then cancel - no ordering information so no guess in either list order | java.lang.AssertionError: [Objectif str : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et vos fenêtres horaires couvrent les disponibilités ; suspendez un engage
+FAIL C2 two competing moves - none is silently chosen | java.lang.AssertionError: [EngagementOccurrence(engagementId=club, label=Cours synthétique, sport=strength, startAt=1795107600000, minutes=60, cancelled=false, movedTo=EngagementOccurrence(engagementI
+FAIL C6a move target on the ambiguous fall-back hour plus a cancel | java.lang.AssertionError: séance 2026-10-24 18:00 sur un créneau dont la disponibilité n'est pas établie (2026-10-24 18:00)
+PASS C8 correction through existing restore then cancel or move gives the normal behaviour | 
+PASS C3 identical duplicates behave exactly like a single exception | 
+com.programmesport.SportPlannerDstTest 17 fail 0 err 0
+PASS ambiguous 02h30 class on 2026-10-25 is not silently placed and is reported | 
+PASS move away from a transition day keeps the transition-day origin exact | 
+PASS club in another zone is planned on the user's real horizon across the date line | 
+PASS move onto a transition day lands at the declared local hour and keeps the origin | 
+PASS proposed session on a transition day starts at the displayed local hour | 
+PASS conflict between a Paris class and a New York class is detected on the autumn transition day | 
+PASS proposal never overlaps a class on a transition day | 
+PASS nonexistent 02h30 class on 2027-03-28 is not silently shifted and is reported | 
+PASS classes just before and just after the transition hour keep their declared local time | 
+PASS free slot duration is the real elapsed time when the window spans the transition | 
+PASS weekly 18h class stays at 18h around the autumn transition of 2026-10-25 | 
+PASS one-off 18h event on both transition days is at 18h local | 
+PASS same-day hour change on the spring transition day is at the declared local hour | 
+PASS weekly 18h class stays at 18h around the spring transition of 2027-03-28 | 
+PASS overlap check uses the effective moved occurrence not the vacated origin | 
+PASS ordinary week keeps the historic start-of-day plus minutes result | 
+PASS new york evening class rolls over to the next Paris day at the declared New York hour | 
+com.programmesport.SportPlannerHorizonPastSlotsTest 14 fail 0 err 0
+PASS duplicate moved exceptions for one origin produce a single occurrence | 
+PASS moved-in occurrence conflicting with another class is reported never hidden | 
+PASS moved-in target earlier today stays in the agenda even before now | 
+PASS no free slot starting before now is proposed while past classes stay in the agenda | 
+PASS moved-in occurrence of a New York club respects its zone and the US transition | 
+PASS horizon edge - target inside is shown, target just outside is not | 
+PASS occurrence moved from the previous week into the horizon is shown with its past origin | 
+PASS exact move target of an ambiguous origin occupies its slot | 
+PASS occurrence of the following week moved into the 14-day horizon appears at its moved date with its origin | 
+PASS moved-in toward an ambiguous hour stays unresolved with its exact origin and no invented time | 
+PASS moved-in occurrence onto the autumn transition day is at the declared hour | 
+PASS past filter on a transition day uses real instants | 
+PASS suspended engagement or origin beyond validity never brings a moved-in occurrence | 
+PASS day change - late evening has no future slot so the proposal moves to the next day | 
+com.programmesport.SportPlannerPreferredDaysTest 18 fail 9 err 0
+FAIL X1 weekday is computed in the activity's own time zone | org.junit.ComparisonFailure: expected:<2026-11-1[6] 15:00> but was:<2026-11-1[5] 15:00>
+FAIL S1 regular recent history places the session on the habitual weekday | org.junit.ComparisonFailure: expected:<2026-11-1[7] 15:00> but was:<2026-11-1[5] 15:00>
+FAIL S10b only past slots left gives an honest refusal naming past slots | java.lang.AssertionError: Objectif run : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et vos fenêtres horaires couvrent les disponibilités ; suspendez un engagem
+PASS S2 a single session never creates a preference | 
+PASS S3 no history keeps the exact first-compatible plan of the base | 
+FAIL S8b preferred Sunday on the autumn transition day keeps exact local time | org.junit.ComparisonFailure: expected:<2026-10-2[5] 15:00> but was:<2026-10-2[4] 15:00>
+PASS S6c activities unrelated to the goal never count | 
+FAIL S8a fourteen-day horizon across the 2026-10-25 transition keeps exact local times with a preference | org.junit.ComparisonFailure: expected:<2026-10-[25] 15:00> but was:<2026-10-[19] 15:00>
+PASS S10c only non-admissible activities and no slot - explicit refusal and nothing invented | 
+FAIL X2 past slots of a preferred day are never proposed | org.junit.ComparisonFailure: expected:<2026-11-1[9] 15:00> but was:<2026-11-1[8] 15:00>
+PASS S9 two computations with the same data are identical | 
+FAIL S6b corrected journal entries use current values and removed ones are ignored | org.junit.ComparisonFailure: expected:<2026-11-1[7] 15:00> but was:<2026-11-1[5] 15:00>
+PASS S6a non-admissible activities - planned cancelled estimated unreviewed conflicting or unproven - never count | 
+FAIL S4a club class on the usual day moves the session to another free slot | org.junit.ComparisonFailure: expected:<2026-11-1[7 16:3]0> but was:<2026-11-1[5 15:0]0>
+PASS S10a no admissible slot gives an explicit refusal without invented session or history claim | 
+PASS S7 a long break gives no preference and no catch-up sessions | 
+FAIL S5 several goals - no duplicate and no extra session on the preferred day | org.junit.ComparisonFailure: expected:<2026-11-1[7] 15:00> but was:<2026-11-1[5] 15:00>
+PASS S4b preferred days fully booked by club classes fall back without claiming history | 
+com.programmesport.SportPlannerWeeklyBudgetsTest 12 fail 11 err 0
+PASS B2 unknown budgets keep the historic plan exactly | 
+FAIL B9 past slots keep priority over a declared budget | java.lang.AssertionError: [Objectif run : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et vos fenêtres horaires couvrent les disponibilités ; suspendez un engage
+FAIL B5 a club class moved or cancelled is recomputed without false duplicate | java.lang.AssertionError: [ProposedSession(slot=FreeSlot(dayAt=1794870000000, startMinute=900, minutes=480, startAt=1794924000000), proposal=SessionOnDemandProposal(request=SessionOnDemandRequest(kind
+FAIL B6 the budget weekday is the local civil day in Europe-Paris not the UTC day | java.lang.AssertionError: [ProposedSession(slot=FreeSlot(dayAt=1794870000000, startMinute=30, minutes=90, startAt=1794871800000), proposal=SessionOnDemandProposal(request=SessionOnDemandRequest(kind=R
+FAIL B3 a preferred day with an insufficient budget yields another time | org.junit.ComparisonFailure: expected:<2026-11-1[7] 15:00> but was:<2026-11-1[5] 15:00>
+FAIL B8 several goals - no debt and no artificial session | org.junit.ComparisonFailure: expected:<2026-11-1[9]> but was:<2026-11-1[7]>
+FAIL B4a an adaptable session is shortened by the engine to the declared budget | java.lang.AssertionError: expected:<20> but was:<45>
+FAIL B1 Tuesday 20 min and Thursday 60 min - a run is not forced on Tuesday | org.junit.ComparisonFailure: expected:<2026-11-1[9] 15:00> but was:<2026-11-1[7] 15:00>
+FAIL B7a 25 October 2026 fall back keeps exact times and the Sunday budget | org.junit.ComparisonFailure: expected:<2026-10-2[5] 15:00> but was:<2026-10-2[4] 15:00>
+FAIL B7b 28 March 2027 spring forward keeps exact times and the local Sunday budget | java.lang.AssertionError: expected:<60> but was:<null>
+FAIL B2b an undeclared day is unknown not unavailable | org.junit.ComparisonFailure: expected:<2026-11-1[8] 15:00> but was:<2026-11-1[7] 15:00>
+FAIL B4b a non-shortenable session is refused explicitly not stretched over the budget | java.lang.AssertionError: [ProposedSession(slot=FreeSlot(dayAt=1794870000000, startMinute=900, minutes=480, startAt=1794924000000), proposal=SessionOnDemandProposal(request=SessionOnDemandRequest(kind

@@ -1,0 +1,13 @@
+Branche grokbot2/android-port-sportplanner-29-31-33 (82461af4 + portage). Run complet: ./gradlew --dependency-verification=strict --rerun-tasks --continue test (2026-10-19, 18 min).
+com.programmesport.SportPlannerAndroidReceptionTest 6 fail 0 err 0
+com.programmesport.SportPlannerCivilTimePolicyTest 8 fail 0 err 0
+com.programmesport.SportPlannerContradictionsStructureTest 3 fail 0 err 0
+com.programmesport.SportPlannerContradictoryExceptionsTest 9 fail 0 err 0
+com.programmesport.SportPlannerDstTest 17 fail 0 err 0
+com.programmesport.SportPlannerHorizonPastSlotsTest 14 fail 0 err 0
+com.programmesport.SportPlannerPreferredDaysEvidenceTest 11 fail 0 err 0
+com.programmesport.SportPlannerPreferredDaysTest 18 fail 0 err 0
+com.programmesport.SportPlannerTest 13 fail 0 err 0
+com.programmesport.SportPlannerWeeklyBudgetsTest 12 fail 0 err 0
+com.programmesport.StructuredAvailabilityTest 5 fail 0 err 0
+com.programmesport.StructuredAvailabilityZoneTest 1 fail 0 err 0

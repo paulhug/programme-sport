@@ -1,0 +1,45 @@
+Branche — ./gradlew --dependency-verification=strict --rerun-tasks --continue test (JDK 21 + toolchain JDK 17, SDK Android 37 local, 2026-10-19)
+anatomy-v2 test classes 5 tests 37 fail 1 err 0 skip 0
+app-ui testDebugUnitTest classes 250 tests 1210 fail 10 err 0 skip 0 (run complet)
+connectors testDebugUnitTest classes 24 tests 155 fail 2 err 0 skip 0
+content test classes 2 tests 3 fail 0 err 0 skip 0
+data-local testDebugUnitTest classes 3 tests 36 fail 0 err 0 skip 0
+domain-model test classes 9 tests 96 fail 0 err 0 skip 0
+editorial-2027 test classes 3 tests 40 fail 0 err 0 skip 0
+engine-core test classes 165 tests 1481 fail 0 err 0 skip 0
+exercise-media-v2 test classes 2 tests 10 fail 1 err 0 skip 0
+exercise-visual-2027 test classes 13 tests 71 fail 4 err 0 skip 0
+experience-2027 test classes 36 tests 244 fail 3 err 0 skip 0
+map-v2 test classes 2 tests 15 fail 0 err 0 skip 0
+media-factory-v2 test classes 1 tests 9 fail 1 err 0 skip 0
+navigation-v2 test classes 1 tests 24 fail 0 err 0 skip 0
+outdoor-follow test classes 8 tests 52 fail 0 err 0 skip 0
+route-export-v2 test classes 1 tests 12 fail 0 err 0 skip 0
+route-safety-v2 test classes 1 tests 9 fail 0 err 0 skip 0
+TOTAL tests 2301 fail 13 err 0 skip 0
+
+Échecs (run complet) :
+anatomy-v2 com.programmesport.anatomy.ExerciseAnatomyTest :: chaque exercice du catalogue de Work a son anatomie, et rien d autre
+app-ui com.programmesport.adaptive.ActivityFormIntegrityJourneyTest :: unchangedOutdoorFormDisablesSaveAndDoesNotCallTheWriter
+app-ui com.programmesport.adaptive.ExerciseIllustration2027JourneyTest :: theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds
+app-ui com.programmesport.adaptive.HealthMappingTest :: manifestDeclaresArchiveReadFamiliesAndSeparateHistoryBackgroundCapabilities
+app-ui com.programmesport.adaptive.OfflineMapJourneyTest :: downloadCloseDisableNetworkReopenAndZoomThePersistedZoneFromItsHub
+app-ui com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest :: existingAmbiguousCourseCanBeCorrectedWithoutChoosingAnOffsetOrCreatingAnActivity
+app-ui com.programmesport.adaptive.SessionChangeGuardSheetTest :: closingTheSheetCancelsTheConsultationAndWritesNothing
+app-ui com.programmesport.adaptive.SessionChangeTest :: onlyEngineSportsAreSelectableAndTheOthersStayVisible
+app-ui com.programmesport.adaptive.UiJourneyTest :: lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise[34]
+app-ui com.programmesport.adaptive.UiJourneyTest :: lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise[35]
+app-ui com.programmesport.adaptive.UiJourneyTest :: lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise
+connectors com.programmesport.RouteControllerTest :: aWalkTrailItinerarySendsTheSupportedImportanceConstraint
+connectors com.programmesport.RouteOrderedServiceTest :: failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall
+exercise-media-v2 com.programmesport.media.InstructionAndFigureTest :: une fiche pour chacun des 201 exercices, sans champ invente
+exercise-visual-2027 com.programmesport.visual.AuthoredPose2027Test :: everyAuthoredSpecBuildsWithoutBlockingIssues
+exercise-visual-2027 com.programmesport.visual.AuthoredRenderLock2027Test :: everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock
+exercise-visual-2027 com.programmesport.visual.AuthoredRenderLock2027Test :: everyAdmittedFigureRendersExactlyAsReviewed
+exercise-visual-2027 com.programmesport.visual.IllustrationRegister2027Test :: everyAdmittedAuthoredFigureBuildsAndNoUnreviewedSpecIsShipped
+experience-2027 com.programmesport.experience.outdoor.OutdoorRouteTest :: durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb
+experience-2027 com.programmesport.experience.pedagogy.Family12Test :: everyExerciseHasNamedEquipmentMusclesByRoleAndOwnNamesOnly
+experience-2027 com.programmesport.experience.pedagogy.PedagogyTest :: everyPrescribedExerciseHasMoreThanTheCatalogueSheet
+media-factory-v2 com.programmesport.media.factory.MediaFactoryTest :: theSnapshotComesFromWorkAndCoversTheCatalogue
+
+Différence avec la base : +1 échec app-ui SessionChangeGuardSheetTest::closingTheSheetCancelsTheConsultationAndWritesNothing (ComposeTimeoutException 10 s). Relancé seul sur la branche : 1 passage vert (7/7) puis 1 échec (7/1) → instable, indépendant du planning (aucune référence à SportPlanner/SportDirector). Les 21 autres échecs sont identiques à la base.
