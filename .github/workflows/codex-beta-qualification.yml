@@ -10,7 +10,8 @@ permissions:
   contents: read
 concurrency:
   group: codex-beta-qualification
-  cancel-in-progress: false
+  # Qualification seule : aucun APK, signature, Release ou écriture du dépôt à interrompre.
+  cancel-in-progress: true
 jobs:
   qualification:
     runs-on: ubuntu-24.04
