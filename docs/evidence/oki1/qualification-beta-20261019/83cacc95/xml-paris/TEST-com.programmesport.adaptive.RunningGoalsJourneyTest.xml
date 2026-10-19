@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RunningGoalsJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T12:04:03.055Z" hostname="cursor" time="13.132">
+  <properties/>
+  <testcase name="EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]" classname="com.programmesport.adaptive.RunningGoalsJourneyTest" time="6.597"/>
+  <testcase name="EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance" classname="com.programmesport.adaptive.RunningGoalsJourneyTest" time="6.531"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

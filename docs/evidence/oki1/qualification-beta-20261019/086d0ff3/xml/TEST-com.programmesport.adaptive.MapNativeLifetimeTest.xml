@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapNativeLifetimeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T12:19:30.909Z" hostname="cursor" time="1.013">
+  <properties/>
+  <testcase name="currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls[34]" classname="com.programmesport.adaptive.MapNativeLifetimeTest" time="0.877"/>
+  <testcase name="cancelledOldRequestCannotHideItsReplacementFromConsentRevocation[34]" classname="com.programmesport.adaptive.MapNativeLifetimeTest" time="0.044"/>
+  <testcase name="currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls" classname="com.programmesport.adaptive.MapNativeLifetimeTest" time="0.016"/>
+  <testcase name="cancelledOldRequestCannotHideItsReplacementFromConsentRevocation" classname="com.programmesport.adaptive.MapNativeLifetimeTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

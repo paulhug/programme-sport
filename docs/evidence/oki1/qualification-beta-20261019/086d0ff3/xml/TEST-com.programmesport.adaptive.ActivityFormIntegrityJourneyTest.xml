@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T12:19:25.241Z" hostname="cursor" time="5.522">
+  <properties/>
+  <testcase name="noteOnlyEditKeepsSourcePrecisionActiveDurationContinuityAndProvenance" classname="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" time="4.956"/>
+  <testcase name="unchangedOutdoorFormDisablesSaveAndDoesNotCallTheWriter" classname="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" time="0.184"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

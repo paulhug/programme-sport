@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain --continue :engine-core:test --tests com.programmesport.LongGpxReceptionSafetyTest --tests com.programmesport.LongGpxTest --tests com.programmesport.GeoFidelityTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.LongGpxSafJourneyTest

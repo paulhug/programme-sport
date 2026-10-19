@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OfflineMapJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T12:30:33.783Z" hostname="cursor" time="4.806">
+  <properties/>
+  <testcase name="downloadCloseDisableNetworkReopenAndZoomThePersistedZoneFromItsHub" classname="com.programmesport.adaptive.OfflineMapJourneyTest" time="4.758"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

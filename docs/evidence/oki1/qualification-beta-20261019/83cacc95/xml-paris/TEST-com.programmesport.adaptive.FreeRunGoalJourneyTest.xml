@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FreeRunGoalJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T12:03:40.662Z" hostname="cursor" time="6.672">
+  <properties/>
+  <testcase name="freeGoal174ShowsTheAdmissibleRunIgnores170AndFollowsJournalCorrection" classname="com.programmesport.adaptive.FreeRunGoalJourneyTest" time="6.251"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

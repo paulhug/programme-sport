@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain :engine-core:compileKotlin :engine-core:compileTestKotlin :app-ui:compileDebugKotlin :app-ui:compileDebugUnitTestKotlin

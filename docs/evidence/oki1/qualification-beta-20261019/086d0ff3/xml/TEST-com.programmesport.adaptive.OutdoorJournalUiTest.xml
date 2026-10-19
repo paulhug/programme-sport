@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorJournalUiTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-19T12:19:31.967Z" hostname="cursor" time="4.227">
+  <properties/>
+  <testcase name="confirmationCreatesCanonicalActivityAndReopenedPanelOpensThatSameActivity" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="3.436"/>
+  <testcase name="nearbyHealthActivityHasReadableSourceAndAnExplicitSeparateChoice" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.181"/>
+  <testcase name="correctingCanonicalActivityLinksToTheTraceWithoutChangingIt" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.285"/>
+  <testcase name="deletedSourceDoesNotOfferABrokenTraceLinkAndRemovalNeedsConfirmation" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.161"/>
+  <testcase name="interruptedSourceIsConsultableWithAnExplicitReviewBadge" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.121"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
