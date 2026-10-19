@@ -193,3 +193,7 @@ Contrôle : `TZ=UTC`, 2026-10-19T14:28:17+00:00 → 14:29:58+00:00, code 0, `BUI
 - `goalFr` (« Pour : … ») est affiché par la réception #127 et n'a pas de test d'écran ici.
 - Le coût de 20 000 cartes échoue dans le banc autonome Codex et passe ici à 182,48816 ms. La borne n'a pas été changée.
 - Les formulaires génériques (escalade, HYROX, Luc Léger) signalés par Codex dans `27-CONVERGENCE-LIVRAISONS.md` ne sont pas un parcours qualifié ici.
+
+## HEAD final
+
+Fetch de `origin/codex/beta-convergence-20261019` le 2026-10-19T16:32:12+02:00 : `6309bdf72ed1ea9de1e39bb3e67c8c8cca200c7a` (commit 2026-10-19 16:17:41 +0200). Identique au SHA de la campagne d'assemblage.
