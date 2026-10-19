@@ -63,4 +63,72 @@ object RouteDuration {
         return route.copy(durationEstimateSeconds = bounded,
             notes = route.notes.filterNot { it.startsWith("Durée indicative") || it.startsWith("Repère d’allure") || it.startsWith("Repère de vitesse") } + note)
     }
+
+    /**
+     * Même nombre de secondes que [apply]. Les causes sont lues par l'Experience.
+     * Le texte français de [apply] n'est pas modifié et n'est pas relu ici.
+     */
+    data class Decision(val seconds: Int?, val causes: List<GeoCause>, val source: GeoSource)
+
+    fun decide(route: RunningRoute, request: RouteRequest): Decision {
+        val produced = apply(route, request).durationEstimateSeconds
+        val pace = RouteMath.pace(request)
+        val gain = route.ascentM
+        val broken = OutingFigures.tooBrokenForTime(route) &&
+            (request.travel == TravelMode.WALK || (request.travel == TravelMode.RUN && request.mode != RunMode.ROAD))
+        val causes = mutableListOf<GeoCause>()
+        var source = GeoSource.NONE
+        when (request.travel) {
+            TravelMode.WALK -> when {
+                broken -> causes += brokenCauses(route)
+                gain == null -> causes += GeoCause.ELEVATION_UNKNOWN
+                else -> {
+                    source = if (pace == null) GeoSource.WALK_RULE else GeoSource.ENTERED_PACE
+                    if (!walkArrivalJustified(route)) causes += GeoCause.ARRIVAL_NOT_RELIABLE
+                }
+            }
+            TravelMode.RUN -> {
+                val hilly = request.mode in setOf(RunMode.TRAIL, RunMode.HILLS)
+                val flat = pace?.let { route.distanceM / 1000.0 * it }
+                val climb = gain?.times(OutingFigures.CLIMB_SECONDS_PER_METRE)
+                val climbBesideFlat = request.mode != RunMode.ROAD && flat != null && climb != null && gain != null && gain > 0 &&
+                    climb >= flat * OutingFigures.CLIMB_SHARE_OF_FLAT
+                when {
+                    pace == null && produced == null -> causes += GeoCause.PACE_OR_SPEED_ABSENT
+                    hilly && gain == null -> causes += GeoCause.ELEVATION_UNKNOWN
+                    broken -> causes += brokenCauses(route)
+                    (hilly && gain != null && gain > 0) || climbBesideFlat -> causes += GeoCause.SLOPE_TOO_STEEP
+                    produced != null -> {
+                        source = GeoSource.ENTERED_PACE
+                        causes += GeoCause.RELIEF_EXCLUDED
+                        causes += GeoCause.ARRIVAL_NOT_RELIABLE
+                    }
+                }
+            }
+            TravelMode.BIKE -> if (pace == null || produced == null) {
+                causes += GeoCause.PACE_OR_SPEED_ABSENT
+            } else {
+                source = GeoSource.ENTERED_SPEED
+                causes += GeoCause.RELIEF_EXCLUDED
+                causes += GeoCause.ARRIVAL_NOT_RELIABLE
+            }
+        }
+        if (produced == null) source = GeoSource.NONE
+        return Decision(produced, causes.distinct(), source)
+    }
+
+    private fun brokenCauses(route: RunningRoute): List<GeoCause> {
+        val out = mutableListOf<GeoCause>()
+        if (OutingFigures.longChordM(route) > OutingFigures.BROKEN_M) out += GeoCause.GAP_OR_DISCONTINUITY
+        val gap = OutingFigures.reliefGapM(route)
+        if (gap != null && gap > OutingFigures.BROKEN_M) out += GeoCause.ELEVATION_INCOMPLETE
+        if (out.isEmpty()) out += GeoCause.GAP_OR_DISCONTINUITY
+        return out
+    }
+
+    /** Une règle de marche n'est une heure d'arrivée que si le relief reçu est assez serré. */
+    private fun walkArrivalJustified(route: RunningRoute): Boolean {
+        val gap = OutingFigures.reliefGapM(route)
+        return gap != null && gap <= OutingFigures.LOOSE_M && OutingFigures.longChordM(route) <= 500.0
+    }
 }
