@@ -28,8 +28,6 @@ import com.programmesport.visual.IllustrationReview2027
 import com.programmesport.visual.IllustrationShow
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /*
  * Ce que la fiche et les vignettes montrent d'un exercice (L-CL-22, retour Galaxy 0.47.0) : seulement ce que la revue
@@ -87,10 +85,10 @@ internal fun AuthoredFigure2027(exerciseId: String, nameFr: String, step: Int, t
     val dark = MaterialTheme.colorScheme.surface.luminance() < .2f
     val key = AuthoredFigureCache.Key(exerciseId, dark, thumbnail, step, nameFr)
     val figure by produceState(AuthoredFigureCache.peek(key)?.let { Result.success(it) }, key) {
-        if (value == null) value = withContext(Dispatchers.Default) {
+        if (value == null) prepareVisual({
             try { AuthoredFigureCache.get(key)?.let { Result.success(it) } ?: Result.failure(NoSuchElementException(exerciseId)) }
             catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
-        }
+        }) { value = it }
     }
     val shape = RoundedCornerShape(percent = if (thumbnail) 24 else 8)
     when (val r = figure) {

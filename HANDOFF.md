@@ -1,5 +1,8 @@
 # Réception L-CL-29 et compléments — qualification du nouveau SHA requise
 
+> Convergence Codex #112 — checkpoint 36 : 9cd20bdf compilé, 190 ciblés moteurs/Experience/visuels verts, 109/110 ciblés app-ui ; un défaut d'affinité de SnapshotStateObserver sur worker est démontré dans le banc. Correction de propriété Main des préparations visuelles et trois contre-épreuves de thread/annulation préparées, nouvelle qualification requise. Pas de preuve Android physique, d'APK ni de retouche/admission graphique. Voir docs/evidence/codex/beta-convergence-20261019/36-AFFINITE-MAIN-PREPARATIONS-VISUELLES.md.
+
+
 Base fbb09642, ancien code vert cabae5bb non transféré. Trois corrections SessionSwitch, mobilité CW-ENGINES-003, planning multi-objectifs/refus typés, états Outdoor depuis la notification, reprise/date/Today batteries, rattrapage Santé L-CL-28 raccordés sélectivement. Preuve `docs/evidence/codex/beta-convergence-20261019/33-RACCORDS-LCL29.md`, inventaire/provenance et 72 CV actualisés. CI élargie à toute app-ui et compilation instrumentée publique, sans APK ; corriger les rouges sur le SHA exact avant verdict. Source Claude dabe4ec6, pas de prototype/import de branche. Anciennes dates non attestées et faits Santé absents restent inconnus. Samsung officiel/instrumentation physique et Galaxy ouverts ; GPS/tuiles non déclarés résolus. Aucun APK utilisateur/signature/fusion.
 
 ---

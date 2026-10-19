@@ -98,7 +98,7 @@ internal fun <T> rememberPreparedScene(scene: Scene3D, prepare: (Scene3D) -> T):
     var ready by remember { mutableStateOf<Prepared3D<T>?>(null) }
     LaunchedEffect(Unit) {
         snapshotFlow { latest.value }.conflate().collect { s ->
-            ready = Prepared3D(s, withContext(Dispatchers.Default) { work.value(s) })
+            prepareVisual({ work.value(s) }) { ready = Prepared3D(s, it) }
         }
     }
     return ready?.takeIf { it.scene.exerciseId == scene.exerciseId && it.scene.background == scene.background }
@@ -188,7 +188,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
     // La lecture choisie, suivie sur toute la répétition (33 postures, deux avec la faute) : calculée hors du fil principal.
     val course by produceState<ReadingCourse?>(null, motion, readingKey, fault) {
         val key = readingKey ?: run { value = null; return@produceState }
-        value = withContext(Dispatchers.Default) { Readings3D.course(motion, key, fault) }
+        prepareVisual({ Readings3D.course(motion, key, fault) }) { value = it }
     }
     val orbit = Orbit3D(yaw, pitch)
     // Les muscles au travail sur les volumes (§12.9) : rôles du catalogue, mots du guide ; calculés hors du fil principal.
@@ -196,7 +196,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
     var muscleKey by rememberSaveable(motion.exerciseId) { mutableStateOf<String?>(null) }
     // Un catalogue illisible retire la couche des muscles, jamais la 3D.
     val muscleList by produceState(emptyList<Muscle3>(), motion) {
-        value = withContext(Dispatchers.Default) { runCatching { Muscles3D.of(motion) }.getOrDefault(emptyList()) }
+        prepareVisual({ runCatching { Muscles3D.of(motion) }.getOrDefault(emptyList()) }) { value = it }
     }
     // Pendant une faute, la figure montre la posture : les muscles se retirent.
     val shownMuscles = remember(muscleList, musclesOn, fault) { if (musclesOn && fault == null) muscleList.associate { it.structure to it.role } else emptyMap() }
@@ -212,7 +212,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
     fun showFault(f: Fault3?) {
         faultName = f?.name
         if (f == null) return
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             val s = withContext(Dispatchers.Default) { FaultStudies.of(motion, f) }
             if (faultName != f.name) return@launch
             study = s; playing = false; phase = s.phase; readingKey = s.readingKey; goTo(s.view)

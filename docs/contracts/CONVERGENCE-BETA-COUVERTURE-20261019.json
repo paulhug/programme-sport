@@ -1528,13 +1528,19 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Lecture textuelle de secours préservée ; états de chargement/échec et mesure Galaxy encore ouverts.",
+      "blocage_ou_prochaine_action": "Lecture de secours préservée ; affinité Main des préparations visuelles renforcée après défaut de SnapshotStateObserver démontré dans le banc. Calculs Default et verrous inchangés ; nouvelle qualification requise, preuve 36. Rendu/mesure Galaxy non validés.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/VisualPreparation.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerConvergencePlatformTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
       ]
     },
     {
