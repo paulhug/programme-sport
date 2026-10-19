@@ -1,0 +1,107 @@
+# Conservation des preuves antérieures dans 64ea8d08 (comparaison de blobs, git rev-parse <commit>:<chemin>)
+date: 2026-10-19T02:27:19+02:00
+
+## #110 (82461af4..9f43bf42), code hors docs/evidence
+IDENTIQUE c40830d7 app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt
+IDENTIQUE 27cb4057 app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCivilCorrectionJourneyTest.kt
+IDENTIQUE d0941004 app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetReachabilityTest.kt
+IDENTIQUE 0d0c4ffe app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetSupport.kt
+IDENTIQUE 149c529b app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt
+
+## #111 (8eab4968..614da4bd), code hors docs/evidence
+IDENTIQUE c40830d7 app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt
+IDENTIQUE 8d28d789 app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt
+IDENTIQUE 27cb4057 app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCivilCorrectionJourneyTest.kt
+IDENTIQUE d0941004 app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetReachabilityTest.kt
+IDENTIQUE 0d0c4ffe app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetSupport.kt
+IDENTIQUE 149c529b app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt
+IDENTIQUE 307f09cb engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt
+
+## Ascendance des commits #110/#111 (reçus par cherry-pick sélectif 64cc4b32/088b9a8a, donc non ancêtres)
+a53add03 non ancêtre (contenu vérifié par blobs ci-dessus)
+5b16063f non ancêtre (contenu vérifié par blobs ci-dessus)
+d4c378a2 non ancêtre (contenu vérifié par blobs ci-dessus)
+fab9b455 non ancêtre (contenu vérifié par blobs ci-dessus)
+9f43bf42 non ancêtre (contenu vérifié par blobs ci-dessus)
+5d2746dd non ancêtre (contenu vérifié par blobs ci-dessus)
+72a81d21 non ancêtre (contenu vérifié par blobs ci-dessus)
+81673b62 non ancêtre (contenu vérifié par blobs ci-dessus)
+7bdf6373 non ancêtre (contenu vérifié par blobs ci-dessus)
+614da4bd non ancêtre (contenu vérifié par blobs ci-dessus)
+
+## Intégration Outdoor #102 (318cb3ee ancêtre : oui) — fichiers code des commits Grok Bot jusqu'à 7552d2ec
+IDENTIQUE app-ui/build.gradle.kts
+IDENTIQUE app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorGuidanceDeviceTest.kt
+IDENTIQUE app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorGuidanceServiceDeviceTest.kt
+IDENTIQUE app-ui/src/main/AndroidManifest.xml
+IDENTIQUE app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidGuidanceOutput.kt
+MODIFIÉ DEPUIS PAR cd425a95  app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+MODIFIÉ DEPUIS PAR 74c4b8c7 5a20352b cd425a95  app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+MODIFIÉ DEPUIS PAR cd425a95  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidancePanel.kt
+MODIFIÉ DEPUIS PAR cd425a95  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt
+MODIFIÉ DEPUIS PAR 7a47fe1b cd425a95  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+MODIFIÉ DEPUIS PAR 7a47fe1b  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt
+IDENTIQUE app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoadbookStore.kt
+MODIFIÉ DEPUIS PAR cd425a95  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/AndroidGuidanceOutputTest.kt
+MODIFIÉ DEPUIS PAR cd425a95  app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceGpxTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidancePanelTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookRouteDeletionTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt
+IDENTIQUE docs/grok/outdoor-android/CHECKPOINT.md
+IDENTIQUE docs/grok/outdoor-android/INVENTAIRE.md
+MODIFIÉ DEPUIS PAR cd425a95  domain-model/src/main/kotlin/com/programmesport/Model.kt
+IDENTIQUE outdoor-follow/PROVENANCE.md
+IDENTIQUE outdoor-follow/build.gradle.kts
+IDENTIQUE outdoor-follow/gradle.lockfile
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/ItineraryHold.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/OfflineCoverage.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/SunlightWindows.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/messages/OutdoorMessage.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/nav/CourseCues.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceMotion.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/nav/SamplingPolicy.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/offline/OfflineCorridor.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/offline/OfflinePreparation.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/offline/PmTiles.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/offline/TileCoverage.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/offline/TilePackStore.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/outing/CoursePlan.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/outing/OutdoorFollow.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/outing/OutdoorGuidanceUse.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/place/GeoNamesIndex.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/place/PlaceIndexStore.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/place/PlaceSearch.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/place/SafeFiles.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/place/StoreLock.kt
+IDENTIQUE outdoor-follow/src/main/kotlin/com/programmesport/privacy/PrivacyDefaults.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/nav/CourseCuesTest.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/nav/GuidanceMotionTest.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceMotionTest.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceTest.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/outing/RoadbookTest.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/outing/SingleDeclarationTest.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/privacy/OwnerDecisionV8Test.kt
+IDENTIQUE outdoor-follow/src/test/kotlin/com/programmesport/privacy/PrivacyDefaultsTest.kt
+IDENTIQUE settings.gradle.kts
+IDENTIQUE tools/grok-instrumented/README.md
+IDENTIQUE tools/grok-instrumented/run.py
+
+## Correctif DST du laboratoire #27 (référence 0197fd07 : CivilInstant d26dbaaf, SportPlanner b0e96fb7, SportPlannerDstTest 0b354096, SportPlannerCivilTimePolicyTest bd25b174)
+d26dbaaf engine-core/src/main/kotlin/com/programmesport/CivilInstant.kt
+81c5b9de engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt
+0b354096 engine-core/src/test/kotlin/com/programmesport/SportPlannerDstTest.kt
+bd25b174 engine-core/src/test/kotlin/com/programmesport/SportPlannerCivilTimePolicyTest.kt
+SportPlanner.kt : modifié depuis 0197fd07 uniquement par b8855496 (déplacements entrants, créneaux passés), qualifié à b8855496.
+
+## Empreinte du pack de contenu
+calculée  f3a3723e42929234b4fcd2d891f8e4b927e0d733bebc1c464f25036e66c7dc39
+déclarée  f3a3723e42929234b4fcd2d891f8e4b927e0d733bebc1c464f25036e66c7dc39
+
+## 74c4b8c7 -> 64ea8d08 : fichiers hors docs/, tools/beta-convergence/, HANDOFF.md
+aucun : code identique
