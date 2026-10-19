@@ -9,6 +9,19 @@ import org.junit.Test
 class LongGpxReceptionSafetyTest {
     private fun line(count: Int) = List(count) { i -> GeoPoint(45.0, 6.0 + i * 0.00001) }
 
+    @Test fun aDensePointPastThePartLimitRoundTripsInsteadOfThrowing() {
+        val dense = line(20_001)
+        val second = listOf(GeoPoint(46.0, 7.0), GeoPoint(46.001, 7.001))
+        val withHole = LongGpx.exchange(listOf(dense, emptyList(), second))
+        assertEquals(2, withHole.parts.size)
+        assertEquals(listOf(dense, emptyList(), second), LongGpx.readFiles(withHole.parts.map { it.bytes }))
+        assertFalse(withHole.straightLinesAdded)
+        val alone = LongGpx.exchange(listOf(dense))
+        assertTrue(alone.parts.size >= 2)
+        assertEquals(listOf(dense), LongGpx.readFiles(alone.parts.map { it.bytes }))
+        assertFalse(alone.straightLinesAdded)
+    }
+
     @Test fun aNewSegmentDoesNotConsumeTheSinglePointLeftInAPart() {
         val first = line(19_999)
         val second = listOf(GeoPoint(46.0, 7.0), GeoPoint(46.001, 7.001))

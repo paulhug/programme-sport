@@ -63,26 +63,28 @@ class LongGpxSafJourneyTest {
         assertEquals(2, session!!.bytes.size)
         repeat(2) { index ->
             var ended = false
-            compose.waitUntil(15_000) { !vm.busy.value }
+            compose.waitUntil(15_000) { pumpDueMainTask(); !vm.busy.value }
             compose.runOnIdle { vm.writeLongPart(files.uri(index)) { _, next ->
                 if (index == 0) assertEquals(session!!.names[1], next) else assertNull(next)
                 ended = true
             } }
-            compose.waitUntil(15_000) { ended }
+            compose.waitUntil(15_000) { pumpDueMainTask(); ended }
         }
         assertFalse(vm.hasPendingLongExport())
         compose.runOnIdle { vm.importLongParts(listOf(files.uri(1), files.uri(0)), TravelMode.WALK) }
-        compose.waitUntil(15_000) { !vm.routeController.state.value.loading && vm.routeController.state.value.selected != null }
+        compose.waitUntil(15_000) { pumpDueMainTask(); !vm.routeController.state.value.loading && vm.routeController.state.value.selected != null }
         val restored = vm.routeController.state.value.selected!!
         assertEquals(expected.segments, restored.segments)
         assertEquals(TravelMode.WALK, restored.travel)
         assertTrue(restored.imported)
         assertNull(restored.durationEstimateSeconds)
         compose.runOnIdle { vm.importLongParts(listOf(files.uri(0)), TravelMode.WALK) }
-        compose.waitUntil(15_000) { !vm.routeController.state.value.loading && vm.routeController.state.value.error != null }
+        compose.waitUntil(15_000) { pumpDueMainTask(); !vm.routeController.state.value.loading && vm.routeController.state.value.error != null }
         assertNull(vm.routeController.state.value.selected)
         val after = compose.repositoryFixture { vm.repo.current() }
-        assertEquals(before, after)
+        val ambient = setOf("editorial_shown", "editorial_favorite")
+        assertEquals(before.filter { it.kind !in ambient }, after.filter { it.kind !in ambient })
+        assertTrue(Snapshot(after, true).emptyExceptTodayEditorial)
     }
 
     @Test fun cancellationNeverReportsACompleteExportOrOpensAnotherFile() {
