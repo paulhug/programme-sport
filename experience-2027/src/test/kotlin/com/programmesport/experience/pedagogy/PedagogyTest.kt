@@ -61,7 +61,10 @@ class PedagogyTest {
     @Test fun everyPrescribedExerciseHasMoreThanTheCatalogueSheet() {
         val coverage = PedagogyPlan.coverage(pack, full)
         assertEquals("prescrits sans fiche : ${coverage.prescribedOnCatalogue.map { it.exercise.id }}", emptyList<String>(), coverage.prescribedOnCatalogue.map { it.exercise.id })
-        assertEquals(201, coverage.entries.size)
+        // Une entrée par exercice du pack chargé (201 ici, 202 avec le crawl du pack 1.7.0), jamais moins que le catalogue d'origine.
+        assertEquals(pack.exercises.map { it.id }.toSet(), coverage.entries.map { it.exercise.id }.toSet())
+        assertEquals(pack.exercises.size, coverage.entries.size)
+        assertTrue("catalogue : ${coverage.entries.size}", coverage.entries.size >= 201)
         assertEquals(5, coverage.count(PedagogyTier.FULL))
         val inPack = EssentialGuides.IDS.count { it in catalogue }
         assertEquals(inPack, coverage.count(PedagogyTier.ESSENTIAL))
