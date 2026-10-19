@@ -71,4 +71,40 @@ class RouteVariantTransportTest {
         assertEquals(1,calls)
         assertEquals(RouteVariantSearch.Verdict.REFUSED,refused.verdict)
     }
+
+    @Test fun aTrailLoopDoesNotPublishACarriagewayAndOtherLoopsStillDo() = runBlocking {
+        val origin = GeoPoint(44.66, 6.65)
+        val p1 = GeoPoint(44.665, 6.655)
+        val p2 = GeoPoint(44.663, 6.658)
+        val length = RouteMath.distance(origin, p1) + RouteMath.distance(p1, p2) + RouteMath.distance(p2, origin)
+        fun loop(nature: String): String {
+            val coords = listOf(origin, p1, p2, origin).joinToString(",") { "[${it.lon},${it.lat}]" }
+            return """{"profile":"pedestrian","distance":$length,"distanceUnit":"meter","geometry":{"type":"LineString","coordinates":[$coords]},"portions":[{"steps":[{"distance":$length,"attributes":{"nature":"$nature"}}]}]}"""
+        }
+        val trail = RouteRequest(origin, mode = RunMode.TRAIL, travel = TravelMode.WALK, shape = RouteShape.GENERATED_LOOP, distanceM = length)
+        var trailPublished = 0
+        val refused = runCatching {
+            RouteService { loop("Route à 1 chaussée") }.compute(trail) { trailPublished += it.size }
+        }
+        assertTrue(refused.isFailure)
+        assertTrue(refused.exceptionOrNull()!!.message!!.contains("route carrossable"))
+        assertTrue(refused.exceptionOrNull()!!.message!!.contains("tracé vérifié"))
+        assertEquals(0, trailPublished)
+
+        val kept = RouteService { loop("sentier") }.compute(trail)
+        assertEquals(1, kept.size)
+        assertTrue(kept.single().points.first() == origin && kept.single().points.last() == origin)
+        val chemin = RouteService { loop("chemin") }.compute(trail)
+        assertEquals(1, chemin.size)
+        val gravel = RouteService { loop("Route empierrée") }.compute(trail)
+        assertEquals(1, gravel.size)
+
+        val easy = trail.copy(mode = RunMode.EASY, travel = TravelMode.RUN)
+        val easyRoutes = RouteService { loop("Route à 1 chaussée") }.compute(easy)
+        assertEquals(1, easyRoutes.size)
+        assertFalse(easyRoutes.single().notes.any { it.contains("n'est pas présenté comme un parcours de trail") })
+
+        val walk = trail.copy(mode = RunMode.EASY, travel = TravelMode.WALK)
+        assertEquals(1, RouteService { loop("Route à 1 chaussée") }.compute(walk).size)
+    }
 }

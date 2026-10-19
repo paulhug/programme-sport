@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
+import kotlinx.serialization.encodeToString
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.After
@@ -38,7 +39,12 @@ class PlanningUndoReceiptJourneyTest {
     private fun model(): AppModel {
         val vm = AppModel(ApplicationProvider.getApplicationContext<Application>())
         models.put("planning", vm)
-        compose.repositoryFixture { vm.repo.reset() }
+        compose.repositoryFixture {
+            vm.repo.reset()
+            // `wednesday` est le minuit du 4 novembre 2026 à Paris. L'écran n'utilise ce fuseau
+            // que s'il est déclaré : sinon il prend celui du processus.
+            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = zone.id)), now)
+        }
         compose.setContent { MaterialTheme { SportPlanningScreen(vm, {}, {}, nowMillis = { now }) } }
         compose.awaitOrDump("agenda calculé", 20_000) { compose.onAllNodesWithTag("planning-add").fetchSemanticsNodes().isNotEmpty() }
         return vm

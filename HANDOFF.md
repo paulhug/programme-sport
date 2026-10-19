@@ -1,3 +1,9 @@
+# Jalon 28 — convergence P0 et réceptions #112
+
+Voir `docs/evidence/codex/beta-convergence-20261019/28-COMPILATION-ET-RECEPTIONS.md` et SHA courant de #112. Correctifs Oki 132/134/135/136, cohérence 131, garde Trail 130 et moteur typé batteries 133 reçus sélectivement. Compilation locale arrêtée sur dépendances absentes ; workflow interne autorisé sur SHA exact ajouté, sans APK/signature. Ne pas attribuer les résultats donneurs au nouvel arbre. Prochaine action : lire la qualification puis raccorder les vraies scènes batteries Claude ; GPS/tuiles Galaxy toujours ouverts.
+
+---
+
 # Reprise — convergence des réceptions du 19 octobre, #112
 
 État courant et SHA exact dans #112 ; base de mission `3ce4791d`. Checkpoint `docs/evidence/codex/beta-convergence-20261019/27-CONVERGENCE-LIVRAISONS.md`, preuves 19–26. #123/#129/#124/#127 en commits distincts, #121/#126 reçues par deltas et SessionSwitch Claude réellement raccordé avec le pont #119 corrigé #122. Confirmation ponctuelle séparée du matériel/profil, départ revalidé et journal canonique conservés. Les bancs autonomes ne qualifient pas Android ; test de coût notification en échec local, aucune assertion supprimée. Prochaine action Oki1 : compilation stricte et réception ciblée sur le nouveau SHA, sans réattribuer les résultats des donneurs. Finitions formulaires externes et Planning avancé restent explicites ; L-CL-28 future réception indépendante. Aucune APK/fusion/signature.

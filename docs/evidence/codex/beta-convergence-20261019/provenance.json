@@ -33,8 +33,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
           "blob_source": "149c529b233a9c0ce473813837a00471fffebc8e",
-          "blob_recu": "149c529b233a9c0ce473813837a00471fffebc8e",
-          "adaptation": null
+          "blob_recu": "f28c8c3a0cd6c730db7d0ff60d33529324c578d6",
+          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         }
       ]
     },
@@ -303,8 +303,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
           "blob_source": "211aa5f5e92f27abfd82bbaca66e10971cf7bd0f",
-          "blob_recu": "c70cb40837b62656db51dcbf6b7e2eced9ca333b",
-          "adaptation": "SportNames, checkpoint 05 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26."
+          "blob_recu": "9c103fb138734b8e12e0eeca5cf0f5e2e5660cee",
+          "adaptation": "SportNames, checkpoint 05 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
@@ -603,8 +603,8 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
           "blob_source": "c205956a43cfcbbbbe4516acd1dd56f53c0ea702",
-          "blob_recu": "c205956a43cfcbbbbe4516acd1dd56f53c0ea702",
-          "adaptation": null
+          "blob_recu": "1ef0dfa68ed565f7bdc2aef2668186cacf7f3a30",
+          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
@@ -948,8 +948,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "cb7e455da7602160c4d2a25d0f39f451cc7be137",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26."
+          "blob_recu": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -1260,14 +1260,14 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
           "blob_source": "00b340aececc96bba7095e59119af65fa25f5c3c",
-          "blob_recu": "00b340aececc96bba7095e59119af65fa25f5c3c",
-          "adaptation": null
+          "blob_recu": "4ba9aaba9c054000dc2f09a59fc4a2cf9524659f",
+          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         },
         {
           "path": "engine-core/src/test/resources/sportplanner-decisions-d22c283a.txt",
           "blob_source": "16b54fc692e226fd7d933ec84904a8828e802bed",
-          "blob_recu": "16b54fc692e226fd7d933ec84904a8828e802bed",
-          "adaptation": null
+          "blob_recu": "5d6fb61d17c998c1732f9332a6395ee301043d50",
+          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         }
       ]
     },
@@ -1332,8 +1332,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
-          "blob_recu": "cb7e455da7602160c4d2a25d0f39f451cc7be137",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26."
+          "blob_recu": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1356,8 +1356,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
           "blob_source": "773678c7aacc63559c9ae89ad8bdf5ab3151f53f",
-          "blob_recu": "773678c7aacc63559c9ae89ad8bdf5ab3151f53f",
-          "adaptation": null
+          "blob_recu": "18d98ddbe2345c91ed94ca8693806fd5bf946a3b",
+          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
         },
         {
           "path": "docs/contracts/OUTDOOR-NOTIFICATION-20261019.md",
@@ -1490,6 +1490,210 @@
           "blob_source": "ce02924a1c0498186147eafefd6ec6ead021adf3",
           "blob_recu": "f3973fc24d20114534caab690febc72ca03d2b48",
           "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-134",
+      "sha_source": "5d2e6b94bd674e4ad77b896b527d9a37589eb831",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+          "blob_source": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
+          "blob_recu": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+          "blob_source": "e450e8e3a9fd9f60cd95386c2a3a407734930ecf",
+          "blob_recu": "e450e8e3a9fd9f60cd95386c2a3a407734930ecf",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+          "blob_source": "9c103fb138734b8e12e0eeca5cf0f5e2e5660cee",
+          "blob_recu": "9c103fb138734b8e12e0eeca5cf0f5e2e5660cee",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-136",
+      "sha_source": "bd2a69c51d60537b0313fe75abcf418133ffc117",
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
+          "blob_source": "18d98ddbe2345c91ed94ca8693806fd5bf946a3b",
+          "blob_recu": "18d98ddbe2345c91ed94ca8693806fd5bf946a3b",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-135",
+      "sha_source": "f47796b6c0ff23b90800954042ca7b2287cd45e8",
+      "fichiers": [
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
+          "blob_source": "4ba9aaba9c054000dc2f09a59fc4a2cf9524659f",
+          "blob_recu": "4ba9aaba9c054000dc2f09a59fc4a2cf9524659f",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/resources/sportplanner-decisions-d22c283a.txt",
+          "blob_source": "5d6fb61d17c998c1732f9332a6395ee301043d50",
+          "blob_recu": "5d6fb61d17c998c1732f9332a6395ee301043d50",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-132",
+      "sha_source": "867b1e10be2fe3de991b435952a95007544c5671",
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
+          "blob_source": "f28c8c3a0cd6c730db7d0ff60d33529324c578d6",
+          "blob_recu": "f28c8c3a0cd6c730db7d0ff60d33529324c578d6",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-131",
+      "sha_source": "94f68897f385e5f9846bc1db0a780a41554f99f5",
+      "fichiers": [
+        {
+          "path": "docs/contracts/CW-PLANNING-003-COHERENCE-COACH-PLANNING.md",
+          "blob_source": "04f507d05856150f7bef2f0537a4bfe444ddcc75",
+          "blob_recu": "04f507d05856150f7bef2f0537a4bfe444ddcc75",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt",
+          "blob_source": "db1009b3dc40b0da343b7b360187983155297cce",
+          "blob_recu": "db1009b3dc40b0da343b7b360187983155297cce",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+          "blob_source": "0a935e94a55a4f5553aa7ef35d77d598de6e9c74",
+          "blob_recu": "1ef0dfa68ed565f7bdc2aef2668186cacf7f3a30",
+          "adaptation": "Delta sélectif compatible avec le socle ; #131 utilise le refus typé existant DISCIPLINE_PAUSED."
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt",
+          "blob_source": "2be51d5c682b4342f4e6e45539b03598fad95d85",
+          "blob_recu": "2be51d5c682b4342f4e6e45539b03598fad95d85",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt",
+          "blob_source": "b9094a33bb246428c0bf1526041bdc417d908d0a",
+          "blob_recu": "b9094a33bb246428c0bf1526041bdc417d908d0a",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-130",
+      "sha_source": "39babc1021d86324fe36d4c8f63b440ecf25ebd9",
+      "fichiers": [
+        {
+          "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+          "blob_source": "9350941599b45f647bd63c9e711c63962eaa7ee4",
+          "blob_recu": "9350941599b45f647bd63c9e711c63962eaa7ee4",
+          "adaptation": null
+        },
+        {
+          "path": "connectors/src/test/kotlin/com/programmesport/RouteVariantTransportTest.kt",
+          "blob_source": "9a465710682815146706b2458886f5a9e5f3aae1",
+          "blob_recu": "9a465710682815146706b2458886f5a9e5f3aae1",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/MOUNTAIN-ROUTE-20261019.md",
+          "blob_source": "f6688571417d3a29fddadf6180ccf739b2425502",
+          "blob_recu": "f6688571417d3a29fddadf6180ccf739b2425502",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RouteVariantSearch.kt",
+          "blob_source": "b2134b8071cd749d901c0ab773aa3b06532c60a6",
+          "blob_recu": "b2134b8071cd749d901c0ab773aa3b06532c60a6",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/MountainRouteLimitTest.kt",
+          "blob_source": "2e2a7641bea84e23ebe9e6274efc906e2f32859e",
+          "blob_recu": "2e2a7641bea84e23ebe9e6274efc906e2f32859e",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/RouteVariantSearchTest.kt",
+          "blob_source": "6f2da3dc13e67a8e1e228405ea2c77221c0e653f",
+          "blob_recu": "6f2da3dc13e67a8e1e228405ea2c77221c0e653f",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "jalon28-133",
+      "sha_source": "c900046385585701c738ed88bd3c4390a2e45989",
+      "fichiers": [
+        {
+          "path": "docs/contracts/BATTERY-TYPED-CAUSES-20261019.md",
+          "blob_source": "deecfbcc03141062cdd87d9114b0533bb635b033",
+          "blob_recu": "deecfbcc03141062cdd87d9114b0533bb635b033",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/AssessmentBatteryEngine.kt",
+          "blob_source": "44d865e7f154763e1529ed67c59e32b2cfe3b2ec",
+          "blob_recu": "44d865e7f154763e1529ed67c59e32b2cfe3b2ec",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/AssessmentBatteryFacts.kt",
+          "blob_source": "f16eaf9da4a62bf9aa14ca0dfb9500300d80cf0c",
+          "blob_recu": "f16eaf9da4a62bf9aa14ca0dfb9500300d80cf0c",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt",
+          "blob_source": "79667392ba8a28b2cfbe56c9c8789cacf5a6b8b7",
+          "blob_recu": "79667392ba8a28b2cfbe56c9c8789cacf5a6b8b7",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+          "blob_source": "d65db3fb2ba11b4e97a27410ad3f864f00602e0a",
+          "blob_recu": "d65db3fb2ba11b4e97a27410ad3f864f00602e0a",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RunningBenchmark.kt",
+          "blob_source": "14bdfd033708d44817253db7e8f44808c57361c3",
+          "blob_recu": "14bdfd033708d44817253db7e8f44808c57361c3",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SportJournalSnapshot.kt",
+          "blob_source": "f2cc8ec117223b9863965a2d831dbfecb575a88d",
+          "blob_recu": "f2cc8ec117223b9863965a2d831dbfecb575a88d",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/WorkReference.kt",
+          "blob_source": "cdb428bb64b510e6ee63a73e007774506116050e",
+          "blob_recu": "cdb428bb64b510e6ee63a73e007774506116050e",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt",
+          "blob_source": "98b5309c4504d4525faac029b95f50f7f6b84df9",
+          "blob_recu": "98b5309c4504d4525faac029b95f50f7f6b84df9",
+          "adaptation": null
         }
       ]
     }

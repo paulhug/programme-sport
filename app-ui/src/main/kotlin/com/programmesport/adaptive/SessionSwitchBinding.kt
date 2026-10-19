@@ -77,7 +77,7 @@ internal object SessionSwitchBinding {
                 val step = plan.steps.first { it.id == row.id }
                 val exercise = exercises[step.exercise]
                 val equipment = exercise?.equipment.orEmpty().mapNotNull { names[it] }.joinToString(", ").ifBlank { null }
-                row.copy(nameFr = OnDemandWords.stepTitleFr(request, step, plan.steps, exercise),
+                row.copy(nameFr = OnDemandWords.stepTitleFr(request, step, plan.steps, exercise?.fr),
                     prescription = row.prescription.copy(loadFr = Prescriptions.loadFr(step.load, equipment)))
             }) })
     }

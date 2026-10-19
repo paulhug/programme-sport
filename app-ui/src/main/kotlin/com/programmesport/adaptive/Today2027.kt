@@ -335,7 +335,7 @@ internal fun Today2027(
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
         SessionSwitchSheetContent(
             navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") }, openExercise = openExercise,
-            plannedFr = (scene.hero as? Hero.Session)?.nameFr,
+            plannedFr = ((scene.pages.getOrNull(scene.todayPage) as? DayPage.Today)?.hero as? Hero.Session)?.nameFr,
             pack = vm.pack,
             // Une séance explicitement demandée n'est pas bloquée par « Pas aujourd'hui ».
             facts = onDemandFacts(state, declinedToday = false),

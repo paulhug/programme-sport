@@ -1,0 +1,73 @@
+name: Codex — qualification interne de la convergence bêta
+on:
+  push:
+    branches: ['codex/beta-convergence-20261019']
+    paths:
+      - '**/src/**'
+      - '.github/workflows/codex-beta-qualification.yml'
+      - 'tools/beta-convergence/**'
+permissions:
+  contents: read
+concurrency:
+  group: codex-beta-qualification
+  cancel-in-progress: false
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Identifier exactement les sources
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/codex-beta
+          git rev-parse HEAD | tee build/reports/codex-beta/source-sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/beta-convergence/verify-assembly.py
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Conserver Java 21 pour Robolectric
+        run: echo "SPORT_TEST_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Préparer les composants Android officiels
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Compiler l’assemblage et tous les tests hôtes
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:compileDebugKotlin :app-ui:compileDebugUnitTestKotlin --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/compilation.log
+      - name: Réception ciblée des moteurs et de l’Experience
+        run: |
+          set -euo pipefail
+          ./gradlew :engine-core:test --tests com.programmesport.CoachPlannerCoherenceTest --tests com.programmesport.SportConsolidationTest --tests com.programmesport.SportPlannerGoalAttributionTest --tests com.programmesport.AssessmentBatteryTypedCausesTest --tests com.programmesport.AssessmentBatteryTest --tests com.programmesport.MountainRouteLimitTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.OutingNotificationTest --tests com.programmesport.RecordedTraceExportTest --tests com.programmesport.RunTrainingZonesLabelTest :connectors:test --tests com.programmesport.RouteVariantTransportTest :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
+      - name: Parcours Android réels sous Robolectric
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardTest --tests com.programmesport.adaptive.OnDemandJournalStartTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest --tests com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest --tests com.programmesport.adaptive.OutdoorNotificationServiceTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.LongGpxSafJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthPortableRecoveryTest --tests com.programmesport.adaptive.SportConvergenceJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+      - name: Rendre les résultats visibles sans artefact privé
+        if: always()
+        run: |
+          python3 tools/report_test_failures.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for path in sorted(Path('.').glob('*/build/test-results/**/TEST-*.xml')):
+              root = ET.parse(path).getroot()
+              print(root.get('name'), 'tests='+root.get('tests','?'), 'échecs='+root.get('failures','?'), 'erreurs='+root.get('errors','?'), 'ignorés='+root.get('skipped','?'))
+          PY

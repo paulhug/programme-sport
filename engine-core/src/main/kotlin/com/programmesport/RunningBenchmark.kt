@@ -50,6 +50,42 @@ object RunningBenchmark {
             .map { Reference(it.id, it.at, (it.duration!! * 1000.0 / it.distanceM!!).roundToInt()) }
             .firstOrNull { it.pace in 120..900 }
 
+    /**
+     * Pourquoi [reference] est nulle. Null lorsque la référence est retenue.
+     * Les filtres sont ceux de [reference] : une course qui ne les passe pas
+     * n'est pas transformée en distance observée.
+     */
+    fun miss(protocol: TestProtocol, input: Input, now: Long): RunReferenceMiss? {
+        if (reference(protocol, input, now) != null) return null
+        val minimum = minimumReferenceDistance(protocol)
+        val window = 28L * 86400000
+        val rows = input.activities.mapNotNull { activity ->
+            if (activity.sport != "run" || activity.context != "normal" || activity.carriedKg != null) return@mapNotNull null
+            if (activity.rpe?.let { it in 1.0..6.0 } != true || activity.sets.isNotEmpty()) return@mapNotNull null
+            val duration = activity.duration ?: return@mapNotNull null
+            if (duration !in 720..86400) return@mapNotNull null
+            val distance = activity.distanceM ?: return@mapNotNull null
+            if (!distance.isFinite() || distance <= 0.0 || distance > MAX_DISTANCE) return@mapNotNull null
+            val pace = (duration * 1000.0 / distance).roundToInt()
+            RunRow(activity, distance, pace, now - activity.at)
+        }
+        fun newest(list: List<RunRow>) =
+            list.sortedWith(compareByDescending<RunRow> { it.activity.at }.thenBy { it.activity.id }).firstOrNull()
+        val stale = newest(rows.filter { it.age >= window && it.distance >= minimum && it.pace in 120..900 })
+        val short = newest(rows.filter { it.age in 0 until window && it.distance < minimum && it.pace in 120..900 })
+        val unusable = newest(rows.filter { it.age in 0 until window && it.pace !in 120..900 })
+        val chosen = when {
+            stale != null && (short == null || stale.activity.at >= short.activity.at) -> stale to RunReferenceKind.STALE
+            short != null -> short to RunReferenceKind.SHORT
+            unusable != null -> unusable to RunReferenceKind.UNUSABLE
+            else -> null
+        }
+        return if (chosen == null) RunReferenceMiss(RunReferenceKind.ABSENT, minimum, window, null, null, null)
+        else RunReferenceMiss(chosen.second, minimum, window, chosen.first.distance, chosen.first.activity.at, chosen.first.age)
+    }
+
+    private data class RunRow(val activity: Activity, val distance: Double, val pace: Int, val age: Long)
+
     fun valid(c: BenchmarkCourse): Boolean =
         c.surface in setOf("track", "road", "treadmill") &&
             c.targetPace in 120..960 &&

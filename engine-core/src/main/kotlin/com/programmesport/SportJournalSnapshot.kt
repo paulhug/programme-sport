@@ -3,7 +3,8 @@ package com.programmesport
 /** Lecture immuable des têtes canoniques sous la transaction du dépôt, réutilisable par Android. */
 class SportJournalSnapshot private constructor(val entries: List<Entry>, val input: Input,
     val tests: List<TestResult>, val engagements: List<SportEngagement>, val batteries: List<AssessmentBattery>,
-    val links: List<BatteryResultLink>, val missingResultLinks: List<BatteryResultLink>) {
+    val links: List<BatteryResultLink>, val missingResultLinks: List<BatteryResultLink>,
+    val benchmarks: List<BenchmarkRun>) {
     val revision: List<String> = entries.map { it.id }.sorted()
 
     fun resultsFor(batteryId: String): List<BatteryResult> {
@@ -51,7 +52,8 @@ class SportJournalSnapshot private constructor(val entries: List<Entry>, val inp
             return SportJournalSnapshot(heads.toList(), input, tests,
                 values("sport_engagement") { Codec.json.decodeFromString<SportEngagement>(it) },
                 batteries, links,
-                links.filter { link -> tests.none { it.id == link.testId } })
+                links.filter { link -> tests.none { it.id == link.testId } },
+                benchmarks)
         }
     }
 }

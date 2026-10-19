@@ -359,6 +359,17 @@ object SessionOnDemand {
         //    focus (Full Body compris) — sinon le matériel demandé serait ignoré.
         val focus = request.effectiveFocus()
         val focused = request.kind.sport == "strength" && (focus != SessionFocus.FULL_BODY || sessionIds.isNotEmpty())
+        // CW-PLANNING-003 : même disponibilité que le Coach, y compris sans type de course.
+        // La cause est émise ici ; le pont Experience ne reconnaît aucune phrase.
+        if (request.kind == SessionKind.RUN &&
+            (request.runKind == null || request.runKind == RunSessionsOnDemand.Kind.EASY) &&
+            input.settings.availability["run"]?.let { it != "active" } == true
+        ) {
+            blockers.add(reason(Code.DISCIPLINE_PAUSED,
+                "La course est en pause ou indisponible dans vos préférences.",
+                Facts(sport = "run"), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "run")))
+            return refused(blockers.distinct(), notices.reasons.toList())
+        }
         // Intentions transmises par les moteurs délégués (course typée, multisport, hybride).
         var delegated: Map<String, Intent> = emptyMap()
         val skeleton: Plan? = when (request.kind) {

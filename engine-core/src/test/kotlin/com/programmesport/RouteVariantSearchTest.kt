@@ -135,8 +135,11 @@ class RouteVariantSearchTest {
         val same = read(plan, raw(plan, 0, 200, road), raw(plan, 1, 200, road))
         assertEquals(RouteVariantSearch.Verdict.IDENTICAL, same.verdict)
         assertEquals(RouteNetworkRank.Case.IDENTICAL, same.rank!!.case)
-        assertEquals(1, same.order.size)
+        assertTrue(same.order.isEmpty())
+        assertNull(same.display)
+        assertEquals(2, same.kept.size)
         assertFalse(same.mountainTrailTitleAllowed)
+        assertTrue(same.linesFr.any { it.contains("route carrossable") && it.contains("tracé vérifié") })
         assertTrue(same.linesFr.any { it.contains("même tracé") || it.contains("n'a pas produit une autre géométrie") || it.contains("n'a pas créé") })
 
         val nudged = body(listOf(origin, RouteMath.destination(GeoPoint(44.666, 6.656), 8.0, 40.0), arrival), "Route à 1 chaussée")
@@ -145,7 +148,8 @@ class RouteVariantSearchTest {
         assertTrue(RouteVariantSearch.sameTrace(duplicate.kept[0].route, duplicate.kept[1].route))
         assertFalse(RouteNetworkRank.sameGeometry(duplicate.kept[0].route, duplicate.kept[1].route))
         assertEquals(RouteVariantSearch.Verdict.IDENTICAL, duplicate.verdict)
-        assertEquals(1, duplicate.order.size)
+        assertTrue(duplicate.order.isEmpty())
+        assertNull(duplicate.display)
     }
 
     @Test fun oneGeometryNoGeometryAndARejectedBodyDoNotInventAPath() {
@@ -155,7 +159,12 @@ class RouteVariantSearchTest {
         assertEquals(RouteVariantSearch.Stop.COMPLETE, alone.stop)
         assertFalse(alone.mountainTrailTitleAllowed)
         assertTrue(alone.linesFr.any { it.contains("Une seule géométrie") })
-        assertEquals(roadBodyPoints(), alone.display!!.route.points.size)
+        assertNull(alone.display)
+        assertTrue(alone.order.isEmpty())
+        assertEquals(roadBodyPoints(), alone.kept.single().route.points.size)
+        assertEquals(RouteNetworkRank.Relevance.CARRIAGE_LEADING, alone.kept.single().reading.relevance)
+        assertTrue(alone.linesFr.any { it.contains("tracé vérifié") })
+        assertFalse(alone.substitutes)
 
         val none = read(plan, raw(plan, 0, 404, "No path found"), raw(plan, 1, 404, "No path found"))
         assertEquals(RouteVariantSearch.Verdict.NONE, none.verdict)

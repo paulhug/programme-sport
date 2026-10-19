@@ -152,7 +152,9 @@ class SportPlannerGoalAttributionTest {
     }
 
     @Test
-    fun decisionsMatchHeadD22c283a() {
+    fun decisionsKeepTheD22c283aTraceExceptTheObsoleteClimbTemplateSentence() {
+        // CW-ENGINES-002, déjà sur #112 : « Aucun template » ne s'ajoute plus après une cause réelle.
+        // L'empreinte de d22c283a portait encore cette phrase après le refus d'escalade.
         val expected = javaClass.getResource("/sportplanner-decisions-d22c283a.txt")!!.readText()
         assertEquals(expected, capturedText())
     }
@@ -294,7 +296,7 @@ class SportPlannerGoalAttributionTest {
         assertEquals(SportPlanner.PlanningRefusal.Code.SESSION_ON_DEMAND_REFUSED, climbRefusal.code)
         assertEquals(true, climbRefusal.terminal)
         val blockers = climbRefusal.facts.sessionOnDemandBlockers!!
-        assertEquals(2, blockers.size)
+        assertEquals(listOf("Escalade : le catalogue ne définit aucune fiche technique d'escalade permettant une prescription structurée sûre (aucune compétence d'escalade supposée). La pratique libre d'escalade reste enregistrable dans le journal ; une prescription structurée exigerait des fiches techniques réelles au catalogue."), blockers)
         assertEquals(blockers.map { "Objectif run : $it" }, climb.discarded)
     }
 

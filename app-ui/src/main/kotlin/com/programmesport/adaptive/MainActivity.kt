@@ -116,18 +116,7 @@ class MainActivity : ComponentActivity() {
             val lockState by appLock.controller.state.collectAsState()
             val lockControls =
                 LockControls(lockState, authenticator::request, authenticator::cancel)
-            val dispatchSessionSwitch: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = { action ->
-        when (action) {
-            com.programmesport.experience.training.OnDemandAction2027.LOG_CLIMB -> { activity = null; modal = "activity" }
-            com.programmesport.experience.training.OnDemandAction2027.CREATE_HYROX_GOAL -> { goal = null; modal = "goal" }
-            com.programmesport.experience.training.OnDemandAction2027.SET_EASY_PACE,
-            com.programmesport.experience.training.OnDemandAction2027.OPEN_PREFERENCES -> selectFeature("settings")
-            com.programmesport.experience.training.OnDemandAction2027.TAKE_LUC_LEGER -> selectFeature("tests")
-            com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION -> { resumeLive(); liveOpen = true }
-            else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
-        }
-    }
-    val recipeCapture by RecipeCapture.allowed.collectAsState()
+            val recipeCapture by RecipeCapture.allowed.collectAsState()
             SideEffect {
                 HealthWindowPrivacy.lock(window,lockState.enabled)
                 HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
@@ -597,6 +586,17 @@ fun SportApp(
         trainingRecapId = null
         modal = null
         liveOpen = state.live != null
+    }
+    val dispatchSessionSwitch: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = { action ->
+        when (action) {
+            com.programmesport.experience.training.OnDemandAction2027.LOG_CLIMB -> { activity = null; modal = "activity" }
+            com.programmesport.experience.training.OnDemandAction2027.CREATE_HYROX_GOAL -> { goal = null; modal = "goal" }
+            com.programmesport.experience.training.OnDemandAction2027.SET_EASY_PACE,
+            com.programmesport.experience.training.OnDemandAction2027.OPEN_PREFERENCES -> selectFeature("settings")
+            com.programmesport.experience.training.OnDemandAction2027.TAKE_LUC_LEGER -> selectFeature("tests")
+            com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION -> { resumeLive(); liveOpen = true }
+            else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
+        }
     }
     val recipeCapture by RecipeCapture.allowed.collectAsState()
     val busy by vm.busy.collectAsStateWithLifecycle()

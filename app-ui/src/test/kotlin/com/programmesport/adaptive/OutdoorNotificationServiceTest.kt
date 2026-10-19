@@ -37,6 +37,15 @@ class OutdoorNotificationServiceTest {
             Thread.sleep(5)
         }
         assertTrue(app.outdoorRecording.state.value.toString(), until())
+        // La phase et le compteur de refus sont écrits dans withContext(Dispatchers.IO).
+        // La notification et le message « notifications refusées » sont publiés ensuite,
+        // sur la continuation du thread principal. Avec un looper en pause, les voir
+        // exige de laisser cette continuation s'exécuter.
+        val settle = System.nanoTime() + 500_000_000L
+        while (System.nanoTime() < settle) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
     }
 
     private fun startIntent() = Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START)
