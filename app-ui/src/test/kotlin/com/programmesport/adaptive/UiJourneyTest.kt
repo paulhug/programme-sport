@@ -417,8 +417,8 @@ class UiJourneyTest {
             .onNodeWithText("Voir le geste : Tractions supination")
             .performScrollTo()
             .performClick()
-        compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
-        compose.onNodeWithTag("exercise-sketch-withdrawn").assertExists()
+        compose.onNodeWithTag("exercise-sketch").assertExists()
+        compose.onNodeWithTag("exercise-sketch-withdrawn").assertDoesNotExist()
         compose.onNodeWithTag("return-from-exercise").performClick()
         compose.onNodeWithText("Lexique des sports").assertExists()
         compose
