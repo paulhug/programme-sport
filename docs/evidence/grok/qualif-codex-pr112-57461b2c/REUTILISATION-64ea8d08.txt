@@ -1,0 +1,13 @@
+# Réutilisation de la conservation vérifiée à 64ea8d08 (reçu qualif-codex-pr112-64ea8d08/conservation/CONSERVATION.txt)
+Diff 64ea8d08..57461b2c, fichiers de code : 38
+
+## Fichiers des preuves antérieures touchés par ce diff
+(aucune ligne TOUCHÉ = conservation réutilisée telle quelle)
+
+## data-local et androidTest touchés : 0
+
+## Corrections de tests #115 (6932b26a) reçues blob pour blob
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt
+IDENTIQUE app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt
+empreinte base-fr : calculée f3a3723e42929234 déclarée f3a3723e42929234
