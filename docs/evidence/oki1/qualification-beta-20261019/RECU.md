@@ -37,6 +37,8 @@ Le filtre `--tests` de la campagne JVM était placé après toutes les tâches :
 | `Family12Test.everyExercise…` | `9071f2d4`, 10 tests, 1 échec, l.56, `swim_freestyle : muscles` | Seul exercice du paquet sans entrée dans `ExerciseAnatomyCatalogV2`. `muscles()` renvoie null, sans déduction | Un muscle nommé quand le catalogue anatomique le porte. Ne pas inventer le crawl | Production incomplète | Aucune, justifié. L-CL-26 ajoute une fiche pédagogique, pas l’anatomie. `ExerciseAnatomyTest` (écrit, taille 201) n’a pas été exécuté | Avant : échec l.56. Après : non modifié |
 | `PedagogyTest.everyPrescribed…` | `9071f2d4`, 5 tests, 1 échec, l.58, attendu 201, obtenu 202 | Le paquet a 202 exercices, crawl inclus (`c77c63b4`). Les autres assertions de la méthode passaient. La couverture a une entrée par exercice du paquet | Recenser le paquet réel, garder les 5 guides complets, les fiches essentielles et l’ordre | Test périmé | [#123](https://github.com/paulhug/programme-sport/pull/123) : 202, présence de `swim_freestyle`, les autres assertions inchangées. L-CL-26 reste à 201 parce que le paquet Claude n’a pas le crawl | Avant : 201 contre 202. Après : 1/1, XML `2026-10-19T12:30:03.460Z` |
 
+Les deux lignes encore ouvertes (durée du parcours, muscles de `swim_freestyle`) et le rappel des PR #123 et #124 sont dans [PASSATION-CODEX-ECHECS-OUVERTS.md](PASSATION-CODEX-ECHECS-OUVERTS.md). HEAD de #112 revérifié `086d0ff3a1b985d163b5d8933026fe02c23f0d05` le 2026-10-19T14:39:42+02:00, encore ce SHA le 2026-10-19T14:44:04+02:00.
+
 Commande d’après, sur l’arbre devenu `a3f6690700556fd3b59c853aca9b01ee0447b0bb` (base `086d0ff3`), `TZ=Europe/Paris`, 14:29:20–14:30:45 +0200 :
 
 ```
@@ -126,5 +128,7 @@ Base : `codex/beta-convergence-20261019`. Brouillons créés le 2026-10-19, HEAD
 - [#125](https://github.com/paulhug/programme-sport/pull/125) — `oki1/qualification-beta-20261019` : ce reçu, depuis `086d0ff3`.
 - [#124](https://github.com/paulhug/programme-sport/pull/124) — `oki1/fix-long-gpx-troncon-court`, commit `5ab53fbe` : production `LongGpx` et parcours SAF.
 - [#123](https://github.com/paulhug/programme-sport/pull/123) — `oki1/fix-tests-perimes-20261019`, commit `a3f66907` : quatre tests périmés.
+
+La passation Codex des deux échecs encore ouverts est [PASSATION-CODEX-ECHECS-OUVERTS.md](PASSATION-CODEX-ECHECS-OUVERTS.md).
 
 Les journaux Gradle sont versés en `.txt` à côté des commandes : `docs/evidence/**/*.log` est ignoré par le dépôt.
