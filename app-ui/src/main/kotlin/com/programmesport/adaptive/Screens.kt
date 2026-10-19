@@ -157,7 +157,7 @@ fun HistoryScreen(
         }
         if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Vos séances réalisées ou prévues apparaîtront ici.")
         OutlinedTextField(query, { query = it; count = 30 }, label = { Text("Sport, exercice, date, source ou note…") }, modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
-        Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sports[it] ?: it }) { sport = it; count = 30 }
+        Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sportName(it) }) { sport = it; count = 30 }
         Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
         matching.take(count)
             .forEachIndexed { index, a ->
@@ -169,7 +169,7 @@ fun HistoryScreen(
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(SportIcons.Today, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(sports[a.sport] ?: a.sport, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        Text(sportName(a.sport), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                         Text(
                             listOfNotNull(
                                 ActivityOutcome.of(a.state.name)?.titleFr ?: ActivityFacts.shortFr(a.state),

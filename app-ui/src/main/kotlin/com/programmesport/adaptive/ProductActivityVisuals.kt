@@ -100,7 +100,7 @@ internal fun activityNeedsReview(activity: Activity) =
         dayActivities.take(detailLimit).forEach { activity ->
             Surface(onClick = { selectedActivity = activity.id }, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("calendar-activity-${activity.id}")) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(sports[activity.sport] ?: activity.sport, style = MaterialTheme.typography.titleLarge)
+                    Text(sportName(activity.sport), style = MaterialTheme.typography.titleLarge)
                     Text(activityDateLabel(activity), Modifier.testTag("calendar-activity-time-${activity.id}"), style = MaterialTheme.typography.bodySmall)
                     Text(listOfNotNull(activity.duration?.let { "${HumanDuration.seconds(it.toLong())}" }, activity.distanceM?.let { "${number(it / 1000)} km" },
                         activity.rpe?.let { "RPE ${number(it)}" }).joinToString(" · ").ifBlank { "Durée, distance et RPE non renseignés" })
@@ -127,7 +127,7 @@ internal fun activityNeedsReview(activity: Activity) =
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(sports[sport] ?: sport, style = MaterialTheme.typography.titleMedium)
+                    Text(sportName(sport), style = MaterialTheme.typography.titleMedium)
                     Text(if (count > 1) "$count activités" else "$count activité", style = MaterialTheme.typography.labelLarge)
                 }
                 LinearProgressIndicator(progress = { count.toFloat() / maximum }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
@@ -161,7 +161,7 @@ internal fun activityNeedsReview(activity: Activity) =
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
             Overline("Activité " + (ActivityOutcome.of(activity.state.name)?.labelFr ?: ActivityFacts.sentenceFr(activity.state)))
             if (activity.corrected) Text("Corrigée après enregistrement", Modifier.testTag("activity-record-corrected"), style = MaterialTheme.typography.labelLarge)
-            Text(sports[activity.sport] ?: activity.sport, style=MaterialTheme.typography.headlineLarge)
+            Text(sportName(activity.sport), style=MaterialTheme.typography.headlineLarge)
             Text(stamp, Modifier.testTag("activity-record-time"), style=MaterialTheme.typography.titleMedium)
             Text(listOf(contextLabel(activity.context), ActivityCivilTime.context(activity)).filter { it.isNotBlank() }.joinToString(" · "), style=MaterialTheme.typography.bodyMedium)
         }

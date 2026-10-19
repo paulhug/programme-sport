@@ -56,12 +56,12 @@ import java.time.format.DateTimeFormatter
             if(goals.size>count)TextButton({count+=20}) {Text("Afficher les suivants")}
         } else if(kind=="activity") {
             val activities=remember(state.activities,query) {
-                state.activities.filter {searchText("${sports[it.sport] ?: it.sport} ${activityDateLabel(it)} ${it.notes}").contains(searchText(query))}.sortedByDescending {it.at}
+                state.activities.filter {searchText("${sportName(it.sport)} ${activityDateLabel(it)} ${it.notes}").contains(searchText(query))}.sortedByDescending {it.at}
             }
             Text("${activities.size} élément${if(activities.size>1) "s" else ""} du journal",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(activities.isEmpty())EmptyState(SportIcons.Today,"Aucune activité correspondante.","Recherchez un sport ou une date, ou choisissez une période.")
             activities.take(count).forEach { activity->
-                AssistantContextItem(sports[activity.sport] ?: activity.sport,activityDateLabel(activity),SportIcons.Today) {
+                AssistantContextItem(sportName(activity.sport),activityDateLabel(activity),SportIcons.Today) {
                     choose(AssistantContextSelection("activity",activity.id))
                 }
             }

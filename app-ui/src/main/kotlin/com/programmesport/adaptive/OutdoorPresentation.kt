@@ -15,7 +15,7 @@ internal object OutdoorPresentation {
         val context=when {captured==null -> "heure affichée sur cet appareil · fuseau au départ inconnu";captured!=display -> ActivityCivilTime.zoneWords(captured);else -> ""}
         return date(meta.consentedAt,captured ?: display)+context.takeIf {it.isNotEmpty()}?.let {" · $it"}.orEmpty()
     }
-    fun sport(id:String)=mapOf("run" to "Course","trail" to "Trail","walk" to "Marche","hike" to "Randonnée","bike" to "Vélo","mtb" to "VTT","ruck" to "Marche chargée","swim" to "Natation")[id] ?: "Activité sportive"
+    fun sport(id:String)=sportName(id)
     fun source(source:Source):String=when {
         source.recordId?.startsWith("outdoor:")==true || source.name==OutdoorJournal.SOURCE -> "Trace GPS"
         source.origin==Origin.MANUAL -> "Saisie manuelle"

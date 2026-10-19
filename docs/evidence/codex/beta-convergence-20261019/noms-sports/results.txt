@@ -1,0 +1,1 @@
+SportNames : 2 méthodes Claude exécutées via adaptateur autonome, 4 contrôles des raccords purs réussis ; pas JUnit/Android

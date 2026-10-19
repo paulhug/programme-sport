@@ -39,19 +39,10 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 
-val sports =
-    linkedMapOf(
-        "strength" to "Musculation",
-        "run" to "Course",
-        "hyrox" to "HYROX",
-        "swim" to "Natation",
-        "bike" to "Vélo",
-        "climb" to "Escalade",
-        "walk" to "Marche",
-        "ruck" to "Marche chargée",
-        "mobility" to "Mobilité",
-        "other" to "Autre activité",
-    )
+/** Table Experience canonique ; l'ordre historique du sélecteur reste prioritaire. */
+internal fun sportName(id: String?): String = com.programmesport.experience.journal.SportNames.fr(id)
+val sports = (listOf("strength", "run", "hyrox", "swim", "bike", "climb", "walk", "ruck", "mobility", "other") +
+    com.programmesport.experience.journal.SportNames.ids).distinct().associateWithTo(linkedMapOf()) { sportName(it) }
 val stamp: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
     .withResolverStyle(java.time.format.ResolverStyle.STRICT)
 

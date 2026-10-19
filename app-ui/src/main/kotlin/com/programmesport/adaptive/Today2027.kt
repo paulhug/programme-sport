@@ -188,7 +188,7 @@ internal fun Today2027(
     val activities = remember(state.activities, zone) {
         state.activities.filter { ActivityFacts.isObserved(it) }.mapNotNull { a ->
             val outcome = ActivityOutcome.of(a.state.name) ?: return@mapNotNull null
-            DayActivity(a.id, ActivityCivilTime.day(a, zone), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome, a.corrected)
+            DayActivity(a.id, ActivityCivilTime.day(a, zone), sportName(a.sport), a.duration, activityNeedsReview(a), a.sport, outcome, a.corrected)
         }
     }
     val sessions = calculation.value?.second?.sessions.orEmpty()

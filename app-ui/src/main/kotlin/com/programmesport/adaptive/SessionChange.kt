@@ -303,7 +303,7 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
     }
     return SessionPreview(
         title = plan.name,
-        typeFr = "${view.runKind?.label ?: view.multisportKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${view.kind.label}",
+        typeFr = "${view.runKind?.label ?: view.multisportKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${if(view.kind in setOf(SessionKind.WALK,SessionKind.RUCK,SessionKind.HYROX)) sportName(view.kind.sport) else view.kind.label}",
         estimatedMinutes = offered.estimatedMinutes,
         requestedMinutes = view.requestedMinutes,
         sections = sections,

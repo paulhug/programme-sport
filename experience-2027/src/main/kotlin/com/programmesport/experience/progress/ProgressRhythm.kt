@@ -61,10 +61,7 @@ object ProgressRhythm {
         else -> RhythmKind.OTHER
     }
 
-    private fun sportFr(a: Activity) = when (a.sport) {
-        "run" -> "Course"; "ruck" -> "Marche lestée"; "walk" -> "Marche"; "hike" -> "Randonnée"; "bike" -> "Vélo"; "swim" -> "Natation"
-        "row" -> "Rameur"; "strength" -> "Renforcement"; "mobility" -> "Mobilité"; else -> if (a.sets.isNotEmpty()) "Séance guidée" else "Activité"
-    }
+    private fun sportFr(a: Activity) = com.programmesport.experience.journal.SportNames.fr(a.sport)
 
     private fun itemFr(a: Activity): String = listOfNotNull(
         sportFr(a),

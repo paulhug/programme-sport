@@ -58,7 +58,7 @@ class ProgressRhythm2027JourneyTest {
         show()
         assertTrue(dayText(), dayText().startsWith("Mercredi 7 octobre") && dayText().contains("Course · 8 km · 45 min") && dayText().contains("Mobilité · 15 min"))
         compose.onNodeWithTag("progress-rhythm-previous").performClick()
-        assertTrue(dayText(), dayText().startsWith("Jeudi 1 octobre") && dayText().contains("Renforcement · 46 min"))
+        assertTrue(dayText(), dayText().startsWith("Jeudi 1 octobre") && dayText().contains("Musculation · 46 min"))
         compose.onNodeWithTag("progress-rhythm-previous").performClick()
         assertTrue(dayText(), dayText().startsWith("Mardi 22 septembre"))
         compose.onNodeWithTag("progress-rhythm-summary").assertTextContains("3 jours actifs sur 28", substring = true)

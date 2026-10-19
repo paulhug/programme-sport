@@ -177,7 +177,7 @@ internal fun SessionChangeSheetContent(
                     FilterChip(
                         selected = candidate.name == kindName,
                         onClick = { kindName = candidate.name; dropPending() },
-                        label = { Text(candidate.label) },
+                        label = { Text(if(candidate in setOf(SessionKind.WALK,SessionKind.RUCK,SessionKind.HYROX)) sportName(candidate.sport) else candidate.label) },
                         modifier = Modifier.testTag("session-change-kind-${candidate.name}"),
                     )
                 }
