@@ -28,5 +28,6 @@ Leur Compose n'est pas modifié.
 `PaceWindow.labelFr` n'ajoute plus un second « /km ». Les valeurs numériques des fenêtres sont inchangées.
 Exemple, tempo, palier Léger 6 : `6:39/km à 7:35/km · 7.9 à 9.0 km/h`.
 
-L'instruction de sortie longue (`RunSessionsOnDemand`, endurance fondamentale) ajoute encore « /km » après
-`paceLabel`. Elle reste hors de ce correctif.
+L'instruction de sortie longue n'ajoute plus « /km » après `paceLabel`. Allure facile déclarée 390 s/km :
+`Sortie longue en endurance fondamentale (6:40/km à 7:20/km) ; …`. Avant :
+`6:40/km à 7:20/km/km`. Les secondes restent 400 et 440 ; la durée et la décision ne changent pas.

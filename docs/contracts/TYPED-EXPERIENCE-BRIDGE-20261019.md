@@ -205,9 +205,11 @@ Luc Léger / Cooper ne changent pas. Exemple, palier 6 entièrement réussi (11,
 | Avant | `Tempo / fond actif : 6:39/km à 7:35/km/km · 7.9 à 9.0 km/h` |
 | Après | `Tempo / fond actif : 6:39/km à 7:35/km · 7.9 à 9.0 km/h` |
 
-L'instruction de sortie longue dans `RunSessionsOnDemand` ajoute encore « /km » après `paceLabel`. Ce n'est pas
-`labelFr` ; elle n'est pas réécrite ici. La base historique `golden-android-82461af4` n'est pas modifiée :
-la comparaison retire seulement ce suffixe (correction `i-pace-window-single-unit`).
+L'instruction de sortie longue (`RunSessionsOnDemand`, allure facile 390 s/km) dit
+`6:40/km à 7:20/km`. Avant, le second `paceLabel` était suivi d'un « /km » de trop :
+`6:40/km à 7:20/km/km`. Les secondes restent 400 et 440. La base historique
+`golden-android-82461af4` n'est pas modifiée : la comparaison retire seulement le suffixe des fenêtres
+(correction `i-pace-window-single-unit`).
 
 ## Preuve
 
