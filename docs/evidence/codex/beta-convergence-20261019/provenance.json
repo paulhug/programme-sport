@@ -267,14 +267,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
-          "blob_recu": "66e3700f4feb7f415e5b4ca460a8cd028d102bb8",
-          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées."
+          "blob_recu": "1deeba39fb7b5e6a6a5780dd19048a08d930b75a",
+          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md"
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
           "blob_source": "de55c23388caace8fd7e3bdf7f46845642560253",
-          "blob_recu": "de55c23388caace8fd7e3bdf7f46845642560253",
-          "adaptation": null
+          "blob_recu": "b92a864e021609bda06a4f8d460f815f64b82e9d",
+          "adaptation": " ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md"
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
@@ -303,8 +303,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
           "blob_source": "211aa5f5e92f27abfd82bbaca66e10971cf7bd0f",
-          "blob_recu": "471d782a49ee1ea83bafde087238e81ff5e9c516",
-          "adaptation": "SportNames, checkpoint 05"
+          "blob_recu": "c70cb40837b62656db51dcbf6b7e2eced9ca333b",
+          "adaptation": "SportNames, checkpoint 05 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
@@ -495,8 +495,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
           "blob_source": null,
-          "blob_recu": "9994b604d8cdde6ce92c51f8f08f2e31df6f69b4",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07"
+          "blob_recu": "48cfb26db8c71c7cc15465819f0b02a1c896895e",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Raccord final SessionSwitch corrigé, preuve 27. ; Raccord final, garde de confirmation sur la requête canonique et nettoyage de fin de fichier."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt",
@@ -585,8 +585,8 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/RunSessionsOnDemand.kt",
           "blob_source": "556398b3bcf810c7647cf2c1564a76c39fefbb00",
-          "blob_recu": "556398b3bcf810c7647cf2c1564a76c39fefbb00",
-          "adaptation": null
+          "blob_recu": "3f25e10446e7682dc17cf67cef6523e64223cebb",
+          "adaptation": " ; Réception bridge : 25-PONT-TYPE-SESSION-SWITCH.md"
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
@@ -633,8 +633,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
           "blob_source": "69f238dbc2020586c611446dbcc8954eb5df85ce",
-          "blob_recu": "69f238dbc2020586c611446dbcc8954eb5df85ce",
-          "adaptation": null
+          "blob_recu": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
+          "adaptation": " ; Réception bridge : 25-PONT-TYPE-SESSION-SWITCH.md"
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002HybridPainSafetyTest.kt",
@@ -834,14 +834,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
           "blob_source": "ae3f7b4eac4645393629b421094ef55fa54705fa",
-          "blob_recu": "274dca71395d8feaeb6bd786431ab748951539e5",
-          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14."
+          "blob_recu": "a7871c54d106565c6b289da46a1ee9ff1e8b8a4c",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; Raccord final SessionSwitch corrigé, preuve 27."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "2f66059b87f5a5f445387de72b3d999ac11c6a54",
-          "blob_recu": "c757eab6873a3b9673c93256f9b04b4c817c3b94",
-          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées."
+          "blob_recu": "415567d6aa6576ffc243d331c42aff2c2a0d0f9a",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md"
         },
         {
           "path": "connectors/src/main/kotlin/com/programmesport/RouteController.kt",
@@ -948,8 +948,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "db6c0655904882fe70355ec1191eeaa6bd7332b0",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+          "blob_recu": "cb7e455da7602160c4d2a25d0f39f451cc7be137",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -966,14 +966,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "d5d415ca525ffa1e1becd459de8b4616ffe57f49",
-          "blob_recu": "66e3700f4feb7f415e5b4ca460a8cd028d102bb8",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+          "blob_recu": "1deeba39fb7b5e6a6a5780dd19048a08d930b75a",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md"
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "7f167bf19201e1aa2e46b90785b793ee17a3646f",
-          "blob_recu": "c757eab6873a3b9673c93256f9b04b4c817c3b94",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+          "blob_recu": "415567d6aa6576ffc243d331c42aff2c2a0d0f9a",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md"
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
@@ -990,8 +990,8 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/outing/MeasuredTrace.kt",
           "blob_source": "ee44d942eaeedee921a286839435adca8db77793",
-          "blob_recu": "ee44d942eaeedee921a286839435adca8db77793",
-          "adaptation": null
+          "blob_recu": "8d9369f164f924d58261c2a75c8ca8cfbd6b10f9",
+          "adaptation": " ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md"
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/outing/RecordedGpx.kt",
@@ -1270,6 +1270,228 @@
           "adaptation": null
         }
       ]
+    },
+    {
+      "lot": "cycle19-121",
+      "sha_source": "c3a245261f7af460a54f21d942cd8b146f5482cf",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+          "blob_source": "66aa48718682075c71bd5a4b516d9a457617eb10",
+          "blob_recu": "1deeba39fb7b5e6a6a5780dd19048a08d930b75a",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+          "blob_source": "a9f3026dc31544f4c23add2c590cb0d2378324c2",
+          "blob_recu": "b92a864e021609bda06a4f8d460f815f64b82e9d",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+          "blob_source": "8452a43ca7706dcd05c0838e3e2f357345773064",
+          "blob_recu": "415567d6aa6576ffc243d331c42aff2c2a0d0f9a",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+          "blob_source": "833bf851447a64b9307b4bcabbe1167a963d428e",
+          "blob_recu": "833bf851447a64b9307b4bcabbe1167a963d428e",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/RECORDED-GPX-EXPORT-20261019.md",
+          "blob_source": "9620749b4d25165deb02723e09b58a753228a8e9",
+          "blob_recu": "9620749b4d25165deb02723e09b58a753228a8e9",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/MeasuredTrace.kt",
+          "blob_source": "8d9369f164f924d58261c2a75c8ca8cfbd6b10f9",
+          "blob_recu": "8d9369f164f924d58261c2a75c8ca8cfbd6b10f9",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/RecordedTraceExport.kt",
+          "blob_source": "6843e93398938c35232845ae4b9ff87275d4e6d1",
+          "blob_recu": "6843e93398938c35232845ae4b9ff87275d4e6d1",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt",
+          "blob_source": "e6f64bbc2aaa14b3be145c4d543ed941000b3929",
+          "blob_recu": "e6f64bbc2aaa14b3be145c4d543ed941000b3929",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "cycle19-126",
+      "sha_source": "64de7b1833dcfa1c403f711ebaf53c2289578bd4",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+          "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
+          "blob_recu": "cb7e455da7602160c4d2a25d0f39f451cc7be137",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+          "blob_source": "c6dabf4210449b92a702c15bb87e17a5e4e4c043",
+          "blob_recu": "b92a864e021609bda06a4f8d460f815f64b82e9d",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+          "blob_source": "7633d1b08cc307e7455a8ef116d27320008d1e64",
+          "blob_recu": "7633d1b08cc307e7455a8ef116d27320008d1e64",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+          "blob_source": "00a3c24282f6a5071fd62b1e677ad5b8ee5880ce",
+          "blob_recu": "415567d6aa6576ffc243d331c42aff2c2a0d0f9a",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
+          "blob_source": "773678c7aacc63559c9ae89ad8bdf5ab3151f53f",
+          "blob_recu": "773678c7aacc63559c9ae89ad8bdf5ab3151f53f",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/OUTDOOR-NOTIFICATION-20261019.md",
+          "blob_source": "98c939fc8abd9491c000c258d05fc3cff6c838f0",
+          "blob_recu": "98c939fc8abd9491c000c258d05fc3cff6c838f0",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutingNotification.kt",
+          "blob_source": "daa000f5e5ba310bd95ba92e80b83f821ec52869",
+          "blob_recu": "daa000f5e5ba310bd95ba92e80b83f821ec52869",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt",
+          "blob_source": "093e05f27846de6c865297cf64b3629fa739880b",
+          "blob_recu": "093e05f27846de6c865297cf64b3629fa739880b",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "cycle19-bridge",
+      "sha_source": "488ea1e183e8c6d4e2d986a2f26b02f3c245fab2",
+      "fichiers": [
+        {
+          "path": "docs/contracts/TYPED-EXPERIENCE-BRIDGE-20261019.md",
+          "blob_source": "432e22d0689f2fbad34123bf4217f14f744405f4",
+          "blob_recu": "432e22d0689f2fbad34123bf4217f14f744405f4",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/relays/CLAUDE-CONFIRMATIONS-SEANCE-20261019.md",
+          "blob_source": "729ebe14664f8cd31c4dbb827233b18971bc55d0",
+          "blob_recu": "729ebe14664f8cd31c4dbb827233b18971bc55d0",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/relays/CODEX-PONT-119-DOIT-INCLURE-20261019.md",
+          "blob_source": "ac2044db15a7bfc65bc5f9c2023e8258c5d8af77",
+          "blob_recu": "ac2044db15a7bfc65bc5f9c2023e8258c5d8af77",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RunSessionsOnDemand.kt",
+          "blob_source": "3f25e10446e7682dc17cf67cef6523e64223cebb",
+          "blob_recu": "3f25e10446e7682dc17cf67cef6523e64223cebb",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RunTrainingZones.kt",
+          "blob_source": "9c30337afdad912be627b9f045304ad333f941c9",
+          "blob_recu": "9c30337afdad912be627b9f045304ad333f941c9",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
+          "blob_source": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
+          "blob_recu": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt",
+          "blob_source": "d46a6ea7efeaf663f0cf1e3a25bb75c7cf60a770",
+          "blob_recu": "d46a6ea7efeaf663f0cf1e3a25bb75c7cf60a770",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt",
+          "blob_source": "f5b2d17b8d9d8266f9cfdb675df042892b8dc40e",
+          "blob_recu": "f5b2d17b8d9d8266f9cfdb675df042892b8dc40e",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt",
+          "blob_source": "7fb66b7c162006513c4a2ed4d25a4f9d6a1cf9c8",
+          "blob_recu": "7fb66b7c162006513c4a2ed4d25a4f9d6a1cf9c8",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandTypedAdapterTest.kt",
+          "blob_source": "0efeedbf3695678a512e792e8aa354ebfb404095",
+          "blob_recu": "0efeedbf3695678a512e792e8aa354ebfb404095",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "cycle19-claude-switch",
+      "sha_source": "f11af17c2359e1236df4f71a76e3c728212b954e",
+      "fichiers": [
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+          "blob_source": "a2bec576293b1c7a86878a480bca30a5a2887119",
+          "blob_recu": "a2bec576293b1c7a86878a480bca30a5a2887119",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+          "blob_source": "300ad6ee43513dbe7fee5d8d4aaaffc28b3604dc",
+          "blob_recu": "df563b0a4102bbc0e08af491891e96c6ef11dcca",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; Raccord final, garde de confirmation sur la requête canonique et nettoyage de fin de fichier."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt",
+          "blob_source": "a89f8b97aa9df318ee337e440cf8924b9370fc3c",
+          "blob_recu": "a89f8b97aa9df318ee337e440cf8924b9370fc3c",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/CHANGER-SEANCE-PORTAGE-20261019.md",
+          "blob_source": "cff701f5997928546fbb4ff351c7a1ad52a57de1",
+          "blob_recu": "cff701f5997928546fbb4ff351c7a1ad52a57de1",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+          "blob_source": "4f425b2463d0caf4c461c1700c1b301262dd61ac",
+          "blob_recu": "8b3d4f4e2707870dea4c3abfbcbea6e698e93245",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
+          "blob_source": "8e176726b3af7127ab13fc75b705dde78e48d19b",
+          "blob_recu": "6c23b277f4eb75fbcd85daf1ab0a93a0dcc1a265",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
+          "blob_source": "ce02924a1c0498186147eafefd6ec6ead021adf3",
+          "blob_recu": "f3973fc24d20114534caab690febc72ca03d2b48",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [
@@ -1287,11 +1509,25 @@
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
-      "blob": "5c0320ec3e20550a2462aa5cc918bfbddd776a96"
+      "blob": "f2be7a00c7fa16acfe0d55dc76819c3ec1348344",
+      "blob_historique": "5c0320ec3e20550a2462aa5cc918bfbddd776a96",
+      "fragment_preserve": {
+        "marker": "internal fun TrainingHomeHost(",
+        "side": "prefix",
+        "sha256": "b7344dcd1496e3cd2627485fa34e035a22084f626eefdb1a0d3a37410502228c"
+      },
+      "adaptation": "Seul le raccord SessionSwitch/aperçu change ; prise de repères et bilan inchangés octet par octet (fragment épinglé)."
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
-      "blob": "f7d20166059a9baf27e40953af353096b729f356"
+      "blob": "c3e91cf7e2364e3ca79de08e4ca1e8930154672d",
+      "blob_historique": "f7d20166059a9baf27e40953af353096b729f356",
+      "fragment_preserve": {
+        "marker": "internal fun TrainingRecap2027(",
+        "side": "suffix",
+        "sha256": "75d22d26d3c148cc3e100108455c8452ae6f0713d15bf2e9ad13ec80ec479877"
+      },
+      "adaptation": "Seul le raccord SessionSwitch/aperçu change ; prise de repères et bilan inchangés octet par octet (fragment épinglé)."
     },
     {
       "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",

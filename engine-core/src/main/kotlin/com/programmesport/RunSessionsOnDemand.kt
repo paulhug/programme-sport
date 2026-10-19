@@ -414,7 +414,7 @@ object RunSessionsOnDemand {
         return Step(
             "on-demand-run-longrun-main", "run", Block.MAIN, 1, seconds = mainSeconds, rest = 0,
             load = Load(LoadKind.BODYWEIGHT), paceLow = paceLow, paceHigh = paceHigh,
-            instruction = "Sortie longue en endurance fondamentale (${RunningGoals.paceLabel(paceLow.toDouble())} à ${RunningGoals.paceLabel(paceHigh.toDouble())}/km) ; conversation possible ; ni accélération finale ni distance imposée.",
+            instruction = "Sortie longue en endurance fondamentale (${RunningGoals.paceLabel(paceLow.toDouble())} à ${RunningGoals.paceLabel(paceHigh.toDouble())}) ; conversation possible ; ni accélération finale ni distance imposée.",
             purpose = "Sortie longue bornée par le niveau démontré et le budget ; allure facile déclarée, aucune VMA déduite.",
         )
     }

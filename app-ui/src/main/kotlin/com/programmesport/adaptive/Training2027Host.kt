@@ -240,6 +240,7 @@ internal fun TrainingHomeHost(
     calibration: () -> Unit,
     resumeLive: () -> Unit,
     openRecap: (String) -> Unit,
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
 ) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
@@ -273,7 +274,9 @@ internal fun TrainingHomeHost(
         retry = { tick = System.currentTimeMillis() + 60_000 },
         chooseSession = { demandGear = false; sessionChangeOpen = true })
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
-        SessionChangeSheetContent(
+        SessionSwitchSheetContent(
+            navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") },
+            plannedFr = sessions.firstOrNull()?.plan?.name,
             pack = vm.pack,
             facts = onDemandFacts(state, declinedToday = false),
             bodyweightOnly = false,
@@ -283,9 +286,9 @@ internal fun TrainingHomeHost(
             onClose = { sessionChangeOpen = false },
             onStart = { session, view, done ->
                 vm.startOnDemand(
-                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, demandGear,
+                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
                     onError = { done(false, it) },
-                    onSaved = { done(true, null); sessionChangeOpen = false },
+                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
                 )
             },
         )

@@ -124,6 +124,7 @@ internal fun Today2027(
     openGoal: (String?) -> Unit = { navigate("coach") },
     /** La séance ouverte reprend le premier plan (barre de reprise). */
     resumeLive: () -> Unit = {},
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -332,7 +333,9 @@ internal fun Today2027(
         EditorialLibraryDialog(e, favorites, toggleFavorite = { id -> perform(TodayEffect.ToggleFavorite(id)) }) { libraryOpen = false }
     }
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
-        SessionChangeSheetContent(
+        SessionSwitchSheetContent(
+            navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") }, openExercise = openExercise,
+            plannedFr = (scene.hero as? Hero.Session)?.nameFr,
             pack = vm.pack,
             // Une séance explicitement demandée n'est pas bloquée par « Pas aujourd'hui ».
             facts = onDemandFacts(state, declinedToday = false),
@@ -343,9 +346,9 @@ internal fun Today2027(
             onClose = { sessionChangeOpen = false },
             onStart = { session, view, done ->
                 vm.startOnDemand(
-                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, demandGear,
+                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
                     onError = { done(false, it) },
-                    onSaved = { done(true, null); sessionChangeOpen = false },
+                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
                 )
             },
         )

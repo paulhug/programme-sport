@@ -55,6 +55,8 @@ internal fun RoutePlannerScreen(
     onOpenActivity: (Activity) -> Unit = {},
     consultedTraceId: String? = null,
     onConsultTrace: (String) -> Unit = {},
+    /** Identifiant porté par la notification « Ouvrir ». N'ouvre pas le GPS. */
+    openRecordingId: String? = null,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -67,6 +69,15 @@ internal fun RoutePlannerScreen(
     val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
     val recordingState by recordingRuntime.state.collectAsStateWithLifecycle()
     val recordingPosition by recordingRuntime.position.collectAsStateWithLifecycle()
+    LaunchedEffect(openRecordingId) {
+        val id = openRecordingId ?: return@LaunchedEffect
+        val held = recordingRuntime.state.value
+        if (held.metadata?.id == id && held.phase != OutdoorRecordingPhase.EMPTY) return@LaunchedEffect
+        if (recordingRuntime.serviceAttached) return@LaunchedEffect
+        runCatching { recordingRuntime.refresh() }
+        if (recordingRuntime.state.value.metadata?.id != id && !recordingRuntime.serviceAttached)
+            runCatching { recordingRuntime.inspect(id) }
+    }
     val visiblePosition=if(recordingState.phase==OutdoorRecordingPhase.RECORDING) recordingPosition else location.state
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
@@ -355,8 +366,8 @@ internal fun RoutePlannerScreen(
     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
     LaunchedEffect(shownTraceId, recordingState.samples) {
         val id = shownTraceId
-        measuredReading = if (id == null) null else withContext(Dispatchers.IO) {
-            runCatching { MeasuredTrace.read(recordingRuntime.store, id) }.getOrElse { MeasuredTrace.unreadable(id) }
+        measuredReading = if (id == null) null else withContext(Dispatchers.Default) {
+            runCatching { recordingRuntime.measuredReading(id) }.getOrElse { MeasuredTrace.unreadable(id) }
         }
     }
     val openMeasured: (String) -> Unit = { id ->

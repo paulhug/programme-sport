@@ -962,7 +962,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     UUID.randomUUID().toString(),
                     session.started,
                     session.plan.id,
-                    listOf("Séance à la demande commencée par une action explicite."),
+                    listOf("Séance à la demande commencée par une action explicite.") + view.confirmationNotes(),
                     applied = true,
                 )
                 repo.start(session, decision, snapshot.entries.map { it.id }.toSet())

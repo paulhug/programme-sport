@@ -1,3 +1,13 @@
+# Réception des livraisons du 19 octobre — nouveau checkpoint #112
+
+Base de mission `3ce4791d5bb8a999155673e69408ddf7717029eb`. SHA courant : commit portant ce checkpoint, annoncé intégralement dans la PR. [Inventaire, preuves, anomalies et passation Oki1](27-CONVERGENCE-LIVRAISONS.md).
+
+#123, #129, #124 et #127 publiées par commits distincts ; #121/#126 et #119 avec les corrections #122 reçues sélectivement, ainsi que le raccord du vrai SessionSwitch Claude aux trois entrées Android. #120 n'est pas réimportée. Aucun moteur, GPS ou journal supplémentaire. Preuves 19–27 et manifeste de provenance actualisés ; 72 décisions CV conservées.
+
+Bancs autonomes : 14 méthodes GPX ; 3 méthodes géométrie et comparaison GPX ; 6 méthodes fonctionnelles notification ; 4 contrôles d'export ; 6 contre-épreuves du réducteur Claude réussis. **Test de coût notification en échec local : 6290,8 ms > 2000 ms, assertion conservée.** Aucun résultat Gradle/JUnit/Robolectric/Android/Galaxy revendiqué sur ce nouveau HEAD. Compilation produit et qualification indépendante ouvertes. Aucune APK, signature ou fusion.
+
+---
+
 # Budgets hebdomadaires — nouveau checkpoint #112
 
 Base `086d0ff3a1b985d163b5d8933026fe02c23f0d05`, SHA exact de livraison annoncé dans la PR : commit portant ce fichier. Réception Planning1 #120 (code `f057e2888699319cdfe483b3c40cb3e28f5df7a5`, reçu `d22c283a104a4799ccd3563b0298bf189bec04c3`) et Claude L-CL-27 `4c20c4b8c707c770eb54247c8539389f7a3d067f`.

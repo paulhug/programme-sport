@@ -67,14 +67,21 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène de refus pure reçue et testée en autonome ; actions/navigations et SessionSwitch restent à raccorder avec le moteur canonique Grokmistral. Adaptateur typé Grokmistral1 attendu : aucun nouveau parsing de phrases moteur ajouté.",
+      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
-        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt"
+        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ],
       "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
     },
@@ -92,13 +99,20 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "SessionSwitch et confirmations ponctuelles piscine/vélo à recevoir ; ne pas enregistrer de consentement implicite.",
+      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
-        "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt"
+        "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ]
     },
     {
@@ -163,13 +177,20 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "SessionSwitch2027 étendue non livrée selon §5 ; contrôleur et revalidation existants à conserver.",
+      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ]
     },
     {
@@ -186,13 +207,20 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Aperçu unifié et charge à choisir sur place attendus ; aucune charge à inventer.",
+      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
-        "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt"
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt"
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ]
     },
     {
@@ -657,12 +685,16 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Notification et écran verrouillé à qualifier ; aucune permission supplémentaire prévue.",
+      "blocage_ou_prochaine_action": "Notification #126 raccordée sans coordonnées ; Ouvrir rejoint la vraie sortie sans second GPS. Six méthodes autonomes passent ; test de coût 6290,8 ms > 2000 ms, inchangé. Qualification Android et performance Oki ouverte, preuve 24.",
       "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutingNotification.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
       ]
     },
     {
@@ -732,18 +764,21 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "GPX prévu multipartie raccordé au RoutePlanner/SAF ; export de trace mesurée existant préservé. Treize méthodes autonomes GPX passent, SAF Robolectric et Android non exécutés.",
+      "blocage_ou_prochaine_action": "Export mesuré #121 raccordé au SAF existant, ruptures conservées, refus avant sélecteur et écriture. Contrôles purs réussis ; Android/SAF non exécutés sur le nouveau SHA. Preuve 23.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "engine-core/src/main/kotlin/com/programmesport/LongGpx.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/RecordedTraceExport.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt"
       ]
     },
     {
@@ -1700,7 +1735,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des sept jours L-CL-27 et persistance #120 raccordées au vrai Planning ; remplacement atomique, relecture et annulation CAS à qualifier par Oki, preuve 17. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des sept jours L-CL-27 et persistance #120 raccordées au vrai Planning ; remplacement atomique, relecture et annulation CAS à qualifier par Oki, preuve 17. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise. #127 attribution/ordre/refus typés reçus sans réimport #120 ; #122 corrige seulement les unités de libellé et le pont de confirmations, politique Léger/Cooper préservée.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
@@ -1714,7 +1749,9 @@
         "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistence.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistence.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
@@ -1729,7 +1766,9 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt",
-        "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt"
+        "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt"
       ]
     }
   ]

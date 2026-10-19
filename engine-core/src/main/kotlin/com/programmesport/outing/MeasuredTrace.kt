@@ -48,11 +48,19 @@ object MeasuredTrace {
 
     /** Même découpage que l'export GPX enregistré. Un segment d'un seul point reste une coupure, pas une ligne. */
     fun legs(samples: List<GpsSample>, marks: List<OutingMark>): List<List<GpsSample>> {
+        val breakIndex = HashSet<Int>(marks.size)
+        val timed = ArrayList<Long>(4)
+        for (mark in marks) {
+            if (mark.kind !in BREAKS) continue
+            val at = mark.afterSamples
+            if (at != null) breakIndex.add(at) else timed.add(mark.timeMs)
+        }
+        if (timed.size > 1) timed.sort()
         val segments = mutableListOf<MutableList<GpsSample>>()
         var current: MutableList<GpsSample>? = null
         var previousTime = Long.MIN_VALUE
         for ((index, s) in samples.withIndex()) {
-            if (marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) && (it.afterSamples?.let { count -> count == index } ?: (it.timeMs >= previousTime && it.timeMs <= s.timeMs)) }) current = null
+            if (index in breakIndex || timedHits(timed, previousTime, s.timeMs)) current = null
             previousTime = s.timeMs
             if (s.use !in setOf(SampleUse.ACCEPTED, SampleUse.STILL)) {
                 current = null
@@ -62,6 +70,16 @@ object MeasuredTrace {
             leg += s
         }
         return segments
+    }
+
+    private val BREAKS = setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT)
+
+    /** Marque sans indice : elle coupe le pas dont l'intervalle de temps la contient. Intervalle inversé : aucune coupe. */
+    private fun timedHits(sortedTimes: List<Long>, previous: Long, current: Long): Boolean {
+        if (sortedTimes.isEmpty() || previous > current) return false
+        val found = sortedTimes.binarySearch(previous)
+        val first = if (found >= 0) found else -found - 1
+        return first < sortedTimes.size && sortedTimes[first] <= current
     }
 
     fun read(store: OutingStore, id: String): Reading = try {

@@ -1,3 +1,9 @@
+# Reprise — convergence des réceptions du 19 octobre, #112
+
+État courant et SHA exact dans #112 ; base de mission `3ce4791d`. Checkpoint `docs/evidence/codex/beta-convergence-20261019/27-CONVERGENCE-LIVRAISONS.md`, preuves 19–26. #123/#129/#124/#127 en commits distincts, #121/#126 reçues par deltas et SessionSwitch Claude réellement raccordé avec le pont #119 corrigé #122. Confirmation ponctuelle séparée du matériel/profil, départ revalidé et journal canonique conservés. Les bancs autonomes ne qualifient pas Android ; test de coût notification en échec local, aucune assertion supprimée. Prochaine action Oki1 : compilation stricte et réception ciblée sur le nouveau SHA, sans réattribuer les résultats des donneurs. Finitions formulaires externes et Planning avancé restent explicites ; L-CL-28 future réception indépendante. Aucune APK/fusion/signature.
+
+---
+
 # Reprise — budgets hebdomadaires raccordés, #112
 
 Nouveau checkpoint : `docs/evidence/codex/beta-convergence-20261019/17-BUDGETS-HEBDOMADAIRES.md` ; SHA exact publié dans #112. Base `086d0ff3`, pas qualifiée par transfert des résultats Oki1. Planning1 #120 et Claude L-CL-27 reçus sélectivement : vrai Planning, sept jours, confirmation de carte atomique, reçu après relecture et Undo avec contrôle de révision. Tests Room/Compose écrits mais pas exécutés ici ; banc autonome et contrôles statiques documentés. Prochaine action : qualification ciblée du SHA figé via les commandes de la preuve 17. Batteries préparées seulement (preuve 18) ; #119 attend la correction de provenance piscine/vélo. Aucun APK/fusion/signature.

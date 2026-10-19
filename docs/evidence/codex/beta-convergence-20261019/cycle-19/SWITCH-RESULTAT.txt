@@ -1,0 +1,7 @@
+OK natation : choix seul ne confirme jamais
+OK vélo : présélection hôte n'est pas une réponse du réducteur
+OK confirmation ne sélectionne pas de matériel
+OK matériel sur place exige une validation distincte
+OK retour et changement de sport retirent la preuve ponctuelle
+OK garder la séance et fermer n'inventent pas de proposition
+6 contre-épreuves du vrai réducteur Claude réussies. Catalogue synthétique de test ; moteur, contrôleur Android et stockage non exécutés.

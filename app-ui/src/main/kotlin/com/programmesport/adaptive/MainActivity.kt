@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
+import com.programmesport.outing.OutingNotification
 import java.time.*
 import com.programmesport.experience.training.LivePresence
 import java.time.format.DateTimeFormatter
@@ -62,11 +63,22 @@ fun decimal(s: String) = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { i
 class MainActivity : ComponentActivity() {
     private var sessionNotificationPermissionAsked = false
     private var openLiveRequest by mutableLongStateOf(0L)
+    private var openOutingRequest by mutableLongStateOf(0L)
+    private var openOutingId by mutableStateOf<String?>(null)
+
+    private fun takeOutingIntent(intent: android.content.Intent?) {
+        val id = OutingNotification.openRequest(intent?.action, intent?.getStringExtra(OutingNotification.EXTRA_ID))
+        if (intent?.action == OutingNotification.OPEN_ACTION) {
+            openOutingId = id
+            openOutingRequest++
+        }
+    }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        takeOutingIntent(intent)
     }
     private val sessionNotificationPermission = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
@@ -96,6 +108,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        if (savedInstanceState == null) takeOutingIntent(intent)
         RecipeCapture.load(this)
         if (appLock.controller.state.value.enabled)
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -103,7 +116,18 @@ class MainActivity : ComponentActivity() {
             val lockState by appLock.controller.state.collectAsState()
             val lockControls =
                 LockControls(lockState, authenticator::request, authenticator::cancel)
-            val recipeCapture by RecipeCapture.allowed.collectAsState()
+            val dispatchSessionSwitch: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = { action ->
+        when (action) {
+            com.programmesport.experience.training.OnDemandAction2027.LOG_CLIMB -> { activity = null; modal = "activity" }
+            com.programmesport.experience.training.OnDemandAction2027.CREATE_HYROX_GOAL -> { goal = null; modal = "goal" }
+            com.programmesport.experience.training.OnDemandAction2027.SET_EASY_PACE,
+            com.programmesport.experience.training.OnDemandAction2027.OPEN_PREFERENCES -> selectFeature("settings")
+            com.programmesport.experience.training.OnDemandAction2027.TAKE_LUC_LEGER -> selectFeature("tests")
+            com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION -> { resumeLive(); liveOpen = true }
+            else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
+        }
+    }
+    val recipeCapture by RecipeCapture.allowed.collectAsState()
             SideEffect {
                 HealthWindowPrivacy.lock(window,lockState.enabled)
                 HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
@@ -168,7 +192,9 @@ class MainActivity : ComponentActivity() {
                         if (lockState.locked) LockedAppScreen(lockControls)
                         else
                             contentHolder.SaveableStateProvider("sport-content") {
-                                SportApp(vm, state, openLiveRequest) { openLiveRequest = 0L }
+                                SportApp(vm, state, openLiveRequest, { openLiveRequest = 0L }, openOutingRequest, openOutingId) {
+                                    openOutingRequest = 0L
+                                }
                             }
                     }
                 }
@@ -295,7 +321,15 @@ fun Empty(text: String) {
 private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, HEALTH_LIBRARY, FILE_IMPORT, HEALTH_BACKUP }
 
 @Composable
-fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeOpenLive: () -> Unit = {}) {
+fun SportApp(
+    vm: AppModel,
+    state: Snapshot,
+    openLiveRequest: Long = 0L,
+    consumeOpenLive: () -> Unit = {},
+    openOutingRequest: Long = 0L,
+    openOutingId: String? = null,
+    consumeOpenOuting: () -> Unit = {},
+) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
@@ -316,6 +350,17 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
     var measuredTraceId by rememberSaveable { mutableStateOf<String?>(null) }
     var measuredReturnActivityId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTraceActivity by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedOutingId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.loaded, openOutingRequest) {
+        if (!state.loaded || openOutingRequest == 0L) return@LaunchedEffect
+        openedOutingId = openOutingId
+        if (!routeOpen) routeOriginTab = tab
+        routeOpen = true
+        tab = 3
+        modal = null
+        detailId = null
+        consumeOpenOuting()
+    }
     val showRoutes: (Plan?) -> Unit = { plan ->
         measuredTraceId = null
         measuredReturnActivityId = null
@@ -669,6 +714,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                         onOpenActivity = {saved -> activity=saved;modal="activity"},
                         consultedTraceId = measuredTraceId,
                         onConsultTrace = { measuredTraceId = it },
+                        openRecordingId = openedOutingId,
                     )
                 }
             } else if (detailId != null) {
@@ -723,10 +769,10 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
+                    AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
                         // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
                         initialContext = decodeAssistantContext(assistantInitialContextJson),
-                        contextRequestId = assistantContextRequestId) { destination ->
+                        contextRequestId = assistantContextRequestId, onSessionSwitchAction = dispatchSessionSwitch) { destination ->
                         when(destination.kind) {
                             "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
                                 selectFeature("goal-projects");assistantProgramId=destination.id
@@ -901,7 +947,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                                     openHealthMetric,
                                     openExercise = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) },
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin },
-                                    resumeLive = resumeLive,
+                                    resumeLive = resumeLive, onSessionSwitchAction = dispatchSessionSwitch,
                                 )
                         1 ->
                             if (history)
@@ -949,7 +995,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
                         5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
-                            resumeLive = resumeLive, openRecap = { trainingRecapId = it })
+                            resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch)
                         6 -> Health2027Connected(
                             vm,
                             sources = { selectFeature("sync") },
@@ -1212,11 +1258,12 @@ fun Today(
     openExercise: (String) -> Unit = {},
     openGoal: (String?) -> Unit = { navigate("coach") },
     resumeLive: () -> Unit = {},
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
 ) {
     // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
     // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
     // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
-    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive)
+    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive, onSessionSwitchAction)
 }
 
 fun blockLabel(b: Block) =

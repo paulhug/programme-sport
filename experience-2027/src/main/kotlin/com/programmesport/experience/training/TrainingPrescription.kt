@@ -100,6 +100,15 @@ object Prescriptions {
         return StepRhythm(r.sets, r.workSeconds, r.restSeconds, r.setupSeconds, r.workIsEstimated)
     }
 
+    /** Complément L-CL-26 : le matériel est un nom du catalogue ; aucune charge n'est inventée. */
+    fun loadParts(load: Load, equipmentFr: String?): Pair<String, String?> =
+        if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)) "À choisir" to "sur place · notez la charge utilisée" else loadParts(load)
+
+    fun loadFr(load: Load, equipmentFr: String?): String =
+        if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND))
+            "Charge à choisir sur place" + (equipmentFr?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "")
+        else loadFr(load)
+
     fun loadFr(load: Load): String = when (load.kind) {
         LoadKind.EQUIPMENT_UNKNOWN -> "Charge inconnue · à saisir après réalisation"
         LoadKind.BODYWEIGHT -> "Poids du corps"
@@ -162,6 +171,7 @@ object Prescriptions {
  * répétition ; repos prescrits ; installation estimée). Une estimation, dite comme telle.
  */
 object PlanDurations {
+    fun approxFr(minutes: Int): String = "≈ " + HumanDuration.minutes(minutes.toLong())
     fun seconds(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.seconds(plan)
     fun minutes(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.minutes(plan)
 }

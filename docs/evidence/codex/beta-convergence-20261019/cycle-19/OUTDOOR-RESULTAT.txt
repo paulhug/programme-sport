@@ -1,0 +1,23 @@
+OK pausesAndGapsProduceTheSameCutsForCanvasGeoJsonAndRecordedGpx
+OK isolatedPositionsHaveAnchorsButNoInventedLineOrLength
+OK drawingAndReadingDoNotChangeTheSampleTimesOrConflateAvailabilityAndAnEmptyTrace
+OK export GPX identique octet pour octet à 9071f2d4 sur la contre-épreuve
+3 méthodes + 1 comparaison historique réussies ; pas JUnit/Gradle/stockage/Android.
+OK notification measuredDistanceAndKnownDepartureAreShownWithoutThePlannedRoute
+OK notification unknownDistanceAndUnknownZoneStayBlank
+OK notification pauseOffersOnlyOpenAndCannotResumeOrFinish
+OK notification signalLossWaitsPastSixtySecondsAndDoesNotRepeatTheVibration
+OK notification accuracyPermissionAndServiceStopAreNotASignalLoss
+OK notification ordinaryDistanceWaitsThirtySecondsAndAStateChangeDoesNot
+NOTIFICATION_COST cards=20000 ms=6290.795519
+Exception in thread "main" java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at MainKt.main(Main.kt:12)
+	at MainKt.main(Main.kt)
+Caused by: java.lang.IllegalStateException: assertTrue
+	at portable.Assertions.assertTrue(Assertions.kt:9)
+	at com.programmesport.OutingNotificationTest.buildingTheCardDoesNotGrowWithALongTrace(NotificationTests.kt:147)
+	... 6 more

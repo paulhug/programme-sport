@@ -1,0 +1,2 @@
+Assemblage : conflits absents ; catalogue et empreinte cohérents ; contrats protégés vérifiés (deltas #122/#129 épinglés) ; provenance des réceptions vérifiée ; 72 décisions et références présentes ; aucune annotation de désactivation ajoutée.
+Périmètre : contrôles statiques Git/fichiers ; aucun build Gradle ni test Android/JUnit exécuté par ce script.

@@ -42,9 +42,26 @@ data class PlanPreviewScene(
     val run: Boolean,
     /** Phrase de [com.programmesport.experience.engines.DecisionExplainer] si l'empreinte des entrées a changé. */
     val staleFr: String? = null,
+    val minutes: Int = 1,
+    val know: OnDemandLines2027? = null,
 )
 
 object PlanPreviews {
+    /** Les blocs, dans l'ordre, pour la carte de proposition (« Échauffement », « Travail principal »…). */
+    fun blocksFr(scene: PlanPreviewScene): List<String> = scene.blocks.map { it.blockFr }.distinct()
+
+    /**
+     * Les exercices marquants de la carte de proposition : le travail principal d'abord, puis le reste, [max] au plus,
+     * chacun avec la ligne entière de l'aperçu (`Prescription.lineFr`) : « Développé couché avec haltères · 4 séries × 8
+     * répétitions · Charge à choisir sur place (Paire d’haltères) · … ».
+     */
+    fun highlightsFr(scene: PlanPreviewScene, max: Int = 3): List<String> {
+        val steps = scene.blocks.flatMap { it.steps.map { s -> it.block to s } }
+        val main = steps.filter { it.first == Block.MAIN }.map { it.second }
+        return (main + steps.map { it.second }.filter { it !in main }).take(max).map { "${it.nameFr} · ${it.prescription.lineFr}" }
+    }
+
+
     /**
      * [baselineAt] : date de la référence d'un ajustement (identifiant d'activité du moteur), si l'hôte la connaît ;
      * sinon la phrase dit « la dernière référence » sans inventer de date.
@@ -77,7 +94,7 @@ object PlanPreviews {
             blocks += PreviewBlock(block, LiveSessions.blockFr(block),
                 "≈ " + HumanDuration.minutes(((seconds + 30) / 60).coerceAtLeast(1).toLong()), start, cursor.toFloat() / total, list)
         }
-        val minutes = ((total + 30) / 60).coerceAtLeast(1)
+        val minutes = PlanDurations.minutes(plan)
         val run = steps.any { exercises[it.exerciseId]?.type == "run" }
         return PlanPreviewScene(
             plan.id, plan.name,
@@ -88,7 +105,7 @@ object PlanPreviews {
             steps.flatMap { it.prescription.issues }.distinct().map { it.messageFr },
             plan.reasons,
             if (plan.calibration) "Prise de repères sous-maximale : les quantités sont des cibles ajustables, pas une mesure de votre capacité." else null,
-            run,
+            run, minutes = minutes,
         )
     }
 }

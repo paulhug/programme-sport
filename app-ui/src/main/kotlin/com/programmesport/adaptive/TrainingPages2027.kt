@@ -95,6 +95,7 @@ internal fun TrainingPreview2027(
                     block.steps.forEach { PreviewStepCard(it, openExercise) }
                 }
             }
+            scene.know?.let { KnowBlock(it, "preview-know") }
             Spacer(Modifier.height(8.dp))
         }
         Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {

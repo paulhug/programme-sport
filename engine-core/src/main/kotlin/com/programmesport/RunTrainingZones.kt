@@ -34,7 +34,7 @@ object RunTrainingZones {
         val slowestKmh: Double = 3600.0 / slowestSecondsPerKm
 
         fun labelFr(): String =
-            "${kind.label} : ${RunningGoals.paceLabel(fastestSecondsPerKm.toDouble())} à ${RunningGoals.paceLabel(slowestSecondsPerKm.toDouble())}/km" +
+            "${kind.label} : ${RunningGoals.paceLabel(fastestSecondsPerKm.toDouble())} à ${RunningGoals.paceLabel(slowestSecondsPerKm.toDouble())}" +
                 " · ${"%.1f".format(slowestKmh)} à ${"%.1f".format(fastestKmh)} km/h"
     }
 

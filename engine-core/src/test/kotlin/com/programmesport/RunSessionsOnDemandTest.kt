@@ -1,6 +1,7 @@
 package com.programmesport
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -129,6 +130,22 @@ class RunSessionsOnDemandTest {
         // Pas de VMA déduite : l'allure est la plage facile déclarée élargie.
         assertTrue(p.notices.any { it.contains("aucune VMA") })
         assertTrue(main.paceLow!! >= 390)
+    }
+
+    @Test fun `long run instruction states each pace once and keeps the declared seconds`() {
+        val p = SessionOnDemand.propose(pack, input(listOf(runActivity(50))), now, request(RunSessionsOnDemand.Kind.LONG_RUN, 60))
+        assertTrue(p.blockers.joinToString(" | "), p.blockers.isEmpty())
+        val main = mainStep(p)
+        assertEquals(400, main.paceLow)
+        assertEquals(440, main.paceHigh)
+        assertEquals(42 * 60, main.seconds)
+        assertEquals("6:40/km", RunningGoals.paceLabel(main.paceLow!!.toDouble()))
+        assertEquals("7:20/km", RunningGoals.paceLabel(main.paceHigh!!.toDouble()))
+        assertEquals(
+            "Sortie longue en endurance fondamentale (6:40/km à 7:20/km) ; conversation possible ; ni accélération finale ni distance imposée.",
+            main.instruction,
+        )
+        assertFalse(main.instruction.contains("/km/km"))
     }
 
     @Test

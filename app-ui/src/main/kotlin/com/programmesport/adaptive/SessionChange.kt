@@ -54,11 +54,21 @@ internal data class SessionChangeView(
     val focus: SessionFocus? = null,
     val runKind: RunSessionsOnDemand.Kind? = null,
     val multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
+    val confirmationProof: OnDemandTypedAdapter.SessionProof = OnDemandTypedAdapter.SessionProof(),
 ) {
     val estimatedMinutes: Int? get() = consultation.proposal.plan?.estimatedMinutes
     val blockers: List<String> get() = consultation.proposal.blockers
     val notices: List<String> get() = consultation.proposal.notices
-    val canAccept: Boolean get() = consultation.canAccept()
+    val canAccept: Boolean get() = consultation.canAccept() && confirmationAllowed()
+    fun confirmationNotes(): List<String> = buildList {
+        if (consultation.proposal.request.kind == SessionKind.SWIM && confirmationProof.supervisedPool) add("Piscine surveillée confirmée pour cette séance seulement.")
+        if (consultation.proposal.request.kind == SessionKind.BIKE && confirmationProof.indoorBike) add("Vélo d’intérieur confirmé pour cette séance seulement.")
+    }
+    fun confirmationAllowed(): Boolean = when (consultation.proposal.request.kind) {
+        SessionKind.SWIM -> confirmationProof.supervisedPool
+        SessionKind.BIKE -> confirmationProof.indoorBike
+        else -> true
+    }
 }
 
 internal fun onDemandFacts(state: Snapshot, declinedToday: Boolean) = OnDemandLocalFacts(
@@ -106,6 +116,7 @@ internal object SessionChange {
     }
 
     fun accept(view: SessionChangeView, now: Long): SessionChangeView {
+        if (!view.canAccept) return view
         val accepted = SessionOnDemandBridge.accept(view.consultation, now)
         val started = accepted.started ?: return view.copy(consultation = accepted)
         val title = OnDemandWords.sessionTitleFr(view.editorialRequest())
@@ -386,6 +397,7 @@ internal fun SessionChange.startRefusal(
     session: Session,
     bodyweightOnly: Boolean,
 ): String? {
+    if (!view.confirmationAllowed()) return "Confirmez les conditions ponctuelles de cette séance. Rien n’est écrit."
     if (!onDemandStartAllowed(session)) {
         return "Cette proposition n'est pas un départ de séance à la demande encore vierge."
     }

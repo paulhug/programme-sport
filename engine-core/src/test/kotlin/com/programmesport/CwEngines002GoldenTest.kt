@@ -12,6 +12,9 @@ import java.io.File
  * [CwEngines002Scenarios]. Seules les corrections nommées du laboratoire sont admises : (a), (b), (f) ;
  * (c)/(d) (libellés, à Claude) ne sont pas portées ; (g)/(h) sont déjà dans Android (15a15423).
  *
+ * Le libellé de fenêtre corrige un suffixe « /km » doublé (correction i) : `paceLabel` contient
+ * déjà l'unité. La base historique n'est pas réécrite ; la comparaison retire ce seul suffixe.
+ *
  * Enregistrement (uniquement à la base historique) : variable d'environnement `CWENGINES_RECORD=true`.
  *
  * Correction (g), unité VMA : les scénarios concernés sont enregistrés à part
@@ -79,7 +82,8 @@ class CwEngines002GoldenTest {
 
         /**
          * (g) Neutralise UNIQUEMENT ce que le correctif d'unité VMA peut changer : les allures
-         * chiffrées des étapes (paceLow/paceHigh, fenêtre « m:ss/km à m:ss/km/km · x à y km/h »)
+         * chiffrées des étapes (paceLow/paceHigh, fenêtre « m:ss/km à m:ss/km · x à y km/h »,
+         * ou l'ancien suffixe doublé « m:ss/km/km »)
          * et la base affichée du palier Léger : historique « palier N, navette n (v m/s du
          * palier) » → base Android « dernier palier entièrement réussi N (v km/h) ». La
          * réécriture garde N et v tels quels : si le palier retenu change (navette incomplète),
@@ -87,7 +91,7 @@ class CwEngines002GoldenTest {
          */
         fun vmaNeutral(text: String): String = text
             .replace(Regex("paceLow=\\d+, paceHigh=\\d+"), "paceLow=?, paceHigh=?")
-            .replace(Regex("\\d+:\\d\\d/km à \\d+:\\d\\d/km/km · [\\d.]+ à [\\d.]+ km/h"), "?/km à ?/km/km · ? à ? km/h")
+            .replace(Regex("\\d+:\\d\\d/km à \\d+:\\d\\d/km(?:/km)? · [\\d.]+ à [\\d.]+ km/h"), "?/km à ?/km · ? à ? km/h")
             .replace(Regex("Luc Léger : palier (\\d+), navette \\d+ \\(([\\d.]+) (?:m/s|km/h) du palier\\)"), "Luc Léger : dernier palier entièrement réussi $1 ($2 km/h)")
 
         fun apply(key: String, value: String): Pair<String, List<String>> {
@@ -111,6 +115,13 @@ class CwEngines002GoldenTest {
                 }
             }
             var text = lines.joinToString("\n")
+            // (i) PaceWindow.labelFr collait « /km » après paceLabel, qui le contient déjà.
+            // Les secondes/km, les km/h et le palier ne bougent pas : seul le second suffixe tombe.
+            val doubledPace = Regex("(\\d+:\\d\\d/km à \\d+:\\d\\d/km)/km( · [\\d.]+ à [\\d.]+ km/h)")
+            if (doubledPace.containsMatchIn(text)) {
+                text = doubledPace.replace(text, "$1$2")
+                applied += "i-pace-window-single-unit"
+            }
             // (c) et (d) ne sont PAS appliquées au portage : ce sont des corrections de libellé,
             // le wording appartient à Claude ; les chaînes Android restent exactes.
             return text to applied
