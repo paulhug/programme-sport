@@ -157,7 +157,8 @@ class FirstTrainingTest {
         // La catégorie suffit : aucune valeur en centimètres n'est exigée.
         assertTrue(main.instruction.contains("plus large que les épaules"))
         // La série ordinaire n'est pas un test maximal : le plan le dit.
-        assertTrue(main.instruction.contains("N'EST PAS un test maximal"))
+        // GK-107-02 : texte décidé dans FirstAssessment.kt (« Ce n'est pas un test maximal »), production inchangée.
+        assertTrue(main.instruction.contains("Ce n'est pas un test maximal"))
         assertEquals(LoadKind.BODYWEIGHT, main.load.kind)
         // L'absence de test de moins de 7 jours n'est pas une impasse : la prochaine
         // étape est expliquée, pas bloquée.
