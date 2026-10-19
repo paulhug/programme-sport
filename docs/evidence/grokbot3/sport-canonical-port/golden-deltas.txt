@@ -1,0 +1,4 @@
+scenarios=2314 unchanged=2153
+a-no-template-after-real-cause=123
+b-contradictory-request=26
+f-run-duplicate-refusals=12

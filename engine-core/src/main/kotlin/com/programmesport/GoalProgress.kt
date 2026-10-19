@@ -35,6 +35,18 @@ object GoalProgress {
             val review = analyze(pack,goal,input,records,emptyList(),now,GoalChannel.TESTS,key)
             if(review.facts.isNotEmpty()) result += GoalSeries("test:$key", review.facts.last().source + " · ${key.substringAfter(':')}", review)
         }
+        // BOUCLE RÉELLE (objectifs de course libres) : les courses RÉELLEMENT
+        // réalisées sur la distance exacte de l'objectif entrent comme série
+        // DISTINCTE (contexte "realized", sourceKey dédié) — jamais confondues
+        // avec les relevés manuels ni avec les tests standardisés. Traitement
+        // commun à toutes les distances, aucun cas spécial.
+        if (goal.exerciseTarget == null) {
+            val realized = RunningGoals.realizedObservations(pack, input.activities, goal, now)
+            if (realized.isNotEmpty()) {
+                val review = analyze(pack, goal, input, emptyList(), realized, now, GoalChannel.OBSERVATIONS, "realized")
+                if (review.facts.isNotEmpty()) result += GoalSeries("realized:run", "Courses réalisées · ${realized.size}", review)
+            }
+        }
         if(goal.exerciseTarget == null) observations.filter { it.metric == goal.metric && it.unit == goal.unit && it.at <= now && it.source.origin != Origin.ESTIMATED }
             .map { "${it.source.origin.name}:${it.source.name}" }.distinct().sorted().forEach { key ->
                 val review = analyze(pack,goal,input,emptyList(),observations,now,GoalChannel.OBSERVATIONS,key)
@@ -154,7 +166,7 @@ object GoalProgress {
             }
             else -> {
                 val rows=observations.filter { spec==null && channel in setOf(GoalChannel.AUTO,GoalChannel.OBSERVATIONS) &&
-                    (sourceKey==null || "${it.source.origin.name}:${it.source.name}"==sourceKey) && it.at<=now && it.metric==goal.metric && it.unit==goal.unit && it.source.origin!=Origin.ESTIMATED && (it.context==null || it.context=="normal") }
+                    (sourceKey==null || sourceKey=="realized" || "${it.source.origin.name}:${it.source.name}"==sourceKey) && it.at<=now && it.metric==goal.metric && it.unit==goal.unit && it.source.origin!=Origin.ESTIMATED && (sourceKey=="realized" || (it.context==null || it.context=="normal")) }
                     .distinctBy { it.id }.sortedWith(compareBy<Observation> { it.at }.thenBy { it.id })
                 val source=rows.lastOrNull()?.source
                 if(protocol!=null) explanation="Relevés déclarés pour cette distance exacte ; ils ne remplacent pas un test standardisé et ne débloquent pas les allures spécifiques."

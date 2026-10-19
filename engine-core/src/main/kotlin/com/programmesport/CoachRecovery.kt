@@ -18,7 +18,7 @@ object CoachRecovery {
     fun review(pack: Pack, input: Input, goal: Goal, now: Long): GoalRecovery {
         val relevant = input.activities.asSequence()
             .filter { it.at <= now && ActivityFacts.isTrainingInput(it) && it.reviewState == ReviewState.VERIFIED && it.conflicts.isEmpty() }
-            .filter { activity -> relevant(pack, activity, goal) }
+            .filter { activity -> relevance(pack, activity, goal) == Relevance.COUNTED }
             .distinctBy {it.id}
             .sortedWith(compareBy<Activity> {it.at}.thenBy {it.id})
             .toList()
@@ -61,7 +61,47 @@ object CoachRecovery {
         }
     }
 
-    private fun relevant(pack: Pack, activity: Activity, goal: Goal): Boolean {
+    /**
+     * CW-ENGINES-002 (CV-MOTEURS-1 §8) — OCCURRENCE pratiquée vs DOSE admissible.
+     * Une activité peut avoir été pratiquée (elle existe au journal, elle sert l'objectif)
+     * sans être une exposition comptée pour la reprise : sa durée a été rejetée par le
+     * verdict Sport 50. La règle n'est PAS changée : seule la catégorie est exposée.
+     */
+    enum class Relevance {
+        /** Exposition comptée : elle date la dernière activité pertinente et crédite la reprise. */
+        COUNTED,
+        /** Pratiquée et pertinente pour l'objectif, mais durée REJETÉE : ni datée ni créditée. */
+        PRACTICED_NOT_COUNTED,
+        /** Sans rapport avec l'objectif (autre qualité, autre exercice). */
+        NOT_RELEVANT,
+    }
+
+    data class Occurrence(val activityId: String, val at: Long, val sport: String, val relevance: Relevance)
+
+    /** Toutes les activités passées (≤ now) réellement observées au journal, dans l'ordre, avec leur catégorie pour [goal]. */
+    fun occurrences(pack: Pack, input: Input, goal: Goal, now: Long): List<Occurrence> =
+        input.activities.asSequence()
+            .filter { it.at <= now && ActivityFacts.isObserved(it) }
+            .distinctBy { it.id }
+            .sortedWith(compareBy<Activity> { it.at }.thenBy { it.id })
+            .map { Occurrence(it.id, it.at, it.sport, relevance(pack, it, goal)) }
+            .toList()
+
+    fun relevance(pack: Pack, activity: Activity, goal: Goal): Relevance {
+        val durationEvidenceSport = activity.sport in setOf("run", "bike", "walk", "swim", "ruck", "hike")
+        val rejected = durationEvidenceSport && activity.sets.none { it.block == Block.MAIN && it.exercise == "run" } &&
+            ActiveDuration.verdict(activity).admissibility == ActiveDuration.Admissibility.REJECTED
+        // Portage Android (#106) : seule une activité d'entraînement vérifiée et sans conflit
+        // est une exposition comptée ; sinon elle reste une occurrence pratiquée non comptée.
+        val admissibleInput = ActivityFacts.isTrainingInput(activity) && activity.reviewState == ReviewState.VERIFIED && activity.conflicts.isEmpty()
+        return when {
+            !servesGoal(pack, activity, goal) -> Relevance.NOT_RELEVANT
+            rejected || !admissibleInput -> Relevance.PRACTICED_NOT_COUNTED
+            else -> Relevance.COUNTED
+        }
+    }
+
+    private fun servesGoal(pack: Pack, activity: Activity, goal: Goal): Boolean {
         // SPORT 51 — contre-épreuve Sport 50 : pour les activités dont la preuve
         // d'exposition repose sur une DURÉE (sorties d'endurance : course, vélo,
         // marche, natation — sans séries réalisées), une sortie REJETÉE par le
@@ -71,11 +111,8 @@ object CoachRecovery {
         // Les activités prouvées par des SÉRIES (musculation, phases multisport
         // réalisées) gardent leur exposition telle quelle — l'exposition y est
         // dans les séries, pas dans une durée ; l'histoire n'est pas réécrite.
-        val durationEvidenceSport = activity.sport in setOf("run", "bike", "walk", "swim", "ruck", "hike")
-        if (durationEvidenceSport && activity.sets.none { it.block == Block.MAIN && it.exercise == "run" } &&
-            ActiveDuration.verdict(activity).admissibility == ActiveDuration.Admissibility.REJECTED
-        )
-            return false
+        // (Le rejet de durée est appliqué dans [relevance] : l'activité reste une
+        // occurrence pratiquée, elle n'est simplement pas une exposition comptée.)
         goal.exerciseTarget?.let { target ->
             return activity.sets.any { it.exercise == target.exercise } || activity.targets.any { it.exercise == target.exercise }
         }

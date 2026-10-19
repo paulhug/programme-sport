@@ -112,6 +112,56 @@ object RunningGoals {
         }
     }
     data class Review(val latest: TestResult?, val best: TestResult?, val remaining: Double?, val comparableCount: Int)
+    /**
+     * BOUCLE RÉELLE DE PROGRESSION (objectifs de course libres).
+     *
+     * Une course RÉELLEMENT effectuée et mesurée, sur EXACTEMENT la distance de
+     * l'objectif, devient une OBSERVATION DE RÉALISATION (valeur = durée active
+     * en secondes, chronométrée) — jamais un test standardisé : l'exclusion des
+     * protocoles personnalisés dans [eligible] est CONSERVÉE, une performance
+     * réalisée reste distincte d'un test standardisé, d'une observation manuelle
+     * et d'une estimation.
+     *
+     * Règles (communes à TOUTES les distances — aucun cas spécial) :
+     * - uniquement les activités COMPLÉTÉS du sport course, datées, avec
+     *   distance finie > 0 ;
+     * - la distance doit correspondre EXACTEMENT à celle de l'objectif (jamais
+     *   d'arrondi de commodité) ;
+     * - la durée est la durée ADMISSIBLE ([ActiveDuration] : durée d'effort
+     *   mesurée en priorité) — une sortie rejetée (pauses sans mesure,
+     *   périodes sans données, donnée incohérente, GPX sans preuve d'activité)
+     *   ne produit JAMAIS de faux record chronométré ;
+     * - un itinéraire planifié ou une activité non complétée ne compte pas ;
+     * - la provenance (source mesurée) est conservée dans l'observation.
+     */
+
+    /** BOUCLE REELLE : une course reellement effectuee et mesuree, sur EXACTEMENT la distance de l objectif, devient une OBSERVATION DE REALISATION (duree ADMISSIBLE en secondes) - jamais un test standardise (exclusion eligible CONSERVEE). Regles communes a toutes les distances : activites COMPLETEES du sport course, distance EXACTE (jamais d arrondi), duree = verdict ActiveDuration (une sortie rejetee ne produit JAMAIS de faux record), provenance conservee. */
+    fun realizedObservations(pack: Pack, activities: List<Activity>, goal: Goal, now: Long): List<Observation> {
+        val protocol = protocol(pack, goal) ?: return emptyList()
+        val targetDistance = protocol.guided?.distanceM ?: return emptyList()
+        return activities.asSequence()
+            .filter { it.state == ActivityState.COMPLETED && it.sport == "run" && it.at <= now }
+            .filter { it.distanceM != null && it.distanceM!!.isFinite() && it.distanceM!! > 0 }
+            .filter { kotlin.math.abs(it.distanceM!! - targetDistance) < 0.5 }
+            .mapNotNull { a ->
+                val seconds = ActiveDuration.admissibleSeconds(a) ?: return@mapNotNull null
+                if (seconds <= 0) return@mapNotNull null
+                Observation(
+                    id = "realized-" + a.id,
+                    metric = goal.metric,
+                    value = seconds.toDouble(),
+                    unit = "s",
+                    at = a.at,
+                    zone = a.zone,
+                    source = a.sources.firstOrNull() ?: Source(Origin.MANUAL, "journal", a.id, at = a.at),
+                    context = "realized",
+                )
+            }
+            .distinctBy { it.id }
+            .sortedBy { it.at }
+            .toList()
+    }
+
     fun review(pack: Pack, goal: Goal, results: List<TestResult>, now: Long): Review {
         val p = protocol(pack, goal) ?: return Review(null, null, null, 0)
         val eligible = results.filter { eligible(p, it, now) }.distinctBy { it.id }

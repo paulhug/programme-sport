@@ -11,7 +11,7 @@ assert not git('ls-files','-u'),'Conflit non résolu'
 for p in changed:
  assert not p.startswith(('.github/','anatomy-v2/','editorial-2027/','content/src/')),p
  assert not p.endswith(('gradle.lockfile','build.gradle.kts','verification-metadata.xml','AndroidManifest.xml')),p
-for p in ['engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt','engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt','data-local/src/androidTest/kotlin/com/programmesport/NativeSportJournalTest.kt','content/src/main/resources/base-fr.json','content/src/main/resources/base-fr.sha256']:
+for p in ['engine-core/src/main/kotlin/com/programmesport/RunTrainingZones.kt','engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt','engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt','data-local/src/androidTest/kotlin/com/programmesport/NativeSportJournalTest.kt','content/src/main/resources/base-fr.json','content/src/main/resources/base-fr.sha256']:
  assert git('rev-parse',base+':'+p)==git('hash-object',p),'Contrat protégé modifié : '+p
 pack=r/'content/src/main/resources/base-fr.json';expected=(r/'content/src/main/resources/base-fr.sha256').read_text().strip().split()[0]
 assert hashlib.sha256(pack.read_bytes()).hexdigest()==expected,'Empreinte du catalogue'

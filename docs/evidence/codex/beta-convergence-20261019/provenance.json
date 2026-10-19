@@ -523,6 +523,168 @@
           "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07"
         }
       ]
+    },
+    {
+      "lot": "sport-canonique-pr113",
+      "sha_source": "f74c57624b0dff13816985e65a51851cdcc2a7a8",
+      "fichiers": [
+        {
+          "path": "docs/evidence/grokbot3/sport-canonical-port/HANDOFF.md",
+          "blob_source": "bb5a4aa669166b69d947bfe220acce81e5fd5ef6",
+          "blob_recu": "bb5a4aa669166b69d947bfe220acce81e5fd5ef6",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/grokbot3/sport-canonical-port/RECEPTION.md",
+          "blob_source": "8882b5706a5beb015c7034040265529cbac265cd",
+          "blob_recu": "8882b5706a5beb015c7034040265529cbac265cd",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/grokbot3/sport-canonical-port/golden-deltas.txt",
+          "blob_source": "c61591d8c5a6b530e071b0dacdc02d140b53f2a1",
+          "blob_recu": "c61591d8c5a6b530e071b0dacdc02d140b53f2a1",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+          "blob_source": "d594512d35b2dced375ef390a60e305931de79ad",
+          "blob_recu": "d594512d35b2dced375ef390a60e305931de79ad",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/CooperEstimate.kt",
+          "blob_source": "a3843d71b90e1c2261aebbe1ec9f9a1f811e3c29",
+          "blob_recu": "a3843d71b90e1c2261aebbe1ec9f9a1f811e3c29",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+          "blob_source": "37d02943b3263fbbc1af37fa51d39825d63f8a37",
+          "blob_recu": "37d02943b3263fbbc1af37fa51d39825d63f8a37",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/HyroxChain.kt",
+          "blob_source": "6d9a2bce47550eee34639d3b27dfa0fbf74199c7",
+          "blob_recu": "6d9a2bce47550eee34639d3b27dfa0fbf74199c7",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt",
+          "blob_source": "af93cf97c8938150076f42186bdddc68264686d3",
+          "blob_recu": "af93cf97c8938150076f42186bdddc68264686d3",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
+          "blob_source": "e3946f7a9606fd32ae763c76939a36680a65696c",
+          "blob_recu": "e3946f7a9606fd32ae763c76939a36680a65696c",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RunSessionsOnDemand.kt",
+          "blob_source": "556398b3bcf810c7647cf2c1564a76c39fefbb00",
+          "blob_recu": "556398b3bcf810c7647cf2c1564a76c39fefbb00",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+          "blob_source": "550ee31e9f33c941b2e5f21660d40d630d9ab4a9",
+          "blob_recu": "550ee31e9f33c941b2e5f21660d40d630d9ab4a9",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SessionDurations.kt",
+          "blob_source": "1e53ed487c8d5cdd9b7ebe0d04d91c0fdea442f9",
+          "blob_recu": "1e53ed487c8d5cdd9b7ebe0d04d91c0fdea442f9",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+          "blob_source": "c205956a43cfcbbbbe4516acd1dd56f53c0ea702",
+          "blob_recu": "c205956a43cfcbbbbe4516acd1dd56f53c0ea702",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
+          "blob_source": "3acbcfa5227608fc919c6358d04bfa85d3ced240",
+          "blob_recu": "3acbcfa5227608fc919c6358d04bfa85d3ced240",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/StepPrescriptions.kt",
+          "blob_source": "7f28fec8946275a569efef52f84c61b207797a3c",
+          "blob_recu": "7f28fec8946275a569efef52f84c61b207797a3c",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002BodyweightOnlyWarmupTest.kt",
+          "blob_source": "91b0fa002c56d60797592e44398a373252dd43f2",
+          "blob_recu": "91b0fa002c56d60797592e44398a373252dd43f2",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt",
+          "blob_source": "ce550978f4db428bc82b2f9f9bf3d323901603e1",
+          "blob_recu": "ce550978f4db428bc82b2f9f9bf3d323901603e1",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
+          "blob_source": "69f238dbc2020586c611446dbcc8954eb5df85ce",
+          "blob_recu": "69f238dbc2020586c611446dbcc8954eb5df85ce",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002HybridPainSafetyTest.kt",
+          "blob_source": "ffb6a96f1f625bf538a7e9eda8ca8bf93091479f",
+          "blob_recu": "ffb6a96f1f625bf538a7e9eda8ca8bf93091479f",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002RareCodesTest.kt",
+          "blob_source": "a0fbb8922a06cc55a66ce0e8e92ff2f363aa2c5b",
+          "blob_recu": "a0fbb8922a06cc55a66ce0e8e92ff2f363aa2c5b",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002Scenarios.kt",
+          "blob_source": "9400ebb9994f138e065c5d1e2d775977902cd603",
+          "blob_recu": "9400ebb9994f138e065c5d1e2d775977902cd603",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002TypedTest.kt",
+          "blob_source": "eeba5a58ed05b686a5126e0a8fb2b2547514891e",
+          "blob_recu": "eeba5a58ed05b686a5126e0a8fb2b2547514891e",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002VmaUnitsDefectTest.kt",
+          "blob_source": "54c474723b9af7f12317c309bf47514c1ed12fb7",
+          "blob_recu": "54c474723b9af7f12317c309bf47514c1ed12fb7",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt",
+          "blob_source": "6d90d30a9858f24939960e4b9488bc3addaa436f",
+          "blob_recu": "6d90d30a9858f24939960e4b9488bc3addaa436f",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/experience/training/ChainedSession.kt",
+          "blob_source": "6c4996e37dd06bd5b0bbfc5eb9586511db990926",
+          "blob_recu": "6c4996e37dd06bd5b0bbfc5eb9586511db990926",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/resources/cw-engines-002/golden-android-82461af4.txt.gz",
+          "blob_source": "701ce339e30f8174a5d399e5b16403609719ce32",
+          "blob_recu": "701ce339e30f8174a5d399e5b16403609719ce32",
+          "adaptation": null
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [

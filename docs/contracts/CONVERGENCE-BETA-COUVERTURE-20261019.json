@@ -1,7 +1,8 @@
 {
   "source_decisions": "docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md",
   "statut": "checkpoint de réception, pas verdict de bêta",
-  "sha_code": "60fba80a898b1572ebd15c2ac5a9ee3a5df297d2",
+  "base_avant_reception": "ff5b74677f84aed16806bf47567cfa21b91dfaa8",
+  "nouveau_lot": "sport-canonique-pr113 : SHA exact du commit portant ce registre dans la PR #112",
   "decisions": [
     {
       "id": "CV-SEANCE-1",
@@ -1671,7 +1672,7 @@
       "fonctionnalite": "Ce que l'Experience a besoin de lire en données typées",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "port-externe-attendu",
+      "port_android": "partiel",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
       "compilation": "non vérifiée pour le HEAD commun",
@@ -1679,14 +1680,19 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ports canoniques Grokmistral et causes géographiques Grok en cours ; ne pas recopier le laboratoire en concurrence.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées accessibles via les séries existantes Coach/Progrès, à qualifier. Causes Outdoor attendues de Grok.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
+        "engine-core/src/main/kotlin/com/programmesport/StepPrescriptions.kt",
+        "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
         "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
       ],
       "tests_de_reception": [
-        "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt"
+        "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt"
       ]
     }
   ]
