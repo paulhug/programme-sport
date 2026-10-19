@@ -1132,6 +1132,36 @@
           "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
         }
       ]
+    },
+    {
+      "lot": "cycle19-123",
+      "sha_source": "a3f6690700556fd3b59c853aca9b01ee0447b0bb",
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMappingTest.kt",
+          "blob_source": "fa5f4e83e1725f4ab4be1894e8a24c53a4ca0ca3",
+          "blob_recu": "fa5f4e83e1725f4ab4be1894e8a24c53a4ca0ca3",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
+          "blob_source": "c285bb70024c12232f4bf3d9d2e719ff9f0cfc8c",
+          "blob_recu": "c285bb70024c12232f4bf3d9d2e719ff9f0cfc8c",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt",
+          "blob_source": "2db32220f98cc15929764afe62ad109b031f30cc",
+          "blob_recu": "2db32220f98cc15929764afe62ad109b031f30cc",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/pedagogy/PedagogyTest.kt",
+          "blob_source": "8cd7275cae89be8b5b1c81b1cdecf999671e0a44",
+          "blob_recu": "8cd7275cae89be8b5b1c81b1cdecf999671e0a44",
+          "adaptation": null
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [

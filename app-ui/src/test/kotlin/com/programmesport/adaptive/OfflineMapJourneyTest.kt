@@ -60,7 +60,8 @@ class OfflineMapJourneyTest {
             compose.onNodeWithTag("offline-estimate").performScrollTo().performClick()
             compose.awaitOrDump("Estimation ou erreur hors ligne",15000) {controller.state.value.estimate!=null || controller.state.value.error!=null}
             assertNull(controller.state.value.error)
-            compose.onNodeWithTag("offline-estimate-size").performScrollTo().assertTextContains("2 objets",substring=true)
+            compose.onNodeWithTag("offline-estimate-size").performScrollTo().assertTextContains("2 extraits",substring=true)
+            compose.onNodeWithTag("offline-estimate-size").assertTextContains("1 sections",substring=true)
             compose.onNodeWithTag("offline-download").performScrollTo().performClick()
             compose.awaitOrDump("Paquet prêt ou erreur hors ligne",15000) {!controller.state.value.busy && (controller.state.value.manifest!=null || controller.state.value.error!=null)}
             assertNull(controller.state.value.error)

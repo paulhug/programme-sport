@@ -153,7 +153,7 @@ class HealthMappingTest {
         )
         assertEquals(39, health.size) // 37 distinct metric READ permissions + history + optional background.
         assertEquals(setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"),
-            info.requestedPermissions.orEmpty().filter { it.contains("LOCATION") }.toSet())
+            info.requestedPermissions.orEmpty().filter { it.startsWith("android.permission.ACCESS_") && it.endsWith("_LOCATION") }.toSet())
         assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.ACCESS_WIFI_STATE"))
         assertFalse(
             info.requestedPermissions.orEmpty().any {
