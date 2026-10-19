@@ -1,6 +1,6 @@
 # Checkpoint 37 — régression Santé ciblée, qualification du nouveau SHA requise
 
-Compilation et ciblés d2b9886f verts, dont affinité Main et Explorer ; six assertions Santé rouges en transversales, suite app-ui entière non exécutée. Restauration des périodes réellement fournies au coup d’œil et alignement précis des autres cas sur CV-SANTE-4/6 ; voir docs/evidence/codex/beta-convergence-20261019/37-REGRESSION-SANTE.md. Aucun nouveau vert transféré, aucune preuve ART/Samsung/Galaxy.
+Compilation et ciblés d2b9886f verts, dont affinité Main et Explorer ; six assertions Santé rouges en transversales, suite app-ui entière non exécutée. Alignement précis sur CV-SANTE-4/6/7 : ancienneté et consentement dans Sync/Glance ; périodes réelles dans le bloc de canal, hors coup d’œil d’accueil ; voir docs/evidence/codex/beta-convergence-20261019/37-REGRESSION-SANTE.md. Aucun nouveau vert transféré, aucune preuve ART/Samsung/Galaxy.
 
 ---
 

@@ -510,17 +510,32 @@ class HealthSyncTest {
         assertEquals(x,cleared.request)
     }
 
-    @Test fun glanceShowsTheBackfillPeriodWhenTheHostSuppliesIt() {
+    @Test fun backfillFactsBelongToTheirChannelInsteadOfTheHomeGlance() {
         val scene = HealthSync.scene(facts().copy(
             backfillTreatedFr = "du 18 septembre 2026 au 15 octobre 2026",
             backfillRemainingFr = "du 17 juillet 2026 au 17 septembre 2026",
             backfillRefusalFr = "historique ancien non autorisé",
         ))
-        assertEquals("du 18 septembre 2026 au 15 octobre 2026", scene.glance.facts.single { it.key == "backfill-treated" }.valueFr)
-        assertEquals("du 17 juillet 2026 au 17 septembre 2026", scene.glance.facts.single { it.key == "backfill-remaining" }.valueFr)
-        assertTrue(scene.glance.facts.single { it.key == "backfill-refusal" }.alert)
+        // CV-SANTE-7 : les anciens champs restent lisibles, mais ne réintroduisent pas le rattrapage sur l'accueil.
+        assertFalse(scene.glance.facts.any { it.key.startsWith("backfill") })
         assertEquals(1, scene.glance.facts.count { it.key == "attempt" })
         assertFalse(HealthSync.scene(facts()).glance.facts.any { it.key.startsWith("backfill") })
+        // La présentation dédiée garde la période confirmée, le reste et le refus exacts du vrai plan.
+        val cursor = BackfillCursor(horizon = day("2026-07-17"),
+            confirmedFrom = day("2026-09-18"), confirmedUntilExclusive = day("2026-10-16"))
+        val limited = plan("2026-10-18", "2026-07-17", cursor = cursor,
+            historyAuthorized = false, floor = "2026-09-18", phase = BackfillPhase.HISTORY)
+        val channel = HealthSync.catchUp(CatchUpFacts(BackfillChannel.HEALTH_CONNECT, limited,
+            day("2026-10-18"), zone, historyPermission = HistoryPermission2027.AVAILABLE))
+        assertEquals("Rattrapage de l’historique · Health Connect", channel.titleFr)
+        assertTrue(channel.facts.single { it.key == "read" }.valueFr.contains("18 septembre"))
+        assertTrue(channel.facts.single { it.key == "read" }.valueFr.contains("15 octobre"))
+        assertTrue(channel.facts.single { it.key == "remaining" }.valueFr.contains("17 juillet"))
+        assertTrue(channel.facts.single { it.key == "remaining" }.valueFr.contains("17 septembre"))
+        assertTrue(channel.facts.single { it.key == "unreadable" }.valueFr.contains("18 septembre"))
+        assertEquals("Autoriser l’historique ancien", channel.historyActionFr)
+        assertEquals(cursor.confirmedFrom, limited.cursor.confirmedFrom)
+        assertEquals(cursor.confirmedUntilExclusive, limited.cursor.confirmedUntilExclusive)
     }
     @Test fun aLongAbsenceCanConfirmTheRecentSliceWithoutClaimingTheGap() {
         val old=BackfillCursor(confirmedFrom=day("2026-01-01"),confirmedUntilExclusive=day("2026-02-01"))

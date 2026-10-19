@@ -177,8 +177,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "badf36f7c12878215bd9d90abd2441a17958dce9",
-          "blob_recu": "4229fc344b4eda9176956eaac3bacb7345e2124d",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37."
+          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerChecks.kt",
@@ -195,8 +195,8 @@
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
           "blob_source": "ae4ab707f86940ebd0d5e03bef834bbb1730237c",
-          "blob_recu": "35c866be48019c06e282cb10f9928d9f9547c56c",
-          "adaptation": " ; Régression Santé démontrée après réception, preuve 37."
+          "blob_recu": "0e1ada01c62f709091fe8fa26c80b9fae7a07136",
+          "adaptation": " ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
         },
         {
           "path": "tools/health-backfill-v2/AfterChecks.kt",
@@ -1854,8 +1854,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "15d3c5f8c76c2b4bd5a57b9397e7badf69f775fb",
-          "blob_recu": "4229fc344b4eda9176956eaac3bacb7345e2124d",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37."
+          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt",
@@ -2034,8 +2034,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": null,
-          "blob_recu": "4229fc344b4eda9176956eaac3bacb7345e2124d",
-          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté. ; Régression Santé démontrée après réception, preuve 37."
+          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt",
