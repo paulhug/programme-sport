@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FirstPullupProgramJourneyTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-10-18T23:44:39.577Z" hostname="grok-bot-vm-478409253" time="8.156">
+  <properties/>
+  <testcase name="completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="7.754">
+    <failure message="java.lang.AssertionError: Failed to assert the following: (Text + InputText + EditableText contains 'plus large que les épaules' (ignoreCase: false))&#10;Semantics of the node:&#10;Node #2373 at (l=40.0, t=-25.0, r=371.0, b=94.0)px&#10;ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'&#10;EditableText = 'Prise : plus large que les épaules.'&#10;FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@7412239e'&#10;Focused = 'false'&#10;ImeAction = 'Default'&#10;InputText = 'Prise : plus large que les épaules.'&#10;IsEditable = 'true'&#10;Text = '[Conditions à reproduire, Décrivez la barre et votre prise : rapprochée, largeur d’épaules ou plus large que les épaules. Les centimètres sont facultatifs. Sans lest.]'&#10;TextSelectionRange = 'TextRange(0, 0)'&#10;Actions = [ClearTextSubstitution, GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText, SetTextSubstitution, ShowTextSubstitution]&#10;MergeDescendants = 'true'&#10;Has 11 siblings&#10;Selector used: (Text + InputText + EditableText contains 'Conditions à reproduire' (ignoreCase: false))&#10;" type="java.lang.AssertionError">java.lang.AssertionError: Failed to assert the following: (Text + InputText + EditableText contains 'plus large que les épaules' (ignoreCase: false))
+Semantics of the node:
+Node #2373 at (l=40.0, t=-25.0, r=371.0, b=94.0)px
+ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+EditableText = 'Prise : plus large que les épaules.'
+FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@7412239e'
+Focused = 'false'
+ImeAction = 'Default'
+InputText = 'Prise : plus large que les épaules.'
+IsEditable = 'true'
+Text = '[Conditions à reproduire, Décrivez la barre et votre prise : rapprochée, largeur d’épaules ou plus large que les épaules. Les centimètres sont facultatifs. Sans lest.]'
+TextSelectionRange = 'TextRange(0, 0)'
+Actions = [ClearTextSubstitution, GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText, SetTextSubstitution, ShowTextSubstitution]
+MergeDescendants = 'true'
+Has 11 siblings
+Selector used: (Text + InputText + EditableText contains 'Conditions à reproduire' (ignoreCase: false))
+
+	at androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:293)
+	at androidx.compose.ui.test.AssertionsKt.assert$default(Assertions.kt:283)
+	at androidx.compose.ui.test.AssertionsKt.assertTextContains(Assertions.kt:237)
+	at androidx.compose.ui.test.AssertionsKt.assertTextContains$default(Assertions.kt:233)
+	at com.programmesport.adaptive.FirstPullupProgramJourneyTest.completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms(FirstPullupProgramJourneyTest.kt:131)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <system-out><![CDATA[GK10703 t=26717597 #1 AVANT VALIDATE ui.rev=26340ffbe8f0 ui.stage=WARMUP ui.current=first-markers-pullup-walk ui.actual=0 durable.rev=26340ffbe8f0 durable.stage=WARMUP durable.actual=0 busy=false
+GK10703 t=26717601 #1 ENVOI VALIDATE expectedRevision=26340ffbe8f0 result=synthetic-first-markers-pullup-walk-0
+GK10703 t=26717626 #1 ONSAVED VALIDATE
+GK10703 t=26717709 #1 DECISION VALIDATE {command_applied=1, command_received=1} message=null
+GK10703 t=26717722 #1 PUBLICATION ui.rev=621f2be6e69c durable.rev=621f2be6e69c publiée=true
+GK10703 t=26717733 #2 AVANT READY ui.rev=621f2be6e69c ui.stage=TRANSITION ui.current=first-markers-pullup-walk ui.actual=1 durable.rev=621f2be6e69c durable.stage=TRANSITION durable.actual=1 busy=false
+GK10703 t=26717734 #2 ENVOI READY expectedRevision=621f2be6e69c result=null
+GK10703 t=26717750 #2 ONSAVED READY
+GK10703 t=26717811 #2 DECISION READY {command_applied=2, command_received=2} message=null
+GK10703 t=26717822 #2 PUBLICATION ui.rev=180ae83ef712 durable.rev=180ae83ef712 publiée=true
+GK10703 t=26717832 #3 AVANT VALIDATE ui.rev=180ae83ef712 ui.stage=WARMUP ui.current=first-markers-pullup-shoulder ui.actual=1 durable.rev=180ae83ef712 durable.stage=WARMUP durable.actual=1 busy=false
+GK10703 t=26717833 #3 ENVOI VALIDATE expectedRevision=180ae83ef712 result=synthetic-first-markers-pullup-shoulder-0
+GK10703 t=26717849 #3 ONSAVED VALIDATE
+GK10703 t=26717907 #3 DECISION VALIDATE {command_applied=3, command_received=3} message=null
+GK10703 t=26717918 #3 PUBLICATION ui.rev=50af794c77e6 durable.rev=50af794c77e6 publiée=true
+GK10703 t=26717929 #4 AVANT READY ui.rev=50af794c77e6 ui.stage=REST ui.current=first-markers-pullup-shoulder ui.actual=2 durable.rev=50af794c77e6 durable.stage=REST durable.actual=2 busy=false
+GK10703 t=26717930 #4 ENVOI READY expectedRevision=50af794c77e6 result=null
+GK10703 t=26717947 #4 ONSAVED READY
+GK10703 t=26718000 #4 DECISION READY {command_applied=4, command_received=4} message=null
+GK10703 t=26718011 #4 PUBLICATION ui.rev=22586abc18f6 durable.rev=22586abc18f6 publiée=true
+GK10703 t=26718022 #5 AVANT VALIDATE ui.rev=22586abc18f6 ui.stage=WARMUP ui.current=first-markers-pullup-scap ui.actual=2 durable.rev=22586abc18f6 durable.stage=WARMUP durable.actual=2 busy=false
+GK10703 t=26718023 #5 ENVOI VALIDATE expectedRevision=22586abc18f6 result=synthetic-first-markers-pullup-scap-0
+GK10703 t=26718039 #5 ONSAVED VALIDATE
+GK10703 t=26718085 #5 DECISION VALIDATE {command_applied=5, command_received=5} message=null
+GK10703 t=26718096 #5 PUBLICATION ui.rev=79a707f69b73 durable.rev=79a707f69b73 publiée=true
+GK10703 t=26718107 #6 AVANT READY ui.rev=79a707f69b73 ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=3 durable.rev=79a707f69b73 durable.stage=REST durable.actual=3 busy=false
+GK10703 t=26718108 #6 ENVOI READY expectedRevision=79a707f69b73 result=null
+GK10703 t=26718123 #6 ONSAVED READY
+GK10703 t=26718170 #6 DECISION READY {command_applied=6, command_received=6} message=null
+GK10703 t=26718181 #6 PUBLICATION ui.rev=095ec13d6e3e durable.rev=095ec13d6e3e publiée=true
+GK10703 t=26718191 #7 AVANT VALIDATE ui.rev=095ec13d6e3e ui.stage=WARMUP ui.current=first-markers-pullup-scap ui.actual=3 durable.rev=095ec13d6e3e durable.stage=WARMUP durable.actual=3 busy=false
+GK10703 t=26718192 #7 ENVOI VALIDATE expectedRevision=095ec13d6e3e result=synthetic-first-markers-pullup-scap-1
+GK10703 t=26718208 #7 ONSAVED VALIDATE
+GK10703 t=26718252 #7 DECISION VALIDATE {command_applied=7, command_received=7} message=null
+GK10703 t=26718263 #7 PUBLICATION ui.rev=54f46bc046c7 durable.rev=54f46bc046c7 publiée=true
+GK10703 t=26718273 #8 AVANT READY ui.rev=54f46bc046c7 ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=4 durable.rev=54f46bc046c7 durable.stage=REST durable.actual=4 busy=false
+GK10703 t=26718274 #8 ENVOI READY expectedRevision=54f46bc046c7 result=null
+GK10703 t=26718289 #8 ONSAVED READY
+GK10703 t=26718348 #8 DECISION READY {command_applied=8, command_received=8} message=null
+GK10703 t=26718359 #8 PUBLICATION ui.rev=ebd2bee53e7a durable.rev=ebd2bee53e7a publiée=true
+GK10703 t=26718369 #9 AVANT VALIDATE ui.rev=ebd2bee53e7a ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=4 durable.rev=ebd2bee53e7a durable.stage=WORK durable.actual=4 busy=false
+GK10703 t=26718370 #9 ENVOI VALIDATE expectedRevision=ebd2bee53e7a result=synthetic-first-markers-pullup-pullup-0
+GK10703 t=26718387 #9 ONSAVED VALIDATE
+GK10703 t=26718433 #9 DECISION VALIDATE {command_applied=9, command_received=9} message=null
+GK10703 t=26718444 #9 PUBLICATION ui.rev=34bf86562ab8 durable.rev=34bf86562ab8 publiée=true
+GK10703 t=26718455 #10 AVANT READY ui.rev=34bf86562ab8 ui.stage=REST ui.current=first-markers-pullup-pullup ui.actual=5 durable.rev=34bf86562ab8 durable.stage=REST durable.actual=5 busy=false
+GK10703 t=26718456 #10 ENVOI READY expectedRevision=34bf86562ab8 result=null
+GK10703 t=26718470 #10 ONSAVED READY
+GK10703 t=26718520 #10 DECISION READY {command_applied=10, command_received=10} message=null
+GK10703 t=26718531 #10 PUBLICATION ui.rev=217715552d53 durable.rev=217715552d53 publiée=true
+GK10703 t=26718542 #11 AVANT VALIDATE ui.rev=217715552d53 ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=5 durable.rev=217715552d53 durable.stage=WORK durable.actual=5 busy=false
+GK10703 t=26718543 #11 ENVOI VALIDATE expectedRevision=217715552d53 result=synthetic-first-markers-pullup-pullup-1
+GK10703 t=26718558 #11 ONSAVED VALIDATE
+GK10703 t=26718597 #11 DECISION VALIDATE {command_applied=11, command_received=11} message=null
+GK10703 t=26718608 #11 PUBLICATION ui.rev=eb44b4ccf7e6 durable.rev=eb44b4ccf7e6 publiée=true
+GK10703 t=26718618 #12 AVANT READY ui.rev=eb44b4ccf7e6 ui.stage=REST ui.current=first-markers-pullup-pullup ui.actual=6 durable.rev=eb44b4ccf7e6 durable.stage=REST durable.actual=6 busy=false
+GK10703 t=26718619 #12 ENVOI READY expectedRevision=eb44b4ccf7e6 result=null
+GK10703 t=26718634 #12 ONSAVED READY
+GK10703 t=26718637 #12 DECISION READY {command_applied=12, command_received=12} message=null
+GK10703 t=26718680 #12 PUBLICATION ui.rev=848c274c0fbd durable.rev=848c274c0fbd publiée=true
+GK10703 t=26718693 #13 AVANT VALIDATE ui.rev=848c274c0fbd ui.stage=WORK ui.current=first-markers-pullup-hang ui.actual=6 durable.rev=848c274c0fbd durable.stage=WORK durable.actual=6 busy=false
+GK10703 t=26718713 #13 ENVOI VALIDATE expectedRevision=848c274c0fbd result=synthetic-first-markers-pullup-hang-0
+GK10703 t=26718729 #13 ONSAVED VALIDATE
+GK10703 t=26718768 #13 DECISION VALIDATE {command_applied=13, command_received=13} message=null
+GK10703 t=26718779 #13 PUBLICATION ui.rev=4939d259e268 durable.rev=4939d259e268 publiée=true
+GK10703 t=26718789 #14 AVANT READY ui.rev=4939d259e268 ui.stage=TRANSITION ui.current=first-markers-pullup-hang ui.actual=7 durable.rev=4939d259e268 durable.stage=TRANSITION durable.actual=7 busy=false
+GK10703 t=26718790 #14 ENVOI READY expectedRevision=4939d259e268 result=null
+GK10703 t=26718805 #14 ONSAVED READY
+GK10703 t=26718809 #14 DECISION READY {command_applied=14, command_received=14} message=null
+GK10703 t=26718844 #14 PUBLICATION ui.rev=df22ed878ab5 durable.rev=df22ed878ab5 publiée=true
+GK10703 t=26718859 #15 AVANT VALIDATE ui.rev=df22ed878ab5 ui.stage=COOLDOWN ui.current=first-markers-pullup-breathe ui.actual=7 durable.rev=df22ed878ab5 durable.stage=COOLDOWN durable.actual=7 busy=false
+GK10703 t=26718877 #15 ENVOI VALIDATE expectedRevision=df22ed878ab5 result=synthetic-first-markers-pullup-breathe-0
+GK10703 t=26718893 #15 ONSAVED VALIDATE
+GK10703 t=26718929 #15 DECISION VALIDATE {command_applied=15, command_received=15} message=null
+GK10703 t=26718940 #15 PUBLICATION ui.rev=d402855ca52c durable.rev=d402855ca52c publiée=true
+GK10703 t=26718951 #16 AVANT READY ui.rev=d402855ca52c ui.stage=TRANSITION ui.current=first-markers-pullup-breathe ui.actual=8 durable.rev=d402855ca52c durable.stage=TRANSITION durable.actual=8 busy=false
+GK10703 t=26718952 #16 ENVOI READY expectedRevision=d402855ca52c result=null
+GK10703 t=26718969 #16 ONSAVED READY
+GK10703 t=26719003 #16 DECISION READY {command_applied=16, command_received=16} message=null
+GK10703 t=26719014 #16 PUBLICATION ui.rev=04b08c880d0f durable.rev=04b08c880d0f publiée=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

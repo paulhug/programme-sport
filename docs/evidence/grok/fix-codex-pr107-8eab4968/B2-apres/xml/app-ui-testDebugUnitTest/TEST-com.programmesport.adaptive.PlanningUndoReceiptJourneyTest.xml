@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-18T23:47:39.685Z" hostname="grok-bot-vm-478409253" time="3.661">
+  <properties/>
+  <testcase name="undoOfAnAddEndsTheSameIdentityAndUndoDisappearsWhenTheJournalChangedElsewhere" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="1.33"/>
+  <testcase name="endingACourseOffersNoUndoAndKeepsItsReceipt" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="0.554"/>
+  <testcase name="addEditMoveCancelRestoreThenUndoKeepReceiptsAndWriteOnceEach" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="1.774"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

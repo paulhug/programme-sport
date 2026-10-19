@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain --continue :app-ui:testDebugUnitTest --tests *FirstPullupFeedbackTest --tests *FirstPullupAssessmentUiTest --tests *FirstPullupJournalTest --tests *SportLab46PersistenceTest --tests *Programs2027PlatformJourneyTest --tests *PlanningDstBoundaryTest --tests *SportConvergenceJourneyTest

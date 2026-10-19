@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FirstPullupProgramJourneyTest" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-10-18T23:54:29.614Z" hostname="grok-bot-vm-478409253" time="8.145">
+  <properties/>
+  <testcase name="naturalProgramEntryOffersAssessmentAndReturnsWithoutWritingASession" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="5.706"/>
+  <testcase name="completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="1.636">
+    <failure message="java.lang.AssertionError: #12 READY non engagée : {command_stale=1, command_received=12} La commande n’a pas été engagée ; relisez la séance conservée." type="java.lang.AssertionError">java.lang.AssertionError: #12 READY non engagée : {command_stale=1, command_received=12} La commande n’a pas été engagée ; relisez la séance conservée.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.adaptive.FirstPullupProgramJourneyTest.completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms$act(FirstPullupProgramJourneyTest.kt:113)
+	at com.programmesport.adaptive.FirstPullupProgramJourneyTest.completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms$act$default(FirstPullupProgramJourneyTest.kt:93)
+	at com.programmesport.adaptive.FirstPullupProgramJourneyTest.completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms(FirstPullupProgramJourneyTest.kt:119)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="admissibleRecordedReferenceOpensTheActualPreparationForm" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="0.4"/>
+  <system-out><![CDATA[GK10703 t=27308377 #1 AVANT VALIDATE ui.rev=69a73929f1db ui.stage=WARMUP ui.current=first-markers-pullup-walk ui.actual=0 busy=false
+GK10703 t=27308381 #1 ENVOI VALIDATE expectedRevision=69a73929f1db result=synthetic-first-markers-pullup-walk-0
+GK10703 t=27308405 #1 ONSAVED VALIDATE ui.rev(au rappel)=69a73929f1db ui.actual=0
+GK10703 t=27308475 #1 DECISION VALIDATE {command_applied=1, command_received=1} message=null
+GK10703 t=27308476 #1 PUBLICATION ui.rev=8a063230e9fc (sans lecture du dépôt)
+GK10703 t=27308476 #2 AVANT READY ui.rev=8a063230e9fc ui.stage=TRANSITION ui.current=first-markers-pullup-walk ui.actual=1 busy=false
+GK10703 t=27308477 #2 ENVOI READY expectedRevision=8a063230e9fc result=null
+GK10703 t=27308493 #2 ONSAVED READY ui.rev(au rappel)=8a063230e9fc ui.actual=1
+GK10703 t=27308550 #2 DECISION READY {command_applied=2, command_received=2} message=null
+GK10703 t=27308551 #2 PUBLICATION ui.rev=af8d182c553c (sans lecture du dépôt)
+GK10703 t=27308551 #3 AVANT VALIDATE ui.rev=af8d182c553c ui.stage=WARMUP ui.current=first-markers-pullup-shoulder ui.actual=1 busy=false
+GK10703 t=27308552 #3 ENVOI VALIDATE expectedRevision=af8d182c553c result=synthetic-first-markers-pullup-shoulder-0
+GK10703 t=27308568 #3 ONSAVED VALIDATE ui.rev(au rappel)=af8d182c553c ui.actual=1
+GK10703 t=27308609 #3 DECISION VALIDATE {command_applied=3, command_received=3} message=null
+GK10703 t=27308609 #3 PUBLICATION ui.rev=6e2fc77da5d4 (sans lecture du dépôt)
+GK10703 t=27308610 #4 AVANT READY ui.rev=6e2fc77da5d4 ui.stage=REST ui.current=first-markers-pullup-shoulder ui.actual=2 busy=false
+GK10703 t=27308610 #4 ENVOI READY expectedRevision=6e2fc77da5d4 result=null
+GK10703 t=27308624 #4 ONSAVED READY ui.rev(au rappel)=6e2fc77da5d4 ui.actual=2
+GK10703 t=27308664 #4 DECISION READY {command_applied=4, command_received=4} message=null
+GK10703 t=27308664 #4 PUBLICATION ui.rev=bf4793edcb03 (sans lecture du dépôt)
+GK10703 t=27308665 #5 AVANT VALIDATE ui.rev=bf4793edcb03 ui.stage=WARMUP ui.current=first-markers-pullup-scap ui.actual=2 busy=false
+GK10703 t=27308665 #5 ENVOI VALIDATE expectedRevision=bf4793edcb03 result=synthetic-first-markers-pullup-scap-0
+GK10703 t=27308680 #5 ONSAVED VALIDATE ui.rev(au rappel)=bf4793edcb03 ui.actual=2
+GK10703 t=27308715 #5 DECISION VALIDATE {command_applied=5, command_received=5} message=null
+GK10703 t=27308715 #5 PUBLICATION ui.rev=873a06324f2f (sans lecture du dépôt)
+GK10703 t=27308716 #6 AVANT READY ui.rev=873a06324f2f ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=3 busy=false
+GK10703 t=27308716 #6 ENVOI READY expectedRevision=873a06324f2f result=null
+GK10703 t=27308730 #6 ONSAVED READY ui.rev(au rappel)=873a06324f2f ui.actual=3
+GK10703 t=27308734 #6 DECISION READY {command_applied=6, command_received=6} message=null
+GK10703 t=27308734 #6 PUBLICATION ui.rev=873a06324f2f (sans lecture du dépôt)
+GK10703 t=27308734 #7 AVANT VALIDATE ui.rev=873a06324f2f ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=3 busy=false
+GK10703 t=27308767 #7 ENVOI VALIDATE expectedRevision=63f345a0daf6 result=synthetic-first-markers-pullup-scap-1
+GK10703 t=27308782 #7 ONSAVED VALIDATE ui.rev(au rappel)=63f345a0daf6 ui.actual=3
+GK10703 t=27308816 #7 DECISION VALIDATE {command_applied=7, command_received=7} message=null
+GK10703 t=27308816 #7 PUBLICATION ui.rev=8abed41e0f9d (sans lecture du dépôt)
+GK10703 t=27308816 #8 AVANT READY ui.rev=8abed41e0f9d ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=4 busy=false
+GK10703 t=27308816 #8 ENVOI READY expectedRevision=8abed41e0f9d result=null
+GK10703 t=27308830 #8 ONSAVED READY ui.rev(au rappel)=8abed41e0f9d ui.actual=4
+GK10703 t=27308874 #8 DECISION READY {command_applied=8, command_received=8} message=null
+GK10703 t=27308874 #8 PUBLICATION ui.rev=1343313296df (sans lecture du dépôt)
+GK10703 t=27308874 #9 AVANT VALIDATE ui.rev=1343313296df ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=4 busy=false
+GK10703 t=27308875 #9 ENVOI VALIDATE expectedRevision=1343313296df result=synthetic-first-markers-pullup-pullup-0
+GK10703 t=27308889 #9 ONSAVED VALIDATE ui.rev(au rappel)=1343313296df ui.actual=4
+GK10703 t=27308924 #9 DECISION VALIDATE {command_applied=9, command_received=9} message=null
+GK10703 t=27308924 #9 PUBLICATION ui.rev=867e5aebfe0e (sans lecture du dépôt)
+GK10703 t=27308924 #10 AVANT READY ui.rev=867e5aebfe0e ui.stage=REST ui.current=first-markers-pullup-pullup ui.actual=5 busy=false
+GK10703 t=27308925 #10 ENVOI READY expectedRevision=867e5aebfe0e result=null
+GK10703 t=27308943 #10 ONSAVED READY ui.rev(au rappel)=867e5aebfe0e ui.actual=5
+GK10703 t=27309066 #10 DECISION READY {command_applied=10, command_received=10} message=null
+GK10703 t=27309067 #10 PUBLICATION ui.rev=08bca62ae263 (sans lecture du dépôt)
+GK10703 t=27309067 #11 AVANT VALIDATE ui.rev=08bca62ae263 ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=5 busy=false
+GK10703 t=27309068 #11 ENVOI VALIDATE expectedRevision=08bca62ae263 result=synthetic-first-markers-pullup-pullup-1
+GK10703 t=27309083 #11 ONSAVED VALIDATE ui.rev(au rappel)=08bca62ae263 ui.actual=5
+GK10703 t=27309086 #11 DECISION VALIDATE {command_applied=11, command_received=11} message=null
+GK10703 t=27309087 #11 PUBLICATION ui.rev=08bca62ae263 (sans lecture du dépôt)
+GK10703 t=27309087 #12 AVANT READY ui.rev=08bca62ae263 ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=5 busy=false
+GK10703 t=27309087 #12 ENVOI READY expectedRevision=08bca62ae263 result=null
+GK10703 t=27309150 #12 DECISION READY {command_stale=1, command_received=12} message=La commande n’a pas été engagée ; relisez la séance conservée.
+GK10703 t=27309150 #12 PUBLICATION ui.rev=6aaa050cd3b2 (sans lecture du dépôt)
+GK10703 t=27309162 #12 REFUS durable.rev=6aaa050cd3b2 durable.stage=REST durable.actual=6 ui.rev=6aaa050cd3b2
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
