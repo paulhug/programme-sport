@@ -266,8 +266,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
-          "blob_recu": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
-          "adaptation": null
+          "blob_recu": "928fe5533bd32bf456465b65744430174bb4ea7e",
+          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -916,6 +916,18 @@
           "blob_source": "83465fb6b0a78cd9d34bbb840b9691cb896f0a4c",
           "blob_recu": "83465fb6b0a78cd9d34bbb840b9691cb896f0a4c",
           "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "claude-lcl26-confirmations-trace",
+      "sha_source": "f11af17c2359e1236df4f71a76e3c728212b954e",
+      "fichiers": [
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/journal/TraceDeletion.kt",
+          "blob_source": "0fe62179e8e55f5b47b69ed99cfbba4b0779b525",
+          "blob_recu": "a7914c3a08b26b85f3447d7ee1ab40a144df8459",
+          "adaptation": "Phrase constante de la fiche recopiée localement pour éviter de recevoir une fiche encore non raccordée ; aucune autre décision modifiée."
         }
       ]
     }

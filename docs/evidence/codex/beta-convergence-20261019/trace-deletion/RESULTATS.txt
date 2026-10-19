@@ -1,0 +1,4 @@
+OK anUnlinkedOutingWarnsAboutDistanceDurationAndTraceAndOffersJournalFirst
+OK anAlreadyRemovedActivityIsNeverSilentlyAddedBackOrPromisedPermanentDeletion
+OK aLinkedActivityStaysInTheJournalWhenItsTraceIsDeleted
+Trois méthodes réussies sur TraceDeletion réel via adaptateur autonome ; pas JUnit/Gradle/Android.

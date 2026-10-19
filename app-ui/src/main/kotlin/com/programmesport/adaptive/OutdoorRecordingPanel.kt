@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
+import com.programmesport.experience.journal.TraceDeletion
+import com.programmesport.experience.journal.TraceDeletion2027
+import com.programmesport.experience.journal.JournalLink2027
 import com.programmesport.RunningRoute
 import com.programmesport.TravelMode
 import com.programmesport.outing.OutdoorKind
@@ -40,6 +43,15 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val receiptState by key(view.metadata?.id) {association.collectAsStateWithLifecycle(initialValue=null to false)}
     val journalReceipt=receiptState.first
     val receiptReady=receiptState.second
+    val deletion = if (!receiptReady) null else TraceDeletion.of(when {
+        journalReceipt == null -> JournalLink2027.NOT_IN_JOURNAL
+        journalReceipt.removed -> JournalLink2027.REMOVED
+        else -> JournalLink2027.IN_JOURNAL
+    })
+    var deletionTarget by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletionChoice by remember { mutableStateOf<TraceDeletion2027?>(null) }
+    val canDelete = receiptReady && deletionChoice != null && deletionChoice == deletion && deletionTarget == view.metadata?.id
+
     val clockElapsed by produceState<Long?>(null,view.metadata?.id,view.phase) {
         do {value=runtime.elapsedNow();if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) break;delay(1000)} while(isActive)
     }
@@ -120,6 +132,17 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     LaunchedEffect(view.metadata?.id,view.phase) {journalReview=null;prepareNext=false;traceExpanded=false}
     LaunchedEffect(view.phase,view.message) {pending=false}
     LaunchedEffect(pending) {if(pending) {delay(10000);pending=false;hint="Commande non confirmée ; vérifiez l’état du service avant de réessayer."}}
+    fun beginJournalReview() {
+        if (!receiptReady || journalBusy) return
+        val id = view.metadata?.id ?: return
+        journalBusy = true
+        scope.launch {
+            runCatching { repository.reviewOutdoor(runtime.publication(id)) }
+                .onSuccess { journalReview = it }
+                .onFailure { hint = "Lecture du journal impossible ; rien n’a été ajouté." }
+            journalBusy = false
+        }
+    }
     Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("Enregistrement de la sortie",style=MaterialTheme.typography.titleMedium)
@@ -162,12 +185,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 if(view.phase==OutdoorRecordingPhase.FINISHED) {
                     Text("Après la sortie",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("recording-after"))
                     val receipt=journalReceipt
-                    if(receiptReady && receipt==null) Button({
-                        journalBusy=true
-                        scope.launch {runCatching {repository.reviewOutdoor(runtime.publication(view.metadata!!.id))}
-                            .onSuccess {journalReview=it}.onFailure {hint="Lecture du journal impossible ; rien n’a été ajouté."}
-                            journalBusy=false}
-                    },enabled=!journalBusy,modifier=Modifier.fillMaxWidth().testTag("recording-journal-add")) {Text("Ajouter au journal sportif")}
+                    if(receiptReady && receipt==null) Button({beginJournalReview()},enabled=!journalBusy,modifier=Modifier.fillMaxWidth().testTag("recording-journal-add")) {Text("Ajouter au journal sportif")}
                     when {
                         !receiptReady -> Text("Lecture du journal sportif…",style=MaterialTheme.typography.labelSmall)
                         receipt==null -> Text("Pas encore dans votre journal sportif.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-journal-receipt"))
@@ -186,8 +204,12 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     if(traceExpanded) Column {
                         OutlinedButton({exportId=view.metadata!!.id;export.launch("programme-sport-trace-enregistree.gpx")},modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
                         OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
-                        TextButton({dialog="delete"},Modifier.testTag("recording-trace-delete")) {Text("Supprimer la trace GPS")}
-                        Text(if(receipt!=null && !receipt.removed)"L’activité reste dans votre journal." else "Le journal sportif n’est pas modifié.",style=MaterialTheme.typography.bodySmall)
+                        TextButton({deletionTarget=view.metadata?.id;deletionChoice=deletion;dialog="delete"},
+                            enabled=deletion!=null,modifier=Modifier.testTag("recording-trace-delete")) {Text(deletion?.buttonFr ?: "Lecture du journal sportif…")}
+                        deletion?.noteFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
+                        deletion?.addFirstFr?.let { label ->
+                            TextButton({beginJournalReview()},enabled=!journalBusy,modifier=Modifier.testTag("recording-journal-add-first")) {Text(label)}
+                        }
                     }
                     if(!prepareNext) TextButton({prepareNext=true}) {Text("Préparer une autre sortie")}
                 }
@@ -260,15 +282,15 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         }
     }
 
-    if(dialog!=null) AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->"Supprimer la trace GPS ?";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
+    if(dialog!=null) AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
         "backup"->"Cette action exporte volontairement les positions et événements de cette seule trace dans un fichier chiffré par mot de passe. Aucune clé Android n’est exportée. Limite : 20 000 événements et 4 Mio de journal source ; au-delà, l’export est refusé intégralement."
         "stop"->"Les mesures déjà persistées seront conservées. Aucun trajet prévu ne complétera la trace."
-        "delete"->"Cette suppression retire définitivement les échantillons et événements GPS sur cet appareil. Le journal sportif n’est pas modifié. Toute activité liée indiquera une trace indisponible."
+        "delete"->deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
         else->"L’application conservera vos positions dans un journal privé chiffré. Le suivi peut continuer écran fermé avec une notification. Android peut l’interrompre ; aucune mesure manquante ne sera inventée. Vous pouvez mettre en pause ou terminer à tout moment."
     })},confirmButton={TextButton({val action=dialog;dialog=null;when(action) {
         "start","resume"->{authorize(if(action=="start") OutdoorRecordingService.START else OutdoorRecordingService.RESUME)}
         "stop"->command(OutdoorRecordingService.STOP)
         "backup"->{backupMode="export"}
-        "delete"->view.metadata?.let {meta->scope.launch {runCatching {runtime.delete(meta.id)}.onFailure {hint="Suppression non effectuée."}}}
-    }},Modifier.testTag("recording-confirm")) {Text("Confirmer")}},dismissButton={TextButton({dialog=null}) {Text("Annuler")}})
+        "delete"->if(canDelete) deletionTarget?.let {id->scope.launch {runCatching {runtime.delete(id)}.onFailure {hint="Suppression non effectuée."}}}
+    }},enabled=dialog!="delete" || canDelete,modifier=Modifier.testTag("recording-confirm")) {Text(if(dialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},dismissButton={TextButton({dialog=null}) {Text("Annuler")}})
 }

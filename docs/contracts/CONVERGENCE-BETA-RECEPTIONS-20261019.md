@@ -58,3 +58,9 @@ Source 0e74edc70e6fc5215122efa921f520ec0e3ae97c : delta #29/#31/#33 seul, trois 
 ## Outdoor avancé reçu par delta
 
 Source 0c9f3170a61dabf28e32acd0b4ee11b92f274cda : RoutePlanner existant, SAF multipartie, import complet, GeoFidelity/préparation et recherche PlaceGate reçus. Adaptations de sécurité de lot/annulation et trois contre-épreuves ajoutées ; treize méthodes GPX exécutées via banc autonome, pas Android. Le contrôle de l’identité d’export inclut désormais les coupures ; fichiers étiquetés par lot. Preuve 14. Trace réellement mesurée / affichage Grok1 restent distincts et non remplacés.
+
+## Claude L-CL-26 : première réception indépendante
+
+Source f11af17c2359e1236df4f71a76e3c728212b954e (livraison fonctionnelle 4a091c2d) : TraceDeletion reçu et raccordé aux vraies associations dans OutdoorRecordingPanel. Bouton, confirmation, annulation et accès à l’ajout au journal adaptés aux trois états. Aucun changement de backend/persistance ou de garantie de suppression définitive. Trois méthodes autonomes passent ; parcours Robolectric écrit, non exécuté. Preuve 15.
+
+**Le reste de L-CL-26 n’est pas déclaré reçu.** SessionSwitch étendu : scene/Compose disponibles, mais l’hôte Android, les actions et le rapport À savoir doivent recevoir l’adaptateur typé Grokmistral1 ; aucune reconnaissance supplémentaire de texte moteur n’est introduite. PlanPreview source a des champs supplémentaires et ne doit pas remplacer staleFr/signatures qualifiées. Batteries : binding au vrai AssessmentBatteryEngine/journal à porter sans le prototype ni BatteryBlocks textuel ; santé v2/fiche canonique puis Outdoor/guides restent au programme, avec snapshots/illustrations gelés. Pas d’abandon de périmètre ni de classe pure présentée comme parcours complet.

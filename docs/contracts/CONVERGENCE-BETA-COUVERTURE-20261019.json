@@ -67,7 +67,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène de refus pure reçue et testée en autonome ; actions/navigations et SessionSwitch restent à raccorder avec le moteur canonique Grokmistral.",
+      "blocage_ou_prochaine_action": "Scène de refus pure reçue et testée en autonome ; actions/navigations et SessionSwitch restent à raccorder avec le moteur canonique Grokmistral. Adaptateur typé Grokmistral1 attendu : aucun nouveau parsing de phrases moteur ajouté.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
@@ -814,20 +814,23 @@
       "fonctionnalite": "Supprimer une sortie jamais ajoutée efface tout, sans le dire",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Variantes de suppression selon association à reporter ; jamais définitivement sans décision WC-SEC-O2.",
+      "blocage_ou_prochaine_action": "Confirmations Claude adaptées au vrai lien journal dans OutdoorRecordingPanel ; trois méthodes autonomes réussies, parcours Compose écrit non exécuté ; aucune promesse définitive WC-SEC-O2.",
       "fichiers": [
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/journal/TraceDeletion.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/journal/TraceDeletionReceptionTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/TraceDeletionReceptionJourneyTest.kt"
       ]
     },
     {
