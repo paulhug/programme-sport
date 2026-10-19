@@ -27,25 +27,10 @@ object PlaceReception {
         onlineResponseReceived: Boolean,
         received: List<PlaceSearch.Candidate> = emptyList(),
     ): Admission {
-        if (query.isBlank()) {
-            return Admission(emptyList(), BLANK, "Requête vide : aucun lieu n'est proposé.")
-        }
-        if (!offlineIndexPresent && !onlineResponseReceived) {
-            return Admission(
-                emptyList(),
-                NO_SOURCE,
-                "Aucune source de lieux : ni index hors ligne, ni réponse reçue. Aucun lieu n'est proposé.",
-            )
-        }
-        val kept = received.filter { it.name.isNotBlank() && it.point.valid() }
-        if (kept.isEmpty()) {
-            val shown = query.trim().take(80)
-            return Admission(
-                emptyList(),
-                NO_HIT,
-                "Aucun lieu reçu pour « $shown ». Aucune ville ni aucune route n'est inventée.",
-            )
-        }
-        return Admission(kept, null, PlaceSearch.providerCoverageFr(kept.first().source))
+        val decision = com.programmesport.PlaceGate.admit(
+            query, offlineIndexPresent, onlineResponseReceived, received,
+        ) { it.name.isNotBlank() && it.point.valid() }
+        if (decision.code != null) return Admission(decision.places, decision.code, decision.noticeFr)
+        return Admission(decision.places, null, PlaceSearch.providerCoverageFr(decision.places.first().source))
     }
 }

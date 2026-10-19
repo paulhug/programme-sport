@@ -276,14 +276,62 @@ internal fun RoutePlannerScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) vm.importGpx(uri, TravelMode.valueOf(travel))
         }
-    val protectedExport=rememberProtectedAction {vm.exportPreparedRoute(null);vm.message.value=it}
+    val longImporter =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNullOrEmpty()) vm.message.value = "Import annulé : aucune partie lue. Rien n’est assemblé."
+            else vm.importLongParts(uris, TravelMode.valueOf(travel))
+        }
+    var exportingLong by remember { mutableStateOf(false) }
+    var nextLongFile by remember { mutableStateOf<String?>(null) }
+    val protectedExport = rememberProtectedAction { denial ->
+        if (exportingLong) {
+            vm.message.value = vm.cancelLongExport()
+        } else {
+            vm.exportPreparedRoute(null)
+            vm.message.value = denial
+        }
+        exportingLong = false
+        nextLongFile = null
+    }
     val export =
         rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/gpx+xml")
         ) { uri ->
-            if(uri==null) vm.exportPreparedRoute(null)
-            else protectedExport.request("Exporter les coordonnées du parcours GPX") {vm.exportPreparedRoute(uri)}
+            if (exportingLong) {
+                if (uri == null) {
+                    vm.message.value = vm.cancelLongExport()
+                    exportingLong = false
+                } else protectedExport.request("Exporter les coordonnées du parcours GPX") {
+                    vm.writeLongPart(uri) { notice, next ->
+                        vm.message.value = notice
+                        if (next != null) nextLongFile = next else exportingLong = false
+                    }
+                }
+            } else if (uri == null) vm.exportPreparedRoute(null)
+            else protectedExport.request("Exporter les coordonnées du parcours GPX") { vm.exportPreparedRoute(uri) }
         }
+    LaunchedEffect(nextLongFile) {
+        val name = nextLongFile ?: return@LaunchedEffect
+        nextLongFile = null
+        export.launch(name)
+    }
+    val startExport: (RunningRoute) -> Unit = { route ->
+        if (LongGpx.needsParts(route)) {
+            val session = vm.beginLongExport(route)
+            val name = session.pendingName()
+            if (name == null) {
+                exportingLong = false
+                vm.message.value = session.noticeFr()
+            } else {
+                exportingLong = true
+                export.launch(name)
+            }
+        } else {
+            exportingLong = false
+            vm.prepareRouteExport(route)
+            export.launch("programme-sport-parcours.gpx")
+        }
+    }
     val coverage = offline.coverage2027()
     val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
     val outdoorInputs = remember(state.selected, state.segments, state.loading, coverage, trackingRoute, progress, visiblePosition) {
@@ -416,6 +464,21 @@ internal fun RoutePlannerScreen(
                         )
                     )
                 }
+                Secondary("Importer les parties d’un GPX long") {
+                    longImporter.launch(
+                        arrayOf(
+                            "application/gpx+xml",
+                            "application/xml",
+                            "text/xml",
+                            "application/octet-stream",
+                            "*/*",
+                        )
+                    )
+                }
+                Text(
+                    "Pour un parcours en plusieurs fichiers, sélectionnez toutes les parties du même lot. Une partie manquante, en double ou d’un autre lot n’est pas un parcours complet.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         {
@@ -519,10 +582,23 @@ internal fun RoutePlannerScreen(
                 }
                 val relief = readings.value?.first
                 val confidence = readings.value?.second
-                val preparation = remember(outdoorScene, relief, confidence, profileCalc.value) {
-                    com.programmesport.experience.outdoor.OutdoorPreparation.scene(com.programmesport.experience.outdoor.PrepInputs(
+                val tilesRead = com.programmesport.GeoFidelity.tilesRead(
+                    verifiedPages = offline.verifiedPages,
+                    requiredPages = offline.manifest?.pages?.size ?: 0,
+                    outdated = offline.outdated,
+                    integrityFailure = offline.integrityFailure,
+                )
+                val planned = controller.plannedRequest()?.takeIf { state.selected?.travel == it.travel }
+                val preparation = remember(outdoorScene, relief, confidence, profileCalc.value, tilesRead, planned, state.selected) {
+                    val scene = com.programmesport.experience.outdoor.OutdoorPreparation.scene(com.programmesport.experience.outdoor.PrepInputs(
                         com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments, offline = coverage),
                         profileCalc.value, relief, confidence, java.time.Instant.now()))
+                    val route = state.selected
+                    if (scene == null || route == null) scene
+                    else com.programmesport.experience.outdoor.OutdoorReception.present(
+                        scene,
+                        com.programmesport.GeoFidelity.route(route, planned, tilesRead),
+                    )
                 }
                 val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                 OutdoorRoute2027(outdoorScene, cursor,
@@ -530,7 +606,7 @@ internal fun RoutePlannerScreen(
                     onSelectLeg = { controller.selectSegment(it) },
                     onRevisitSteps = { uiScope.launch { pageScroll.animateScrollTo(planY) } },
                     onSave = state.selected?.let { r -> { vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt) } },
-                    onExport = state.selected?.let { r -> { vm.prepareRouteExport(r); export.launch("programme-sport-parcours.gpx") } },
+                    onExport = state.selected?.let { r -> { startExport(r) } },
                     terrain = {
                         state.selected?.let { r ->
                             // Les montées et la pente la plus raide sont lues par le relief 2027 ; l'ancien résumé ne sert qu'à défaut.
@@ -551,7 +627,7 @@ internal fun RoutePlannerScreen(
                             com.programmesport.experience.outdoor.PrepAction.DOWNLOAD_OFFLINE -> uiScope.launch { pageScroll.animateScrollTo(offlineY) }
                             com.programmesport.experience.outdoor.PrepAction.RECALCULATE, com.programmesport.experience.outdoor.PrepAction.SET_PACE ->
                                 uiScope.launch { pageScroll.animateScrollTo(planY) }
-                            com.programmesport.experience.outdoor.PrepAction.EXPORT_GPX -> state.selected?.let { r -> vm.prepareRouteExport(r); export.launch("programme-sport-parcours.gpx") }
+                            com.programmesport.experience.outdoor.PrepAction.EXPORT_GPX -> state.selected?.let { r -> startExport(r) }
                             else -> {}
                         }
                     },

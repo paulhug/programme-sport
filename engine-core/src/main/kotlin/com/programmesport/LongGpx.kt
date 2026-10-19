@@ -1,13 +1,14 @@
 package com.programmesport
 
 import java.math.BigDecimal
+import java.util.UUID
 
 /**
- * Réception des contrats GPX longs (laboratoire PR #25, `OutdoorFacade.exportLong` /
- * `GpxFormatAdapt.exchange`). Découpage sans perte aux limites de [GpxImport] :
- * 20 000 points et 4 Mo par fichier. Un segment vide ou un point isolé reste un trou.
- * Aucune droite n'est ajoutée. L'original n'est pas allégé.
- * Chaque partie relue est un [RunningRoute] prévu, jamais une activité réalisée.
+ * Réception du GPX long (laboratoire PR #25, `GpxFormatAdapt.writeParts` / `readParts`).
+ * L'identité du lot, l'ordre et les segments sans géométrie sont dans le fichier.
+ * [read] et [readFiles] n'utilisent pas les champs mémoire de [Part] : après fermeture,
+ * les octets suffisent. Un lot incomplet, doublé, étranger ou incohérent n'est pas assemblé.
+ * Aucune droite n'est ajoutée. Aucun point de géométrie n'est retiré. Pas de Douglas-Peucker.
  */
 object LongGpx {
     const val MAX_POINTS = 20_000
@@ -18,9 +19,9 @@ object LongGpx {
         val lot: String,
         val bytes: ByteArray,
         val pointCount: Int,
-        /** Le premier point répète le dernier de la partie précédente : à retirer à l'assemblage. */
+        /** Le premier tronçon de géométrie continue la partie précédente. */
         val overlapsPrevious: Boolean,
-        /** Cette partie ouvre un tronçon. Elle n'est pas collée à la précédente. */
+        /** La partie commence par un segment sans géométrie, ou par un nouveau tronçon. */
         val gapBefore: Boolean,
     )
 
@@ -28,23 +29,65 @@ object LongGpx {
         val pointCount: Int,
         val distanceM: Double,
         val parts: List<Part>,
+        /** Séquence d'origine, y compris les listes vides (trous). Null si l'assemblage est refusé. */
         val rejoined: List<List<GeoPoint>>?,
         val noticesFr: List<String>,
     ) {
-        /** Vrai seulement si l'assemblage a ajouté de la longueur entre les points reçus. */
         val straightLinesAdded: Boolean
             get() = rejoined != null && rejoined.sumOf { length(it) } > distanceM + 1.0
     }
 
     /**
-     * @param segments géométries reçues, dans l'ordre. Une liste de moins de deux points est un trou, pas un raccourci.
+     * Export encore en cours. [saved] compte les fichiers déjà écrits.
+     * [cancelled] ou [saved] inférieur au nombre de parties : ce n'est pas un export complet.
      */
+    data class Session(
+        val bytes: List<ByteArray>,
+        val names: List<String>,
+        val saved: Int,
+        val cancelled: Boolean,
+        /** Raison de refus, prioritaire sur un texte qui parlerait d'un export en cours. */
+        val refusal: String? = null,
+    ) {
+        val complete: Boolean get() = refusal == null && !cancelled && bytes.isNotEmpty() && saved == bytes.size
+        fun pendingName(): String? = if (refusal == null && !cancelled && saved < names.size) names[saved] else null
+
+        fun acknowledgeSaved(): Session {
+            require(refusal == null && !cancelled && saved < bytes.size)
+            return copy(saved = saved + 1)
+        }
+
+        fun cancel(): Session = copy(cancelled = true)
+
+        fun noticeFr(): String = refusal ?: when {
+            bytes.isEmpty() -> "Pas de tracé exportable : aucune géométrie n'est inventée."
+            cancelled && saved == 0 -> "Export annulé : aucune partie enregistrée. Le parcours n'est pas exporté."
+            cancelled -> "Export interrompu : $saved partie(s) sur ${bytes.size} enregistrée(s). Ce n'est pas un export complet."
+            saved == 0 -> "Export en ${bytes.size} partie(s). Enregistrez la partie 1/${bytes.size}. Rien n'est encore complet."
+            complete -> "Export en ${bytes.size} partie(s) enregistrée(s). Aucune activité réalisée n'a été créée."
+            else -> "Partie $saved/${bytes.size} enregistrée. Enregistrez la partie ${saved + 1}/${bytes.size}. L'export n'est pas terminé."
+        }
+    }
+
+    /** Vrai si l'export historique d'un seul fichier (`RouteMath.gpx` via `RouteMath.valid`) ne peut pas porter ce parcours. */
+    fun needsParts(route: RunningRoute): Boolean {
+        val segs = route.segments.ifEmpty { listOf(route.points) }
+        return segs.any { it.size < 2 } || segs.sumOf { it.size } > MAX_POINTS || !RouteMath.valid(route)
+    }
+
+    fun session(exchange: Exchange, stem: String = "programme-sport-parcours"): Session {
+        val count = exchange.parts.size
+        val names = exchange.parts.map { part ->
+            if (count <= 1) "$stem.gpx" else "$stem-partie-${part.index}-sur-$count.gpx"
+        }
+        return Session(exchange.parts.map { it.bytes }, names, saved = 0, cancelled = false)
+    }
+
     fun exchange(segments: List<List<GeoPoint>>, name: String = "Parcours prévu"): Exchange {
         val real = segments.map { seg -> seg.filter { it.valid() } }
         val usable = real.filter { it.size >= 2 }
-        val points = usable.flatten()
         val holes = real.count { it.size < 2 }
-        if (points.size < 2) {
+        if (usable.sumOf { it.size } < 2) {
             return Exchange(
                 real.sumOf { it.size },
                 0.0,
@@ -54,96 +97,208 @@ object LongGpx {
             )
         }
         val distance = usable.sumOf { length(it) }
-        val lot = lotOf(points)
-        val chunks = split(usable)
-        val parts = chunks.mapIndexed { i, chunk ->
-            val xml = write(name, lot, i + 1, chunks.size, chunk)
+        val lot = lotOf(usable.flatten())
+        val files = plan(real)
+        val safeName = name.trim().take(160).ifBlank { "Parcours prévu" }
+        val parts = files.mapIndexed { i, body ->
+            val xml = write(safeName, lot, i + 1, files.size, body)
             val bytes = xml.toByteArray(Charsets.UTF_8)
             check(bytes.size <= GpxImport.MAX_BYTES) { "Partie ${i + 1} : ${bytes.size} octets > ${GpxImport.MAX_BYTES}" }
-            val read = GpxImport.parse(bytes, 0).single()
-            check(read.imported)
-            check(read.durationEstimateSeconds == null)
-            check(read.notes.any { it.contains("ne deviennent pas une activité réalisée") })
-            check(read.points.size == chunk.points.size) { "Partie ${i + 1} : ${read.points.size} points lus, ${chunk.points.size} écrits" }
+            val parsed = GpxImport.parse(bytes, 0).single()
+            val polys = body.filterIsInstance<Poly>()
+            check(parsed.segments == polys.map { it.points }) { "Partie ${i + 1} : la géométrie relue n'est pas celle écrite" }
+            check(parsed.imported && parsed.durationEstimateSeconds == null)
+            check(parsed.notes.any { it.contains("ne deviennent pas une activité réalisée") })
             check(!xml.contains("<time>"))
-            Part(i + 1, chunks.size, lot, bytes, chunk.points.size, chunk.overlapsPrevious, chunk.gapBefore)
+            Part(
+                index = i + 1,
+                count = files.size,
+                lot = lot,
+                bytes = bytes,
+                pointCount = polys.sumOf { it.points.size },
+                overlapsPrevious = polys.firstOrNull()?.continues == true,
+                gapBefore = body.firstOrNull() is Hole || (i > 0 && polys.firstOrNull()?.continues != true),
+            )
         }
-        val back = read(parts)
+        val back = readFiles(parts.map { it.bytes })
         val notices = buildList {
             add("Export en ${parts.size} partie(s), lot $lot : aucun point de géométrie retiré, aucun raccourci ajouté.")
-            if (holes > 0) add("$holes segment(s) sans géométrie : aucun raccord n'est ajouté.")
+            if (holes > 0) add("$holes segment(s) sans géométrie : leur place est dans le fichier, aucun raccord n'est ajouté.")
             if (back == null) add("Découpage produit, mais l'assemblage a été refusé. Rien n'est inventé à la place.")
-            if (back != null && back.sumOf { length(it) } > distance + 1.0) {
-                add("L'assemblage allongerait le parcours : il n'est pas une géométrie de remplacement.")
-            }
         }
-        return Exchange(points.size, distance, parts, back, notices)
+        return Exchange(usable.sumOf { it.size }, distance, parts, back, notices)
     }
+
+    /** Assemblage depuis les objets [Part]. Seuls les octets comptent : un lot ou un index modifié en mémoire est ignoré. */
+    fun read(parts: List<Part>): List<List<GeoPoint>>? = readFiles(parts.map { it.bytes })
+
+    /** Relit des fichiers fermés. Les trous reviennent à leur place dans la séquence.
+     * Null : rien n'est assemblé (partie manquante, double, étrangère, corrompue).
+     */
+    fun readFiles(files: List<ByteArray>): List<List<GeoPoint>>? {
+        if (files.isEmpty()) return emptyList()
+        val opened = files.map { open(it) ?: return null }
+        if (opened.map { it.lot }.distinct().size != 1) return null
+        val count = opened.first().count
+        if (count < 1 || opened.size != count || opened.any { it.count != count }) return null
+        if (opened.map { it.index }.sorted() != (1..count).toList()) return null
+        val out = mutableListOf<MutableList<GeoPoint>>()
+        for (file in opened.sortedBy { it.index }) {
+            val pending = ArrayDeque(file.geometry)
+            for (token in file.suite.split(',')) {
+                when (token) {
+                    "H" -> out.add(mutableListOf())
+                    "P" -> {
+                        val geometry = pending.removeFirstOrNull() ?: return null
+                        if (geometry.size < 2) return null
+                        out.add(geometry.toMutableList())
+                    }
+                    "C" -> {
+                        val geometry = pending.removeFirstOrNull() ?: return null
+                        val previous = out.lastOrNull()
+                        if (previous == null || previous.isEmpty() || geometry.size < 2 || geometry.first() != previous.last()) {
+                            return null
+                        }
+                        previous.addAll(geometry.drop(1))
+                    }
+                    else -> return null
+                }
+            }
+            if (pending.isNotEmpty()) return null
+        }
+        return out.map { it.toList() }
+    }
+
+    /** Vrai si ces octets portent l'identité de lot écrite par [exchange]. Un GPX ordinaire ne l'est pas. */
+    fun isClosedPart(bytes: ByteArray): Boolean = open(bytes) != null
 
     /**
-     * Toutes les parties du même lot, dans l'ordre, sans trou de numérotation.
-     * Un lot mélangé, une partie manquante ou un index en double : rien n'est assemblé.
+     * Reconstruit le parcours prévu depuis les octets des fichiers, après fermeture.
+     * Une partie manquante, double, étrangère ou illisible n'est pas complétée.
      */
-    fun read(parts: List<Part>): List<List<GeoPoint>>? {
-        if (parts.isEmpty()) return emptyList()
-        if (parts.map { it.lot }.distinct().size != 1) return null
-        val n = parts.first().count
-        if (n < 1 || parts.size != n || parts.any { it.count != n }) return null
-        if (parts.map { it.index } != (1..n).toList()) return null
-        val out = mutableListOf<MutableList<GeoPoint>>()
-        parts.forEach { part ->
-            val route = GpxImport.parse(part.bytes, 0).single()
-            var segs = route.segments.ifEmpty { listOf(route.points) }.map { it.toMutableList() }
-            if (segs.isEmpty()) return null
-            if (part.overlapsPrevious && !part.gapBefore && out.isNotEmpty() && segs.first().first() == out.last().last()) {
-                segs = listOf(segs.first().drop(1).toMutableList()) + segs.drop(1)
-            }
-            if (part.gapBefore || out.isEmpty()) out += segs
-            else {
-                out.last() += segs.first()
-                if (segs.size > 1) out += segs.drop(1)
-            }
-        }
-        return out.map { it.toList() }.filter { it.isNotEmpty() }
+    fun restore(files: List<ByteArray>, name: String, travel: TravelMode, at: Long): RunningRoute {
+        require(files.isNotEmpty()) { "Import annulé : aucune partie lue. Rien n’est assemblé." }
+        val segments = readFiles(files)
+            ?: throw IllegalArgumentException(
+                "Parties manquantes, en double, étrangères ou illisibles : rien n’est assemblé.",
+            )
+        return plannedRoute(segments, name, travel, at)
+            ?: throw IllegalArgumentException("Pas de tracé reçu : aucune géométrie n’est inventée.")
     }
 
-    private data class Chunk(val points: List<GeoPoint>, val overlapsPrevious: Boolean, val gapBefore: Boolean)
+    /** Parcours prévu reconstruit. Les trous restent des segments vides. Jamais une activité réalisée. */
+    fun plannedRoute(segments: List<List<GeoPoint>>, name: String, travel: TravelMode, at: Long): RunningRoute? {
+        val usable = segments.filter { it.size >= 2 }
+        val origin = usable.firstOrNull()?.firstOrNull() ?: return null
+        val points = segments.flatten()
+        if (points.size < 2) return null
+        val distance = usable.sumOf { length(it) }
+        if (!distance.isFinite() || distance !in 1.0..1_000_000.0) return null
+        val elevations = usable.map { RouteMath.ascent(it) }
+        val holes = segments.count { it.size < 2 }
+        return RunningRoute(
+            id = UUID.randomUUID().toString(),
+            name = name.trim().take(160).ifBlank { "Parcours prévu" },
+            origin = origin,
+            points = points,
+            distanceM = distance,
+            requestedDistanceM = null,
+            durationEstimateSeconds = null,
+            ascentM = if (elevations.all { it != null }) elevations.sumOf { it!! } else null,
+            mode = RunMode.EASY,
+            source = "Fichier GPX importé",
+            computedAt = at,
+            notes = listOf(
+                "Distance mesurée sur les points du fichier. Accès, revêtement et continuité non vérifiés.",
+                "$holes segment(s) sans géométrie conservé(s), sans raccord ajouté. Les horodatages ne deviennent pas une activité réalisée.",
+            ),
+            segments = segments,
+            imported = true,
+            closed = false,
+            travel = travel,
+        )
+    }
 
-    /** Un segment d'entrée n'est jamais collé au précédent. Au-delà de 20 000 points, recouvrement d'un point. */
-    private fun split(segments: List<List<GeoPoint>>): List<Chunk> {
-        val out = mutableListOf<Chunk>()
+    private class Poly(val points: List<GeoPoint>, val continues: Boolean)
+    private object Hole
+
+    private data class Opened(val index: Int, val count: Int, val lot: String, val suite: String, val geometry: List<List<GeoPoint>>)
+
+    private fun open(bytes: ByteArray): Opened? {
+        val xml = runCatching { bytes.decodeToString(throwOnInvalidSequence = true) }.getOrNull() ?: return null
+        val keywords = Regex("<keywords>([^<]*)</keywords>").find(xml)?.groupValues?.get(1) ?: return null
+        val header = Regex("""programme-sport-partie=(\d+)/(\d+);lot=([0-9a-f]{16});suite=([PHC](?:,[PHC])*)""").find(keywords) ?: return null
+        val index = header.groupValues[1].toIntOrNull() ?: return null
+        val count = header.groupValues[2].toIntOrNull() ?: return null
+        if (index !in 1..count || count > 10_000) return null
+        val geometry = runCatching { GpxImport.parse(bytes, 0).single().segments }.getOrNull() ?: return null
+        return Opened(index, count, header.groupValues[3], header.groupValues[4], geometry)
+    }
+
+    private fun plan(segments: List<List<GeoPoint>>): List<List<Any>> {
+        val files = mutableListOf<MutableList<Any>>()
+        var file = mutableListOf<Any>()
+        var used = 0
+        fun geometry(body: List<Any>) = body.filterIsInstance<Poly>()
+        fun flush() {
+            if (geometry(file).isEmpty()) return
+            files += file
+            file = mutableListOf()
+            used = 0
+        }
         for (seg in segments) {
-            if (seg.size < 2) continue
+            if (seg.size < 2) {
+                file += Hole
+                continue
+            }
             var index = 0
             var piece = 0
             while (index < seg.size) {
-                val room = if (piece == 0) MAX_POINTS else MAX_POINTS - 1
-                val take = minOf(room, seg.size - index)
-                if (take < 1) break
-                val start = if (piece == 0) index else index - 1
+                val continues = piece > 0
+                var capacity = MAX_POINTS - used
+                var maxNew = if (continues) capacity - 1 else capacity
+                if (maxNew < 1) {
+                    flush()
+                    capacity = MAX_POINTS - used
+                    maxNew = if (continues) capacity - 1 else capacity
+                }
+                if (maxNew < 1) break
+                val take = minOf(maxNew, seg.size - index)
+                val start = if (continues) index - 1 else index
                 val slice = seg.subList(start, index + take).toList()
                 require(slice.size in 2..MAX_POINTS)
-                out += Chunk(
-                    points = slice,
-                    overlapsPrevious = piece > 0,
-                    gapBefore = piece == 0 && out.isNotEmpty(),
-                )
+                require(length(slice) >= 1.0) { "Tronçon trop court pour être relu sans inventer de points" }
+                file += Poly(slice, continues)
+                used += slice.size
                 index += take
                 piece++
             }
         }
-        return out
+        if (geometry(file).isNotEmpty()) files += file
+        else if (file.isNotEmpty() && files.isNotEmpty()) files.last().addAll(file)
+        return files
     }
 
-    private fun write(name: String, lot: String, index: Int, count: Int, chunk: Chunk): String {
+    private fun write(name: String, lot: String, index: Int, count: Int, body: List<Any>): String {
         fun decimal(value: Double) = BigDecimal.valueOf(value).toPlainString()
-        val points = chunk.points.joinToString("") { p ->
-            val ele = p.elevation?.let { "<ele>${decimal(it)}</ele>" } ?: ""
-            "<trkpt lat=\"${decimal(p.lat)}\" lon=\"${decimal(p.lon)}\">$ele</trkpt>"
+        val suite = body.joinToString(",") { atom ->
+            when (atom) {
+                is Hole -> "H"
+                is Poly -> if (atom.continues) "C" else "P"
+                else -> error("atome")
+            }
         }
-        val desc = "Parcours prévu, non réalisé. lot=$lot partie=$index/$count overlap=${if (chunk.overlapsPrevious) 1 else 0} gap=${if (chunk.gapBefore) 1 else 0}"
+        val keywords = "programme-sport-partie=$index/$count;lot=$lot;suite=$suite"
+        val tracks = body.filterIsInstance<Poly>().joinToString("") { poly ->
+            val points = poly.points.joinToString("") { p ->
+                val ele = p.elevation?.let { "<ele>${decimal(it)}</ele>" } ?: ""
+                "<trkpt lat=\"${decimal(p.lat)}\" lon=\"${decimal(p.lon)}\">$ele</trkpt>"
+            }
+            "<trkseg>$points</trkseg>"
+        }
+        val desc = "Parcours prévu, non réalisé. $keywords"
         return """<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Programme Sport" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>${xml(desc)}</desc></metadata><trk><name>${xml(name)}</name><trkseg>$points</trkseg></trk></gpx>"""
+<gpx version="1.1" creator="Programme Sport" xmlns="http://www.topografix.com/GPX/1/1"><metadata><keywords>${xml(keywords)}</keywords><desc>${xml(desc)}</desc></metadata><trk><name>${xml(name)}</name>$tracks</trk></gpx>"""
     }
 
     private fun xml(s: String): String {

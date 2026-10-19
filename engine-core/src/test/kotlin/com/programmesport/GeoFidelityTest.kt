@@ -37,6 +37,9 @@ class GeoFidelityTest {
         assertTrue(reading.duration.causes.contains(GeoCause.ARRIVAL_NOT_RELIABLE))
         assertEquals(false, reading.offlineMapReady)
         assertEquals(listOf(GeoCause.OFFLINE_MAP_ABSENT), reading.offlineCauses)
+        assertFalse(GeoFidelity.tilesRead(0, 4, outdated = false, integrityFailure = false))
+        assertFalse(GeoFidelity.tilesRead(4, 4, outdated = true, integrityFailure = false))
+        assertTrue(GeoFidelity.tilesRead(4, 4, outdated = false, integrityFailure = false))
         assertFalse(reading.guaranteedSafe)
     }
 

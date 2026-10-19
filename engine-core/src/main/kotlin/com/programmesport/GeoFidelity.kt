@@ -49,6 +49,13 @@ object GeoFidelity {
     }
 
     /**
+     * Vrai seulement si les pages demandées du paquet ont toutes été relues.
+     * Un manifest absent, périmé ou dont la lecture a échoué ne compte pas.
+     */
+    fun tilesRead(verifiedPages: Int, requiredPages: Int, outdated: Boolean, integrityFailure: Boolean): Boolean =
+        !integrityFailure && !outdated && requiredPages > 0 && verifiedPages == requiredPages
+
+    /**
      * @param tilesRead true seulement si les tuiles demandées ont été lues. Un tracé présent ne suffit pas.
      */
     fun route(route: RunningRoute, request: RouteRequest? = null, tilesRead: Boolean? = null): RouteReading {

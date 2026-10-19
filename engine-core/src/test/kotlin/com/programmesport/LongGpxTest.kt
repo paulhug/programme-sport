@@ -31,9 +31,22 @@ class LongGpxTest {
             assertTrue(imported.notes.any { it.contains("ne deviennent pas une activité réalisée") })
             assertFalse(part.bytes.toString(Charsets.UTF_8).contains("<time>"))
         }
-        assertNull(LongGpx.read(exchange.parts.dropLast(1)))
-        assertNull(LongGpx.read(listOf(exchange.parts[0].copy(lot = "ffffffffffffffff"), exchange.parts[1])))
-        assertNull(LongGpx.read(listOf(exchange.parts[0], exchange.parts[0].copy(index = 1))))
+        assertNull(LongGpx.readFiles(exchange.parts.dropLast(1).map { it.bytes }))
+        assertEquals(loop, LongGpx.read(listOf(exchange.parts[0].copy(lot = "ffffffffffffffff"), exchange.parts[1]))!!.single())
+        assertNull(LongGpx.readFiles(listOf(exchange.parts[0].bytes, exchange.parts[0].bytes)))
+        val foreign = exchange.parts[0].bytes.toString(Charsets.UTF_8)
+            .replace(exchange.parts[0].lot, "ffffffffffffffff").toByteArray()
+        assertNull(LongGpx.readFiles(listOf(foreign, exchange.parts[1].bytes)))
+        val closed = LongGpx.readFiles(exchange.parts.map { it.bytes })
+        assertEquals(loop, closed!!.single())
+        val restored = LongGpx.restore(exchange.parts.map { it.bytes }, "Boucle", TravelMode.RUN, 0)
+        assertEquals(loop, restored.segments.single())
+        assertTrue(restored.imported)
+        assertNull(restored.durationEstimateSeconds)
+        assertFalse(RouteMath.valid(restored))
+        val onePart = runCatching { LongGpx.restore(listOf(exchange.parts[0].bytes), "Boucle", TravelMode.RUN, 0) }
+        assertTrue(onePart.exceptionOrNull() is IllegalArgumentException)
+        assertTrue(onePart.exceptionOrNull()!!.message!!.contains("rien n’est assemblé"))
     }
 
     @Test fun oneFileOfTheLaboratoryPointCountIsRefusedByTheExistingReader() {
@@ -68,8 +81,8 @@ class LongGpxTest {
         val left = line(45.0, 6.0, 6)
         val right = line(45.2, 6.4, 6)
         val exchange = LongGpx.exchange(listOf(left, emptyList(), right))
-        assertEquals(2, exchange.rejoined?.size)
-        assertEquals(listOf(left, right), exchange.rejoined)
+        assertEquals(listOf(left, emptyList(), right), exchange.rejoined)
+        assertEquals(exchange.rejoined, LongGpx.readFiles(exchange.parts.map { it.bytes }))
         assertFalse(exchange.straightLinesAdded)
         assertTrue(exchange.noticesFr.any { it.contains("sans géométrie") })
         val jump = RouteMath.distance(left.last(), right.first())
@@ -102,6 +115,62 @@ class LongGpxTest {
         assertTrue(route.imported)
         assertNull(route.durationEstimateSeconds)
         assertTrue(route.notes.any { it.contains("ne deviennent pas une activité réalisée") })
+    }
+
+    @Test fun sixtyFourSegmentsKeepHolesInOrderAfterTheFilesAreClosed() {
+        val segments = (0 until 64).map { i ->
+            if (i % 8 == 3) emptyList() else line(44.0, 6.0 + i * 0.05, 8)
+        }
+        val exchange = LongGpx.exchange(segments)
+        assertEquals(segments, exchange.rejoined)
+        assertEquals(segments, LongGpx.readFiles(exchange.parts.map { it.bytes }))
+        assertFalse(exchange.straightLinesAdded)
+        val usable = segments.filter { it.size >= 2 }
+        assertEquals(usable.sumOf { it.size }, exchange.pointCount)
+        assertTrue(exchange.distanceM < 20_000.0)
+        assertTrue(exchange.noticesFr.any { it.contains("sans géométrie") })
+    }
+
+    @Test fun aCancelledExportIsNotDescribedAsComplete() {
+        val loop = circle(26_220, 210_000.0)
+        val session = LongGpx.session(LongGpx.exchange(listOf(loop)))
+        assertEquals(2, session.bytes.size)
+        assertFalse(session.complete)
+        assertTrue(session.noticeFr().contains("Rien n'est encore complet"))
+        val one = session.acknowledgeSaved()
+        assertFalse(one.complete)
+        assertTrue(one.noticeFr().contains("n'est pas terminé"))
+        val stopped = one.cancel()
+        assertFalse(stopped.complete)
+        assertTrue(stopped.noticeFr().contains("interrompu"))
+        assertTrue(stopped.noticeFr().contains("pas un export complet"))
+        val done = one.acknowledgeSaved()
+        assertTrue(done.complete)
+        assertTrue(done.noticeFr().contains("Aucune activité réalisée"))
+    }
+
+    @Test fun aShortValidRouteKeepsTheExistingSingleFileExport() {
+        val a = GeoPoint(45.0, 6.0)
+        val b = RouteMath.destination(a, 120.0, 20.0)
+        val route = RunningRoute(
+            "court", "Court", a, listOf(a, b), RouteMath.distance(a, b), null, null,
+            mode = RunMode.EASY, computedAt = 0, imported = true, travel = TravelMode.RUN,
+        )
+        assertTrue(RouteMath.valid(route))
+        assertFalse(LongGpx.needsParts(route))
+        val long = route.copy(points = circle(26_220, 210_000.0), segments = emptyList())
+        assertTrue(LongGpx.needsParts(long))
+        val holed = route.copy(segments = listOf(listOf(a, b), emptyList()))
+        assertTrue(LongGpx.needsParts(holed))
+        val ordinary = RouteMath.gpx(route)
+        assertFalse(LongGpx.isClosedPart(ordinary.toByteArray()))
+        val holedExchange = LongGpx.exchange(listOf(listOf(a, b), emptyList(), listOf(b, a)))
+        assertTrue(holedExchange.parts.all { LongGpx.isClosedPart(it.bytes) })
+        val back = LongGpx.restore(holedExchange.parts.map { it.bytes }, "Avec trou", TravelMode.WALK, 0)
+        assertEquals(listOf(listOf(a, b), emptyList(), listOf(b, a)), back.segments)
+        assertTrue(back.imported)
+        assertNull(back.durationEstimateSeconds)
+        assertFalse(RouteMath.valid(back))
     }
 
     private fun line(lat: Double, lon: Double, count: Int): List<GeoPoint> {
