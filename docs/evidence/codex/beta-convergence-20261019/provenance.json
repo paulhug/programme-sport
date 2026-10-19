@@ -411,8 +411,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt",
           "blob_source": "1ed9120a7e531de4171b5ddf945f76bc8414885a",
-          "blob_recu": "1ed9120a7e531de4171b5ddf945f76bc8414885a",
-          "adaptation": null
+          "blob_recu": "ff998ad2d9025e057e89dc0bf30b7caaa1702f55",
+          "adaptation": "Borne des exercices rétablie selon le diagnostic Oki 24f471a683729f266200845ad124c74df8d835f1 ; jours civils conservés."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/OutdoorCivilPresentationTest.kt",
