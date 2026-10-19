@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MountainRouteLimitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T15:49:00.637Z" hostname="cursor" time="0.088">
+  <properties/>
+  <testcase name="longTrekAndOtherModesDoNotInheritTheTrailRefusal" classname="com.programmesport.MountainRouteLimitTest" time="0.06"/>
+  <testcase name="montDauphinArchiveStaysTheOnlyGeometryAndIsNotACarriageRefusal" classname="com.programmesport.MountainRouteLimitTest" time="0.009"/>
+  <testcase name="anOverlongFootVariantIsNotDrawnInPlaceOfTheRoad" classname="com.programmesport.MountainRouteLimitTest" time="0.001"/>
+  <testcase name="archivedGuillestreCeillacShowsTheFootGeometryAndNotTheRoadAlone" classname="com.programmesport.MountainRouteLimitTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

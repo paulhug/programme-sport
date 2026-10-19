@@ -1,0 +1,8 @@
+com.programmesport.adaptive.SessionSwitchTypedHostTest tests=4 fail=0 err=0 ts=2026-10-19T15:31:33.594Z []
+com.programmesport.adaptive.BatteryRealHostJourneyTest tests=3 fail=1 err=0 ts=2026-10-19T15:31:17.598Z ['claudeComposerCreatesOnlyTheExplicitBatteryAndNoScore']
+com.programmesport.adaptive.SessionChangeGuardTest tests=15 fail=0 err=0 ts=2026-10-19T15:31:33.281Z []
+com.programmesport.adaptive.SportConvergenceJourneyTest tests=3 fail=1 err=0 ts=2026-10-19T15:31:34.203Z ['batteryUiReadsCanonicalCorrectionsAndNeverFillsTheMissingTrial']
+com.programmesport.adaptive.PlanningUndoReceiptJourneyTest tests=3 fail=0 err=0 ts=2026-10-19T15:31:30.248Z []
+com.programmesport.adaptive.BatteryCanonicalJourneyTest tests=6 fail=0 err=0 ts=2026-10-19T15:31:13.690Z []
+com.programmesport.adaptive.SessionSwitchTypedJourneyTest tests=2 fail=0 err=0 ts=2026-10-19T15:31:33.702Z []
+com.programmesport.adaptive.OutdoorNotificationServiceTest tests=6 fail=0 err=0 ts=2026-10-19T15:31:21.268Z []

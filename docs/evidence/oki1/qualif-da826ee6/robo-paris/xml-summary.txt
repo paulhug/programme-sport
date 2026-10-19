@@ -1,0 +1,2 @@
+com.programmesport.adaptive.OutdoorNotificationServiceTest tests=6 fail=0 err=0 skip=0 ts=2026-10-19T15:53:34.427Z FAIL=[]
+com.programmesport.adaptive.PlanningUndoReceiptJourneyTest tests=3 fail=0 err=0 skip=0 ts=2026-10-19T15:53:45.173Z FAIL=[]

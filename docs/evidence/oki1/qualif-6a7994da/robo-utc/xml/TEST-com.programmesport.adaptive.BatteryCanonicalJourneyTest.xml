@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BatteryCanonicalJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-19T15:31:13.690Z" hostname="cursor" time="3.9">
+  <properties/>
+  <testcase name="undoWithAStaleReceiptDoesNotEraseANewResult" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="2.946"/>
+  <testcase name="deletedMeasureCanBeRetakenWithoutResurrectingTheOldOne" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.084"/>
+  <testcase name="stoppingTheGroupDuringTheTestNeverDiscardsTheCanonicalMeasurement" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.129"/>
+  <testcase name="realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.203"/>
+  <testcase name="interruptedPreparationRestoresItsContextWithoutAScoreOrCompletedBattery" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.106"/>
+  <testcase name="aLegacyAttemptHasNoImplicitBatteryContext" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

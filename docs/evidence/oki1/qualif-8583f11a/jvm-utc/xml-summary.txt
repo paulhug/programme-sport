@@ -1,0 +1,8 @@
+com.programmesport.AssessmentBatteryTest tests=12 fail=0 err=0 skip=0 ts=2026-10-19T15:48:59.881Z FAIL=[]
+com.programmesport.AssessmentBatteryTypedCausesTest tests=10 fail=0 err=0 skip=0 ts=2026-10-19T15:49:00.120Z FAIL=[]
+com.programmesport.CoachPlannerCoherenceTest tests=8 fail=0 err=0 skip=0 ts=2026-10-19T15:49:00.240Z FAIL=[]
+com.programmesport.MountainRouteLimitTest tests=4 fail=0 err=0 skip=0 ts=2026-10-19T15:49:00.637Z FAIL=[]
+com.programmesport.RouteVariantSearchTest tests=6 fail=0 err=0 skip=0 ts=2026-10-19T15:49:00.726Z FAIL=[]
+com.programmesport.RouteVariantTransportTest tests=6 fail=0 err=0 skip=0 ts=2026-10-19T15:49:02.132Z FAIL=[]
+com.programmesport.SportPlannerGoalAttributionTest tests=4 fail=0 err=0 skip=0 ts=2026-10-19T15:49:00.744Z FAIL=[]
+com.programmesport.experience.programs.BatteryJournalBindingTest tests=5 fail=0 err=0 skip=0 ts=2026-10-19T15:49:01.372Z FAIL=[]

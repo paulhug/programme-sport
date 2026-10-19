@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionChangeGuardTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-19T15:50:35.552Z" hostname="cursor" time="0.226">
+  <properties/>
+  <testcase name="aRapidSecondStartWritesOnceAndAConsumedProposalCannotStartAgain" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.103"/>
+  <testcase name="consultingAcceptingOrRefusingWritesNothingUntilStartIsAsked" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.009"/>
+  <testcase name="aDemonstratedMachineLoadIsShownWithItsUnitAndConvention" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.018"/>
+  <testcase name="aRunPreviewShowsEachPrescribedPaceInMinutesPerKmAndKmPerHour" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.008"/>
+  <testcase name="anExpiredPainIsRecheckedAtTheStartInstantAndWritesNothing" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.01"/>
+  <testcase name="aRestrictionChangeAltersTheFingerprintImmediately" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <testcase name="aStartAMinuteLaterStillMatchesWhenTheFactsDidNotChange" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <testcase name="aResultForAnotherDemandIsRejected" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.014"/>
+  <testcase name="bodyweightStrengthPreviewNamesRealStepsLoadsAndBookends" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <testcase name="anAbsentDosePaceOrInstructionStaysNamedInsteadOfBeingFilledIn" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <testcase name="anOlderConsultationCannotReplaceTheDemandNowSelected" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <testcase name="aFailedWriteReleasesTheClaimAndARefusalWritesNothing" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.013"/>
+  <testcase name="closingOrChangingTheDemandDropsALateResultAndAnErrorCanBeRetried" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <testcase name="theVisiblePreviewMatchesTheAcceptedPlan" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.008"/>
+  <testcase name="aShorterHonestSessionNamesBothTheEstimateAndTheRequestedBudget" classname="com.programmesport.adaptive.SessionChangeGuardTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

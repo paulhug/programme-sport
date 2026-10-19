@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain :experience-2027:test --tests com.programmesport.experience.programs.BatteryJournalBindingTest

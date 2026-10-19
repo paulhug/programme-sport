@@ -1,0 +1,8 @@
+com.programmesport.experience.programs.BatteryJournalBindingTest tests=5 fail=1 err=0 ts=2026-10-19T15:29:08.649Z ['unfinishedAndDeletedScoresNeverBecomeZeroOrSuccess']
+com.programmesport.SportPlannerGoalAttributionTest tests=4 fail=0 err=0 ts=2026-10-19T15:29:07.927Z []
+com.programmesport.CoachPlannerCoherenceTest tests=8 fail=0 err=0 ts=2026-10-19T15:29:07.319Z []
+com.programmesport.MountainRouteLimitTest tests=4 fail=0 err=0 ts=2026-10-19T15:29:07.797Z []
+com.programmesport.AssessmentBatteryTypedCausesTest tests=10 fail=0 err=0 ts=2026-10-19T15:29:07.146Z []
+com.programmesport.RouteVariantSearchTest tests=6 fail=0 err=0 ts=2026-10-19T15:29:07.913Z []
+com.programmesport.AssessmentBatteryTest tests=12 fail=0 err=0 ts=2026-10-19T15:29:06.835Z []
+com.programmesport.RouteVariantTransportTest tests=6 fail=0 err=0 ts=2026-10-19T15:29:10.096Z []

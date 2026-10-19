@@ -1,0 +1,2 @@
+TEST-com.programmesport.adaptive.OutdoorNotificationServiceTest.xml tests=6 failures=0 errors=0 skipped=0 time=2026-10-19T15:36:39.574Z
+TEST-com.programmesport.adaptive.PlanningUndoReceiptJourneyTest.xml tests=3 failures=0 errors=0 skipped=0 time=2026-10-19T15:36:50.287Z

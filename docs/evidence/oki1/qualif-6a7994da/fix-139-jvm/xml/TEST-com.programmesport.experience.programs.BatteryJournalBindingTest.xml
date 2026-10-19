@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.programs.BatteryJournalBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-19T15:40:31.125Z" hostname="cursor" time="0.235">
+  <properties/>
+  <testcase name="unfinishedAndDeletedScoresNeverBecomeZeroOrSuccess" classname="com.programmesport.experience.programs.BatteryJournalBindingTest" time="0.162"/>
+  <testcase name="canonicalCorrectionIsReadOnceAndDoesNotFillTheOtherTrial" classname="com.programmesport.experience.programs.BatteryJournalBindingTest" time="0.042"/>
+  <testcase name="theMirrorRoundTripPreservesOrderRestTargetsAndStatus" classname="com.programmesport.experience.programs.BatteryJournalBindingTest" time="0.009"/>
+  <testcase name="typedCauseControlsTheActionIndependentlyOfItsDiagnosticSentence" classname="com.programmesport.experience.programs.BatteryJournalBindingTest" time="0.01"/>
+  <testcase name="targetsDoNotCrashOnOverflowOrInventAValue" classname="com.programmesport.experience.programs.BatteryJournalBindingTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

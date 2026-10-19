@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BatteryRealHostJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T15:57:52.195Z" hostname="cursor" time="7.374">
+  <properties/>
+  <testcase name="typedMissingMarkerOpensTheExistingAssessmentWithoutStartingATest" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="5.111"/>
+  <testcase name="claudeComposerCreatesOnlyTheExplicitBatteryAndNoScore" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.751"/>
+  <testcase name="interruptionAndUndoKeepTheOnlyRealResultAndTheMissingTrial" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.501"/>
+  <testcase name="realProgrammesCardKeepsTheChosenBatteryAndReturnsToProgrammes" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.58"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

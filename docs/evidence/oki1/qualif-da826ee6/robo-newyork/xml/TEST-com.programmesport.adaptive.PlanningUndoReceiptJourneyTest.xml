@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-19T15:54:55.590Z" hostname="cursor" time="6.5">
+  <properties/>
+  <testcase name="undoOfAnAddEndsTheSameIdentityAndUndoDisappearsWhenTheJournalChangedElsewhere" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="4.406"/>
+  <testcase name="endingACourseOffersNoUndoAndKeepsItsReceipt" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="0.489"/>
+  <testcase name="addEditMoveCancelRestoreThenUndoKeepReceiptsAndWriteOnceEach" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="1.6"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
