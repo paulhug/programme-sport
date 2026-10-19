@@ -1,9 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -83,10 +86,18 @@ private fun Tinted(title: String, tag: String, color: androidx.compose.ui.graphi
     }
 }
 
+/**
+ * Où mène « Lire le geste pas à pas » (CV-GUIDES-2) : les étapes écrites de la fiche. Fourni par la page qui monte la fiche ;
+ * `null` ailleurs, et le bouton ne s'affiche pas.
+ */
+internal val LocalSheetSteps = staticCompositionLocalOf<BringIntoViewRequester?> { null }
+
 @Composable
 private fun Steps(overline: String, title: String, steps: List<String>, tag: String) {
     if (steps.isEmpty()) return
-    Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val anchor = LocalSheetSteps.current?.takeIf { tag == "exercise-sheet-steps" }
+    Column(Modifier.fillMaxWidth().then(anchor?.let { Modifier.bringIntoViewRequester(it) } ?: Modifier).testTag(tag),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline(overline)
         Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         steps.forEachIndexed { i, text ->

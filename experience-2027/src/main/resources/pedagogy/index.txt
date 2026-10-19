@@ -1,6 +1,7 @@
 # Fiches essentielles 2027 (PEDAGOGY-2027), dans l'ordre de la méthode : prescrits, puis sorties réelles du moteur.
 walk
 run
+swim_freestyle
 ankle
 breathing
 dead_bug

@@ -61,17 +61,29 @@ class VisualComponentsTest {
             compose.runOnIdle { id = key }
             val kind = ExerciseIllustration2027.kind(key)
             val pictured = kind == IllustrationKind.AUTHORED || kind == IllustrationKind.LEGACY
+            // CV-GUIDES-2 : sans démonstration, un bloc compact — ni image, ni étapes illustrées, ni légende ; les étapes
+            // écrites restent dans la fiche.
+            if (!pictured) {
+                compose.onNodeWithTag("exercise-sketch-withdrawn").assertTextEquals(ExerciseIllustration2027.ABSENT_FR)
+                compose.onAllNodesWithTag("exercise-sketch").assertCountEquals(0)
+                compose.onAllNodesWithTag("sketch-phase-0").assertCountEquals(0)
+                compose.onAllNodesWithTag("sketch-caption").assertCountEquals(0)
+                continue
+            }
             for ((index, frame) in sketch.sequence.withIndex()) {
                 compose.onNodeWithTag("sketch-phase-$index").performScrollTo().performClick()
                 compose
                     .onNodeWithTag("sketch-caption")
                     .assertTextContains(frame.text, substring = true)
-                if (!pictured) {
-                    compose.onNodeWithTag("exercise-sketch-withdrawn").assertExists()
-                    continue
-                }
+                // Toutes les figures affichées (fondu compris) sont prêtes : aucune préparation ne court quand on change
+                // d'exercice (les exercices sans démonstration, désormais sans clics, s'enchaînent sans délai).
                 if (kind == IllustrationKind.AUTHORED) compose.waitUntil(15_000) {
-                    compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithTag("exercise-sketch").fetchSemanticsNodes().let { nodes ->
+                        nodes.isNotEmpty() && nodes.all { n ->
+                            n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { null }
+                                ?.any { d -> "rédigée en angles articulaires" in d } == true
+                        }
+                    }
                 }
                 val file = File("build/screenshots/croquis-$key-${index+1}.png")
                 file.parentFile!!.mkdirs()

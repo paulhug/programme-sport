@@ -14,6 +14,12 @@ class PedagogyTest {
     /** Guides complets (`exercise-visual-2027`, `Guides.IDS`) — module non dépendant, liste recopiée et vérifiée par son propre test. */
     private val full = setOf("bench", "deadlift", "pullup", "pushup", "back_squat")
     private val guides = EssentialGuides.IDS.map { requireNotNull(EssentialGuides.of(it)) { it } }
+    /**
+     * Fiches rédigées pour un exercice que le moteur prescrit (pack 1.7.0 de Work) mais que le pack de cette branche ne
+     * contient pas encore : le crawl en piscine (CV-GUIDES-7). Tolérées seulement tant qu'elles sont absentes du pack ;
+     * présentes, elles passent par toutes les gardes ci-dessous.
+     */
+    private val aheadOfThePack = setOf("swim_freestyle")
 
     private fun texts(g: EssentialGuide) = listOf(g.purposeFr, g.breathingFr, g.feelFr, g.stopFr, g.easierFr, g.harderFr) + listOfNotNull(g.tempoFr) +
         g.setup + g.execution + g.keyPoints + g.errors.flatMap { listOf(it.errorFr, it.fixFr) }
@@ -23,7 +29,7 @@ class PedagogyTest {
         assertEquals("pas de doublon", EssentialGuides.IDS.size, EssentialGuides.IDS.toSet().size)
         guides.forEach { g ->
             val id = g.exerciseId
-            assertTrue("$id dans le catalogue", id in catalogue)
+            assertTrue("$id dans le catalogue", id in catalogue || id in aheadOfThePack)
             assertFalse("$id a déjà un guide complet", id in full)
             assertEquals(1, g.schema)
             assertEquals(EssentialGuides.PROVENANCE, g.provenance)
@@ -33,7 +39,7 @@ class PedagogyTest {
             assertTrue("$id erreurs", g.errors.size in 2..4)
             texts(g).forEach { t -> assertTrue("$id : « $t »", t.isNotBlank() && t.length <= 260 && t.trim() == t) }
             g.errors.forEach { assertTrue("$id : une correction n'est pas l'erreur répétée", it.errorFr != it.fixFr) }
-            assertTrue("$id : respiration propre au geste, pas la phrase générique du catalogue", g.breathingFr != catalogue.getValue(id).technique.breathing)
+            catalogue[id]?.let { assertTrue("$id : respiration propre au geste, pas la phrase générique du catalogue", g.breathingFr != it.technique.breathing) }
         }
         // L'index dit exactement les fichiers présents (quand les sources sont lisibles depuis le banc).
         File("experience-2027/src/main/resources/pedagogy").takeIf { it.isDirectory }?.let { dir ->
@@ -57,7 +63,8 @@ class PedagogyTest {
         assertEquals("prescrits sans fiche : ${coverage.prescribedOnCatalogue.map { it.exercise.id }}", emptyList<String>(), coverage.prescribedOnCatalogue.map { it.exercise.id })
         assertEquals(201, coverage.entries.size)
         assertEquals(5, coverage.count(PedagogyTier.FULL))
-        assertEquals(EssentialGuides.IDS.size, coverage.count(PedagogyTier.ESSENTIAL))
+        val inPack = EssentialGuides.IDS.count { it in catalogue }
+        assertEquals(inPack, coverage.count(PedagogyTier.ESSENTIAL))
         // Ordre de la méthode : un exercice prescrit passe avant un exercice complexe et chargé non prescrit.
         val firstUnprescribed = coverage.entries.indexOfFirst { !it.prescribed }
         assertTrue(coverage.entries.take(firstUnprescribed).all { it.prescribed })
@@ -67,13 +74,13 @@ class PedagogyTest {
         assertEquals(next.sortedByDescending { it.priority }.map { it.exercise.id }, next.map { it.exercise.id })
         // Couverture atteinte au lot 8 : chaque exercice du catalogue a au moins une fiche essentielle ; elle ne recule pas.
         assertTrue("fiches essentielles : ${EssentialGuides.IDS.size}", EssentialGuides.IDS.size >= 196)
-        assertTrue(coverage.summaryFr.startsWith("5 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
+        assertTrue(coverage.summaryFr.startsWith("5 guides complets · $inPack fiches essentielles"))
     }
 
     @Test fun aSheetNeverDropsTheCatalogueCoachingCaution() {
         val asked = pack.exercises.filter { ExerciseSheets.catalogueAsksCoaching(it) }
         assertTrue("le catalogue demande un apprentissage accompagné pour des gestes techniques", asked.size >= 50)
-        guides.filter { ExerciseSheets.catalogueAsksCoaching(catalogue.getValue(it.exerciseId)) }.forEach {
+        guides.filter { g -> catalogue[g.exerciseId]?.let { ExerciseSheets.catalogueAsksCoaching(it) } == true }.forEach {
             assertTrue("${it.exerciseId} : la fiche garde l'apprentissage accompagné du catalogue", it.coached)
         }
         // Au niveau du catalogue aussi, la prudence est dite en tête de fiche, jamais seulement dans « plus difficile ».

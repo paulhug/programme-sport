@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.AnatomyV2
-import com.programmesport.visual.ExerciseMotions
 import com.programmesport.visual.ExerciseVisual2027
 import com.programmesport.visual.GuideThumbnails
 import java.util.concurrent.ConcurrentHashMap
@@ -64,6 +63,7 @@ internal object GuideThumbnailCache {
             if (dark) AnatomyTheme.DARK else AnatomyTheme.LIGHT)) { "Aucun guide pour $exerciseId" }
         val choice = GuideThumbnails.CHOICES.getValue(exerciseId)
         GuideThumb(NativeDrawOps.compile(listOf(scene.ops), listOf(0f to 0f), scene.viewBox), scene.background.value.toInt(),
-            "${ExerciseMotions.of(exerciseId)?.nameFr ?: exerciseId}, ${choice.phaseFr.lowercase()}")
+            // CV-GUIDES-3 : la forme unique des vignettes, avec le nom du catalogue (celui de la fiche).
+            requireNotNull(ExerciseIllustration2027.thumbnailFr(ExerciseNamesFr.of(exerciseId), IllustrationKind.GUIDE, choice.phaseFr)))
     }
 }

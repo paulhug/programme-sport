@@ -54,8 +54,32 @@ internal object ExerciseIllustration2027 {
     /** La 3D (prototype) d'un guide ne se montre que si la revue a admis ce guide : un guide retiré l'est aussi en 3D. */
     fun shows3D(exerciseId: String) = kind(exerciseId) == IllustrationKind.GUIDE
 
-    /** Pourquoi rien n'est montré, en une phrase pour la fiche (jamais une caution). */
-    const val WITHDRAWN_FR = "Démonstration retirée : l'illustration de ce mouvement ne le montrait pas fidèlement. Les consignes écrites restent la référence."
+    /*
+     * CV-GUIDES-2 : un exercice sans démonstration (NONE, quelle qu'en soit la cause : retirée par la revue, jamais
+     * dessinée comme le crawl, planche absente) dit une seule phrase, la même partout. La raison du registre
+     * (`reasonFr`) reste au diagnostic : elle n'est jamais affichée.
+     */
+    const val ABSENT_FR = "Pas de démonstration dessinée pour cet exercice."
+    const val ABSENT_NEXT_FR = "Suivez « Le geste, pas à pas » ci-dessous : c’est la référence."
+    const val READ_STEPS_FR = "Lire le geste pas à pas"
+
+    /**
+     * CV-GUIDES-3 : une seule forme TalkBack pour une vignette, « <nom>, <étape montrée> » — guide : sa phase retenue ;
+     * figure rédigée : « geste » ; ancienne planche : « départ ». Sans figure (NONE), la vignette est décorative : `null`.
+     * La phrase d'honnêteté (« relue visuellement… ») reste sur la figure de la fiche, jamais sur la vignette.
+     */
+    fun thumbnailFr(nameFr: String, kind: IllustrationKind, guidePhaseFr: String? = null): String? = when (kind) {
+        IllustrationKind.GUIDE -> "$nameFr, ${guidePhaseFr?.lowercase() ?: "geste"}"
+        IllustrationKind.AUTHORED -> "$nameFr, geste"
+        IllustrationKind.LEGACY -> "$nameFr, départ"
+        IllustrationKind.NONE -> null
+    }
+}
+
+/** Nom d'un exercice pour la voix d'une vignette, lu une fois dans le catalogue ; jamais son identifiant. */
+internal object ExerciseNamesFr {
+    private val names: Map<String, String> by lazy { runCatching { com.programmesport.ContentPack.load().exercises.associate { it.id to it.fr } }.getOrDefault(emptyMap()) }
+    fun of(exerciseId: String): String = names[exerciseId] ?: "Exercice"
 }
 
 private object AuthoredFigureCache {
@@ -74,9 +98,12 @@ private object AuthoredFigureCache {
     }
 }
 
-/** La figure rédigée d'une étape de la fiche (ou sa vignette), préparée hors du fil principal. */
+/**
+ * La figure rédigée d'une étape de la fiche (ou sa vignette), préparée hors du fil principal. [descriptionFr] remplace la
+ * description de la scène (vignette, CV-GUIDES-3) ; `null` : celle de la scène, avec sa phrase d'honnêteté (fiche).
+ */
 @Composable
-internal fun AuthoredFigure2027(exerciseId: String, nameFr: String, step: Int, thumbnail: Boolean, modifier: Modifier) {
+internal fun AuthoredFigure2027(exerciseId: String, nameFr: String, step: Int, thumbnail: Boolean, modifier: Modifier, descriptionFr: String? = null) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < .2f
     val key = AuthoredFigureCache.Key(exerciseId, dark, thumbnail, step, nameFr)
     val figure by produceState(AuthoredFigureCache.peek(key)?.let { Result.success(it) }, key) {
@@ -89,7 +116,7 @@ internal fun AuthoredFigure2027(exerciseId: String, nameFr: String, step: Int, t
     when (val r = figure) {
         null -> Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f)))
         else -> r.getOrNull()?.let { t ->
-            Canvas(modifier.clip(shape).background(Color(t.background)).semantics { contentDescription = t.descriptionFr }) {
+            Canvas(modifier.clip(shape).background(Color(t.background)).semantics { contentDescription = descriptionFr ?: t.descriptionFr }) {
                 drawIntoCanvas { t.ops.draw(it.nativeCanvas, size.width, size.height) }
             }
         } ?: Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f)))

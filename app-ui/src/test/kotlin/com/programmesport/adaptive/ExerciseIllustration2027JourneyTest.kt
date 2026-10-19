@@ -27,8 +27,9 @@ import org.robolectric.annotation.GraphicsMode
  * - une figure rédigée admise se dessine à chaque étape (fiche et vignette, clair et sombre) avec autant d'étapes que sa
  *   fiche, et se dit « relue visuellement, pas validée par un professionnel » ;
  * - une planche admise reste la planche ;
- * - un exercice sans démonstration fidèle ne montre aucune image : ses étapes écrites restent, la fiche le dit, la
- *   vignette est neutre.
+ * - un exercice sans démonstration fidèle ne montre aucune image : un bloc compact dit une seule phrase (CV-GUIDES-2), le
+ *   bouton mène aux étapes écrites, la raison du registre n'est jamais affichée, la vignette est neutre et décorative ;
+ * - une vignette n'a qu'une forme TalkBack, « <nom>, <étape montrée> » (CV-GUIDES-3).
  * Ces tests ne valident pas les images : la revue visuelle l'a fait (registre, planche de contrôle).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -70,10 +71,14 @@ class ExerciseIllustration2027JourneyTest {
                 Column { SketchCard(ExerciseSketches.getValue(id), id, name); ExerciseSketchPreview(id, Modifier.size(96.dp)) }
             }
         }
-        compose.waitUntil(15_000) { compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().size >= 2 }
+        compose.waitUntil(15_000) { compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         val said = compose.onAllNodes(hasContentDescription("rédigée en angles articulaires", substring = true)).fetchSemanticsNodes().first()
             .config[SemanticsProperties.ContentDescription].single()
         assertTrue(said, said.startsWith("$name, vue de profil.") && said.contains("pas validée par un professionnel"))
+        // CV-GUIDES-3 : la vignette dit « <nom>, geste » ; la phrase d'honnêteté reste sur la figure de la fiche seulement.
+        compose.waitUntil(15_000) { compose.onAllNodes(hasContentDescription("$name, geste")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasContentDescription("$name, geste")).assertContentDescriptionEquals("$name, geste")
+        compose.onAllNodes(hasContentDescription("$name, geste") and hasContentDescription("professionnel", substring = true)).assertCountEquals(0)
         compose.onNodeWithText("Vue de profil").assertExists()
         compose.onAllNodes(hasContentDescription("redessinée depuis la planche", substring = true)).assertCountEquals(0)
         ExerciseSketches.getValue(id).sequence.indices.forEach { i ->
@@ -104,7 +109,8 @@ class ExerciseIllustration2027JourneyTest {
         assertTrue("boutons côte à côte à 200 % sur 360 dp", enlarge.top >= animate.bottom)
     }
 
-    @Test fun aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps() {
+    /** CV-GUIDES-2 et 3 : sans démonstration, aucune image (L-CL-22) et un bloc compact ; la vignette est décorative. */
+    @Test fun aWithdrawnDemonstrationShowsNoImageButOneCompactBlock() {
         val id = idOf(IllustrationKind.NONE) ?: return
         compose.setContent {
             MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
@@ -112,13 +118,88 @@ class ExerciseIllustration2027JourneyTest {
             }
         }
         compose.waitForIdle()
+        // Non-affichage (inchangé) : ni image, ni animation, ni agrandissement.
         compose.onAllNodesWithTag("exercise-sketch").assertCountEquals(0)
-        compose.onNodeWithTag("exercise-sketch-withdrawn").assertTextContains("Démonstration retirée", substring = true)
-        compose.onNodeWithText("Les étapes du mouvement").assertExists()
+        compose.onAllNodesWithTag("sketch-animate").assertCountEquals(0)
+        compose.onAllNodesWithTag("sketch-enlarge").assertCountEquals(0)
         compose.onAllNodesWithText("Animer les positions").assertCountEquals(0)
-        compose.onNodeWithTag("sketch-phase-1").performClick()
-        compose.onNodeWithTag("sketch-caption").assertTextContains("2/", substring = true)
-        compose.onNodeWithTag("exercise-thumb-neutral").assertContentDescriptionEquals("Pas d’illustration validée pour cet exercice")
+        // Le bloc compact : une phrase, le renvoi aux étapes ; ni titre, ni puces, ni légende, ni barre.
+        compose.onNodeWithTag("exercise-sketch-withdrawn").assertTextEquals("Pas de démonstration dessinée pour cet exercice.")
+        compose.onNodeWithText("Suivez « Le geste, pas à pas » ci-dessous : c’est la référence.").assertExists()
+        compose.onAllNodesWithText("Les étapes du mouvement").assertCountEquals(0)
+        compose.onAllNodesWithTag("sketch-phase-0").assertCountEquals(0)
+        compose.onAllNodesWithTag("sketch-caption").assertCountEquals(0)
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(0)
+        // Ni l'ancienne phrase, ni la raison du registre (elle reste au diagnostic).
+        compose.onAllNodesWithText("Démonstration retirée", substring = true).assertCountEquals(0)
+        register.getValue(id).reasonFr.let { compose.onAllNodesWithText(it, substring = true).assertCountEquals(0) }
+        // Hors de la fiche, pas d'étapes vers où défiler : pas de bouton.
+        compose.onAllNodesWithTag("exercise-read-steps").assertCountEquals(0)
+        compose.onNodeWithTag("exercise-thumb-neutral").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+    }
+
+    /** CV-GUIDES-2 : dans la fiche, « Lire le geste pas à pas » amène aux étapes écrites ; le pied et le hors-ligne ne parlent pas d'illustrations. */
+    @Config(qualifiers = "fr-rFR-w411dp-h800dp")
+    @Test fun withoutDemonstrationTheButtonLeadsToTheWrittenSteps() {
+        val pack = ContentPack.load()
+        val e = pack.exercises.first { ExerciseIllustration2027.kind(it.id) == IllustrationKind.NONE }
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                ExerciseDetailScreen(e, "Catalogue", pack = pack, onBack = {})
+            }
+        }
+        compose.waitForIdle()
+        compose.onAllNodesWithText(ExerciseIllustration2027.ABSENT_FR).assertCountEquals(1)
+        compose.onAllNodesWithTag("exercise-sketch").assertCountEquals(0)
+        compose.onAllNodesWithTag("exercise-explorer").assertCountEquals(0)
+        compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
+        compose.onNodeWithTag("exercise-sheet-steps").assertIsNotDisplayed()
+        compose.onNodeWithTag("exercise-read-steps").assertTextEquals("Lire le geste pas à pas").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("exercise-sheet-steps").assertIsDisplayed()
+        compose.onNodeWithTag("exercise-footer").performScrollTo()
+            .assertTextEquals("Fiche ${e.version} · consignes Programme Sport. Adaptez l’amplitude à votre contrôle et à votre confort.")
+        compose.onAllNodesWithText("Les illustrations et consignes", substring = true).assertCountEquals(0)
+        if (e.technique.sources.isNotEmpty()) compose.onNodeWithText("Les consignes de cette fiche restent disponibles hors ligne.").assertExists()
+    }
+
+    /**
+     * Le crawl (pack 1.7.0 de Work, prescrit par `MultisportOnDemand`) n'a ni planche ni entrée de revue : même phrase que
+     * tout exercice sans démonstration, et sa fiche essentielle (CV-GUIDES-7). Le pack de cette branche ne l'ayant pas
+     * encore, on lui prête la forme d'un exercice d'endurance sous son identifiant.
+     */
+    @Test fun theCrawlSaysTheSamePhraseAndShowsItsEssentialSheet() {
+        val pack = ContentPack.load()
+        val crawl = pack.exercises.first { it.id == "rower" }.copy(id = "swim_freestyle", fr = "Crawl en piscine")
+        assertTrue("swim_freestyle" !in ExerciseSketches)
+        assertEquals(IllustrationKind.NONE, ExerciseIllustration2027.kind(crawl.id))
+        assertTrue(!ExerciseIllustration2027.shows3D(crawl.id))
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                ExerciseDetailScreen(crawl, "Catalogue", pack = pack, onBack = {})
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("exercise-sketch-withdrawn").assertTextEquals(ExerciseIllustration2027.ABSENT_FR)
+        compose.onAllNodesWithText("snapshot", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("admise", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithTag("exercise-sketch").assertCountEquals(0)
+        compose.onNodeWithTag("exercise-sheet-tier").performScrollTo().assertTextContains("Fiche essentielle 2027", ignoreCase = true)
+        // L'étape d'apprentissage (« S'installer ») reprend aussi la première consigne : on vise celle de la fiche.
+        compose.onNode(hasText("Nagez dans une piscine surveillée", substring = true) and hasAnyAncestor(hasTestTag("exercise-sheet")))
+            .performScrollTo().assertIsDisplayed()
+    }
+
+    /** CV-GUIDES-3 : une seule forme, « <nom>, <étape montrée> » ; sans figure, rien. */
+    @Test fun aThumbnailHasOneSpokenForm() {
+        assertEquals("Squat, geste", ExerciseIllustration2027.thumbnailFr("Squat", IllustrationKind.AUTHORED))
+        assertEquals("Squat, départ", ExerciseIllustration2027.thumbnailFr("Squat", IllustrationKind.LEGACY))
+        assertEquals("Squat, bas du mouvement", ExerciseIllustration2027.thumbnailFr("Squat", IllustrationKind.GUIDE, "Bas du mouvement"))
+        assertEquals(null, ExerciseIllustration2027.thumbnailFr("Squat", IllustrationKind.NONE))
+        val guide = register.entries.firstOrNull { it.value.show == IllustrationShow.GUIDE && ExerciseIllustration2027.kind(it.key) == IllustrationKind.GUIDE }?.key ?: return
+        val name = ContentPack.load().exercises.first { it.id == guide }.fr
+        val said = GuideThumbnailCache.get(guide, dark = false).descriptionFr
+        assertTrue(said, said.startsWith("$name, ") && !said.contains("professionnel"))
     }
 
     @Test fun anAdmittedOriginalDrawingStaysTheOriginalDrawing() {
