@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -66,10 +67,17 @@ internal fun HealthChannelCard2027(scene: ChannelScene, onAction: (ChannelAction
                     Text(s.labelFr)
                 }
             }
+            // Grands caractères : le libellé passe au-dessus de sa valeur, aucun mot n'est coupé.
+            val stacked = LocalDensity.current.fontScale >= 1.3f
             scene.facts.forEach { f ->
-                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("$tag-fact-${f.key}"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val m = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("$tag-fact-${f.key}")
+                val value = @Composable { w: Modifier -> Text(f.valueFr, style = MaterialTheme.typography.bodyMedium, color = if (f.alert) c.error else c.onSurface, modifier = w) }
+                if (stacked) Column(m) {
+                    Text(f.labelFr, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                    value(Modifier)
+                } else Row(m, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(f.labelFr, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant, modifier = Modifier.weight(.42f))
-                    Text(f.valueFr, style = MaterialTheme.typography.bodyMedium, color = if (f.alert) c.error else c.onSurface, modifier = Modifier.weight(.58f))
+                    value(Modifier.weight(.58f))
                 }
             }
             if (scene.spans.isNotEmpty() || scene.notesFr.isNotEmpty()) {
@@ -80,11 +88,12 @@ internal fun HealthChannelCard2027(scene: ChannelScene, onAction: (ChannelAction
             }
             if (open) {
                 scene.spans.forEachIndexed { i, s ->
-                    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("$tag-span-$i"), verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(spanKindFr(s.kind), style = MaterialTheme.typography.labelMedium,
-                            color = if (s.kind == SpanKind.FAILED) c.error else c.onSurfaceVariant, modifier = Modifier.widthIn(min = 72.dp))
-                        Text(s.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    val m = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("$tag-span-$i")
+                    val kind = @Composable { Text(spanKindFr(s.kind), style = MaterialTheme.typography.labelMedium,
+                        color = if (s.kind == SpanKind.FAILED) c.error else c.onSurfaceVariant, modifier = if (stacked) Modifier else Modifier.widthIn(min = 72.dp)) }
+                    if (stacked) Column(m) { kind(); Text(s.textFr, style = MaterialTheme.typography.bodyMedium) }
+                    else Row(m, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        kind(); Text(s.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     }
                 }
                 scene.notesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }

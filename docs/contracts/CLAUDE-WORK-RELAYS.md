@@ -410,6 +410,16 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   temps de lecture par échelle, pincer/double toucher, TalkBack.
 - **Ne pas figer** : seuils d'échelle (62 jours, 36 mois, 120 colonnes), textes.
 
+### CW-HEALTH-010 — Santé v2 côté Experience (L-CL-28, 2026-10-19)
+
+Destinataire : Codex (intégration #112), Work pour la validation Galaxy. Contrat :
+[HEALTH-V2-EXPERIENCE-L-CL-28](HEALTH-V2-EXPERIENCE-L-CL-28.md). Branche `claude/bold-bardeen-dq1fup`, issue de
+`086d0ff3`. Demandes de capacité (aucune décision Experience déléguée) : (1) la correspondance métrique → types ou
+familles de la sélection d'un canal, sans laquelle `HistoryInputs.coverage` reste vide ; (2) un retour distinct de
+`streamingProjectionStamp` pour « plafond dépassé » et « archive modifiée » ; (3) une action hôte « lire les périodes
+restantes » si elle est voulue ; (4) l'accès Samsung relu pour la carte ; (5) 360 dp, police 200 %, TalkBack et retour
+sur Galaxy avec les deux canaux réels. Statut : **ouvert**.
+
 ### CW-PROGRAMS-001 — Programmes 2027
 
 - **Besoin** : compiler `Programs2027.kt`, `Programs2027Host.kt` et le point d'entrée de `SportApp` ;

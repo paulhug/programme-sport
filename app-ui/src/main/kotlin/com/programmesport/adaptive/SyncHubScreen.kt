@@ -127,6 +127,11 @@ fun SyncHubScreen(
                 }
             })
         GroupDivider()
+        // L-CL-28 : chaque canal d'archive avec ses propres dates, lu dans l'archive locale (sans IPC fournisseur).
+        HealthChannelsOverviewHost(listOfNotNull(
+            com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT.takeIf { onOpenSamsungHealth != null },
+            com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT.takeIf { onOpenHealthArchive != null },
+        ), onOpen = { c -> if (c == com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT) onOpenSamsungHealth?.invoke() else onOpenHealthArchive?.invoke() })
         onOpenSamsungHealth?.let { WideButton("Samsung Health direct", onClick = it) }
         onOpenHealthArchive?.let { WideButton("Health Connect · archive multi-sources", onClick = it) }
         HealthDataCoverageEntry({ coverage = true })

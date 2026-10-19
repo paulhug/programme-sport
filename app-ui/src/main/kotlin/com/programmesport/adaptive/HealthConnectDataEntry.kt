@@ -79,6 +79,10 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
     var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
+    // L-CL-28 : l'état du canal (lecture, conservation, périodes) dès l'ouverture, d'après le registre v2 et les imports réels.
+    var channelScene by remember { mutableStateOf<com.programmesport.experience.health.ChannelScene?>(null) }
+    var historyState by remember { mutableStateOf<com.programmesport.experience.health.HistoryAccess2027?>(null) }
+    var lastErrorCode by remember { mutableStateOf<String?>(null) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
     var imports by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
     var inspectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -107,11 +111,40 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     suspend fun historyAccess(zone: ZoneId): Pair<Boolean, LocalDate?>? = try {
         val granted=androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in
             client.value.permissionController.getGrantedPermissions()
+        historyState=when {
+            granted -> com.programmesport.experience.health.HistoryAccess2027.GRANTED
+            client.value.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)==HealthConnectFeatures.FEATURE_STATUS_AVAILABLE ->
+                com.programmesport.experience.health.HistoryAccess2027.REQUESTABLE
+            else -> com.programmesport.experience.health.HistoryAccess2027.UNSUPPORTED
+        }
         if(granted) true to null else false to com.programmesport.experience.health.HealthSync.historyPermissionFloor(Instant.now(), zone)
     } catch(c: CancellationException) { throw c }
     catch(t: Throwable) {
         if(com.programmesport.ScreenFailures.fatal(t))throw t
+        historyState=com.programmesport.experience.health.HistoryAccess2027.UNKNOWN
         null
+    }
+    /** L-CL-28 : l'accès du canal, d'après les autorisations accordées pour la sélection ; null : non vérifiable. */
+    suspend fun channelAccess(): com.programmesport.experience.health.ChannelAccess = try {
+        val granted=client.value.permissionController.getGrantedPermissions()
+        val saved=withContext(Dispatchers.IO) { data?.setting("hc_auto_choice") }?.let { runCatching { Json.decodeFromString(HealthConnectImportChoice.serializer(), it) }.getOrNull() }
+        val wanted=saved?.types.orEmpty().map(AndroidHealthConnectArchiveTransport::permission).toSet()
+        when {
+            wanted.isNotEmpty() && !granted.containsAll(wanted) -> com.programmesport.experience.health.ChannelAccess.REVOKED
+            AndroidHealthConnectArchiveTransport.types.keys.none { AndroidHealthConnectArchiveTransport.permission(it) in granted } -> com.programmesport.experience.health.ChannelAccess.NEVER_GRANTED
+            else -> com.programmesport.experience.health.ChannelAccess.GRANTED
+        }
+    } catch(c: CancellationException) { throw c }
+    catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;com.programmesport.experience.health.ChannelAccess.UNKNOWN }
+    /** L-CL-28 : relit l'état du canal, sans écrire le registre ni toucher l'import en attente. */
+    suspend fun refreshChannel() {
+        if(browseOnly) { channelScene=null;return }
+        val d=data ?: return
+        channelScene=try {
+            com.programmesport.experience.health.HealthChannels.scene(d.channelFacts(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,
+                channelAccess(),readingNow=job!=null,history=historyState,lastErrorCode=lastErrorCode))
+        } catch(c: CancellationException) { throw c }
+        catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;null }
     }
     suspend fun showBackfill(launch: Boolean, phase: com.programmesport.experience.health.BackfillPhase = com.programmesport.experience.health.BackfillPhase.RECENT): HealthBackfillSlice? {
         // Archive-only navigation must stay local and must not initialise provider IPC.
@@ -138,6 +171,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         backfillFailures=slice.plan.cursor.failures.filter { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= LocalDate.now(zone).minusDays(2) }
         backfillPhrase=slice.plan.phraseFr
         backfillFrom=slice.from?.toString()
+        refreshChannel()
         return slice
     }
     suspend fun refresh() {
@@ -159,11 +193,12 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         actionFailure=false
         completionStatus=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
-            try { block() }
+            try { block();lastErrorCode=null }
             catch(c: CancellationException) { completionStatus="Lecture en pause ; reprise chiffrée conservée.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
                 actionFailure=true
+                lastErrorCode=t.message?.takeIf { it.matches(Regex("[A-Z_]{1,80}")) } ?: "HEALTH_ACTION_FAILED"
                 completionStatus=when(t.message) {
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation absente, retirée ou famille non disponible. Ajustez la sélection ; les données existantes restent conservées."
                     "HEALTH_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, activez l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
@@ -176,6 +211,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                 withContext(NonCancellable) { refreshPending() }
                 completionStatus?.let { status=it };completionStatus=null
                 job=null
+                withContext(NonCancellable) { refreshChannel() }
             }
         };job=task;task.start()
     }
@@ -288,8 +324,29 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             onSources?.let { Secondary("Gérer les sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
-        backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
-        backfillFailures.lastOrNull()?.let { failed ->
+        channelScene?.let { scene -> HealthChannelCard2027(scene, enabled=!busy, onAction={ a -> when(a) {
+            com.programmesport.experience.health.ChannelAction.READ_RECENT -> action { launchAutomatic(true) }
+            com.programmesport.experience.health.ChannelAction.READ_NEXT -> action { launchAutomatic(true,historyOnly=true) }
+            com.programmesport.experience.health.ChannelAction.RETRY_PERIOD -> backfillFailures.lastOrNull()?.let { failed -> action {
+                val store=requireNotNull(data)
+                val encoded=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
+                val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
+                store.retryBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,"${saved.zone}|${saved.types.sorted().joinToString(",")}",failed.from,failed.untilExclusive)
+                launchAutomatic(true,historyOnly=true)
+            } }
+            com.programmesport.experience.health.ChannelAction.STOP_AT -> backfillFailures.lastOrNull()?.let { failed -> action {
+                val store=requireNotNull(data)
+                val encoded=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
+                val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
+                withContext(Dispatchers.IO) { store.setting("hc_auto_choice",saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString()) }
+                refresh()
+            } }
+            // Geste explicite : une lecture automatique ne demande jamais l'historique.
+            com.programmesport.experience.health.ChannelAction.ALLOW_HISTORY -> permissions.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY))
+            else -> form=true
+        } }, modifier=Modifier.testTag("hc-channel")) }
+        if(channelScene==null)backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
+        if(channelScene==null)backfillFailures.lastOrNull()?.let { failed ->
             TextButton(enabled=!busy,onClick={ action {
                 val store=requireNotNull(data)
                 val encoded=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
@@ -376,7 +433,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         }
         if(autoEnabled) {
             Text("Synchronisation automatique à l’ouverture de cet écran, une fenêtre d’au plus 28 jours à la fois. Les jours plus anciens attendent la confirmation de la fenêtre précédente. Sans l’historique ancien, la lecture s’arrête à la limite Health Connect.",style=MaterialTheme.typography.bodySmall)
-            if(backfillFrom!=null) TextButton(
+            if(backfillFrom!=null && channelScene==null) TextButton(
                 enabled=!busy && pendingState?.item==null && pendingIssue==null,
                 onClick={action { launchAutomatic(true) }},
             ) { Text("Lire la fenêtre de rattrapage") }

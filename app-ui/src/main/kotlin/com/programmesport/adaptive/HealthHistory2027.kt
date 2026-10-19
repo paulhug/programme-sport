@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.programmesport.experience.health.Crumb
+import com.programmesport.experience.health.GapKind
 import com.programmesport.experience.health.HistoryResolution
 import com.programmesport.experience.health.HistoryScene
 import java.time.LocalDate
@@ -125,7 +126,10 @@ internal fun HealthHistory2027(
                     }
                 }
             }
-            Text(scene.legendFr + if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "",
+            Text(scene.legendFr + (if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "") +
+                (if (scene.columns.any { it.gap == GapKind.UNREAD }) " Contour pointillé : pas encore relu, ni zéro ni absence." else "") +
+                (if (scene.columns.any { it.gap == GapKind.COVERED_EMPTY }) " Trait plein en bas : relu, aucune mesure." else "") +
+                (if (scene.columns.any { it.gap == GapKind.NOT_AUTHORIZED }) " Pointillé fin : non lisible sans l'autorisation d'historique." else ""),
                 style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-legend"))
         }
         scene.coverageFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-coverage")) }
@@ -180,6 +184,12 @@ private fun HistoryChart(scene: HistoryScene, focus: Int?, onFocus: (Int?) -> Un
                     val bw = ((x1 - x0) * .6f).coerceIn(2f, 26.dp.toPx())
                     if (focus == i) drawRoundRect(colors.primary.copy(alpha = .10f), Offset(x0, 0f), Size(x1 - x0, h), CornerRadius(8f, 8f))
                     when {
+                        // L-CL-28 : pas encore relu (contour pointillé, toute la hauteur) ≠ relu sans mesure (trait plein) ≠ inconnu.
+                        c.count == 0L && c.gap == GapKind.UNREAD -> drawRoundRect(colors.outline.copy(alpha = .8f), Offset(cx - bw / 2, 2f), Size(bw, h - 4f),
+                            CornerRadius(bw / 2, bw / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f))))
+                        c.count == 0L && c.gap == GapKind.NOT_AUTHORIZED -> drawRoundRect(colors.outlineVariant, Offset(cx - bw / 2, 2f), Size(bw, h - 4f),
+                            CornerRadius(bw / 2, bw / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 6f))))
+                        c.count == 0L && c.gap == GapKind.COVERED_EMPTY -> drawLine(colors.onSurfaceVariant, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 2.5f)
                         c.count == 0L -> drawLine(colors.outline, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 2f,
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
                         c.low != null && c.high != null -> {
