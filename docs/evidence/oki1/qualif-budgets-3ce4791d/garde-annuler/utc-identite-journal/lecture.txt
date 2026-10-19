@@ -1,0 +1,1 @@
+Cette exécution compare Entry.id (révision du journal) à Activity.id. Elle n'atteint pas la garde d'écran. L'observation est corrigée avant les campagnes utc/ et paris/.

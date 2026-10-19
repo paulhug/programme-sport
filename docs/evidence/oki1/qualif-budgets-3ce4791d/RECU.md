@@ -19,6 +19,10 @@ Vérifications de `origin/codex/beta-convergence-20261019`, toujours ce SHA :
 | 2026-10-19T13:00:53+00:00 et 2026-10-19T13:01:18+00:00 | Avant et après les tests `TZ=UTC` |
 | 2026-10-19T15:04:39+02:00 et 2026-10-19T15:05:06+02:00 | Avant et après les tests `TZ=Europe/Paris` |
 | 2026-10-19T15:07:07+02:00 | Après les deux campagnes, avant ce reçu |
+| 2026-10-19T13:15:55+00:00 et 2026-10-19T13:17:31+00:00 | Avant et après la première exécution de la garde (`TZ=UTC`, observation d'identité corrigée ensuite) |
+| 2026-10-19T13:23:41+00:00 et 2026-10-19T13:24:36+00:00 | Avant et après la contre-épreuve qualifiante `TZ=UTC` |
+| 2026-10-19T15:25:40+02:00 et 2026-10-19T15:25:58+02:00 | Avant et après la contre-épreuve qualifiante `TZ=Europe/Paris` |
+| 2026-10-19T15:27:57+02:00 | Après les deux exécutions qualifiantes, avant l'ajout de cette contre-épreuve |
 
 Le HEAD local de chaque campagne est le même SHA (`sha-before` / `sha-after`).
 
@@ -107,7 +111,7 @@ Lues dans le code de `3ce4791d`, puis confrontées aux tests exécutés.
 | Refus de stockage sans reçu de succès | Couverte, verte. `sqliteInsertFailureRollsBack…`, `storageFailureHasAnError…`, `WeeklyBudgetPersistenceContractTest` (6). |
 | Deux écritures concurrentes sur la même révision : un seul gagnant | Couverte, verte. `twoIndependentRepositoriesUsingTheSameRevisionHaveOnlyOneWinner`. |
 | Annulation qui restaure la carte précédente, durablement | Couverte, verte. Parcours `budget-undo` (deuxième révision, minutes redeviennent null, aucune entrée `activity`). Dépôt : `undoRestoresDurably…`. |
-| Annulation refusée si la révision a bougé (retour A→B→A ou autre réglage) | Couverte, verte, au dépôt (`undoRestoresDurably…`). L'écran n'affiche « Annuler » que si la révision des réglages affichée est encore celle du reçu (`SportPlanningScreen.kt` lignes 163-166). Aucun test d'interface ne déplace cette révision pendant que le bouton est visible. Cette garde d'écran précise n'est pas couverte. |
+| Annulation refusée si la révision a bougé (retour A→B→A ou autre réglage) | Couverte, verte, au dépôt (`undoRestoresDurably…`). La garde d'écran est couverte, verte : `WeeklyBudgetUndoGuardJourneyTest.concurrentSettingsRevisionWithdrawsUndoAndKeepsThatWrite`. Voir la section 9. |
 | Sauvegarde puis restauration du journal, y compris un réglage ancien sans `weeklyMinutes` | Couverte, verte. `WeeklyBudgetsPersistenceTest.legacySettingsSurviveReopenRestoreAndRejectedWrites` : réouverture, `restore` du `Backup`, rejets 9 min / jour 8 / 181 min, journal inchangé. `recordingAndClearing…` restaure la carte `1, 2, 3, 4, 7` après `reset`. `WeeklyBudgetsHostTest.oldSettingsWithoutTheFieldRereadExactlyIncludingRewrite` relit le JSON ancien. |
 | Fichier chiffré (`EncryptedBackup*`) | Non couverte par cette campagne. Aucun fichier de chiffrement n'est dans le diff. Le déchiffrement, s'il aboutit à `Repository.restore`, repasse par `Journal.validate`, qui exige désormais `WeeklyBudgets.issues` vide. Cette validation de journal est couverte. Le tour chiffré du mot de passe ne l'est pas ici. |
 | Fuseau, minuit, changement d'heure, clé du jour civil | Couverte, verte, avec un fuseau explicite `Europe/Paris` dans les tests : `WeeklyBudgetsHostTest.civilDayNearMidnightUsesParisOnBothDstTransitions`, `WeeklyBudgetsBindingTest.bindingUsesTheCivilDayNearMidnight…`, les 12 méthodes de `SportPlannerWeeklyBudgetsTest` (dont le jour civil et les deux transitions), `WeeklyBudgetsTest.contradictionUsesTheExactInstant…`, `PlanningDstBoundaryTest` (6). Résultat identique sous `TZ=UTC` et `TZ=Europe/Paris`. |
@@ -116,7 +120,7 @@ Lues dans le code de `3ce4791d`, puis confrontées aux tests exécutés.
 
 `recordWeeklyBudget`, `clearWeeklyBudgetDay` et `clearWeeklyBudgets` sont un second chemin : une révision `settings` par appel accepté (`writeWeeklyBudgets`). L'écran de confirmation n'emprunte pas ce chemin. `WeeklyBudgetsPersistenceTest` l'exerce et le restaure.
 
-Aucun test de contre-épreuve n'a été ajouté.
+La contre-épreuve de la garde d'écran est ajoutée sur cette branche de reçu. Elle est décrite en section 9. Aucune modification de production.
 
 ## 7. Échec
 
@@ -131,3 +135,23 @@ Le fichier n'est pas dans le diff `086d0ff3..3ce4791d`. Classement : hérité, e
 ## 8. Hors de cette campagne
 
 Campagne complète de `086d0ff3` non recommencée. #123 et #124 non rejouées. Anatomie de `swim_freestyle` et correctif de durée Outdoor non touchés. Pas d'instrumenté, pas d'APK, pas de Release, pas de clé, pas de secret, pas de dépendance, pas de CI.
+
+## 9. Contre-épreuve — garde d'écran « Annuler »
+
+Attente lue, pas inventée. `docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-HOTE-RECEPTION.md` : le bouton d'annulation ne restaure les anciens budgets que si la révision issue du reçu est encore courante. `docs/evidence/codex/beta-convergence-20261019/17-BUDGETS-HEBDOMADAIRES.md` : l'Undo remplace seulement la révision attendue ; une modification concurrente le rend inapplicable. `SportPlanningScreen.kt` lignes 163-166 : « Annuler » (`budget-undo`) n'est composé que si la tête `settings` / `preferences` affichée a le même identifiant que `saved.after.revision` et que la carte affichée est celle du reçu.
+
+Test : `WeeklyBudgetUndoGuardJourneyTest.concurrentSettingsRevisionWithdrawsUndoAndKeepsThatWrite`, fichier `app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetUndoGuardJourneyTest.kt`. Robolectric, voisin `WeeklyBudgetHostJourneyTest`. Scénario : confirmation d'un mardi à 45 minutes, « Annuler » visible, puis `Repository.replaceWeeklyBudgets` vers jeudi 60 minutes. Le test exige que `budget-undo` disparaisse une fois que la tête affichée est la révision concurrente, que les minutes durables restent `4 → 60`, que le journal `settings` n'ait gagné que cette écriture, et que l'activité `synthetic-run` (entité et charge utile, puis `sportSnapshot.input.activities`) soit inchangée.
+
+Commande, filtres attachés à `:app-ui:testDebugUnitTest` :
+
+```
+gradle --dependency-verification=strict --no-daemon --console=plain :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WeeklyBudgetUndoGuardJourneyTest --tests com.programmesport.adaptive.WeeklyBudgetHostJourneyTest
+```
+
+| Campagne | Fenêtre | Code | Garde | Voisin |
+| --- | --- | --- | --- | --- |
+| `garde-annuler/utc-identite-journal`, `TZ=UTC` | 2026-10-19T13:15:55+00:00 → 2026-10-19T13:17:31+00:00 | 1 (`BUILD FAILED in 1m 35s`) | 1 test, 1 échec, XML `2026-10-19T13:17:30.279Z` | 4 tests, 0 échec, XML `2026-10-19T13:17:23.188Z` |
+| `garde-annuler/utc`, `TZ=UTC` | 2026-10-19T13:23:41+00:00 → 2026-10-19T13:24:36+00:00 | 0 (`BUILD SUCCESSFUL in 54s`) | 1 test, 0 échec, XML `2026-10-19T13:24:35.291Z` | 4 tests, 0 échec, XML `2026-10-19T13:24:28.823Z` |
+| `garde-annuler/paris`, `TZ=Europe/Paris` | 2026-10-19T15:25:40+02:00 → 2026-10-19T15:25:58+02:00 | 0 (`BUILD SUCCESSFUL in 17s`) | 1 test, 0 échec, XML `2026-10-19T13:25:57.635Z` | 4 tests, 0 échec, XML `2026-10-19T13:25:50.719Z` |
+
+La première exécution s'arrête avant la garde : elle compare `Entry.id` (révision UUID `6f217340-9c99-4605-90dc-17205fc09574`) à `Activity.id` (`synthetic-run`). Classement : défaut du test, pas de l'écran. L'observation lit ensuite `Entry.entity`. Les dossiers `utc/` et `paris/` de la campagne précédente ne sont pas réécrits. Les deux exécutions qualifiantes sont vertes. La garantie d'écran est couverte, verte. Aucune PR de correctif de production.

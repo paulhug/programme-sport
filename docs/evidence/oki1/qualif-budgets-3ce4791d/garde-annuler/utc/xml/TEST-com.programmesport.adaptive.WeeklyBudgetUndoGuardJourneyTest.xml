@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetUndoGuardJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T13:24:35.291Z" hostname="cursor" time="0.536">
+  <properties/>
+  <testcase name="concurrentSettingsRevisionWithdrawsUndoAndKeepsThatWrite" classname="com.programmesport.adaptive.WeeklyBudgetUndoGuardJourneyTest" time="0.534"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
