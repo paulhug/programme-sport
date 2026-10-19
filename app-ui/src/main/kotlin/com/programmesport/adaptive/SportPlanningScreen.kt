@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import com.programmesport.WeeklyBudgets as DomainWeeklyBudgets
 import com.programmesport.experience.planning.WeeklyBudgets as BudgetWords
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.programmesport.*

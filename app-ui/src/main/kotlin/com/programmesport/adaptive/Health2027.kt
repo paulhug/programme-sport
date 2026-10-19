@@ -114,6 +114,17 @@ internal fun Health2027(
     var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
     var openFailed by remember { mutableStateOf(false) }
     var refresh by rememberSaveable { mutableIntStateOf(0) }
+    val openingChannels by produceState<HealthOpeningFacts?>(null, data, refresh) {
+        value = null
+        val store = data
+        if (store != null) try { value = withContext(Dispatchers.IO) { healthOpeningFacts(store) } }
+        catch (c: kotlinx.coroutines.CancellationException) { throw c }
+        catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t }
+    }
+    val actualSyncFacts = syncFacts?.let { facts -> openingChannels?.let {
+        facts.copy(openingSync = it.channels, samsungDirectActive = it.samsungDirectActive)
+    } ?: facts }
+
     var notice by remember { mutableStateOf<String?>(null) }
 
     // L'horloge avance à la minute, seulement au premier plan : « il y a 5 min » et la journée en cours restent vrais,
@@ -238,7 +249,7 @@ internal fun Health2027(
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
         assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = ::history,
-        training = training, mobility = openMobility, syncFacts = syncFacts, review = review)
+        training = training, mobility = openMobility, syncFacts = actualSyncFacts, review = review)
 
     // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
     // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
@@ -634,7 +645,7 @@ private fun SanteHome(env: SanteEnv) {
         // Synchronisation réelle : la carte dit l'état, elle ne confirme rien. Un aperçu ouvre la vérification.
         env.syncFacts?.let { facts ->
             val sync = HealthSync.scene(facts)
-            if (settled.isEmpty()) HealthSyncGlance2027(sync.glance, {
+            if (settled.isEmpty() && sync.glance.onHome) HealthSyncGlance2027(sync.glance, {
                 if (sync.stage == SyncStage.AWAITING_YOU) env.review() else env.sources()
             }, compact = sync.glance.tone in setOf(SyncTone.OK, SyncTone.BUSY, SyncTone.OFF))
         }

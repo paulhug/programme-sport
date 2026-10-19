@@ -1261,15 +1261,17 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène Claude réconciliée non livrée ; préserver les consentements du registre v2 et corriger les promesses UX.",
+      "blocage_ou_prochaine_action": "Scène Sync/Glance L-CL-28 reçue, garantie distinguant aperçu et sélection autorisée à l’ouverture ; données des deux choix relues sans IPC ni écriture. Tests du nouveau SHA à recevoir.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt"
       ],
       "tests_de_reception": [
         "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
       ]
     },
     {
@@ -1309,13 +1311,15 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Fraîcheur/canal Samsung : faits disponibles mais scène réconciliée et raccord à vérifier.",
+      "blocage_ou_prochaine_action": "Faits de canaux réels dans le store ouvert et scène Claude de fraîcheur/visibilité reçus. Connexion HC non imposée aux observations Samsung ; qualification du nouvel arbre et SDK privé encore requise.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt"
       ],
       "tests_de_reception": [
-        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
+        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
       ]
     },
     {

@@ -8,8 +8,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
           "blob_source": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6",
-          "blob_recu": "fd83b76e7a5f881d5ffae873c24f411af6ac5ed4",
-          "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé. ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33.",
+          "blob_recu": "0137e60111ed0ac09be6151ef109f7d8cef34b5b",
+          "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé. ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33.",
           "blob_avant_budgets": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6"
         },
         {
@@ -177,8 +177,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "badf36f7c12878215bd9d90abd2441a17958dce9",
-          "blob_recu": "8a9483478afaeaab4a7a8448ef33266872ce4dc8",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerChecks.kt",
@@ -1806,8 +1806,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
           "blob_source": null,
-          "blob_recu": "fd83b76e7a5f881d5ffae873c24f411af6ac5ed4",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "0137e60111ed0ac09be6151ef109f7d8cef34b5b",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
@@ -1854,8 +1854,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "15d3c5f8c76c2b4bd5a57b9397e7badf69f775fb",
-          "blob_recu": "8a9483478afaeaab4a7a8448ef33266872ce4dc8",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt",
@@ -2006,6 +2006,48 @@
           "blob_source": null,
           "blob_recu": "b6d6d543b78449ae23c1fa6c6b0e53e9215de96b",
           "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
+        }
+      ]
+    },
+    {
+      "lot": "L-CL-28 synchronisation réconciliée et faits du store réel",
+      "sha_source": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+          "blob_source": null,
+          "blob_recu": "5882ef3dadcb149d5058cc27224743940375014c",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt",
+          "blob_source": null,
+          "blob_recu": "ae13840f844f34b5657c96b5c1da6fc4970645c1",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
+          "blob_source": null,
+          "blob_recu": "0137e60111ed0ac09be6151ef109f7d8cef34b5b",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
+          "blob_source": null,
+          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt",
+          "blob_source": null,
+          "blob_recu": "470c0d21ce9203d7c336d79b31eabe46e5b79c89",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt",
+          "blob_source": null,
+          "blob_recu": "3612f5cf1ecd631a70d9ccaae9b4d92e0acc90ea",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
         }
       ]
     }
