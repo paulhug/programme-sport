@@ -385,6 +385,17 @@ internal fun OutdoorOuting2027(
     guidance: GuidanceLine? = null,
     /** « Revenir au départ » hors tracé, quand le moteur le recommande et que l'hôte sait le lancer. */
     returnToStart: (() -> Unit)? = null,
+    /**
+     * L'enregistrement de la sortie (CV-OUTDOOR-2) : sa ligne d'état sous le titre (`OutingRecording.line`) et la barre
+     * fixe de ses commandes, hors du défilement. Null : la sortie n'est pas enregistrée, la page le dit et propose
+     * [onRecord]. Signatures fusionnées : `recordingControls` de Work devient [onCommand] ; `guidance` et
+     * `returnToStart` (D3) restent.
+     */
+    recording: OutingRecordingLine? = null,
+    /** Pause, reprise, fin : l'hôte appelle le service d'enregistrement, après la question de confirmation affichée ici. */
+    onCommand: ((OutingCommand2027) -> Unit)? = null,
+    /** « Enregistrer » quand la sortie n'est pas enregistrée ; ouvre la feuille « Commencer la sortie » (CV-OUTDOOR-1). */
+    onRecord: (() -> Unit)? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
@@ -396,6 +407,7 @@ internal fun OutdoorOuting2027(
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Overline(scene.titleFr)
+                    recording?.let { OutingRecordingLine2027(it, Modifier.padding(vertical = 4.dp)) }
                     if (off != null) OffRouteBanner(off, returnToStart)
                     else {
                         guidance?.let { g -> g.nextFr?.let { NextManeuver(it, g.toNextFr) } }
@@ -438,13 +450,52 @@ internal fun OutdoorOuting2027(
                     }
                 }
                 scene.warnings.forEach { StatusRow(it) }
+                if (recording == null) {
+                    Text(OUTING_NOT_RECORDED_FR, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-not-recorded"))
+                    onRecord?.let { Button(it, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outing-record")) { Text("Enregistrer") } }
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text("Arrêter le suivi") }
+                    // Pendant un enregistrement, ne plus suivre le tracé ne termine pas la sortie : la barre fixe le fait.
+                    val stopFr = if (recording != null) "Ne plus suivre le tracé" else "Arrêter le suivi"
+                    if (recording != null) OutlinedButton(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(stopFr) }
+                    else Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(stopFr) }
                     OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text("Voir le parcours") }
                 }
+                if (recording != null) Text("L'enregistrement continue.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("outing-stop-note"))
                 Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase, it) } }
+    }
+}
+
+const val OUTING_NOT_RECORDED_FR = "Cette sortie n'est pas enregistrée."
+
+/**
+ * La barre fixe de l'enregistrement, toujours visible sous le panneau (CV-OUTDOOR-2) : en cours, « Pause » puis
+ * « Terminer » ; en pause ou interrompue, « Reprendre » puis « Terminer ». Reprendre et terminer passent par leur
+ * question (`OutingRecording.resumeConfirm`, `finishConfirm`) ; la pause est immédiate et réversible.
+ */
+@Composable
+internal fun OutingCommandBar2027(phase: OutdoorRecordingPhase2027, onCommand: (OutingCommand2027) -> Unit) {
+    val buttons = OutingRecording.commands(phase)
+    if (buttons.isEmpty()) return
+    var asking by remember { mutableStateOf<OutingCommand2027?>(null) }
+    Surface(tonalElevation = 6.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth().testTag("outing-commands")) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            buttons.forEach { b ->
+                val act = { if (b.command == OutingCommand2027.PAUSE) onCommand(b.command) else asking = b.command }
+                val m = Modifier.weight(1f).heightIn(min = 56.dp).testTag("outing-command-${b.command.name}")
+                if (b.primary) Button(act, m) { Text(b.labelFr) } else OutlinedButton(act, m) { Text(b.labelFr) }
+            }
+        }
+    }
+    asking?.let { c ->
+        val q = if (c == OutingCommand2027.RESUME) OutingRecording.resumeConfirm() else OutingRecording.finishConfirm()
+        AlertDialog(onDismissRequest = { asking = null }, title = { Text(q.titleFr) }, text = { Text(q.bodyFr) },
+            confirmButton = { TextButton({ asking = null; onCommand(c) }, Modifier.testTag("outing-command-confirm")) { Text(q.confirmFr) } },
+            dismissButton = { TextButton({ asking = null }, Modifier.testTag("outing-command-cancel")) { Text(q.cancelFr) } })
     }
 }
 

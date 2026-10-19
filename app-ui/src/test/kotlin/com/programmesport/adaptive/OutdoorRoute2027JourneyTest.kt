@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -248,5 +249,47 @@ class OutdoorRoute2027JourneyTest {
             progress = OutdoorRouteProgress(distanceToTraceM = 120.0, reason = OutdoorProgressReason.APPROXIMATE)))
         assertUnder("outdoor-live", "Position approximative")
         compose.onAllNodesWithText("Fait ", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun aRecordedOutingSaysSoKeepsItsCommandsFixedAndAsksBeforeFinishing() {
+        val zone = java.time.ZoneId.of("Europe/Paris"); val now = java.time.Instant.parse("2026-10-19T08:00:00Z").toEpochMilli()
+        var phase by androidx.compose.runtime.mutableStateOf(OutdoorRecordingPhase2027.RECORDING)
+        val commands = mutableListOf<OutingCommand2027>()
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                val line = OutingRecording.line(OutingRecordingInput2027(phase, measuredM = 2400.0, elapsedMs = 18 * 60_000L, lastMeasureUtcMillis = now), now, zone)
+                OutdoorOuting2027(OutdoorOuting.scene(reliable), onStop = { stops++ }, onShowRoute = {}, recording = line,
+                    onCommand = { commands += it; if (it == OutingCommand2027.PAUSE) phase = OutdoorRecordingPhase2027.PAUSED }) { m ->
+                    androidx.compose.foundation.layout.Box(m.testTag("demo-map"))
+                }
+            }
+        }
+        compose.onNodeWithTag("outing-commands").assertIsDisplayed()
+        compose.onNodeWithTag("outing-command-PAUSE").assertHeightIsAtLeast(56.dp).performClick()
+        assertEquals(listOf(OutingCommand2027.PAUSE), commands)
+        compose.onNodeWithTag("outing-command-RESUME").assertExists()
+        compose.onNodeWithTag("outing-command-FINISH").performClick()
+        compose.onNodeWithText("Terminer la sortie ?").assertExists()
+        assertEquals("rien n'est terminé avant la confirmation", 1, commands.size)
+        compose.onNodeWithTag("outing-command-cancel").performClick()
+        compose.onNodeWithTag("outing-stop").performScrollTo().assertTextEquals("Ne plus suivre le tracé")
+        compose.onNodeWithTag("outing-stop-note").assertTextEquals("L'enregistrement continue.")
+        compose.onNodeWithTag("outing-not-recorded").assertDoesNotExist()
+    }
+
+    @Test fun anUnrecordedOutingSaysItAndOffersToRecord() {
+        var records = 0
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                OutdoorOuting2027(OutdoorOuting.scene(reliable), onStop = { stops++ }, onShowRoute = {}, onRecord = { records++ }) { m ->
+                    androidx.compose.foundation.layout.Box(m.testTag("demo-map"))
+                }
+            }
+        }
+        compose.onNodeWithTag("outing-not-recorded").performScrollTo().assertTextEquals(OUTING_NOT_RECORDED_FR)
+        compose.onNodeWithTag("outing-record").performScrollTo().performClick()
+        assertEquals(1, records)
+        compose.onNodeWithTag("outing-commands").assertDoesNotExist()
+        compose.onNodeWithTag("outing-stop").performScrollTo().assertTextEquals("Arrêter le suivi")
     }
 }
