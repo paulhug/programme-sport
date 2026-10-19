@@ -1162,6 +1162,54 @@
           "adaptation": null
         }
       ]
+    },
+    {
+      "lot": "cycle19-129",
+      "sha_source": "4fd8b1c02f4af98c139fc242263b897f916be006",
+      "fichiers": [
+        {
+          "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt",
+          "blob_source": "f490595eeb9e665de977a5d9d023dfb911574128",
+          "blob_recu": "f490595eeb9e665de977a5d9d023dfb911574128",
+          "adaptation": null
+        },
+        {
+          "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/ExerciseAnatomyTest.kt",
+          "blob_source": "aba5887b9d8922ebf1041549f5bd26b7c73bbc8c",
+          "blob_recu": "aba5887b9d8922ebf1041549f5bd26b7c73bbc8c",
+          "adaptation": null
+        },
+        {
+          "path": "anatomy-v2/src/test/resources/anatomy-entries-except-swim-freestyle.txt",
+          "blob_source": "415c5d218ebf9dc5906f606c8ea3e5c87ba6f083",
+          "blob_recu": "415c5d218ebf9dc5906f606c8ea3e5c87ba6f083",
+          "adaptation": null
+        },
+        {
+          "path": "anatomy-v2/src/test/resources/catalogue-discrepancies-v2.txt",
+          "blob_source": "de8520e31393449a993be95599f4afaaf0a59719",
+          "blob_recu": "de8520e31393449a993be95599f4afaaf0a59719",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/ANATOMY-CATALOGUE-DISCREPANCIES.md",
+          "blob_source": "36703adde1c21403f219c8acb31947bf4582cb63",
+          "blob_recu": "6d3c92ed66b5747a17e41ae15c0dc1238454e810",
+          "adaptation": "Suppression d’une ligne blanche finale du rapport, aucun contenu ni écart modifié."
+        },
+        {
+          "path": "docs/evidence/grokmistral1/swim-freestyle-anatomy/README.md",
+          "blob_source": "f2ba7f8dae3a08872983032aed1288e4933be5db",
+          "blob_recu": "f2ba7f8dae3a08872983032aed1288e4933be5db",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/grokmistral1/swim-freestyle-anatomy/RELAIS-CODEX.md",
+          "blob_source": "2c92b52228dabe3ae75346ea2c7fa26906f6a9c8",
+          "blob_recu": "2c92b52228dabe3ae75346ea2c7fa26906f6a9c8",
+          "adaptation": null
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [

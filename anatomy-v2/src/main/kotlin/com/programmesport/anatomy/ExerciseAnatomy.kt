@@ -306,6 +306,7 @@ object ExerciseAnatomyCatalogV2 {
         e("burpee_bar", pt("FULL_BODY"), "quad gmax pecS tri", "gas dA ra", "ta", j = "hip kn an sh el wr ls"),
         e("handstand_walk", pt("GYMNASTICS"), "dA tri ser", "tU ra", "ff hand", j = "sh st el wr ha"),
         e("dead_hang", pt("GRIP"), "ff", "lat tm", "rc hand", j = "sh el wr ha"),
+        e("swim_freestyle", pt("CYCLICAL_CARDIO"), "pec lat", "dA dL dP bi tri rf bf", "ser rh tU inf ra ff fe", j = "sh st el wr ts ls hip kn"),
     )
 }
 

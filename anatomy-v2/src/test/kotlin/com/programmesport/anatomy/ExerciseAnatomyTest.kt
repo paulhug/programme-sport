@@ -1,6 +1,7 @@
 package com.programmesport.anatomy
 
 import com.programmesport.ContentPack
+import java.security.MessageDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -14,7 +15,61 @@ class ExerciseAnatomyTest {
     @Test
     fun `chaque exercice du catalogue de Work a son anatomie, et rien d autre`() {
         assertEquals(pack.exercises.map { it.id }.toSet(), anatomy.exercises.exerciseIds)
-        assertEquals(201, anatomy.exercises.exerciseIds.size)
+        // 201 entrées historiques + swim_freestyle. L'égalité des identifiants reste exacte :
+        // le contrôle n'est pas abaissé, il suit les 202 exercices du catalogue.
+        assertEquals(202, anatomy.exercises.exerciseIds.size)
+        assertTrue("swim_freestyle" in anatomy.exercises.exerciseIds)
+    }
+
+    @Test
+    fun `swim_freestyle est un cardio cyclique, roles et articulations nommes une seule fois`() {
+        val swim = checkNotNull(anatomy.exercises["swim_freestyle"])
+        assertEquals(MovementPattern.CYCLICAL_CARDIO, swim.pattern)
+        assertEquals(listOf("pectoralis_major", "latissimus_dorsi"), swim.withRole(MuscleRole.PRIMARY).map { muscle -> muscle.key })
+        assertEquals(
+            listOf("deltoid_anterior", "deltoid_lateral", "deltoid_posterior", "biceps_brachii", "triceps_brachii", "rectus_femoris", "biceps_femoris"),
+            swim.withRole(MuscleRole.SECONDARY).map { muscle -> muscle.key },
+        )
+        assertEquals(
+            listOf("serratus_anterior", "rhomboids", "trapezius_upper", "infraspinatus", "rectus_abdominis", "forearm_flexors", "forearm_extensors"),
+            swim.withRole(MuscleRole.STABILIZER).map { muscle -> muscle.key },
+        )
+        assertEquals(
+            setOf("shoulder", "scapulothoracic", "elbow", "wrist", "thoracic_spine", "lumbar_spine", "hip", "knee"),
+            swim.joints.map { joint -> joint.key }.toSet(),
+        )
+        val named = (swim.withRole(MuscleRole.PRIMARY) + swim.withRole(MuscleRole.SECONDARY) + swim.withRole(MuscleRole.STABILIZER)).map { muscle -> muscle.key }
+        assertEquals(named.distinct().size, named.size)
+        assertEquals(swim.muscles.size, named.size)
+        assertTrue(swim.muscles.keys.all { muscle -> taxonomy.contains(muscle) && muscle.kind == StructureKind.MUSCLE })
+        assertTrue(swim.joints.all { joint -> taxonomy.contains(joint) && joint.kind == StructureKind.JOINT })
+        assertEquals(MuscleRole.PRIMARY, swim.muscles[StructureId.muscle("latissimus_dorsi")])
+        assertEquals(MuscleRole.PRIMARY, swim.muscles[StructureId.muscle("pectoralis_major")])
+    }
+
+    @Test
+    fun `swim_freestyle laisse paraitre les zones legacy absentes sans corriger le catalogue`() {
+        val exercise = pack.exercises.single { it.id == "swim_freestyle" }
+        assertEquals(setOf("dos", "epaule"), exercise.zones.toSet())
+        val gaps = CatalogueDiscrepancies.compute(anatomy, pack).filter { it.exerciseId == "swim_freestyle" }
+        assertEquals(setOf("coude", "genou", "hanche", "poignet"), gaps.map { it.missingZone }.toSet())
+        assertEquals(
+            mapOf("coude" to listOf("elbow"), "genou" to listOf("knee"), "hanche" to listOf("hip"), "poignet" to listOf("wrist")),
+            gaps.associate { it.missingZone to it.joints.map { joint -> joint.key } },
+        )
+    }
+
+    @Test
+    fun `les 201 entrees anterieures a swim_freestyle restent identiques`() {
+        val lines = ExerciseAnatomyCatalogV2.entries
+            .filter { it.exerciseId != "swim_freestyle" }
+            .map { canonical(it) }
+            .sorted()
+        assertEquals(201, lines.size)
+        val expected = checkNotNull(javaClass.getResourceAsStream("/anatomy-entries-except-swim-freestyle.txt"))
+            .bufferedReader().readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+        assertEquals(expected, lines)
+        assertEquals("c521487f5d88767080fbe91058fa90fa9814e7a7991ce0892c8b5679c24fbd63", sha256(lines.joinToString("\n")))
     }
 
     @Test
@@ -105,4 +160,14 @@ class ExerciseAnatomyTest {
         assertEquals(1 + figure.shapes.size + paints.count { it.via != null } + figure.details.size, Regex("<path ").findAll(svg).count())
         assertTrue(!svg.contains("NaN"))
     }
+
+    private fun canonical(entry: ExerciseAnatomy): String {
+        fun role(role: MuscleRole) = entry.withRole(role).joinToString(",") { it.key }
+        val joints = entry.joints.map { it.key }.sorted().joinToString(",")
+        return listOf(entry.exerciseId, entry.pattern.name, role(MuscleRole.PRIMARY), role(MuscleRole.SECONDARY), role(MuscleRole.STABILIZER), joints)
+            .joinToString("|")
+    }
+
+    private fun sha256(text: String): String =
+        MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 }

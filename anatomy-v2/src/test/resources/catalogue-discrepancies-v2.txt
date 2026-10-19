@@ -64,6 +64,10 @@ split_jerk|coude|elbow
 squat_clean|coude|elbow
 squat_snatch|coude|elbow
 sumo_high_pull|coude|elbow
+swim_freestyle|coude|elbow
+swim_freestyle|genou|knee
+swim_freestyle|hanche|hip
+swim_freestyle|poignet|wrist
 thruster|coude|elbow
 toes_bar|coude|elbow
 turkish_getup|coude|elbow

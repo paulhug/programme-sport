@@ -7,9 +7,14 @@ def git(*args):return subprocess.check_output(['git',*args],cwd=r,text=True).str
 base='8eab4968ee14b1dfc4b4ce64618a8166c06fe003'
 code=git('rev-parse','HEAD')
 changed=git('diff','--name-only',base,code).splitlines()
+# Réception explicite #129 : chemins et blobs exacts, aucune ouverture générale du gel.
+anatomy_received={'anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt': 'f490595eeb9e665de977a5d9d023dfb911574128', 'anatomy-v2/src/test/kotlin/com/programmesport/anatomy/ExerciseAnatomyTest.kt': 'aba5887b9d8922ebf1041549f5bd26b7c73bbc8c', 'anatomy-v2/src/test/resources/anatomy-entries-except-swim-freestyle.txt': '415c5d218ebf9dc5906f606c8ea3e5c87ba6f083', 'anatomy-v2/src/test/resources/catalogue-discrepancies-v2.txt': 'de8520e31393449a993be95599f4afaaf0a59719'}
+for p,blob in anatomy_received.items():
+ if p in changed: assert git('hash-object',p)==blob,'Delta anatomique non reçu : '+p
 assert not git('ls-files','-u'),'Conflit non résolu'
 for p in changed:
- assert not p.startswith(('.github/','anatomy-v2/','editorial-2027/','content/src/')),p
+ assert not p.startswith(('.github/','editorial-2027/','content/src/')),p
+ if p.startswith('anatomy-v2/'): assert p in anatomy_received,p
  assert not p.endswith(('gradle.lockfile','build.gradle.kts','verification-metadata.xml','AndroidManifest.xml')),p
 for p in ['engine-core/src/main/kotlin/com/programmesport/RunTrainingZones.kt','engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt','engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt','data-local/src/androidTest/kotlin/com/programmesport/NativeSportJournalTest.kt','content/src/main/resources/base-fr.json','content/src/main/resources/base-fr.sha256']:
  assert git('rev-parse',base+':'+p)==git('hash-object',p),'Contrat protégé modifié : '+p
