@@ -5,8 +5,8 @@
 ## SHA
 
 - Base réelle : `3ce4791d5bb8a999155673e69408ddf7717029eb` (identique au HEAD annoncé).
-- SHA du contenu anatomique : renseigné après le commit de l’entrée.
-- HEAD final de la branche : renseigné après ce relais.
+- Commit du contenu (entrée, tests, écarts, provenance) : `bcd75ee155dee8ddc0c3a7f8e3f0274e26df887a`.
+- Le HEAD de la branche est le commit qui inscrit ce SHA. C’est celui de la PR brouillon.
 
 ## Recevoir
 
