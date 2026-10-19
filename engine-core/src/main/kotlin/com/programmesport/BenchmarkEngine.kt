@@ -4,19 +4,44 @@ import java.time.Clock
 
 /** CDC §9/43 internal protocols. Scores describe an observation, never today's capacity. */
 class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
-    fun reference(protocol: TestProtocol, input: Input): ExerciseExposure? {
-        val p = protocol.guided ?: return null
-        return ExerciseProgress.exposures(input.activities, p.exercise, now)
-            .filter { it.key == ExerciseLoad(Load(LoadKind.BODYWEIGHT), false) }
-            .lastOrNull()
-            ?.takeIf { e ->
-                now - e.at in 0 until 7L * 86400000 &&
-                    e.activityContext in setOf("normal", "calibration") &&
-                    e.sets.all { it.context in setOf("normal", "calibration") } &&
-                    WorkReference.issues(e, effortReference = 6.0).isEmpty() &&
-                    if (p.mode == BenchmarkMode.HOLD) e.sets.all { it.seconds != null }
-                    else e.sets.all { it.reps != null }
-            }
+    fun reference(protocol: TestProtocol, input: Input): ExerciseExposure? =
+        referenceIssues(protocol, input).retained
+
+    /** Pourquoi [reference] retient ou écarte le dernier passage au poids du corps. */
+    fun referenceIssues(protocol: TestProtocol, input: Input): MarkerReading {
+        val window = 7L * 86400000
+        val guided = protocol.guided ?: return MarkerReading(null, null, null, window, MarkerGap.NO_GUIDANCE, emptyList(), null, null)
+        val exposures = ExerciseProgress.exposures(input.activities, guided.exercise, now)
+        val bodyweight = exposures.filter { it.key == ExerciseLoad(Load(LoadKind.BODYWEIGHT), false) }
+        val examined = bodyweight.lastOrNull()
+        if (examined == null) {
+            val gap = if (exposures.isEmpty()) MarkerGap.NO_EXPOSURE else MarkerGap.NOT_BODYWEIGHT
+            return MarkerReading(null, null, null, window, gap, emptyList(), null, null)
+        }
+        val age = now - examined.at
+        val issues = WorkReference.codedIssues(examined, effortReference = 6.0)
+        val repsKnown = examined.sets.all { it.reps != null }
+        val secondsKnown = examined.sets.all { it.seconds != null }
+        val doseKnown = if (guided.mode == BenchmarkMode.HOLD) secondsKnown else repsKnown
+        val contextOk = examined.activityContext in setOf("normal", "calibration") &&
+            examined.sets.all { it.context in setOf("normal", "calibration") }
+        val gap = when {
+            age !in 0 until window -> MarkerGap.OUTSIDE_WINDOW
+            !contextOk -> MarkerGap.CONTEXT
+            issues.isNotEmpty() -> MarkerGap.WORK_REFERENCE
+            !doseKnown -> MarkerGap.DOSE_UNKNOWN
+            else -> null
+        }
+        return MarkerReading(
+            retained = if (gap == null) examined else null,
+            examined = examined,
+            ageMs = age,
+            windowMs = window,
+            gap = gap,
+            issues = issues,
+            repsKnown = repsKnown,
+            secondsKnown = secondsKnown,
+        )
     }
 
     fun suggestedDose(protocol: TestProtocol, input: Input): Int? {
@@ -31,27 +56,73 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
         input: Input,
         runs: List<BenchmarkRun>,
         ownId: String? = null,
-    ): List<String> {
-        val p = protocol.guided ?: return listOf("Ce protocole n’a pas encore de guidage dédié.")
-        val e = pack.exercises.find { it.id == p.exercise } ?: return listOf("Fiche absente.")
-        val errors = mutableListOf<String>()
-        val running = p.mode.isRun
-        if (input.live) errors += "Terminez la séance ou le test en cours."
-        if (
-            input.settings.availability[if (running) "run" else "strength"]?.let {
-                it != "active"
-            } == true
+    ): List<String> = causes(protocol, input, runs, ownId).map { it.engineText }.distinct()
+
+    fun causes(
+        protocol: TestProtocol,
+        input: Input,
+        runs: List<BenchmarkRun>,
+        ownId: String? = null,
+    ): List<BatteryCause> {
+        val p = protocol.guided ?: return listOf(
+            BatteryCause(BatteryCauseCode.NO_GUIDANCE, "Ce protocole n’a pas encore de guidage dédié.", BatteryCauseFacts(protocolId = protocol.id))
         )
-            errors += "La discipline est indisponible dans vos réglages."
+        val e = pack.exercises.find { it.id == p.exercise } ?: return listOf(
+            BatteryCause(BatteryCauseCode.EXERCISE_SHEET_MISSING, "Fiche absente.", BatteryCauseFacts(protocolId = protocol.id))
+        )
+        val causes = mutableListOf<BatteryCause>()
+        val running = p.mode.isRun
+        if (input.live) causes += BatteryCause(
+            BatteryCauseCode.SESSION_OPEN,
+            "Terminez la séance ou le test en cours.",
+            BatteryCauseFacts(protocolId = protocol.id, openSessionIds = input.sessions.filter { it.finished == null }.map { it.id }),
+        )
+        val discipline = if (running) "run" else "strength"
+        val availability = input.settings.availability[discipline]
+        if (availability?.let { it != "active" } == true)
+            causes += BatteryCause(
+                BatteryCauseCode.DISCIPLINE_PAUSED,
+                "La discipline est indisponible dans vos réglages.",
+                BatteryCauseFacts(protocolId = protocol.id, disciplineId = discipline, availability = availability),
+            )
         if (running) {
-            if (RunningBenchmark.reference(protocol, input, now) == null)
-                errors +=
-                    "Une course continue facile de moins de 28 jours, avec durée, distance et RPE connus, est nécessaire : au moins ${RunningBenchmark.minimumReferenceDistance(protocol).toInt()} mètres pour ce profil."
+            if (RunningBenchmark.reference(protocol, input, now) == null) {
+                val miss = RunningBenchmark.miss(protocol, input, now)
+                causes += BatteryCause(
+                    BatteryCauseCode.RUN_REFERENCE_MISSING,
+                    "Une course continue facile de moins de 28 jours, avec durée, distance et RPE connus, est nécessaire : au moins ${RunningBenchmark.minimumReferenceDistance(protocol).toInt()} mètres pour ce profil.",
+                    BatteryCauseFacts(
+                        protocolId = protocol.id,
+                        minimumDistanceM = miss?.minimumDistanceM ?: RunningBenchmark.minimumReferenceDistance(protocol),
+                        observedDistanceM = miss?.observedDistanceM,
+                        referenceAt = miss?.observedAt,
+                        referenceWindowMs = miss?.windowMs ?: 28L * 86400000,
+                        referenceAgeMs = miss?.ageMs,
+                        runReferenceKind = miss?.kind ?: RunReferenceKind.ABSENT,
+                    ),
+                )
+            }
             if (input.settings.easyPace == null)
-                errors += "Renseignez une allure facile actuelle dans vos préférences de course."
-        } else if (reference(protocol, input) == null)
-            errors +=
-                "Un repère facile complet de moins de 7 jours est nécessaire sur ce mouvement exact, avec technique et marge connues. Commencez par une prise de repères ou une séance facile."
+                causes += BatteryCause(
+                    BatteryCauseCode.EASY_PACE_MISSING,
+                    "Renseignez une allure facile actuelle dans vos préférences de course.",
+                    BatteryCauseFacts(protocolId = protocol.id),
+                )
+        } else if (reference(protocol, input) == null) {
+            val reading = referenceIssues(protocol, input)
+            causes += BatteryCause(
+                BatteryCauseCode.EASY_MARKER_MISSING,
+                "Un repère facile complet de moins de 7 jours est nécessaire sur ce mouvement exact, avec technique et marge connues. Commencez par une prise de repères ou une séance facile.",
+                BatteryCauseFacts(
+                    protocolId = protocol.id,
+                    markerGap = reading.gap,
+                    markerAt = reading.examined?.at,
+                    markerAgeMs = reading.ageMs,
+                    markerWindowMs = reading.windowMs,
+                    workIssues = reading.issues.map { it.code },
+                ),
+            )
+        }
         val safety =
             Step(
                 "test-safety",
@@ -64,32 +135,36 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
                 purpose = "Test",
                 hard = true,
             )
-        errors +=
-            Engine(pack, Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
-                .stepSafetyErrors(safety, input, calibration = true)
         val safetyEngine =
             Engine(pack, Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
+        causes += safetyEngine.stepSafetyCauses(safety, input, calibration = true)
         (if (running) listOf("run", "ankle", "hip90", "walk")
             else warmup(protocol, 1).mapNotNull { it.exercise })
             .distinct()
             .forEach { exercise ->
-                errors +=
-                    safetyEngine.stepSafetyErrors(
-                        safety.copy(exercise = exercise, block = Block.WARMUP, hard = false),
-                        input,
-                        calibration = true,
-                    )
+                causes += safetyEngine.stepSafetyCauses(
+                    safety.copy(exercise = exercise, block = Block.WARMUP, hard = false),
+                    input,
+                    calibration = true,
+                )
             }
         input.pain
             .filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
             .filter { BodyLocation.affects(it.zone, e.zones) || it.redFlag }
             .forEach {
-                errors += "Douleur active : test maximal reporté (${BodyLocation.label(it)})."
+                causes += BatteryCause(
+                    BatteryCauseCode.ACTIVE_PAIN,
+                    "Douleur active : test maximal reporté (${BodyLocation.label(it)}).",
+                    BatteryCauseFacts(protocolId = protocol.id, painIds = listOf(it.id), painZone = it.zone, painSide = it.side),
+                )
             }
-        e.equipment.forEach { id ->
-            if (input.equipment.none { it.id == id && it.confirmed })
-                errors += "Matériel à confirmer dans Exercices → Matériel."
-        }
+        val missingEquipment = e.equipment.filter { id -> input.equipment.none { it.id == id && it.confirmed } }
+        if (missingEquipment.isNotEmpty())
+            causes += BatteryCause(
+                BatteryCauseCode.EQUIPMENT_UNCONFIRMED,
+                "Matériel à confirmer dans Exercices → Matériel.",
+                BatteryCauseFacts(protocolId = protocol.id, equipmentIds = missingEquipment),
+            )
         val previous = runs.filter {
             it.id != ownId && it.effortClock?.wall?.let { t -> t <= now } == true
         }
@@ -98,20 +173,47 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
                 .filter { it.protocol.guided?.family == p.family && it.result != null }
                 .maxByOrNull { it.effortClock!!.wall }
         val spacing = maxOf(p.minimumDays, same?.protocol?.guided?.minimumDays ?: 0)
-        if (same != null && now - same.effortClock!!.wall < spacing * 86400000L)
-            errors +=
-                "Le prochain test de cette famille sera réexaminé à partir du ${java.time.Instant.ofEpochMilli(same.effortClock!!.wall + spacing * 86400000L).atZone(java.time.ZoneOffset.UTC).toLocalDate()}. Aucune séance à rattraper."
+        if (same != null && now - same.effortClock!!.wall < spacing * 86400000L) {
+            val eligible = same.effortClock!!.wall + spacing * 86400000L
+            causes += BatteryCause(
+                BatteryCauseCode.FAMILY_SPACING,
+                "Le prochain test de cette famille sera réexaminé à partir du ${java.time.Instant.ofEpochMilli(eligible).atZone(java.time.ZoneOffset.UTC).toLocalDate()}. Aucune séance à rattraper.",
+                BatteryCauseFacts(
+                    protocolId = protocol.id,
+                    family = p.family,
+                    spacingDays = spacing,
+                    previousAttemptAt = same.effortClock!!.wall,
+                    previousProtocolId = same.protocol.id,
+                    eligibleAt = eligible,
+                ),
+            )
+        }
         val affected = e.transfers.keys
-        val recent = previous.any { run ->
+        val recent = previous.firstOrNull { run ->
             val other = pack.exercises.find { it.id == run.protocol.guided?.exercise }
             val shared = affected.intersect(other?.transfers?.keys.orEmpty())
-            val hours =
-                pack.qualities.filter { it.id in shared }.maxOfOrNull { it.hardHours } ?: 0.0
+            val hours = pack.qualities.filter { it.id in shared }.maxOfOrNull { it.hardHours } ?: 0.0
             now - run.effortClock!!.wall < hours * 3600000L
         }
-        if (recent)
-            errors += "Un test récent sollicite les mêmes qualités : préserver la récupération."
-        return errors.distinct()
+        if (recent != null) {
+            val other = pack.exercises.find { it.id == recent.protocol.guided?.exercise }
+            val shared = affected.intersect(other?.transfers?.keys.orEmpty())
+            val qualities = pack.qualities.filter { it.id in shared }
+            val hours = qualities.maxOfOrNull { it.hardHours } ?: 0.0
+            causes += BatteryCause(
+                BatteryCauseCode.QUALITY_RECOVERY,
+                "Un test récent sollicite les mêmes qualités : préserver la récupération.",
+                BatteryCauseFacts(
+                    protocolId = protocol.id,
+                    previousAttemptAt = recent.effortClock!!.wall,
+                    previousProtocolId = recent.protocol.id,
+                    qualityIds = qualities.map { it.id },
+                    qualityId = qualities.filter { it.hardHours == hours }.minByOrNull { it.id }?.id,
+                    recoveryHours = hours,
+                ),
+            )
+        }
+        return causes.uniqueTexts()
     }
 
     fun create(

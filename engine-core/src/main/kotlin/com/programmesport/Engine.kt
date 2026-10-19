@@ -206,22 +206,46 @@ class Engine(val pack: Pack, val clock: Clock) {
         i: Input,
         calibration: Boolean,
         state: Map<String, QualityState> = replay(i),
-    ): List<String> {
+    ): List<String> = stepSafetyCauses(s, i, calibration, state).map { it.engineText }.distinct()
+
+    fun stepSafetyCauses(
+        s: Step,
+        i: Input,
+        calibration: Boolean,
+        state: Map<String, QualityState> = replay(i),
+    ): List<BatteryCause> {
         val now = clock.millis()
-        val errors = mutableListOf<String>()
         val pain =
             i.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
-        if (pain.any { it.redFlag }) return listOf("Effort interrompu : signal d’alerte actif.")
-        val e = ex[s.exercise] ?: return listOf("Fiche technique absente")
-        pain.forEach { r ->
-            if (
-                ("zone" in r.rules && BodyLocation.affects(r.zone, e.zones)) ||
-                    ("no_run" in r.rules && e.type == "run") ||
-                    ("no_impact" in r.rules && e.impact) ||
-                    ("no_heavy" in r.rules && s.hard) ||
-                    ("no_overhead" in r.rules && e.overhead)
+        if (pain.any { it.redFlag }) {
+            val flagged = pain.filter { it.redFlag }
+            return listOf(
+                BatteryCause(
+                    BatteryCauseCode.RED_FLAG,
+                    "Effort interrompu : signal d’alerte actif.",
+                    BatteryCauseFacts(painIds = flagged.map { it.id }),
+                )
             )
-                errors += "Restriction active : ${BodyLocation.zones[r.zone] ?: r.zone}"
+        }
+        val e = ex[s.exercise] ?: return listOf(
+            BatteryCause(BatteryCauseCode.TECHNICAL_SHEET_MISSING, "Fiche technique absente")
+        )
+        val causes = mutableListOf<BatteryCause>()
+        pain.forEach { r ->
+            val rule = when {
+                "zone" in r.rules && BodyLocation.affects(r.zone, e.zones) -> "zone"
+                "no_run" in r.rules && e.type == "run" -> "no_run"
+                "no_impact" in r.rules && e.impact -> "no_impact"
+                "no_heavy" in r.rules && s.hard -> "no_heavy"
+                "no_overhead" in r.rules && e.overhead -> "no_overhead"
+                else -> null
+            }
+            if (rule != null)
+                causes += BatteryCause(
+                    BatteryCauseCode.ACTIVE_RESTRICTION,
+                    "Restriction active : ${BodyLocation.zones[r.zone] ?: r.zone}",
+                    BatteryCauseFacts(painIds = listOf(r.id), painZone = r.zone, painSide = r.side, restrictionRule = rule),
+                )
         }
         if (
             s.hard &&
@@ -238,7 +262,10 @@ class Engine(val pack: Pack, val clock: Clock) {
                         }
                 }
         )
-            errors += "Référence spécifique à construire : ${e.fr}"
+            causes += BatteryCause(
+                BatteryCauseCode.SPECIFIC_REFERENCE_MISSING,
+                "Référence spécifique à construire : ${e.fr}",
+            )
         if (s.hard)
             e.transfers.keys.forEach { id ->
                 val q = state[id]
@@ -249,18 +276,36 @@ class Engine(val pack: Pack, val clock: Clock) {
                         (q.fatigue >= pack.policy.maxFatigue ||
                             q.hardAt?.let { now - it < def.hardHours * 3600000 } == true)
                 )
-                    errors += "Espacement ou fatigue : ${def.name}"
+                    causes += BatteryCause(
+                        BatteryCauseCode.FATIGUE_OR_SPACING,
+                        "Espacement ou fatigue : ${def.name}",
+                        BatteryCauseFacts(
+                            qualityId = def.id,
+                            qualityIds = listOf(def.id),
+                            recoveryHours = def.hardHours,
+                            fatigue = q.fatigue,
+                            hardAt = q.hardAt,
+                        ),
+                    )
             }
-        if (
-            s.hard &&
-                i.goals.any { g ->
-                    g.status == GoalStatus.ACTIVE &&
-                        g.quality in e.transfers &&
-                        g.deadline?.let { it >= now && it - now <= 3 * day } == true
-                }
-        )
-            errors += "Échéance proche : préserver la fraîcheur"
-        return errors.distinct()
+        if (s.hard) {
+            val due = i.goals.filter { g ->
+                g.status == GoalStatus.ACTIVE &&
+                    g.quality in e.transfers &&
+                    g.deadline?.let { it >= now && it - now <= 3 * day } == true
+            }
+            if (due.isNotEmpty())
+                causes += BatteryCause(
+                    BatteryCauseCode.DEADLINE_FRESHNESS,
+                    "Échéance proche : préserver la fraîcheur",
+                    BatteryCauseFacts(
+                        goalIds = due.map { it.id },
+                        deadlineAt = due.mapNotNull { it.deadline }.minOrNull(),
+                        qualityIds = due.mapNotNull { it.quality }.distinct(),
+                    ),
+                )
+        }
+        return causes.uniqueTexts()
     }
 
     fun recommend(i: Input): Recommendation {
