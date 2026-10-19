@@ -41,3 +41,8 @@ internal fun outdoorRecordedScene(input:OutdoorInputs,profile:RouteProfileScene?
             else "Le parcours prévu n’est pas ouvert ici. Seules les mesures réellement enregistrées sont conservées.",
         reliable=measuredM!=null,metrics=emptyList(),doneFraction=null,profile=null,hereM=null,aheadFr=null)
 }
+
+/** Consulter une trace ne sélectionne pas un autre enregistrement dans le runtime du service. */
+internal suspend fun requireOutdoorTracePresent(runtime:OutdoorRecordingRuntime,id:String) {
+    check(runtime.hasTrace(id)) { "Trace absente de cet appareil ; aucune sortie ouverte n’a été remplacée." }
+}

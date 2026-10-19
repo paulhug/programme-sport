@@ -454,6 +454,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(offset>=0 && limit in 1..100)
         return dao.observeRouteSummaries(limit,offset)
     }
+    /** Une révision canonique pour l'ouverture d'un éditeur, sans relire tout le journal ni restaurer un tombstone. */
+    suspend fun activity(id:String):Activity? = dao.head("activity:$id")?.takeUnless {it.deleted}?.let {
+        Codec.json.decodeFromString<Activity>(it.payload)
+    }
+
     suspend fun route(id:String):RunningRoute? = dao.head("route:$id")?.takeUnless {it.deleted}?.let {
         Codec.json.decodeFromString<RunningRoute>(it.payload)
     }

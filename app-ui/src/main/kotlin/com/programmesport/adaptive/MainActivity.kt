@@ -660,10 +660,13 @@ fun SportApp(
             it?.let(vm::inspect)
         }
     val recordNavigation=ActivityRecordNavigation(
-        correct={saved -> activity=saved;modal="activity"},
+        correct={saved -> vm.run {
+            val fresh=requireNotNull(vm.repo.activity(saved.id)) {"Cette activité n’est plus dans le journal. Aucune correction n’a été ouverte."}
+            activity=fresh;modal="activity"
+        }},
         remove={saved,done -> vm.deleteWorkout(saved.id) {done()}},
         openTrace={saved,id,done -> vm.run {
-            (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+            requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)
             done();openedOutingId=null;measuredTraceId=id;measuredReturnActivityId=saved.id;modal=null
             if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
         }},
@@ -1204,11 +1207,11 @@ fun SportApp(
             }
         "activity-details" -> activity?.let { saved ->
             ActivityRecordDetails(saved, vm.pack,
-                onCorrect={fresh -> activity=fresh;modal="activity"},
+                onCorrect={fresh -> recordNavigation.correct(fresh)},
                 onRemove={vm.deleteWorkout(saved.id) {modal=null;restoreSearch()}},
                 onOpenTrace={id -> vm.run {
                     openedOutingId=null
-                    (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+                    requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)
                     measuredTraceId=id;measuredReturnActivityId=saved.id;modal=null
                     if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
                 }},
@@ -1222,7 +1225,7 @@ fun SportApp(
             ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;restoreSearch()}}}, openTrace={id ->
                 vm.run {
                     openedOutingId=null
-                    (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+                    requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)
                     measuredTraceId = id
                     measuredReturnActivityId = activity?.id
                     modal = null

@@ -82,11 +82,11 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
     FormDialog(scene.titleFr,dismiss) {
         if(removed) Text("Retirée du journal sportif. La trace reste indépendante.",Modifier.testTag("activity-sheet-removed"))
         ActivitySheet2027(scene,{ intent->when(intent) {
-            SheetIntent2027.Correct -> if(!removed) onCorrect?.invoke(current)
+            SheetIntent2027.Correct -> if(receipt.second && !removed) onCorrect?.invoke(current)
             SheetIntent2027.Remove -> if(receipt.second && !removed) onRemove?.invoke()
             SheetIntent2027.OpenTrace -> if(trace==TraceState2027.PRESENT && currentId!=null) onOpenTrace?.invoke(currentId)
             SheetIntent2027.RestoreTrace -> onRestoreTrace?.invoke()
-        } },canCorrect=onCorrect!=null && !removed)
+        } },canCorrect=onCorrect!=null && receipt.second && !removed)
         if(trace==TraceState2027.UNREADABLE) TextButton({reload++},Modifier.testTag("activity-sheet-retry-trace")) { Text("Réessayer la lecture de la trace") }
         // Les origines historiques restent consultables, sans changer leur identité ou leur titre dans le stockage.
         var diagnostic by remember { mutableStateOf(false) }

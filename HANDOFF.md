@@ -1,3 +1,7 @@
+## Checkpoint 50 — consultation sans sélection et correction canonique
+
+Consultation de trace en lecture seule, session ouverte préservée ; correcteur relisant la dernière tête canonique et respectant les tombstones. Trois contre-tests Robolectric écrits, à exécuter au nouveau SHA. Preuve `docs/evidence/codex/beta-convergence-20261019/50-LECTURE-SANS-SELECTION.md`. Stabilisation et qualifications ciblées en cours, aucune nouvelle fonctionnalité indépendante.
+
 ## Checkpoint 49 — lecteurs partagés et révisions canoniques
 
 Navigation du lecteur Outdoor partagée par le même hôte Main, correction sur la révision courante, tombstone externe non rééditable, retour fiche/trace et notification répétée. Cause ancienne de durée absente désormais inconnue, jamais allure supposée. Quatre nouveaux cas écrits. Preuves `49-NAVIGATION-ET-REVISIONS.md`, `45-RESULTAT-CIBLE.json` et `47-RESULTAT-CIBLE.json` : dernier run 93/94 JVM, compilations strictes vertes sur 1afefeeb ; nouveau SHA à qualifier. Native 786a45a4 en cours, distincte de ce lot.
