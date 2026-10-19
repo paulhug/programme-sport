@@ -15,6 +15,10 @@ import java.io.File
  * Le libellé de fenêtre corrige un suffixe « /km » doublé (correction i) : `paceLabel` contient
  * déjà l'unité. La base historique n'est pas réécrite ; la comparaison retire ce seul suffixe.
  *
+ * Réception #131 : six demandes RUN null/EASY du contexte paused-run-bike deviennent
+ * explicitement refusées (discipline en pause). Les demandes typées déléguées et tous les
+ * autres contextes gardent leur comparaison historique exacte. Voir preuve 31.
+ *
  * Enregistrement (uniquement à la base historique) : variable d'environnement `CWENGINES_RECORD=true`.
  *
  * Correction (g), unité VMA : les scénarios concernés sont enregistrés à part
@@ -64,6 +68,7 @@ class CwEngines002GoldenTest {
                 assertEquals("scénario $k (g-vma-units)", after, a.getValue(k))
             }
         }
+        assertEquals("six demandes null/EASY seulement, réception #131", 6, touched["j-run-paused-131"])
         File("build/cw-engines-002").mkdirs()
         File("build/cw-engines-002/golden-deltas.txt").writeText(
             "scenarios=${e.size} unchanged=${e.size - e.count { (k, v) -> Corrections.apply(k.removePrefix("=== "), v).second.isNotEmpty() || k.removePrefix("=== ") in vma }}\n" +
@@ -113,6 +118,16 @@ class CwEngines002GoldenTest {
                     val seen = mutableSetOf<String>()
                     lines = lines.filter { !it.startsWith("B|") || seen.add(it) }; applied += "f-run-duplicate-refusals"
                 }
+            }
+            // (j) #131 bloque RUN null/EASY lorsque la course est en pause. Ce n'est
+            // pas un changement global de mots : ces six propositions deviennent des refus.
+            // Les séances typées (INTERVALS, etc.) restent dans leur moteur délégué.
+            if (key in setOf("propose/paused-run-bike/run-10", "propose/paused-run-bike/run-25",
+                    "propose/paused-run-bike/run-45", "propose/paused-run-bike/run-90",
+                    "propose/paused-run-bike/run-EASY-30", "propose/paused-run-bike/run-EASY-60")) {
+                lines = listOf(key, "state=PROPOSED acceptable=false",
+                    "B|La course est en pause ou indisponible dans vos préférences.")
+                applied += "j-run-paused-131"
             }
             var text = lines.joinToString("\n")
             // (i) PaceWindow.labelFr collait « /km » après paceLabel, qui le contient déjà.

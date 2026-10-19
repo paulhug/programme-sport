@@ -633,8 +633,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
           "blob_source": "69f238dbc2020586c611446dbcc8954eb5df85ce",
-          "blob_recu": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
-          "adaptation": " ; Réception bridge : 25-PONT-TYPE-SESSION-SWITCH.md"
+          "blob_recu": "5d1e433ac9bd240bae37ee10befe76a8bcfebb48",
+          "adaptation": " ; Réception bridge : 25-PONT-TYPE-SESSION-SWITCH.md ; Preuve 31 : six refus RUN en pause #131, durée avec lecture explicite ou absence documentée."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002HybridPainSafetyTest.kt",
@@ -1416,8 +1416,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
           "blob_source": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
-          "blob_recu": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
-          "adaptation": null
+          "blob_recu": "5d1e433ac9bd240bae37ee10befe76a8bcfebb48",
+          "adaptation": " ; Preuve 31 : six refus RUN en pause #131, durée avec lecture explicite ou absence documentée."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt",

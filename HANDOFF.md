@@ -1,3 +1,9 @@
+# Réception réelle — 63a90b91 compilé, 2 142/2 144 cas XML verts
+
+Run 39283618666, SHA **63a90b91b034b0f24de997fa6fc67d8781956ec6** : compilation stricte app et tests hôtes 5 min 36 ; 162/162 ciblés (dont les 17 nouveaux cas batteries), puis régressions transversales réellement exécutées. Synthèse finale : **2 142/2 144 cas distincts XML**, deux échecs, zéro ignoré ; détail `docs/evidence/codex/beta-convergence-20261019/31-RESULTATS-63a90b91.json`. Le golden attend encore une proposition RUN malgré la pause corrigée par #131 ; l'assertion de durée Outdoor échouait déjà avant #112. Correctifs et contre-épreuves bornés dans la preuve 31 ; nouveau HEAD à qualifier, aucun transfert automatique de résultats. Pas de gate complet app-ui, instrumentation, SDK Samsung privé ni recette Galaxy. Aucun APK utilisateur/signature/fusion.
+
+---
+
 # Réception ciblée — 160/161 au SHA da826ee6, correction minimale publiée ensuite
 
 Run 39281055451 : da826ee66ad4e6f1a02279953cd40e0de3476f1b compile strictement en 9 min 10 ; 160/161 cas verts, aucun ignoré (détail preuve 30 JSON et preuve 29). Un seul sélecteur Compose cherche dans l’arbre fusionné alors que le texte d’erreur est non fusionné ; correction conforme au helper Claude, aucune assertion métier retirée. Sept Room batteries et les parcours Programmes/retour, Undo/Progrès, tractions, Santé, GPX, enregistrement/notification et SessionSwitch passent. Nouveau cas protocole disparu conservant son score ; contexte null non ajouté au JSON historique. Total 17 nouveaux cas à recevoir au nouveau HEAD exact. Ne pas attribuer les résultats de da826 au suivant ; lire les journaux terminés, métadonnées d’état parfois périmées. Aucun APK/signature/fusion/Galaxy.

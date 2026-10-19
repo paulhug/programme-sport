@@ -109,7 +109,8 @@ object OutdoorScenes {
             add(reading?.ascent?.value?.let { RouteFact("Dénivelé +", "${it.roundToInt()} m", reading.ascent.textFr) } ?: ascentFact(r, profile))
             val seconds = if (reading != null) reading.duration.value else r.durationEstimateSeconds?.toDouble()
             add(RouteFact("Durée", seconds?.let { HumanDuration.seconds(it.toLong()) } ?: "non estimée",
-                reading?.duration?.textFr ?: "Estimation enregistrée ; voir les limites du calcul."))
+                reading?.duration?.textFr ?: if (seconds == null) "Durée indisponible : aucune estimation enregistrée."
+                else "Estimation enregistrée ; méthode non documentée."))
 
             r.trailShare?.let { add(RouteFact("Chemins", "${(it * 100).roundToInt()} %", "part connue de la source")) }
             r.repeatedDistanceM?.takeIf { it > 0 }?.let { add(RouteFact("Parcouru deux fois", km(it), "aller et retour sur le même tracé")) }
