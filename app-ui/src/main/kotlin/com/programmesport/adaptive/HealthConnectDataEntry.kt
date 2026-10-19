@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -37,7 +39,9 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
 /** Same opaque route host and private store as Samsung. Only opaque references/filters are saved. */
 @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
-    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,dismiss: ()->Unit) {
+    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,dismiss: ()->Unit) {
+    val catchUpTarget=remember { BringIntoViewRequester() }
+    var catchUpFocused by rememberSaveable { mutableStateOf(false) }
     val context=LocalContext.current;val activity=context.healthActivity();val scope=rememberCoroutineScope()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     val client=remember { lazy { HealthConnectClient.getOrCreate(context.applicationContext) } }
@@ -265,7 +269,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         }
     }
     LaunchedEffect(data,tick,busy,browseOnly) {
-        if(browseOnly)return@LaunchedEffect
+        if(browseOnly || historyCatchUpOnly)return@LaunchedEffect
         val d=data ?: return@LaunchedEffect
         if(busy || autoAttempt==tick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=tick
@@ -306,7 +310,13 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,plan,LocalDate.now(zone),zone,
                     failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,
                     pendingPartial=run?.partial == true, historyPermission=catchUpHistoryPermission))
-                HealthCatchUp2027(scene, enabled = !busy && pendingState?.item == null && pendingIssue == null, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
+                LaunchedEffect(historyCatchUpOnly,plan) {
+                    if(historyCatchUpOnly && !catchUpFocused) {
+                        withFrameNanos { }
+                        catchUpTarget.bringIntoView();catchUpFocused=true
+                    }
+                }
+                HealthCatchUp2027(scene, modifier=Modifier.bringIntoViewRequester(catchUpTarget), enabled = !busy && pendingState?.item == null && pendingIssue == null, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
                     val confirmedStore=requireNotNull(data)
                     val ledgerKey=com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT)
                     withContext(Dispatchers.IO) {

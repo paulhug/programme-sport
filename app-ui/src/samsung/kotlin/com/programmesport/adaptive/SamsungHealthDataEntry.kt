@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import android.view.WindowManager
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -27,7 +29,9 @@ import kotlinx.serialization.json.*
 @Composable fun SamsungHealthEntry(dataOverride: HealthDataStore? = null,
     transportOverride: SamsungReadTransport? = null, legacyOverride: ReviewedHealthPages? = null,
     importerOverride: ((HealthDataStore,SamsungReadTransport)->SamsungDataImport)? = null,
-    dismiss: ()->Unit) {
+    historyCatchUpOnly: Boolean = false, dismiss: ()->Unit) {
+    val catchUpTarget=remember { BringIntoViewRequester() }
+    var catchUpFocused by rememberSaveable { mutableStateOf(false) }
     val context=LocalContext.current
     val activity=context.samsungActivity()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
@@ -296,7 +300,7 @@ import kotlinx.serialization.json.*
     }
     LaunchedEffect(resumeTick,data,initialized,busy) {
         val d=data ?: return@LaunchedEffect
-        if(job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
+        if(historyCatchUpOnly || job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=resumeTick
         action { launchAutomatic(false) }
     }
@@ -347,7 +351,13 @@ import kotlinx.serialization.json.*
                     com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,plan,LocalDate.now(zone),zone,
                     failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,
                     pendingPartial=activeRun?.partial == true))
-                HealthCatchUp2027(scene, enabled = !busy && pendingState?.item == null && pendingIssue == null, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
+                LaunchedEffect(historyCatchUpOnly,plan) {
+                    if(historyCatchUpOnly && !catchUpFocused) {
+                        withFrameNanos { }
+                        catchUpTarget.bringIntoView();catchUpFocused=true
+                    }
+                }
+                HealthCatchUp2027(scene, modifier=Modifier.bringIntoViewRequester(catchUpTarget), enabled = !busy && pendingState?.item == null && pendingIssue == null, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
                     val confirmedStore=requireNotNull(data)
                     val ledgerKey=com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT)
                     withContext(Dispatchers.IO) {

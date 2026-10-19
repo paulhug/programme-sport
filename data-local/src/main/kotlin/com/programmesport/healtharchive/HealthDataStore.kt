@@ -139,6 +139,32 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun run(id: String): HealthImportRun? = synchronized(gate) {
         sql("SELECT payload FROM imports WHERE id=?",id).use { if(it.moveToFirst()) json.decodeFromString(HealthImportRun.serializer(),it.getString(0)) else null }
     }
+    /** Métadonnées des tâches réellement à l'origine d'un lot borné de révisions.
+     * Aucune page source/chunk décodée, aucun scan de runs limité aux 100 plus récents.
+     * Une portée absente reste inconnue ; elle n'atteste jamais une période lue. */
+    fun readingScopes(revisions: List<String>): Map<String, HealthImportReadingScope> = synchronized(gate) {
+        require(revisions.size <= 256)
+        if (revisions.isEmpty()) return@synchronized emptyMap()
+        data class Origin(val revision: String, val run: String, val task: String, val key: RecordKey)
+        val origins = sql("SELECT r.id,p.runId,p.task,r.recordKey FROM revisions r JOIN pages p ON p.id=r.pageId WHERE r.id IN (" +
+            revisions.joinToString(",") { "?" } + ")", *revisions.toTypedArray()).use { c ->
+            buildList { while(c.moveToNext()) add(Origin(c.getString(0),c.getString(1),c.getString(2),
+                json.decodeFromString(RecordKey.serializer(),c.getString(3)))) }
+        }
+        buildMap {
+            // Une seule enveloppe d'import décodée à la fois, pas une copie des pages ni une liste de gros runs.
+            for ((runId, rows) in origins.groupBy { it.run }) {
+                val imported = run(runId) ?: continue
+                for (row in rows) HealthImportReadingScopes.of(imported,row.task,row.key)?.let { put(row.revision,it) }
+            }
+        }
+    }
+    /** Vue atomique de quelques réglages existants ; aucune écriture ou nouvelle structure persistée. */
+    fun settingsSnapshot(names: Set<String>): Map<String,String> = synchronized(gate) {
+        require(names.size in 1..32)
+        sql("SELECT name,payload FROM settings WHERE name IN (" + names.joinToString(",") { "?" } + ")",
+            *names.toTypedArray()).use { c -> buildMap { while(c.moveToNext())put(c.getString(0),c.getString(1)) } }
+    }
     fun runs(): List<HealthImportRun> = synchronized(gate) {
         sql("SELECT payload,status FROM imports ORDER BY rowid DESC LIMIT 100").use { c -> buildList { while(c.moveToNext()) {
             // Unreadable pending rows are exposed by pendingImports, not allowed to hide history.

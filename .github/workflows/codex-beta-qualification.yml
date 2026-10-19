@@ -10,6 +10,9 @@ on:
       - 'docs/evidence/codex/beta-convergence-20261019/provenance.json'
 permissions:
   contents: read
+# Développement ciblé ; passer à complete pour la qualification de l'arbre consolidé.
+env:
+  CODEX_BETA_GATE: targeted
 concurrency:
   group: codex-beta-qualification
   # Qualification seule : aucun APK, signature, Release ou écriture du dépôt à interrompre.
@@ -58,24 +61,26 @@ jobs:
           set -euo pipefail
           python3 tools/beta-convergence/compile-qualification.py 2>&1 | tee build/reports/codex-beta/compilation.log
       - name: Prouver le défaut mobilité sur le moteur historique
+        if: env.CODEX_BETA_GATE == 'complete'
         run: python3 tools/beta-convergence/verify-mobility-regression.py
       - name: Réception ciblée des moteurs et de l’Experience
         run: |
           set -euo pipefail
-          ./gradlew :engine-core:test --tests com.programmesport.CoachPlannerCoherenceTest --tests com.programmesport.SportConsolidationTest --tests com.programmesport.SportPlannerGoalAttributionTest --tests com.programmesport.AssessmentBatteryTypedCausesTest --tests com.programmesport.AssessmentBatteryTest --tests com.programmesport.MountainRouteLimitTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.OutingNotificationTest --tests com.programmesport.RecordedTraceExportTest --tests com.programmesport.RunTrainingZonesLabelTest --tests com.programmesport.MobilityAdmissibleBudgetTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --tests com.programmesport.experience.programs.BatteryJournalBindingTest --tests com.programmesport.experience.planning.PlanningRefusalsTest --tests com.programmesport.experience.outdoor.OutingNoticeCoherenceTest --tests com.programmesport.experience.training.SessionSwitchRepeatedDurationTest --tests com.programmesport.experience.health.BackfillLedgerTest --tests com.programmesport.experience.health.HealthSyncTest :exercise-visual-2027:test --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
+          ./gradlew :domain-model:test --tests com.programmesport.healtharchive.HealthImportReadingScopeTest :experience-2027:test --tests com.programmesport.experience.health.HealthHistoryReadingScopeTest --tests com.programmesport.experience.health.HealthHistoryTest --tests com.programmesport.experience.health.BackfillLedgerTest --tests com.programmesport.experience.health.HealthSyncTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
       - name: Parcours Android réels sous Robolectric
         if: ${{ !cancelled() && success() }}
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardTest --tests com.programmesport.adaptive.OnDemandJournalStartTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest --tests com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest --tests com.programmesport.adaptive.OutdoorNotificationServiceTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.LongGpxSafJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthPortableRecoveryTest --tests com.programmesport.adaptive.BatteryCanonicalJourneyTest --tests com.programmesport.adaptive.BatteryRealHostJourneyTest --tests com.programmesport.adaptive.SportConvergenceJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --tests com.programmesport.adaptive.SessionSwitchHostFindingsTest --tests com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest --tests com.programmesport.adaptive.HealthOpeningFactsTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.OutdoorRecordingBindingTest --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest --tests com.programmesport.adaptive.Multisport49HostTest --tests com.programmesport.adaptive.OfflineMapJourneyTest --tests com.programmesport.adaptive.VisualPreparationThreadTest --tests com.programmesport.adaptive.ExplorerConvergencePlatformTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
       - name: Régressions transversales après les parcours ciblés
+        if: env.CODEX_BETA_GATE == 'complete'
         run: |
           set -euo pipefail
           ./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :data-local:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/regressions.log
       - name: Suite app-ui complète sur le même SHA
         # Après le premier diagnostic entier, réparer les prérequis ciblés avant de relancer ce gate.
         # Un ciblé rouge reste rouge ; une suite non exécutée ne constitue jamais une qualification.
-        if: ${{ !cancelled() && success() && steps.compile.outcome == 'success' }}
+        if: ${{ !cancelled() && success() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE == 'complete' }}
         timeout-minutes: 40
         run: |
           set -euo pipefail

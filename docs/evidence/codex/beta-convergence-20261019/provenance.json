@@ -63,14 +63,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
           "blob_source": "bb2bb1a0afbd59c9706322ea874500ac57e1d2b8",
-          "blob_recu": "9b26e29522c78cc0a324d2c471c0a970e82fb811",
-          "adaptation": " ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "34250e3a9032c8826e773f19c1afd4e54c0e8eff",
+          "adaptation": " ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
           "blob_source": "664ae8cfdf05335fc777c559d2c0f8000f9daa9e",
-          "blob_recu": "a17163d48c4ea110c721c0711e45e8341906dbb1",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "69849b13c5d526a9d3bd6421de7e9d27a11ecff8",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt",
@@ -87,8 +87,8 @@
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
           "blob_source": "b5305be603bb78b1a30768dd5e280c68e7cc96ee",
-          "blob_recu": "7c1b746d5543b139880a6928cc474d0919bb3774",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "e99cf9c1af509d0c3f1c1387db161fc6b78cd012",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
@@ -111,8 +111,8 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
           "blob_source": "5f86961d839708fd033b7b939c3d6b010727e217",
-          "blob_recu": "5f86961d839708fd033b7b939c3d6b010727e217",
-          "adaptation": null
+          "blob_recu": "aa890f0c45f2ccf7758cdd5275c58c8554f79af7",
+          "adaptation": " ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "docs/contracts/HEALTH-BACKFILL-V2-CODEX-20261019.md",
@@ -177,8 +177,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "badf36f7c12878215bd9d90abd2441a17958dce9",
-          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
+          "blob_recu": "f2de9e27af83f827434b24a63b9d73f2bf0fb90e",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerChecks.kt",
@@ -948,8 +948,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "64f7ff986412e525520ee292aba0f7ce4c728aca",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -1332,8 +1332,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
-          "blob_recu": "64f7ff986412e525520ee292aba0f7ce4c728aca",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1500,8 +1500,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "blob_recu": "64f7ff986412e525520ee292aba0f7ce4c728aca",
-          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
+          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
@@ -1746,8 +1746,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "a17163d48c4ea110c721c0711e45e8341906dbb1",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "69849b13c5d526a9d3bd6421de7e9d27a11ecff8",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
@@ -1758,8 +1758,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "64f7ff986412e525520ee292aba0f7ce4c728aca",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
@@ -1818,8 +1818,8 @@
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "7c1b746d5543b139880a6928cc474d0919bb3774",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "e99cf9c1af509d0c3f1c1387db161fc6b78cd012",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt",
@@ -1854,8 +1854,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "15d3c5f8c76c2b4bd5a57b9397e7badf69f775fb",
-          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
+          "blob_recu": "f2de9e27af83f827434b24a63b9d73f2bf0fb90e",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Préfixe de scène L-CL-28 et faits des deux choix autorisés conservés dans le store ouvert, preuve 33. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt",
@@ -1986,14 +1986,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
           "blob_source": null,
-          "blob_recu": "bd161d9bd869dac0ce3f842d80cf4e82933f50fd",
-          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
+          "blob_recu": "2b8f431fe77aaa9ebbc8ae7758413ab705fe0e8f",
+          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt",
           "blob_source": null,
-          "blob_recu": "bc6a1274f3231d9ba51e1571cf8e24472e314d4a",
-          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
+          "blob_recu": "b72bb197f24a9e4b0f65877d814c563ef0d243ef",
+          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt",
@@ -2016,8 +2016,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
           "blob_source": null,
-          "blob_recu": "5882ef3dadcb149d5058cc27224743940375014c",
-          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté."
+          "blob_recu": "d66e6f6e7ba140b7e1c968d6906ccde0d560abd3",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt",
@@ -2034,8 +2034,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": null,
-          "blob_recu": "6e87c038b20ec762f57103c03f3131b66a63e1df",
-          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37."
+          "blob_recu": "f2de9e27af83f827434b24a63b9d73f2bf0fb90e",
+          "adaptation": "Scène/Glance Claude et adaptateur de faits canoniques ; pas de moteur/curseur v2 remplacé, aucun IPC ou consentement ajouté. ; Régression Santé démontrée après réception, preuve 37. ; CV-SANTE-7 : périodes dans le canal, hors coup d’œil accueil, rectification 37. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt",
@@ -2058,20 +2058,20 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
           "blob_source": null,
-          "blob_recu": "9b26e29522c78cc0a324d2c471c0a970e82fb811",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "34250e3a9032c8826e773f19c1afd4e54c0e8eff",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "a17163d48c4ea110c721c0711e45e8341906dbb1",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "69849b13c5d526a9d3bd6421de7e9d27a11ecff8",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "64f7ff986412e525520ee292aba0f7ce4c728aca",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -2082,8 +2082,8 @@
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "7c1b746d5543b139880a6928cc474d0919bb3774",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+          "blob_recu": "e99cf9c1af509d0c3f1c1387db161fc6b78cd012",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
@@ -2138,6 +2138,120 @@
           "blob_source": "1e8623b03cd8ebebbaee16e171fce104340a895e",
           "blob_recu": "1e8623b03cd8ebebbaee16e171fce104340a895e",
           "adaptation": "Aucune : libellé accessible de la machine guidée, exact de la source admise ; aucun asset ni verrou modifié. Preuve 35."
+        }
+      ]
+    },
+    {
+      "lot": "historique-sante-CV-SANTE-5",
+      "sha_source": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+          "blob_source": null,
+          "blob_recu": "d66e6f6e7ba140b7e1c968d6906ccde0d560abd3",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
+          "blob_source": null,
+          "blob_recu": "34250e3a9032c8826e773f19c1afd4e54c0e8eff",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+          "blob_source": null,
+          "blob_recu": "69849b13c5d526a9d3bd6421de7e9d27a11ecff8",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistory2027.kt",
+          "blob_source": "9846fdca2cdec274481ab0562d166b8079e97cee",
+          "blob_recu": "263535cb92a06b9376bf1d1d8cb3b523e28f59bd",
+          "adaptation": "Composant Claude adapté aux faits v2 du dépôt."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
+          "blob_source": null,
+          "blob_recu": "2b8f431fe77aaa9ebbc8ae7758413ab705fe0e8f",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt",
+          "blob_source": null,
+          "blob_recu": "e3fa35ad50aa3a22cd8b7c4d520dec07e159041e",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+          "blob_source": null,
+          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
+          "blob_source": null,
+          "blob_recu": "e99cf9c1af509d0c3f1c1387db161fc6b78cd012",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/withoutSamsung/kotlin/com/programmesport/adaptive/SamsungHealthEntry.kt",
+          "blob_source": null,
+          "blob_recu": "521b2cd878bb397967401c07c666117691a278c7",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+          "blob_source": null,
+          "blob_recu": "aa890f0c45f2ccf7758cdd5275c58c8554f79af7",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt",
+          "blob_source": "19ee824c7436a57b13fe9e861ecf8507e73b89bb",
+          "blob_recu": "b72bb197f24a9e4b0f65877d814c563ef0d243ef",
+          "adaptation": "Composant Claude adapté aux faits v2 du dépôt."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
+          "blob_source": null,
+          "blob_recu": "f2de9e27af83f827434b24a63b9d73f2bf0fb90e",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryReadingBinding.kt",
+          "blob_source": null,
+          "blob_recu": "5d56209a16089813613eaf2ea548d2c12d7029b1",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryCatchUpJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "08f1239cf04c83ac2e189cd065d96f8f657bae24",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryReadingBindingTest.kt",
+          "blob_source": null,
+          "blob_recu": "37aa01c6bce8fd2179ea1a2a99bc6c69c5415d10",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportReadingScope.kt",
+          "blob_source": null,
+          "blob_recu": "562e3bf371d43a96027cbb929521cf31b4703980",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthImportReadingScopeTest.kt",
+          "blob_source": null,
+          "blob_recu": "e125c027add76fbc876f55834ca82bf410692466",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryReadingScopeTest.kt",
+          "blob_source": null,
+          "blob_recu": "a8aa348ed9ddce221243b354ac20c0b02bb31dc7",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
         }
       ]
     }

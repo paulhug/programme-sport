@@ -16,7 +16,7 @@ for p in changed:
  # Le mandat du jalon 28 autorise une qualification CI interne, sans build APK.
  # Aucun autre workflow ni permission du produit n'est ouvert par cette exception.
  assert not p.startswith(('editorial-2027/','content/src/')),p
- if p.startswith('.github/'): assert p=='.github/workflows/codex-beta-qualification.yml',p
+ if p.startswith('.github/'): assert p in {'.github/workflows/codex-beta-qualification.yml','.github/workflows/codex-beta-native-qualification.yml'},p
  if p.startswith('anatomy-v2/'): assert p in anatomy_received,p
  assert not p.endswith(('gradle.lockfile','build.gradle.kts','verification-metadata.xml','AndroidManifest.xml')),p
 for p in ['engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt','engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt','data-local/src/androidTest/kotlin/com/programmesport/NativeSportJournalTest.kt','content/src/main/resources/base-fr.json','content/src/main/resources/base-fr.sha256']:

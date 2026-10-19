@@ -9,6 +9,7 @@ import com.programmesport.healtharchive.*
 import java.math.BigDecimal
 import java.time.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** One authoritative read, with the same source-day/fine-point readers as metric drill-down. */
 internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey,
@@ -73,7 +74,8 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
 
 @Composable
 internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds: Pair<LocalDate, LocalDate>,
-    zone: ZoneId, today: LocalDate, refresh: Int, onDay: (SeriesKey, LocalDate) -> Unit, onBack: () -> Unit) {
+    zone: ZoneId, today: LocalDate, refresh: Int, onDay: (SeriesKey, LocalDate) -> Unit, onBack: () -> Unit,
+    onCatchUp: ((BackfillChannel) -> Unit)? = null, clock: () -> Instant = Instant::now) {
     val all = remember(bounds) { Crumb("Tout l'historique", bounds.first, bounds.second,
         HealthHistory.recommended(bounds.first, bounds.second)) }
     var fromText by rememberSaveable { mutableStateOf(all.from.toString()) }
@@ -86,16 +88,34 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     val through = LocalDate.parse(throughText)
     val resolution = HistoryResolution.valueOf(resolutionText)
     var read by remember(data, key, from, through, resolution, refresh, retry) { mutableStateOf<HistoryRead>(HistoryRead.Reading(0)) }
-    LaunchedEffect(data, key, from, through, resolution, refresh, retry) {
-        try { read = readHealthHistory2027(data, key, from, through, resolution, zone) { read = HistoryRead.Reading(it) } }
-        catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; read = HistoryRead.Failed }
+    val progress=remember(data,key) { MutableStateFlow(0L) }
+    val scanned by progress.collectAsState()
+    var binding by remember(data,key,bounds,zone,refresh,retry) { mutableStateOf(HealthHistoryReadingBinding()) }
+    LaunchedEffect(data, key, from, through, resolution, refresh, retry, zone) {
+        // La publication appartient à Main ; le progress callback ne touche qu'un StateFlow confluent.
+        withContext(Dispatchers.Main.immediate) {
+            read=HistoryRead.Reading(0);progress.value=0
+            try {
+                binding=try { readHistoryReadingBinding(data,key,bounds,zone,clock()) }
+                    catch(c:CancellationException) { throw c }
+                    catch(t:Throwable) { if(ScreenFailures.fatal(t))throw t
+                        HealthHistoryReadingBinding(failureFr="La provenance du rattrapage n’a pas pu être lue. Réessayez ; aucune période n’est déclarée couverte.") }
+                read=readHealthHistory2027(data,key,from,through,resolution,zone) { progress.value=it }
+            } catch(c:CancellationException) { throw c }
+            catch(t:Throwable) { if(ScreenFailures.fatal(t))throw t;read=HistoryRead.Failed }
+        }
     }
-    val scene = remember(read, from, through, resolution, source, today, all) {
+    val displayedRead=if(read is HistoryRead.Reading) HistoryRead.Reading(scanned) else read
+    val scene = remember(displayedRead, from, through, resolution, source, today, all, binding) {
         val scene=HealthHistory.scene(HistoryInputs(key.metric, key.unit, HealthCatalog.spec(key.metric).shortFr,
-            from, through, resolution, read, source, today, zone), all)
-        if(key.metric in HealthIntervalTotals.metrics)scene.copy(legendFr=scene.legendFr+
-            " dans l’archive reçue ; exhaustivité du fournisseur non attestée.") else scene
+            from, through, resolution, displayedRead, source, today, zone,binding.unread,binding.channels,binding.notes,binding.labels), all)
+        val withEvidence=if(binding.failureFr!=null && displayedRead is HistoryRead.Ready)
+            scene.copy(statusFr=binding.failureFr,retry=true) else scene
+        val chosen=withEvidence.sources.firstOrNull { it.selected }?.key ?: source
+        val navigable=if(withEvidence.catchUp==null && binding.channels[chosen]!=null && withEvidence.readingEvidenceFr!=null)
+            withEvidence.copy(catchUp=binding.channels[chosen],catchUpFr="Vérifier le rattrapage dans les sources") else withEvidence
+        if(key.metric in HealthIntervalTotals.metrics)navigable.copy(legendFr=navigable.legendFr+
+            " dans l’archive reçue ; exhaustivité du fournisseur non attestée.") else navigable
     }
     fun navigate(c: Crumb) { fromText = c.from.toString(); throughText = c.through.toString(); resolutionText = c.resolution.name; focus = null }
     fun back() { scene.breadcrumb.dropLast(1).lastOrNull()?.let(::navigate) ?: onBack() }
@@ -103,5 +123,5 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     HealthHistory2027(scene, focus, { focus = it }, { resolutionText = it.name; focus = null }, ::navigate,
         { source = it; focus = null }, ::navigate, { day ->
             scene.sources.firstOrNull { it.selected }?.let { chosen -> onDay(key.copy(sourceKey=chosen.key),day) }
-        }, { retry++ }, ::back)
+        }, { retry++ }, ::back, onCatchUp)
 }

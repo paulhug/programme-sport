@@ -482,6 +482,7 @@ fun SportApp(
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
     var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
+    var historyCatchUpChannel by rememberSaveable { mutableStateOf<String?>(null) }
     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -833,9 +834,12 @@ fun SportApp(
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     when (syncPage) {
-                        SyncPage.SAMSUNG -> SamsungHealthEntry { syncPage = null }
+                        SyncPage.SAMSUNG -> SamsungHealthEntry(historyCatchUpOnly = historyCatchUpChannel == "SAMSUNG_DIRECT") {
+                            syncPage = null; historyCatchUpChannel = null
+                        }
                         SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null}
-                        SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"}) { syncPage=null }
+                        SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"},
+                            historyCatchUpOnly=historyCatchUpChannel == "HEALTH_CONNECT") { syncPage=null;historyCatchUpChannel=null }
                         SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
                         SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null }
                         null -> Unit
@@ -1046,6 +1050,13 @@ fun SportApp(
                             review = { modal = "health-connect" },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
                             assistant = openAssistantWithContext,
+                            openHistoryCatchUp = { channel ->
+                                historyCatchUpChannel=channel.name
+                                syncPage=when(channel) {
+                                    com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT -> SyncPage.SAMSUNG
+                                    com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT -> SyncPage.HEALTH_CONNECT
+                                }
+                            },
                             initialMetricKey = healthMetricKey,
                             metricRequest = healthMetricRequest,
                             // Brief Santé (WC-G46-HEALTH-01) : séances guidées terminées du journal ; la mobilité ouvre sa vraie séance type.

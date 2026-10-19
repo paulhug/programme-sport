@@ -99,6 +99,7 @@ internal fun Health2027(
     syncFacts: SyncFacts? = null,
     /** Parcours de vérification d'un aperçu. Jamais une confirmation d'import. */
     review: () -> Unit = sources,
+    openHistoryCatchUp: ((BackfillChannel) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -219,7 +220,7 @@ internal fun Health2027(
                     historyReturnDepth = HealthNav.decode(navText).size
                     historyVisible = false
                     go(HealthNav.Place.Metric(dayKey, HealthPeriod.DAY, day))
-                }, onBack = { historyVisible = false })
+                }, onBack = { historyVisible = false }, onCatchUp = openHistoryCatchUp, clock = clock)
         }
         return
     }
@@ -1683,6 +1684,7 @@ internal fun Health2027Connected(
     metricRequest: Long = 0,
     training: List<com.programmesport.experience.health.TrainingFact> = emptyList(),
     openMobility: (() -> Unit)? = null,
+    openHistoryCatchUp: ((BackfillChannel) -> Unit)? = null,
 ) {
     val importState by vm.health.state.collectAsState()
     val autoState by vm.healthAuto.preferences.state.collectAsState()
@@ -1699,6 +1701,6 @@ internal fun Health2027Connected(
         healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now)
     }
     Health2027(sources, archive, assistant, initialMetricKey = initialMetricKey, metricRequest = metricRequest,
-        training = training, openMobility = openMobility, syncFacts = facts, review = review)
+        training = training, openMobility = openMobility, syncFacts = facts, review = review, openHistoryCatchUp = openHistoryCatchUp)
 }
 

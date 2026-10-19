@@ -16,7 +16,9 @@ internal data class HealthSummaryBucket(val series:HealthSeriesId,val family:Str
 }
 internal data class HealthSummaryRead(val buckets:List<HealthSummaryBucket>,val descriptors:List<HealthMetricDescriptor>,
     val limited:Boolean,val range:HealthMetricRange,val resolution:HealthSummaryResolution,
-    val recordsScanned:Long=0,val episodes:List<HealthEpisode> = emptyList(),val exclusions:HealthExclusionCounts=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS)) {
+    val recordsScanned:Long=0,val episodes:List<HealthEpisode> = emptyList(),val exclusions:HealthExclusionCounts=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
+    val readingScopes:Map<HealthSeriesId,Set<HealthImportReadingScope>> = emptyMap(),
+    val unknownReadingScopes:Set<HealthSeriesId> = emptySet()) {
     override fun toString()="HealthSummaryRead(REDACTED)"
 }
 
@@ -24,14 +26,20 @@ internal data class HealthSummaryRead(val buckets:List<HealthSummaryBucket>,val 
  * not a concatenation of pages. Current heads and corrections are checked before/after the pass;
  * mutation, navigation error, or budget exhaustion discards the entire summary. */
 internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRange,zone:ZoneId,
-    resolution:HealthSummaryResolution,query:String?=null,progress:(Long)->Unit={}):HealthSummaryRead=withContext(Dispatchers.Default) {
+    resolution:HealthSummaryResolution,query:String?=null,progress:(Long)->Unit={}):HealthSummaryRead =
+    readHealthSummary(data,range,zone,resolution,query,progress,includeReadingScopes=false)
+
+/** Option de preuve pour l'historique ; les lecteurs/tableaux courants gardent exactement leurs coûts de requête. */
+internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRange,zone:ZoneId,
+    resolution:HealthSummaryResolution,query:String?=null,progress:(Long)->Unit={},
+    includeReadingScopes:Boolean):HealthSummaryRead=withContext(Dispatchers.Default) {
     fun refused()=HealthSummaryRead(emptyList(),emptyList(),true,range,resolution)
     if(Duration.between(range.from,range.until)>Duration.ofDays(36600))return@withContext refused()
     val reader=currentCoroutineContext()
     suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes,progress) {reader.ensureActive()}}
     val receipt=stamp() ?: return@withContext refused()
     val search=query?.take(200)
-    val cacheKey="summary:$range:$zone:$resolution:$search:$receipt"
+    val cacheKey="summary:$range:$zone:$resolution:$search:$receipt" + if(includeReadingScopes) ":reading-scopes-v1" else ""
     (HealthReadCache.get(data,cacheKey) as? HealthSummaryRead)?.let { cached ->
         ensureActive()
         return@withContext if(receipt==stamp()) cached else refused()
@@ -46,6 +54,13 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     val buckets=linkedMapOf<Key,Stats>()
     val descriptors=linkedMapOf<String,HealthMetricDescriptor>()
     val exclusions=linkedMapOf<HealthSeriesId,Pair<Int,Int>>()
+    val scopes=linkedMapOf<HealthSeriesId,MutableSet<HealthImportReadingScope>>()
+    val unknownScopes=linkedSetOf<HealthSeriesId>()
+    fun recordScope(series:HealthSeriesId, scope:HealthImportReadingScope?) {
+        if (!includeReadingScopes) return
+        if (scope == null) unknownScopes.add(series) else scopes.getOrPut(series) { linkedSetOf() }.add(scope)
+        check(scopes.size + unknownScopes.size <= 10_000) { "HEALTH_VIEW_SUMMARY_LIMIT" }
+    }
     val events=ArrayList<VersionedHealthRecord>()
     var eventBytes=0L
     var cursor:String?=null;var scanned=0L;var values=0L
@@ -53,6 +68,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
         do {
             ensureActive()
             val page=withContext(Dispatchers.IO) {data.overviewPage(range.from,range.until,cursor)}
+            val pageScopes=if(includeReadingScopes) withContext(Dispatchers.IO) { data.readingScopes(page.records.map { it.revision }) } else emptyMap()
             scanned+=page.scanned
             // Pages are released. Only bucket statistics stay. The ceiling still discards an
             // unfinished scan; it is not a reason to stop a multi-year fold that can finish.
@@ -69,11 +85,13 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
                 HealthMetricExplorer.descriptors(record).filter { descriptor ->
                     search==null || HealthDashboard.matches(search,"${descriptor.label} ${descriptor.family} ${descriptor.source}",descriptor.at,zone)
                 }.forEach {descriptor ->
+                    recordScope(HealthSeriesId(descriptor.metric,descriptor.unit,descriptor.sourceKey),pageScopes[record.revision])
                     val old=descriptors[descriptor.key]
                     if(old==null || descriptor.at>old.at)descriptors[descriptor.key]=descriptor
                 }
                 if(descriptors.size>2000)return@withContext refused()
                 val observations=HealthDashboard.values(record,corrections,includeExcluded=true).filter {range.contains(it.at) && (search==null || HealthDashboard.matches(search,"${it.label} ${it.family} ${it.source}",it.at,zone))}
+                if(includeReadingScopes) observations.forEach { value -> recordScope(HealthSeriesId(value.metric,value.unit,value.sourceKey),pageScopes[record.revision]) }
                 values+=observations.size
                 if(values>20_000_000)return@withContext refused()
                 HealthExclusionCounts.from(observations,true,HealthObservationScope.SCALAR_HEADERS).series.forEach {c ->
@@ -112,7 +130,8 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
         val end=when(resolution) {HealthSummaryResolution.DAY->k.day;HealthSummaryResolution.MONTH->k.day.plusMonths(1).minusDays(1);HealthSummaryResolution.YEAR->k.day.plusYears(1).minusDays(1)}
         HealthSummaryBucket(k.series,s.latest.family,maxOf(first,k.day),minOf(last,end),s.count,s.sum,s.min,s.max,s.latest,s.first)
     },descriptors.values.toList(),false,range,resolution,scanned,episodes,
-        HealthExclusionCounts(exclusions.map {(s,c)->HealthSeriesExclusions(s,c.first,c.second)},search==null || search.isBlank(),HealthObservationScope.SCALAR_HEADERS))
+        HealthExclusionCounts(exclusions.map {(s,c)->HealthSeriesExclusions(s,c.first,c.second)},search==null || search.isBlank(),HealthObservationScope.SCALAR_HEADERS),
+        scopes.mapValues { it.value.toSet() },unknownScopes.toSet())
     if(result.buckets.size<=2048 && result.descriptors.size<=256 && result.episodes.size<=256) HealthReadCache.put(data,cacheKey,result)
     result
 }

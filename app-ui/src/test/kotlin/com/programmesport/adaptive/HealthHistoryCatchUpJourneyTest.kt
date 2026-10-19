@@ -1,0 +1,103 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.*
+import com.programmesport.experience.health.*
+import com.programmesport.healtharchive.*
+import java.time.*
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.*
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],application=TestSportApplication::class,qualifiers="fr-rFR-w411dp-h1000dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class HealthHistoryCatchUpJourneyTest {
+    @get:Rule val compose=createComposeRule()
+    private val zone=ZoneId.of("Europe/Paris")
+    private val now=Instant.parse("2026-10-19T10:00:00Z")
+    private val first=LocalDate.parse("2026-08-01")
+    private val last=LocalDate.parse("2026-10-19")
+    private fun seed(data:HealthDataStore):SeriesKey {
+        val raw=HealthFactFixture.record(type="WeightRecord",v=70)
+        val spec=buildJsonObject {put("channel","health_connect");put("type","WeightRecord");put("mode","snapshot")
+            put("from","2026-10-01T00:00:00Z");put("until","2026-10-10T00:00:00Z")}
+        val request=buildJsonObject {putJsonObject("hcChoice") {put("from","2026-10-01");put("until","2026-10-10");put("zone",zone.id);putJsonArray("types") {add("WeightRecord")}}}
+        val run=data.begin(request,listOf(HealthImportTask("fixture",spec)),now=now,source=HealthImportSource.HEALTH_CONNECT)
+        val cursor=ArchiveCursor("synthetic-ui-scope",run.id,null)
+        data.append(run.id,"fixture",ArchiveBatch(cursor,cursor.copy(page=1,complete=true),listOf(raw),requestContext=spec))
+        data.confirm(run.id,true)
+        data.setting("hc_auto_choice",buildJsonObject {put("from",first.toString());put("until",last.plusDays(1).toString())
+            put("zone",zone.id);put("automatic",true);putJsonArray("types") {add("WeightRecord")}}.toString())
+        compose.repositoryFixture {data.prepareBackfill(BackfillChannel.HEALTH_CONNECT,first,zone,null,null,true,null,false,
+            "Europe/Paris|WeightRecord",BackfillPhase.HISTORY,now)}
+        return SeriesKey("weight","kg",HealthMetricExplorer.sourceKey(raw))
+    }
+    @Test fun realArchiveShowsUnreadPeriodsAndOpensTheActualChannelWithoutLaunchingAnImport() {
+        HealthFactDatabase().use { db ->
+            val key=seed(db.data)
+            var transportCalls=0
+            val transport=object:HealthConnectArchiveTransport {
+                override suspend fun allowed(type:String):Boolean {transportCalls++;error("Aucune lecture n'est autorisée par une navigation")}
+                override suspend fun reserve(type:String):String {transportCalls++;error("Aucun suivi implicite")}
+                override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {transportCalls++;error("Aucun import implicite")}
+                override suspend fun changes(type:String,token:String):HealthConnectSourceChanges {transportCalls++;error("Aucune lecture implicite")}
+            }
+            val opened=mutableListOf<BackfillChannel>()
+            val before=db.data.runs()
+            val restoration=StateRestorationTester(compose)
+            restoration.setContent {
+                var sources by rememberSaveable {mutableStateOf(false)}
+                val holder=rememberSaveableStateHolder()
+                MaterialTheme {
+                    if(sources) HealthConnectDataEntry(dataOverride=db.data,transportOverride=transport,historyCatchUpOnly=true) {sources=false}
+                    else holder.SaveableStateProvider("history") {
+                        HealthHistoryHost2027(db.data,key,first to last,zone,last,0,{_,_->},{},onCatchUp={
+                            opened+=it;sources=true
+                        },clock={now})
+                    }
+                }
+            }
+            compose.awaitOrDump("plages non relues de la vraie archive",30000) {compose.onAllNodesWithTag("health-history-unread").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-history-unread").performScrollTo()
+            compose.onAllNodesWithText("pas encore relu",substring=true).onFirst()
+                .assertTextContains("Health Connect",substring=true).assertTextContains("1 août",substring=true)
+            // Une colonne sans mesure doit être sélectionnée pour son action ; le bloc du pied garde aussi l'état.
+            compose.onNodeWithTag("health-history-chart").performScrollTo().performTouchInput {click(androidx.compose.ui.geometry.Offset(width * .10f,height / 2f))}
+            compose.awaitOrDump("action de rattrapage de la période") {compose.onAllNodesWithTag("health-history-catch-up").fetchSemanticsNodes().isNotEmpty()}
+            compose.onAllNodesWithTag("health-history-catch-up").onFirst().performScrollTo().performClick()
+            compose.awaitOrDump("écran de sources Health Connect") {compose.onAllNodesWithTag("health-backfill-status").fetchSemanticsNodes().isNotEmpty()}
+            assertEquals(listOf(BackfillChannel.HEALTH_CONNECT),opened)
+            assertEquals(0,transportCalls)
+            assertEquals(before,db.data.runs())
+            restoration.emulateSavedInstanceStateRestore()
+            compose.onNodeWithText("Retour").performScrollTo().performClick()
+            compose.awaitOrDump("retour au contexte de l'historique") {compose.onAllNodesWithTag("health-history-unread").fetchSemanticsNodes().isNotEmpty()}
+            assertEquals(0,transportCalls)
+            assertEquals(before,db.data.runs())
+            assertEquals(1,db.data.current(first.atStartOfDay(zone).toInstant(),last.plusDays(1).atStartOfDay(zone).toInstant()).records.size)
+        }
+    }
+    @Test fun anInterruptedReadingDoesNotCreateAnActivityOrPromoteTheMissingRangeToZero() {
+        HealthFactDatabase().use {db ->
+            val key=seed(db.data);val before=db.data.runs()
+            val restoration=StateRestorationTester(compose)
+            restoration.setContent {MaterialTheme {HealthHistoryHost2027(db.data,key,first to last,zone,last,0,{_,_->},{},clock={now})}}
+            compose.awaitOrDump("archive lue sans valeur fictive",30000) {compose.onAllNodesWithTag("health-history-unread").fetchSemanticsNodes().isNotEmpty()}
+            restoration.emulateSavedInstanceStateRestore()
+            compose.awaitOrDump("plages non relues conservées après réouverture",30000) {compose.onAllNodesWithTag("health-history-unread").fetchSemanticsNodes().isNotEmpty()}
+            assertEquals(before,db.data.runs())
+            assertTrue(compose.onAllNodesWithText("0 kg").fetchSemanticsNodes().isEmpty())
+            assertEquals(1,db.data.current(first.atStartOfDay(zone).toInstant(),last.plusDays(1).atStartOfDay(zone).toInstant()).records.size)
+        }
+    }
+}

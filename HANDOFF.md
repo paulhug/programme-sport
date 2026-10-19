@@ -1,3 +1,9 @@
+# Lot 41 — CV-SANTE-5 raccordé, qualification ciblée ouverte
+
+Base b1299d3, code socle e662a2e2 acquis sans reprise de son assemblage. Historique : origine réelle des tâches/familles, métadonnées bornées et option du lecteur existant, reçus de permission datés, trous séparés et source préservée, vraie navigation vers canal en consultation sans import implicite. 21 nouveaux tests Kotlin écrits, pas encore exécutés ; 35 Python d’outillage verts. Checkpoint docs/evidence/codex/beta-convergence-20261019/41-HISTORIQUE-SANTE.md. Campagne native indépendante b1299d3 / run39327379494 : préflight KVM et build fixtures verts, instrumentation en cours, aucun résultat transféré au nouveau code Santé. Poursuivre Outdoor/journal et prescriptions ; gate hôte complet sur l’arbre consolidé. Aucune APK utilisateur/Preview, clé, permission ou fusion.
+
+---
+
 # Code e662a2e2 qualifié — 3 504/3 504, app-ui entière comprise
 
 Code figé **e662a2e234b2d43209a7c8ad73d32dd2246c4d25**, run **39319178205**, terminé success. Compilation stricte 9 min 33 ; contre-épreuve historique mobilité réelle puis restauration ; 216 ciblés moteurs/Experience/visuels et 120 ciblés app-ui verts ; transversales puis app-ui entière (1 338 cas) vertes ; bilan XML 3 504 cas distincts, 551 classes, zéro échec/erreur/ignoré. Sources instrumentées publiques compilées, aucune instrumentation/SDK Samsung privé/Galaxy exécuté.

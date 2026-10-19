@@ -33,9 +33,11 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.programmesport.experience.health.BackfillChannel
 import com.programmesport.experience.health.Crumb
 import com.programmesport.experience.health.HistoryResolution
 import com.programmesport.experience.health.HistoryScene
+import com.programmesport.experience.health.UnreadKind
 import java.time.LocalDate
 
 /**
@@ -59,6 +61,8 @@ internal fun HealthHistory2027(
     onOpenDay: (LocalDate) -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
+    /** « Rattraper cette période » (CV-SANTE-5) : l'hôte ouvre « Sources et imports » sur le bloc du canal ; null : pas de bouton. */
+    onCatchUp: ((BackfillChannel) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val up = scene.breadcrumb.dropLast(1).lastOrNull()
@@ -105,6 +109,11 @@ internal fun HealthHistory2027(
                 // Une seule action qui aboutit : lire en entier ailleurs (trop dense), sinon réessayer (archive modifiée).
                 scene.fallback?.let { f -> Button({ onCrumb(f) }, Modifier.heightIn(min = 48.dp).testTag("health-history-fallback")) { Text(scene.fallbackFr ?: f.labelFr) } }
                 if (scene.retry) OutlinedButton(onRetry, Modifier.heightIn(min = 48.dp).testTag("health-history-retry")) { Text("Réessayer") }
+                // Rien reçu, mais une période en attente : les plages, et le rattrapage.
+                if (scene.columns.isEmpty()) {
+                    UnreadLines(scene.unreadFr)
+                    CatchUpButton(scene, onCatchUp)
+                }
             }
         }
         if (scene.columns.isNotEmpty()) {
@@ -121,14 +130,19 @@ internal fun HealthHistory2027(
                     }) {
                         if (c.count > 0) TextButton({ open(scene.columns.indexOf(c)) }, Modifier.heightIn(min = 48.dp).testTag("health-history-open")) {
                             Text(if (c.drill != null) "Ouvrir" else "La journée")
-                        }
+                        } else if (c.unread == UnreadKind.PENDING) CatchUpButton(scene, onCatchUp)
                     }
                 }
             }
-            Text(scene.legendFr + if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "",
+            Text(scene.legendFr + (if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "") +
+                unreadLegend(scene),
                 style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-legend"))
         }
         scene.coverageFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-coverage")) }
+        if (scene.columns.isNotEmpty()) UnreadLines(scene.unreadFr)
+        scene.readingEvidenceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.testTag("health-history-reading-evidence")) }
+        if (scene.readingEvidenceFr != null && scene.unreadFr.isEmpty()) CatchUpButton(scene,onCatchUp)
         scene.summaryFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         Spacer(Modifier.height(24.dp))
     }
@@ -180,6 +194,10 @@ private fun HistoryChart(scene: HistoryScene, focus: Int?, onFocus: (Int?) -> Un
                     val bw = ((x1 - x0) * .6f).coerceIn(2f, 26.dp.toPx())
                     if (focus == i) drawRoundRect(colors.primary.copy(alpha = .10f), Offset(x0, 0f), Size(x1 - x0, h), CornerRadius(8f, 8f))
                     when {
+                        // Pas encore relue ou non lisible (CV-SANTE-5) : un contour pointillé sur la hauteur, jamais le tiret d'un vide lu.
+                        c.count == 0L && c.unread != null -> drawRoundRect(colors.outline, Offset(cx - bw / 2, 4f), Size(bw, (h - 8f).coerceAtLeast(3f)),
+                            CornerRadius(bw / 2, bw / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx(),
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))))
                         c.count == 0L -> drawLine(colors.outline, Offset(cx - bw / 2, h - 3f), Offset(cx + bw / 2, h - 3f), 2f,
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
                         c.low != null && c.high != null -> {
@@ -234,4 +252,34 @@ private fun HistoryChart(scene: HistoryScene, focus: Int?, onFocus: (Int?) -> Un
             focused?.let { (l, x) -> drawText(l, topLeft = Offset(x, 0f)) }
         }
     }
+}
+
+/** Ce que dit le contour pointillé, seulement quand une colonne le montre. */
+private fun unreadLegend(scene: HistoryScene): String {
+    val pending = scene.columns.any { it.unread == UnreadKind.PENDING }
+    val locked = scene.columns.any { it.unread == UnreadKind.NOT_AUTHORIZED }
+    return when {
+        pending && locked -> ". Contour pointillé : période pas encore relue ou non lisible."
+        pending -> ". Contour pointillé : période pas encore relue."
+        locked -> ". Contour pointillé : période non lisible."
+        else -> ""
+    }
+}
+
+/** Les périodes pas encore relues ou non lisibles, une ligne chacune (CV-SANTE-5). */
+@Composable
+private fun UnreadLines(lines: List<String>) {
+    if (lines.isEmpty()) return
+    Column(Modifier.fillMaxWidth().testTag("health-history-unread"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        lines.forEach { Text("$it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** « Rattraper cette période » : seulement si la scène en propose un et si l'hôte sait ouvrir le bloc du canal. */
+@Composable
+private fun CatchUpButton(scene: HistoryScene, onCatchUp: ((BackfillChannel) -> Unit)?) {
+    val channel = scene.catchUp ?: return
+    val label = scene.catchUpFr ?: return
+    if (onCatchUp == null) return
+    TextButton({ onCatchUp(channel) }, Modifier.heightIn(min = 48.dp).testTag("health-history-catch-up")) { Text(label) }
 }

@@ -590,6 +590,24 @@ object HealthSync {
      * précède l'autorisation d'historique de Health Connect. Une limite de la source n'est pas une période en attente.
      */
 
+    /** CV-SANTE-5 : chaque trou v2 séparément ; ni les îlots confirmés ni une limite fournisseur ne deviennent attente. */
+    fun unreadSpans(channel: BackfillChannel, plan: BackfillPlan, sourceKey: String? = null): List<UnreadSpan> {
+        val floor=plan.unreadableBefore
+        val locked=listOfNotNull(floor?.let { edge -> plan.cursor.horizon?.takeIf { it < edge }?.let {
+            UnreadSpan(channel,it,edge.minusDays(1),UnreadKind.NOT_AUTHORIZED,sourceKey)
+        } })
+        if (plan.providerLimitBefore != null || plan.cursor.refusal == "PROVIDER_LIMIT") return locked
+        val gaps=plan.missing.ifEmpty { listOfNotNull(plan.remainingFrom?.let { first ->
+            plan.remainingUntilInclusive?.takeIf { it >= first }?.let { BackfillRange(first,it.plusDays(1)) }
+        }) }
+        val pending=gaps.mapNotNull { gap ->
+            val first=maxOf(gap.from,floor ?: gap.from)
+            val stopped=plan.cursor.failures.any { it.code == "PROVIDER_LIMIT" && it.from < gap.untilExclusive && it.untilExclusive > first }
+            if (first < gap.untilExclusive && !stopped) UnreadSpan(channel,first,gap.untilExclusive.minusDays(1),UnreadKind.PENDING,sourceKey) else null
+        }
+        return locked + pending
+    }
+
     /**
      * « du 21 août au 17 octobre 2026, et aujourd’hui jusqu’à 09:12 » ; null : rien n'est encore lu. [readUntil] : heure de
      * la dernière lecture d'aujourd'hui (« 09:12 ») ; inconnue, aujourd'hui n'est dit lu qu'« en partie ».
