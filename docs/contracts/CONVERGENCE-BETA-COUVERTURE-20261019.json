@@ -1,8 +1,7 @@
 {
   "source_decisions": "docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md",
   "statut": "checkpoint de réception, pas verdict de bêta",
-  "base_avant_reception": "ff5b74677f84aed16806bf47567cfa21b91dfaa8",
-  "nouveau_lot": "sport-canonique-pr113 : SHA exact du commit portant ce registre dans la PR #112",
+  "sha_code": "26453e8e99d479d9ae4c775ed53afafecce02428",
   "decisions": [
     {
       "id": "CV-SEANCE-1",

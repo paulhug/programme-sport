@@ -1,3 +1,19 @@
+# Cycle suivant #112 — 19 octobre 2026
+
+- P0 Progrès publié : `664f8f11d41fb9eeccd39c31469e377be019c019` ; borne instantanée rétablie, jours civils conservés. Preuve 08.
+- Contre-épreuves et trois correctifs de tests Oki : `ff5b74677f84aed16806bf47567cfa21b91dfaa8`. Preuve 09 ; trois cas Progrès écrits, pas exécutés.
+- Réception Sport canonique #113 : `26453e8e99d479d9ae4c775ed53afafecce02428` ; preuve 11, source f74c57624b0dff13816985e65a51851cdcc2a7a8, 26 fichiers reçus sélectivement. Le commit portant ce checkpoint ajoute une clarification de commentaire de test et les preuves finales, sans changement de production.
+- Outdoor avancé : toujours c2679c898fe0caa3563844973057ae82cf2649ac ; comparaison réelle et points de raccord documentés en preuve 10. Réception du parcours et du lot multipartie attendue de Grok, pas redéveloppée ici.
+- Registre : 72 décisions / 235 références. CV-MOTEURS-1 reste partiel ; aucune qualification ou recette physique inventée.
+
+Exécuté : vérifications de provenance Git (dont golden binaire historique), protection RunTrainingZones inchangé, syntaxe PSI de cinq fichiers du correctif puis 22 fichiers du port, contrôle d’assemblage et diff indexé. **Aucun nouveau test fonctionnel exécuté, aucune compilation Gradle, aucun Robolectric/instrumenté/Galaxy.** Blocage local avant les tâches déjà démontré : GRADLE-OFFLINE.txt. Les preuves Oki et Grokmistral restent liées à leurs SHA sources.
+
+À qualifier : HEAD exact indiqué dans la PR #112, avec commandes des preuves 09/11. Pas de répétition des anciens contrôles sur les anciens SHA. Planning #29/#31/#33 et parcours Outdoor restent en réception externe ; causes typées Sport à raccorder plus largement à Experience ensuite. Aucune fusion ni APK/signature/Release.
+
+---
+
+## Checkpoint précédent conservé
+
 # Convergence bêta — checkpoint commun du 19 octobre 2026
 
 PR **#112**, branche indépendante **codex/beta-convergence-20261019**, base de PR Work `f7602b1ae0a0705beafe95e2b8e7e75894ad93c7`. Aucun changement des branches sources, aucune fusion. Le SHA exact de la livraison est publié dans la PR ; le code fonctionnel actuel est celui de **60fba80a898b1572ebd15c2ac5a9ee3a5df297d2**. La réception 06 ci-dessous a continué après le premier checkpoint ; le commit de clôture de ce lot ajoute des assertions précises de titre/dose/journal, le registre et les preuves, sans nouveau changement de production.

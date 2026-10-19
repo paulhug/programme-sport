@@ -663,8 +663,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002VmaUnitsDefectTest.kt",
           "blob_source": "54c474723b9af7f12317c309bf47514c1ed12fb7",
-          "blob_recu": "54c474723b9af7f12317c309bf47514c1ed12fb7",
-          "adaptation": null
+          "blob_recu": "f0eb7e9cdbce2fbaf8feb65b1e5ba43148d36b9d",
+          "adaptation": "Commentaire historique clarifié : suppression de la seule mention textuelle d’une ancienne annotation ; aucun code de test ni assertion modifié."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt",

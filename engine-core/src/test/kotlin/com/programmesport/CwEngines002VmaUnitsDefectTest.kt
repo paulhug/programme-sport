@@ -10,7 +10,7 @@ import org.junit.Test
  * RunTrainingZones lisait `ShuttleBenchmark.speed(palier)` (km/h, protocole Léger : 8 + 0,5 ×
  * palier) comme des m/s, et le Cooper `d × 105 / 12 000` donnait 22,75 m/s pour 2600 m.
  * Effet observé : fractionné prescrit à 87–99 s/km (Léger palier 6) et 42–48 s/km (Cooper
- * 2600 m). Ces tests étaient rouges sur `6a21b22` (@Ignore) et sont verts après correctif.
+ * 2600 m). Ces tests étaient rouges sur `6a21b22` (anciennement ignorés dans cette référence du laboratoire) et sont verts après correctif.
  *
  * Bornes de plausibilité : elles ne fixent aucune règle nouvelle, elles découlent du protocole
  * lui-même — un palier Léger va de 8,5 à 18,5 km/h (paliers 1 à 21) et les zones vont de

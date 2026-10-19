@@ -7,7 +7,7 @@ Contrat consulté et conservé : `docs/evidence/grokbot3/sport-canonical-port/RE
 
 ## Développé / reçu
 
-Sept fichiers moteur modifiés, cinq nouveaux composants moteur, dix fichiers de contre-épreuves/scénarios, trois preuves du donneur et un golden binaire : **26 blobs strictement identiques au donneur**. La liste exhaustive avec SHA est au lot `sport-canonique-pr113` du `provenance.json` voisin.
+Sept fichiers moteur modifiés, cinq nouveaux composants moteur, dix fichiers de contre-épreuves/scénarios, trois preuves du donneur et un golden binaire : **26 blobs reçus initialement identiques au donneur** (25 restent identiques ; un commentaire historique de CwEngines002VmaUnitsDefectTest est clarifié, adaptation tracée sans changement de code ou d’assertion). La liste exhaustive avec SHA est au lot `sport-canonique-pr113` du `provenance.json` voisin.
 
 Les sept moteurs modifiés ont été comparés avant écriture : ils étaient tous identiques à la base #106 du port. Réception du seul delta ; aucun HANDOFF racine, branche entière, modèle persisté ou écran n’est remplacé.
 
@@ -47,3 +47,7 @@ Le reçu #113 rapporte compilation, 1474 tests engine-core verts, 244 tests Expe
 Ajouter les commandes Progrès/Santé/Outdoor du checkpoint 09 et la compilation stricte des modules concernés. Ne pas réattribuer les résultats anciens au nouveau SHA. Les trois échecs Experience préexistants restent ouverts, pas ignorés.
 
 Prêt à recevoir en qualification : delta canonique + vrais consommateurs existants. Reste à vérifier : compilation du nouvel assemblage, golden et parcours ci-dessus. Restent partiels : présentation exhaustive des causes/prescriptions ; port Planning attendu ; Outdoor attend la fermeture écran et GPX multipartie chez Grok (checkpoint 10). Prochaine action : Oki qualifie ce HEAD, Codex corrige les défauts attribuables et reçoit les prochains lots indépendants. Aucune fusion automatique ni APK.
+
+## Contrôle après publication
+
+Code reçu publié à 26453e8e99d479d9ae4c775ed53afafecce02428. Le contrôle après commit a détecté une mention textuelle d’une ancienne annotation de désactivation dans un commentaire du donneur. Aucune annotation active n’était ajoutée. Le commentaire est clarifié, sans modifier le contrôle ni les tests ; provenance mise à jour. Le contrôle d’assemblage est relancé avec succès sur ce code et les fichiers actuels. Le prochain commit finalise cette preuve, sans changement de production.
