@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
+import com.programmesport.outing.OutingNotification
 import java.time.*
 import com.programmesport.experience.training.LivePresence
 import java.time.format.DateTimeFormatter
@@ -71,11 +72,22 @@ fun decimal(s: String) = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { i
 class MainActivity : ComponentActivity() {
     private var sessionNotificationPermissionAsked = false
     private var openLiveRequest by mutableLongStateOf(0L)
+    private var openOutingRequest by mutableLongStateOf(0L)
+    private var openOutingId by mutableStateOf<String?>(null)
+
+    private fun takeOutingIntent(intent: android.content.Intent?) {
+        val id = OutingNotification.openRequest(intent?.action, intent?.getStringExtra(OutingNotification.EXTRA_ID))
+        if (intent?.action == OutingNotification.OPEN_ACTION) {
+            openOutingId = id
+            openOutingRequest++
+        }
+    }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        takeOutingIntent(intent)
     }
     private val sessionNotificationPermission = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
@@ -105,6 +117,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        if (savedInstanceState == null) takeOutingIntent(intent)
         RecipeCapture.load(this)
         if (appLock.controller.state.value.enabled)
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -177,7 +190,9 @@ class MainActivity : ComponentActivity() {
                         if (lockState.locked) LockedAppScreen(lockControls)
                         else
                             contentHolder.SaveableStateProvider("sport-content") {
-                                SportApp(vm, state, openLiveRequest) { openLiveRequest = 0L }
+                                SportApp(vm, state, openLiveRequest, { openLiveRequest = 0L }, openOutingRequest, openOutingId) {
+                                    openOutingRequest = 0L
+                                }
                             }
                     }
                 }
@@ -304,7 +319,15 @@ fun Empty(text: String) {
 private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, HEALTH_LIBRARY, FILE_IMPORT, HEALTH_BACKUP }
 
 @Composable
-fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeOpenLive: () -> Unit = {}) {
+fun SportApp(
+    vm: AppModel,
+    state: Snapshot,
+    openLiveRequest: Long = 0L,
+    consumeOpenLive: () -> Unit = {},
+    openOutingRequest: Long = 0L,
+    openOutingId: String? = null,
+    consumeOpenOuting: () -> Unit = {},
+) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
@@ -325,6 +348,17 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
     var measuredTraceId by rememberSaveable { mutableStateOf<String?>(null) }
     var measuredReturnActivityId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTraceActivity by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedOutingId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.loaded, openOutingRequest) {
+        if (!state.loaded || openOutingRequest == 0L) return@LaunchedEffect
+        openedOutingId = openOutingId
+        if (!routeOpen) routeOriginTab = tab
+        routeOpen = true
+        tab = 3
+        modal = null
+        detailId = null
+        consumeOpenOuting()
+    }
     val showRoutes: (Plan?) -> Unit = { plan ->
         if (routePlanJson != plan?.let { Codec.json.encodeToString(it) })
             vm.routeController.invalidate()
@@ -675,6 +709,7 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                         onOpenActivity = {saved -> activity=saved;modal="activity"},
                         consultedTraceId = measuredTraceId,
                         onConsultTrace = { measuredTraceId = it },
+                        openRecordingId = openedOutingId,
                     )
                 }
             } else if (detailId != null) {
