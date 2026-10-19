@@ -1,0 +1,26 @@
+{
+  "generated": "2026-10-19T02:58:54.076985+02:00",
+  "serial": "emulator-5580",
+  "git_head": "24f471a683729f266200845ad124c74df8d835f1",
+  "apk": {
+    "data-local-debug-androidTest.apk": "1daa99a4375db9905f04226888d197559c0615b63360eb0e9572aeae5ebf1e29"
+  },
+  "install": "Performing Streamed Install\nSuccess",
+  "environment": {
+    "ro.build.version.sdk": "34",
+    "ro.build.fingerprint": "Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys",
+    "ro.kernel.qemu": "1",
+    "persist.sys.timezone": "Europe/Paris",
+    "selinux": "Enforcing"
+  },
+  "class": "com.programmesport.NativeSportJournalTest,com.programmesport.NativeHealthDurabilityTest",
+  "cases": [
+    {
+      "class": "com.programmesport.NativeSportJournalTest",
+      "test": "selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds",
+      "status": "RUNNING"
+    }
+  ],
+  "complete": false,
+  "wall_seconds": 559.9
+}

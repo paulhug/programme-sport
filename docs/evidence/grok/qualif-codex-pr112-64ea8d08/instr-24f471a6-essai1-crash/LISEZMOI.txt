@@ -1,0 +1,1 @@
+Essai 1 : émulateur grok-ps34 (pid 529761, TCG -accel off) démarré 02:44, boot 02:48, arrêté par le chien de garde QEMU (« hanging thread ») à 02:52 sous charge hôte (load ~30) pendant l'installation/lancement de NativeSportJournalTest. Aucun cas exécuté : aucun résultat compté.

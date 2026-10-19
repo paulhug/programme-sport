@@ -66,7 +66,11 @@ Aucun défaut de production n'est démontré dans les raccords Planning, Tractio
 
 ## Instrumenté Android
 
-Voir la section ajoutée en fin de reçu (`instr/`). Émulateur AOSP API 34 x86_64 `grok-ps34`, TCG `-accel off` (jamais KVM), sur `emulator-5580`. APK debug et de test construites à **24f471a6 (diagnostic)**.
+Non obtenu pour ce SHA. Essai 1 sur `grok-ps34` (AOSP API 34, TCG `-accel off`, jamais KVM, `emulator-5580`, APK de test construites à 24f471a6) : l'émulateur a été arrêté par le chien de garde QEMU (« hanging thread ») à 02:52 sous forte charge de l'hôte, avant tout cas exécuté (`instr-24f471a6-essai1-crash/`). Essai 2 interrompu volontairement à 03:01 avant les tests, parce que la tête est passée à `57461b2c`.
+
+## Dépassement par 57461b2c
+
+À 02:50, Codex publie `57461b2c`. Il reçoit les trois corrections de tests de #115, blob pour blob, et corrige D-112-01 à sa façon (`664f8f11`, borne civile des exercices, avec un nouveau `ProgressPeriodBoundaryTest`). Il ajoute aussi le port Sport #113 et OnDemandWords. **Ce reçu 64ea8d08 est donc dépassé.** La qualification reprend au SHA exact `57461b2c` sur `grok/qualif-codex-pr112-57461b2c` : compilation, JVM, Robolectric, puis instrumenté.
 
 ## Limites de vérification
 

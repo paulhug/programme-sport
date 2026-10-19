@@ -1,0 +1,8 @@
+INSTRUMENTATION_STATUS: class=com.programmesport.NativeSportJournalTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=12
+INSTRUMENTATION_STATUS: stream=
+com.programmesport.NativeSportJournalTest:
+INSTRUMENTATION_STATUS: test=selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds
+INSTRUMENTATION_STATUS_CODE: 1

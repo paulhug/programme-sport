@@ -13,3 +13,4 @@
 - En cours : instrumenté sur grok-ps34 (TCG, -accel off).
 - 02:55 : RECU.md publié (sans l'instrumenté) ; émulateur grok-ps34 en démarrage TCG depuis 02:44, script /workspace/q112-out/run-instr.sh en attente du boot.
 - 03:00 : instrumenté essai 1 interrompu (émulateur arrêté par le chien de garde QEMU à 02:52 sous charge hôte, aucun cas exécuté). Essai 2 lancé (pid émulateur 542340, TCG). Le script /workspace/q112-out/finalize.sh publie instr-24f471a6/, arrête l'émulateur et libère le verrou.
+- 03:01 : tête 57461b2c (02:50, Codex reçoit #115 et corrige D-112-01) ; reçu 64ea8d08 marqué dépassé ; campagne exacte 57461b2c lancée (/workspace/q112-out/run-5746.sh, publication automatique sur grok/qualif-codex-pr112-57461b2c).
