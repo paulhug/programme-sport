@@ -2226,8 +2226,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryCatchUpJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "08f1239cf04c83ac2e189cd065d96f8f657bae24",
-          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+          "blob_recu": "1d93492ac4b7836e4cdb9a018e8c09963528cda7",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41. ; Import explicite StateRestorationTester après erreur de compilation reproduite, preuve 43."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryReadingBindingTest.kt",
