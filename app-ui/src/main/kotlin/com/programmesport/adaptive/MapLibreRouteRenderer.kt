@@ -45,7 +45,6 @@ import java.net.URLDecoder
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
-import kotlin.math.*
 
 /** Only the existing allowlisted tile transport can cross the renderer's network boundary.
  * Inline styles, inline private geometry and local labels never request remote styles/fonts.
@@ -438,9 +437,11 @@ private fun localLabelBitmap(label:String,density:Float):Bitmap {
 
 private fun jsonArrayOf(values: List<GeoPoint>) = JsonArray(values.map { JsonArray(listOf(JsonPrimitive(it.lon), JsonPrimitive(it.lat))) })
 internal fun mapPointsJson(points: List<GeoPoint>): String = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
-    "features" to JsonArray(points.filter { it.valid() }.map { point -> JsonObject(mapOf("type" to JsonPrimitive("Feature"),
+    "features" to JsonArray(points.filter { it.valid() }.map { point ->
+        val (lon, lat) = MapMercator.geoJsonLonLat(point)
+        JsonObject(mapOf("type" to JsonPrimitive("Feature"),
         "properties" to JsonObject(emptyMap()), "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Point"),
-            "coordinates" to JsonArray(listOf(JsonPrimitive(point.lon),JsonPrimitive(point.lat))))))) }))).toString()
+            "coordinates" to JsonArray(listOf(JsonPrimitive(lon),JsonPrimitive(lat))))))) }))).toString()
 
 /** Geodesic uncertainty disk, not a path or a measured geographical feature. Unknown
  * accuracy stays absent. Longitudes are unwrapped around the fix to preserve a small disk
@@ -448,14 +449,8 @@ internal fun mapPointsJson(points: List<GeoPoint>): String = JsonObject(mapOf("t
 internal fun mapLocationAccuracyJson(fix: OutdoorLocationFix?): String {
     val radius = fix?.accuracyM?.takeIf { it.isFinite() && it > 0 && fix.valid() }
         ?: return mapPointsJson(emptyList())
-    val latitude = Math.toRadians(fix.point.lat)
-    val longitude = Math.toRadians(fix.point.lon)
-    val angular = radius / 6371000.0
-    val ring = (0..64).map { i ->
-        val bearing = 2 * PI * i / 64
-        val lat = asin((sin(latitude)*cos(angular) + cos(latitude)*sin(angular)*cos(bearing)).coerceIn(-1.0,1.0))
-        val lon = longitude + atan2(sin(bearing)*sin(angular)*cos(latitude), cos(angular)-sin(latitude)*sin(lat))
-        JsonArray(listOf(JsonPrimitive(Math.toDegrees(lon)),JsonPrimitive(Math.toDegrees(lat))))
+    val ring = MapMercator.accuracyRing(fix.point, radius).map { point ->
+        JsonArray(listOf(JsonPrimitive(point.lon), JsonPrimitive(point.lat)))
     }
     return JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),"features" to JsonArray(listOf(
         JsonObject(mapOf("type" to JsonPrimitive("Feature"),"properties" to JsonObject(emptyMap()),

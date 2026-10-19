@@ -31,27 +31,30 @@ internal data class NativePositionProjection(val rendered:GeoPoint?,val camera:G
     override fun toString()="NativePositionProjection(REDACTED)"
 }
 internal data class OutdoorPositionMeasurement(val raw:OutdoorLocationFix,val permission:OutdoorLocationPermission,
-    val ageMs:Long,val projection:NativePositionProjection?,val reference:GeoPoint?,val start:GeoPoint?) {
+    val ageMs:Long,val projection:NativePositionProjection?,val reference:GeoPoint?,val start:GeoPoint?,
+    val following:Boolean=false) {
     val referenceDistanceM get()=reference?.let {RouteMath.distance(raw.point,it)}
     val markerDistanceM get()=projection?.rendered?.let {RouteMath.distance(raw.point,it)}
     val projectionRoundTripM get()=projection?.let {RouteMath.distance(raw.point,it.roundTrip)}
     override fun toString()="OutdoorPositionMeasurement(REDACTED)"
 }
 internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long,projection:NativePositionProjection?,
-    reference:GeoPoint?,start:GeoPoint?):OutdoorPositionMeasurement? {
+    reference:GeoPoint?,start:GeoPoint?,following:Boolean=false):OutdoorPositionMeasurement? {
     val fix=state.fix ?: return null
     if(state.status!=OutdoorLocationStatus.ACTIVE || state.permission==OutdoorLocationPermission.NONE || !fix.fresh(nowNanos))return null
-    return OutdoorPositionMeasurement(fix,state.permission,(nowNanos-fix.elapsedRealtimeNanos)/1_000_000,projection,reference?.takeIf {it.valid()},start)
+    return OutdoorPositionMeasurement(fix,state.permission,(nowNanos-fix.elapsedRealtimeNanos)/1_000_000,projection,reference?.takeIf {it.valid()},start,following)
 }
 
 @Composable internal fun OutdoorPositionDiagnostic(state:OutdoorLocationState,start:GeoPoint?,probe:OutdoorPositionProbe,
-    acquisitionProbe:OutdoorLocationAcquisitionProbe?=null,
+    acquisitionProbe:OutdoorLocationAcquisitionProbe?=null, following:Boolean=false,
     dismiss:()->Unit) {
     var latitude by remember {mutableStateOf("")};var longitude by remember {mutableStateOf("")}
     var measured by remember {mutableStateOf<OutdoorPositionMeasurement?>(null)}
     var attempted by remember {mutableStateOf(false)}
     var rendering by remember {mutableStateOf<NativeRenderSnapshot?>(null)}
     var acquisition by remember {mutableStateOf<OutdoorAcquisitionSnapshot?>(null)}
+    var previousReference by remember {mutableStateOf<Pair<Double,Double>?>(null)}
+    var zoomNote by remember {mutableStateOf<String?>(null)}
     DisposableEffect(probe,acquisitionProbe) {
         probe.renderer.begin(NativeTileDiagnostics.snapshot())
         acquisitionProbe?.begin()
@@ -59,7 +62,7 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
     }
     fun close() {
         // Explicit close clears before the next Compose disposal/frame, including system back.
-        latitude="";longitude="";measured=null;rendering=null;acquisition=null;attempted=false
+        latitude="";longitude="";measured=null;rendering=null;acquisition=null;attempted=false;previousReference=null;zoomNote=null
         probe.renderer.end()
         acquisitionProbe?.end()
         dismiss()
@@ -78,7 +81,13 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
             Button({attempted=true;val now=android.os.SystemClock.elapsedRealtimeNanos()
                 rendering=probe.renderer.snapshot(now,NativeTileDiagnostics.snapshot())
                 acquisition=acquisitionProbe?.snapshot()
-                measured=state.fix?.let {fix->outdoorPositionMeasurement(state,now,probe.capture?.invoke(fix),point(),start)}},
+                val next=state.fix?.let {fix->outdoorPositionMeasurement(state,now,probe.capture?.invoke(fix),point(),start,following)}
+                val gap=next?.referenceDistanceM
+                val zoomNow=next?.projection?.zoom
+                val earlier=previousReference
+                zoomNote=if(gap!=null && zoomNow!=null && earlier!=null) PositionFidelity.zoomRead(earlier.second,earlier.first,gap,zoomNow)?.lineFr else null
+                if(gap!=null && zoomNow!=null) previousReference=zoomNow to gap
+                measured=next},
                 enabled=validReference,modifier=Modifier.testTag("outdoor-position-measure")) {Text("Mesurer maintenant")}
             if(!validReference)Text("Coordonnées de référence invalides.")
             measured?.let {m->
@@ -106,6 +115,11 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Référence : ${coord(m.reference)} · distance au fix ${metres(m.referenceDistanceM)}")
                 Text("Départ/recherche du parcours : ${coord(m.start)}")
                 Text("Cet aller-retour contrôle la projection numérique, pas l’alignement du fond avec le terrain ni le placement visuel du symbole sur le GPU.")
+                PositionFidelity.read(m.markerDistanceM,m.projectionRoundTripM,m.referenceDistanceM,
+                    m.projection?.camera?.let { RouteMath.distance(m.raw.point,it) },
+                    m.start?.let { RouteMath.distance(m.raw.point,it) },
+                    m.raw.accuracyM,m.following).forEach { Text(it.lineFr) }
+                zoomNote?.let { Text(it) }
             }
             if(measured==null && attempted)Text("Pas de position Android récente utilisable. Aucune mesure inventée.")
             acquisition?.let {a->
