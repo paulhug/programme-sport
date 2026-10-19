@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T13:01:16.553Z" hostname="cursor" time="0.918">
+  <properties/>
+  <testcase name="sevenUnknownDaysThenConfirmedTuesday45AndUndoUseTheDurableJournal" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.359"/>
+  <testcase name="narrowWindowAtDoubleFontKeepsTheSevenDaysAndConfirmationReachable" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.201"/>
+  <testcase name="storageFailureHasAnErrorAndNoOptimisticReceiptOrJournalWrite" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.176"/>
+  <testcase name="cancellingConfirmationAndSheetWritesNothing" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.18"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

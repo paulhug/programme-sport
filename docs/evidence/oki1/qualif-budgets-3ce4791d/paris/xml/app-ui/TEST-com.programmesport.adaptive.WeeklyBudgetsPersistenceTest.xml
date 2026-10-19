@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetsPersistenceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T13:05:05.960Z" hostname="cursor" time="0.15">
+  <properties/>
+  <testcase name="recordingAndClearingBudgetsRecalculatesWithoutTouchingEngagementsOrActivities" classname="com.programmesport.adaptive.WeeklyBudgetsPersistenceTest" time="0.105"/>
+  <testcase name="legacySettingsSurviveReopenRestoreAndRejectedWrites" classname="com.programmesport.adaptive.WeeklyBudgetsPersistenceTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

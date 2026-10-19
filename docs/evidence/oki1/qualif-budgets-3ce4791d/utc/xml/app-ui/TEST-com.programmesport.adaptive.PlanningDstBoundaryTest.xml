@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningDstBoundaryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-19T13:01:08.605Z" hostname="cursor" time="0.167">
+  <properties/>
+  <testcase name="ambiguousAndNonexistentHoursStayUnplacedWithTheirRealCauses" classname="com.programmesport.adaptive.PlanningDstBoundaryTest" time="0.087"/>
+  <testcase name="exact18hRemains18hOnBoth23And25HourDays" classname="com.programmesport.adaptive.PlanningDstBoundaryTest" time="0.011"/>
+  <testcase name="newUnresolvedDeclarationIsRejectedBeforeAnyJournalWrite" classname="com.programmesport.adaptive.PlanningDstBoundaryTest" time="0.009"/>
+  <testcase name="movedCourseKeepsItsDeclaredCivilTimeAndOriginalIdentity" classname="com.programmesport.adaptive.PlanningDstBoundaryTest" time="0.009"/>
+  <testcase name="originOutsideHorizonIsDisplayedAtItsMovedInstantAndKeepsItsOriginDay" classname="com.programmesport.adaptive.PlanningDstBoundaryTest" time="0.012"/>
+  <testcase name="actualProposalInstantSurvivesAndroidAndExperienceBindingsOnBothTransitions" classname="com.programmesport.adaptive.PlanningDstBoundaryTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

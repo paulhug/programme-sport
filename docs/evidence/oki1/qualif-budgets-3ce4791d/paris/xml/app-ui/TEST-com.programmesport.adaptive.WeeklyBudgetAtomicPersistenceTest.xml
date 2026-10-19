@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-19T13:05:04.639Z" hostname="cursor" time="0.35">
+  <properties/>
+  <testcase name="sqliteInsertFailureRollsBackAndCannotProduceASuccessReceipt" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.046"/>
+  <testcase name="undoRestoresDurablyAndAnAbaOrUnrelatedSettingsRevisionCannotBeOverwritten" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.059"/>
+  <testcase name="clearingTheLastBudgetWritesOnceAndEmptyThenNullAreNoOps" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.054"/>
+  <testcase name="wholeWeekWritesOnceNoOpWritesNothingInvalidMapWritesNothingAndReopenIsDurable" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.087"/>
+  <testcase name="changingBudgetsPreservesExistingActivitiesCoursesAndExceptionsExactly" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.06"/>
+  <testcase name="twoIndependentRepositoriesUsingTheSameRevisionHaveOnlyOneWinner" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.PlanningDstBoundaryTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.PlanningSheetReachabilityTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.PlanningUndoReceiptJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.SportConvergenceJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetHostJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetsBindingTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetsPersistenceTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/engine-core/TEST-com.programmesport.SportPlannerWeeklyBudgetsTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/engine-core/TEST-com.programmesport.WeeklyBudgetsHostTest.xml
+/workspace/docs/evidence/oki1/qualif-budgets-3ce4791d/paris/xml/experience-2027/TEST-com.programmesport.experience.planning.WeeklyBudgetsTest.xml
