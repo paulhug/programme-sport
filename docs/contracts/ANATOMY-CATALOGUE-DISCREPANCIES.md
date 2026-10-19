@@ -1,6 +1,6 @@
 # Écarts anatomie V2 ↔ zones du catalogue de Work
 
-> Généré par `AnatomySnapshots` (module `:anatomy-v2`) sur le catalogue `base-fr` 1.6.0.
+> Généré par `AnatomySnapshots` (module `:anatomy-v2`) sur le catalogue `base-fr` 1.6.0-sport49b.
 > Le test `ExerciseAnatomyTest` échoue si cette liste change sans régénération.
 
 ## Pourquoi ce rapport
@@ -15,7 +15,7 @@ dans cette zone ne restreint pas l'exercice aujourd'hui. Exemple : `push_press` 
 ligne est un candidat à examiner, pas une correction automatique. Certaines sont discutables
 (une articulation peu chargée), d'autres méritent probablement d'être ajoutées.
 
-- Écarts (articulation V2 hors zones du catalogue) : **71** sur 201 exercices
+- Écarts (articulation V2 hors zones du catalogue) : **75** sur 202 exercices
 - Sens prudent (zone du catalogue sans articulation V2, sans risque) : 129 occurrences, non détaillées
 
 ## Zone `cheville` — 9 exercice(s)
@@ -32,7 +32,7 @@ ligne est un candidat à examiner, pas une correction automatique. Certaines son
 | `single_under` | Corde à sauter, un tour | Articulation de la cheville, Articulations du pied et des orteils | dos, epaule, genou, hanche, poignet |
 | `smith_squat` | Squat guidé à la Smith machine | Articulation de la cheville | dos, genou, hanche |
 
-## Zone `coude` — 49 exercice(s)
+## Zone `coude` — 50 exercice(s)
 
 | Exercice | Nom | Articulations V2 | Zones actuelles du catalogue |
 | --- | --- | --- | --- |
@@ -79,6 +79,7 @@ ligne est un candidat à examiner, pas une correction automatique. Certaines son
 | `squat_clean` | Épaulé en flexion | Articulation du coude | cheville, dos, epaule, genou, hanche, poignet |
 | `squat_snatch` | Arraché en flexion | Articulation du coude | cheville, dos, epaule, genou, hanche, poignet |
 | `sumo_high_pull` | Soulevé sumo et tirage haut | Articulation du coude | cheville, dos, epaule, genou, hanche, poignet |
+| `swim_freestyle` | Crawl en piscine | Articulation du coude | dos, epaule |
 | `thruster` | Squat avant et développé enchaînés | Articulation du coude | cheville, dos, epaule, genou, hanche, poignet |
 | `toes_bar` | Pieds à la barre stricts | Articulation du coude | dos, epaule, genou, hanche, poignet |
 | `turkish_getup` | Relevé turc avec haltère | Articulation du coude | dos, epaule, genou, hanche, poignet |
@@ -94,13 +95,20 @@ ligne est un candidat à examiner, pas une correction automatique. Certaines son
 | `good_morning` | Inclinaison du buste barre sur le dos | Articulation de l'épaule | dos, genou, hanche, poignet |
 | `overhead_lunge` | Fentes haltère au-dessus de la tête | Glissement de l'omoplate, Articulation de l'épaule | cheville, dos, genou, hanche |
 
-## Zone `hanche` — 1 exercice(s)
+## Zone `genou` — 1 exercice(s)
+
+| Exercice | Nom | Articulations V2 | Zones actuelles du catalogue |
+| --- | --- | --- | --- |
+| `swim_freestyle` | Crawl en piscine | Articulation du genou | dos, epaule |
+
+## Zone `hanche` — 2 exercice(s)
 
 | Exercice | Nom | Articulations V2 | Zones actuelles du catalogue |
 | --- | --- | --- | --- |
 | `bar_row` | Tirage barre buste incliné | Articulation de la hanche | coude, dos, epaule, poignet |
+| `swim_freestyle` | Crawl en piscine | Articulation de la hanche | dos, epaule |
 
-## Zone `poignet` — 9 exercice(s)
+## Zone `poignet` — 10 exercice(s)
 
 | Exercice | Nom | Articulations V2 | Zones actuelles du catalogue |
 | --- | --- | --- | --- |
@@ -113,3 +121,5 @@ ligne est un candidat à examiner, pas une correction automatique. Certaines son
 | `overhead_lunge` | Fentes haltère au-dessus de la tête | Articulation du poignet | cheville, dos, genou, hanche |
 | `overhead_squat` | Squat barre au-dessus de la tête | Articulation du poignet | cheville, dos, epaule, genou, hanche |
 | `scap_pull` | Traction scapulaire | Articulation du poignet | coude, epaule |
+| `swim_freestyle` | Crawl en piscine | Articulation du poignet | dos, epaule |
+
