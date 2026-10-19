@@ -930,7 +930,7 @@ fun SportApp(
                             com.programmesport.experience.programs.BatteryPlace.EQUIPMENT -> selectFeature("equipment")
                             com.programmesport.experience.programs.BatteryPlace.RUN_SESSIONS -> selectFeature("running-program")
                         }
-                    }) {
+                    }, returnToPrograms = { testsOpen = false; programsOpen = false; programsHubOpen = true }) {
                         testsOpen = false
                         programsHubOpen = false
                         tab = 0

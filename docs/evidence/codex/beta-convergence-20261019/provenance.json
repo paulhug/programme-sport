@@ -948,8 +948,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "6beb98f48d2893c2fa2e6197cfd7944f3a95a5d5",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29."
+          "blob_recu": "03b6df82ca1781b1fefef317ea4521fdaefac789",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29)."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -1332,8 +1332,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
-          "blob_recu": "6beb98f48d2893c2fa2e6197cfd7944f3a95a5d5",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29."
+          "blob_recu": "03b6df82ca1781b1fefef317ea4521fdaefac789",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29)."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1500,8 +1500,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "blob_recu": "6beb98f48d2893c2fa2e6197cfd7944f3a95a5d5",
-          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29."
+          "blob_recu": "03b6df82ca1781b1fefef317ea4521fdaefac789",
+          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29)."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
@@ -1704,8 +1704,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/Batteries.kt",
           "blob_source": "8bb06ab0277b178eed490b96c56fed90de74b3f2",
-          "blob_recu": "a93c48dab8437fc7a74542a17e4e23b8bf99d8f2",
-          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29."
+          "blob_recu": "1efe2babbd1e2c9a88947bddfd2c34a7c8509e0a",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29)."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryInput.kt",
@@ -1737,7 +1737,7 @@
   "premiere_evaluation_preservee": [
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
-      "blob": "76d1253fd384cdb46c7513491a344450364fde1d",
+      "blob": "5ff345fb8bfef77219a865d54008c481e36e3fba",
       "blob_historique": "016a6cfb05d845853ae210cb15b6bb98ab825d7b",
       "adaptation": "Contexte de batterie et retour ajoutés. Bloc de première évaluation inchangé ; ses composants/tests et FirstAssessment restent épinglés.",
       "fragments_preserves": [

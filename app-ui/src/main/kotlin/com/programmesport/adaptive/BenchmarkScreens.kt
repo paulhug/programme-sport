@@ -26,6 +26,7 @@ fun BenchmarkHub(
     consumed: () -> Unit = {},
     assessmentStarted: (() -> Unit)? = null,
     openBatteryPlace: (com.programmesport.experience.programs.BatteryPlace) -> Unit = {},
+    returnToPrograms: () -> Unit = back,
     started: () -> Unit,
 ) {
     var batteriesOpen by rememberSaveable { mutableStateOf(false) }
@@ -64,7 +65,7 @@ fun BenchmarkHub(
                 selected = id; view = "prepare"; batteriesOpen = false
             },
             consult = { id -> selected = id; view = "results"; batteriesOpen = false },
-            navigate = openBatteryPlace, initialId = batteryId, initiallyCompose = batteryCompose)
+            navigate = openBatteryPlace, initialId = batteryId, initiallyCompose = batteryCompose, programs = returnToPrograms)
         return
     }
     var correcting by rememberSaveable { mutableStateOf<String?>(null) }

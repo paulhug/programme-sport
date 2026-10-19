@@ -4,7 +4,6 @@ import com.programmesport.BenchmarkMode
 import com.programmesport.HumanDuration
 import com.programmesport.TestProtocol
 import com.programmesport.TestResult
-import com.programmesport.experience.training.MarkerVerdicts
 import com.programmesport.experience.training.Prescriptions
 import com.programmesport.number
 import java.time.Instant
@@ -222,7 +221,7 @@ object Batteries {
             val restFr = restFr(item, items)
             when {
                 p == null -> TrialRow(item.id, pos, "Épreuve $pos", "N'existe plus dans le catalogue", TrialState.NOT_IN_CATALOG, restFr,
-                    action = if (item.id !in done && state !in setOf(BatteryState.DONE, BatteryState.STOPPED))
+                    action = if (item.id !in done && items.size > 1 && state !in setOf(BatteryState.DONE, BatteryState.STOPPED))
                         BatteryAction("Retirer de la batterie", BatteryIntent.RemoveTrial(b.id, item.id)) else null)
                 item.id in done -> TrialRow(item.id, pos, p.name, "Faite · ${r?.result?.let { ProgramsHub.value(p, it.value) } ?: ""}".trimEnd(' ', '·'),
                     TrialState.DONE, restFr)
@@ -360,7 +359,7 @@ object Batteries {
         }
         val prevDay = Instant.ofEpochMilli(prev.at).atZone(zone).toLocalDate()
         val nowDay = Instant.ofEpochMilli(now.at).atZone(zone).toLocalDate()
-        val dayFr = MarkerVerdicts.dayFr(prevDay) + if (prevDay.year != nowDay.year) " ${prevDay.year}" else ""
+        val dayFr = dayFr(prevDay) + if (prevDay.year != nowDay.year) " ${prevDay.year}" else ""
         return "La fois précédente ($dayFr) : ${ProgramsHub.value(p, prev.value)} · $compare" +
             if (prev.version != now.version) " · autre version du test, comparaison indicative" else ""
     }
@@ -374,7 +373,10 @@ object Batteries {
         null -> "${number(v)} ${p.unit}".trim()
     }
 
-    private fun dayFr(at: Long, zone: ZoneId) = MarkerVerdicts.dayFr(Instant.ofEpochMilli(at).atZone(zone).toLocalDate())
+    // Formulation Claude de TrainingReport.kt (4a091c2d), sans recevoir son autre moteur de verdict.
+    private val DAY_MONTH = DateTimeFormatter.ofPattern("MMMM", Locale.FRANCE)
+    private fun dayFr(d: LocalDate): String = (if (d.dayOfMonth == 1) "1er" else "${d.dayOfMonth}") + " " + DAY_MONTH.format(d)
+    private fun dayFr(at: Long, zone: ZoneId) = dayFr(Instant.ofEpochMilli(at).atZone(zone).toLocalDate())
 
     /** Un test maximal (le moteur bloque deux maximaux à moins de 4 h d'écart). */
     fun isMaximal(p: TestProtocol): Boolean = p.guided?.mode in MAX

@@ -10,6 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.programmesport.*
 import com.programmesport.experience.programs.*
 import com.programmesport.experience.progress.*
@@ -37,6 +40,7 @@ internal fun AssessmentBatteriesHost(
     navigate: (BatteryPlace) -> Unit,
     initialId: String? = null,
     initiallyCompose: Boolean = false,
+    programs: () -> Unit = back,
 ) {
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
@@ -135,10 +139,10 @@ internal fun AssessmentBatteriesHost(
         } else {
             val input = inputs.firstOrNull { it.report.battery.id == selected }
             if (input == null) {
-                Secondary("Retour à Programmes", back)
+                Secondary("Retour à Programmes", programs)
                 BatteriesSection2027(Batteries.section(inputs), { selected = it }, { draft = BatteryDraft(); check = null; composing = true })
             } else {
-                Battery2027(Batteries.scene(input), dispatch, { selected = null })
+                Battery2027(Batteries.scene(input), dispatch, programs)
                 // Association volontaire d'un relevé réellement existant ; aucune mesure présélectionnée.
                 if (current != null) current.batteries.firstOrNull { it.id == selected }?.items?.forEach { item ->
                     if (current.resultsFor(selected!!).any { it.itemId == item.id }) Secondary("Consulter ou corriger : ${vm.pack.tests.firstOrNull { it.id == item.protocolId }?.name.orEmpty()}") { consult(item.protocolId) }
@@ -157,7 +161,7 @@ internal fun AssessmentBatteriesHost(
             }
         }
         receipt?.let { text ->
-            Text(text, Modifier.testTag("battery-receipt"))
+            Text(text, Modifier.testTag("battery-receipt").semantics { liveRegion = LiveRegionMode.Polite })
             undo?.let { token -> Secondary("Annuler") {
                 if (!busy) vm.run {
                     vm.repo.undoAssessmentBattery(token.id, token.revision, token.restore)
