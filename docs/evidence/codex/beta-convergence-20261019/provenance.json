@@ -870,8 +870,8 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/LongGpx.kt",
           "blob_source": "3d504a26d672c0363b143b3df9807ff23e1bd2f5",
-          "blob_recu": "0c23db286e70822c630511481b51312db7578b49",
-          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14."
+          "blob_recu": "df002e2b5c359e07d25413821f0931911eead9b4",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; Réception 124 : 21-GPX-DENSE.md"
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/PlaceGate.kt",
@@ -1207,6 +1207,30 @@
           "path": "docs/evidence/grokmistral1/swim-freestyle-anatomy/RELAIS-CODEX.md",
           "blob_source": "2c92b52228dabe3ae75346ea2c7fa26906f6a9c8",
           "blob_recu": "2c92b52228dabe3ae75346ea2c7fa26906f6a9c8",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "cycle19-124",
+      "sha_source": "5ab53fbe8e38ed242f650f4fbc1d1cfae735f667",
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt",
+          "blob_source": "dc57793ea0a258d8d0293afd95d9982e8d55bc60",
+          "blob_recu": "dc57793ea0a258d8d0293afd95d9982e8d55bc60",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/LongGpx.kt",
+          "blob_source": "df002e2b5c359e07d25413821f0931911eead9b4",
+          "blob_recu": "df002e2b5c359e07d25413821f0931911eead9b4",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
+          "blob_source": "4fb0c3350bdd00dbaffd2ee40275cfad955a3547",
+          "blob_recu": "4fb0c3350bdd00dbaffd2ee40275cfad955a3547",
           "adaptation": null
         }
       ]
