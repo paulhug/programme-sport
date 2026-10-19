@@ -107,13 +107,8 @@ internal fun rasterStyleTileSize(density: Float): Int {
 }
 
 /** Canvas requests this matrix level so the drawn tile is not enlarged by the screen density. */
-internal fun rasterSourceZoom(cameraZoom: Double, density: Float, minZoom: Int, maxZoom: Int): Int? {
-    if (!cameraZoom.isFinite() || minZoom > maxZoom) return null
-    val ratio = density.toDouble().takeIf { it.isFinite() && it >= 1.0 } ?: 1.0
-    val requested = ceil(cameraZoom + ln(ratio) / ln(2.0) - 1e-6).toInt()
-    if (requested < minZoom) return null
-    return requested.coerceAtMost(maxZoom)
-}
+internal fun rasterSourceZoom(cameraZoom: Double, density: Float, minZoom: Int, maxZoom: Int): Int? =
+    MapMercator.sourceZoom(cameraZoom, density, minZoom, maxZoom)
 
 private data class Tile(val x: Int, val y: Int, val z: Int, val layer: MapLayer)
 
@@ -156,16 +151,9 @@ private object TileCache {
         }
 }
 
-private fun world(p: GeoPoint): Pair<Double, Double> {
-    val lat = Math.toRadians(p.lat.coerceIn(-85.0, 85.0))
-    return (p.lon + 180) / 360 to (1 - ln(tan(lat) + 1 / cos(lat)) / PI) / 2
-}
+private fun world(p: GeoPoint): Pair<Double, Double> = MapMercator.worldX(p.lon) to MapMercator.worldY(p.lat)
 
-private fun geographic(x: Double, y: Double): GeoPoint =
-    GeoPoint(
-        Math.toDegrees(atan(sinh(PI * (1 - 2 * y.coerceIn(.001, .999))))).coerceIn(-85.0, 85.0),
-        ((x * 360 - 180 + 540) % 360) - 180,
-    )
+private fun geographic(x: Double, y: Double): GeoPoint = MapMercator.geographic(x, y)
 
 internal class OutdoorMapControls {
     var bearing by mutableFloatStateOf(0f)
@@ -232,7 +220,6 @@ internal fun NativeRouteMap(
         onDispose {lifecycleOwner.lifecycle.removeObserver(observer);positionProbe.capture=null}
     }
     LaunchedEffect(locationEnabled, diagnosticsEnabled) { if (!positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) positionDiagnostic = false }
-    if (positionDiagnostic && positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) OutdoorPositionDiagnostic(location, origin, positionProbe, acquisitionProbe) { positionDiagnostic = false }
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
     val inspectCallback = rememberUpdatedState(onInspectPoint)
@@ -258,6 +245,8 @@ internal fun NativeRouteMap(
     var confirmExternalMap by remember { mutableStateOf(false) }
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
+    if (positionDiagnostic && positionDiagnosticOffered(locationEnabled, diagnosticsEnabled))
+        OutdoorPositionDiagnostic(location, origin, positionProbe, acquisitionProbe, following) { positionDiagnostic = false }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
     fun freeCamera() { following=false;firstCenter=false }
     fun recenter() {
@@ -316,11 +305,6 @@ internal fun NativeRouteMap(
     var failed by remember { mutableStateOf(false) }
     val selected = rememberUpdatedState(onPick)
     val center = GeoPoint(lat, lon)
-    val (wx, wy) = world(center)
-    val tileZoom = floor(zoom).toInt()
-    val tileSize = (256 * density * 2.0.pow(zoom - tileZoom)).toFloat()
-    val count = 1 shl tileZoom
-    val scale = tileSize * count
     val inset = coveredMapInset(
         columnSize.width, columnSize.height,
         (canvasInRoot.x - columnInRoot.x).roundToInt(),
@@ -330,8 +314,10 @@ internal fun NativeRouteMap(
     )
     val focalX = inset.focalX(pixels.width)
     val focalY = inset.focalY(pixels.height)
-    val sx = wx * scale - focalX
-    val sy = wy * scale - focalY
+    val mercator = MapMercator.frame(center, zoom, density, focalX, focalY)
+    val scale = mercator.scale
+    val sx = mercator.originX
+    val sy = mercator.originY
     val visible =
         remember(lat, lon, zoom, pixels, density, layers, inset) {
             buildList {
@@ -422,7 +408,8 @@ internal fun NativeRouteMap(
         inspectedPoint?.takeUnless { locationEnabled }?.let { point->
             val at=world(point)
             val cameraScale=(if(native)512 else 256)*density*2.0.pow(zoom)
-            if(abs(at.first-wx)*cameraScale>pixels.width*.4 || abs(at.second-wy)*cameraScale>pixels.height*.4) {
+            val here=world(center)
+            if(abs(at.first-here.first)*cameraScale>pixels.width*.4 || abs(at.second-here.second)*cameraScale>pixels.height*.4) {
                 lat=point.lat;lon=point.lon
             }
         }
@@ -655,7 +642,15 @@ internal fun NativeRouteMap(
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it },
                 measured=measured, measuredAnchors=measuredAnchors)
-            else Canvas(
+            else {
+                SideEffect {
+                    positionProbe.capture = { fix ->
+                        val at = MapMercator.screen(fix.point, mercator)
+                        val back = MapMercator.unscreen(at.first, at.second, mercator)
+                        NativePositionProjection(fix.point, center, at.first, at.second, back, 0.0, zoom)
+                    }
+                }
+                Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
                     .testTag("map-gestures")
@@ -734,11 +729,8 @@ internal fun NativeRouteMap(
                             )
                     }
                     fun position(point: GeoPoint): Offset {
-                        val w = world(point)
-                        return Offset(
-                            (w.first * scale - sx).toFloat(),
-                            (w.second * scale - sy).toFloat(),
-                        )
+                        val at = MapMercator.screen(point, mercator)
+                        return Offset(at.first.toFloat(), at.second.toFloat())
                     }
                     if(local) {
                         drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom)
@@ -826,6 +818,7 @@ internal fun NativeRouteMap(
                         drawCircle(Color.White,8*density,at);drawCircle(Color(0xFF267BC4),6*density,at)
                     }
                 }
+            }
             }
             if (!bare) {
             if (!compact) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
