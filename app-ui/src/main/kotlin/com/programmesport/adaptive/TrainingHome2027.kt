@@ -2,6 +2,7 @@
 
 package com.programmesport.adaptive
 
+import com.programmesport.experience.today.DayActions
 import com.programmesport.experience.training.SessionScores
 
 import androidx.compose.foundation.Canvas
@@ -36,7 +37,15 @@ object TrainingPlaces {
 /**
  * Accueil Entraînement 2027 : ce qui se passe, ce qui vient, ce qui a été fait, puis tout
  * l'univers (programmes, Outdoor, bibliothèque, composer, objectifs, tests, repères, matériel,
- * douleurs, activité libre, historique). Contrat : TRAINING-2027 §1.
+ * douleurs, activité déjà faite, historique). Contrat : TRAINING-2027 §1.
+ *
+ * Actions (CV-SEANCE-9, CV-SEANCE-10, [DayActions]) : les mêmes noms qu'Aujourd'hui. « Changer ma séance » quand une
+ * séance est prévue, « Choisir une séance » sinon, sans phrase qui décrit la feuille ; pendant une séance ouverte,
+ * « Reprendre la séance » reste seule et l'accueil dit que la suivante viendra après.
+ *
+ * Raccord Codex (CW-TODAY-003) : `chooseSession` garde le branchement Work (`{ demandGear = false; sessionChangeOpen = true }`
+ * dans `TrainingHomeHost`) ; la feuille est titrée `scene.change?.sheetTitleFr`. `UsabilityControlSheetTest` attend
+ * désormais « Changer ma séance » quand une course est proposée (et non plus « Choisir une autre séance »).
  */
 @Composable
 internal fun TrainingHome2027(
@@ -49,6 +58,8 @@ internal fun TrainingHome2027(
     activity: () -> Unit,
     calibration: () -> Unit,
     retry: () -> Unit,
+    /** Ouvre la séance à la demande de l'hôte ; null tant qu'il n'a pas cette capacité (le bouton n'est pas dessiné). */
+    chooseSession: (() -> Unit)? = null,
 ) {
     var why by rememberSaveable { mutableStateOf(false) }
     Page("Entraînement") {
@@ -62,11 +73,9 @@ internal fun TrainingHome2027(
                     Text(live.nameFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Bar(live.fraction, MaterialTheme.colorScheme.primary)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(live.progressFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Button(resumeLive, Modifier.testTag("training-home-resume")) { Text("Reprendre") }
-                    }
+                    Text(live.progressFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    // Le même nom qu'Aujourd'hui ; en pleine largeur, pour qu'à 200 % il ne serre pas l'avancement.
+                    Button(resumeLive, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("training-home-resume")) { Text(DayActions.RESUME_FR) }
                 }
             }
         }
@@ -81,9 +90,10 @@ internal fun TrainingHome2027(
                 val score = remember(hero.planId, hero.blocks) { SessionScores.of(hero.blocks) }
                 if (score != null) SessionScore2027(score, compact = true, tag = "training-home-score") else MiniFrieze(hero.blocks)
                 hero.issuesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                WideButton(if (scene.live == null) "Voir et commencer" else "Voir la séance") { preview(hero.planId) }
+                // Le même nom qu'Aujourd'hui pour la même action : ouvrir l'aperçu (qui seul porte « Commencer la séance »).
+                WideButton(DayActions.VIEW_SESSION_FR) { preview(hero.planId) }
                 if (hero.reasonsFr.isNotEmpty()) {
-                    TextButton({ why = !why }, Modifier.testTag("training-why")) { Text(if (why) "Masquer les raisons" else "Pourquoi cette séance ?") }
+                    TextButton({ why = !why }, Modifier.heightIn(min = 48.dp).testTag("training-why")) { Text(if (why) DayActions.WHY_HIDE_FR else DayActions.WHY_FR) }
                     if (why) hero.reasonsFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
                 }
             }
@@ -97,6 +107,17 @@ internal fun TrainingHome2027(
                 TextButton(retry) { Text("Réessayer le calcul") }
             }
             is TrainingHero.Empty -> EmptyState(SportIcons.Goals, "Pas encore de séance proposée", hero.messageFr, hero.actionFr) { navigate(TrainingPlaces.GOALS) }
+            // Séance ouverte : rien à commencer ici, on dit seulement quand viendra la suivante (CV-SEANCE-9).
+            is TrainingHero.Held -> Column(Modifier.testTag("training-home-held"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Overline("Prochaine séance")
+                Text(hero.messageFr, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        // « Changer ma séance » / « Choisir une séance » : la même action, le même nom qu'Aujourd'hui (CV-SEANCE-10).
+        val entry = scene.change
+        if (entry != null && chooseSession != null) FilledTonalButton(chooseSession,
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("training-home-choose-session")) {
+            Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(entry.labelFr)
         }
         }
         if (scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
@@ -141,7 +162,7 @@ internal fun TrainingHome2027(
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
         SectionHeader("L'univers Entraînement")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 2) {
-            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f)) { navigate(TrainingPlaces.PROGRAMS) }
+            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f).testTag("training-place-programmes")) { navigate(TrainingPlaces.PROGRAMS) }
             Place("Outdoor", "Boucle, A → B, trek", SportIcons.Routes, Modifier.weight(1f)) { navigate(TrainingPlaces.ROUTES) }
             Place("Bibliothèque d’exercices", "Technique, repères, matériel", SportIcons.Library, Modifier.weight(1f)) { navigate(TrainingPlaces.EXERCISES) }
             Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f)) { navigate(TrainingPlaces.BUILDER) }
@@ -150,7 +171,9 @@ internal fun TrainingHome2027(
         ListRow("", "Objectifs et trajectoire", "Plusieurs objectifs, une même progression", icon = SportIcons.Goals) { navigate(TrainingPlaces.GOALS) }
         ListRow("", "Tests physiques", "Course, force et qualités", icon = SportIcons.Tests) { navigate(TrainingPlaces.TESTS) }
         ListRow("", "Prendre des repères sur un exercice", "Une séance sous-maximale guidée", icon = SportIcons.Tests, onClick = calibration)
-        ListRow("", "Enregistrer une activité libre", "Garder aussi les séances partielles", icon = SportIcons.Today, onClick = activity)
+        // Le même nom que dans les réglages d'Aujourd'hui : le même formulaire (CV-SEANCE-10).
+        ListRow("", DayActions.NOTE_ACTIVITY_FR, "Garder aussi les séances partielles", Modifier.testTag("training-home-note-activity"),
+            icon = SportIcons.Today, onClick = activity)
         ListRow("", "Historique des séances", "Bilans, corrections, séances à reprendre", icon = SportIcons.Archive, onClick = history)
         ListRow("", "Matériel et charges", "Vos équipements disponibles", icon = SportIcons.Settings) { navigate(TrainingPlaces.EQUIPMENT) }
         ListRow("", "Douleurs et restrictions", "Carte corporelle et adaptations", icon = SportIcons.Body) { navigate(TrainingPlaces.BODY) }

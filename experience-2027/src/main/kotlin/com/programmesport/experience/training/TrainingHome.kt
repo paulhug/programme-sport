@@ -5,7 +5,9 @@ import com.programmesport.HumanDuration
 import com.programmesport.Session
 import com.programmesport.Stage
 import com.programmesport.experience.journal.ActivityOutcome
+import com.programmesport.experience.today.DayActions
 import com.programmesport.experience.today.PlannedSession
+import com.programmesport.experience.today.SessionEntry
 import com.programmesport.experience.today.Trajectory
 import java.time.DayOfWeek
 import java.time.Instant
@@ -46,6 +48,11 @@ sealed interface TrainingHero {
     data class Failed(val messageFr: String) : TrainingHero
     /** Aucune séance proposable : on dit pourquoi et ce qui la ferait apparaître. */
     data class Empty(val messageFr: String, val actionFr: String) : TrainingHero
+    /**
+     * Une séance est ouverte et le moteur ne propose rien tant qu'elle dure : on le dit, sans bouton.
+     * Ni « Pas encore de séance proposée », ni « Choisir mes objectifs » : ce serait faux (CV-SEANCE-9).
+     */
+    data class Held(val messageFr: String) : TrainingHero
 }
 
 data class TrajectoryItem(val rank: Int, val planId: String, val nameFr: String, val metaFr: String)
@@ -60,10 +67,22 @@ data class TrainingHomeScene(
     val trajectoryNoteFr: String?,
     val recent: List<RecentItem>,
     val weekFr: String,
-)
+) {
+    /**
+     * Le bouton « Changer ma séance » (séance prévue) ou « Choisir une séance » (rien de prévu), le même qu'Aujourd'hui
+     * ([DayActions]). Aucun pendant une séance ouverte, où « Reprendre la séance » reste seule, ni pendant le calcul.
+     */
+    val change: SessionEntry? get() = if (live != null) null else when (val h = hero) {
+        is TrainingHero.Computing, is TrainingHero.Held -> null
+        is TrainingHero.Next -> DayActions.entry(h.nameFr)
+        is TrainingHero.Failed, is TrainingHero.Empty -> DayActions.entry(null)
+    }
+}
 
 object TrainingHome {
     private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+    /** Pendant une séance ouverte, le moteur ne calcule pas la suivante (« La séance en cours est conservée. »). */
+    const val HELD_FR = "La prochaine séance sera proposée quand la séance en cours sera terminée."
 
     fun scene(input: TrainingHomeInputs): TrainingHomeScene {
         val today = input.now.atZone(input.zone).toLocalDate()
@@ -77,7 +96,9 @@ object TrainingHome {
         when (val t = input.trajectory) {
             Trajectory.Computing -> { hero = TrainingHero.Computing("Calcul de votre prochaine séance…"); items = emptyList() }
             is Trajectory.Failed -> { hero = TrainingHero.Failed(t.messageFr); items = emptyList() }
-            is Trajectory.Ready -> {
+            // Séance ouverte : ni proposition, ni « Ensuite » à ouvrir — aucun chemin vers « Commencer » une seconde
+            // séance ; « Reprendre la séance » reste seule (CV-SEANCE-9), comme sur Aujourd'hui.
+            is Trajectory.Ready -> if (live != null) { hero = TrainingHero.Held(HELD_FR); items = emptyList() } else {
                 val first = t.sessions.firstOrNull()
                 hero = first?.let { next(it, input.exercises) }
                     ?: TrainingHero.Empty("Choisissez un objectif ou prenez des repères : vos premières séances en découlent.", "Choisir mes objectifs")

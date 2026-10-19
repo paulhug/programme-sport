@@ -1,5 +1,7 @@
 package com.programmesport.experience.training
 
+import com.programmesport.experience.today.DayActions
+
 /*
  * « Changer ma séance » (redressement après la bêta 0.46, étendu par CV-SEANCE-3, 4, 7 et 8 de la convergence du
  * 18 octobre 2026) : une question par écran, de grandes tuiles, le fil des réponses, « Garder … » à chaque étape.
@@ -170,6 +172,11 @@ data class SwitchScene(
     val otherMinutes: IntRange? = null,
     /** « Voir la séance complète » et « Commencer » ne s'affichent qu'avec une proposition prête. */
     val canStart: Boolean = false,
+    /**
+     * Le titre de la feuille reprend le bouton qui l'ouvre (CV-SEANCE-10, [DayActions.entry]) : « Changer ma séance »
+     * quand une séance est prévue, « Choisir une séance » sinon. Montré tant qu'aucune réponse n'est dans le fil.
+     */
+    val titleFr: String = DayActions.CHANGE_FR,
 )
 
 object SessionSwitch {
@@ -417,14 +424,16 @@ object SessionSwitch {
             else -> (questions.indexOf(step) + 1).coerceAtLeast(1)
         }
         val shown = if (step == SwitchStep.PROPOSAL) proposal ?: SwitchProposal.Preparing else null
+        val planned = plannedFr?.trim()?.takeIf { it.isNotEmpty() }
         return SwitchScene(
             step = step, questionIndex = index, questionCount = questions.size, questionFr = questionFr(step, shown, s),
             crumbFr = crumb, tiles = tiles, proposal = shown,
-            keepFr = plannedFr?.trim()?.takeIf { it.isNotEmpty() }?.let { "Garder « $it »" } ?: CLOSE_FR,
+            keepFr = planned?.let { "Garder « $it »" } ?: CLOSE_FR,
             backFr = if (step == SwitchStep.SPORT) "Fermer" else "Étape précédente",
             confirm = confirm, onSite = onSite, refusal = refused.takeIf { step == SwitchStep.REFUSED },
             otherMinutes = s?.otherMinutes?.takeIf { step == SwitchStep.DURATION && c.otherDuration },
             canStart = shown is SwitchProposal.Ready,
+            titleFr = DayActions.entry(planned).sheetTitleFr,
         )
     }
 }

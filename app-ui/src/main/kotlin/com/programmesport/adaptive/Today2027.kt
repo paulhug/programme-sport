@@ -49,11 +49,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -103,8 +105,18 @@ import kotlinx.coroutines.withContext
  * le chargement des données, le dessin, et l'exécution des effets (navigation, vibration, annonce).
  *
  * Capacités conservées de l'écran précédent : séance du jour et son raisonnement, aperçu complet,
- * autre sport, douleur / restriction, sans matériel, repos (réversible), semaine, dernière activité,
+ * activité déjà faite, douleur / restriction, sans matériel, repos (réversible), semaine, dernière activité,
  * cap, univers Entraînement et Santé, signaux santé sous FLAG_SECURE, Assistant, personnalisation.
+ *
+ * Actions du jour (CV-SEANCE-9, CV-SEANCE-10, [DayActions]) : sous la séance, « Changer ma séance » (ou « Choisir une
+ * séance ») ouvre la séance à la demande de l'hôte, et « Réglages d'aujourd'hui » la feuille de l'appui long. Pendant
+ * une séance ouverte, le héros la dit et « Reprendre la séance » reste seule.
+ *
+ * Raccord Codex (CW-TODAY-003) : sur la branche Work, la feuille à la demande vit dans ce fichier
+ * (`sessionChangeOpen`, `SessionChangeSheetContent`). Garder ce bloc, passer ici
+ * `changeSession = { demandGear = withoutEquipment; sessionChangeOpen = true }` (ou le brancher en interne) et titrer
+ * la feuille par `scene.change?.sheetTitleFr`. Retirer la phrase « Réglages d'aujourd'hui. Une autre séance se demande
+ * avec le bouton… » (`today-change-session-limit`) : la feuille porte désormais ce titre, sans renvoi.
  */
 @Composable
 internal fun Today2027(
@@ -122,6 +134,11 @@ internal fun Today2027(
     openGoal: (String?) -> Unit = { navigate("coach") },
     /** La séance ouverte reprend le premier plan (barre de reprise). */
     resumeLive: () -> Unit = {},
+    /**
+     * « Changer ma séance » / « Choisir une séance » : ouvre la séance à la demande de l'hôte, titrée par
+     * `scene.change.sheetTitleFr`. Null tant que l'hôte n'a pas cette capacité : le bouton n'est pas dessiné (aucun bouton mort).
+     */
+    changeSession: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -177,7 +194,9 @@ internal fun Today2027(
     val activities = remember(state.activities, zone) {
         // Réalisées et partiellement réalisées (leurs séries sont des faits) ; jamais une intention ni un abandon.
         state.activities.mapNotNull { a -> com.programmesport.experience.journal.ActivityOutcome.of(a.state.name)?.takeIf { it.setsAreFacts }?.let { a to it } }.map { (a, outcome) ->
-            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome)
+            // Un nom de sport, le même partout (CV-COMMUN-4) : « hike » ne s'affiche plus brut.
+            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), com.programmesport.experience.journal.SportNames.fr(a.sport), a.duration,
+                activityNeedsReview(a), a.sport, outcome)
         }
     }
     val sessions = calculation.value?.second?.sessions.orEmpty()
@@ -192,17 +211,22 @@ internal fun Today2027(
     }
     // Geste du jour : repères des exercices de la prochaine séance (guide complet, sinon fiche essentielle), lus hors du fil principal.
     val firstPlan = sessions.firstOrNull()?.plan
-    val gestureFacts by produceState(emptyMap<String, GestureFacts>(), firstPlan?.id) {
-        value = withContext(Dispatchers.Default) { firstPlan?.steps?.map { it.exercise }?.distinct()?.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }?.toMap().orEmpty() }
+    // Clé : les exercices eux-mêmes, pas l'identifiant du plan (un plan recalculé « sans matériel » garde son identifiant ; Work).
+    val gestureExercises = firstPlan?.steps?.map { it.exercise }?.distinct().orEmpty()
+    val gestureFacts by produceState(emptyMap<String, GestureFacts>(), gestureExercises) {
+        value = withContext(Dispatchers.Default) { gestureExercises.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }.toMap() }
     }
     val exercisesById = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
-    val live = state.live?.let { s -> LivePresence.badge(s, exercisesById, tick, zone) }?.let { LiveNote(it.titleFr, it.nowFr) }
+    // Séance ouverte : les mots de la barre de reprise (LiveNote.of), et le héros la reprend (CV-SEANCE-9).
+    val live = state.live?.let { s -> LivePresence.badge(s, exercisesById, tick, zone) }?.let(LiveNote::of)
+    // Les mêmes objectifs effectifs que la trajectoire (Work) : un objectif d'un programme en pause n'est pas un cap actif.
+    val activeGoals = remember(state.goalPrograms, state.goals) { GoalPrograms.trainingGoals(state.goalPrograms, state.goals).filter(Coach::active) }
     val inputs = TodayInputs(
         now = Instant.ofEpochMilli(tick).atZone(zone), trajectory = trajectory, declined = declined, withoutEquipment = withoutEquipment,
         activities = activities, signals = signals, daily = editorial?.daily, weekTitle = editorial?.weekTitle,
-        pastPhrases = editorial?.past.orEmpty(), retiredPhraseDays = editorial?.retiredDays.orEmpty(), activeGoalsFr = state.goals.filter(Coach::active).map { it.name },
+        pastPhrases = editorial?.past.orEmpty(), retiredPhraseDays = editorial?.retiredDays.orEmpty(), activeGoalsFr = activeGoals.map { it.name },
         sections = state.settings.homeSections.toSet(), exerciseNames = names, pastDays = 2,
-        goals = state.goals.filter(Coach::active).map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) },
+        goals = activeGoals.map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) },
         live = live,
     )
     // R21 : sans historique, dire pourquoi la première séance est une prise de repères ; jamais en séance (D6 §8).
@@ -221,12 +245,18 @@ internal fun Today2027(
 
     val pagerState = rememberPagerState(initialPage = scene.todayPage) { scene.pages.size }
     val savedKey = "today-v1-$today"
-    var checkpoint by rememberSaveable(savedKey, stateSaver = ClaudeTodayCheckpoint.saver(savedKey)) {
+    val checkpointState = rememberSaveable(savedKey, stateSaver = ClaudeTodayCheckpoint.saver(savedKey)) {
         mutableStateOf(ClaudeTodayCheckpoint.of(savedKey, scene, TodayUi.initial(scene)))
     }
+    // Work (c77fa26e) : l'API 35 peut restaurer un nul dans cet état non nul. Le point de contrôle est alors
+    // reconstruit depuis la scène : aucune séance inventée, aucun plantage.
+    @Suppress("UNCHECKED_CAST")
+    val checkpoint = (checkpointState as MutableState<ClaudeTodayCheckpoint?>).value
+        ?: ClaudeTodayCheckpoint.of(savedKey, scene, TodayUi.initial(scene)).also { checkpointState.value = it }
     val ui = checkpoint.resolve(scene)
     val sheet = ui.sheet?.let { editorial?.corpus?.get(it) }
-    val quickMenu = ui.quickActions
+    // Une feuille restaurée alors qu'une séance s'est ouverte entre-temps ne s'ouvre pas vide.
+    val quickMenu = ui.quickActions && scene.settings.isNotEmpty()
 
     @Suppress("DEPRECATION") // announceForAccessibility : annonce ponctuelle d'un changement de jour ou d'élément sous le doigt.
     fun perform(effect: TodayEffect) {
@@ -264,7 +294,7 @@ internal fun Today2027(
     }
     fun dispatch(event: TodayEvent) {
         val (next, effects) = TodayReducer.reduce(scene, ui, event)
-        checkpoint = ClaudeTodayCheckpoint.of(savedKey, scene, next)
+        checkpointState.value = ClaudeTodayCheckpoint.of(savedKey, scene, next)
         effects.forEach(::perform)
     }
     val selectPage = bindClaudeTodayPager(pagerState, scene, checkpoint, motion) { dispatch(TodayEvent.SettlePage(it)) }
@@ -276,7 +306,8 @@ internal fun Today2027(
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
-                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) {
+                    is DayPage.Today -> TodayPageContent(page, scene.actions, scene.change, changeSession, scene.settings.isNotEmpty(), ui, favorites,
+                        anatomy, busy, motion, ::dispatch) {
                         FirstUseHint2027(firstUse, closeFirstUse)
                     }
                     is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
@@ -303,13 +334,17 @@ internal fun Today2027(
     if (libraryOpen) editorial?.let { e ->
         EditorialLibraryDialog(e, favorites, toggleFavorite = { id -> perform(TodayEffect.ToggleFavorite(id)) }) { libraryOpen = false }
     }
-    if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Changer ma séance", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.semantics { heading() }.padding(bottom = 8.dp))
-            scene.actions.filter { it.id != QuickAction.Id.PERSONALIZE }.forEach { action ->
+    // « Réglages d'aujourd'hui » (CV-SEANCE-10) : son propre titre, sans phrase de renvoi ; ouverte en entier, même à 200 %.
+    if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
+            .testTag("today-day-settings-sheet"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(DayActions.SETTINGS_FR, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }.padding(bottom = 8.dp).testTag("today-day-settings-title"))
+            scene.settings.forEach { action ->
                 ListRow("", action.labelFr, null, Modifier.testTag("today-quick-${action.id.name.lowercase()}"), icon = when (action.id) {
-                    QuickAction.Id.OTHER_SPORT -> SportIcons.Routes
+                    // La même icône que « Noter une activité déjà faite » dans Entraînement.
+                    QuickAction.Id.OTHER_SPORT -> SportIcons.Today
                     QuickAction.Id.PAIN -> SportIcons.Body
                     QuickAction.Id.EQUIPMENT -> SportIcons.Settings
                     QuickAction.Id.REST -> SportIcons.Pause
@@ -413,19 +448,27 @@ private fun EpigraphView(epigraph: Epigraph, favorite: Boolean, dispatch: (Today
 }
 
 @Composable
-private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui: TodayUi, favorites: Set<String>, anatomy: TodayAnatomy?,
+private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, change: SessionEntry?, changeSession: (() -> Unit)?,
+    hasSettings: Boolean, ui: TodayUi, favorites: Set<String>, anatomy: TodayAnatomy?,
     busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit, firstUse: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
         firstUse()
-        HeroObject(page.hero, ui, anatomy, busy, motion, dispatch)
-        // Bêta 0.46 : quatre puces de même poids sous la séance (« Autre sport », « Douleur », « Sans matériel », « Repos »)
-        // se lisaient comme des filtres. Une seule action dit l'intention ; ce qui est actif reste visible en puce.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilledTonalButton({ dispatch(TodayEvent.OpenQuickActions) }, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
-                Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Changer ma séance")
+        HeroObject(page.hero, ui, anatomy, busy, motion, hasSettings, dispatch)
+        // Un nom par action (CV-SEANCE-10) : « Changer ma séance » choisit une séance, « Réglages d'aujourd'hui » règle la
+        // journée (la feuille de l'appui long, enfin visible) ; ce qui est actif reste visible en puce. Pendant une séance
+        // ouverte, rien ici : « Reprendre la séance » reste seule (CV-SEANCE-9).
+        val chips = actions.filter { it.active && it.id in setOf(QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }
+        val entry = change?.takeIf { changeSession != null }
+        if (entry != null || hasSettings || chips.isNotEmpty()) FlowRow(Modifier.testTag("today-day-actions"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (entry != null && changeSession != null) FilledTonalButton(changeSession, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
+                Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(entry.labelFr)
             }
-            actions.filter { it.active && it.id in setOf(QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }.forEach { action ->
+            if (hasSettings) TextButton({ dispatch(TodayEvent.OpenQuickActions) }, Modifier.heightIn(min = 48.dp).testTag("today-day-settings")) {
+                Icon(SportIcons.Settings, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(DayActions.SETTINGS_FR)
+            }
+            chips.forEach { action ->
                 FilterChip(selected = true, onClick = { dispatch(TodayEvent.Quick(action.id)) }, label = { Text(action.labelFr) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("today-chip-${action.id.name.lowercase()}"))
             }
@@ -486,22 +529,29 @@ private fun TeaserCard(teaser: SessionTeaser, open: () -> Unit) {
 // ------------------------------------------------------------------------------- objet principal
 
 @Composable
-private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
+private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Boolean, motion: Boolean, hasSettings: Boolean,
+    dispatch: (TodayEvent) -> Unit) {
     val d = dawn()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) TodayMotion.pressScale(!motion) else 1f, if (motion) tween(140) else snap(), label = "hero-press")
     val label = when (hero) { is Hero.Session -> "${hero.overlineFr} : ${hero.nameFr}, ${hero.durationFr}"; is Hero.Rest -> hero.titleFr; is Hero.Start -> hero.titleFr
+        is Hero.Live -> "${hero.overlineFr} : ${hero.nameFr}, ${hero.nowFr}"
         is Hero.Empty -> hero.messageFr; is Hero.Computing -> hero.messageFr; is Hero.Failure -> hero.messageFr }
+    // TalkBack dit ce que fait le toucher, avec le nom du bouton correspondant ; l'appui long n'existe que s'il ouvre quelque chose.
+    val tapFr = when (hero) { is Hero.Session -> DayActions.VIEW_SESSION_FR; is Hero.Live -> hero.resumeFr; is Hero.Start -> hero.actionFr
+        is Hero.Rest -> hero.next?.let { DayActions.VIEW_SESSION_FR }; is Hero.Failure -> hero.retryFr; is Hero.Empty, is Hero.Computing -> null }
     Surface(shape = RoundedCornerShape(30.dp), color = Color.Transparent, contentColor = d.ink, shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }
-            .combinedClickable(interactionSource = interaction, indication = LocalIndication.current, onClickLabel = "Ouvrir",
-                onLongClickLabel = "Actions rapides", onLongClick = { dispatch(TodayEvent.LongPressHero) }) { dispatch(TodayEvent.TapHero) }
+            .combinedClickable(interactionSource = interaction, indication = LocalIndication.current, onClickLabel = tapFr,
+                onLongClickLabel = if (hasSettings) DayActions.SETTINGS_FR else null,
+                onLongClick = if (hasSettings) ({ dispatch(TodayEvent.LongPressHero) }) else null) { dispatch(TodayEvent.TapHero) }
             .semantics { contentDescription = label }.testTag("today-hero")) {
         Box(Modifier.background(Brush.linearGradient(d.colors))) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 when (hero) {
                     is Hero.Session -> SessionHeroContent(hero, ui, anatomy, d, busy, motion, dispatch)
+                    is Hero.Live -> LiveHeroContent(hero, d, dispatch)
                     is Hero.Rest -> {
                         Text("AUJOURD'HUI", style = SportType.overline, color = d.muted)
                         Text(hero.titleFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold))
@@ -530,17 +580,30 @@ private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Bo
     }
 }
 
+/**
+ * Une séance est ouverte (CV-SEANCE-9) : le héros la dit, avec les mots de la barre de reprise, et sa seule action la
+ * reprend. Rien n'est coupé à 200 % : le nom et le moment passent à la ligne.
+ */
+@Composable
+private fun LiveHeroContent(hero: Hero.Live, d: Dawn, dispatch: (TodayEvent) -> Unit) {
+    Row(Modifier.testTag("today-hero-live"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(8.dp).background(d.ink, CircleShape))
+        Text(hero.overlineFr.uppercase(Locale.FRENCH), style = SportType.overline, color = d.muted)
+    }
+    Text(hero.nameFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
+    Text(hero.nowFr, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+    // L'avancement prouvé (séries enregistrées / prévues) ; le texte qui suit le dit, la barre ne le répète pas à TalkBack.
+    hero.progress?.let { p ->
+        LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}, color = d.ink,
+            trackColor = d.ink.copy(alpha = .14f), drawStopIndicator = {})
+    }
+    hero.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = d.muted) }
+    Button({ dispatch(TodayEvent.TapHero) }, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
+        modifier = Modifier.heightIn(min = 48.dp).testTag("today-resume-session")) { Text(hero.resumeFr) }
+}
+
 @Composable
 private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAnatomy?, d: Dawn, busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
-    // Une séance est ouverte : le héros le dit et la reprend, au lieu d'en proposer une seconde.
-    hero.live?.let { live ->
-        Row(Modifier.background(d.ink.copy(alpha = .10f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp).testTag("today-hero-live"),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(8.dp).background(d.ink, CircleShape))
-            Text("Séance en cours · ${live.nameFr} · ${live.nowFr}", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
     Text(hero.overlineFr.uppercase(Locale.FRENCH), style = SportType.overline, color = d.muted)
     Text(hero.nameFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -554,9 +617,10 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
     hero.focus?.let { focus -> MuscleFocusRow(focus, anatomy, d) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button({ dispatch(TodayEvent.TapHero) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
-            modifier = Modifier.testTag("today-open-session")) { Text(if (hero.live != null) "Reprendre la séance" else "Voir la séance complète") }
-        TextButton({ dispatch(TodayEvent.ToggleWhy) }, Modifier.testTag("today-why")) {
-            Text(if (ui.why) "Masquer le raisonnement" else "Pourquoi cette séance ?", color = d.ink)
+            modifier = Modifier.heightIn(min = 48.dp).testTag("today-open-session")) { Text(DayActions.VIEW_SESSION_FR) }
+        // Le même nom qu'Entraînement et que l'aperçu (un nom par action).
+        TextButton({ dispatch(TodayEvent.ToggleWhy) }, Modifier.heightIn(min = 48.dp).testTag("today-why")) {
+            Text(if (ui.why) DayActions.WHY_HIDE_FR else DayActions.WHY_FR, color = d.ink)
         }
     }
     AnimatedVisibility(ui.why, enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
@@ -683,26 +747,16 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
     }
     var copied by remember(entry) { mutableStateOf(false) }
     val day = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
-    ModalBottomSheet(onDismissRequest = dismiss) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("today-quote-sheet"),
+    // Work (ed1ff9ea) : la feuille mesure un enfant non borné et seul son haut reste dans la fenêtre (demi-ouverture,
+    // police à 200 %, longue liste « Montrée le »). Les actions restent au-dessus de la citation, qui défile seule :
+    // favori, copie, partage et bibliothèque restent joignables.
+    val textCap = (LocalConfiguration.current.screenHeightDp - 240).coerceAtLeast(160).dp
+    val share = sheet?.shareText ?: "« ${entry.textFr} »\n— ${entry.attributionFr}"
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("today-quote-sheet"),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
-            entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Text("— ${entry.attributionFr}", style = MaterialTheme.typography.titleSmall)
-            entry.contextFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            listOfNotNull(
-                "Nature" to entry.kind.labelFr, "Fiabilité" to entry.reliability.labelFr,
-                entry.source?.let { "Source" to it }, entry.translation?.let { "Traduction" to it }, "Usage" to entry.usage.labelFr,
-                sheet?.shownOn?.takeIf { it.isNotEmpty() }?.let { days -> "Montrée le" to days.joinToString(", ") { day.format(LocalDate.parse(it)) } },
-            ).forEach { (k, v) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(k, Modifier.width(92.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(v, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = favorite, onClick = onFavorite, label = { Text(if (favorite) "★ Favori" else "☆ Ajouter aux favoris") }, modifier = Modifier.testTag("today-quote-favorite"))
-                val share = sheet?.shareText ?: "« ${entry.textFr} »\n— ${entry.attributionFr}"
                 AssistChip(onClick = {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(ClipData.newPlainText("Phrase", share)); copied = clipboard != null
@@ -712,6 +766,23 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
                     context.startActivity(Intent.createChooser(send, "Partager la phrase"))
                 }, label = { Text("Partager") })
                 openLibrary?.let { AssistChip(onClick = it, label = { Text("Toutes mes phrases") }, modifier = Modifier.testTag("today-quote-library")) }
+            }
+            Column(Modifier.fillMaxWidth().heightIn(max = textCap).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
+                entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Text("— ${entry.attributionFr}", style = MaterialTheme.typography.titleSmall)
+                entry.contextFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                listOfNotNull(
+                    "Nature" to entry.kind.labelFr, "Fiabilité" to entry.reliability.labelFr,
+                    entry.source?.let { "Source" to it }, entry.translation?.let { "Traduction" to it }, "Usage" to entry.usage.labelFr,
+                    sheet?.shownOn?.takeIf { it.isNotEmpty() }?.let { days -> "Montrée le" to days.joinToString(", ") { day.format(LocalDate.parse(it)) } },
+                ).forEach { (k, v) ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(k, Modifier.width(92.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(v, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
     }

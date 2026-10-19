@@ -75,7 +75,7 @@ internal fun SessionSwitch2027(
             SwitchProgress(scene.questionIndex, scene.questionCount, Modifier.weight(1f))
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(scene.crumbFr ?: "Changer ma séance", Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-crumb"),
+            Text(scene.crumbFr ?: scene.titleFr, Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-crumb"),
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(scene.questionFr, Modifier.semantics { heading() }.testTag("switch-question"), style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold)

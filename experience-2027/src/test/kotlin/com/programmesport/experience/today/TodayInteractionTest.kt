@@ -68,9 +68,12 @@ class TodayInteractionTest {
         assertEquals(emptyList<TodayEffect>(), run(TodayEvent.SettlePage(1), TodayEvent.LongPressHero).second.drop(2)) // pas de menu sur un jour passé
     }
 
-    /** Bêta 0.46 : la feuille « Changer ma séance » s'ouvre par un vrai bouton, pas seulement par un appui long caché. */
+    /**
+     * « Réglages d'aujourd'hui » s'ouvre aussi par un bouton visible, pas seulement par un appui long caché.
+     * « Changer ma séance » n'ouvre plus cette feuille : c'est la séance à la demande, ouverte par l'hôte (CV-SEANCE-10).
+     */
     @Test
-    fun changeMySessionOpensTheSameSheetWithoutAGesture() {
+    fun theDaySettingsOpenWithoutAGesture() {
         val (ui, fx) = run(TodayEvent.OpenQuickActions)
         assertTrue(ui.quickActions)
         assertTrue(fx.isEmpty())

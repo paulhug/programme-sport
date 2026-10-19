@@ -251,12 +251,25 @@ class TodayComposerTest {
 
     @Test
     fun anOpenSessionIsResumedByTheHeroNotStartedAgain() {
-        val live = LiveNote("Haut du corps", "Développé couché · série 2 sur 4")
-        val scene = composer.compose(input().copy(live = live))
-        val hero = (scene.pages[scene.todayPage] as DayPage.Today).hero as Hero.Session
-        assertEquals(live, hero.live)
-        assertEquals(listOf(TodayEffect.ResumeLive), TodayReducer.reduce(scene, TodayUi.initial(scene), TodayEvent.TapHero).second)
+        val live = LiveNote("Haut du corps", "Développé couché · série 2 sur 4", "3 séries sur 14", 3f / 14, "commencée à 18:42")
+        // Pendant une séance ouverte, le moteur ne propose rien (« La séance en cours est conservée. ») : sans historique,
+        // l'ancien héros disait alors « Votre historique est vide » et proposait un test guidé (CV-SEANCE-9).
+        val heldByEngine = Trajectory.Ready(emptyList(), "La séance en cours est conservée.")
+        listOf(input(), input(trajectory = heldByEngine), input(declined = true), input(trajectory = Trajectory.Computing)).forEach { base ->
+            val scene = composer.compose(base.copy(live = live))
+            val hero = (scene.pages[scene.todayPage] as DayPage.Today).hero as Hero.Live
+            assertEquals(Hero.Live("Séance en cours", "Haut du corps", "Développé couché · série 2 sur 4", "3 séries sur 14 · commencée à 18:42", 3f / 14), hero)
+            assertEquals("Reprendre la séance", hero.resumeFr)
+            assertTrue(scene.contentDescriptionFr.contains("Séance en cours : Haut du corps, Développé couché · série 2 sur 4."))
+            assertEquals(listOf(TodayEffect.ResumeLive), TodayReducer.reduce(scene, TodayUi.initial(scene), TodayEvent.TapHero).second)
+            assertNull("aucune autre séance proposée", scene.gesture)
+        }
         assertEquals(listOf(TodayEffect.OpenPlan("p-upper")), TodayReducer.reduce(composer.compose(input()), TodayUi.initial(composer.compose(input())), TodayEvent.TapHero).second)
+        // Restée ouverte : on le dit, sans inventer de durée.
+        val old = (composer.compose(input().copy(live = LiveNote("Jambes", "En pause", leftOpen = true))).let { it.pages[it.todayPage] } as DayPage.Today).hero as Hero.Live
+        assertEquals("Séance restée ouverte", old.overlineFr)
+        assertNull(old.detailFr)
+        assertNull(old.progress)
     }
 
     /** Fidélité du journal : une séance partiellement réalisée et une correction se disent sur la ligne du jour. */

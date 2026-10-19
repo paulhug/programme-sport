@@ -284,12 +284,17 @@ class TrainingEngineTest {
             live.session, listOf(yesterday.session, today.session, live.session), exercises, now, zone))
         assertEquals("Séries 2/14", scene.live?.progressFr)
         assertEquals("en repos", scene.live?.momentFr)
-        val next = scene.hero as TrainingHero.Next
+        // Pendant la séance ouverte, rien d'autre à commencer : ni proposition, ni « Ensuite » (CV-SEANCE-9).
+        assertTrue(scene.hero is TrainingHero.Held)
+        assertTrue(scene.trajectory.isEmpty())
+        val idle = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(listOf(planned(upper, 45), planned(run, 32))),
+            null, listOf(yesterday.session, today.session), exercises, now, zone))
+        val next = idle.hero as TrainingHero.Next
         // La durée est celle de l'aperçu et de la partition (PlanDurations), pas la valeur transmise par la trajectoire.
         assertEquals("≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(upper).toLong())} · modérée · 7 étapes · 14 séries", next.metaFr)
         assertTrue(PlanPreviews.of(upper, exercises).estimatedFr.startsWith(next.metaFr.substringBefore(" ·")))
         assertEquals("Sert : Force", next.goalsFr)
-        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée")), scene.trajectory)
+        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée")), idle.trajectory)
         // Ce que le moteur dit du créneau (« Prévisionnelle ») : une piste, jamais un rendez-vous.
         val forecast = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(listOf(planned(upper, 45),
             planned(run, 32).copy(stability = com.programmesport.experience.engines.SlotStability.FORECAST))), null, emptyList(), exercises, now, zone))
