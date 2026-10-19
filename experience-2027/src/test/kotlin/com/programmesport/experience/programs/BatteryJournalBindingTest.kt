@@ -18,6 +18,11 @@ class BatteryJournalBindingTest {
         if (linked) {
             val link = BatteryResultLink("b", "one", "score", now - 120_000)
             rows += entry("battery_result_link", link.entity, Codec.json.encodeToString(link))
+            if (score == null) {
+                // Le dépôt conserve la tête supprimée. Un lien sans aucune tête de test
+                // est une association incompatible, refusée avant la lecture.
+                rows += entry("test", "score", Codec.json.encodeToString(TestResult("score", "pullup_max", 5.0, now - 120_000, true, true))).copy(deleted = true)
+            }
         }
         return requireNotNull(BatteryJournalBinding.read(pack, SportJournalSnapshot.fromCurrent(pack, rows), "b", now))
     }
