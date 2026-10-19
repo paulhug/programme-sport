@@ -756,8 +756,8 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
           "blob_source": "9df1ff940525c49b0669386e0b10e97fd27fc421",
-          "blob_recu": "9df1ff940525c49b0669386e0b10e97fd27fc421",
-          "adaptation": null
+          "blob_recu": "69d3165740f417e39216487c679694ef72a549bc",
+          "adaptation": " ; Réception 127 : 22-ATTRIBUTION-PLANNING.md"
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/StructuredAvailability.kt",
@@ -1014,8 +1014,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt",
           "blob_source": "15bc7bce07db768cdd62c59bcbbc735df3184074",
-          "blob_recu": "2fefb4fba1656d2abd9a59dca7fed4e32cb4a2c0",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+          "blob_recu": "f61581ff2b076aaa27b9d66460557e189a06c9d3",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Attribution #127, preuve 22."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt",
@@ -1104,20 +1104,20 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningInput.kt",
           "blob_source": "1ba7a73678a7b267aeed7143c87ebf06a2925dc1",
-          "blob_recu": "a4b12c13bdb8cdcca74f8f6fa2a35839306a0131",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+          "blob_recu": "7b8e6dbc943e8ac51fc809c072479c043b642771",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Attribution #127, preuve 22."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt",
           "blob_source": "a07ff4f33c7cb702e211d3053769c42c2354a2d7",
-          "blob_recu": "1f9040bea8f32bc265cc71e059568f2854a202a7",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+          "blob_recu": "7e29495ba0a0b6a06c97dab56612618a2c2d4622",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Attribution #127, preuve 22."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt",
           "blob_source": "80aaa8f95ddad16825fe164ce5974406907f0905",
-          "blob_recu": "dbb1eac3d58948301b6d79abe625cc682262c92e",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+          "blob_recu": "0a561c95cdc3a62ac10e0b2c6299dd2d91df6864",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Attribution #127, preuve 22."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt",
@@ -1231,6 +1231,42 @@
           "path": "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
           "blob_source": "4fb0c3350bdd00dbaffd2ee40275cfad955a3547",
           "blob_recu": "4fb0c3350bdd00dbaffd2ee40275cfad955a3547",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "cycle19-127",
+      "sha_source": "27febf1faba5454888b9d0b338831c7635e6bc4e",
+      "fichiers": [
+        {
+          "path": "docs/contracts/CW-PLANNING-002-ATTRIBUTION-OBJECTIFS-CODEX-CLAUDE.md",
+          "blob_source": "cce8a60a73bf5068bdf962506bd3c45fe357174e",
+          "blob_recu": "cce8a60a73bf5068bdf962506bd3c45fe357174e",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/CW-PLANNING-002-PROPOSITION-ORDRE-PRIORITE.md",
+          "blob_source": "000ee62b11aa8ed52562a3392bc3f95fb4bec442",
+          "blob_recu": "000ee62b11aa8ed52562a3392bc3f95fb4bec442",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+          "blob_source": "69d3165740f417e39216487c679694ef72a549bc",
+          "blob_recu": "69d3165740f417e39216487c679694ef72a549bc",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
+          "blob_source": "00b340aececc96bba7095e59119af65fa25f5c3c",
+          "blob_recu": "00b340aececc96bba7095e59119af65fa25f5c3c",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/resources/sportplanner-decisions-d22c283a.txt",
+          "blob_source": "16b54fc692e226fd7d933ec84904a8828e802bed",
+          "blob_recu": "16b54fc692e226fd7d933ec84904a8828e802bed",
           "adaptation": null
         }
       ]

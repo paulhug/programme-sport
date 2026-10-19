@@ -96,7 +96,8 @@ data class SessionProposal2027(
 
 /** Miroir de `SportPlanner.ProposedSession` : [reason] est affichée telle quelle (dates rendues en mots locaux). */
 data class ProposedSession2027(val slot: FreeSlot2027, val proposal: SessionProposal2027, val reason: String,
-    val declaredDayBudgetMinutes: Int? = null)
+    val declaredDayBudgetMinutes: Int? = null,
+    val placedForGoalId: String? = null)
 
 /**
  * Une activité réalisée du journal (`Activity`, état COMPLETED) : la seule chose qui rend un cours « Fait ».
@@ -147,4 +148,6 @@ data class PlanningInput2027(
     val horizonDays: Int = 14,
     val weeklyBudget: WeeklyBudget2027? = null,
     val contradictions: List<ContradictoryOccurrence2027> = emptyList(),
+    val examinedGoalIds: List<String> = emptyList(),
+    val goalNames: Map<String, String> = emptyMap(),
 )

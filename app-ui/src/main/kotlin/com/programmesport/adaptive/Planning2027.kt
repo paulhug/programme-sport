@@ -188,6 +188,7 @@ internal fun PlanningRow2027(
         if (!compact && row is PlannedRow) row.detailFr?.let {
             Text(it, Modifier.testTag("planning-detail-${row.key}"), style = MaterialTheme.typography.bodySmall)
         }
+        if (!compact && row is ProposedRow) row.goalFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (!compact && row is ProposedRow) row.budgetFr?.let {
             Text(it, Modifier.testTag("planning-budget-${row.key}"), style = MaterialTheme.typography.bodySmall)
         }

@@ -62,13 +62,14 @@ internal object SportPlanningBinding {
                 val proposal = requireNotNull(p.proposal.plan)
                 ProposedSession2027(FreeSlot2027(p.slot.dayAt, p.slot.startMinute, p.slot.minutes, p.slot.startAt),
                     SessionProposal2027(proposal.plan.name, proposal.estimatedMinutes, p.proposal.request.kind.label,
-                        p.proposal.request.kind.sport, proposal.plan.id), p.reason, declaredDayBudgetMinutes = p.declaredDayBudgetMinutes)
+                        p.proposal.request.kind.sport, proposal.plan.id), p.reason, declaredDayBudgetMinutes = p.declaredDayBudgetMinutes, placedForGoalId = p.placedForGoalId)
             }, planning.discarded,
             snapshot.input.activities.filter { ActivityFacts.isCompleted(it) }.map {
                 DoneActivity2027(it.id, it.sport, sports[it.sport] ?: it.sport,
                     it.at, it.duration, ActiveDuration.admissibleSeconds(it))
             }, now, zoneId, planning.horizonDays,
             weeklyBudget = WeeklyBudget2027(input.settings.weeklyMinutes.orEmpty()),
+            examinedGoalIds = planning.examinedGoalIds, goalNames = input.goals.associate { it.id to it.name },
             contradictions = planning.contradictions.map { c ->
                 ContradictoryOccurrence2027(c.engagementId, c.label, c.zoneId, c.localDate, c.localStartMinute, c.minutes,
                     c.candidates.map { candidate -> ContradictoryOccurrence2027.Candidate(

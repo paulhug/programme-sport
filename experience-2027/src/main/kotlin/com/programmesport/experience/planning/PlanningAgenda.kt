@@ -58,6 +58,7 @@ data class ProposedRow(
     val planId: String?,
     override val natureFr: String = PlanningAgenda.PROPOSED,
     val budgetFr: String? = null,
+    val goalFr: String? = null,
 ) : PlanningRow {
     val whyFr: String get() = PlanningAgenda.WHY
 }
@@ -206,6 +207,7 @@ object PlanningAgenda {
                 startable = date == today,
                 planId = p.proposal.planId,
                 budgetFr = WeeklyBudgets.fitsFr(p.declaredDayBudgetMinutes, start, zone),
+                goalFr = p.placedForGoalId?.let { input.goalNames[it] }?.let { "Pour : $it" },
             )
         }
 
