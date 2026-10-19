@@ -1,0 +1,259 @@
+{
+  "sha": "da826ee66ad4e6f1a02279953cd40e0de3476f1b",
+  "run": 39281055451,
+  "job": 118155621284,
+  "compilation": {
+    "resultat": "réussie",
+    "duree": "9 min 10 s",
+    "strict": true
+  },
+  "tests": 161,
+  "reussis": 160,
+  "echecs": 1,
+  "ignores": 0,
+  "classes": [
+    {
+      "name": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Room/Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+      "tests": 4,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.LongGpxSafJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.OnDemandJournalStartTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Room/Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionChangeGuardTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportConvergenceJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "Robolectric"
+    },
+    {
+      "name": "com.programmesport.RouteVariantTransportTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.AssessmentBatteryTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.AssessmentBatteryTypedCausesTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.CoachPlannerCoherenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.MountainRouteLimitTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.OutingNotificationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.RecordedTraceExportTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.RouteVariantSearchTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.RunTrainingZonesLabelTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.SportConsolidationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.SportPlannerGoalAttributionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.experience.programs.BatteryJournalBindingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.experience.training.OnDemandTypedAdapterTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    },
+    {
+      "name": "com.programmesport.experience.training.SessionSwitchJourneyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "niveau": "JVM hôte"
+    }
+  ],
+  "anomalie": "Sélecteur battery-form-name-error absent de l’arbre fusionné, présent une fois dans l’arbre non fusionné ; pas une erreur de production constatée.",
+  "notification_cost_ms": 404.005215,
+  "instrumentation": "non exécutée",
+  "samsung": "SDK privé absent",
+  "galaxy": "non validé",
+  "regressions_completes": "non démarrées après l’échec app-ui",
+  "niveaux": {
+    "Room/Robolectric": 8,
+    "Robolectric": 39,
+    "JVM hôte": 114
+  }
+}

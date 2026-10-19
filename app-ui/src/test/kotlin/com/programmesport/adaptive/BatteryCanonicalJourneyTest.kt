@@ -122,5 +122,6 @@ class BatteryCanonicalJourneyTest {
     @Test fun aLegacyAttemptHasNoImplicitBatteryContext() {
         val conditions = Codec.json.decodeFromString<BenchmarkConditions>("""{"description":"SYNTHETIC","warmupDose":3}""")
         assertNull(conditions.battery)
+        assertFalse(Codec.json.encodeToString(conditions).contains("\"battery\""))
     }
 }

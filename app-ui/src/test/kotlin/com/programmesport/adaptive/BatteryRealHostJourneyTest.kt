@@ -25,7 +25,7 @@ class BatteryRealHostJourneyTest {
         compose.awaitOrDump("journal neuf chargé") { vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         return vm
     }
-    private fun await(tag: String) = compose.awaitOrDump(tag, 30_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun await(tag: String) = compose.awaitOrDump(tag, 30_000) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     @Test fun realProgrammesCardKeepsTheChosenBatteryAndReturnsToProgrammes() {
         val vm = model()
         val now = System.currentTimeMillis()
@@ -37,7 +37,7 @@ class BatteryRealHostJourneyTest {
         await("battery-card-second")
         compose.onNodeWithTag("battery-card-second").performScrollTo().performClick()
         await("battery-title")
-        compose.onNodeWithTag("battery-title").assertTextEquals("SYNTHETIC seconde")
+        compose.onNodeWithTag("battery-title", useUnmergedTree = true).assertTextEquals("SYNTHETIC seconde")
         compose.onNodeWithTag("battery-back").performScrollTo().performClick()
         await("programs-back")
         compose.onNodeWithTag("battery-card-first").performScrollTo().assertExists()
@@ -52,13 +52,13 @@ class BatteryRealHostJourneyTest {
         await("batteries-compose")
         compose.onNodeWithTag("batteries-compose").performScrollTo().performClick()
         compose.onNodeWithTag("battery-form-submit").performScrollTo().performClick()
-        compose.onNodeWithTag("battery-form-name-error").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("battery-form-name-error", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).batteries.isEmpty() })
         compose.onNodeWithTag("battery-form-name").performScrollTo().performTextInput("SYNTHETIC composée")
         compose.onNodeWithTag("battery-form-pick-pushup_120").performScrollTo().performClick()
         compose.onNodeWithTag("battery-form-submit").performScrollTo().performClick()
         await("battery-title")
-        compose.onNodeWithTag("battery-title").assertTextEquals("SYNTHETIC composée")
+        compose.onNodeWithTag("battery-title", useUnmergedTree = true).assertTextEquals("SYNTHETIC composée")
         val snapshot = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
         assertEquals(listOf("pushup_120"), snapshot.batteries.single().items.map { it.protocolId })
         assertEquals(AssessmentBattery.Status.PLANNED, snapshot.batteries.single().status)
@@ -98,17 +98,17 @@ class BatteryRealHostJourneyTest {
         compose.onNodeWithText("Annuler").performScrollTo().performClick()
         compose.awaitOrDump("annulation relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.IN_PROGRESS }
         compose.awaitOrDump("reprise rendue", 20_000) {
-            compose.onAllNodes(hasTestTag("battery-state") and hasText("En cours", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("battery-state") and hasText("En cours", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
-        compose.onNodeWithTag("battery-review-missing-two").performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
+        compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("5 répétitions")
+        compose.onNodeWithTag("battery-review-missing-two", useUnmergedTree = true).performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
         compose.onNodeWithTag("battery-review-progress-one").performScrollTo().performClick()
         await("progress-battery-context")
-        compose.onNodeWithTag("progress-battery-context").assertTextEquals("Fait dans la batterie « SYNTHETIC reprise »")
+        compose.onNodeWithTag("progress-battery-context", useUnmergedTree = true).assertTextEquals("Fait dans la batterie « SYNTHETIC reprise »")
         compose.onNodeWithTag("progress-detail-back").performScrollTo().performClick()
         await("battery-title")
-        compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
+        compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("5 répétitions")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
     }
 }

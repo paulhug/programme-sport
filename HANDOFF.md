@@ -1,3 +1,9 @@
+# Réception ciblée — 160/161 au SHA da826ee6, correction minimale publiée ensuite
+
+Run 39281055451 : da826ee66ad4e6f1a02279953cd40e0de3476f1b compile strictement en 9 min 10 ; 160/161 cas verts, aucun ignoré (détail preuve 30 JSON et preuve 29). Un seul sélecteur Compose cherche dans l’arbre fusionné alors que le texte d’erreur est non fusionné ; correction conforme au helper Claude, aucune assertion métier retirée. Sept Room batteries et les parcours Programmes/retour, Undo/Progrès, tractions, Santé, GPX, enregistrement/notification et SessionSwitch passent. Nouveau cas protocole disparu conservant son score ; contexte null non ajouté au JSON historique. Total 17 nouveaux cas à recevoir au nouveau HEAD exact. Ne pas attribuer les résultats de da826 au suivant ; lire les journaux terminés, métadonnées d’état parfois périmées. Aucun APK/signature/fusion/Galaxy.
+
+---
+
 # Qualification : journaux terminés faisant foi
 
 Le SHA 6a7994da1dc42ec4eac0ba2610212182fd4dee96 compile strictement en 8 min 45 (run 39277095766). 29 tests réussis / 1 fixture invalide (lien sans tombe), corrigée à 4ee6687 ; aucun app-ui/Robolectric exécuté dans ce run. Des métadonnées jobs/steps sont restées périmées après sa fin : ne pas conclure à un blocage de compilation. Dernier code et nouveaux runs dans #112, preuve 29 rectifiée ; aucune qualification des nouveaux HEAD par transfert. Réglages mémoire du dépôt conservés, traces/budget CI préventifs. Prochaine action : lire les journaux du SHA final puis corriger les échecs réels. Aucun APK/signature/fusion/Galaxy.

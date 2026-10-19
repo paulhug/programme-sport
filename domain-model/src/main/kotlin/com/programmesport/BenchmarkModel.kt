@@ -41,6 +41,8 @@ data class BenchmarkConditions(
     val sound: Boolean = false,
     val audioVersion: String? = null,
     /** Contexte volontaire de navigation, conservé après interruption/restauration. Aucun score. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val battery: BenchmarkBatteryContext? = null,
 )
 

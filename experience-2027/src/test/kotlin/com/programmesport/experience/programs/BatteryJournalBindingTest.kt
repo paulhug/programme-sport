@@ -53,6 +53,21 @@ class BatteryJournalBindingTest {
             BatteryTarget("pullup_max", 8.0, false))), status = AssessmentBattery.Status.PARTIAL)
         assertEquals(b, BatteryJournalBinding.canonical(BatteryJournalBinding.model(b)))
     }
+    @Test fun anUnknownProtocolCannotTurnAnExistingScoreIntoAnUnperformedTrial() {
+        val b = battery().copy(items = listOf(BatteryItem("old", "removed-protocol", 1)))
+        val score = TestResult("old-score", "removed-protocol", 7.0, now, true, true)
+        val link = BatteryResultLink(b.id, "old", score.id, now)
+        val snapshot = SportJournalSnapshot.fromCurrent(pack, listOf(
+            entry("assessment_battery", b.id, Codec.json.encodeToString(b)),
+            entry("test", score.id, Codec.json.encodeToString(score)),
+            entry("battery_result_link", link.entity, Codec.json.encodeToString(link))))
+        val input = requireNotNull(BatteryJournalBinding.read(pack, snapshot, b.id, now))
+        val scene = Batteries.scene(input)
+        assertEquals(TrialState.NOT_IN_CATALOG, scene.trials.single().state)
+        assertEquals("Résultat enregistré et conservé ; protocole indisponible dans le catalogue.", scene.reviews.single().missingFr)
+        assertNull(scene.reviews.single().valueFr) // L'unité absente ne se fabrique pas.
+        assertEquals(score, snapshot.tests.single())
+    }
     @Test fun targetsDoNotCrashOnOverflowOrInventAValue() {
         val run = pack.tests.first { it.guided?.mode == BenchmarkMode.RUN_TIME }
         assertNull(BatteryForm.parseTarget(run, "999999999999999999999999999:00"))

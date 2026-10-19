@@ -1704,8 +1704,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/Batteries.kt",
           "blob_source": "8bb06ab0277b178eed490b96c56fed90de74b3f2",
-          "blob_recu": "1efe2babbd1e2c9a88947bddfd2c34a7c8509e0a",
-          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29)."
+          "blob_recu": "64e403b64c1ce121a9b838b6f357e368f3e68659",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Bilan honnête si protocole disparu, sélecteurs Claude non fusionnés ; preuve 30."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryInput.kt",

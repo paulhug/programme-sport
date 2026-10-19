@@ -59,3 +59,20 @@ Résultats réellement exécutés sur `6a7994da1dc42ec4eac0ba2610212182fd4dee96`
 Puisque 6a7994da a effectivement compilé avec les réglages du dépôt, l'augmentation préventive à 4g du compilateur CI est retirée : aucune preuve ne l'impose. Le budget borné et les traces techniques restent un outil de diagnostic futur, pas un correctif à un deadlock allégué. La règle de remplacement concerne uniquement cette qualification interne en lecture ; aucun workflow de publication n'est modifié. Les nouveaux HEAD doivent fournir leurs propres résultats.
 
 Les 35 tests Python de supply chain (11), déclencheurs (18), références (6), ainsi que verify-assembly, ont été réexécutés et passent au SHA `8583f11a18609c62dce69f14febba68eb026d5d1`. Ils ne valident pas Android. Les commentaires précédents sur les tests non exécutés désignent leur état au moment de chaque publication ; le présent tableau et les liens CI dans #112 donnent les exécutions ultérieures exactes.
+
+
+## Première réception complète ciblée — da826ee6
+
+Run https://github.com/paulhug/programme-sport/actions/runs/39281055451, SHA **da826ee66ad4e6f1a02279953cd40e0de3476f1b**, job 118155621284 : compilation stricte app/tests hôtes réussie **9 min 10 s**, réception moteurs/Experience **2 min 16 s**, app-ui **1 min 55 s**. **161 cas exécutés, 160 réussis, 1 échec, zéro ignoré** ; détail machine `30-RESULTATS-da826ee6.json`. Les journaux terminés montrent l'exécution réelle, malgré les réponses d'état restées « queued ».
+
+- Moteur : **65/65** (batteries 12 + causes typées 10, Coach/Planning 8, Trail 4, variantes 6, notifications 7, export mesuré 5, unités 2, consolidation 7, attribution 4).
+- Connectors **6/6** ; Experience **24/24** (binding batteries 5, pont typé 9, SessionSwitch 10).
+- App-ui **65/66**, dont 19 tests hôtes purs et 47 cas Robolectric/Room. Batteries : **7/7 Room** (résultat atomique, correction, restauration idempotente, interruption sans score, abandon, concurrence et tombstones, Undo périmé, legacy), **3/4 parcours Compose**. Programmes → batterie choisie → retour, prise de repères sans résultat implicite et interruption/Undo/Progrès passent. Première évaluation existante **4/4**, Santé v2 **9/9**, restauration Santé **2/2**, SAF **2/2**, départ journal **1/1**, notifications **6/6**, enregistrement **3/3**, correction civile **1/1**, planning/reçus **3/3**, gardes séance **15/15**, hôte SessionSwitch **4/4**, parcours SessionSwitch **2/2**, convergence Sport **3/3**.
+
+L'unique échec est le sélecteur `battery-form-name-error` (ligne 55) : le nœud est bien présent une fois dans l'arbre **non fusionné**. Correction du test selon le helper `text(tag)` de Claude Battery2027JourneyTest (source 4a091c2d) : `useUnmergedTree = true`, mêmes textes, mêmes conditions de création, mêmes assertions d'absence de score/activité. Aucune modification du texte de production, aucun test désactivé. Le reste du scénario de composition n'a pas été atteint dans ce run : il doit être exercé par le nouveau SHA.
+
+Autre correction de raccord : un score canonique dont le protocole a disparu ne doit pas devenir « Pas faite ». Le bilan dit maintenant « Résultat enregistré et conservé ; protocole indisponible dans le catalogue. » et ne fabrique aucune unité. Contre-épreuve ajoutée, total désormais **17 nouveaux cas écrits** (6 binding, 7 Room, 4 Compose), à exécuter sur le nouveau HEAD. Le contexte facultatif est annoté EncodeDefault.NEVER : absent du JSON lorsqu'il est null, sans changer les anciens payloads hors batteries ni assouplir Codec.ignoreUnknownKeys ; contexte non nul toujours persisté/restauré.
+
+Coût notification réel sur ce SHA : **404,005215 ms** pour 20 000 cartes, borne de 2 000 ms intacte ; les six cas du service passent. Le rouge autonome n'a pas été effacé et aucune performance Galaxy n'en est déduite.
+
+La régression transversale complète n'a pas démarré après l'échec app-ui ; le prochain run doit la recevoir après les cas ciblés verts. Le SDK privé Samsung, l'instrumentation et la recette Galaxy restent non validés. Aucun nouveau résultat attribué au futur HEAD.

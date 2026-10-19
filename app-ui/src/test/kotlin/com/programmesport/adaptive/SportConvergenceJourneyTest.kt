@@ -113,13 +113,13 @@ class SportConvergenceJourneyTest {
             compose.onAllNodesWithTag("battery-card-fixture-battery").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("battery-card-fixture-battery").performScrollTo().performClick()
-        compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
-        compose.onNodeWithTag("battery-review-missing-two").performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
+        compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("5 répétitions")
+        compose.onNodeWithTag("battery-review-missing-two", useUnmergedTree = true).performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
         compose.repositoryFixture { vm.repo.put("test", score.id, Codec.json.encodeToString(TestResult.serializer(), score.copy(value = 8.0)), now) }
         compose.awaitOrDump("correction canonique rendue dans la batterie", 20_000) {
-            compose.onAllNodes(hasTestTag("battery-review-value-one") and hasText("8 répétitions")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("battery-review-value-one") and hasText("8 répétitions"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("8 répétitions")
+        compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("8 répétitions")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })
     }

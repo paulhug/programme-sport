@@ -327,7 +327,12 @@ object Batteries {
         val name = p?.name ?: "Épreuve $position"
         val result = r?.result?.takeIf { item.id in done }
         if (r == null || result == null || p == null) return TrialReview(item.id, position, name, null, null, null, null, null, null, null, null,
-            if (r?.invalidated == true) "Résultat non admissible : consultez ou corrigez le relevé." else if (r?.resultDeleted == true) DELETED_FR else NOT_DONE_FR, null)
+            when {
+                r?.invalidated == true -> "Résultat non admissible : consultez ou corrigez le relevé."
+                r?.resultDeleted == true -> DELETED_FR
+                result != null && p == null -> "Résultat enregistré et conservé ; protocole indisponible dans le catalogue."
+                else -> NOT_DONE_FR
+            }, null)
         val target = item.target ?: b.personalTargets[item.protocolId]
         val lower = target?.lowerIsBetter ?: (p.guided?.mode == BenchmarkMode.RUN_TIME)
         val delta = r.targetDelta
