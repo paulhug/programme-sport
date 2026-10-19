@@ -15,7 +15,7 @@ jobs:
   native:
     if: github.ref == 'refs/heads/codex/beta-convergence-20261019'
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -64,8 +64,8 @@ jobs:
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
           test -r /dev/kvm && test -w /dev/kvm
-      - name: Exécuter les bancs canoniques SQLCipher, migrations, sauvegarde et plateforme
-        timeout-minutes: 30
+      - name: Exécuter SQLCipher, migrations, plateforme et le banc Outdoor canonique
+        timeout-minutes: 45
         run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
@@ -73,7 +73,7 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          for name in ('preflight/accelerated.json', 'accelerated.json'):
+          for name in ('preflight/accelerated.json', 'accelerated.json', 'outdoor/outdoor-strict-receipt.json'):
               p=Path('build/reports/codex-beta-native')/name
               if p.is_file():
                   print(name, json.dumps(json.loads(p.read_text()), ensure_ascii=False))

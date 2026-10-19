@@ -29,7 +29,8 @@ class LaunchDiagnosticsTest(unittest.TestCase):
         self.assertEqual(900, row[2])
 
     def test_beta_preserves_the_full_platform_suite_and_its_fine_point_receipt(self):
-        self.assertEqual(module.suite_plan("full")[1:], module.suite_plan("beta")[1:])
+        self.assertEqual(module.suite_plan("full")[1:], module.suite_plan("beta")[1:2])
+        self.assertEqual(("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False),module.suite_plan("beta")[2])
         self.assertTrue(module.suite_plan("beta")[1][3])
 
     def test_data_partition_is_explicit_and_preserves_unrelated_sdk_properties(self):
