@@ -33,7 +33,7 @@ class OutdoorCivilDateJourneyTest {
         compose.activity.setContent {MaterialTheme {Surface {HistoryScreen(Snapshot(listOf(e),true),vm,{},{},{})}}}
         compose.onNodeWithTag("activity-history-time-${a.id}").performScrollTo().assertTextContains("19 oct. 2026 · 23:30",substring=true)
         compose.onNodeWithTag("activity-history-detail-${a.id}").performScrollTo().performClick()
-        compose.onNodeWithTag("activity-record-time").assertTextContains("19 oct. 2026 · 23:30",substring=true)
+        compose.onNodeWithTag("activity-sheet-date").assertTextContains("19 oct., 23:30",substring=true)
             .assertTextContains("heure de Paris",substring=true)
     }
     @Test fun actualCalendarAndItsActivitySheetUseSameDepartureDay() {
@@ -43,6 +43,7 @@ class OutdoorCivilDateJourneyTest {
         compose.onNodeWithTag("calendar-day-details").performScrollTo().performClick()
         compose.onNodeWithTag("calendar-activity-time-${a.id}",useUnmergedTree=true).assertTextContains("19 oct. 2026 · 23:30",substring=true)
         compose.onNodeWithTag("calendar-activity-${a.id}").performClick()
-        compose.onNodeWithTag("activity-record-time").assertTextContains("19 oct. 2026 · 23:30",substring=true)
+        compose.onNodeWithTag("activity-sheet-date").assertTextContains("19 oct., 23:30",substring=true)
+            .assertTextContains("heure de Paris",substring=true)
     }
 }

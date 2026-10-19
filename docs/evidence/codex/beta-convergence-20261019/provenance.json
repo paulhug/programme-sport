@@ -309,7 +309,7 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
           "blob_source": "4f25dd2b2558b3f270d7c128848b319d52ec71a6",
-          "blob_recu": "f52b664c17ce575dc64ac46b9219a5fd050f358e",
+          "blob_recu": "c6abaa2b782aed6037103f6b8b7dd9d61a3cf18d",
           "adaptation": "Correctif de test Oki 6932b26a7d5ac4b1fb8892687e1447f30178b043 ; assertions métier conservées, aucun code de production modifié."
         },
         {
@@ -2696,6 +2696,30 @@
           "blob_source": null,
           "blob_recu": "ba561309685c375729e2e8acd7bd6d12b7e1a289",
           "adaptation": "Sélecteur précis ou commande fixe visible ; garanties conservées, preuve 51."
+        }
+      ]
+    },
+    {
+      "lot": "53-reception-large-gestes-dates-et-annulation",
+      "sha_source": null,
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExperienceConvergenceJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "138b58d2e93177b09ef3ac574f1e62c899d3278d",
+          "adaptation": "Reprise des contrôles du parcours réel et synchronisation du looper, garanties intactes, preuve 53."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "c6abaa2b782aed6037103f6b8b7dd9d61a3cf18d",
+          "adaptation": "Reprise des contrôles du parcours réel et synchronisation du looper, garanties intactes, preuve 53."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt",
+          "blob_source": null,
+          "blob_recu": "50970356c8b3362b074eb7666a870d50e798c8c2",
+          "adaptation": "Reprise des contrôles du parcours réel et synchronisation du looper, garanties intactes, preuve 53."
         }
       ]
     }

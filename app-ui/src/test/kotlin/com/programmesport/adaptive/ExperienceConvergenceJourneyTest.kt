@@ -110,14 +110,15 @@ class ExperienceConvergenceJourneyTest {
         compose.openProductDestination("routes")
         compose.runOnIdle { vm.routeController.showSaved(route) }
         openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("outdoor-track-route").performScrollTo().performClick()
+        compose.onNodeWithTag("recording-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("outing-start-follow").performScrollTo().performClick()
         waitTag("outing")
         compose.onNodeWithTag("nav-training").assertDoesNotExist()
         compose.onNodeWithTag("top-settings").assertDoesNotExist()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithTag("outing").assertDoesNotExist()
         compose.onNodeWithTag("nav-training").assertExists()
-        compose.onNodeWithTag("outdoor-track-route").performScrollTo().assertTextContains("Revenir à la sortie")
+        compose.onNodeWithTag("recording-start").assertIsDisplayed().assertTextEquals("Revenir à la sortie")
         assertEquals(route.id,vm.routeController.state.value.selected!!.id)
     }
 }

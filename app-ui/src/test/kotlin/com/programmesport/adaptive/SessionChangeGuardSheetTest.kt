@@ -159,20 +159,26 @@ class SessionChangeGuardSheetTest {
                 }
             }
         }
-        compose.onNodeWithTag("session-change-sport-run").performClick()
-        compose.onNodeWithTag("session-change-shortcut-45").performClick()
-        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
-        compose.waitUntil(timeoutMillis = 10_000) { entered.get() == 1 }
-        // The consultation is still suspended. Applying the close on the UI thread disposes the
-        // sheet without waiting for that coroutine to become idle.
-        compose.runOnUiThread { open = false }
-        compose.waitUntil(timeoutMillis = 10_000) { cancelled.get() == 1 }
-        hold.complete(Unit)
-        compose.waitForIdle()
-        assertEquals(0, started.get())
-        open = true
-        compose.waitForIdle()
-        assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-estimated")).fetchSemanticsNodes().size)
+        try {
+            compose.onNodeWithTag("session-change-sport-run").performClick()
+            compose.onNodeWithTag("session-change-shortcut-45").performClick()
+            compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
+            compose.awaitOrDump("consultation réellement suspendue",10_000) { entered.get() == 1 }
+            // The consultation is still suspended. Applying the close on the UI thread disposes the
+            // sheet without waiting for that coroutine to become idle.
+            compose.runOnUiThread { open = false }
+            compose.awaitOrDump("fermeture recomposée et coroutine réellement annulée",10_000) { cancelled.get() == 1 }
+            hold.complete(Unit)
+            compose.waitForIdle()
+            assertEquals(0, started.get())
+            open = true
+            compose.waitForIdle()
+            assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-estimated")).fetchSemanticsNodes().size)
+        } finally {
+            compose.runOnUiThread {open=false}
+            hold.complete(Unit)
+            compose.waitForIdle()
+        }
     }
 
     @Test fun aCalculationErrorLeavesTheSheetUsableAndARetryCanSucceed() {

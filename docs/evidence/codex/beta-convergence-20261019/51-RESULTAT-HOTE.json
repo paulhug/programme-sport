@@ -1,0 +1,4041 @@
+{
+  "sha": "3e7e0bb1543a1fddc6262925422ddb1095b183df",
+  "run": 39338034857,
+  "job": 118356208381,
+  "resultat_global": "failure",
+  "tests": 3487,
+  "echecs": 4,
+  "erreurs": 0,
+  "ignores": 0,
+  "app_ui": {
+    "tests": 1375,
+    "echecs": 4
+  },
+  "controles_absents_vs_socle": {
+    "RouteVariantTransportTest": 6,
+    "exercise_visual_2027": 71
+  },
+  "historique_mobilite": "Refus sur ancien moteur attendu et preuve verte ; moteur courant vert",
+  "classes": [
+    {
+      "classe": "com.programmesport.adaptive.ActiveDurationUiTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+      "tests": 20,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "tests": 46,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ActivityRecordNavigationIntegrityTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ActivityTimestampJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AnatomyMediaV2Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AndroidGuidanceOutputTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AndroidSceneViewportTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AppLockControllerTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AppLockJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AppObjectSearchTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantActivityRecreationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantContextRestoreTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantFileIdentityRecipeTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantMemoryJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantPreparationLifecycleTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantProgramIntegrationTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantReviewJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantSavedObjectsJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantSavedObjectsTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantSessionPrefillTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantSessionTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantThreadContentTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AssistantViewportStoreTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.BenchmarkAudioFocusTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CalibrationJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CapacitiesJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CoachCalculationTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CoachCycleJourneyTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CoachNavigationSyncTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ConversationManagementTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DataLifecycleDeletionTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DayChoiceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DesignSystemJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DiagnosticsJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.DiagnosticsSurfaceTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EffortFieldsV2Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EncryptedCloudBudgetStoreTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EntityLifecycleJourneyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExerciseSearchRecipeTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "tests": 4,
+      "echecs": 1,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExperienceConvergencePerformanceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FeatureFinderRecipeTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FirstPullupAssessmentUiTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FirstPullupFeedbackTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FirstPullupJournalTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FirstUse2027JourneyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FixturePhasesTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.FreeRunGoalJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GlobalSearch2027JourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GoalDraftFormsJourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GpxImportOwnershipTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthAutoJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthBackfillHostTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthCatchUp2027JourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthDenseHistory2027Test",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthHistoryFailureJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthHistoryReadingBindingTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthIntegrationTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthJourneyTest",
+      "tests": 21,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthLongArchive2027Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthMappingTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthMultiYearDense2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthOpeningFactsTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthPlatformPerformanceTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthPlatformReadCostTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthPlatformStoreTest",
+      "tests": 16,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthPortableRoundTripTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthRecentReadStoreTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthStreamingStamp2027Test",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthSync2027JourneyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.IllustrationAudit2027Capture",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.InferenceIdentityBindingTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.JournalScreenLocalStoreTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.KnowledgeJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LargeText2027IntegrationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LiveEditJourneyTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LiveSessionNavigationStateTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LocalAssistantRuntimeTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LocalIntegrationTest",
+      "tests": 21,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LocalModelProviderTest",
+      "tests": 18,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LongGpxSafJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapCameraInsetTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapGestureTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapLabelImagesTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapLayersTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapLibreStyleTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapLibreTransportTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MeasureLifecycleJourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MeasuredTraceMapStyleTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ModelFileIntegrityTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Movement3D2027JourneyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Movement3DNativePipelineTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.MovementPreparationPlatformTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Multisport49HostTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Multisport49JourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NativeRenderWitnessTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NavigationLabels2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NavigationRoutesTest",
+      "tests": 19,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.NearbyVenueJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ObservationProgressJourneyTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OfflineMapJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OnDemandJournalStartTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorCivilDateJourneyTest",
+      "tests": 2,
+      "echecs": 2,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorGuidanceExperienceBindingTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorGuidanceGpxTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorGuidancePanelTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "tests": 44,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "tests": 24,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorMap2027Capture",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorMapFirstHostTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorPositionDiagnosticGateTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorPositionHonesty2027Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorPresentationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordedPageBindingTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordingCommandGuardTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorShell2027JourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorStagesJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorStagesReceptionTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorStartHostJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorUse49JourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PainFollowupJourneyTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Pedagogy2027JourneyTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningDstBoundaryTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningSheetReachabilitySmallTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningSheetReachabilityTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PrivacyOwnerRecoveryTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PrivacySurfaceLifecycleTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ProductChartGapsTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ProgramStatusCurrentHeadTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Programs2027PlatformJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Progress2027JourneyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ProgressRhythm2027JourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RepositoryFixturePumpTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RoutePlaceChainJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RouteProgressUiTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RouteServiceTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Run52ProductShellTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunSessionHostTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunningGoalRealizedRunsTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunningProgramsJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SecondaryFormsJourneyTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeCompactSheetTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+      "tests": 7,
+      "echecs": 1,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeGuardTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeSheetTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionScore2027JourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.ShuttleAudioTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SketchFigure2027JourneyTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Sport47HostTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SportConvergenceJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SportLab46LoadUiTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SportLab46PersistenceTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SportNamesConvergenceTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.StableGuideReading2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.StartupNavigationJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.StatesAndHealthCharts2027Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SyncCrashRegressionTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.TempoConvergence2027Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.TraceDeletionReceptionJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Training2027JourneyTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.UiJourneyTest",
+      "tests": 36,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.UpgradeTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.UsabilityControlJourneyTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.UsabilityControlSheetTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.UsabilityControlUiTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.V2InteractionsTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.VisibleTileLoaderTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.VisualComponentsTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.VisualPreparationThreadTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Wave2AccessibilityTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Wave2PerformanceTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Wave2SavedStateJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.WeeklyBudgetHostJourneyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.WeeklyBudgetsBindingTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ContentEvidenceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.KnowledgePacksTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OfflineMapStoreTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.EncryptedArchiveTest",
+      "tests": 16,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HumanDurationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.EventIdentityTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.EventReconstructionTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.HealthCoverageTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.HealthReasoningTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ActiveConsumersTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ActiveDurationIntegrationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ActiveDurationTest",
+      "tests": 16,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ActivityCivilTimeTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ActivityFormCorrectionTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ActivityFusionTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AdaptiveRoadmapEngineTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AppDestinationsTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssessmentBatteryTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssessmentBatteryTypedCausesTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantConversationPromptTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantEngineDiagnosisTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantGatewayTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantGreetingAndSafetyTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantHealthMetricContextTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantHealthTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantIntakeTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantIntelligenceTest",
+      "tests": 29,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantModelPrivacyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantMultisport49Test",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantOnDemandIntegrationTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantOrchestratorTest",
+      "tests": 21,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantPlanEnvelopeTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantPrivacyPolicyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantPromptBudgetTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantPromptRoutingTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantReplyComposerTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantReplyGuardTest",
+      "tests": 24,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantSelectedContextTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantSignalsTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantTurnPlannerTest",
+      "tests": 24,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantTurnRunnerTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantViewportPolicyTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AssistantWithoutModelTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AthleteContextInRequestTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AthleteContextTest",
+      "tests": 18,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.AuditRegressionTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.BenchmarkTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CalibrationPlanningTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ChartSamplingTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CloudBudgetLedgerTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CoachCycle029Test",
+      "tests": 21,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CoachExtensionTest",
+      "tests": 18,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CoachPlannerCoherenceTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ConnectorRegistryTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ContentSearchTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ContributionCoherenceTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ConvergedSettingsTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ConversationToRoadmapTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CorrectionTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002BodyweightOnlyWarmupTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002ContractsTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002GoldenTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002HybridPainSafetyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002RareCodesTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002TypedTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.CwEngines002VmaUnitsDefectTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.DataInventoryTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.DetailedBodyLocationTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.DigestCollisionsTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.EditorialUserDataTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.EffortScaleTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.EncryptedBackupTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.EnduranceProgressTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.EngineTest",
+      "tests": 37,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.EquipmentRangeTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ExerciseProgressTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ExtendedRunningTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.FirstTrainingTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.FollowUpQueriesTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.FreeRunGoalProgressTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.GeoFidelityTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.GoalLifecycleCleanupTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.GoalLifecycleTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.GoalProgramsTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.GpxExportTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.GpxImportTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthAutoScheduleTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthBrowseWindowTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthDashboardTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthImportTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthMetricAggregatesTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthMetricExplorerTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthPlatformFactsTest",
+      "tests": 26,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthSourcePriorityTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HealthTechnicalPreviewTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HyroxProgramsTest",
+      "tests": 17,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.IgnFootPreferenceTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.InferenceDiagnosisTest",
+      "tests": 19,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.InferenceMemoryPolicyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.InputSecurityTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LiveSessionEditingTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LiveSuggestionsTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LocalModelBenchmarkTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LocalModelWindowTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LocalModelsTest",
+      "tests": 19,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LongGpxReceptionSafetyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.LongGpxTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MeasuredTraceGeometryTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MeasuredTraceTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MeasurementIntakeTest",
+      "tests": 20,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MobilityAdmissibleBudgetTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MountainRouteLimitTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MultisportOnDemandTest",
+      "tests": 20,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.MultisportSessionTypeTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ObjectSearchTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ObservationAnalyticsTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ObservationComparisonTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OfflineAntimeridianTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OfflineCorridorTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutdoorCapacityBoundaryTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutdoorJournalContractTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutdoorProgressTest",
+      "tests": 22,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutdoorRecordingJournalTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutdoorTimezoneTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutdoorUse49ReadTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutingFiguresTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.OutingNotificationTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PaceInputTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PaceQuestionsTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PainFollowupTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PainPhrasesTest",
+      "tests": 16,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PerformanceReviewTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PortableHealthBackupTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PrescriptionPlanningTest",
+      "tests": 17,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.PromptWindowDiagnosisTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ProposalFreshnessTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.QualityReviewTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RawInferenceMetricsTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RecetteAssistantBatteryTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RecipeDurationTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RecordedAssistantContractTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RecordedTraceExportTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RemoteModelListingTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteDurationTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteFreshnessTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteItineraryTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteMathTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteNetworkRankTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteTerrainTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteTerrainUnknownRecipeTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteVariantSearchTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RouteWaypointEditsTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunSessionsOnDemandTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunTrainingZonesLabelTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunZoneUnitsIntegrationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunningBenchmarkTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunningGoalFromConversationTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunningGoalToolTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunningGoalsTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunningProgramsTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SamsungHealthMatrixTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.ScreenFailuresTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SecurityAudit027Test",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionEquipmentSelectionTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionFocusTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionOnDemandBridgeTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionOnDemandConversationTest",
+      "tests": 17,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionOnDemandQualificationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionOnDemandTest",
+      "tests": 39,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionOnDemandVolumeTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionTimeTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SpecificWarmupTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SpokenProposalIssuesTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportConsolidationTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportIntegrationReadinessTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportJournalSnapshotTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportLab46IntegrationTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerAndroidReceptionTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerCivilTimePolicyTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerContradictionsStructureTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerContradictoryExceptionsTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerDstTest",
+      "tests": 17,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerGoalAttributionTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerHorizonPastSlotsTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerPreferredDaysEvidenceTest",
+      "tests": 11,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerPreferredDaysTest",
+      "tests": 18,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerTest",
+      "tests": 13,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportPlannerWeeklyBudgetsTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SportReceptionLoopTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.StructuredAvailabilityTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.StructuredAvailabilityZoneTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SyncCoreTest",
+      "tests": 17,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SyncRunsTest",
+      "tests": 27,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.TeachingTimerTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.TrainingProgramsTest",
+      "tests": 14,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.TravelModeTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.WeeklyBudgetsHostTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.assistant.AssistantExperienceTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.assistant.AssistantResumeTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.chart.TimeGapsTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.discovery.FirstUseTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.engines.DecisionExplainerTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.engines.TrajectoryExplainerTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.BackfillLedgerTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthBriefTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthConvergenceFactsTest",
+      "tests": 8,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthEngineTest",
+      "tests": 28,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthHistoryReadingScopeTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthHistoryTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthSyncTest",
+      "tests": 26,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.health.HealthUniverseTest",
+      "tests": 18,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.journal.ActivityOutcomesTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.journal.SportNamesTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.journal.TraceDeletionReceptionTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorConfidenceTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorPlanningBindingTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorPlanningTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorReceptionTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorReliefTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.OutingNoticeCoherenceTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.PlaceAdmissionTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.pedagogy.Family12Test",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.planning.PlanningRefusalsTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.planning.WeeklyBudgetsTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.programs.BatteryJournalBindingTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.programs.ProgramsHubTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.progress.OutdoorCivilPresentationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.progress.ProgressPeriodBoundaryTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.progress.ProgressRhythmTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.search.GlobalSearchTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.search.GlobalSearchVolumeTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.today.TodayComposerTest",
+      "tests": 12,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.today.TodayInteractionTest",
+      "tests": 7,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.LivePresenceTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.OnDemandTypedAdapterTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.OnDemandWordsTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.PlanDurationConvergenceTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.PrescriptionTruthReceptionTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.SessionScoreTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.SessionStopTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.SessionSwitchJourneyTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.SessionSwitchRepeatedDurationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.TrainingEngineTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.UnknownLoadIntegrationTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    }
+  ],
+  "etapes": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:04Z",
+      "completed_at": "2026-10-19T23:04:05Z"
+    },
+    {
+      "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:05Z",
+      "completed_at": "2026-10-19T23:04:09Z"
+    },
+    {
+      "name": "Identifier exactement les sources",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:09Z",
+      "completed_at": "2026-10-19T23:04:10Z"
+    },
+    {
+      "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:10Z",
+      "completed_at": "2026-10-19T23:04:11Z"
+    },
+    {
+      "name": "Conserver Java 21 pour Robolectric",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:11Z",
+      "completed_at": "2026-10-19T23:04:11Z"
+    },
+    {
+      "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:11Z",
+      "completed_at": "2026-10-19T23:04:11Z"
+    },
+    {
+      "name": "Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:11Z",
+      "completed_at": "2026-10-19T23:04:12Z"
+    },
+    {
+      "name": "Préparer les composants Android officiels",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:12Z",
+      "completed_at": "2026-10-19T23:04:17Z"
+    },
+    {
+      "name": "Compiler l’assemblage et tous les tests hôtes",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:04:17Z",
+      "completed_at": "2026-10-19T23:13:48Z"
+    },
+    {
+      "name": "Prouver le défaut mobilité sur le moteur historique",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:13:48Z",
+      "completed_at": "2026-10-19T23:16:03Z"
+    },
+    {
+      "name": "Réception ciblée des moteurs et de l’Experience",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:16:03Z",
+      "completed_at": "2026-10-19T23:17:43Z"
+    },
+    {
+      "name": "Parcours Android réels sous Robolectric",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:17:43Z",
+      "completed_at": "2026-10-19T23:19:33Z"
+    },
+    {
+      "name": "Régressions transversales après les parcours ciblés",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:19:33Z",
+      "completed_at": "2026-10-19T23:22:02Z"
+    },
+    {
+      "name": "Suite app-ui complète sur le même SHA",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-19T23:22:02Z",
+      "completed_at": "2026-10-19T23:42:47Z"
+    },
+    {
+      "name": "Compiler les sources instrumentées publiques sans APK",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:42:47Z",
+      "completed_at": "2026-10-19T23:43:43Z"
+    },
+    {
+      "name": "Rendre les résultats visibles sans artefact privé",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:43Z",
+      "completed_at": "2026-10-19T23:43:43Z"
+    },
+    {
+      "name": "Conserver les preuves techniques internes",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:43Z",
+      "completed_at": "2026-10-19T23:43:45Z"
+    },
+    {
+      "name": "Signaler une preuve manquante",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:45Z",
+      "completed_at": "2026-10-19T23:43:45Z"
+    },
+    {
+      "name": "Post Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:45Z",
+      "completed_at": "2026-10-19T23:43:45Z"
+    },
+    {
+      "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:45Z",
+      "completed_at": "2026-10-19T23:43:46Z"
+    },
+    {
+      "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:46Z",
+      "completed_at": "2026-10-19T23:43:46Z"
+    },
+    {
+      "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:46Z",
+      "completed_at": "2026-10-19T23:43:46Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-19T23:43:46Z",
+      "completed_at": "2026-10-19T23:43:46Z"
+    }
+  ]
+}

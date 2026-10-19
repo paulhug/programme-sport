@@ -1,3 +1,7 @@
+## Checkpoint 53 — natif complet vert, hôte large à stabiliser
+
+Code3e7e0bb1 : run39338034864 natif **vert** (33bibliothèque,9plateforme,15exécutionsOutdoor, deux lecteurs force-stop). Reçu `51-RESULTAT-NATIF.json`. Hôte39338034857 : 3487cas, quatre échecs de parcours/fiche/attente repris sans code produit modifié ; 77contrôles transport/visuels rétablis pour le prochain gate complet. Preuves `51-RESULTAT-HOTE.json` et `53-RECEPTION-LARGE-ET-NATIVE.md`. Nouveau SHA à qualifier, aucune ancienne preuve attribuée au futur HEAD. Samsung/Galaxy/Gemma réel restent ouverts.
+
 ## Checkpoint 52 — preuve native Outdoor et diagnostic plateforme ciblé
 
 Run39335356792 /786a45a4 : bibliothèque33 + lecteurforce-stop1 verts ; Outdoor15exécutions/14méthodes et deux événements de mort réels verts ; plateforme8/9, lecteur non exécuté, job rouge conservé. Preuve `48-RESULTAT-NATIF.json`, détail `52-NATIVE-OUTDOOR-ET-DIAGNOSTIC.md`. Journaux techniques enrichis sans données/exceptionmessage ; prochaine campagne native limitée aux neuf méthodes plateforme, explicitement distincte de beta. Production/Kotlin inchangés, hôte complet3e7e0bb1 en cours.
