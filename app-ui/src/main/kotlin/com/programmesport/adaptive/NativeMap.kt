@@ -204,6 +204,9 @@ internal fun NativeRouteMap(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     bare: Boolean = false,
     controls: OutdoorMapControls? = null,
+    measured: List<List<GeoPoint>> = emptyList(),
+    measuredAnchors: List<GeoPoint> = emptyList(),
+    frameMeasured: Boolean = false,
     optionsExtra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -377,9 +380,12 @@ internal fun NativeRouteMap(
             zoom = if (max(spanX, spanY) > 0) log2(.78 * fitScale).coerceIn(3.0, 17.0) else 15.0
         }
     }
-    fun framingPoints(all: Boolean) =
-        if (all && alternatives.isNotEmpty()) alternatives.flatMap { it.points }
-        else route?.points ?: listOfNotNull(origin, venue)
+    fun framingPoints(all: Boolean): List<GeoPoint> {
+        val planned = if (all && alternatives.isNotEmpty()) alternatives.flatMap { it.points } else route?.points.orEmpty()
+        val recorded = measured.flatten() + measuredAnchors
+        val base = if (planned.isNotEmpty()) planned else listOfNotNull(origin, venue)
+        return if (recorded.isNotEmpty()) base + recorded else base
+    }
     var pendingFit by remember { mutableStateOf(true) }
     var seenOrigin by remember { mutableStateOf(origin?.lat to origin?.lon) }
     var frameDeparture by remember { mutableStateOf(false) }
@@ -401,9 +407,16 @@ internal fun NativeRouteMap(
         if (!pendingFit) return@LaunchedEffect
         if (pixels.width < 2 || pixels.height < 2) return@LaunchedEffect
         if (inset.usableWidth(pixels.width) < 2 || inset.usableHeight(pixels.height) < 2) return@LaunchedEffect
-        if (frameDeparture || !following || liveFix == null) fit(framingPoints(showAll))
+        if (frameDeparture || frameMeasured || !following || liveFix == null) fit(framingPoints(showAll))
         frameDeparture = false
         pendingFit = false
+    }
+    val measuredStart = measured.firstOrNull()?.firstOrNull() ?: measuredAnchors.firstOrNull()
+    LaunchedEffect(frameMeasured, measuredStart?.lat, measuredStart?.lon, measured, measuredAnchors) {
+        if (frameMeasured && measuredStart != null) {
+            following = false
+            pendingFit = true
+        }
     }
     LaunchedEffect(inspectedPoint) {
         inspectedPoint?.takeUnless { locationEnabled }?.let { point->
@@ -640,7 +653,8 @@ internal fun NativeRouteMap(
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
-                cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it })
+                cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it },
+                measured=measured, measuredAnchors=measuredAnchors)
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -648,7 +662,8 @@ internal fun NativeRouteMap(
                     .onSizeChanged { pixels = it }
                     .semantics {
                         contentDescription =
-                            "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés."
+                            "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés." +
+                                if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
                         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
                             if(locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
                     }
@@ -772,6 +787,21 @@ internal fun NativeRouteMap(
                     if (showAll)
                         alternatives.filter { it.id != route?.id }.forEach { drawRoute(it, false) }
                     route?.let { drawRoute(it, true) }
+                    run {
+                        val path = Path()
+                        com.programmesport.outing.MeasuredTrace.strokes(measured).forEach { stroke ->
+                            val at = position(GeoPoint(stroke.lat, stroke.lon))
+                            if (stroke.pen == com.programmesport.outing.MeasuredTrace.Pen.MOVE) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
+                        }
+                        if (measured.any { it.size >= 2 }) {
+                            drawPath(path, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(7 * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                            drawPath(path, Color(0xFF0E7C66), style = androidx.compose.ui.graphics.drawscope.Stroke(4.5f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        }
+                        if (measured.none { it.size >= 2 }) measuredAnchors.forEach { point ->
+                            drawCircle(Color.White, 8 * density, position(point))
+                            drawCircle(Color(0xFF0E7C66), 5 * density, position(point))
+                        }
+                    }
                     inspectedPoint?.let { point->
                         drawCircle(Color(0xFF7051CA).copy(alpha=.22f),15*density,position(point))
                         drawCircle(Color.White,9*density,position(point));drawCircle(Color(0xFF7051CA),6*density,position(point))

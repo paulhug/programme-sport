@@ -256,7 +256,7 @@ fun ActivityForm(
             }
             when(available) {
                 true->openTrace?.let {open -> TextButton({open(id)}) {Text("Consulter la trace source")}}
-                false->Empty("Trace GPS supprimée de cet appareil")
+                false->Empty("trace indisponible sur cet appareil")
                 null->Empty(if(traceError)"Lecture de la trace GPS non confirmée." else "Vérification de la trace GPS…")
             }
             if(remove!=null) {

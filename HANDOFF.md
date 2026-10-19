@@ -1,3 +1,9 @@
+# Reprise — réceptions #112, 19 octobre 2026
+
+Les nouveaux lots et SHA sont au checkpoint `docs/evidence/codex/beta-convergence-20261019/CHECKPOINT.md`, preuves 12–16. Objectifs libres #117, moteur Planning #116, GPX long Outdoor, confirmations Claude et trace mesurée #118 reçus par deltas distincts. L-CL-26 reste partiel ; budgets chez Planning1 et adaptateur typé chez Grokmistral1. Qualification indépendante requise sur le nouveau HEAD annoncé dans #112, sans attribuer les résultats Oki de 57461b2c au nouvel arbre. Aucun APK/fusion/signature. Les 72 décisions restent au registre, sans verdict physique.
+
+---
+
 # Convergence bêta Codex — 19 octobre 2026
 
 Branche indépendante `codex/beta-convergence-20261019`, PR [#112](https://github.com/paulhug/programme-sport/pull/112), sans fusion. Code commun au checkpoint **60fba80a898b1572ebd15c2ac5a9ee3a5df297d2** : #107 sur #106 + correctifs Oki #110/#111 + Santé #108 + fuseaux #109 + SportNames Claude + réception des titres/arrêt de séance Claude f8e3f1aa. Le HEAD courant et le SHA exact de livraison sont indiqués dans la PR.

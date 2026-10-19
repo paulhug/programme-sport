@@ -1,3 +1,29 @@
+# Réception des livraisons — cycle suivant #112
+
+SHA exact de ce checkpoint : commit portant ce fichier, annoncé intégralement dans la PR #112. Base qualifiée indépendamment : 57461b2c2de6181fe8929615a37bb8034aafee0d ; ses résultats ne valent pas pour le nouveau HEAD.
+
+| Lot publié | Source reçue | Commit / preuve |
+|---|---|---|
+| A — objectifs libres à l’écran | #117 f43107c08aa05a62fd381c8a5f8f7dae62cc3e05 | 725da3d41e1d64a358f99fee2383a2dad791033d ; 12-OBJECTIFS-LIBRES-ECRAN.md |
+| B — planning 29/31/33 | #116 0e74edc70e6fc5215122efa921f520ec0e3ae97c | 83cacc950ac1bca70cb5475aac946ebc93d36772 ; 13-PLANNING-29-31-33.md |
+| D — Outdoor GPX long / causes | 0c9f3170a61dabf28e32acd0b4ee11b92f274cda | fc12fb1f60f2ccd4252e2088b5cd8ecd6fa58143 ; 14-OUTDOOR-SAF-MULTIPARTIE.md |
+| C partiel — confirmations du journal | Claude f11af17c2359e1236df4f71a76e3c728212b954e | 9071f2d469e4098ae42613a4323a40af0494759a ; 15-CLAUDE-CONFIRMATIONS-TRACE.md |
+| Supplément — trace mesurée sur la carte existante | #118 d39430b734a3a3f92f8eeca42c00b92168e95116 | Commit portant ce checkpoint ; 16-TRACE-MESUREE.md |
+
+Parcours réels : Mes objectifs de course lit realized:run ; planning existant reçoit préférences/contradictions ; RoutePlanner exporte/importe les parties d’un GPX prévu avec SAF ; les confirmations de suppression distinguent les trois états réels du journal ; la carte affiche la trace mesurée séparément du parcours prévu et revient à la même fiche Work. Aucune sortie réalisée fabriquée par un GPX prévu.
+
+Exécuté par Codex : 13 méthodes autonomes GPX (dont trois échecs AVANT reproduits), 3 méthodes autonomes de confirmation, 3 méthodes géométriques de trace et 1 comparaison GPX historique. Sources réelles et limites des modèles extraits/types opaques détaillées dans les preuves. Analyses PSI, provenance, contrats protégés, couverture des 72 décisions et diff indexé réussis. **Aucune compilation Gradle produit ni JUnit/Compose/Robolectric, instrumentation ou Galaxy exécuté ici sur les nouveaux HEAD.**
+
+Reçu Oki du seul socle 57461b2c relu et copié exactement dans sources/OKI-57461b2c.md : compilation stricte, 476/479 JVM, 261/266 Robolectric, huit échecs préexistants. Son instrumenté contient encore un emplacement non renseigné, aucune preuve ART supplémentaire déduite. Samsung non compilé, pas de Galaxy.
+
+Restant explicite : saisie/persistance des budgets chez Planning1/Claude ; adaptateur typé Grokmistral1 pour le grand raccord SessionSwitch/refus/À savoir ; batteries, scènes Santé/fiche canonique, puis Outdoor/guides de L-CL-26 encore en réception. Seule la confirmation de trace est réellement reçue du lot C, pas l’ensemble L-CL-26. Illustrations/admissions gelées. Aucun chantier parallèle sur les sources.
+
+Prochaine action Oki1 : figer le SHA annoncé dans #112, compilation stricte puis ciblés des preuves 12–16. Ne pas réattribuer les succès des donneurs au nouvel arbre, ni relancer les anciennes campagnes sur d’anciens SHA. Corriger les défauts démontrés avant d’élargir ; poursuivre ensuite les réceptions ouvertes. Pas d’APK utilisateur, nouvelle permission/dépendance/clé, signature, Release ou fusion.
+
+---
+
+## Checkpoints antérieurs conservés
+
 # Cycle suivant #112 — 19 octobre 2026
 
 - P0 Progrès publié : `664f8f11d41fb9eeccd39c31469e377be019c019` ; borne instantanée rétablie, jours civils conservés. Preuve 08.

@@ -151,7 +151,7 @@ class OutdoorJournalUiTest {
         val a=Activity("outdoor-synthetic-deleted","run",source.at,"UTC",duration=60,distanceM=100.0,sources=listOf(source))
         var removed=false
         compose.setContent {MaterialTheme {ActivityForm(a,listOf(a),dismiss={},openTrace={},traceAvailable=false,remove={removed=true},save={})}}
-        compose.onNodeWithText("Trace GPS supprimée de cet appareil").assertExists()
+        compose.onNodeWithText("trace indisponible sur cet appareil").assertExists()
         compose.onNodeWithText("Consulter la trace source").assertDoesNotExist()
         compose.onNodeWithText("La trace GPS reste sur l’appareil.").assertDoesNotExist()
         compose.onNodeWithTag("activity-outdoor-remove").performScrollTo().performClick()

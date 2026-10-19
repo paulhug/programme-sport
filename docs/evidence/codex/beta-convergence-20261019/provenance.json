@@ -248,8 +248,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt",
           "blob_source": "123827be054d908a772426670995075a4bc9533c",
-          "blob_recu": "123827be054d908a772426670995075a4bc9533c",
-          "adaptation": null
+          "blob_recu": "94a8a941bd024f1347d8e09fc3837832be924ebf",
+          "adaptation": " ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/GlobalSearchHost.kt",
@@ -266,8 +266,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
-          "blob_recu": "928fe5533bd32bf456465b65744430174bb4ea7e",
-          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15."
+          "blob_recu": "66e3700f4feb7f415e5b4ca460a8cd028d102bb8",
+          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -836,8 +836,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "2f66059b87f5a5f445387de72b3d999ac11c6a54",
-          "blob_recu": "d91a59b4d360a2b6716f0b8cbffc72a01f340325",
-          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14."
+          "blob_recu": "c757eab6873a3b9673c93256f9b04b4c817c3b94",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées."
         },
         {
           "path": "connectors/src/main/kotlin/com/programmesport/RouteController.kt",
@@ -928,6 +928,78 @@
           "blob_source": "0fe62179e8e55f5b47b69ed99cfbba4b0779b525",
           "blob_recu": "a7914c3a08b26b85f3447d7ee1ab40a144df8459",
           "adaptation": "Phrase constante de la fiche recopiée localement pour éviter de recevoir une fiche encore non raccordée ; aucune autre décision modifiée."
+        }
+      ]
+    },
+    {
+      "lot": "trace-mesuree-pr118",
+      "sha_source": "d39430b734a3a3f92f8eeca42c00b92168e95116",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt",
+          "blob_source": "e4c194a313010dc306df1a768dcec5327bb66bf8",
+          "blob_recu": "94a8a941bd024f1347d8e09fc3837832be924ebf",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+          "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
+          "blob_recu": "db6c0655904882fe70355ec1191eeaa6bd7332b0",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+          "blob_source": "3ff63cb282b90715fe0ec68b193f119388a1e718",
+          "blob_recu": "3ff63cb282b90715fe0ec68b193f119388a1e718",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+          "blob_source": "123c367ff56af573215d62041ce2eec5647744b9",
+          "blob_recu": "69edc81aa36920ac34855bdf5bfd8c736d57570f",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+          "blob_source": "d5d415ca525ffa1e1becd459de8b4616ffe57f49",
+          "blob_recu": "66e3700f4feb7f415e5b4ca460a8cd028d102bb8",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+          "blob_source": "7f167bf19201e1aa2e46b90785b793ee17a3646f",
+          "blob_recu": "c757eab6873a3b9673c93256f9b04b4c817c3b94",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+          "blob_source": "56ee07d305959c0397e2785bea33507db008f3f4",
+          "blob_recu": "56ee07d305959c0397e2785bea33507db008f3f4",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/MEASURED-TRACE-20261019.md",
+          "blob_source": "0636952e0e61121125dc3a5446ee65a826367d23",
+          "blob_recu": "0636952e0e61121125dc3a5446ee65a826367d23",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/MeasuredTrace.kt",
+          "blob_source": "ee44d942eaeedee921a286839435adca8db77793",
+          "blob_recu": "ee44d942eaeedee921a286839435adca8db77793",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/RecordedGpx.kt",
+          "blob_source": "480977f554e35d83ee5ed2dee0fb9e7e2deedc14",
+          "blob_recu": "480977f554e35d83ee5ed2dee0fb9e7e2deedc14",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt",
+          "blob_source": "ac180d5d5bcad79fb2b0d9c7542a264b4f790694",
+          "blob_recu": "ac180d5d5bcad79fb2b0d9c7542a264b4f790694",
+          "adaptation": null
         }
       ]
     }
