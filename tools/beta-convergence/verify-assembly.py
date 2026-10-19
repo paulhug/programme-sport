@@ -39,6 +39,9 @@ for entry in manifest['premiere_evaluation_preservee']:
  for f in entry.get('fragments_preserves',[]):
   fragment=(r/entry['path']).read_text().split(f['start'],1)[1].split(f['end'],1)[0]
   assert hashlib.sha256(fragment.encode()).hexdigest()==f['sha256'],'Prise de repères modifiée : '+entry['path']
+# Gel des assets/admissions et des signatures relues : seul le moteur technique manquant est reçu.
+for frozen in ('exercise-visual-2027/src/main/resources', 'exercise-visual-2027/src/test/resources'):
+ assert git('rev-parse','fbb0964271eee36d2635c5d10d15c922283e2f64:'+frozen)==git('rev-parse','HEAD:'+frozen),'Gel graphique modifié : '+frozen
 registry=json.loads((r/'docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.json').read_text())['decisions']
 ids=re.findall(r'^#### (CV-[A-Z]+-\d+) ·', (r/'docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md').read_text(),re.M)
 assert len(registry)==72 and len(set(ids))==72 and set(ids)=={x['id'] for x in registry}

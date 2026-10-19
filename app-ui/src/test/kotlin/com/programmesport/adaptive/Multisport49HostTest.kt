@@ -39,14 +39,18 @@ class Multisport49HostTest {
         assertFalse(noPool.canAccept)
         val pool=pack.equipment.first {it.id=="pool"}.copy(confirmed=true)
         val facts=OnDemandLocalFacts(storedEquipment=listOf(pool))
-        val view=SessionChange.consult(pack,facts,now,SessionKind.SWIM,40,false)
+        val unconfirmed=SessionChange.consult(pack,facts,now,SessionKind.SWIM,40,false)
+        assertFalse("Le matériel ne confirme pas la piscine surveillée", unconfirmed.canAccept)
+        assertNull(SessionChange.sessionToStart(SessionChange.accept(unconfirmed,now)))
+        val view=unconfirmed.copy(confirmationProof=com.programmesport.experience.training.OnDemandTypedAdapter.SessionProof(supervisedPool=true))
         assertTrue(view.blockers.joinToString(),view.canAccept)
         val accepted=SessionChange.accept(view,now)
         val session=SessionChange.sessionToStart(accepted)!!
         assertNotNull(SessionChange.startRefusal(pack,OnDemandLocalFacts(),accepted,session,false))
-        assertFalse(SessionChange.consult(pack,facts,now,SessionKind.SWIM,40,false,multisportKind=Type.INTERVALS).canAccept)
+        assertFalse(SessionChange.consult(pack,facts,now,SessionKind.SWIM,40,false,multisportKind=Type.INTERVALS).copy(confirmationProof=view.confirmationProof).canAccept)
         val local=SessionChange.consult(pack,OnDemandLocalFacts(),now,SessionKind.SWIM,40,false,sessionEquipmentIds=setOf("pool"))
-        assertTrue(local.blockers.joinToString(),local.canAccept)
+        assertFalse("Le matériel ponctuel ne vaut pas confirmation de piscine", local.canAccept)
+        assertTrue(local.blockers.joinToString(),local.copy(confirmationProof=com.programmesport.experience.training.OnDemandTypedAdapter.SessionProof(supervisedPool=true)).canAccept)
         assertFalse(pack.equipment.first {it.id=="pool"}.confirmed)
     }
     @Test fun conversationIntervalsStayWithBikeOrSwimAndNeverBecomeRunning() {

@@ -132,7 +132,7 @@ class SportConvergenceJourneyTest {
         compose.repositoryFixture {
             vm.repo.reset()
             goals.forEach { vm.repo.put("goal", it.id, Codec.json.encodeToString(Goal.serializer(), it), now) }
-            vm.repo.replaceWeeklyBudgets(vm.repo.weeklyBudgetState(), (1..7).associateWith { 0 })
+            assertTrue(vm.repo.replaceWeeklyBudgets(vm.repo.weeklyBudgetState(), (1..7).associateWith { 10 }).accepted)
         }
         compose.activity.setContent { MaterialTheme { SportPlanningScreen(vm, {}, {}, nowMillis = { now }) } }
         compose.awaitOrDump("bande réelle des objectifs") { compose.onAllNodesWithTag("planning-goal-a-pull").fetchSemanticsNodes().isNotEmpty() }

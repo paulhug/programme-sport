@@ -82,6 +82,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var catchUpPlan by remember { mutableStateOf<com.programmesport.experience.health.BackfillPlan?>(null) }
     val displayedCatchUpChoice = catchUpChoice
     val displayedCatchUpCursor = catchUpCursor
+    val displayedCatchUpZone = remember(displayedCatchUpChoice) { confirmedCatchUpZone(displayedCatchUpChoice) }
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
     var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
@@ -299,8 +300,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             onSources?.let { Secondary("Gérer les sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
-        if (autoEnabled && !browseOnly) catchUpPlan?.let { plan ->
-                val zone=ZoneId.of(choice().zone)
+        if (autoEnabled && !browseOnly && displayedCatchUpZone != null) catchUpPlan?.let { plan ->
+                val zone=displayedCatchUpZone
                 val scene=com.programmesport.experience.health.HealthSync.catchUp(com.programmesport.experience.health.CatchUpFacts(
                     com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,plan,LocalDate.now(zone),zone,
                     failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,

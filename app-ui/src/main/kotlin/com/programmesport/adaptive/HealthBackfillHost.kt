@@ -5,6 +5,8 @@ import com.programmesport.healtharchive.*
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.DateTimeException
+import kotlinx.serialization.json.*
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -162,4 +164,15 @@ internal suspend fun HealthDataStore.changeCatchUpHorizon(channel: BackfillChann
         updatedChoice
     }
     Unit
+}
+
+/** Le fuseau du choix confirmé affiché, jamais celui d'un formulaire encore en cours d'édition. */
+internal fun confirmedCatchUpZone(raw: String?): ZoneId? {
+    if (raw == null) return null
+    return try {
+        val zone = (Json.parseToJsonElement(raw) as? JsonObject)?.get("zone") as? JsonPrimitive ?: return null
+        if (!zone.isString) return null
+        ZoneId.of(zone.content)
+    } catch (_: IllegalArgumentException) { null }
+      catch (_: DateTimeException) { null }
 }

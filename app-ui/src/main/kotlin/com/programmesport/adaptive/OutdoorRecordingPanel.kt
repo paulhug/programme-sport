@@ -186,7 +186,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 Text(view.metadata!!.title)
                 Text(when(view.phase) {OutdoorRecordingPhase.RECORDING->"Enregistrement en cours";OutdoorRecordingPhase.PAUSED->"En pause — aucun mètre ajouté";OutdoorRecordingPhase.INTERRUPTED->"Sortie interrompue — reprise volontaire nécessaire";OutdoorRecordingPhase.FINISHED->"Activité terminée";else->"Aucun enregistrement"},Modifier.testTag("recording-phase"))
                 val report=view.report
-                Text(if(view.samples<2 || report?.movingMs==0L) "Distance mesurée : données insuffisantes" else "Distance mesurée : ${OutdoorPresentation.distance(report!!.distanceM)}",Modifier.testTag("recording-distance"))
+                Text(recordingFacts.measuredM?.let { "Distance mesurée : ${OutdoorPresentation.distance(it)}" } ?: "Distance mesurée : données insuffisantes",Modifier.testTag("recording-distance"))
                 Text(if(view.samples<2 || report==null || report.movingMs==0L) "Temps en déplacement mesuré : indisponible" else "Temps en déplacement mesuré : ${com.programmesport.HumanDuration.seconds(report.movingMs/1000)}")
                 Text("Temps en déplacement mesuré : intervalles GPS retenus ; ce n’est pas une durée d’effort continu.",style=MaterialTheme.typography.bodySmall)
                 if(view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) clockElapsed?.let {

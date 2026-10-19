@@ -10,7 +10,8 @@ import kotlinx.coroutines.isActive
 internal fun outingRecordingInput(view: OutdoorRecordedView, notice: com.programmesport.outing.OutingNotification.Card?,
     elapsedMs: Long?): OutingRecordingInput2027 = OutingRecordingInput2027(
     phase = OutdoorRecordingPhase2027.valueOf(view.phase.name),
-    measuredM = view.report?.distanceM?.takeIf { view.samples >= 2 },
+    measuredM = view.report?.takeIf { report -> com.programmesport.outing.OutingNotification.distanceKnown(
+        com.programmesport.outing.OutingNotification.Facts(retainedSamples = view.samples, movingMs = report.movingMs, distanceM = report.distanceM)) }?.distanceM,
     elapsedMs = elapsedMs,
     lastMeasureUtcMillis = view.lastMeasureAt,
     notice = notice?.takeIf { it.outingId == view.metadata?.id }?.kind?.let { OutingNoticeKind2027.valueOf(it.name) },

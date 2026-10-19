@@ -14,6 +14,8 @@ import android.os.VibratorManager
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.outing.OutingNotification
 import java.time.Duration
+import kotlinx.coroutines.Job
+import org.robolectric.android.controller.ServiceController
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +48,18 @@ class OutdoorNotificationServiceTest {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(5)
         }
+    }
+
+    /** Attendre la vraie tâche de destruction avant de laisser une autre fixture réinitialiser les ombres. */
+    private fun destroyService(ctrl: ServiceController<OutdoorRecordingService>) {
+        ctrl.destroy()
+        val deadline = System.nanoTime() + 10_000_000_000L
+        fun pending() = app.outdoorRecordingScope.coroutineContext[Job]?.children?.any { !it.isCompleted } == true
+        while (pending() && System.nanoTime() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.yield()
+        }
+        assertFalse("Tâche de destruction Outdoor non terminée", pending())
     }
 
     private fun startIntent() = Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START)
@@ -119,7 +133,7 @@ class OutdoorNotificationServiceTest {
             assertEquals(OutingNotification.TEXT_PAUSED, paused.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
             assertEquals(listOf("Ouvrir"), paused.actions.orEmpty().map { it.title.toString() })
             assertEquals(1, app.outdoorRecording.store.ids().size)
-        } finally { ctrl.destroy() }
+        } finally { destroyService(ctrl) }
     }
 
     @Test fun thirtySecondsIsNotAHoleAndSixtyOneVibratesOnceUntilTheSignalReturns() {
@@ -147,7 +161,7 @@ class OutdoorNotificationServiceTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(61))
             assertEquals(2, service.lossVibrations)
             assertEquals(1, app.outdoorRecording.store.ids().size)
-        } finally { ctrl.destroy() }
+        } finally { destroyService(ctrl) }
     }
 
     @Test fun silentModeDoesNotVibrateAndLowAccuracyIsNotALoss() {
@@ -166,7 +180,7 @@ class OutdoorNotificationServiceTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(61))
             assertEquals(OutingNotification.TEXT_LOST, notice().extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
             assertEquals(0, service.lossVibrations)
-        } finally { ctrl.destroy() }
+        } finally { destroyService(ctrl) }
     }
 
     @Test fun revokedPermissionAndProcessDeathDoNotLookLikeAGpsHoleAndDoNotStartAgain() {
@@ -178,11 +192,19 @@ class OutdoorNotificationServiceTest {
         val id = app.outdoorRecording.state.value.metadata!!.id
         shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.INTERRUPTED }
+        pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.INTERRUPTED &&
+            app.outdoorRecording.notice.value?.kind == OutingNotification.Kind.PERMISSION_REVOKED }
         assertEquals(OutingNotification.TEXT_PERMISSION, app.outdoorRecording.state.value.message)
         assertFalse(app.outdoorRecording.state.value.message.orEmpty().contains("trou"))
         assertEquals(listOf(id), app.outdoorRecording.store.ids())
-        ctrl.destroy()
+        assertEquals(OutingNotification.Kind.PERMISSION_REVOKED, app.outdoorRecording.notice.value!!.kind)
+        assertEquals(id, app.outdoorRecording.notice.value!!.outingId)
+        assertEquals(listOf("Ouvrir"), notice().actions.orEmpty().map { it.title.toString() })
+        assertEquals(0, notice().flags and Notification.FLAG_ONGOING_EVENT)
+        val projected = outingRecordingInput(app.outdoorRecording.state.value, app.outdoorRecording.notice.value, null)
+        assertEquals(com.programmesport.experience.outdoor.OutingNoticeKind2027.PERMISSION_REVOKED, projected.notice)
+        destroyService(ctrl)
+        assertEquals(OutingNotification.Kind.PERMISSION_REVOKED, app.outdoorRecording.notice.value!!.kind)
     }
 
     @Test fun androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps() {
@@ -191,9 +213,15 @@ class OutdoorNotificationServiceTest {
         ctrl.get().onStartCommand(startIntent(), 0, 1)
         pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.RECORDING }
         val id = app.outdoorRecording.state.value.metadata!!.id
-        ctrl.destroy()
-        pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.INTERRUPTED }
+        destroyService(ctrl)
+        pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.INTERRUPTED &&
+            app.outdoorRecording.notice.value?.kind == OutingNotification.Kind.SERVICE_INTERRUPTED }
         assertEquals(OutingNotification.TEXT_SERVICE, app.outdoorRecording.state.value.message)
+        assertEquals(OutingNotification.Kind.SERVICE_INTERRUPTED, app.outdoorRecording.notice.value!!.kind)
+        assertEquals(id, app.outdoorRecording.notice.value!!.outingId)
+        assertEquals(listOf("Ouvrir"), notice().actions.orEmpty().map { it.title.toString() })
+        assertEquals(0, notice().flags and Notification.FLAG_ONGOING_EVENT)
+        assertEquals(OutingNotification.TEXT_SERVICE, notice().publicVersion.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
         assertEquals(listOf(id), app.outdoorRecording.store.ids())
         assertTrue(shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         assertNull(shadowOf(app).nextStartedService)
@@ -208,6 +236,18 @@ class OutdoorNotificationServiceTest {
             pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.RECORDING }
             assertEquals(OutingNotification.TEXT_NOTIFICATIONS_OFF, app.outdoorRecording.state.value.message)
             assertFalse(shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
-        } finally { ctrl.destroy() }
+        } finally { destroyService(ctrl) }
+    }
+    @Test fun missingConsentDoesNotBecomeARevokedPermissionOrCreateAnOuting() {
+        enableGps()
+        val ctrl = Robolectric.buildService(OutdoorRecordingService::class.java).create()
+        try {
+            ctrl.get().onStartCommand(startIntent().putExtra("consent", false), 0, 1)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("Consentement nécessaire : aucun démarrage de sortie.", app.outdoorRecording.state.value.message)
+            assertNull(app.outdoorRecording.notice.value)
+            assertTrue(app.outdoorRecording.store.ids().isEmpty())
+            assertTrue(shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+        } finally { destroyService(ctrl) }
     }
 }

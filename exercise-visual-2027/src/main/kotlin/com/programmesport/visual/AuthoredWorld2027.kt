@@ -94,6 +94,11 @@ data class SupportSpec(
     val column: String? = null,
     /** Banc, caisse : plateau réglé à la personne (assise de machine) : sa hauteur est celle de l'appui à la première image. */
     val fit: Boolean = false,
+    /**
+     * Rouleau : garde son côté par rapport au segment (perpendiculaire au tibia, du côté choisi à la première image),
+     * au lieu d'une direction fixe de l'image : il reste sur le bas du tibia quand la jambe tourne (extension, flexion).
+     */
+    val follow: Boolean = false,
 )
 
 /** Une consigne rendue vérifiable, image par image. */

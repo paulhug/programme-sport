@@ -703,7 +703,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Notification #126 raccordée sans coordonnées ; Ouvrir rejoint la vraie sortie sans second GPS. Six méthodes autonomes passent ; test de coût 6290,8 ms > 2000 ms, inchangé. Qualification Android et performance Oki ouverte, preuve 24.",
+      "blocage_ou_prochaine_action": "Notice typée du runtime reliée à la page/barre/carte ; service raccordé aux causes permission/interruption avec notification terminale Ouvrir et identité conservée, sans nouveau GPS. Qualification du nouveau code et performance/recette physique ouvertes ; preuves 24/33/35.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
         "engine-core/src/main/kotlin/com/programmesport/outing/OutingNotification.kt",
@@ -1288,7 +1288,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Couverture calculable par v2 ; scène historique et lien vers rattrapage attendus de Claude.",
+      "blocage_ou_prochaine_action": "Présentation Claude disponible ; raccord partiel : plages v2 à associer à la source et sélection de familles réellement relue, sans assimiler un canal entier à une couverture de toutes les données. Lecteurs/totaux vérifiés préservés ; preuve 35.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt"
@@ -1336,7 +1336,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Composant L-CL-28 reçu sélectivement ; scènes de rattrapage reliées aux lecteurs/consentements actuels des deux canaux, périodes v2 disjointes préservées. Compilation Samsung officielle et qualification hôte à recevoir.",
+      "blocage_ou_prochaine_action": "Composant L-CL-28 aux deux canaux, périodes v2 disjointes, borne historique réelle et fuseau du choix confirmé ; CAS de choix/curseur et boutons désactivés en attente. SDK Samsung et nouvelle qualification requis ; preuves 33/35.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt",
@@ -1478,13 +1478,18 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Absence explicite du crawl et registre historique préservés ; phrase/lecteur vide à harmoniser avec Claude.",
+      "blocage_ou_prochaine_action": "Snapshot historique et absence du crawl préservés ; défaut leg_curl démontré au gate cde77a63 : moteur technique décalé des assets admis. Trois blobs exacts d’abb08de0 reçus sans modifier images/admissions/verrous ; nouvelle qualification requise, preuve 35.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt",
+        "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt",
+        "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredWorld2027.kt",
+        "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/MachineKit2027.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+        "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt",
+        "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt"
       ]
     },
     {

@@ -57,6 +57,7 @@ import kotlinx.serialization.json.*
     var catchUpPlan by remember { mutableStateOf<com.programmesport.experience.health.BackfillPlan?>(null) }
     val displayedCatchUpChoice = catchUpChoice
     val displayedCatchUpCursor = catchUpCursor
+    val displayedCatchUpZone = remember(displayedCatchUpChoice) { confirmedCatchUpZone(displayedCatchUpChoice) }
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
     var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
@@ -340,8 +341,8 @@ import kotlinx.serialization.json.*
         }
 
             Text(message,Modifier.testTag("samsung-data-status"))
-            if (autoEnabled) catchUpPlan?.let { plan ->
-                val zone=ZoneId.of(choice().zone)
+            if (autoEnabled && displayedCatchUpZone != null) catchUpPlan?.let { plan ->
+                val zone=displayedCatchUpZone
                 val scene=com.programmesport.experience.health.HealthSync.catchUp(com.programmesport.experience.health.CatchUpFacts(
                     com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,plan,LocalDate.now(zone),zone,
                     failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,

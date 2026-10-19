@@ -17,12 +17,12 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = TestSportApplication::class)
+@Config(sdk = [34], application = RecordingTestApplication::class)
 class OutdoorRecordingOpenJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     @Test fun openingTheSameRealOutingTwiceShowsItsCommandsWithoutStartingAnyGps() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        val app = ApplicationProvider.getApplicationContext<TestSportApplication>()
+        val app = ApplicationProvider.getApplicationContext<RecordingTestApplication>()
         val runtime = app.outdoorRecording
         compose.repositoryFixture {
             vm.repo.reset()

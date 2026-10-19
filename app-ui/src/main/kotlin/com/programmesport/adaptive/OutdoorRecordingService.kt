@@ -62,7 +62,7 @@ class OutdoorRecordingService : Service() {
     private val manager get()=getSystemService(LocationManager::class.java)
     private val watch=object:Runnable {
         override fun run() {
-            if(!permitted(this@OutdoorRecordingService)) { fail(OutingNotification.TEXT_PERMISSION);return }
+            if(!permitted(this@OutdoorRecordingService)) { fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return }
             val silent=silentMs()
             if(silent!=null && silent>30_000L && !staleAnnounced) {
                 runtime.position(null,false)
@@ -84,7 +84,7 @@ class OutdoorRecordingService : Service() {
             for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:Exception) {
                 unsubscribe()
                 runtime.failClosed("Enregistrement interrompu ; seules les données persistées sont conservées.")
-                cleanStop=true;runtime.clearNotice();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
+                cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);publishStopped(OutingNotification.Stop.SERVICE);stopSelf()
                 break
             }
         }
@@ -95,7 +95,8 @@ class OutdoorRecordingService : Service() {
         if(action==START || action==RESUME) {
             // Defensive only: command() already refuses without permission. Reaching this branch after
             // startForegroundService() still lets Android end the process (no location type allowed).
-            if(intent?.getBooleanExtra("consent",false)!=true || !permitted(this)) {fail(OutingNotification.TEXT_PERMISSION);return START_NOT_STICKY}
+            if(intent?.getBooleanExtra("consent",false)!=true) {fail("Consentement nécessaire : aucun démarrage de sortie.");return START_NOT_STICKY}
+            if(!permitted(this)) {fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return START_NOT_STICKY}
             try {startForeground(NOTICE,notification(OutingNotification.card(OutingNotification.Facts())),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)}
             catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprenez depuis l’application visible.");return START_NOT_STICKY}
         }
@@ -162,9 +163,20 @@ class OutdoorRecordingService : Service() {
         listener?.let {try {manager?.removeUpdates(it)} catch(_:SecurityException) {}}
         listener=null
     }
-    private fun fail(reason:String) {
-        unsubscribe();runtime.failure(reason);runtime.clearNotice()
-        commands.trySend {try {runtime.interrupt(reason)} finally {cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}}
+    private fun fail(reason:String, stop:OutingNotification.Stop = OutingNotification.Stop.SERVICE) {
+        unsubscribe();runtime.failure(reason)
+        commands.trySend {try {runtime.interrupt(reason)} finally {
+            cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);publishStopped(stop);stopSelf()
+        }}
+    }
+    /** Même carte typée pour toutes les surfaces ; aucune commande de reprise ou acquisition. */
+    private fun publishStopped(stop:OutingNotification.Stop) {
+        if(runtime.state.value.phase != OutdoorRecordingPhase.INTERRUPTED || runtime.state.value.metadata == null) return
+        val card=OutingNotification.card(runtime.notificationFacts(null).copy(stop=stop))
+        runtime.showNotice(card)
+        // La permission de notification peut avoir été retirée : l'état local reste disponible.
+        try {getSystemService(NotificationManager::class.java).notify(NOTICE,notification(card, ongoing=false))}
+        catch(_:SecurityException) { }
     }
     private fun silentMs():Long? {
         if(listener==null || lastFixNanos==0L) return null
@@ -198,7 +210,7 @@ class OutdoorRecordingService : Service() {
             vibrator.vibrate(VibrationEffect.createOneShot(40,50),VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION))
         }.isSuccess
     }
-    private fun notification(card:OutingNotification.Card):Notification {
+    private fun notification(card:OutingNotification.Card, ongoing:Boolean = true):Notification {
         val openIntent=Intent(this,MainActivity::class.java).setAction(OutingNotification.OPEN_ACTION)
             .putExtra(OutingNotification.EXTRA_ID,card.outingId).addCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -206,7 +218,7 @@ class OutdoorRecordingService : Service() {
         val publicVersion=NotificationCompat.Builder(this,"outdoor_recording").setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentTitle(card.title).setContentText(card.text).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build()
         val builder=NotificationCompat.Builder(this,"outdoor_recording").setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle(card.title).setContentText(card.text).setContentIntent(open).setOngoing(true)
+            .setContentTitle(card.title).setContentText(card.text).setContentIntent(open).setOngoing(ongoing).setAutoCancel(!ongoing)
             .setOnlyAlertOnce(true).setSilent(true).setShowWhen(false).setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicVersion)
         for(action in card.actions) when(action) {
@@ -219,9 +231,14 @@ class OutdoorRecordingService : Service() {
     override fun onTaskRemoved(rootIntent:Intent?) {super.onTaskRemoved(rootIntent)} // Service stays visible; OS may still stop it.
     override fun onBind(intent:Intent?)=null
     override fun onDestroy() {
-        unsubscribe();commands.close();scope.cancel();runtime.serviceAttached=false;runtime.clearNotice()
+        unsubscribe();commands.close();scope.cancel();runtime.serviceAttached=false
+        if(runtime.state.value.phase != OutdoorRecordingPhase.INTERRUPTED) runtime.clearNotice()
         if(!cleanStop) (application as SportApplication).outdoorRecordingScope.launch {
-            if(!runtime.serviceAttached) runCatching {runtime.interrupt(OutingNotification.TEXT_SERVICE)}
+            if(!runtime.serviceAttached) {
+                try {runtime.interrupt(OutingNotification.TEXT_SERVICE);publishStopped(OutingNotification.Stop.SERVICE)}
+                catch(c:CancellationException) {throw c}
+                catch(t:Throwable) {if(com.programmesport.ScreenFailures.fatal(t)) throw t;runtime.failure("La sortie n’a pas pu être relue ; aucune reprise automatique.")}
+            }
         }
         super.onDestroy()
     }

@@ -78,4 +78,11 @@ class HealthBackfillHostTest {
         }
     }
 
+    @Test fun theCatchUpSceneKeepsTheConfirmedZoneAndNeverRepairsAnUnreadableChoice() {
+        assertEquals(java.time.ZoneId.of("Pacific/Auckland"), confirmedCatchUpZone("""{"zone":"Pacific/Auckland"}"""))
+        assertEquals(java.time.ZoneId.of("Europe/Paris"), confirmedCatchUpZone("""{"zone":"Europe/Paris"}"""))
+        listOf(null, "malformed", "{}", """{"zone":{}}""", """{"zone":"INVALID"}""").forEach {
+            assertNull(confirmedCatchUpZone(it))
+        }
+    }
 }

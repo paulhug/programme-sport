@@ -63,14 +63,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
           "blob_source": "bb2bb1a0afbd59c9706322ea874500ac57e1d2b8",
-          "blob_recu": "93dd4bc124839b48c81cc41cd3a8fe46779e845b",
-          "adaptation": " ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "9b26e29522c78cc0a324d2c471c0a970e82fb811",
+          "adaptation": " ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
           "blob_source": "664ae8cfdf05335fc777c559d2c0f8000f9daa9e",
-          "blob_recu": "f11a239358d13d85a271ed46f155c3890b39d9bc",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "a17163d48c4ea110c721c0711e45e8341906dbb1",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt",
@@ -87,14 +87,14 @@
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
           "blob_source": "b5305be603bb78b1a30768dd5e280c68e7cc96ee",
-          "blob_recu": "783044243bdde2a9f978656ea4c0494e920a76b8",
-          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "7c1b746d5543b139880a6928cc474d0919bb3774",
+          "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
           "blob_source": "8aa6b52555a0eb3c357f582e12cc108f7626b81c",
-          "blob_recu": "327caa957ed0ff82344635bcd476d88ad48d20b2",
-          "adaptation": " ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "96e55b237cbec6ed35c897ea0a248c6817b3f5a3",
+          "adaptation": " ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
@@ -267,8 +267,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
-          "blob_recu": "81407cf5c1b9dda7731165f449454c5625a1dfa5",
-          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "93919381837cea5d00e5260b30f77ac5437dd91b",
+          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -966,8 +966,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "d5d415ca525ffa1e1becd459de8b4616ffe57f49",
-          "blob_recu": "81407cf5c1b9dda7731165f449454c5625a1dfa5",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "93919381837cea5d00e5260b30f77ac5437dd91b",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -1278,8 +1278,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "66aa48718682075c71bd5a4b516d9a457617eb10",
-          "blob_recu": "81407cf5c1b9dda7731165f449454c5625a1dfa5",
-          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "93919381837cea5d00e5260b30f77ac5437dd91b",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1344,8 +1344,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
           "blob_source": "7633d1b08cc307e7455a8ef116d27320008d1e64",
-          "blob_recu": "7633d1b08cc307e7455a8ef116d27320008d1e64",
-          "adaptation": null
+          "blob_recu": "fee6dad92aa0ba528bdb89fbf956cc890785fed9",
+          "adaptation": " ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -1356,8 +1356,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
           "blob_source": "773678c7aacc63559c9ae89ad8bdf5ab3151f53f",
-          "blob_recu": "18d98ddbe2345c91ed94ca8693806fd5bf946a3b",
-          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
+          "blob_recu": "5df21b2b2cd7350ad812b734b1b16ca5db2aba64",
+          "adaptation": " ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "docs/contracts/OUTDOOR-NOTIFICATION-20261019.md",
@@ -1524,8 +1524,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
           "blob_source": "18d98ddbe2345c91ed94ca8693806fd5bf946a3b",
-          "blob_recu": "18d98ddbe2345c91ed94ca8693806fd5bf946a3b",
-          "adaptation": null
+          "blob_recu": "5df21b2b2cd7350ad812b734b1b16ca5db2aba64",
+          "adaptation": " ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         }
       ]
     },
@@ -1746,8 +1746,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "f11a239358d13d85a271ed46f155c3890b39d9bc",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "a17163d48c4ea110c721c0711e45e8341906dbb1",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
@@ -1764,8 +1764,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": null,
-          "blob_recu": "81407cf5c1b9dda7731165f449454c5625a1dfa5",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "93919381837cea5d00e5260b30f77ac5437dd91b",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1818,8 +1818,8 @@
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "783044243bdde2a9f978656ea4c0494e920a76b8",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33."
+          "blob_recu": "7c1b746d5543b139880a6928cc474d0919bb3774",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt",
@@ -1902,20 +1902,20 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingBinding.kt",
           "blob_source": null,
-          "blob_recu": "601faa76037c5f16be9d6c60ce06a8ee6b8ceabc",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "39e7ca4beee9a47b9e91150d0d305eb7d16079b2",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "e489a2946bc66ca7ba6d5d93c1d9dd83c803fd22",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "c5d500aebf4df10204ad63aaf56a2b0605155083",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt",
           "blob_source": null,
-          "blob_recu": "e86d9c4995d959844ac4506818874e3b33725e8a",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "d13fa42f4c72168bb1aee4ffad6de7724f7705b1",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Planning2027Demo.kt",
@@ -1938,8 +1938,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt",
           "blob_source": null,
-          "blob_recu": "764cba6c6d2d6b9be00903f9acdcd1b8e61073d3",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "9f8c9f2a843af9899574a9ba60f51f45fa48cb9d",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRecording.kt",
@@ -2058,14 +2058,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
           "blob_source": null,
-          "blob_recu": "93dd4bc124839b48c81cc41cd3a8fe46779e845b",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "9b26e29522c78cc0a324d2c471c0a970e82fb811",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "f11a239358d13d85a271ed46f155c3890b39d9bc",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "a17163d48c4ea110c721c0711e45e8341906dbb1",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
@@ -2082,14 +2082,14 @@
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
           "blob_source": null,
-          "blob_recu": "783044243bdde2a9f978656ea4c0494e920a76b8",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "7c1b746d5543b139880a6928cc474d0919bb3774",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
           "blob_source": null,
-          "blob_recu": "327caa957ed0ff82344635bcd476d88ad48d20b2",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "96e55b237cbec6ed35c897ea0a248c6817b3f5a3",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningGoalsTyped2027JourneyTest.kt",
@@ -2100,14 +2100,38 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportConvergenceJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "a7e52ab6ed9b4b3dd0c168563e3ec3cec93e2014",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "e776932949ea0f9134921fadbb459636e9fe3997",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "004c21add094577ae98480d9f2be2f2db2bb2750",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant."
+          "blob_recu": "61575329bb1238f76be2d6ca55e1d7f17af88256",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35."
+        }
+      ]
+    },
+    {
+      "lot": "contrepartie-technique-des-134-admissions-LCL25",
+      "sha_source": "abb08de0f36db288fe294b619f183f30ed66c3e2",
+      "fichiers": [
+        {
+          "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt",
+          "blob_source": "11b269ee79cbbbd5d557410a384b077dee09e76f",
+          "blob_recu": "11b269ee79cbbbd5d557410a384b077dee09e76f",
+          "adaptation": "Aucune : moteur technique exact associé aux poses/verrous déjà reçus ; aucun asset ni verdict modifié. Preuve 35."
+        },
+        {
+          "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredWorld2027.kt",
+          "blob_source": "997ee8de059143aeb0b81f3b8051ce5d52a28680",
+          "blob_recu": "997ee8de059143aeb0b81f3b8051ce5d52a28680",
+          "adaptation": "Aucune : moteur technique exact associé aux poses/verrous déjà reçus ; aucun asset ni verdict modifié. Preuve 35."
+        },
+        {
+          "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/MachineKit2027.kt",
+          "blob_source": "7de04c26165b34e13ad2b4c8809797d860256d0f",
+          "blob_recu": "7de04c26165b34e13ad2b4c8809797d860256d0f",
+          "adaptation": "Aucune : moteur technique exact associé aux poses/verrous déjà reçus ; aucun asset ni verdict modifié. Preuve 35."
         }
       ]
     }

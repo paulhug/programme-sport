@@ -30,7 +30,7 @@ class HealthCatchUp2027JourneyTest {
     private val actions = mutableListOf<CatchUpAction>()
 
     private fun plan(cursor: BackfillCursor, horizon: String, historyAuthorized: Boolean = true, floor: String? = null) =
-        HealthSync.planBackfill(today, null, LocalDate.parse(horizon), zone, cursor, LocalDate.parse(horizon), historyAuthorized, floor?.let(LocalDate::parse))
+        HealthSync.planBackfill(today, null, LocalDate.parse(horizon), zone, cursor, LocalDate.parse(horizon), historyAuthorized, floor?.let(LocalDate::parse), phase = BackfillPhase.HISTORY)
 
     private fun show(scene: CatchUpScene) = compose.setContent {
         val d = LocalDensity.current

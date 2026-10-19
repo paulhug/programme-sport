@@ -8,11 +8,11 @@ class MobilityAdmissibleBudgetTest {
     private val now = 1_800_000_000_000L
     private val input = Input(emptyList(), emptyList(), emptyList(), pack.equipment.map { it.copy(confirmed = true) }, Settings(), emptyList(), false, false, emptyList())
     @Test fun mobilityRefusalOffersABudgetThatTheSameEngineActuallyAccepts() {
-        val request = SessionOnDemandRequest(SessionKind.MOBILITY, 15)
+        val request = SessionOnDemandRequest(kind = SessionKind.MOBILITY, minutes = 15, at = now)
         val before = SessionOnDemand.proposeExplained(pack, input, now, request)
         val cause = before.refusals.single { it.code == SportReasons.Code.BUDGET_TOO_SHORT }
         val required = requireNotNull(cause.facts.requiredMinutes)
-        assertTrue(required > 15)
+        assertTrue("La durée réellement annoncée $required doit dépasser les 15 minutes refusées", required > 15)
         val after = SessionOnDemand.propose(pack, input, now, request.copy(minutes = required))
         assertTrue("La durée réellement annoncée $required doit être admise : ${after.blockers}", after.acceptable())
         val plan = requireNotNull(after.plan)
@@ -21,7 +21,7 @@ class MobilityAdmissibleBudgetTest {
         assertEquals(emptyList<Activity>(), input.activities)
     }
     @Test fun choosingSixteenMinutesEitherSucceedsOrOffersAReallyLongerFeasibleBudget() {
-        val request = SessionOnDemandRequest(SessionKind.MOBILITY, 16)
+        val request = SessionOnDemandRequest(kind = SessionKind.MOBILITY, minutes = 16, at = now)
         val result = SessionOnDemand.proposeExplained(pack, input, now, request)
         if (result.proposal.acceptable()) return
         val required = result.refusals.single { it.code == SportReasons.Code.BUDGET_TOO_SHORT }.facts.requiredMinutes
