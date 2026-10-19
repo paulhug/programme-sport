@@ -22,9 +22,30 @@ class BatteryRealHostJourneyTest {
     private fun model(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
+        compose.awaitOrDump("journal neuf chargé") { vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         return vm
     }
     private fun await(tag: String) = compose.awaitOrDump(tag, 30_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    @Test fun realProgrammesCardKeepsTheChosenBatteryAndReturnsToProgrammes() {
+        val vm = model()
+        val now = System.currentTimeMillis()
+        compose.repositoryFixture {
+            vm.repo.saveAssessmentBattery(vm.pack, AssessmentBattery("first", "SYNTHETIC première", listOf(BatteryItem("one", "pullup_max", 1)), createdAt = now))
+            vm.repo.saveAssessmentBattery(vm.pack, AssessmentBattery("second", "SYNTHETIC seconde", listOf(BatteryItem("two", "plank_120", 1)), createdAt = now))
+        }
+        compose.openProductDestination("programs")
+        await("battery-card-second")
+        compose.onNodeWithTag("battery-card-second").performScrollTo().performClick()
+        await("battery-title")
+        compose.onNodeWithTag("battery-title").assertTextEquals("SYNTHETIC seconde")
+        compose.onNodeWithTag("battery-back").performScrollTo().performClick()
+        await("programs-back")
+        compose.onNodeWithTag("battery-card-first").performScrollTo().assertExists()
+        val snapshot = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
+        assertEquals(setOf("first", "second"), snapshot.batteries.map { it.id }.toSet())
+        assertTrue(snapshot.tests.isEmpty()); assertTrue(snapshot.input.activities.isEmpty())
+        assertTrue(Journal.validate(compose.repositoryFixture { vm.repo.backup().entries }).isEmpty())
+    }
     @Test fun claudeComposerCreatesOnlyTheExplicitBatteryAndNoScore() {
         val vm = model()
         compose.activity.setContent { MaterialTheme { AssessmentBatteryScreen(vm, {}, { _, _ -> }) } }
@@ -76,8 +97,18 @@ class BatteryRealHostJourneyTest {
         compose.awaitOrDump("interruption relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.PARTIAL }
         compose.onNodeWithText("Annuler").performScrollTo().performClick()
         compose.awaitOrDump("annulation relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.IN_PROGRESS }
+        compose.awaitOrDump("reprise rendue", 20_000) {
+            compose.onAllNodes(hasTestTag("battery-state") and hasText("En cours", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
         compose.onNodeWithTag("battery-review-missing-two").performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
+        assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
+        compose.onNodeWithTag("battery-review-progress-one").performScrollTo().performClick()
+        await("progress-battery-context")
+        compose.onNodeWithTag("progress-battery-context").assertTextEquals("Fait dans la batterie « SYNTHETIC reprise »")
+        compose.onNodeWithTag("progress-detail-back").performScrollTo().performClick()
+        await("battery-title")
+        compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
     }
 }

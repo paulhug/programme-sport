@@ -109,12 +109,16 @@ class SportConvergenceJourneyTest {
         val score = TestResult("fixture-score", "pullup_max", 5.0, now, true, true)
         compose.repositoryFixture { vm.repo.saveAssessmentBattery(vm.pack, battery); vm.repo.recordBatteryResult(vm.pack, battery.id, "one", score) }
         compose.activity.setContent { MaterialTheme { AssessmentBatteryScreen(vm, {}, { _, _ -> }) } }
-        compose.awaitOrDump("batterie persistée", 20_000) { vm.sportState.value?.batteries?.isNotEmpty() == true }
-        compose.onNodeWithText("SYNTHETIC battery").performScrollTo().performClick()
+        compose.awaitOrDump("batterie persistée et rendue", 20_000) {
+            compose.onAllNodesWithTag("battery-card-fixture-battery").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("battery-card-fixture-battery").performScrollTo().performClick()
         compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
         compose.onNodeWithTag("battery-review-missing-two").performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
         compose.repositoryFixture { vm.repo.put("test", score.id, Codec.json.encodeToString(TestResult.serializer(), score.copy(value = 8.0)), now) }
-        compose.awaitOrDump("correction canonique dans la batterie", 20_000) { vm.sportState.value?.tests?.singleOrNull()?.value == 8.0 }
+        compose.awaitOrDump("correction canonique rendue dans la batterie", 20_000) {
+            compose.onAllNodes(hasTestTag("battery-review-value-one") and hasText("8 répétitions")).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("8 répétitions")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })

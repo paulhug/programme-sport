@@ -1930,6 +1930,12 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     "Reprenez la batterie avant de préparer son épreuve."
                 }
                 require(battery.items.singleOrNull { it.id == context.itemId }?.protocolId == run.protocol.id)
+                val linkId = BatteryResultLink(context.batteryId, context.itemId, run.id, run.created).entity
+                val linked = dao.head("battery_result_link:$linkId")?.takeUnless { it.deleted }
+                    ?.let { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
+                require(linked == null || dao.head("test:${linked.testId}")?.deleted != false) {
+                    "Un résultat est déjà associé à cette épreuve : consultez-le ou corrigez-le."
+                }
             }
             append("benchmark", run.id, Codec.json.encodeToString(run), run.created)
         }
@@ -1956,7 +1962,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                             // Un regroupement retiré/arrêté pendant le test n'efface jamais sa mesure.
                             val battery = dao.head("assessment_battery:${context.batteryId}")?.takeUnless { row -> row.deleted }
                                 ?.let { row -> Codec.json.decodeFromString<AssessmentBattery>(row.payload) }
-                            if (battery != null && battery.status != AssessmentBattery.Status.ABANDONED &&
+                            val entity = BatteryResultLink(context.batteryId, context.itemId, it.id, it.at).entity
+                            val linked = dao.head("battery_result_link:$entity")?.takeUnless { row -> row.deleted }
+                                ?.let { row -> Codec.json.decodeFromString<BatteryResultLink>(row.payload) }
+                            val associationAvailable = linked == null || linked.testId == it.id || dao.head("test:${linked.testId}")?.deleted != false
+                            if (associationAvailable && battery != null && battery.status != AssessmentBattery.Status.ABANDONED &&
                                 battery.items.any { item -> item.id == context.itemId && item.protocolId == it.protocol })
                                 linkBatteryResult(battery, context.itemId, it, next.effortClock?.wall ?: it.at)
                         }

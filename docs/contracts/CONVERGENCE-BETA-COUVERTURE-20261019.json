@@ -455,6 +455,7 @@
         "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryJournalBinding.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/programs/Batteries.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryForm.kt",

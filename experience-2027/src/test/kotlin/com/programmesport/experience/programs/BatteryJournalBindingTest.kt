@@ -16,6 +16,8 @@ class BatteryJournalBindingTest {
         val rows = mutableListOf(entry("assessment_battery", "b", Codec.json.encodeToString(battery())))
         if (score != null) rows += entry("test", score.id, Codec.json.encodeToString(score))
         if (linked) {
+            // Une suppression a une tombe réelle ; un lien orphelin sans historique est refusé.
+            if (score == null) rows += entry("test", "score", "null").copy(deleted = true)
             val link = BatteryResultLink("b", "one", "score", now - 120_000)
             rows += entry("battery_result_link", link.entity, Codec.json.encodeToString(link))
         }

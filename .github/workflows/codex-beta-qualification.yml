@@ -49,9 +49,10 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Compiler l’assemblage et tous les tests hôtes
+        timeout-minutes: 21
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:compileDebugKotlin :app-ui:compileDebugUnitTestKotlin --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/compilation.log
+          python3 tools/beta-convergence/compile-qualification.py 2>&1 | tee build/reports/codex-beta/compilation.log
       - name: Réception ciblée des moteurs et de l’Experience
         run: |
           set -euo pipefail
@@ -61,6 +62,10 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardTest --tests com.programmesport.adaptive.OnDemandJournalStartTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest --tests com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest --tests com.programmesport.adaptive.OutdoorNotificationServiceTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.LongGpxSafJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthPortableRecoveryTest --tests com.programmesport.adaptive.BatteryCanonicalJourneyTest --tests com.programmesport.adaptive.BatteryRealHostJourneyTest --tests com.programmesport.adaptive.SportConvergenceJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+      - name: Régressions transversales après les parcours ciblés
+        run: |
+          set -euo pipefail
+          ./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :data-local:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/regressions.log
       - name: Rendre les résultats visibles sans artefact privé
         if: always()
         run: |
@@ -68,7 +73,38 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+          import re
           for path in sorted(Path('.').glob('*/build/test-results/**/TEST-*.xml')):
               root = ET.parse(path).getroot()
               print(root.get('name'), 'tests='+root.get('tests','?'), 'échecs='+root.get('failures','?'), 'erreurs='+root.get('errors','?'), 'ignorés='+root.get('skipped','?'))
+              for output in root.findall('system-out'):
+                  for metric in re.findall(r'NOTIFICATION_COST cards=20000 ms=[0-9.]+', output.text or ''):
+                      print(metric)
           PY
+      - name: Conserver les preuves techniques internes
+        if: always()
+        continue-on-error: true
+        id: evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: codex-beta-qualification
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            build/reports/codex-beta/*.txt
+            build/reports/codex-beta/*.log
+            app-ui/build/test-results/**/TEST-*.xml
+            data-local/build/test-results/**/TEST-*.xml
+            connectors/build/test-results/**/TEST-*.xml
+            domain-model/build/test-results/**/TEST-*.xml
+            content/build/test-results/**/TEST-*.xml
+            engine-core/build/test-results/**/TEST-*.xml
+            experience-2027/build/test-results/**/TEST-*.xml
+      - name: Signaler une preuve manquante
+        if: always()
+        env:
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
+        run: |
+          if [ "$EVIDENCE_OUTCOME" != success ]; then
+            echo '::warning::Preuves non téléversées ; lire les résultats et le SHA dans le journal du job.'
+          fi

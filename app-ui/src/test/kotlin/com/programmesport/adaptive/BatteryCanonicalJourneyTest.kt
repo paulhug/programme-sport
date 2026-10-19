@@ -87,6 +87,17 @@ class BatteryCanonicalJourneyTest {
         assertTrue(snapshot.links.isEmpty())
         assertEquals(AssessmentBattery.Status.ABANDONED, snapshot.batteries.single().status)
     }
+    @Test fun anAssociationMadeDuringTheEffortCannotEraseItsLaterMeasuredResult() = withRepo { repo ->
+        val run = ready(repo)
+        repo.recordBatteryResult(pack, "battery", "one", TestResult("other-score", "pushup_120", 12.0, now, true, true))
+        finish(repo, run)
+        val snapshot = repo.sportSnapshot(pack)
+        assertEquals(setOf("other-score", run.id), snapshot.tests.map { it.id }.toSet())
+        assertEquals("other-score", snapshot.links.single().testId)
+        assertEquals(25.0, snapshot.tests.single { it.id == run.id }.value, 0.0)
+        assertEquals(1, snapshot.input.activities.size)
+        assertTrue(Journal.validate(repo.backup().entries).isEmpty())
+    }
     @Test fun deletedMeasureCanBeRetakenWithoutResurrectingTheOldOne() = withRepo { repo ->
         repo.saveAssessmentBattery(pack, battery())
         val result = TestResult("old", "pushup_120", 12.0, now, true, true)

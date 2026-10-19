@@ -125,9 +125,12 @@ internal fun AssessmentBatteriesHost(
                 current.input.goals, emptyMap(), vm.pack.exercises.associateBy { it.id }, ProgressPeriod.MONTHS3,
                 Instant.ofEpochMilli(now), runCatching { ZoneId.of(current.input.settings.timeZoneId ?: ZoneId.systemDefault().id) }.getOrDefault(ZoneId.systemDefault())), progressId)
         }
-        Page("Progrès du test") {
-            selected?.let { id -> current.batteries.firstOrNull { it.id == id }?.let { Text("Fait dans la batterie « ${it.name} »") } }
-            detail.value?.let { ProgressDetail2027(it, back = { progress = null }) }
+        val progressDetail = detail.value
+        if (progressDetail != null) ProgressDetail2027(progressDetail,
+            contextFr = selected?.let { id -> current.batteries.firstOrNull { it.id == id }?.let { "Fait dans la batterie « ${it.name} »" } },
+            back = { progress = null })
+        else Page("Progrès du test") {
+            Reading2027("Lecture des résultats…", tag = "battery-progress-reading")
             detail.error?.let { Text(it) }
         }
         return
@@ -143,6 +146,13 @@ internal fun AssessmentBatteriesHost(
                 BatteriesSection2027(Batteries.section(inputs), { selected = it }, { draft = BatteryDraft(); check = null; composing = true })
             } else {
                 Battery2027(Batteries.scene(input), dispatch, programs)
+                if (current != null) current.benchmarks.filter { run ->
+                    run.conditions.battery?.batteryId == selected && run.result != null &&
+                        current.tests.any { it.id == run.result!!.id } && current.links.none { it.batteryId == selected && it.testId == run.result!!.id }
+                }.forEach { run ->
+                    Text("Un résultat de ce test est conservé dans Progrès, sans association à cette batterie. Consultez les relevés avant de modifier un lien.")
+                    Secondary("Consulter ce résultat : ${run.protocol.name}") { consult(run.protocol.id) }
+                }
                 // Association volontaire d'un relevé réellement existant ; aucune mesure présélectionnée.
                 if (current != null) current.batteries.firstOrNull { it.id == selected }?.items?.forEach { item ->
                     if (current.resultsFor(selected!!).any { it.itemId == item.id }) Secondary("Consulter ou corriger : ${vm.pack.tests.firstOrNull { it.id == item.protocolId }?.name.orEmpty()}") { consult(item.protocolId) }

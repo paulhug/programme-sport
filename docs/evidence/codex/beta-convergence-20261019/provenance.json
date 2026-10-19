@@ -1032,8 +1032,8 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": "d8803e1b028c7d7412b0ab0108cf8ed40c2d1c6d",
-          "blob_recu": "ac83f5d53ec9d08848ddfb3849af59af764d2bfa",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Raccord batteries Claude et contexte canonique, preuve 29."
+          "blob_recu": "45125740d07b3450b0acb32f2a9025c3d83d0c03",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Contre-épreuves du vrai parcours, concurrence et rendu asynchrone (preuve 29)."
         },
         {
           "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md",
