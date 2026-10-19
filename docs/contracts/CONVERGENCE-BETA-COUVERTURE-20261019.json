@@ -1,7 +1,8 @@
 {
   "source_decisions": "docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md",
   "statut": "checkpoint de réception, pas verdict de bêta",
-  "sha_code": "26453e8e99d479d9ae4c775ed53afafecce02428",
+  "base_avant_cycle": "57461b2c2de6181fe8929615a37bb8034aafee0d",
+  "sha_courant": "commit portant ce registre, voir PR #112",
   "decisions": [
     {
       "id": "CV-SEANCE-1",
@@ -1679,19 +1680,23 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées accessibles via les séries existantes Coach/Progrès, à qualifier. Causes Outdoor attendues de Grok.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Causes Outdoor attendues de Grok.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
         "engine-core/src/main/kotlin/com/programmesport/StepPrescriptions.kt",
         "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalRealizedRuns.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
         "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
-        "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt"
+        "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalRealizedRunsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt"
       ]
     }
   ]

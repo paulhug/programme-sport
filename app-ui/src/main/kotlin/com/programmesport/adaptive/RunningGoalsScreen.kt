@@ -36,13 +36,32 @@ fun RunningGoalFacts(goal: Goal, pack: Pack, results: List<TestResult>) {
     val p = RunningGoals.protocol(pack, goal) ?: return
     val review = RunningGoals.review(pack, goal, results, System.currentTimeMillis())
     Text(goal.target?.let { "Cible : ${runningGoalValue(p, it)}" } ?: "Cible libre · sans valeur imposée")
-    if (review.latest == null) Empty("Aucun résultat standardisé exploitable pour cette épreuve. Une cible ne remplace pas un résultat.")
+    if (review.latest == null) Empty(if (p.id.startsWith("custom-distance-"))
+        "Distance libre : aucun test standardisé n’existe pour cette distance. Une cible ne remplace pas un résultat."
+        else "Aucun résultat standardisé exploitable pour cette épreuve. Une cible ne remplace pas un résultat.")
     else {
         Text("Dernier repère : ${runningGoalValue(p, review.latest!!.value)} · ${date(review.latest!!.at)}")
         review.best?.let { Text("Meilleur résultat aux mêmes conditions : ${runningGoalValue(p, it.value)} · ${date(it.at)}") }
         review.remaining?.let {
             Empty(if (it == 0.0) "La cible est atteinte dans ce relevé. Le statut de l’objectif reste à votre choix."
                 else "Écart constaté à la cible : ${number(it)} ${RunningGoals.unit(p)}. Ce n’est pas une prévision.")
+        }
+    }
+}
+
+/** Courses réalisées comparables (série `realized:run`), distinctes des tests standardisés. Libellés à revoir par Claude. */
+@Composable
+fun RunningGoalRealizedFacts(goal: Goal, pack: Pack, input: Input, observations: List<Observation>) {
+    val view = RunningGoalRealizedRuns.of(pack, goal, input, observations, System.currentTimeMillis()) ?: return
+    Column(Modifier.testTag("running-goal-realized-${goal.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Courses réalisées sur ${RunningGoalRealizedRuns.km(view.distanceM)} km", style = MaterialTheme.typography.titleSmall)
+        val latest = view.latest
+        if (latest == null) Empty(RunningGoalRealizedRuns.absence(view.distanceM))
+        else {
+            Text("Dernière course comparable : ${RunningGoalRealizedRuns.line(latest)}")
+            view.previous.forEach { Text("Course comparable antérieure : ${RunningGoalRealizedRuns.line(it)}", style = MaterialTheme.typography.bodySmall) }
+            view.evolution?.let { Text("Évolution : $it") }
+            Empty(RunningGoalRealizedRuns.NOT_A_TEST)
         }
     }
 }
@@ -56,6 +75,7 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
     var managing by rememberSaveable { mutableStateOf<String?>(null) }
     val protocol = protocols.first { it.id == selected }
     val goals = state.goals.filter { RunningGoals.protocol(vm.pack, it) != null }.sortedByDescending { it.modified }
+    val journal = remember(state, vm.pack) { state.input(vm.pack) }
     Page("Objectifs de course", "Un objectif choisi, des repères réellement enregistrés") {
         Secondary("Retour", back)
         SignatureSurface(SignatureTone.AURORA, Modifier.testTag("running-goals-v2")) {
@@ -94,11 +114,12 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
                     }
                     goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
                     RunningGoalFacts(goal, vm.pack, state.tests)
+                    RunningGoalRealizedFacts(goal, vm.pack, journal, state.observations)
                     Secondary("Gérer : ${goal.name}") { managing = goal.id }
                 }
             }
         }
-        Empty("Les résultats libres, les autres distances et les anciennes versions de protocole restent dans le journal. Ils ne servent pas de repères comparables ici.")
+        Empty("Une course réalisée sur la distance exacte d’un objectif apparaît comme course comparable, jamais comme test standardisé. Les autres distances et les anciennes versions de protocole restent dans le journal sans servir de repères ici.")
         Empty("Vos objectifs alimentent le programme de course adaptatif. Échéance facultative ; aucun test lancé automatiquement.")
     }
     editing?.let { id ->

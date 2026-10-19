@@ -46,3 +46,7 @@ Les illustrations sont gelées. Aucun fichier graphique, registre d'admission, s
 Les séances restent issues des moteurs existants. Afficher les charges réellement choisies avec unité et convention, le poids du corps si applicable, les allures avec leurs sources, les repos, échauffements et retours au calme. Les tests existants `SportLab46LoadUiTest`, `UnknownLoadIntegrationTest`, `OnDemandJournalStartTest` et `SessionChange*` appartiennent à la réception ; ils ne sont pas déclarés passés ici. Aucun chiffre ne remplit un champ inconnu.
 
 Décisions réservées non tranchées : WC-SEC-O2 (suppression et restauration d'une ancienne sauvegarde) et gouvernance historique des durées montagne signalée dans le contrat CV. Conserver les garanties actuelles et ne pas annoncer de suppression définitive. Une recette Galaxy attend une génération explicitement autorisée après qualification ; aucune APK/signature/Release n'est autorisée par le présent checkpoint.
+
+## Cycle de réception suivant : objectifs libres à l’écran
+
+#117 f43107c08aa05a62fd381c8a5f8f7dae62cc3e05 reçu par delta : RunningGoalRealizedRuns, RunningGoalsScreen, deux tests et relais source. Mes objectifs de course affiche la série realized:run, la provenance et les chronos admissibles ; aucune nouvelle série ou base. Évolution uniquement établie par le moteur. Analyse PSI locale réussie ; compilation et tests de l’assemblage non exécutés, réception indépendante Oki requise. Voir preuve 12.

@@ -685,6 +685,42 @@
           "adaptation": null
         }
       ]
+    },
+    {
+      "lot": "objectifs-libres-ecran-pr117",
+      "sha_source": "f43107c08aa05a62fd381c8a5f8f7dae62cc3e05",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalRealizedRuns.kt",
+          "blob_source": "f5525923e72b8938c2d926eb73a0c6fb8f2b60cb",
+          "blob_recu": "f5525923e72b8938c2d926eb73a0c6fb8f2b60cb",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt",
+          "blob_source": "6f57c90ef0eadb0eadc5b77714f6ba56338d36fc",
+          "blob_recu": "6f57c90ef0eadb0eadc5b77714f6ba56338d36fc",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt",
+          "blob_source": "4d9fe43cf9fed7a5579d97b1290e956a0c026459",
+          "blob_recu": "4d9fe43cf9fed7a5579d97b1290e956a0c026459",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalRealizedRunsTest.kt",
+          "blob_source": "c8c6615be16297dc3c583e002fd0a99f27929944",
+          "blob_recu": "c8c6615be16297dc3c583e002fd0a99f27929944",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/grokbot3/free-run-goals-ui/RELAIS-CODEX.md",
+          "blob_source": "3396544cea59bd8b97717101120c3e7c797fdd28",
+          "blob_recu": "3396544cea59bd8b97717101120c3e7c797fdd28",
+          "adaptation": null
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [
