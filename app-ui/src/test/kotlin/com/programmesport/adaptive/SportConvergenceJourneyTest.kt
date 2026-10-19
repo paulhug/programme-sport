@@ -110,7 +110,13 @@ class SportConvergenceJourneyTest {
         compose.repositoryFixture { vm.repo.saveAssessmentBattery(vm.pack, battery); vm.repo.recordBatteryResult(vm.pack, battery.id, "one", score) }
         compose.activity.setContent { MaterialTheme { AssessmentBatteryScreen(vm, {}, { _, _ -> }) } }
         compose.awaitOrDump("batterie persistée", 20_000) { vm.sportState.value?.batteries?.isNotEmpty() == true }
-        compose.onNodeWithText("SYNTHETIC battery").performScrollTo().performClick()
+        // `computed` publie après le premier cadre (« Lecture des batteries… »).
+        // Le journal est déjà vrai ; on attend le nom réellement composé, puis on ouvre la carte.
+        compose.awaitOrDump("nom de la batterie affiché", 20_000) {
+            compose.onAllNodesWithText("SYNTHETIC battery", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("SYNTHETIC battery", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("battery-card-fixture-battery").performScrollTo().performClick()
         compose.onNodeWithTag("battery-review-value-one").performScrollTo().assertTextEquals("5 répétitions")
         compose.onNodeWithTag("battery-review-missing-two").performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
         compose.repositoryFixture { vm.repo.put("test", score.id, Codec.json.encodeToString(TestResult.serializer(), score.copy(value = 8.0)), now) }
