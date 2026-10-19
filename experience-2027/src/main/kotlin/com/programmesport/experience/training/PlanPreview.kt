@@ -40,25 +40,48 @@ data class PlanPreviewScene(
     val reasonsFr: List<String>,
     val calibrationFr: String?,
     val run: Boolean,
+    /** Durée estimée (`PlanDurations.minutes`) : la même que la carte de proposition, la séance vivante et le bilan. */
+    val minutes: Int = 1,
+    /** « À savoir » d'une séance de « Changer ma séance » (`OnDemandWords.lines`) ; null ou vide : pas de bloc. */
+    val know: OnDemandLines2027? = null,
 )
 
 object PlanPreviews {
+    /** Les blocs, dans l'ordre, pour la carte de proposition (« Échauffement », « Travail principal »…). */
+    fun blocksFr(scene: PlanPreviewScene): List<String> = scene.blocks.map { it.blockFr }.distinct()
+
+    /**
+     * Les exercices marquants de la carte de proposition : le travail principal d'abord, puis le reste, [max] au plus,
+     * chacun avec la ligne entière de l'aperçu (`Prescription.lineFr`) : « Développé couché avec haltères · 4 séries × 8
+     * répétitions · Charge à choisir sur place (Paire d’haltères) · … ».
+     */
+    fun highlightsFr(scene: PlanPreviewScene, max: Int = 3): List<String> {
+        val steps = scene.blocks.flatMap { it.steps.map { s -> it.block to s } }
+        val main = steps.filter { it.first == Block.MAIN }.map { it.second }
+        return (main + steps.map { it.second }.filter { it !in main }).take(max).map { "${it.nameFr} · ${it.prescription.lineFr}" }
+    }
+
     /**
      * [baselineAt] : date de la référence d'un ajustement (identifiant d'activité du moteur), si l'hôte la connaît ;
      * sinon la phrase dit « la dernière référence » sans inventer de date.
      */
+    /**
+     * [words] : titre, noms d'étape et matériel (`SessionWords`), les mêmes que la séance vivante et le bilan.
+     * [know] : « À savoir » d'une séance de « Changer ma séance » (`OnDemandWords.lines`), dit sous le résumé.
+     */
     fun of(plan: Plan, exercises: Map<String, Exercise>, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+           words: SessionWords = SessionWords(), know: OnDemandLines2027? = null,
            baselineAt: (String) -> Long? = { null }): PlanPreviewScene {
         // Le pourquoi de chaque dose, dans les mots de l'Experience (même explicateur que le contrat moteur) ; un
         // ajustement de cause inconnue garde les mots du moteur, une étape sans ajustement ne dit rien.
         val decided = com.programmesport.experience.engines.DecisionExplainer.of(
-            com.programmesport.experience.engines.LegacyDecisions.of(plan, 0L, baselineAt), { exercises[it]?.fr ?: it }, zone)
+            com.programmesport.experience.engines.LegacyDecisions.of(plan, 0L, baselineAt), { exercises[it]?.fr ?: OnDemandWords.UNNAMED_STEP_FR }, zone)
             .lines.associateBy { it.stepId }
         val steps = plan.steps.mapIndexed { i, s ->
             val e = exercises[s.exercise]
             val line = decided[s.id]?.takeIf { s.adjustment != null && !it.unknownCause }
-            PreviewStep(i + 1, s.id, s.exercise, e?.fr ?: s.exercise, Prescriptions.of(s, e), s.instruction, s.purpose,
-                s.adjustment?.reason, s.prepares?.let { id -> plan.steps.find { it.id == id }?.let { exercises[it.exercise]?.fr } },
+            PreviewStep(i + 1, s.id, s.exercise, words.stepFr(s, plan.steps, e), words.prescription(s, e), s.instruction, s.purpose,
+                s.adjustment?.reason, s.prepares?.let { id -> plan.steps.find { it.id == id }?.let { words.stepFr(it, plan.steps, exercises[it.exercise]) } },
                 line?.whyFr, line?.changeFr)
         }
         val total = steps.sumOf { it.prescription.estimatedSeconds }.coerceAtLeast(1)
@@ -75,18 +98,19 @@ object PlanPreviews {
             blocks += PreviewBlock(block, LiveSessions.blockFr(block),
                 "≈ " + HumanDuration.minutes(((seconds + 30) / 60).coerceAtLeast(1).toLong()), start, cursor.toFloat() / total, list)
         }
-        val minutes = ((total + 30) / 60).coerceAtLeast(1)
+        // Une seule durée (CW-TRAINING-006) : celle de PlanDurations, que lisent aussi la proposition, la séance et le bilan.
+        val minutes = PlanDurations.minutes(plan)
         val run = steps.any { exercises[it.exerciseId]?.type == "run" }
         return PlanPreviewScene(
-            plan.id, plan.name,
-            if (plan.calibration) "Prise de repères" else "Séance prévue",
-            "≈ ${HumanDuration.minutes(minutes.toLong())} · estimation",
+            plan.id, words.titleFr(plan),
+            when { plan.calibration -> "Prise de repères"; words.request != null -> "Séance proposée"; else -> "Séance prévue" },
+            "${PlanDurations.approxFr(minutes)} · estimation",
             "${steps.size} étape${if (steps.size > 1) "s" else ""} · ${plan.steps.sumOf { it.sets }} séries",
             blocks,
             steps.flatMap { it.prescription.issues }.distinct().map { it.messageFr },
             plan.reasons,
             if (plan.calibration) "Prise de repères sous-maximale : les quantités sont des cibles ajustables, pas une mesure de votre capacité." else null,
-            run,
+            run, minutes, know?.takeIf { it.linesFr.isNotEmpty() || it.engineFr.isNotEmpty() || it.diagnosticFr.isNotEmpty() },
         )
     }
 }

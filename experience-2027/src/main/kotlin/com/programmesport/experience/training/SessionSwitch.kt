@@ -192,6 +192,23 @@ object SessionSwitch {
     const val SEE_FULL_FR = "Voir la séance complète"
     const val START_FR = "Commencer"
 
+    /**
+     * La carte de proposition tirée de l'aperçu complet (CV-SEANCE-8) : même titre, même durée (`PlanDurations`), mêmes
+     * noms d'étape, même ligne de prescription, même « À savoir ». Work n'a qu'à appeler `PlanPreviews.of(plan, …, words,
+     * know)` puis cette fonction : la carte et « Voir la séance complète » ne peuvent plus diverger.
+     */
+    fun ready(preview: PlanPreviewScene, requestedMinutes: Int?, intensityFr: String? = null, whyFr: String? = null): SwitchProposal.Ready =
+        SwitchProposal.Ready(
+            titleFr = preview.titleFr,
+            minutes = preview.minutes,
+            intensityFr = intensityFr,
+            blocksFr = PlanPreviews.blocksFr(preview),
+            highlightsFr = PlanPreviews.highlightsFr(preview),
+            whyFr = whyFr,
+            gapFr = OnDemandWords.gapFr(requestedMinutes, preview.minutes)?.takeIf { g -> preview.know?.linesFr?.contains(g) != true },
+            know = preview.know,
+        )
+
     /** « 45 min », « 1 h », « 1 h 15 ». */
     fun minutesFr(m: Int): String = when {
         m < 60 -> "$m min"

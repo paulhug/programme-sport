@@ -30,7 +30,7 @@ import java.time.ZoneId
  *   la fiche qui s'ouvre au toucher garde le nom du catalogue. [OnDemandWords.continuousDoseFr] remplace « 1 série · 30 min ».
  * - [OnDemandReport2027] depuis `SessionOnDemandProposal` : `notices` puis `plan.adjustments` (la même liste, passée deux
  *   fois, `SessionOnDemand.kt:507-509` : [OnDemandWords.lines] ne dit chaque phrase qu'une fois), `blockers`,
- *   `plan.estimatedMinutes`. Les faits typés viennent des données que lit le moteur, en attendant qu'il les expose : voir
+ *   `PlanDurations.minutes(plan)` (une seule durée, CW-TRAINING-006 : pas `plan.estimatedMinutes`). Les faits typés viennent des données que lit le moteur, en attendant qu'il les expose : voir
  *   chaque type. Work affiche une seule liste et retire les `joinToString` de `SessionChangeSheet.kt:380-385`, `:427-432`
  *   et `:397-402`.
  * - Refus : `refusal(report.blockers.map { OnDemandPhrases.refusal(it, sessionOpen) }, context)`. Les actions
@@ -90,7 +90,7 @@ enum class OnDemandConfirmation2027 { SUPERVISED_POOL, INDOOR_BIKE }
 /** Ce que l'aperçu dit d'une proposition : miroir de `SessionOnDemandProposal`, et les faits que l'écran dit. */
 data class OnDemandReport2027(
     val request: OnDemandRequest2027,
-    /** `plan.estimatedMinutes` ; null sans séance. */
+    /** `PlanDurations.minutes(plan)`, la durée de l'aperçu et de la carte (CV-SEANCE-8) ; null sans séance. */
     val estimatedMinutes: Int? = null,
     /** `budget` du moteur : la durée choisie, sinon celle des réglages, sinon 45 min (20 min en mobilité). */
     val budgetMinutes: Int? = null,

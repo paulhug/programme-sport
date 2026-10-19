@@ -85,6 +85,8 @@ data class SessionReport(
     val timeline: List<TimelineEvent>,
     /** Prise de repères seulement (CV-TESTS-3) : ce qu'elle ouvre pour le test, ou pourquoi elle ne l'ouvre pas. */
     val marker: MarkerLine? = null,
+    /** « Prévu : ≈ 48 min » : la durée de l'aperçu (`PlanDurations`) pour la séance commencée, à côté du temps réel. */
+    val plannedFr: String = "",
 )
 
 data class TimelineEvent(val at: Instant, val timeFr: String, val textFr: String)
@@ -221,10 +223,11 @@ object TrainingReports {
      * expire après [MarkerVerdicts.VALID_DAYS] jours : relu depuis l'historique, le bilan le dit).
      */
     fun of(s: Session, exercises: Map<String, Exercise>, duration: DurationView, zone: ZoneId,
-        marker: MarkerVerdict2027? = null, now: Long = s.finished ?: s.started): SessionReport {
+        marker: MarkerVerdict2027? = null, now: Long = s.finished ?: s.started, words: SessionWords = SessionWords()): SessionReport {
         val initial = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
         val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
-        fun name(step: Step) = exercises[step.exercise]?.fr ?: step.exercise
+        // Les mêmes noms que l'aperçu et la séance vivante (CV-SEANCE-8).
+        fun name(step: Step) = words.stepFr(step, s.plan.steps, exercises[step.exercise])
         val closed = s.finished != null
         val lines = s.plan.steps.map { step ->
             val results = s.actual.filter { it.step == step.id }.sortedBy { it.ordinal }
@@ -246,9 +249,10 @@ object TrainingReports {
                 LineStatus.LIVE -> "En cours · ${results.size} sur ${step.sets}"
                 LineStatus.UPCOMING -> "À venir"
             }
-            val p = Prescriptions.of(step, exercises[step.exercise])
+            // « Prévu » : la ligne entière de l'aperçu (`Prescription.lineFr`), mot pour mot.
+            val p = words.prescription(step, exercises[step.exercise])
             ReportLine(step.id, step.exercise, name(step), step.block, LiveSessions.blockFr(step.block),
-                listOfNotNull(p.doseFr, p.loadLineFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
+                p.lineFr,
                 status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it, exercises[step.exercise]?.type), delta(step, it), it.id in corrected) },
                 step.id !in initial,
                 step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })
@@ -291,10 +295,11 @@ object TrainingReports {
                 "Séance partiellement réalisée : ${if (n > 1) "vos $n séries faites comptent" else "votre série faite compte"}, la séance ne compte pas comme réalisée" }
             else -> "Séance abandonnée : aucune série faite, rien n'est compté ni à rattraper"
         }
-        return SessionReport(s.id, s.plan.name,
+        return SessionReport(s.id, words.titleFr(s.plan),
             DATE.format(Instant.ofEpochMilli(s.started).atZone(zone)).replaceFirstChar { it.uppercase() },
             outcome, closed, complete, duration.textFr(), lines, totals, changes, corrections, interruptions,
-            timeline(s, exercises, zone), marker?.takeIf { closed }?.let { MarkerVerdicts.line(it, now, zone) })
+            timeline(s, exercises, zone, words), marker?.takeIf { closed }?.let { MarkerVerdicts.line(it, now, zone) },
+            "Prévu : ${PlanDurations.approxFr(s.initialPlan ?: s.plan)}")
     }
 
     /** Écart à la cible, seulement quand il existe et se dit en une unité claire. */
@@ -331,8 +336,8 @@ object TrainingReports {
         SessionInterruptionKind.TRAVEL -> "déplacement"; SessionInterruptionKind.OTHER -> "autre interruption"
     }
 
-    fun timeline(s: Session, exercises: Map<String, Exercise>, zone: ZoneId): List<TimelineEvent> {
-        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { exercises[it.exercise]?.fr ?: it.exercise } }
+    fun timeline(s: Session, exercises: Map<String, Exercise>, zone: ZoneId, words: SessionWords = SessionWords()): List<TimelineEvent> {
+        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { words.stepFr(it, s.plan.steps, exercises[it.exercise]) } }
         val events = s.timelineActions.mapNotNull { a ->
             val name = stepName(a.step)
             val text = when (a.kind) {

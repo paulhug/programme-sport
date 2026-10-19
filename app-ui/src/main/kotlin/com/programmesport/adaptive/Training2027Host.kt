@@ -39,8 +39,9 @@ internal fun TrainingLiveHost(
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val zone = remember { ZoneId.systemDefault() }
     val restrictions = remember(s, state.pain) { trainingRestrictions(s, state.pain, vm.pack, System.currentTimeMillis()) }
-    val scene = remember(s, restrictions) {
-        LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot()), restrictions))
+    val words = remember(vm.pack, state.equipment) { SessionWords(equipment = vm.pack.equipment + state.equipment) }
+    val scene = remember(s, restrictions, words) {
+        LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot()), restrictions, words))
     }
     // Adaptation ouverte : « KIND » ou « KIND:étape » (identités seulement, aucune valeur de séance).
     var editor by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
@@ -135,7 +136,9 @@ internal fun TrainingPreviewHost(
     // La date d'une référence de reprise vient du journal (activité d'ancrage) ; inconnue, elle n'est pas inventée.
     val scene = remember(plan) {
         val dates = vm.state.value.activities.associate { it.id to it.at }
-        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }
+        // Le matériel nomme une charge à choisir sur place, comme dans la séance vivante et le bilan (CV-SEANCE-8).
+        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault(),
+            SessionWords(equipment = vm.pack.equipment + vm.state.value.equipment)) { dates[it] }
     }
     // Comprendre la séance (famille 12) : tiré de la prescription et du catalogue, aucune décision changée.
     val guide = remember(plan) {
@@ -159,7 +162,8 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         // Prise de repères (CV-TESTS-3) : le verdict du vrai verrou du test, lu dans le journal ; `null` pour une autre séance.
         TrainingReports.of(s, exercises, s.finished?.let { DurationView.Elapsed((it - s.started).coerceAtLeast(0)) }
             ?: DurationView.Unknown("séance en cours"), zone,
-            com.programmesport.experience.training.MarkerVerdicts.of(vm.pack, state.input(vm.pack), s), System.currentTimeMillis())
+            com.programmesport.experience.training.MarkerVerdicts.of(vm.pack, state.input(vm.pack), s), System.currentTimeMillis(),
+            SessionWords(equipment = vm.pack.equipment + state.equipment))
     }
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

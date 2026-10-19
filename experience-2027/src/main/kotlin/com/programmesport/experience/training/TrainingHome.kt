@@ -134,7 +134,7 @@ object TrainingHome {
     }
 
     /** Même durée que l'aperçu et la partition de la séance (`PlanDurations`), pas une seconde estimation. */
-    private fun meta(p: PlannedSession) = "≈ ${HumanDuration.minutes(PlanDurations.minutes(p.plan).toLong())} · ${p.intensityFr.lowercase(Locale.FRANCE)}"
+    private fun meta(p: PlannedSession) = "${PlanDurations.approxFr(p.plan)} · ${p.intensityFr.lowercase(Locale.FRANCE)}"
 
     private fun next(p: PlannedSession, exercises: Map<String, Exercise>): TrainingHero.Next {
         val preview = PlanPreviews.of(p.plan, exercises)

@@ -243,7 +243,10 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
         } }
         val title: @Composable () -> Unit = {
             Column {
-                Text("Séance en cours", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                // La durée de l'aperçu (PlanDurations), dite à côté : la même séance, la même estimation (CV-SEANCE-8).
+                Text(listOf("Séance en cours", scene.plannedFr).filter { it.isNotEmpty() }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("training-planned"))
                 Text(scene.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             }
@@ -500,6 +503,8 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         d.load.kg != d.targetLoad.kg -> d.targetLoad.kg?.let { "cible ${Prescriptions.kg(it)}" }
                         else -> null
                     })
+                // Charge à choisir sur place (CV-SEANCE-8) : rien n'est proposé à sa place, la saisie reste exigée avant « Valider ».
+                if (d.targetLoad.kg == null) LoadEntry(d, change)
             } else if (loadShown) Text(Prescriptions.loadFr(d.load), style = MaterialTheme.typography.bodyMedium)
             if (d.rirApplies) EffortChips("Répétitions en réserve · facultatif", listOf(0, 1, 2, 3, 4, 5), d.rir, { if (it == 5) "5+" else "$it" }, "training-rir") {
                 change(d.withRir(if (d.rir == it) null else it))
@@ -510,6 +515,23 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
             d.blockerFr?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
     }
+}
+
+/** La charge réellement utilisée, en kilogrammes : saisie libre, jamais préremplie ; elle n'est gardée que valide. */
+@Composable
+private fun LoadEntry(d: SetDraft, change: (SetDraft) -> Unit) {
+    var text by rememberSaveable(d.stepId, d.ordinal) { mutableStateOf("") }
+    // Une charge changée par − / + s'écrit aussi ici : le champ ne contredit jamais la valeur gardée.
+    val typed = text.replace(',', '.').toDoubleOrNull()
+    val shown = if (d.load.kg == null || typed == d.load.kg) text else com.programmesport.number(d.load.kg!!)
+    OutlinedTextField(shown, { v ->
+        text = v.filter { it.isDigit() || it == ',' || it == '.' }.take(6)
+        val kg = text.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
+        // Effacée ou illisible : la charge redevient à choisir, et « Valider » la redemande.
+        change(if (kg != null) d.withLoad(kg) else d.copy(load = d.load.copy(kg = null), loadFromPrevious = false))
+    }, Modifier.fillMaxWidth().testTag("training-load-entry"), singleLine = true,
+        label = { Text("Charge utilisée (kg)") },
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
 }
 
 @Composable

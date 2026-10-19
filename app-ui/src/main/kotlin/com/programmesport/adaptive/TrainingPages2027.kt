@@ -59,6 +59,8 @@ internal fun TrainingPreview2027(
                 Text("${scene.estimatedFr} · ${scene.stepsFr}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-summary"))
             }
+            // « À savoir » d'une séance de « Changer ma séance » : le même bloc que la carte de proposition (CV-SEANCE-8).
+            scene.know?.let { KnowBlock(it, tag = "training-preview-know") }
             val score = remember(scene.planId, scene.blocks, chain) { com.programmesport.experience.training.SessionScores.of(scene.blocks, chain) }
             if (score != null) {
                 SessionScore2027(score, tag = "training-preview-score")
@@ -202,6 +204,9 @@ internal fun TrainingRecap2027(
             FitText(report.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
             Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-outcome"))
             Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // La durée de l'aperçu, à côté du temps réel : une seule estimation, de l'aperçu au bilan.
+            if (report.plannedFr.isNotEmpty()) Text(report.plannedFr, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-recap-planned"))
         }
         // Ce que la prise de repères ouvre pour le test, ou pourquoi elle ne l'ouvre pas : juste sous l'issue de la séance.
         report.marker?.let { m ->

@@ -178,7 +178,8 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
             modifier = Modifier.fillMaxWidth().testTag("switch-proposal")) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(p.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("switch-proposal-title"))
-                Text(listOfNotNull("≈ ${com.programmesport.experience.training.SessionSwitch.minutesFr(p.minutes)}", p.intensityFr?.let { "intensité $it" })
+                // Une seule durée, écrite comme l'aperçu, la séance et le bilan (PlanDurations, CV-SEANCE-8).
+                Text(listOfNotNull(com.programmesport.experience.training.PlanDurations.approxFr(p.minutes), p.intensityFr?.let { "intensité $it" })
                     .joinToString(" · "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (p.blocksFr.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Déroulé : " + p.blocksFr.joinToString(", puis ") }) {
@@ -210,8 +211,8 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
 
 /** « À savoir » : trois lignes au plus, puis, en petit, les mots du moteur non reconnus. */
 @Composable
-private fun KnowBlock(k: OnDemandLines2027) {
-    Column(Modifier.fillMaxWidth().testTag("switch-know"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+internal fun KnowBlock(k: OnDemandLines2027, tag: String = "switch-know") {
+    Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(k.titleFr, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         k.linesFr.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         k.engineFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

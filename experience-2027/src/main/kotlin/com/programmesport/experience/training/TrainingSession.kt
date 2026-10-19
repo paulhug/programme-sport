@@ -31,6 +31,8 @@ data class LiveInputs(
     val probe: ProbeClock,
     /** Étape → raison pour laquelle une restriction active empêche de la valider. */
     val restrictions: Map<String, String> = emptyMap(),
+    /** Titre, noms d'étape et matériel : les mêmes que l'aperçu et le bilan (CV-SEANCE-8). */
+    val words: SessionWords = SessionWords(),
 )
 
 data class ProbeClock(val wall: Long, val mono: Long, val boot: String)
@@ -144,6 +146,8 @@ data class LiveScene(
     val lastSet: LastSet?,
     val corrections: Int,
     val interruptions: Int,
+    /** « ≈ 48 min prévues » : la durée de l'aperçu (`PlanDurations`), recalculée seulement si la séance est adaptée. */
+    val plannedFr: String = "",
 )
 
 object LiveSessions {
@@ -161,7 +165,7 @@ object LiveSessions {
     fun scene(input: LiveInputs): LiveScene {
         val s = input.session
         val initialIds = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
-        val rail = s.plan.steps.map { rail(it, s, input.exercises, initialIds) }
+        val rail = s.plan.steps.map { rail(it, s, input.exercises, initialIds, input.words) }
         val byId = rail.associateBy { it.id }
         val current = s.plan.steps.find { it.id == s.current }
         val closed = s.finished != null || s.stage == Stage.COMPLETE || s.stage == Stage.ABORTED
@@ -237,17 +241,18 @@ object LiveSessions {
             },
         )
         val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
-            val name = byId[r.step]?.nameFr ?: r.exercise
+            val name = byId[r.step]?.nameFr ?: input.exercises[r.exercise]?.fr ?: OnDemandWords.UNNAMED_STEP_FR
             LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r, input.exercises[r.exercise]?.type)}")
         }
         val setsPlanned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } +
             s.actual.count { it.step in s.retired }
         return LiveScene(
-            s.id, s.plan.name, rail, rail.indexOfFirst { it.status == StepStatus.CURRENT },
+            s.id, input.words.titleFr(s.plan), rail, rail.indexOfFirst { it.status == StepStatus.CURRENT },
             Progress(s.actual.size, setsPlanned, s.done.size, s.plan.steps.count { it.id !in s.retired }),
             focus, actions, last,
             s.corrections.count { !it.kind.startsWith("EDIT_PLAN") && it.kind != "UNDO_PLAN_EDIT" },
             s.interruptions.size,
+            "${PlanDurations.approxFr(s.plan)} prévues",
         )
     }
 
@@ -276,7 +281,7 @@ object LiveSessions {
         return NextUp(step, ordinal, sameStep = last?.step == id)
     }
 
-    private fun rail(step: Step, s: Session, exercises: Map<String, Exercise>, initial: Set<String>): RailStep {
+    private fun rail(step: Step, s: Session, exercises: Map<String, Exercise>, initial: Set<String>, words: SessionWords): RailStep {
         val e = exercises[step.exercise]
         val results = s.actual.filter { it.step == step.id }
         val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
@@ -289,7 +294,7 @@ object LiveSessions {
             !s.done.containsAll(step.dependsOn) -> StepStatus.WAITING
             else -> StepStatus.UPCOMING
         }
-        val prepares = step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let { exercises[it.exercise]?.fr } }
+        val prepares = step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let { words.stepFr(it, s.plan.steps, exercises[it.exercise]) } }
         val statusFr = when (status) {
             StepStatus.DONE -> "Terminée"
             StepStatus.CURRENT -> if (results.isEmpty()) "En cours" else "En cours · ${results.size} sur ${step.sets}"
@@ -300,8 +305,8 @@ object LiveSessions {
             StepStatus.RETIRED -> if (results.isEmpty()) "Retirée pendant la séance" else "Remplacée · ${results.size} série${if (results.size > 1) "s" else ""} conservée${if (results.size > 1) "s" else ""}"
         }
         return RailStep(
-            step.id, step.exercise, e?.fr ?: step.exercise, step.block, blockFr(step.block), status,
-            results.size, step.sets, Prescriptions.of(step, e), step.instruction, step.purpose, prepares,
+            step.id, step.exercise, words.stepFr(step, s.plan.steps, e), step.block, blockFr(step.block), status,
+            results.size, step.sets, words.prescription(step, e), step.instruction, step.purpose, prepares,
             step.id !in initial, step.perSide, step.seconds != null, e?.type == "run",
             results.map { SetLine(it.id, it.ordinal, setText(it, e?.type), it.id in corrected) }, statusFr,
         )

@@ -39,7 +39,7 @@ class TrainingEngineTest {
         assertEquals("Poids du corps + 10 kg", Prescriptions.loadFr(Load(LoadKind.BODYWEIGHT_PLUS, 10.0)))
         // Une charge manquante est dite, jamais remplacée.
         val unknown = Prescriptions.of(upper.steps[2].copy(load = Load(LoadKind.BAR_TOTAL, null, "bar20", 20.0)), exercises["bench"])
-        assertEquals("Charge totale à choisir, barre comprise", unknown.loadFr)
+        assertEquals("Charge à choisir sur place", unknown.loadFr)
         assertTrue(PrescriptionIssue.LOAD_MISSING in unknown.issues)
         // Course : allure chiffrée, ou le manque est signalé.
         val easy = Prescriptions.of(run.steps[1], exercises["run"])

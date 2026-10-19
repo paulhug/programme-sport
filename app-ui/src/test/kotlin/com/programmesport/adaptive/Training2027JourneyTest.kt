@@ -40,6 +40,7 @@ class Training2027JourneyTest {
         exercise("arm_circle", "Cercles de bras", "mobility"), exercise("bench", "Développé couché"),
         exercise("db_row", "Tirage haltère"), exercise("plank", "Gainage", "core"),
         exercise("run", "Course", "run"), exercise("wall_ball", "Lancers de wall ball"),
+        exercise("db_bench", "Développé couché avec haltères"),
     ).associateBy { it.id }
     private fun step(id: String, ex: String, block: Block, sets: Int, reps: Int? = null, seconds: Int? = null,
         load: Load = Load(LoadKind.BODYWEIGHT), rest: Int, rir: Int? = null) =
@@ -90,18 +91,19 @@ class Training2027JourneyTest {
     }
 
     private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null,
-        fontScale: Float = 1f, frame: androidx.compose.ui.unit.DpSize? = null, chain: ChainedPlan? = null) = compose.setContent {
+        fontScale: Float = 1f, frame: androidx.compose.ui.unit.DpSize? = null, chain: ChainedPlan? = null,
+        words: SessionWords = SessionWords(), inventory: List<Equipment> = emptyList()) = compose.setContent {
         val d = androidx.compose.ui.platform.LocalDensity.current
         CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fontScale)) {
         androidx.compose.foundation.layout.Box(frame?.let { androidx.compose.ui.Modifier.size(it) } ?: androidx.compose.ui.Modifier) {
         MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
             val s = store.session
             if (s.finished == null) TrainingLive2027(
-                LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, BOOT))),
+                LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, BOOT), words = words)),
                 store.timers, busy = false, send = store::send, openExercise = {},
                 tools = TrainingTools(pain = pain, timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }),
                 cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize, chain = chain)
-            else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
+            else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris"), words = words),
                 onClose = {}, openExercise = {}, send = store::send,
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
         }
@@ -385,6 +387,73 @@ class Training2027JourneyTest {
         assertUnder("training-preview-why-b1", "4 → 3 séries depuis le 23 septembre.")
         // Les mots bruts du moteur ne sont plus affichés quand la cause est connue.
         compose.onAllNodesWithText("Adapté :", substring = true).assertCountEquals(0)
+    }
+
+    // — CV-SEANCE-8 : une séance, une durée, les mêmes mots de l'aperçu au bilan (DÉMONSTRATION). —
+
+    private val dumbbells = Equipment("dumbbells", "Paire d’haltères", LoadKind.PAIR)
+    private val choosePlan = Plan("on-demand-strength", "Musculation · haut du corps", "strength", listOf(
+        Step("d", "db_bench", Block.MAIN, 2, 8, load = Load(LoadKind.PAIR, null, "dumbbells"), rest = 60, tempo = "3111", rir = 2,
+            instruction = "Consigne de démonstration.", purpose = ""),
+        step("p", "plank", Block.CORE, 1, seconds = 40, rest = 0),
+    ))
+    private val chooseRequest = OnDemandRequest2027(OnDemandKind2027.STRENGTH, 45, focus = OnDemandFocus2027.UPPER_BODY)
+    private val chooseWords = SessionWords(chooseRequest, equipment = listOf(dumbbells))
+
+    private fun assertNoInternalWords() = listOf("inconnu", "RIR cible", "Tempo :", "Objectif non indiqué", "3111", "dumbbells", "on-demand").forEach {
+        assertTrue("« $it » affiché", compose.onAllNodes(hasText(it, substring = true), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** 360 dp × 200 % : l'aperçu d'une séance changée dit « À savoir », la même durée et la charge à choisir sur place. */
+    @Test fun thePreviewOfAChangedSessionSaysWhatToKnowOneDurationAndTheLoadToChoose() {
+        val know = OnDemandWords.lines(OnDemandReport2027(chooseRequest, PlanDurations.minutes(choosePlan), 45,
+            sessionEquipmentFr = listOf("Paire d’haltères")), ZoneId.of("Europe/Paris"), T0)
+        val preview = PlanPreviews.of(choosePlan, exercises, ZoneId.of("Europe/Paris"), chooseWords, know)
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(360.dp, 640.dp)) {
+                    MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                        TrainingPreview2027(preview, busy = false, error = null, onStart = {}, onDismiss = {}, openExercise = {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Musculation · haut du corps", substring = true).assertExists()
+        assertTrue(text("training-preview-summary").startsWith(PlanDurations.approxFr(choosePlan) + " · estimation"))
+        compose.onNodeWithTag("training-preview-know").performScrollTo().assertExists()
+        know.linesFr.forEach { assertUnder("training-preview-know", it) }
+        assertUnder("training-preview-step-d", "Charge à choisir sur place (Paire d’haltères)")
+        assertUnder("training-preview-step-d", "Garder 2 répétitions en réserve")
+        assertNoInternalWords()
+        // Une séance du programme n'a pas de bloc « À savoir ».
+        assertNull(PlanPreviews.of(plan, exercises).know)
+    }
+
+    /** 360 dp × 200 % : la séance vivante dit la durée de l'aperçu ; « À choisir » n'est jamais un kilo, « Valider » attend la saisie. */
+    @Test fun aLoadToChooseOnSiteIsNeverInventedAndRequiredBeforeValidating() {
+        val store = Store(choosePlan)
+        show(store, fontScale = 2f, frame = androidx.compose.ui.unit.DpSize(360.dp, 640.dp), words = chooseWords)
+        assertEquals("Séance en cours · ${PlanDurations.approxFr(choosePlan)} prévues", text("training-planned"))
+        compose.onNodeWithTag("training-exercise").assertTextEquals("Développé couché avec haltères")
+        assertEquals("À choisir", text("training-load-value"))
+        assertUnder("training-set-card", "Indiquez la charge réellement utilisée.")
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        compose.onNodeWithTag("training-load-entry").performScrollTo().performTextInput("14")
+        compose.onNodeWithTag("training-validate").assertIsEnabled()
+        bottom("training-validate")
+        assertEquals(14.0, store.session.actual.single().load.kg!!, 0.0)
+        assertNoInternalWords()
+    }
+
+    /** Le bilan dit la durée prévue de l'aperçu, à côté du temps réel, et les mêmes noms. */
+    @Test fun theReportSaysThePlannedDurationOfThePreview() {
+        val store = Store(choosePlan)
+        store.send(TrainingCommand.Act(ActionKind.ABORT))
+        show(store, words = chooseWords)
+        assertEquals("Prévu : ${PlanDurations.approxFr(choosePlan)}", text("training-recap-planned"))
+        compose.onNodeWithText("Développé couché avec haltères", substring = true).assertExists()
+        assertNoInternalWords()
     }
 
     private companion object {

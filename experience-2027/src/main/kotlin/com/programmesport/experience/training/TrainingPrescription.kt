@@ -84,7 +84,11 @@ object Prescriptions {
     /** [loadFr] quand la charge mérite une ligne ([loadShown]), sinon null. */
     fun loadLineFr(load: Load, exerciseType: String?): String? = loadFr(load).takeIf { loadShown(exerciseType, load) }
 
-    fun of(step: Step, exercise: Exercise?): Prescription {
+    /**
+     * [equipmentFr] : le nom du matériel (`SessionWords.equipmentFr`) pour une charge que rien ne détermine encore :
+     * « Charge à choisir sur place (Paire d’haltères) » ; sans nom, « Charge à choisir sur place ».
+     */
+    fun of(step: Step, exercise: Exercise?, equipmentFr: String? = null): Prescription {
         val issues = ArrayList<PrescriptionIssue>(2)
         val side = if (step.perSide) " par côté" else ""
         val perSet = listOfNotNull(
@@ -94,7 +98,7 @@ object Prescriptions {
         ).joinToString(" · ").ifEmpty { issues += PrescriptionIssue.DOSE_MISSING; "quantité non prescrite" } + side
         val dose = if (step.sets == 1) perSet.replaceFirstChar { it.uppercase() }
             else "${step.sets} séries × $perSet"
-        val load = loadFr(step.load)
+        val load = loadFr(step.load, equipmentFr)
         if (step.load.kind in LOADED && step.load.kg == null) issues += PrescriptionIssue.LOAD_MISSING
         val run = exercise?.type == "run"
         val paceText = step.paceLow?.let { low ->
@@ -128,13 +132,20 @@ object Prescriptions {
     fun loadFr(load: Load): String = when (load.kind) {
         LoadKind.BODYWEIGHT -> "Poids du corps"
         LoadKind.BAND -> "Élastique ${load.band ?: "non précisé"}"
-        LoadKind.BAR_TOTAL -> load.kg?.let { "${kg(it)} au total, barre comprise" } ?: "Charge totale à choisir, barre comprise"
-        LoadKind.PAIR -> load.kg?.let { "2 × ${kg(it)} (${kg(it)} par main)" } ?: "Deux charges à choisir"
-        LoadKind.OBJECT -> load.kg?.let { kg(it) } ?: "Charge à choisir"
-        LoadKind.MACHINE -> load.kg?.let { "${kg(it)} affichés sur la machine" } ?: "Charge de machine à choisir"
-        LoadKind.ADDED_UNKNOWN_TARE -> load.kg?.let { "${kg(it)} ajoutés (tare inconnue)" } ?: "Charge ajoutée à choisir"
-        LoadKind.BODYWEIGHT_PLUS -> load.kg?.let { "Poids du corps + ${kg(it)}" } ?: "Poids du corps + lest à choisir"
+        // Une charge que rien ne détermine : la même phrase partout (CV-SEANCE-8), avec le matériel quand il est connu.
+        LoadKind.BAR_TOTAL -> load.kg?.let { "${kg(it)} au total, barre comprise" } ?: TO_CHOOSE_FR
+        LoadKind.PAIR -> load.kg?.let { "2 × ${kg(it)} (${kg(it)} par main)" } ?: TO_CHOOSE_FR
+        LoadKind.OBJECT -> load.kg?.let { kg(it) } ?: TO_CHOOSE_FR
+        LoadKind.MACHINE -> load.kg?.let { "${kg(it)} affichés sur la machine" } ?: TO_CHOOSE_FR
+        LoadKind.ADDED_UNKNOWN_TARE -> load.kg?.let { "${kg(it)} ajoutés (tare inconnue)" } ?: TO_CHOOSE_FR
+        LoadKind.BODYWEIGHT_PLUS -> load.kg?.let { "Poids du corps + ${kg(it)}" } ?: TO_CHOOSE_FR
     }
+
+    /** « Charge à choisir sur place » : jamais « inconnue », jamais un kilo inventé ; la saisie reste exigée avant validation. */
+    const val TO_CHOOSE_FR = "Charge à choisir sur place"
+    /** En grand : « À choisir », puis « sur place · notez la charge utilisée ». */
+    const val TO_CHOOSE_BIG_FR = "À choisir"
+    const val TO_CHOOSE_NOTE_FR = "sur place · notez la charge utilisée"
 
     /**
      * Une charge que rien ne détermine encore (CV-SEANCE-8) : « Charge à choisir sur place (Paire d'haltères) », avec le
@@ -142,12 +153,12 @@ object Prescriptions {
      * exigée avant validation. Une charge connue garde [loadFr].
      */
     fun loadFr(load: Load, equipmentFr: String?): String =
-        if (load.kg == null && load.kind !in NO_NUMBER) "Charge à choisir sur place" + (equipmentFr?.trim()?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: "")
+        if (load.kg == null && load.kind !in NO_NUMBER) TO_CHOOSE_FR + (equipmentFr?.trim()?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: "")
         else loadFr(load)
 
     /** En grand : « À choisir », puis « sur place · notez la charge utilisée ». */
     fun loadParts(load: Load, equipmentFr: String?): Pair<String, String?> =
-        if (load.kg == null && load.kind !in NO_NUMBER) "À choisir" to "sur place · notez la charge utilisée" else loadParts(load)
+        loadParts(load)
 
     private val NO_NUMBER = setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)
 
@@ -155,26 +166,36 @@ object Prescriptions {
      * La charge en deux temps, pour un affichage en grand : le chiffre, puis sa convention.
      * « 57,5 kg » + « au total, barre comprise » ; le poids du corps n'a pas de chiffre.
      */
-    fun loadParts(load: Load): Pair<String, String?> = when (load.kind) {
-        LoadKind.BODYWEIGHT -> "Poids du corps" to null
-        LoadKind.BAND -> "Élastique" to (load.band ?: "non précisé")
-        LoadKind.BAR_TOTAL -> (load.kg?.let(::kg) ?: "À choisir") to "au total, barre comprise"
-        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to load.kg?.let { "${kg(it)} par main" }
-        LoadKind.OBJECT -> (load.kg?.let(::kg) ?: "À choisir") to null
-        LoadKind.MACHINE -> (load.kg?.let(::kg) ?: "À choisir") to "affichés sur la machine"
-        LoadKind.ADDED_UNKNOWN_TARE -> (load.kg?.let(::kg) ?: "À choisir") to "ajoutés, tare inconnue"
-        LoadKind.BODYWEIGHT_PLUS -> (load.kg?.let { "+ ${kg(it)}" } ?: "À choisir") to "en plus du poids du corps"
+    fun loadParts(load: Load): Pair<String, String?> {
+        val kgValue = load.kg ?: return if (load.kind in NO_NUMBER) loadPartsNoNumber(load) else TO_CHOOSE_BIG_FR to TO_CHOOSE_NOTE_FR
+        return when (load.kind) {
+            LoadKind.BODYWEIGHT, LoadKind.BAND -> loadPartsNoNumber(load)
+            LoadKind.BAR_TOTAL -> kg(kgValue) to "au total, barre comprise"
+            LoadKind.PAIR -> "2 × ${kg(kgValue)}" to "${kg(kgValue)} par main"
+            LoadKind.OBJECT -> kg(kgValue) to null
+            LoadKind.MACHINE -> kg(kgValue) to "affichés sur la machine"
+            LoadKind.ADDED_UNKNOWN_TARE -> kg(kgValue) to "ajoutés, tare inconnue"
+            LoadKind.BODYWEIGHT_PLUS -> "+ ${kg(kgValue)}" to "en plus du poids du corps"
+        }
     }
+
+    private fun loadPartsNoNumber(load: Load): Pair<String, String?> =
+        if (load.kind == LoadKind.BAND) "Élastique" to (load.band ?: "non précisé") else "Poids du corps" to null
 
     fun kg(v: Double) = "${number(v)} kg"
     fun paceFr(secondsPerKm: Int) = pace(secondsPerKm).replace("/km", " /km")
     fun distanceFr(m: Double) = if (m >= 1000 && m % 100 == 0.0) "${number(m / 1000)} km" else "${number(m)} m"
 
+    private val COMPACT_TEMPO = Regex("^\\d\\d(\\d|[xX])\\d?$")
+
     /** « 3/1/X » → retour 3 s, pause 1 s, effort explosif. Convention de l'application (TempoInput). */
     fun tempo(raw: String?): TempoView? {
         if (raw.isNullOrBlank()) return null
-        val parts = TempoInput.parts(raw)
-        if (parts == null || !TempoInput.valid(raw)) return TempoView(raw, emptyList(), "tempo $raw", "Tempo $raw")
+        // Forme compacte « 3111 » (un chiffre par phase, PEDAGOGY-2027 §4) : lue comme « 3/1/1/1 », pour l'affichage
+        // seulement ; le tempo enregistré ne change pas (`raw` reste tel quel).
+        val read = if (COMPACT_TEMPO.matches(raw.trim())) raw.trim().toList().joinToString("/") else raw
+        val parts = TempoInput.parts(read)
+        if (parts == null || !TempoInput.valid(read)) return TempoView(raw, emptyList(), "tempo $raw", "Tempo $raw")
         val labels = listOf("retour", "pause", "effort", "pause haute")
         val phases = parts.mapIndexed { i, p ->
             if (p.equals("X", true)) TempoPhase(labels[i], null, explosive = true)
@@ -202,4 +223,8 @@ object Prescriptions {
 object PlanDurations {
     fun seconds(plan: com.programmesport.Plan): Int = plan.steps.sumOf { Prescriptions.estimatedSeconds(it) }
     fun minutes(plan: com.programmesport.Plan): Int = ((seconds(plan) + 30) / 60).coerceAtLeast(1)
+
+    /** « ≈ 48 min », « ≈ 1 h 15 min » : la seule forme écrite de cette durée (aperçu, proposition, séance, bilan, accueil). */
+    fun approxFr(minutes: Int): String = "≈ " + HumanDuration.minutes(minutes.coerceAtLeast(1).toLong())
+    fun approxFr(plan: com.programmesport.Plan): String = approxFr(minutes(plan))
 }
