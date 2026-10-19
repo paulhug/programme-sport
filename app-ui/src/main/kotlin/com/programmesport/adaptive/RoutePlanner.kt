@@ -121,8 +121,8 @@ internal fun RoutePlannerScreen(
     val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
     val outingVisible = (trackingRoute || recordingOpen) && showingOuting
     var startRecordingRequest by remember {mutableLongStateOf(0L)}
-    LaunchedEffect(openRecordingId,recordingState.metadata?.id,recordingState.phase) {
-        if(openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
+    LaunchedEffect(openRecordingId,openRecordingRequest,recordingState.metadata?.id,recordingState.phase,consultedTraceId) {
+        if(consultedTraceId==null && openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
             showingOuting=true
     }
     val notifyOuting by rememberUpdatedState(onOutingVisibilityChanged)
@@ -408,7 +408,7 @@ internal fun RoutePlannerScreen(
     var consultedTraceIdLocal by remember { mutableStateOf(consultedTraceId) }
     LaunchedEffect(consultedTraceId) {
         consultedTraceIdLocal = consultedTraceId
-        if (consultedTraceId != null) { privateViewport = true; liveTilesConsent = false }
+        if (consultedTraceId != null) { privateViewport = true; liveTilesConsent = false;showingOuting=false;plannerOpen=false }
     }
     var measuredReading by remember { mutableStateOf<MeasuredTrace.Reading?>(null) }
     val liveTraceId = recordingState.metadata?.id?.takeIf {
@@ -425,6 +425,7 @@ internal fun RoutePlannerScreen(
         privateViewport = true
         liveTilesConsent = false
         consultedTraceIdLocal = id
+        showingOuting=false;plannerOpen=false
         onConsultTrace(id)
     }
     // Une lecture précédente ne doit jamais être présentée comme la nouvelle trace pendant l’IO.

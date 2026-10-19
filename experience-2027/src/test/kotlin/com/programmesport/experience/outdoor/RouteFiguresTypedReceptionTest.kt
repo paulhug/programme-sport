@@ -63,4 +63,15 @@ class RouteFiguresTypedReceptionTest {
         val p=OutdoorPreparation.daylight(d,r.origin.lat,r.origin.lon,now,zone)
         assertFalse(p.detailFr.contains("partez avant"))
     }
+    @Test fun anOldMissingDurationWithoutReadingDoesNotInventAMissingPace() {
+        val (known,_)=walk();val old=known.copy(durationEstimateSeconds=null,notes=emptyList())
+        val d=RouteFigures.planDuration(old,null)
+        assertEquals(FigureCause2027.UNKNOWN,d.cause)
+        assertNull(d.seconds)
+        val item=OutdoorPreparation.daylight(d,old.origin.lat,old.origin.lon,now,zone)
+        assertEquals(PrepAction.NONE,item.action)
+        assertFalse(item.detailFr.contains("renseignez votre allure"))
+        assertFalse(item.detailFr.contains("partez avant"))
+    }
+
 }

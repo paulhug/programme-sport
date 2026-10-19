@@ -196,7 +196,7 @@ object RouteFigures {
         }
         if (reading == null) {
             r.durationEstimateSeconds?.let { return PlanDuration2027(it.toDouble(), FigureKind2027.UNCERTAIN, FigureCause2027.UNKNOWN) }
-            val note = r.notes.firstOrNull(::isDurationNote) ?: return PlanDuration2027(null, FigureKind2027.NOT_CALCULABLE, FigureCause2027.PACE_MISSING)
+            val note = r.notes.firstOrNull(::isDurationNote) ?: return PlanDuration2027(null, FigureKind2027.NOT_CALCULABLE, FigureCause2027.UNKNOWN)
             return missing(note)
         }
         val f = reading.duration

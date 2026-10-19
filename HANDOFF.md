@@ -1,3 +1,7 @@
+## Checkpoint 49 — lecteurs partagés et révisions canoniques
+
+Navigation du lecteur Outdoor partagée par le même hôte Main, correction sur la révision courante, tombstone externe non rééditable, retour fiche/trace et notification répétée. Cause ancienne de durée absente désormais inconnue, jamais allure supposée. Quatre nouveaux cas écrits. Preuves `49-NAVIGATION-ET-REVISIONS.md`, `45-RESULTAT-CIBLE.json` et `47-RESULTAT-CIBLE.json` : dernier run 93/94 JVM, compilations strictes vertes sur 1afefeeb ; nouveau SHA à qualifier. Native 786a45a4 en cours, distincte de ce lot.
+
 ## Checkpoint 46 — page sortie libre et commandes fixes
 
 Départ depuis la carte et actions du panneau réduit vers la même feuille ; ouverture de page après état réel du service ; Pause/Reprendre/Terminer hors défilement ; bilan conservé à FINISHED. Six nouveaux cas écrits, ciblés à exécuter. Détail `docs/evidence/codex/beta-convergence-20261019/46-PAGE-SORTIE-ET-COMMANDES.md`. Stabiliser avant tout verdict bêta ; native b1299d et hôte e662 restent des preuves de leurs propres SHA.

@@ -1015,7 +1015,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Reçu Outdoor, historique et destinations/recherche Main ouvrent la fiche en lecture Claude ; correction séparée, retrait confirmé, trace réelle et retour à la fiche. Progrès réutilise le même composant ; ses commandes transversales restent à compléter. Preuve 44, qualification ouverte.",
+      "blocage_ou_prochaine_action": "Reçu Outdoor, historique et destinations/recherche Main ouvrent la fiche en lecture Claude ; correction séparée, retrait confirmé, trace réelle et retour à la fiche. Progrès et les lecteurs partagés utilisent les callbacks du même hôte Main ; correction sur révision courante, tombstone externe non rééditable, identité de trace/retour conservés. Preuves 44/49, qualification ouverte.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/journal/ActivitySheet.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ActivitySheet2027.kt",

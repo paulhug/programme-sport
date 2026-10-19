@@ -357,6 +357,7 @@ fun SportApp(
     LaunchedEffect(state.loaded, openOutingRequest) {
         if (!state.loaded || openOutingRequest == 0L) return@LaunchedEffect
         openedOutingId = openOutingId
+        measuredTraceId=null;openTraceRestore=false
         openedOutingRequest++
         if (!routeOpen) routeOriginTab = tab
         routeOpen = true
@@ -366,6 +367,7 @@ fun SportApp(
         consumeOpenOuting()
     }
     val showRoutes: (Plan?) -> Unit = { plan ->
+        openedOutingId=null;openTraceRestore=false
         measuredTraceId = null
         measuredReturnActivityId = null
         if (routePlanJson != plan?.let { Codec.json.encodeToString(it) })
@@ -382,7 +384,7 @@ fun SportApp(
         measuredTraceId = null
         tab = routeOriginTab
         measuredReturnActivityId = null
-        openTraceRestore=false
+        openTraceRestore=false;openedOutingId=null
         pendingTraceActivity = backToActivity
         if (backToActivity == null) restoreSearch()
     }
@@ -657,6 +659,19 @@ fun SportApp(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
             it?.let(vm::inspect)
         }
+    val recordNavigation=ActivityRecordNavigation(
+        correct={saved -> activity=saved;modal="activity"},
+        remove={saved,done -> vm.deleteWorkout(saved.id) {done()}},
+        openTrace={saved,id,done -> vm.run {
+            (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+            done();openedOutingId=null;measuredTraceId=id;measuredReturnActivityId=saved.id;modal=null
+            if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
+        }},
+        restoreTrace={saved ->
+            openedOutingId=null;measuredReturnActivityId=saved.id;measuredTraceId=null;openTraceRestore=true;modal=null
+            if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
+        })
+    CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation) {
     Scaffold(
         topBar = { if (!(routeOpen && routeOutingVisible)) {
             // Cycle 0.38 : le nom de l'application occupait le haut de CHAQUE écran, au-dessus
@@ -704,6 +719,7 @@ fun SportApp(
             }
             outingBadge?.let { badge -> LiveOutingBar(badge, open = {
                 openedOutingId = outingRuntime.state.value.metadata?.id
+                measuredTraceId=null;openTraceRestore=false
                 openedOutingRequest++
                 if (!routeOpen) routeOriginTab = tab
                 routeOpen = true; tab = 3; modal = null; detailId = null
@@ -1119,6 +1135,7 @@ fun SportApp(
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
         }
     }
+    }
     if (detailId == null && !routeOpen)
         chosenPlan?.let { p ->
             screenStates.SaveableStateProvider("preview-${p.id}") {
@@ -1187,9 +1204,10 @@ fun SportApp(
             }
         "activity-details" -> activity?.let { saved ->
             ActivityRecordDetails(saved, vm.pack,
-                onCorrect={modal="activity"},
+                onCorrect={fresh -> activity=fresh;modal="activity"},
                 onRemove={vm.deleteWorkout(saved.id) {modal=null;restoreSearch()}},
                 onOpenTrace={id -> vm.run {
+                    openedOutingId=null
                     (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
                     measuredTraceId=id;measuredReturnActivityId=saved.id;modal=null
                     if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
@@ -1203,6 +1221,7 @@ fun SportApp(
         "activity" ->
             ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;restoreSearch()}}}, openTrace={id ->
                 vm.run {
+                    openedOutingId=null
                     (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
                     measuredTraceId = id
                     measuredReturnActivityId = activity?.id

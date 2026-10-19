@@ -36,10 +36,15 @@ class OutdoorRecordingOpenJourneyTest {
             openRecordingId = id, openRecordingRequest = request) } }
         compose.awaitOrDump("sortie réelle ouverte") { compose.onAllNodesWithTag("outdoor-recording-panel").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("recording-phase").performScrollTo().assertTextContains("Activité terminée", substring = true)
+        compose.onNodeWithTag("outing").assertExists()
+        compose.onNodeWithTag("outing-stop").performScrollTo().performClick()
         compose.onNodeWithTag("outdoor-panel-close").performClick()
         compose.awaitOrDump("panneau fermé") { compose.onAllNodesWithTag("outdoor-recording-panel").fetchSemanticsNodes().isEmpty() }
         compose.runOnIdle { request++ }
-        compose.awaitOrDump("même sortie rouverte") { compose.onAllNodesWithTag("outdoor-recording-panel").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("même sortie rouverte sur sa page") { compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("recording-open-measured").performScrollTo().performClick()
+        compose.onNodeWithTag("outing").assertDoesNotExist()
+        compose.onNodeWithTag("map-gestures").assertExists()
         assertEquals(id, runtime.state.value.metadata!!.id)
         assertEquals(OutdoorRecordingPhase.FINISHED, runtime.state.value.phase)
         var intent = shadowOf(app).nextStartedService

@@ -1,0 +1,98 @@
+{
+  "source_sha": "1afefeeb49b5781d68385e5334b56ebe9c8b50b1",
+  "run_id": 39334818163,
+  "job_id": 118341675678,
+  "scope": "JVM ciblé, Robolectric non exécuté dans ce run",
+  "strict_host_compilation": true,
+  "public_instrumented_sources_compiled": true,
+  "tests": 94,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "className": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.health.BackfillLedgerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.health.HealthHistoryReadingScopeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.health.HealthHistoryTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.health.HealthSyncTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.outdoor.OutdoorReceptionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "tests": 10,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.training.PrescriptionTruthReceptionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.training.SessionSwitchJourneyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.programmesport.experience.training.UnknownLoadIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

@@ -56,21 +56,23 @@ internal fun outdoorActivitySheet(a:Activity,link:OutdoorActivityLink?,trace:Tra
 
 /** Cadre de lecture unique : la correction et le retrait restent les commandes canoniques de l'hôte. */
 @Composable
-internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:(()->Unit)?,onRemove:(()->Unit)?,
+internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->Unit)?,onRemove:(()->Unit)?,
     onOpenTrace:((String)->Unit)?,onRestoreTrace:(()->Unit)?,dismiss:()->Unit) {
     val app=LocalContext.current.applicationContext as SportApplication
     val id=outdoorTraceIdentity(activity)
     val association=remember(app.repo,id) { id?.let { app.repo.outdoorAssociation(it).map { value->value to true } } ?: flowOf(null to true) }
     val receipt by association.collectAsStateWithLifecycle(initialValue=null to false)
-    var reload by remember(id) { mutableIntStateOf(0) }
-    val trace by produceState(TraceState2027.CHECKING,id,reload) {
+    val current=receipt.first?.activity?.takeIf { it.id==activity.id } ?: activity
+    val removed=receipt.first?.removed==true
+    val currentId=outdoorTraceIdentity(current)
+    var reload by remember(currentId) { mutableIntStateOf(0) }
+    val trace by produceState(TraceState2027.CHECKING,currentId,reload) {
         value=TraceState2027.CHECKING
-        value=if(id==null) TraceState2027.UNREADABLE else try {
-            if(app.outdoorRecording.hasTrace(id)) TraceState2027.PRESENT else TraceState2027.ABSENT
+        value=if(currentId==null) TraceState2027.UNREADABLE else try {
+            if(app.outdoorRecording.hasTrace(currentId)) TraceState2027.PRESENT else TraceState2027.ABSENT
         } catch(c:CancellationException) { throw c } catch(_:Exception) { TraceState2027.UNREADABLE }
     }
-    val current=receipt.first?.activity?.takeIf { it.id==activity.id } ?: activity
-    var scene=outdoorActivitySheet(current,receipt.first?.link,trace,onRemove!=null && receipt.second)
+    var scene=outdoorActivitySheet(current,receipt.first?.link,trace,onRemove!=null && receipt.second && !removed)
     if(!receipt.second) scene=scene.copy(status=scene.status.copy(labelFr="Vérification du journal…",sentenceFr=null))
     if(scene.trace?.intent==SheetIntent2027.RestoreTrace) scene=scene.copy(trace=scene.trace!!.copy(
         actionFr=if(onRestoreTrace!=null) "Ouvrir Outdoor pour restaurer une trace" else null,
@@ -78,12 +80,13 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:(()->Unit)?,o
     if(scene.trace?.intent==SheetIntent2027.OpenTrace && onOpenTrace==null)
         scene=scene.copy(trace=scene.trace!!.copy(actionFr=null,intent=null))
     FormDialog(scene.titleFr,dismiss) {
+        if(removed) Text("Retirée du journal sportif. La trace reste indépendante.",Modifier.testTag("activity-sheet-removed"))
         ActivitySheet2027(scene,{ intent->when(intent) {
-            SheetIntent2027.Correct -> onCorrect?.invoke()
-            SheetIntent2027.Remove -> if(receipt.second) onRemove?.invoke()
-            SheetIntent2027.OpenTrace -> if(trace==TraceState2027.PRESENT && id!=null) onOpenTrace?.invoke(id)
+            SheetIntent2027.Correct -> if(!removed) onCorrect?.invoke(current)
+            SheetIntent2027.Remove -> if(receipt.second && !removed) onRemove?.invoke()
+            SheetIntent2027.OpenTrace -> if(trace==TraceState2027.PRESENT && currentId!=null) onOpenTrace?.invoke(currentId)
             SheetIntent2027.RestoreTrace -> onRestoreTrace?.invoke()
-        } },canCorrect=onCorrect!=null)
+        } },canCorrect=onCorrect!=null && !removed)
         if(trace==TraceState2027.UNREADABLE) TextButton({reload++},Modifier.testTag("activity-sheet-retry-trace")) { Text("Réessayer la lecture de la trace") }
         // Les origines historiques restent consultables, sans changer leur identité ou leur titre dans le stockage.
         var diagnostic by remember { mutableStateOf(false) }
