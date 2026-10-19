@@ -32,7 +32,7 @@ class HealthBackfillV2PersistenceTest {
             put("from",from.atStartOfDay(zone).toInstant().toString());put("until",until.atStartOfDay(zone).toInstant().toString()) }
         val run = data.begin(request,listOf(HealthImportTask("window",spec)),nine,HealthImportSource.HEALTH_CONNECT)
         val before = ArchiveCursor("SYNTHETIC",run.id,null)
-        data.append(run.id,"window",ArchiveBatch(before,before.copy(page=1,complete=complete),emptyList(),requestContext=spec))
+        data.append(run.id,"window",ArchiveBatch(before,before.copy(page=1,complete=complete,token=if(complete)null else "SYNTHETIC-NEXT"),emptyList(),requestContext=spec))
         if(complete && confirm)data.confirm(run.id,true) else if(!complete)data.pause(run.id)
         return data.run(run.id)!!
     }

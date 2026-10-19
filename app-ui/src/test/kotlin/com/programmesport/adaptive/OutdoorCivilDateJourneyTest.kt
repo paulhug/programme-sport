@@ -41,7 +41,7 @@ class OutdoorCivilDateJourneyTest {
         compose.activity.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {ProductActivityCalendar(listOf(a),day,day)}}}
         compose.onNodeWithTag("calendar-exact-day").performScrollTo().assertTextContains("1 activité",substring=true)
         compose.onNodeWithTag("calendar-day-details").performScrollTo().performClick()
-        compose.onNodeWithTag("calendar-activity-time-${a.id}").assertTextContains("19 oct. 2026 · 23:30",substring=true)
+        compose.onNodeWithTag("calendar-activity-time-${a.id}",useUnmergedTree=true).assertTextContains("19 oct. 2026 · 23:30",substring=true)
         compose.onNodeWithTag("calendar-activity-${a.id}").performClick()
         compose.onNodeWithTag("activity-record-time").assertTextContains("19 oct. 2026 · 23:30",substring=true)
     }
