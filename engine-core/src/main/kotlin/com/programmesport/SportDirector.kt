@@ -56,6 +56,8 @@ object SportDirector {
         battery: AssessmentBattery? = null,
         batteryResults: List<BatteryResult> = emptyList(),
         horizonDays: Int = 7,
+        /** P2, facultatif : budgets hebdomadaires déclarés, transmis tels quels au planning (null = historique). */
+        weeklyAvailability: StructuredAvailability.WeeklyAvailability? = null,
     ): SportOverview {
         val notes = mutableListOf<String>()
 
@@ -67,7 +69,7 @@ object SportDirector {
         //    aucune occurrence à calculer — la trajectoire suffit).
         val planning = if (engagements.isNotEmpty()) {
             try {
-                SportPlanner.plan(pack, input, engagements, now, horizonDays)
+                SportPlanner.plan(pack, input, engagements, now, horizonDays, weeklyAvailability)
             } catch (e: IllegalArgumentException) {
                 notes += "Planning non calculé : ${e.message}"
                 null

@@ -239,8 +239,13 @@ class SportPlannerHorizonPastSlotsTest {
         val club = weekly("club", 1, 18 * 60, 60, exceptions = listOf(
             moved("2026-11-02", "2026-10-28", 18 * 60, id = "a"), moved("2026-11-02", "2026-10-29", 18 * 60, id = "b")))
         val plan = SportPlanner.plan(pack, input(now), listOf(club), now, 14)
-        // Même règle que dans l'horizon : la première exception MOVED du jour fait foi.
-        assertEquals(listOf("2026-10-28 18:00"), plan.occurrences.mapNotNull { it.movedTo }.map { local(it.startAt) })
+        // Révisé (PR exceptions contradictoires, P2) : deux déplacements DISTINCTS de la même
+        // origine sont contradictoires — l'ancienne règle « la première exception MOVED fait foi »
+        // choisissait silencieusement. Aucune occurrence placée, une seule contradiction dite
+        // (jamais en double), les deux cibles bloquées.
+        assertTrue(plan.occurrences.none { it.movedTo != null })
+        assertEquals(1, plan.contradictions.size)
+        assertEquals(listOf("2026-10-28 18:00", "2026-10-29 18:00"), plan.contradictions.single().candidates.mapNotNull { it.targetStartAt }.map { local(it) })
         assertNoDuplicates(plan)
         assertNull(plan.unresolved.firstOrNull())
     }

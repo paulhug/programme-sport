@@ -721,6 +721,108 @@
           "adaptation": null
         }
       ]
+    },
+    {
+      "lot": "planning-pr116-29-31-33",
+      "sha_source": "0e74edc70e6fc5215122efa921f520ec0e3ae97c",
+      "fichiers": [
+        {
+          "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md",
+          "blob_source": "930a4880438c36edb254661f3d61a0648221e6a1",
+          "blob_recu": "930a4880438c36edb254661f3d61a0648221e6a1",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/SPORTPLANNER-PORTAGE-29-31-33-RECEPTION.md",
+          "blob_source": "86023aa1d4ca34bc44273eb820572e484db200f5",
+          "blob_recu": "86023aa1d4ca34bc44273eb820572e484db200f5",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/grokbot2-android-port-sportplanner-29-31-33/README.md",
+          "blob_source": "ab4c60b6211a1a82e115a5fc18660b90c2a2a428",
+          "blob_recu": "ab4c60b6211a1a82e115a5fc18660b90c2a2a428",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
+          "blob_source": "540cffd6ad665ffc21f2ef25a1d3a2773f6d65b1",
+          "blob_recu": "540cffd6ad665ffc21f2ef25a1d3a2773f6d65b1",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+          "blob_source": "9df1ff940525c49b0669386e0b10e97fd27fc421",
+          "blob_recu": "9df1ff940525c49b0669386e0b10e97fd27fc421",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/StructuredAvailability.kt",
+          "blob_source": "8398a324688f26fd0404fac60ee0b7695aa5f24d",
+          "blob_recu": "8398a324688f26fd0404fac60ee0b7695aa5f24d",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt",
+          "blob_source": "1e5a85ea30357cb76094376814eaea711a427267",
+          "blob_recu": "1e5a85ea30357cb76094376814eaea711a427267",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictionsStructureTest.kt",
+          "blob_source": "8a5cbfa1aa433445cb239df39c2ea2a7e07e4009",
+          "blob_recu": "8a5cbfa1aa433445cb239df39c2ea2a7e07e4009",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt",
+          "blob_source": "0e9443b4c3971493b830c43534e2af7ce4de989d",
+          "blob_recu": "0e9443b4c3971493b830c43534e2af7ce4de989d",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerHorizonPastSlotsTest.kt",
+          "blob_source": "d2866533e7d3aaf75b6af520051ff9af1001cb10",
+          "blob_recu": "d2866533e7d3aaf75b6af520051ff9af1001cb10",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt",
+          "blob_source": "5b5b47fb210d912898fe71b8e2eb34cbb868e574",
+          "blob_recu": "5b5b47fb210d912898fe71b8e2eb34cbb868e574",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt",
+          "blob_source": "482cc516fee88c4d206faefcae42240a55fbca9b",
+          "blob_recu": "482cc516fee88c4d206faefcae42240a55fbca9b",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt",
+          "blob_source": "833622fe27072fae6ed5ac6f27fadb077da77de0",
+          "blob_recu": "833622fe27072fae6ed5ac6f27fadb077da77de0",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/StructuredAvailabilityTest.kt",
+          "blob_source": "6a4fda7e55d03ac7d22b015974551ba330a576c0",
+          "blob_recu": "6a4fda7e55d03ac7d22b015974551ba330a576c0",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/StructuredAvailabilityZoneTest.kt",
+          "blob_source": "b8e70a53f8c385d953e3f655120a93b2d283fcf4",
+          "blob_recu": "b8e70a53f8c385d953e3f655120a93b2d283fcf4",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetPlannerAdapter.kt",
+          "blob_source": "a9695cc7d78c2a090508c7088cebbaefc988fc33",
+          "blob_recu": "a9695cc7d78c2a090508c7088cebbaefc988fc33",
+          "adaptation": null
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [

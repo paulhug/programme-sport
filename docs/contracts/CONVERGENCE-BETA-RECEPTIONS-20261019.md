@@ -50,3 +50,7 @@ Décisions réservées non tranchées : WC-SEC-O2 (suppression et restauration d
 ## Cycle de réception suivant : objectifs libres à l’écran
 
 #117 f43107c08aa05a62fd381c8a5f8f7dae62cc3e05 reçu par delta : RunningGoalRealizedRuns, RunningGoalsScreen, deux tests et relais source. Mes objectifs de course affiche la série realized:run, la provenance et les chronos admissibles ; aucune nouvelle série ou base. Évolution uniquement établie par le moteur. Analyse PSI locale réussie ; compilation et tests de l’assemblage non exécutés, réception indépendante Oki requise. Voir preuve 12.
+
+## Planning #116 reçu
+
+Source 0e74edc70e6fc5215122efa921f520ec0e3ae97c : delta #29/#31/#33 seul, trois fichiers moteur et dix tests ; contrats et reçu conservés. Aucun report de #27/#28 ni modification de CoachRecovery/SessionOnDemand. SportPlanningBinding existant transmet déjà les motifs des propositions et les refus via discarded. Les préférences et les contradictions ont ainsi un chemin utilisateur, à qualifier. weeklyAvailability reste facultatif, non saisi/persisté ici : Planning1 porte Settings.weeklyMinutes et le binding, Claude la scène. Ne pas déclarer la saisie intégrée. Voir preuve 13.

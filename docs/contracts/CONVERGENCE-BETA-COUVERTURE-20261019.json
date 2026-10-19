@@ -1680,11 +1680,13 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Causes Outdoor attendues de Grok.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des budgets attendue de Planning1/Claude. Causes Outdoor attendues de Grok.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
         "engine-core/src/main/kotlin/com/programmesport/StepPrescriptions.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+        "engine-core/src/main/kotlin/com/programmesport/StructuredAvailability.kt",
         "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalRealizedRuns.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt",
@@ -1696,7 +1698,10 @@
         "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalRealizedRunsTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt"
       ]
     }
   ]
