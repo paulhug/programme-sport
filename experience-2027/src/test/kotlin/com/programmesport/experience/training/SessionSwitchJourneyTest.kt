@@ -165,8 +165,8 @@ class SessionSwitchJourneyTest {
     }
 
     @Test fun aLoadNothingDeterminesIsToBeChosenOnSiteNeverInvented() {
-        assertEquals("Charge à choisir sur place (Paire d'haltères)", Prescriptions.loadFr(Load(LoadKind.PAIR), "Paire d'haltères"))
-        assertEquals("À choisir" to "sur place · notez la charge utilisée", Prescriptions.loadParts(Load(LoadKind.MACHINE), "Tirage vertical"))
+        assertEquals("Charge à choisir sur place (Paire d'haltères) · par main, un seul haltère", Prescriptions.loadFr(Load(LoadKind.PAIR), "Paire d'haltères"))
+        assertEquals("À choisir" to "sur place · affichés sur la machine · notez la charge utilisée", Prescriptions.loadParts(Load(LoadKind.MACHINE), "Tirage vertical"))
         assertEquals("Charge à choisir sur place", Prescriptions.loadFr(Load(LoadKind.OBJECT), null))
         assertEquals("une charge connue reste dite", "2 × 12 kg (12 kg par main)", Prescriptions.loadFr(Load(LoadKind.PAIR, 12.0), "Paire d'haltères"))
         assertEquals("Poids du corps", Prescriptions.loadFr(Load(LoadKind.BODYWEIGHT), null))

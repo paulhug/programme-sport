@@ -121,20 +121,25 @@
       "fonctionnalite": "Marche chargée : « poids du corps », puis une saisie qui n'existe pas",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Contrôler la convention du sac/poids du corps dans tout le parcours ; port de prescriptions Claude à recevoir.",
+      "blocage_ou_prochaine_action": "Charges et conventions affichées dans aperçu/séance ; charge à choisir conserve barre/par-main/tare/PDC, équipement inconnu reste inconnu. Allure sans provenance persistée explicitée sans fabriquer une référence. Durées canoniques intactes. Preuve 45, qualification ouverte ; contexte de charge portée dans bilan encore à vérifier.",
       "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt"
       ],
       "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/PrescriptionTruthReceptionTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt"
       ]
     },
@@ -207,7 +212,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
+      "blocage_ou_prochaine_action": "Aperçu SessionSwitch canonique et faits réels déjà raccordés ; conventions de charge ponctuelle restaurées, prescription complète conservée (45). Pas de provenance d’allure inventée depuis les nombres. Qualification du nouveau SHA ouverte.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
@@ -276,20 +281,24 @@
       "fonctionnalite": "Assistant : une boucle sur un refus, une arrivée dans Coach, « tu » et « vous » mêlés",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Actions par cas et retour conversation à raccorder après réception du contrat canonique et des mots Claude.",
+      "blocage_ou_prochaine_action": "Audit 45 : AssistantScreen utilise déjà SessionSwitchSheetContent, les actions typées et startOnDemand revalidé ; pas de second parcours développé. Ciblés puis gate commun requis, actions externes encore à spécialiser selon contrat.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt"
       ],
       "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt"
       ]
     },

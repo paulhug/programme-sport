@@ -172,6 +172,7 @@ object RouteFigures {
     fun planDuration(r: RunningRoute, reading: PlanReading2027?): PlanDuration2027 {
         reading?.geographic?.let { g ->
             val d=g.duration
+            val seconds=d.amount
             val cause=when {
                 com.programmesport.GeoCause.SLOPE_TOO_STEEP in d.causes -> FigureCause2027.CLIMB_TOO_STEEP
                 com.programmesport.GeoCause.GAP_OR_DISCONTINUITY in d.causes -> FigureCause2027.DISCONTINUOUS
@@ -189,9 +190,9 @@ object RouteFigures {
                 d.display==com.programmesport.GeoFidelity.Display.MEASURED -> FigureKind2027.MEASURED
                 else -> FigureKind2027.JUSTIFIED_ESTIMATE
             }
-            return PlanDuration2027(d.amount,kind,cause,
-                if(d.source==com.programmesport.GeoSource.WALK_RULE && d.amount!=null)
-                    walkBasisFr(g.distance.amount ?: r.distanceM,g.ascent.amount,d.amount) else null)
+            return PlanDuration2027(seconds,kind,cause,
+                if(d.source==com.programmesport.GeoSource.WALK_RULE && seconds!=null)
+                    walkBasisFr(g.distance.amount ?: r.distanceM,g.ascent.amount,seconds) else null)
         }
         if (reading == null) {
             r.durationEstimateSeconds?.let { return PlanDuration2027(it.toDouble(), FigureKind2027.UNCERTAIN, FigureCause2027.UNKNOWN) }

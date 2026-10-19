@@ -402,6 +402,7 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
             fontWeight = FontWeight.SemiBold)
         Text(p.loadFr, style = MaterialTheme.typography.bodyLarge)
         p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
+        p.paceProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodyMedium) }
         p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         p.restFr?.let { Text("Repos $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }

@@ -507,8 +507,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
           "blob_source": "69625afb0a5fdc9eab5026c8d5402a3ac8d910f2",
-          "blob_recu": "e7bd82b4cda4c4e8937f1a12a426ba431145d5e6",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07"
+          "blob_recu": "c98275651359e85b37df84faf56a056d14e61673",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
@@ -1464,8 +1464,8 @@
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt",
           "blob_source": "a89f8b97aa9df318ee337e440cf8924b9370fc3c",
-          "blob_recu": "a89f8b97aa9df318ee337e440cf8924b9370fc3c",
-          "adaptation": null
+          "blob_recu": "039c5c85f1446af6af56c5a3589d42b0a678d111",
+          "adaptation": " ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45."
         },
         {
           "path": "docs/contracts/CHANGER-SEANCE-PORTAGE-20261019.md",
@@ -1482,8 +1482,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
           "blob_source": "8e176726b3af7127ab13fc75b705dde78e48d19b",
-          "blob_recu": "6c23b277f4eb75fbcd85daf1ab0a93a0dcc1a265",
-          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
+          "blob_recu": "d660d14300d4faaafb26b599a730ea93786e2660",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
@@ -2298,8 +2298,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/RouteFigures.kt",
           "blob_source": "842fb5792ff618517b82cde0d950a2dc94910de3",
-          "blob_recu": "ff7689f60bf2d371f86f72669ed87362aa971eb8",
-          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42."
+          "blob_recu": "78ac3448ddccde961041f0e1e80b244e9aca0857",
+          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42. ; Valeur locale pour le smart cast intermodule démontré au run 39332357686, sans changement du calcul (45)."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorPreparation.kt",
@@ -2440,6 +2440,48 @@
           "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
         }
       ]
+    },
+    {
+      "lot": "45-prescription-honnete",
+      "sha_source": null,
+      "fichiers": [
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
+          "blob_source": null,
+          "blob_recu": "d660d14300d4faaafb26b599a730ea93786e2660",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/PrescriptionTruthReceptionTest.kt",
+          "blob_source": null,
+          "blob_recu": "94ad7b2a41230d47c047fc2ba60b1ed73ff7ca94",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "039c5c85f1446af6af56c5a3589d42b0a678d111",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+          "blob_source": null,
+          "blob_recu": "3f3ecf2d2e9ad3dda30ec71c6216a2612082f706",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+          "blob_source": null,
+          "blob_recu": "e077f7fa2086b833dd7eb01e7f2d5e861dd0ef67",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "c98275651359e85b37df84faf56a056d14e61673",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [
@@ -2477,14 +2519,15 @@
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
-      "blob": "c3e91cf7e2364e3ca79de08e4ca1e8930154672d",
+      "blob": "3f3ecf2d2e9ad3dda30ec71c6216a2612082f706",
       "blob_historique": "f7d20166059a9baf27e40953af353096b729f356",
       "fragment_preserve": {
         "marker": "internal fun TrainingRecap2027(",
         "side": "suffix",
         "sha256": "75d22d26d3c148cc3e100108455c8452ae6f0713d15bf2e9ad13ec80ec479877"
       },
-      "adaptation": "Seul le raccord SessionSwitch/aperçu change ; prise de repères et bilan inchangés octet par octet (fragment épinglé)."
+      "adaptation": "Seul le raccord SessionSwitch/aperçu change ; prise de repères et bilan inchangés octet par octet (fragment épinglé). ; Lot 45 : une ligne de provenance d’allure dans l’aperçu uniquement ; suffixe bilan/prise de repères inchangé, empreinte conservée.",
+      "blob_avant_45": "c3e91cf7e2364e3ca79de08e4ca1e8930154672d"
     },
     {
       "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",

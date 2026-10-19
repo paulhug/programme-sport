@@ -1,3 +1,7 @@
+## Checkpoint 45 — prescriptions et audit Assistant
+
+Conventions des charges encore à choisir conservées ; matériel inconnu toujours inconnu ; provenance absente des allures explicitée sans inventer de référence. Les raccords Assistant/SessionSwitch déjà présents sont préservés. Cinq nouveaux cas écrits, qualification ciblée à exécuter ; détail `docs/evidence/codex/beta-convergence-20261019/45-PRESCRIPTIONS-ET-AUDIT.md`. Le contrôle Python large n'est pas déclaré vert (130/132, clone partiel/signalement statique).
+
 ## Checkpoint 44 — fiche Outdoor en lecture et étapes canoniques
 
 Source Claude `dabe4ec6` reçue sélectivement : ActivitySheet/JournalStatus/OutdoorStages. Le reçu et l'historique ouvrent une fiche en lecture, correction séparée et retrait confirmé ; les étapes sont consultables avant départ et pendant le guidage, ajouts en pause sans durée inventée, annulation conditionnelle. Voir `docs/evidence/codex/beta-convergence-20261019/44-FICHE-ETAPES.md`. Treize nouveaux tests écrits, compilation/ciblés ouverts. Le reçu natif vert b1299d concerne le socle précédent. Pas de bêta déclarée prête.

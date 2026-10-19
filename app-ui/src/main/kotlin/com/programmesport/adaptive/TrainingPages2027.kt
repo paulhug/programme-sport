@@ -127,6 +127,7 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
                 Text(p.doseFr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 Text(p.loadFr, style = MaterialTheme.typography.bodyMedium)
                 p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
+                p.paceProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodySmall) }
                 p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 p.restFr?.let { Text("Repos $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

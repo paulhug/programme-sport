@@ -258,6 +258,7 @@ class Training2027JourneyTest {
             }
         }
         assertUnder("training-preview-step-r1", "Allure 5:45 à 6:05 /km")
+        assertUnder("training-preview-step-r1", "La source de cette allure n’est pas conservée dans la prescription.")
         assertUnder("training-preview-issues", PrescriptionIssue.PACE_MISSING.messageFr)
         assertEquals(0, started)
         compose.onNodeWithTag("training-start").performClick()

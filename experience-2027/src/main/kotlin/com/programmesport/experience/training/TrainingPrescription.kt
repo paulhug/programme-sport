@@ -38,8 +38,11 @@ data class Prescription(
     /** Le rythme prévu de l'étape (séries, travail estimé, repos prescrit), pour la partition de la séance. */
     val rhythm: StepRhythm? = null,
 ) {
+    /** Aucune origine n'est déduite du nombre : Step ne persiste pas de provenance d'allure. */
+    val paceProvenanceFr: String? get() = paceFr?.let { "La source de cette allure n’est pas conservée dans la prescription." }
+
     /** Une ligne complète, pour TalkBack et les listes : rien de la prescription n'y manque. */
-    val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
+    val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, paceProvenanceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
         .joinToString(" · ")
 }
 
@@ -102,12 +105,18 @@ object Prescriptions {
 
     /** Complément L-CL-26 : le matériel est un nom du catalogue ; aucune charge n'est inventée. */
     fun loadParts(load: Load, equipmentFr: String?): Pair<String, String?> =
-        if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)) "À choisir" to "sur place · notez la charge utilisée" else loadParts(load)
+        if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT,LoadKind.BAND,LoadKind.EQUIPMENT_UNKNOWN))
+            "À choisir" to listOfNotNull("sur place",loadParts(load).second,"notez la charge utilisée").joinToString(" · ")
+        else loadParts(load)
 
-    fun loadFr(load: Load, equipmentFr: String?): String =
-        if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND))
-            "Charge à choisir sur place" + (equipmentFr?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "")
-        else loadFr(load)
+    fun loadFr(load: Load, equipmentFr: String?): String {
+        if(load.kind == LoadKind.EQUIPMENT_UNKNOWN || load.kg != null || load.kind in setOf(LoadKind.BODYWEIGHT,LoadKind.BAND)) return loadFr(load)
+        val equipment=equipmentFr?.trim()?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+        // La charge manque, sa convention ne manque pas : barre totale, par main ou tare inconnue restent dites.
+        val convention=loadParts(load).second
+        val body=if(load.kind==LoadKind.BODYWEIGHT_PLUS) "Poids du corps + lest à choisir sur place" else "Charge à choisir sur place"
+        return body+equipment+(convention?.let { " · $it" } ?: "")
+    }
 
     fun loadFr(load: Load): String = when (load.kind) {
         LoadKind.EQUIPMENT_UNKNOWN -> "Charge inconnue · à saisir après réalisation"
