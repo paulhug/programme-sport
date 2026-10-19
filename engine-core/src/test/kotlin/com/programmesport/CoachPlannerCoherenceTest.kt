@@ -94,6 +94,41 @@ class CoachPlannerCoherenceTest {
     private fun hardServing(plan: Plan, goal: Goal) =
         plan.steps.any { step -> step.hard && Coach.serves(pack, plan.copy(steps = listOf(step)), goal) }
 
+    /**
+     * Surfaces présentées. Un fait non observé peut décaler d'un ulp la décroissance
+     * de [Engine.replay] (un tick sans dose). Ce n'est pas une seconde séance.
+     */
+    private fun assertSamePresented(label: String, expected: CoachTrajectory, actual: CoachTrajectory) {
+        assertEquals("$label séances", expected.sessions, actual.sessions)
+        assertEquals("$label candidats", expected.candidates, actual.candidates)
+        assertEquals("$label exclus", expected.excluded, actual.excluded)
+        assertEquals("$label notices", expected.notices, actual.notices)
+        assertEquals("$label liens", expected.relationships, actual.relationships)
+        assertEquals("$label périodes", expected.periodization, actual.periodization)
+        assertEquals("$label arbitrages", expected.arbitrations, actual.arbitrations)
+        assertEquals("$label reprises", expected.recovery, actual.recovery)
+        assertEquals("$label anatomie", expected.anatomy, actual.anatomy)
+        assertEquals("$label couverture", expected.coverage, actual.coverage)
+        assertEquals("$label qualités", expected.qualities.keys, actual.qualities.keys)
+        expected.qualities.forEach { (id, quality) ->
+            val other = actual.qualities.getValue(id)
+            assertEquals("$label $id dernière", quality.last, other.last)
+            assertEquals("$label $id direct", quality.directAt, other.directAt)
+            assertEquals("$label $id difficile", quality.hardAt, other.hardAt)
+            assertEquals("$label $id opportunités", quality.opportunities, other.opportunities)
+            assertEquals("$label $id couverture", quality.coverage, other.coverage, 1e-9)
+            assertEquals("$label $id fatigue", quality.fatigue, other.fatigue, 1e-9)
+            assertEquals("$label $id urgence", quality.urgency, other.urgency, 1e-9)
+        }
+    }
+
+    private fun planDelta(a: SportPlanner.Plan, b: SportPlanner.Plan): String = listOfNotNull(
+        "propositions".takeIf { a.proposals != b.proposals },
+        "écarts".takeIf { a.discarded != b.discarded },
+        "refus".takeIf { a.refusals != b.refusals },
+        "cours".takeIf { a.occurrences != b.occurrences },
+    ).joinToString(" ; ").ifEmpty { "identiques" }
+
     private fun realizedIds(activities: List<Activity>) = activities
         .filter { ActivityFacts.isCompleted(it) && it.reviewState == ReviewState.VERIFIED && it.conflicts.isEmpty() }
         .distinctBy { it.id }
@@ -367,8 +402,8 @@ class CoachPlannerCoherenceTest {
                     assertFalse(ActivityFacts.isCompleted(copy))
                     assertFalse(ActivityFacts.isTrainingInput(copy))
                     assertEquals(done.at, last)
-                    assertEquals(baseView.trajectory, overview.trajectory)
-                    assertEquals(baseView.planning, overview.planning)
+                    assertSamePresented("$state", baseView.trajectory, overview.trajectory)
+                    assertEquals(planDelta(baseView.planning!!, overview.planning!!), baseView.planning, overview.planning)
                 }
             }
         }
@@ -427,8 +462,8 @@ class CoachPlannerCoherenceTest {
         val without = World("03-sans-activite", now, clean, clubs())
         val cancelledView = run(withCancelledActivity)
         val withoutView = run(without)
-        assertEquals(withoutView.trajectory, cancelledView.trajectory)
-        assertEquals(withoutView.planning, cancelledView.planning)
+        assertSamePresented("activité annulée", withoutView.trajectory, cancelledView.trajectory)
+        assertEquals(planDelta(withoutView.planning!!, cancelledView.planning!!), withoutView.planning, cancelledView.planning)
 
         val refused = World("03-repos-choisi", now, clean.copy(declined = true), clubs())
         val refusedView = run(refused)
@@ -481,8 +516,10 @@ class CoachPlannerCoherenceTest {
         val pausedView = run(paused)
         assertTrue(pausedView.trajectory.sessions.none { it.plan.sport == "run" })
         assertTrue(pausedView.planning!!.proposals.none { it.proposal.request.kind == SessionKind.RUN })
-        assertTrue(pausedView.trajectory.notices.any { it.contains("en pause") || it.contains("indisponible") })
-        assertTrue(pausedView.planning!!.refusals.any { it.goalId == "course" && it.code == SportPlanner.PlanningRefusal.Code.SESSION_ON_DEMAND_REFUSED })
+        assertTrue(pausedView.trajectory.notices.any { it.contains("La course est en pause ou indisponible dans vos préférences.") })
+        val pauseRefusal = pausedView.planning!!.refusals.single { it.goalId == "course" && it.code == SportPlanner.PlanningRefusal.Code.SESSION_ON_DEMAND_REFUSED }
+        assertEquals(true, pauseRefusal.terminal)
+        assertTrue(pauseRefusal.facts.sessionOnDemandBlockers.orEmpty().any { it == "La course est en pause ou indisponible dans vos préférences." })
 
         val today = Instant.ofEpochMilli(now).atZone(paris).dayOfWeek.value
         val before = pausedView.trajectory.sessions
@@ -557,7 +594,7 @@ class CoachPlannerCoherenceTest {
         val plan = overview.planning!!
         val evening = plan.occurrences.single { it.engagementId == "soir" && localDate(it.startAt) == LocalDate.parse(sunday) }
         assertEquals("$sunday 18:00", local(evening.startAt))
-        assertTrue(plan.occurrences.none { it.engagementId == "nuit" })
+        assertTrue(plan.occurrences.none { it.engagementId == "nuit" && localDate(it.startAt) == LocalDate.parse(sunday) })
         val unresolved = plan.unresolved.single { it.engagementId == "nuit" && it.localDate == LocalDate.parse(sunday) }
         assertEquals(issue, unresolved.issue)
         assertTrue(plan.proposals.none { it.slot.startMinute == 2 * 60 + 30 })

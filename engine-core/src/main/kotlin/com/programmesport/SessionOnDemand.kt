@@ -290,6 +290,16 @@ object SessionOnDemand {
         //    focus (Full Body compris) — sinon le matériel demandé serait ignoré.
         val focus = request.effectiveFocus()
         val focused = request.kind.sport == "strength" && (focus != SessionFocus.FULL_BODY || sessionIds.isNotEmpty())
+        // Course facile (runKind null ou EASY) : même phrase que RunSessionsOnDemand et
+        // RunningPrograms. Sans ce retour, le planning proposait une course alors que le
+        // Coach avait déjà retiré le sport. Les types VMA passent par runOnDemand, inchangé.
+        if (request.kind == SessionKind.RUN &&
+            (request.runKind == null || request.runKind == RunSessionsOnDemand.Kind.EASY) &&
+            input.settings.availability["run"]?.let { it != "active" } == true
+        ) {
+            blockers += "La course est en pause ou indisponible dans vos préférences."
+            return SessionOnDemandProposal(request, null, blockers.distinct(), notices)
+        }
         val skeleton: Plan? = when (request.kind) {
             SessionKind.STRENGTH, SessionKind.CALISTHENICS -> when {
                 focused -> focusSkeleton(pack, input, now, focus, effectiveEquipmentIds, sessionIds)
