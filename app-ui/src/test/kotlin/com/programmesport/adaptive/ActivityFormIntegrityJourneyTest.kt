@@ -24,7 +24,7 @@ class ActivityFormIntegrityJourneyTest {
     @Test fun unchangedOutdoorFormDisablesSaveAndDoesNotCallTheWriter() {
         var writes = 0
         compose.activity.setContent { MaterialTheme { ActivityForm(old, listOf(old), {}, traceAvailable = false) { writes++ } } }
-        compose.onNodeWithText("Enregistrer", useUnmergedTree = true).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("action-Enregistrer").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Aucune modification").assertExists()
         compose.runOnIdle { assertEquals(0, writes) }
     }

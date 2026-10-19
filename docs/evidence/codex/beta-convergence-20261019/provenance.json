@@ -99,8 +99,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
           "blob_source": "06988bad97eda2e0724fb5ce765b3dbbf2ae9af2",
-          "blob_recu": "06988bad97eda2e0724fb5ce765b3dbbf2ae9af2",
-          "adaptation": null
+          "blob_recu": "34931a4781006f35799891bb0b75e076c6a5a3e0",
+          "adaptation": "Correctif de test Oki 6932b26a7d5ac4b1fb8892687e1447f30178b043 ; assertions métier conservées, aucun code de production modifié."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt",
@@ -309,8 +309,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
           "blob_source": "4f25dd2b2558b3f270d7c128848b319d52ec71a6",
-          "blob_recu": "4f25dd2b2558b3f270d7c128848b319d52ec71a6",
-          "adaptation": null
+          "blob_recu": "f52b664c17ce575dc64ac46b9219a5fd050f358e",
+          "adaptation": "Correctif de test Oki 6932b26a7d5ac4b1fb8892687e1447f30178b043 ; assertions métier conservées, aucun code de production modifié."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt",
