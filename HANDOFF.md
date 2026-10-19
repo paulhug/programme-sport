@@ -1,3 +1,9 @@
+# Checkpoint 37 — régression Santé ciblée, qualification du nouveau SHA requise
+
+Compilation et ciblés d2b9886f verts, dont affinité Main et Explorer ; six assertions Santé rouges en transversales, suite app-ui entière non exécutée. Restauration des périodes réellement fournies au coup d’œil et alignement précis des autres cas sur CV-SANTE-4/6 ; voir docs/evidence/codex/beta-convergence-20261019/37-REGRESSION-SANTE.md. Aucun nouveau vert transféré, aucune preuve ART/Samsung/Galaxy.
+
+---
+
 # Réception L-CL-29 et compléments — qualification du nouveau SHA requise
 
 > Convergence Codex #112 — checkpoint 36 : 9cd20bdf compilé, 190 ciblés moteurs/Experience/visuels verts, 109/110 ciblés app-ui ; un défaut d'affinité de SnapshotStateObserver sur worker est démontré dans le banc. Correction de propriété Main des préparations visuelles et trois contre-épreuves de thread/annulation préparées, nouvelle qualification requise. Pas de preuve Android physique, d'APK ni de retouche/admission graphique. Voir docs/evidence/codex/beta-convergence-20261019/36-AFFINITE-MAIN-PREPARATIONS-VISUELLES.md.

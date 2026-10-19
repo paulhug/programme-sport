@@ -398,6 +398,11 @@ object HealthSync {
                 if (lost.isNotEmpty() && granted.isNotEmpty()) add(GlanceFact("lost", "Autorisation retirée",
                     lost.joinToString(", ") { inSentence(it.titleFr) } + " : plus lu", alert = true))
                 f.confirmedAt?.let { add(GlanceFact("confirmed", "Dernière confirmation", whenFr(it, f.now, f.zone))) }
+                // Le grand livre Android fournit ces périodes : la scène ne les déduit jamais
+                // d'une date de lecture ou d'une simple autorisation.
+                f.backfillTreatedFr?.let { add(GlanceFact("backfill-treated", "Période traitée", it)) }
+                f.backfillRemainingFr?.let { add(GlanceFact("backfill-remaining", "Reste à lire", it)) }
+                f.backfillRefusalFr?.let { add(GlanceFact("backfill-refusal", "Rattrapage interrompu", it, alert = true)) }
                 f.error?.let { add(GlanceFact("error", "Erreur", it, alert = true)) }
             },
             // CV-SANTE-6 : « Health Connect non connecté » ne coiffe pas l'accueil quand Samsung Health direct est actif.

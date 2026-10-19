@@ -53,12 +53,16 @@ class HealthSyncTest {
         assertEquals(SyncStage.AWAITING_YOU, s.stage)
         assertEquals("12 éléments attendent votre confirmation.", s.headlineFr)
         assertEquals(SyncStepState.CURRENT, s.steps.single { it.key == "confirm" }.state)
-        assertEquals("toujours demandée, jamais automatique", s.steps.single { it.key == "confirm" }.factFr)
+        assertEquals("demandée à chaque aperçu", s.steps.single { it.key == "confirm" }.factFr)
         assertEquals(SyncStepState.WAITING, s.steps.single { it.key == "journal" }.state)
         assertEquals("en attente", s.steps.single { it.key == "journal" }.state.wordFr())
         assertFalse(s.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
         assertEquals(SyncAction.REVIEW, s.primary)
-        assertTrue(s.neverFr.first().startsWith("Aucun import n’est confirmé à votre place"))
+        assertEquals(
+            "Rien n’entre dans votre journal sans votre accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
+                "autorisée pour une sélection précise. Une lecture incomplète attend toujours votre vérification.",
+            s.neverFr.first(),
+        )
         assertEquals("Un aperçu attend votre confirmation.", HealthSync.scene(facts(manual = true)).headlineFr)
     }
 
@@ -101,17 +105,21 @@ class HealthSyncTest {
 
     @Test fun anEarlierReadIsNotPresentedAsAFreshConfirmation() {
         val stale = HealthSync.scene(facts(lastSuccess = at("2026-10-05T09:12:00"), lastAttempt = null))
-        assertTrue(stale.headlineFr.contains("lundi 5 octobre à 09:12"))
-        assertTrue(stale.headlineFr.contains("Ce n’est pas une confirmation"))
+        assertEquals(SyncStage.STALE, stale.stage)
+        assertEquals("Aucune lecture réussie depuis 6 jours.", stale.headlineFr)
+        assertEquals("aboutie lundi 5 octobre à 09:12, sans confirmer l’import", stale.steps.single { it.key == "read" }.factFr)
         assertFalse(stale.headlineFr.contains("À jour"))
         assertEquals(SyncStepState.UNSTATED, stale.steps.single { it.key == "journal" }.state)
         assertFalse(stale.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
-        assertTrue(stale.facts.contains("Dernière lecture aboutie" to "lundi 5 octobre à 09:12"))
-        assertTrue(stale.facts.contains("Dernière tentative" to "aucune depuis l’enregistrement de ces réglages"))
+        assertEquals("il y a 6 jours (lundi 5 octobre)", stale.glance.facts.single { it.key == "success" }.valueFr)
+        assertTrue(stale.glance.facts.single { it.key == "success" }.alert)
+        assertEquals("aucune", stale.glance.facts.single { it.key == "attempt" }.valueFr)
         val later = HealthSync.scene(facts(lastSuccess = at("2026-10-05T09:12:00"), lastAttempt = at("2026-10-11T08:00:00")))
-        assertTrue(later.headlineFr.contains("lundi 5 octobre à 09:12"))
-        assertTrue(later.headlineFr.contains("n’a été confirmé"))
-        assertTrue(later.facts.contains("Dernière tentative" to "aujourd’hui à 08:00"))
+        assertEquals(SyncStage.STALE, later.stage)
+        assertEquals("Aucune lecture réussie depuis 6 jours.", later.headlineFr)
+        assertEquals("aujourd’hui à 08:00 · non aboutie", later.glance.facts.single { it.key == "attempt" }.valueFr)
+        assertEquals(SyncStepState.UNSTATED, later.steps.single { it.key == "journal" }.state)
+        assertFalse(later.glance.facts.any { it.key == "confirmed" })
         val moments = HealthSync.closureMoments(
             "2026-10-05T07:12:00Z",
             "2026-10-14T08:00:00Z",
@@ -203,9 +211,11 @@ class HealthSyncTest {
         val journal = s.steps.single { it.key == "journal" }
         assertEquals(SyncStepState.DONE, journal.state)
         assertEquals("Confirmation enregistrée lundi 5 octobre à 09:12. Cette lecture n’en ajoute pas.", journal.factFr)
-        assertTrue(s.headlineFr.contains("n’a été confirmé"))
-        assertTrue(s.facts.contains("Dernière lecture aboutie" to "lundi 5 octobre à 09:12"))
-        assertTrue(s.facts.contains("Dernière tentative" to "aujourd’hui à 08:00"))
+        assertEquals(SyncStage.STALE, s.stage)
+        assertEquals("Aucune lecture réussie depuis 6 jours.", s.headlineFr)
+        assertEquals("il y a 6 jours (lundi 5 octobre)", s.glance.facts.single { it.key == "success" }.valueFr)
+        assertEquals("aujourd’hui à 08:00 · non aboutie", s.glance.facts.single { it.key == "attempt" }.valueFr)
+        assertEquals("lundi 5 octobre à 09:12", s.glance.facts.single { it.key == "confirmed" }.valueFr)
         assertFalse(journal.factFr.contains("vide"))
     }
 
@@ -227,8 +237,11 @@ class HealthSyncTest {
         val s = HealthSync.scene(f)
         assertEquals(SyncStage.STALE, s.stage)
         assertEquals("Aucune lecture réussie depuis 9 jours.", s.headlineFr)
-        assertTrue(s.detailFr!!.contains("VFC / HRV RMSSD"))
-        assertTrue(s.detailFr.contains("n’est pas une confirmation"))
+        assertEquals("VFC / HRV RMSSD : plus lu", s.glance.facts.single { it.key == "lost" }.valueFr)
+        assertTrue(s.glance.facts.single { it.key == "lost" }.alert)
+        assertEquals("il y a 9 jours (lundi 5 octobre)", s.glance.facts.single { it.key == "success" }.valueFr)
+        assertTrue(s.glance.facts.single { it.key == "success" }.alert)
+        assertFalse(s.glance.facts.any { it.key == "confirmed" })
         assertTrue(s.facts.contains("Voulues mais non autorisées" to "VFC / HRV RMSSD"))
         assertTrue(s.facts.contains("Données autorisées" to "séances sportives, pas quotidiens"))
         assertEquals(SyncStepState.UNSTATED, s.steps.single { it.key == "journal" }.state)
@@ -315,8 +328,11 @@ class HealthSyncTest {
             lastSuccess = at("2026-10-05T09:12:00"),
             lastAttempt = at("2026-10-11T08:00:00"),
         ).copy(error = "réseau interrompu", now = at("2026-10-25T10:00:00")))
-        assertEquals(SyncStage.INTERRUPTED, failed.stage)
-        assertTrue(failed.glance.facts.single { it.key == "attempt" }.valueFr.contains("échouée"))
+        // CV-SANTE-6 : vingt jours sans réussite restent le problème prioritaire ; l'échec est dit à côté.
+        assertEquals(SyncStage.STALE, failed.stage)
+        assertEquals("Aucune lecture réussie depuis 20 jours.", failed.headlineFr)
+        assertEquals("il y a 14 jours (dimanche 11 octobre) · échouée", failed.glance.facts.single { it.key == "attempt" }.valueFr)
+        assertEquals("réseau interrompu", failed.glance.facts.single { it.key == "error" }.valueFr)
         assertFalse(failed.glance.facts.single { it.key == "attempt" }.valueFr.contains("réussie"))
         assertFalse(failed.glance.facts.any { it.key == "confirmed" })
         assertFalse(failed.headlineFr.contains("confirm"))
