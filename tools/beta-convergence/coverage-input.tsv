@@ -1,0 +1,72 @@
+SEANCE-1|SessionChange.kt Training2027Host.kt|SessionChangeTest.kt|partiel|OnDemandWords réconcilié annoncé par Claude mais pas livré (§5) ; titres au journal à raccorder.
+SEANCE-2|SessionChangeSheet.kt SessionChange.kt|SessionChangeSheetTest.kt|partiel|OnDemandWords et causes typées canoniques en attente ; ne pas reconnaître de nouvelles phrases arbitrairement.
+SEANCE-3|SessionChangeSheet.kt SessionOnDemand.kt|SessionChangeGuardSheetTest.kt|partiel|Scène de refus avec actions attendue de Claude et port canonique Grokmistral ; garde moteur conservée.
+SEANCE-4|SessionChangeSheet.kt MultisportOnDemand.kt|SessionChangeGuardTest.kt|partiel|SessionSwitch et confirmations ponctuelles piscine/vélo à recevoir ; ne pas enregistrer de consentement implicite.
+SEANCE-5|TrainingPages2027.kt Training2027Host.kt|SportLab46LoadUiTest.kt|partiel|Contrôler la convention du sac/poids du corps dans tout le parcours ; port de prescriptions Claude à recevoir.
+SEANCE-6|TrainingSession.kt TrainingPages2027.kt|ActiveSessionRuntimeTest.kt|partiel|Scène Claude réconciliée et distinction abandon/annulation à recevoir ; aucune suppression de réalisé.
+SEANCE-7|SessionChangeSheet.kt SessionChange.kt|SessionChangeCompactSheetTest.kt|partiel|SessionSwitch2027 étendue non livrée selon §5 ; contrôleur et revalidation existants à conserver.
+SEANCE-8|SessionChange.kt PlanPreview.kt|UnknownLoadIntegrationTest.kt|partiel|Aperçu unifié et charge à choisir sur place attendus ; aucune charge à inventer.
+SEANCE-9|Today2027.kt TrainingHome2027.kt|SessionChangeGuardSheetTest.kt|partiel|Entrée de reprise pendant séance ouverte à vérifier/corriger ; le refus métier reste actif.
+SEANCE-10|Today2027.kt TrainingHome2027.kt CoachScreen.kt|SessionChangeCompactSheetTest.kt|partiel|Libellés et scène Today/Training réconciliés annoncés mais pas encore livrés.
+SEANCE-11|AssistantScreen.kt SessionOnDemandConversation.kt|SessionOnDemandConversationTest.kt|partiel|Actions par cas et retour conversation à raccorder après réception du contrat canonique et des mots Claude.
+SEANCE-12|AppModel.kt SessionChange.kt|OnDemandJournalStartTest.kt|partiel|Erreurs de calcul/données changées/service à harmoniser ; ne pas masquer un départ non engagé.
+TESTS-1|BenchmarkScreens.kt FirstPullupAssessment.kt|FirstPullupProgramJourneyTest.kt|raccordé-à-qualifier|Première prise de repères proposée depuis Programmes ; réception Android du SHA commun requise.
+TESTS-2|FirstPullupAssessment.kt|FirstPullupAssessmentUiTest.kt|raccordé-à-qualifier|Largeur facultative, contrôlée seulement si saisie ; préserver la technique déclarée.
+TESTS-3|FirstPullupFeedback.kt BenchmarkScreens.kt|FirstPullupFeedbackTest.kt FirstPullupJournalTest.kt|raccordé-à-qualifier|Bilan sur référence et faits réels ; refus et motif doivent rester testés.
+TESTS-4|FirstPullupAssessment.kt FirstAssessment.kt|FirstPullupAssessmentUiTest.kt FirstTrainingTest.kt|raccordé-à-qualifier|Aucun choix technique par défaut ; provenance et choix explicites à qualifier sur cet arbre.
+TESTS-5|BenchmarkScreens.kt|FirstPullupProgramJourneyTest.kt|raccordé-à-qualifier|Carte conditionnée à l'absence de repère ; pas de parcours concurrent.
+TESTS-6|BenchmarkScreens.kt MainActivity.kt|FirstPullupProgramJourneyTest.kt|raccordé-à-qualifier|Retour au test initial et à Programmes reçu ; publication durable attendue dans les tests Oki.
+TESTS-7|FirstPullupFeedback.kt|FirstPullupProgramJourneyTest.kt FirstPullupJournalTest.kt|raccordé-à-qualifier|Contre-épreuves naturelles présentes ; aucune recette Galaxy ni qualification du nouvel arbre.
+OUTDOOR-1|RoutePlanner.kt OutdoorRecordingPanel.kt|OutdoorDepartureRetentionTest.kt|partiel|Feuille Commencer la sortie et entrée unique attendues de Claude ; GPS unique conservé.
+OUTDOOR-2|OutdoorRoute2027.kt OutdoorRecordingRuntime.kt|OutdoorRecordingJourneyTest.kt|partiel|Scène sortie complète réconciliée en attente ; préserver guidage et contrôles déjà reçus de #102.
+OUTDOOR-3|MainActivity.kt OutdoorRecordingService.kt|OutdoorRecordingServiceTest.kt|partiel|Barre globale de reprise Outdoor à recevoir/raccorder et coût batterie à mesurer.
+OUTDOOR-4|OutdoorRoute.kt OutdoorOuting.kt|OutdoorPositionHonesty2027Test.kt|raccordé-à-qualifier|Correction Work déjà présente : projection géométrique distincte des mesures ; non-régression du SHA commun requise.
+OUTDOOR-5|OutdoorPreparation.kt RoutePlanner.kt|OutdoorPreparationTest.kt|partiel|Passage des faits planReading et causes géographiques attendu du port Grok ; pas d'heure limite certaine sur durée incertaine.
+OUTDOOR-6|OutdoorRoute.kt OutingFigures.kt|OutdoorUse49ReadTest.kt|partiel|RouteFigures livré chez Claude, absent ici ; recevoir après modèles/causes Grok #26.
+OUTDOOR-7|OutdoorRecordingPanel.kt OutdoorRecordingRuntime.kt|OutdoorRecordingJourneyTest.kt|partiel|Lexique Claude stabilisé à reporter sans modifier le stockage ni confondre tracé/trace.
+OUTDOOR-8|OutdoorRecordingPanel.kt OutdoorRecordingRuntime.kt|OutdoorRecordingRuntimeTest.kt|partiel|Messages pause/reprise/interruption à harmoniser ; aucune reprise GPS automatique.
+OUTDOOR-9|OutdoorRecordingService.kt|OutdoorRecordingServiceTest.kt|partiel|Notification et écran verrouillé à qualifier ; aucune permission supplémentaire prévue.
+OUTDOOR-10|OutdoorLocationController.kt OutdoorLocationControls.kt|OutdoorLocationUiTest.kt|partiel|Refus et précision approximative déjà contrôlés ; mots/retour action CV à recevoir et vérifier.
+OUTDOOR-11|OutdoorMapHost.kt RoutePlanner.kt|OutdoorJournalUiTest.kt|partiel|Rendu de la vraie trace source à vérifier/raccorder ; ne pas dessiner une géométrie inventée.
+OUTDOOR-12|OutdoorRecordingRuntime.kt OutdoorRecordingPanel.kt|OutdoorRecordingJournalTest.kt|partiel|Export vide et nom de fichier à vérifier ; conservation des coupures déjà testable.
+OUTDOOR-13|OutdoorRoadbookStore.kt OutdoorGuidanceLive2027.kt|OutdoorRoadbookStoreTest.kt|partiel|Moteur roadbook #102 présent ; composants OutdoorStages Claude à recevoir avec preuves, pas de second moteur.
+OUTDOOR-14|OutdoorGuidanceLive2027.kt OutdoorGuidanceRuntime.kt|OutdoorGuidanceChainTest.kt|partiel|Guidage réel #102 présent ; surface Experience unique à réceptionner, canaux vocal/haptique et interruption à qualifier.
+OUTDOOR-15|OfflineRouteController.kt RoutePlanner.kt|OutdoorOfflineCoverage2027Test.kt|partiel|Couverture hors ligne par sections préservée ; libellés/surfaces à harmoniser avec préparation Grok.
+JOURNAL-1|OutdoorRecordingPanel.kt|OutdoorJournalUiTest.kt|partiel|Variantes de suppression selon association à reporter ; jamais définitivement sans décision WC-SEC-O2.
+JOURNAL-2|OutdoorRecordingPanel.kt OutdoorJournal.kt|OutdoorJournalJourneyTest.kt|partiel|Confirmation avec valeurs et rapprochement à compléter ; table de noms reçue au checkpoint 05.
+JOURNAL-3|ActivityCivilTime.kt OutdoorJournal.kt OutingStore.kt|OutdoorTimezoneTest.kt OutdoorCivilDateJourneyTest.kt|raccordé-à-qualifier|Oracle/empreintes et 43 contre-épreuves autonomes passent ; sérialiseurs et restauration complète restent à qualifier.
+JOURNAL-4|ActivityFormCorrection.kt Forms.kt|ActivityFormCorrectionTest.kt ActivityFormIntegrityJourneyTest.kt|raccordé-à-qualifier|Correction existante conservée ; aucun champ non modifié remplacé ; contrôle de note dans le banc autonome.
+JOURNAL-5|ProductActivityVisuals.kt MainActivity.kt|OutdoorJournalUiTest.kt|partiel|Fiche existante mais entrée Outdoor ouvre encore le formulaire ; scène canonique et redirection à recevoir/raccorder.
+JOURNAL-6|ActivityFacts.kt OutdoorJournal.kt|OutdoorJournalContractTest.kt|partiel|Causes typées/provenance de non-qualification et scène Claude en attente ; ne pas changer le libellé source utilisé par la garde.
+JOURNAL-7|Forms.kt|OutdoorJournalUiTest.kt|partiel|Distinguer trace absente et supprimée après restauration du seul journal ; aucun faux verdict de suppression.
+JOURNAL-8|OutdoorRecordingPanel.kt OutdoorPresentation.kt|OutdoorJournalUiTest.kt|partiel|Durées active/écoulée réelles préservées ; ordre et vocabulaire à réceptionner sans modifier la mesure.
+JOURNAL-9|OutdoorRecordingPanel.kt|OutdoorJournalJourneyTest.kt|partiel|Date/fuseau corrigés ; statut groupé d'association et navigation vers sortie à compléter.
+JOURNAL-10|OutdoorTraceBackup.kt OutdoorRecordingPanel.kt Screens.kt|OutdoorTraceBackupTest.kt OutdoorRestorePublicationTest.kt|partiel|Archives sécurisées présentes ; résultat typé et chemin Profil à compléter, réception complète de restauration encore ouverte.
+JOURNAL-11|OutdoorRecordingPanel.kt|OutdoorJournalJourneyTest.kt|partiel|Messages techniques bruts de confirmation à remplacer par causes sûres sans masquer un refus réel.
+JOURNAL-12|OutdoorJournal.kt ProductActivityVisuals.kt|OutdoorJournalContractTest.kt|partiel|Titre source encore stocké dans notes : présentation à distinguer sans réécrire les données historiques.
+JOURNAL-13|LocalStore.kt|HealthPlatformStoreTest.kt|partiel|Révision Santé retenue : réception ciblée du défaut puis transaction/déduplication à éprouver.
+SANTE-1|BackfillLedger.kt HealthBackfillHost.kt HealthConnectDataEntry.kt SamsungHealthDataEntry.kt|HealthBackfillV2PersistenceTest.kt HealthRecentReadStoreTest.kt|raccordé-à-qualifier|Deux canaux raccordés ; 34 contre-épreuves autonomes passent, vrais SDK et SQLite à qualifier.
+SANTE-2|HealthBackfillHost.kt BackfillLedger.kt|HealthBackfillV2PersistenceTest.kt|raccordé-à-qualifier|Lecture manuelle longue confirmée seulement si complète et sélection identique ; qualification hôte requise.
+SANTE-3|BackfillLedger.kt HealthSync.kt|BackfillLedgerTest.kt HealthBackfillV2PersistenceTest.kt|raccordé-à-qualifier|Union exacte des plages et relecture v1/v2 ; aucun trou déclaré lu ; qualification hôte requise.
+SANTE-4|HealthSync.kt SyncHubScreen.kt HealthConnectDataEntry.kt|HealthSyncTest.kt HealthAutoJourneyTest.kt|partiel|Scène Claude réconciliée non livrée ; préserver les consentements du registre v2 et corriger les promesses UX.
+SANTE-5|HealthHistory.kt HealthHistoryHost2027.kt|HealthHistory2027JourneyTest.kt|partiel|Couverture calculable par v2 ; scène historique et lien vers rattrapage attendus de Claude.
+SANTE-6|HealthSync.kt Health2027.kt|HealthSyncTest.kt|partiel|Fraîcheur/canal Samsung : faits disponibles mais scène réconciliée et raccord à vérifier.
+SANTE-7|HealthSync.kt SyncHubScreen.kt|HealthBackfillHostTest.kt|partiel|Registre v2 reçu ; composant HealthCatchUp2027 et scène réconciliée non livrés (§5).
+SANTE-8|HealthConnectDataEntry.kt SamsungHealthDataEntry.kt|HealthBackfillV2PersistenceTest.kt|partiel|Confirmation manuelle longue reçue ; bouton de scène et mesure par année à recevoir/qualifier.
+SANTE-9|HealthConnectDataEntry.kt|HealthAutoAndroidTest.kt|partiel|Autorisation historique existante ; action dans scène rattrapage à recevoir, aucun consentement nouveau implicite.
+SANTE-10|HealthPendingImport.kt HealthBackfillHost.kt|HealthBackfillV2PersistenceTest.kt|partiel|Attentes et reprise v2 préservées ; scène explicite import partiel attendue.
+SANTE-11|HealthHistoryHost2027.kt HealthHistory.kt|HealthHistory2027JourneyTest.kt|partiel|État Failed et différenciation refus/erreur de lecture attendus de Claude puis raccord hôte.
+GUIDES-1|TrainingSession.kt ExerciseDetails.kt|ExerciseSheet2027JourneyTest.kt|partiel|Textes d'étape et matériel à vérifier selon contenu admis ; aucune retouche graphique autorisée.
+GUIDES-2|ExerciseDetails.kt ExerciseIllustration2027.kt|ExerciseIllustration2027JourneyTest.kt|partiel|Absence explicite du crawl et registre historique préservés ; phrase/lecteur vide à harmoniser avec Claude.
+GUIDES-3|ExerciseIllustration2027.kt|ExerciseIllustration2027JourneyTest.kt|partiel|Sémantique TalkBack des vignettes à recevoir et éprouver ; pas de nouveau dessin.
+GUIDES-4|ExerciseExplorer2027.kt StableGuideReading2027.kt|StableGuideReading2027Test.kt|partiel|Lecture textuelle de secours préservée ; états de chargement/échec et mesure Galaxy encore ouverts.
+GUIDES-5|ExerciseExplorer2027.kt|ExerciseExplorer2027Test.kt|partiel|Annotations grand format : raccord Claude et mesure physique nécessaires ; aucune admission nouvelle.
+GUIDES-6|ExerciseSheets.kt ExerciseDetails.kt|ExerciseSheet2027JourneyTest.kt|partiel|Déduplication de la fiche attendue de Claude ; préserver texte et consignes.
+GUIDES-7|ExerciseSheets.kt MultisportOnDemand.kt|ExerciseSheet2027JourneyTest.kt|partiel|Fiche essentielle du crawl annoncée mais non livrée selon §5 ; absence d'image admise conservée.
+GUIDES-8|TodayComposer.kt TodayModules2027.kt CalibrationScreen.kt|ExerciseIllustration2027JourneyTest.kt|partiel|Priorité des contenus et absence de cadre vide attendues de Claude ; aucun faux contenu pour combler.
+GUIDES-9|ExerciseDetails.kt Pedagogy2027.kt|ExerciseExplorer2027Test.kt|partiel|Légende R22 à réceptionner sur les figures existantes, sans retouche ni admission.
+COMMUN-1|States2027.kt EntityLifecycle.kt CoachScreen.kt|EntityLifecycleJourneyTest.kt PlanningUndoReceiptJourneyTest.kt|partiel|Reçus planning reçus ; Receipt2027 et annulations des autres actions à converger sans effacement d'historique.
+COMMUN-2|EntityLifecycle.kt TrainingPages2027.kt|EntityLifecycleJourneyTest.kt|partiel|Grammaire de suppression à harmoniser ; décision propriétaire WC-SEC-O2 encore ouverte, aucune suppression définitive prétendue.
+COMMUN-3|SessionChange.kt SessionChangeSheet.kt SessionOnDemandConversation.kt|SessionChangeSheetTest.kt|partiel|Vocabulaire à recevoir avec OnDemandWords/SessionSwitch ; conserver une citation de refus inconnu au diagnostic prévu.
+COMMUN-4|SportNames.kt MainActivity.kt OutdoorPresentation.kt ProgressRhythm.kt|SportNamesTest.kt SportNamesConvergenceTest.kt|raccordé-à-qualifier|Composant Claude reçu et vrais parcours raccordés ; deux méthodes autonomes et quatre contrôles purs passent ; Robolectric encore ouvert.
+MOTEURS-1|SessionOnDemand.kt SportDirector.kt OutingFigures.kt|SessionOnDemandQualificationTest.kt|port-externe-attendu|Ports canoniques Grokmistral et causes géographiques Grok en cours ; ne pas recopier le laboratoire en concurrence.

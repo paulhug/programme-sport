@@ -1,0 +1,508 @@
+{
+  "sha_code": "74c4b8c75af20abcf0ee789b57ed03e2f4d8bb47",
+  "base_parcours": "8eab4968ee14b1dfc4b4ce64618a8166c06fe003",
+  "receptions": [
+    {
+      "lot": "planning",
+      "sha_source": "fab9b455801a71544ed5b6a68a086190e4395177",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
+          "blob_source": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6",
+          "blob_recu": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCivilCorrectionJourneyTest.kt",
+          "blob_source": "27cb40572d7085f3fd365e89d123177e7f5c008d",
+          "blob_recu": "27cb40572d7085f3fd365e89d123177e7f5c008d",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetReachabilityTest.kt",
+          "blob_source": "d09410040a13319dbcbfc7f959d2eef357ec6192",
+          "blob_recu": "d09410040a13319dbcbfc7f959d2eef357ec6192",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSheetSupport.kt",
+          "blob_source": "0d0c4ffe868b6adb4f4f1936376fe977cb161f17",
+          "blob_recu": "0d0c4ffe868b6adb4f4f1936376fe977cb161f17",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
+          "blob_source": "149c529b233a9c0ce473813837a00471fffebc8e",
+          "blob_recu": "149c529b233a9c0ce473813837a00471fffebc8e",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "pullup",
+      "sha_source": "7bdf63735a20fc6a406766b03f0d8549d5effe4e",
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+          "blob_source": "8d28d7893efe7336871601a321ebbb5c2b0c921b",
+          "blob_recu": "8d28d7893efe7336871601a321ebbb5c2b0c921b",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt",
+          "blob_source": "307f09cb0331e112658dddb651a342631f72f6d3",
+          "blob_recu": "307f09cb0331e112658dddb651a342631f72f6d3",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "sante",
+      "sha_source": "3e701cc75116fc841e4e5fb6abc93ec0b74e0bf7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
+          "blob_source": "bb2bb1a0afbd59c9706322ea874500ac57e1d2b8",
+          "blob_recu": "bb2bb1a0afbd59c9706322ea874500ac57e1d2b8",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+          "blob_source": "664ae8cfdf05335fc777c559d2c0f8000f9daa9e",
+          "blob_recu": "664ae8cfdf05335fc777c559d2c0f8000f9daa9e",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt",
+          "blob_source": "ac8a1f2d9581b0b10803487ad81a2e73223456b3",
+          "blob_recu": "ac8a1f2d9581b0b10803487ad81a2e73223456b3",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungDataImport.kt",
+          "blob_source": "bac4a14e9ad08a5fb7f97acbc1985062135deef7",
+          "blob_recu": "bac4a14e9ad08a5fb7f97acbc1985062135deef7",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
+          "blob_source": "b5305be603bb78b1a30768dd5e280c68e7cc96ee",
+          "blob_recu": "b5305be603bb78b1a30768dd5e280c68e7cc96ee",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
+          "blob_source": "8aa6b52555a0eb3c357f582e12cc108f7626b81c",
+          "blob_recu": "8aa6b52555a0eb3c357f582e12cc108f7626b81c",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+          "blob_source": "06988bad97eda2e0724fb5ce765b3dbbf2ae9af2",
+          "blob_recu": "06988bad97eda2e0724fb5ce765b3dbbf2ae9af2",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt",
+          "blob_source": "8c506325c9f579f0ff6b7f1a8c9b28377acf5d02",
+          "blob_recu": "8c506325c9f579f0ff6b7f1a8c9b28377acf5d02",
+          "adaptation": null
+        },
+        {
+          "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+          "blob_source": "5f86961d839708fd033b7b939c3d6b010727e217",
+          "blob_recu": "5f86961d839708fd033b7b939c3d6b010727e217",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/HEALTH-BACKFILL-V2-CODEX-20261019.md",
+          "blob_source": "a02384fbb21c84fa9dcff5ef310a569e2867b5ba",
+          "blob_recu": "a02384fbb21c84fa9dcff5ef310a569e2867b5ba",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/APRES-COMPILATION.txt",
+          "blob_source": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "blob_recu": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/APRES.txt",
+          "blob_source": "7ab089c31a9d093e0da3c1747ec57fc0e0d56dd8",
+          "blob_recu": "7ab089c31a9d093e0da3c1747ec57fc0e0d56dd8",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/AVANT-COMPILATION.txt",
+          "blob_source": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "blob_recu": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/AVANT.txt",
+          "blob_source": "6cdc4069baa3e73e0d4ffc5099dc06870ba78b7f",
+          "blob_recu": "6cdc4069baa3e73e0d4ffc5099dc06870ba78b7f",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/CHECKPOINT.md",
+          "blob_source": "b817c625924f17671fb61976682c2f7894e0b689",
+          "blob_recu": "b817c625924f17671fb61976682c2f7894e0b689",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/COMMANDES.txt",
+          "blob_source": "ee0b19cc0a68c874687897330e5cfd600d4f7bd5",
+          "blob_recu": "ee0b19cc0a68c874687897330e5cfd600d4f7bd5",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/health-backfill-v2-20261019/SYNTAXE.txt",
+          "blob_source": "eaa4e487d9bcff85b18f05e80fa1784fcc397ec0",
+          "blob_recu": "eaa4e487d9bcff85b18f05e80fa1784fcc397ec0",
+          "adaptation": null
+        },
+        {
+          "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthRecentRead.kt",
+          "blob_source": "87e32b9bf4b12db3ed2990066297db85b5a32f8d",
+          "blob_recu": "87e32b9bf4b12db3ed2990066297db85b5a32f8d",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/BackfillLedger.kt",
+          "blob_source": "759863ed0f067132445a92b6769f1c24848519f5",
+          "blob_recu": "759863ed0f067132445a92b6769f1c24848519f5",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
+          "blob_source": "badf36f7c12878215bd9d90abd2441a17958dce9",
+          "blob_recu": "badf36f7c12878215bd9d90abd2441a17958dce9",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerChecks.kt",
+          "blob_source": "5d6d13313c0a78a1f6eac61207dac77c60824633",
+          "blob_recu": "5d6d13313c0a78a1f6eac61207dac77c60824633",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt",
+          "blob_source": "0d9d49000e624e50bd708d5c8d17c83361b6181a",
+          "blob_recu": "0d9d49000e624e50bd708d5c8d17c83361b6181a",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
+          "blob_source": "ae4ab707f86940ebd0d5e03bef834bbb1730237c",
+          "blob_recu": "ae4ab707f86940ebd0d5e03bef834bbb1730237c",
+          "adaptation": null
+        },
+        {
+          "path": "tools/health-backfill-v2/AfterChecks.kt",
+          "blob_source": "6588df1b3c24d6bcfd6076026a8191a504935329",
+          "blob_recu": "6588df1b3c24d6bcfd6076026a8191a504935329",
+          "adaptation": null
+        },
+        {
+          "path": "tools/health-backfill-v2/Assertions.kt",
+          "blob_source": "11e48237ca24076b5031d96a6a5a66de10e4d0d4",
+          "blob_recu": "11e48237ca24076b5031d96a6a5a66de10e4d0d4",
+          "adaptation": null
+        },
+        {
+          "path": "tools/health-backfill-v2/BeforeChecks.kt",
+          "blob_source": "78b34d8658d51b5ab90efef052d5bc199b02f15c",
+          "blob_recu": "78b34d8658d51b5ab90efef052d5bc199b02f15c",
+          "adaptation": null
+        },
+        {
+          "path": "tools/health-backfill-v2/ParseKotlin.java",
+          "blob_source": "2452a84ff5413a3f694adedf5fa245d91e3a94f5",
+          "blob_recu": "2452a84ff5413a3f694adedf5fa245d91e3a94f5",
+          "adaptation": null
+        },
+        {
+          "path": "tools/health-backfill-v2/verify-core.py",
+          "blob_source": "fff9a380cca51cb9d72af690c95b069bf184b5bc",
+          "blob_recu": "fff9a380cca51cb9d72af690c95b069bf184b5bc",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "outdoor",
+      "sha_source": "5924b2541b691af942d1c4eb76c04df6a5c5c48c",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantContextPicker.kt",
+          "blob_source": "5e97340855de44c8e5e3f56dc3569eafc096e64b",
+          "blob_recu": "5520ac302b1610129aa4f09f24987a53df44438e",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt",
+          "blob_source": "e7a33acde9e40fd54d58e99fcc2677220f529003",
+          "blob_recu": "e7a33acde9e40fd54d58e99fcc2677220f529003",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt",
+          "blob_source": "123827be054d908a772426670995075a4bc9533c",
+          "blob_recu": "123827be054d908a772426670995075a4bc9533c",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/GlobalSearchHost.kt",
+          "blob_source": "063fc0c4584b8fafeab08f19c3d7cda412bc547a",
+          "blob_recu": "752bb300b8c66f8d3d16ce78c554ab2c82c4bc0c",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPresentation.kt",
+          "blob_source": "10a94f0f3bd2760a3bff9ea445b3c3bde80f7c1f",
+          "blob_recu": "3d8b9330714d9b4d1f24bd08b3e4679915e74321",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+          "blob_source": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
+          "blob_recu": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+          "blob_source": "de55c23388caace8fd7e3bdf7f46845642560253",
+          "blob_recu": "de55c23388caace8fd7e3bdf7f46845642560253",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
+          "blob_source": "cc28d66fc7a4e98860117fe9f227ab46ed945f0a",
+          "blob_recu": "c67d62547b00e99cc28fa3e929f43e3c585df1e7",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt",
+          "blob_source": "ace75ca29c930ba42073d3f5e1b8e1a119ae4175",
+          "blob_recu": "ace75ca29c930ba42073d3f5e1b8e1a119ae4175",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+          "blob_source": "0732837d346cd2303574957188922096a2b4a207",
+          "blob_recu": "f768f261ac08c9f1138caa3c8e9f602fed4a1430",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SignatureV2.kt",
+          "blob_source": "831c4aaa6c0e40bb19760a41da503698eb56c4dd",
+          "blob_recu": "831c4aaa6c0e40bb19760a41da503698eb56c4dd",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+          "blob_source": "211aa5f5e92f27abfd82bbaca66e10971cf7bd0f",
+          "blob_recu": "471d782a49ee1ea83bafde087238e81ff5e9c516",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
+          "blob_source": "4f25dd2b2558b3f270d7c128848b319d52ec71a6",
+          "blob_recu": "4f25dd2b2558b3f270d7c128848b319d52ec71a6",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt",
+          "blob_source": "c555f1ee43765b5bd2742d110e48f3e4d103d02d",
+          "blob_recu": "c555f1ee43765b5bd2742d110e48f3e4d103d02d",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/OUTDOOR-FUSEAU-CODEX-20261019.md",
+          "blob_source": "6c85f0549ae0f9dd05066e742906f894ea4c53ef",
+          "blob_recu": "6c85f0549ae0f9dd05066e742906f894ea4c53ef",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/outdoor-timezone-20261019/CHECKPOINT.md",
+          "blob_source": "dd211e4e11571fda29bafe539b756b86bff03b44",
+          "blob_recu": "dd211e4e11571fda29bafe539b756b86bff03b44",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/outdoor-timezone-20261019/COMPILATION.txt",
+          "blob_source": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "blob_recu": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/outdoor-timezone-20261019/RESULTATS.txt",
+          "blob_source": "c066f22f2e4046b32f32306b18db05c53e753941",
+          "blob_recu": "c066f22f2e4046b32f32306b18db05c53e753941",
+          "adaptation": null
+        },
+        {
+          "path": "docs/evidence/codex/outdoor-timezone-20261019/SYNTAXE.txt",
+          "blob_source": "a5de4b42091556876f54bc2676ccbd773733d8e8",
+          "blob_recu": "a5de4b42091556876f54bc2676ccbd773733d8e8",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/ActivityCivilTime.kt",
+          "blob_source": "69a7c4b5d8341ec36fac9f2845224ed55dce5a25",
+          "blob_recu": "69a7c4b5d8341ec36fac9f2845224ed55dce5a25",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/ActivityFusion.kt",
+          "blob_source": "5fa23fa748d6c83fde7da38875f9203b65fda10a",
+          "blob_recu": "5fa23fa748d6c83fde7da38875f9203b65fda10a",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt",
+          "blob_source": "7f92362ea522525ded144d3c02c9d350b51da5a6",
+          "blob_recu": "7f92362ea522525ded144d3c02c9d350b51da5a6",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/OutdoorSourceIdentity.kt",
+          "blob_source": "e961be5397080bf50a5b806635cfcc474b947f6d",
+          "blob_recu": "e961be5397080bf50a5b806635cfcc474b947f6d",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutingStore.kt",
+          "blob_source": "93d241cde32f14db55eae108f425b67bef9ed12b",
+          "blob_recu": "93d241cde32f14db55eae108f425b67bef9ed12b",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/ActivityCivilTimeChecks.kt",
+          "blob_source": "9947e3c24f6ab8a8c83759ae0c2c50e6cc468b6a",
+          "blob_recu": "9947e3c24f6ab8a8c83759ae0c2c50e6cc468b6a",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/ActivityCivilTimeTest.kt",
+          "blob_source": "9af923a5668f60d84c02ce94e7d295aabadee6e9",
+          "blob_recu": "9af923a5668f60d84c02ce94e7d295aabadee6e9",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt",
+          "blob_source": "c5dc295f7f1bda5d825468f695311f02ee6de261",
+          "blob_recu": "c5dc295f7f1bda5d825468f695311f02ee6de261",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/resources/outdoor-timezone/legacy-fingerprint.json",
+          "blob_source": "97077dfd613c81ac825a15499f5ff3c3e76835a4",
+          "blob_recu": "97077dfd613c81ac825a15499f5ff3c3e76835a4",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressRhythm.kt",
+          "blob_source": "55f71a0668fc3aa31d503810e3ec23a64d62b5b1",
+          "blob_recu": "9f4ff31b9c9b268c20beb97d52328fc04ace25f0",
+          "adaptation": "SportNames, checkpoint 05"
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt",
+          "blob_source": "1ed9120a7e531de4171b5ddf945f76bc8414885a",
+          "blob_recu": "1ed9120a7e531de4171b5ddf945f76bc8414885a",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/OutdoorCivilPresentationTest.kt",
+          "blob_source": "7223368db8d3b26c2ea9dedc28570715e24e5b2c",
+          "blob_recu": "7223368db8d3b26c2ea9dedc28570715e24e5b2c",
+          "adaptation": null
+        },
+        {
+          "path": "tools/outdoor-timezone/ParseKotlin.java",
+          "blob_source": "2452a84ff5413a3f694adedf5fa245d91e3a94f5",
+          "blob_recu": "2452a84ff5413a3f694adedf5fa245d91e3a94f5",
+          "adaptation": null
+        },
+        {
+          "path": "tools/outdoor-timezone/PortableChecks.kt",
+          "blob_source": "3552edf83d7fe48bf37caff6d3fcebc9a060782d",
+          "blob_recu": "3552edf83d7fe48bf37caff6d3fcebc9a060782d",
+          "adaptation": null
+        },
+        {
+          "path": "tools/outdoor-timezone/verify.py",
+          "blob_source": "b32e0fca1a2f10ca0c10e87c7e7672dee588889a",
+          "blob_recu": "b32e0fca1a2f10ca0c10e87c7e7672dee588889a",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "SportNames Claude",
+      "sha_source": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "fichiers": [
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/journal/SportNames.kt",
+          "blob_source": "9099d094d76aac6364644cc582fd28d5bc0348c2",
+          "blob_recu": "9099d094d76aac6364644cc582fd28d5bc0348c2",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt",
+          "blob_source": "09e0efa45055f21b37cf8f46f4636684c4225bb5",
+          "blob_recu": "09e0efa45055f21b37cf8f46f4636684c4225bb5",
+          "adaptation": null
+        }
+      ]
+    }
+  ],
+  "premiere_evaluation_preservee": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
+      "blob": "016a6cfb05d845853ae210cb15b6bb98ab825d7b"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupAssessment.kt",
+      "blob": "da26b1fbd5268e8629553bf15323e14ef37aa35c"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupFeedback.kt",
+      "blob": "efce00961672b59914a4908be25e1e586300794b"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "blob": "5c0320ec3e20550a2462aa5cc918bfbddd776a96"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "blob": "f7d20166059a9baf27e40953af353096b729f356"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",
+      "blob": "acd96399e4c0ba0656cd1544af4c18392e198ddf"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt",
+      "blob": "4a2b242518c76f83292e8a59a447c4420c7e8236"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt",
+      "blob": "0244e95f91d63b2f2ffa7f2d840f75852a72eaca"
+    },
+    {
+      "path": "content/src/main/resources/base-fr.json",
+      "blob": "3d96776d153b5d1c3a9188c8fe59805a9be29498"
+    },
+    {
+      "path": "content/src/main/resources/base-fr.sha256",
+      "blob": "95e7cbd4f376ea86147b8e75d80c627e9bcc68a2"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/FirstAssessment.kt",
+      "blob": "1f2d34b77d39daee539beddfa40d9aae36158f9b"
+    }
+  ]
+}

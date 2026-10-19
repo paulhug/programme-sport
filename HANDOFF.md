@@ -1,3 +1,15 @@
+# Convergence bêta Codex — 19 octobre 2026
+
+Branche indépendante `codex/beta-convergence-20261019`, PR [#112](https://github.com/paulhug/programme-sport/pull/112), sans fusion. Code commun au checkpoint **74c4b8c75af20abcf0ee789b57ed03e2f4d8bb47** : #107 sur #106 + correctifs Oki #110/#111 + Santé #108 + fuseaux #109 + SportNames Claude. Le HEAD courant et le SHA exact de livraison sont indiqués dans la PR.
+
+Reprise : [checkpoint et limites](docs/evidence/codex/beta-convergence-20261019/CHECKPOINT.md), [72 décisions CV](docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.md), [file des ports](docs/contracts/CONVERGENCE-BETA-RECEPTIONS-20261019.md), [réception ciblée Oki](docs/evidence/codex/beta-convergence-20261019/RECEPTION-CIBLEE.md). Qualification Gradle Android du nouvel arbre ouverte ; essai hors ligne arrêté avant compilation par l'environnement (adresse locale indisponible). Les succès des donneurs Oki restent attachés à leurs SHA. Les bancs autonomes ne sont ni JUnit/Robolectric ni une recette Galaxy.
+
+Périmètre prévu intégral conservé. Recevoir les ports Planning/Grokmistral/Grok dès SHA/contrat/preuve, sans développer leurs mêmes raccords. Claude dirige Experience, illustrations gelées. Aucune APK utilisateur, signature, permission, dépendance, CI, Release ou fusion Samsung/main. Les branches sources restent intactes.
+
+---
+
+État Work antérieur conservé ci-dessous comme contexte du socle, sans modification de sa branche :
+
 # Work — état courant du 18 octobre 2026 : cartographie longue et Après la sortie
 
 Branche `work/substantial-convergence-20261017`, PR [#95](https://github.com/paulhug/programme-sport/pull/95).

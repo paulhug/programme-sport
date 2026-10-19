@@ -1,0 +1,1686 @@
+{
+  "source_decisions": "docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md",
+  "statut": "checkpoint de réception, pas verdict de bêta",
+  "sha_code": "74c4b8c75af20abcf0ee789b57ed03e2f4d8bb47",
+  "decisions": [
+    {
+      "id": "CV-SEANCE-1",
+      "priorite": "P1",
+      "fonctionnalite": "Le titre d'une étape dit « facile » au moment de l'effort le plus dur",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "OnDemandWords réconcilié annoncé par Claude mais pas livré (§5) ; titres au journal à raccorder.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-2",
+      "priorite": "P1",
+      "fonctionnalite": "Les avis du moteur s'affichent deux fois, avec des mots internes",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "OnDemandWords et causes typées canoniques en attente ; ne pas reconnaître de nouvelles phrases arbitrairement.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-3",
+      "priorite": "P1",
+      "fonctionnalite": "Un refus connu mène à une action (ENGINES §1 et §2.5 : décidé, non appliqué)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Scène de refus avec actions attendue de Claude et port canonique Grokmistral ; garde moteur conservée.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-4",
+      "priorite": "P1",
+      "fonctionnalite": "La piscine surveillée n'est jamais demandée ; le vélo dehors est refusé sans explication",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "SessionSwitch et confirmations ponctuelles piscine/vélo à recevoir ; ne pas enregistrer de consentement implicite.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+        "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-5",
+      "priorite": "P1",
+      "fonctionnalite": "Marche chargée : « poids du corps », puis une saisie qui n'existe pas",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Contrôler la convention du sac/poids du corps dans tout le parcours ; port de prescriptions Claude à recevoir.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-6",
+      "priorite": "P1",
+      "fonctionnalite": "« Annuler sans enregistrer », puis la séance apparaît dans l'historique",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Scène Claude réconciliée et distinction abandon/annulation à recevoir ; aucune suppression de réalisé.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-7",
+      "priorite": "P2",
+      "fonctionnalite": "Une seule interface : SessionSwitch2027, étendue (décidé, non appliqué)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "SessionSwitch2027 étendue non livrée selon §5 ; contrôleur et revalidation existants à conserver.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-8",
+      "priorite": "P2",
+      "fonctionnalite": "La proposition a son propre aperçu, sa propre durée et ses propres mots",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Aperçu unifié et charge à choisir sur place attendus ; aucune charge à inventer.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt"
+      ],
+      "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-9",
+      "priorite": "P2",
+      "fonctionnalite": "Pendant une séance ouverte, le bouton propose d'en démarrer une autre",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Entrée de reprise pendant séance ouverte à vérifier/corriger ; le refus métier reste actif.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-10",
+      "priorite": "P2",
+      "fonctionnalite": "Trois boutons, deux feuilles et un même titre",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Libellés et scène Today/Training réconciliés annoncés mais pas encore livrés.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-11",
+      "priorite": "P2",
+      "fonctionnalite": "Assistant : une boucle sur un refus, une arrivée dans Coach, « tu » et « vous » mêlés",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Actions par cas et retour conversation à raccorder après réception du contrat canonique et des mots Claude.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SEANCE-12",
+      "priorite": "P2",
+      "fonctionnalite": "Erreurs techniques ou trompeuses au départ",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Erreurs de calcul/données changées/service à harmoniser ; ne pas masquer un départ non engagé.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandJournalStartTest.kt"
+      ]
+    },
+    {
+      "id": "CV-TESTS-1",
+      "priorite": "P1",
+      "fonctionnalite": "Programmes → « Passer le test » mène à une impasse (WF-02 corrigé à moitié)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Première prise de repères proposée depuis Programmes ; réception Android du SHA commun requise.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupAssessment.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-TESTS-2",
+      "priorite": "P1",
+      "fonctionnalite": "La consigne exige des centimètres (WF-01, toujours présent)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Largeur facultative, contrôlée seulement si saisie ; préserver la technique déclarée.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupAssessment.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-TESTS-3",
+      "priorite": "P1",
+      "fonctionnalite": "Rien ne dit si la prise de repères ouvre le test",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Bilan sur référence et faits réels ; refus et motif doivent rester testés.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupFeedback.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-TESTS-4",
+      "priorite": "P1",
+      "fonctionnalite": "Une exécution « non stricte » est écrite sans avoir été déclarée",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Aucun choix technique par défaut ; provenance et choix explicites à qualifier sur cet arbre.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupAssessment.kt",
+        "engine-core/src/main/kotlin/com/programmesport/FirstAssessment.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-TESTS-5",
+      "priorite": "P2",
+      "fonctionnalite": "La carte de première évaluation répète tout",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Carte conditionnée à l'absence de repère ; pas de parcours concurrent.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-TESTS-6",
+      "priorite": "P2",
+      "fonctionnalite": "Le retour ne ramène pas à Programmes",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Retour au test initial et à Programmes reçu ; publication durable attendue dans les tests Oki.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-TESTS-7",
+      "priorite": "P2",
+      "fonctionnalite": "Ni garde de non-régression, ni recette sur le chemin naturel",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Contre-épreuves naturelles présentes ; aucune recette Galaxy ni qualification du nouvel arbre.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupFeedback.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
+      ],
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+    },
+    {
+      "id": "CV-OUTDOOR-1",
+      "priorite": "P1",
+      "fonctionnalite": "Une seule entrée : « Commencer »",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Feuille Commencer la sortie et entrée unique attendues de Claude ; GPS unique conservé.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-2",
+      "priorite": "P1",
+      "fonctionnalite": "La page sortie ne dit pas qu'on enregistre et se vide à la fin",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Scène sortie complète réconciliée en attente ; préserver guidage et contrôles déjà reçus de #102.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-3",
+      "priorite": "P1",
+      "fonctionnalite": "Hors d'Outdoor, rien ne signale une sortie en cours, en pause ou interrompue",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Barre globale de reprise Outdoor à recevoir/raccorder et coût batterie à mesurer.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-4",
+      "priorite": "P1",
+      "fonctionnalite": "Côté Claude, une position sur le tracé passe pour une distance faite",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Correction Work déjà présente : projection géométrique distincte des mesures ; non-régression du SHA commun requise.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorOuting.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-5",
+      "priorite": "P1",
+      "fonctionnalite": "« Avant de partir » donne une heure limite sur une durée incertaine",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Passage des faits planReading et causes géographiques attendu du port Grok ; pas d'heure limite certaine sur durée incertaine.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorPreparation.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+      ],
+      "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-6",
+      "priorite": "P1",
+      "fonctionnalite": "Les faits du parcours effacent l'incertitude et parlent comme un laboratoire",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "RouteFigures livré chez Claude, absent ici ; recevoir après modèles/causes Grok #26.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
+        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-7",
+      "priorite": "P2",
+      "fonctionnalite": "Un lexique pour savoir ce qui est gardé",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Lexique Claude stabilisé à reporter sans modifier le stockage ni confondre tracé/trace.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-8",
+      "priorite": "P2",
+      "fonctionnalite": "Pause, reprise et interruption : messages exacts mais techniques",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Messages pause/reprise/interruption à harmoniser ; aucune reprise GPS automatique.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-9",
+      "priorite": "P2",
+      "fonctionnalite": "Notification d'écran verrouillé (D3 : décidé, non appliqué)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Notification et écran verrouillé à qualifier ; aucune permission supplémentaire prévue.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-10",
+      "priorite": "P2",
+      "fonctionnalite": "Autorisations refusées ou approximatives",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Refus et précision approximative déjà contrôlés ; mots/retour action CV à recevoir et vérifier.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationControls.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-11",
+      "priorite": "P1",
+      "fonctionnalite": "La trace mesurée n'est jamais dessinée ; « Consulter la trace source » ouvre une carte nue",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Rendu de la vraie trace source à vérifier/raccorder ; ne pas dessiner une géométrie inventée.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMapHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-12",
+      "priorite": "P2",
+      "fonctionnalite": "Export GPX vide possible ; un même nom pour tous les fichiers",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Export vide et nom de fichier à vérifier ; conservation des coupures déjà testable.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-13",
+      "priorite": "P2",
+      "fonctionnalite": "Le roadbook (G54, branche Grok) n'a aucune décision Experience",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Moteur roadbook #102 présent ; composants OutdoorStages Claude à recevoir avec preuves, pas de second moteur.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoadbookStore.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-14",
+      "priorite": "P1",
+      "fonctionnalite": "Une seule surface de guidage",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Guidage réel #102 présent ; surface Experience unique à réceptionner, canaux vocal/haptique et interruption à qualifier.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt"
+      ]
+    },
+    {
+      "id": "CV-OUTDOOR-15",
+      "priorite": "P2",
+      "fonctionnalite": "Zones hors ligne d'un long parcours : jargon, et « trace » pour le tracé",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Couverture hors ligne par sections préservée ; libellés/surfaces à harmoniser avec préparation Grok.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-1",
+      "priorite": "P1",
+      "fonctionnalite": "Supprimer une sortie jamais ajoutée efface tout, sans le dire",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Variantes de suppression selon association à reporter ; jamais définitivement sans décision WC-SEC-O2.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-2",
+      "priorite": "P1",
+      "fonctionnalite": "On confirme l'ajout sans voir ce qui sera écrit ; « Marche » devient « hike »",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Confirmation avec valeurs et rapprochement à compléter ; table de noms reçue au checkpoint 05.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-3",
+      "priorite": "P1",
+      "fonctionnalite": "L'heure d'une sortie est fausse : le fuseau est « UTC »",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Oracle/empreintes et 43 contre-épreuves autonomes passent ; sérialiseurs et restauration complète restent à qualifier.",
+      "fichiers": [
+        "engine-core/src/main/kotlin/com/programmesport/ActivityCivilTime.kt",
+        "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutingStore.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt"
+      ],
+      "contre_epreuves_locales": "43 Kotlin autonomes (outdoor/), restauration complète non exécutée"
+    },
+    {
+      "id": "CV-JOURNAL-4",
+      "priorite": "P1",
+      "fonctionnalite": "Ouvrir puis « Enregistrer » sans rien changer réécrit la provenance et, sur #99, efface la durée active",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Correction existante conservée ; aucun champ non modifié remplacé ; contrôle de note dans le banc autonome.",
+      "fichiers": [
+        "engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/ActivityFormCorrectionTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-5",
+      "priorite": "P1",
+      "fonctionnalite": "Deux fiches pour une même sortie ; « Voir l'activité » ouvre un formulaire de correction",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Fiche existante mais entrée Outdoor ouvre encore le formulaire ; scène canonique et redirection à recevoir/raccorder.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-6",
+      "priorite": "P2",
+      "fonctionnalite": "Une sortie non retenue : dire pourquoi, sans alerte permanente",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Causes typées/provenance de non-qualification et scène Claude en attente ; ne pas changer le libellé source utilisé par la garde.",
+      "fichiers": [
+        "domain-model/src/main/kotlin/com/programmesport/ActivityFacts.kt",
+        "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-7",
+      "priorite": "P2",
+      "fonctionnalite": "Trace absente : « supprimée » est faux sur un nouveau téléphone",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Distinguer trace absente et supprimée après restauration du seul journal ; aucun faux verdict de suppression.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-8",
+      "priorite": "P2",
+      "fonctionnalite": "Récapitulatif de fin : ordre, doublon, jargon",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Durées active/écoulée réelles préservées ; ordre et vocabulaire à réceptionner sans modifier la mesure.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPresentation.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-9",
+      "priorite": "P2",
+      "fonctionnalite": "L'historique des sorties ne permet pas de les distinguer",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Date/fuseau corrigés ; statut groupé d'association et navigation vers sortie à compléter.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-10",
+      "priorite": "P2",
+      "fonctionnalite": "Sauvegarde et restauration d'une trace : messages précis, chemin depuis le Profil",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Archives sécurisées présentes ; résultat typé et chemin Profil à compléter, réception complète de restauration encore ouverte.",
+      "fichiers": [
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceBackup.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-11",
+      "priorite": "P2",
+      "fonctionnalite": "« Check failed. » s'affiche à la confirmation",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Messages techniques bruts de confirmation à remplacer par causes sûres sans masquer un refus réel.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-12",
+      "priorite": "P2",
+      "fonctionnalite": "Le titre de la sortie devient « Votre note »",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Titre source encore stocké dans notes : présentation à distinguer sans réécrire les données historiques.",
+      "fichiers": [
+        "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
+      ]
+    },
+    {
+      "id": "CV-JOURNAL-13",
+      "priorite": "P2",
+      "fonctionnalite": "Une révision Santé retenue fait refuser toute l'importation",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Révision Santé retenue : réception ciblée du défaut puis transaction/déduplication à éprouver.",
+      "fichiers": [
+        "data-local/src/main/kotlin/com/programmesport/LocalStore.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-1",
+      "priorite": "P1",
+      "fonctionnalite": "Aujourd'hui n'est plus relu après la première ouverture ; une période en échec bloque tout",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Deux canaux raccordés ; 34 contre-épreuves autonomes passent, vrais SDK et SQLite à qualifier.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/BackfillLedger.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+        "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt"
+      ],
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+    },
+    {
+      "id": "CV-SANTE-2",
+      "priorite": "P1",
+      "fonctionnalite": "Une lecture manuelle complète n'est pas comptée",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Lecture manuelle longue confirmée seulement si complète et sélection identique ; qualification hôte requise.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/BackfillLedger.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+      ],
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+    },
+    {
+      "id": "CV-SANTE-3",
+      "priorite": "P1",
+      "fonctionnalite": "Après un mois sans ouvrir l'écran, le curseur oublie tout ce qui a été lu",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Union exacte des plages et relecture v1/v2 ; aucun trou déclaré lu ; qualification hôte requise.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/BackfillLedger.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt"
+      ],
+      "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+      ],
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+    },
+    {
+      "id": "CV-SANTE-4",
+      "priorite": "P1",
+      "fonctionnalite": "La page promet « jamais automatique », alors que deux canaux confirment seuls",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Scène Claude réconciliée non livrée ; préserver les consentements du registre v2 et corriger les promesses UX.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt"
+      ],
+      "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-5",
+      "priorite": "P1",
+      "fonctionnalite": "L'historique dit « aucune mesure » pour une période pas encore relue",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Couverture calculable par v2 ; scène historique et lien vers rattrapage attendus de Claude.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-6",
+      "priorite": "P1",
+      "fonctionnalite": "Neuf jours sans lecture s'affichent en vert ; « Santé non connectée » coiffe des données Samsung",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Fraîcheur/canal Samsung : faits disponibles mais scène réconciliée et raccord à vérifier.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt"
+      ],
+      "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-7",
+      "priorite": "P2",
+      "fonctionnalite": "Le rattrapage est un paragraphe technique, à la mauvaise place",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Registre v2 reçu ; composant HealthCatchUp2027 et scène réconciliée non livrés (§5).",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-8",
+      "priorite": "P2",
+      "fonctionnalite": "Plusieurs années demandent une quarantaine d'appuis",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Confirmation manuelle longue reçue ; bouton de scène et mesure par année à recevoir/qualifier.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+        "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-9",
+      "priorite": "P2",
+      "fonctionnalite": "La limite d'historique de Health Connect est dite, sans moyen de la lever",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Autorisation historique existante ; action dans scène rattrapage à recevoir, aucun consentement nouveau implicite.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-10",
+      "priorite": "P2",
+      "fonctionnalite": "Import partiel en attente : on ne sait pas qui doit agir",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Attentes et reprise v2 préservées ; scène explicite import partiel attendue.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthPendingImport.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
+      ]
+    },
+    {
+      "id": "CV-SANTE-11",
+      "priorite": "P2",
+      "fonctionnalite": "Une panne de lecture est présentée comme « l'archive a changé »",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "État Failed et différenciation refus/erreur de lecture attendus de Claude puis raccord hôte.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-1",
+      "priorite": "P1",
+      "fonctionnalite": "Les textes d'étape contredisent le matériel",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Textes d'étape et matériel à vérifier selon contenu admis ; aucune retouche graphique autorisée.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-2",
+      "priorite": "P2",
+      "fonctionnalite": "Un exercice sans démonstration garde un lecteur vide et trois phrases différentes",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Absence explicite du crawl et registre historique préservés ; phrase/lecteur vide à harmoniser avec Claude.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-3",
+      "priorite": "P2",
+      "fonctionnalite": "TalkBack lit quatre formes de vignette, dont une phrase longue avant le nom",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Sémantique TalkBack des vignettes à recevoir et éprouver ; pas de nouveau dessin.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-4",
+      "priorite": "P2",
+      "fonctionnalite": "Chargement et échec de la figure d'un guide (réponse à LCL23:17 et SPORT49B:26)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Lecture textuelle de secours préservée ; états de chargement/échec et mesure Galaxy encore ouverts.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-5",
+      "priorite": "P2",
+      "fonctionnalite": "Annotations illisibles en vue entière (WC-EXERCISE-C01)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Annotations grand format : raccord Claude et mesure physique nécessaires ; aucune admission nouvelle.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-6",
+      "priorite": "P2",
+      "fonctionnalite": "La page d'un guide montre deux fois les erreurs et les étapes",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Déduplication de la fiche attendue de Claude ; préserver texte et consignes.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/ExerciseSheets.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-7",
+      "priorite": "P2",
+      "fonctionnalite": "Le crawl est prescrit sans fiche essentielle (PEDAGOGY §2)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Fiche essentielle du crawl annoncée mais non livrée selon §5 ; absence d'image admise conservée.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/ExerciseSheets.kt",
+        "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-8",
+      "priorite": "P2",
+      "fonctionnalite": "« Le geste du jour » et « Prendre des repères » montrent un cadre vide",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Priorité des contenus et absence de cadre vide attendues de Claude ; aucun faux contenu pour combler.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayComposer.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/TodayModules2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/CalibrationScreen.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-GUIDES-9",
+      "priorite": "P2",
+      "fonctionnalite": "Les couleurs des muscles n'ont pas de légende (R22 décidé, non appliqué)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Légende R22 à réceptionner sur les figures existantes, sans retouche ni admission.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Pedagogy2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
+      ]
+    },
+    {
+      "id": "CV-COMMUN-1",
+      "priorite": "P2",
+      "fonctionnalite": "Les écritures réversibles n'ont pas d'« Annuler » (D6 : décidé, non appliqué)",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Reçus planning reçus ; Receipt2027 et annulations des autres actions à converger sans effacement d'historique.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/States2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-COMMUN-2",
+      "priorite": "P2",
+      "fonctionnalite": "Une seule grammaire pour supprimer",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Grammaire de suppression à harmoniser ; décision propriétaire WC-SEC-O2 encore ouverte, aucune suppression définitive prétendue.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt"
+      ]
+    },
+    {
+      "id": "CV-COMMUN-3",
+      "priorite": "P2",
+      "fonctionnalite": "« Le moteur » sert de sujet à des phrases d'interface",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "partiel",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Vocabulaire à recevoir avec OnDemandWords/SessionSwitch ; conserver une citation de refus inconnu au diagnostic prévu.",
+      "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt"
+      ],
+      "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+      ]
+    },
+    {
+      "id": "CV-COMMUN-4",
+      "priorite": "P1",
+      "fonctionnalite": "Une seule table des noms de sport",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "sans objet (présentation/contenu)",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Composant Claude reçu et vrais parcours raccordés ; deux méthodes autonomes et quatre contrôles purs passent ; Robolectric encore ouvert.",
+      "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/journal/SportNames.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPresentation.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressRhythm.kt"
+      ],
+      "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SportNamesConvergenceTest.kt"
+      ],
+      "contre_epreuves_locales": "2 méthodes Claude via adaptateur autonome + 4 contrôles purs, pas JUnit/Android"
+    },
+    {
+      "id": "CV-MOTEURS-1",
+      "priorite": "P2",
+      "fonctionnalite": "Ce que l'Experience a besoin de lire en données typées",
+      "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
+      "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
+      "port_android": "port-externe-attendu",
+      "moteur_android": "socle présent ; raccord CV incomplet",
+      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "compilation": "non vérifiée pour le HEAD commun",
+      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "pret_recette_physique": false,
+      "blocage_ou_prochaine_action": "Ports canoniques Grokmistral et causes géographiques Grok en cours ; ne pas recopier le laboratoire en concurrence.",
+      "fichiers": [
+        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
+        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
+      ],
+      "tests_de_reception": [
+        "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Contrôles d'assemblage vérifiables ; ni compilation ni tests fonctionnels Android."""
+import hashlib,json,re,subprocess
+from pathlib import Path
+r=Path(__file__).resolve().parents[2]
+def git(*args):return subprocess.check_output(['git',*args],cwd=r,text=True).strip()
+base='8eab4968ee14b1dfc4b4ce64618a8166c06fe003'
+code=git('rev-parse','HEAD')
+changed=git('diff','--name-only',base,code).splitlines()
+assert not git('ls-files','-u'),'Conflit non résolu'
+for p in changed:
+ assert not p.startswith(('.github/','anatomy-v2/','editorial-2027/','content/src/')),p
+ assert not p.endswith(('gradle.lockfile','build.gradle.kts','verification-metadata.xml','AndroidManifest.xml')),p
+for p in ['engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt','engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt','data-local/src/androidTest/kotlin/com/programmesport/NativeSportJournalTest.kt','content/src/main/resources/base-fr.json','content/src/main/resources/base-fr.sha256']:
+ assert git('rev-parse',base+':'+p)==git('hash-object',p),'Contrat protégé modifié : '+p
+pack=r/'content/src/main/resources/base-fr.json';expected=(r/'content/src/main/resources/base-fr.sha256').read_text().strip().split()[0]
+assert hashlib.sha256(pack.read_bytes()).hexdigest()==expected,'Empreinte du catalogue'
+manifest=json.loads((r/'docs/evidence/codex/beta-convergence-20261019/provenance.json').read_text())
+for source in manifest['receptions']:
+ for entry in source['fichiers']:
+  assert git('hash-object',entry['path'])==entry['blob_recu'],entry['path']
+for entry in manifest['premiere_evaluation_preservee']:
+ assert git('hash-object',entry['path'])==entry['blob'],entry['path']
+registry=json.loads((r/'docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.json').read_text())['decisions']
+ids=re.findall(r'^#### (CV-[A-Z]+-\d+) ·', (r/'docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md').read_text(),re.M)
+assert len(registry)==72 and len(set(ids))==72 and set(ids)=={x['id'] for x in registry}
+for x in registry:
+ assert not x['pret_recette_physique']
+ for f in x['fichiers']+x['tests_de_reception']:assert (r/f).is_file(),f
+# Contrôle limité : aucune annotation de désactivation ajoutée dans les tests du delta.
+diff=git('diff','--unified=0',base,code,'--','app-ui/src/test','engine-core/src/test','experience-2027/src/test')
+assert not any(re.search(r'@(Ignore|Disabled)\b',line) for line in diff.splitlines() if line.startswith('+') and not line.startswith('+++'))
+print('Assemblage : conflits absents ; catalogue et empreinte cohérents ; contrats protégés inchangés ; provenance des réceptions vérifiée ; 72 décisions et références présentes ; aucune annotation de désactivation ajoutée.')
+print('Périmètre : contrôles statiques Git/fichiers ; aucun build Gradle ni test Android/JUnit exécuté par ce script.')
