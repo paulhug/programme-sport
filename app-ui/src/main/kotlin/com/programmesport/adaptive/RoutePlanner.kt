@@ -57,6 +57,7 @@ internal fun RoutePlannerScreen(
     onConsultTrace: (String) -> Unit = {},
     /** Identifiant porté par la notification « Ouvrir ». N'ouvre pas le GPS. */
     openRecordingId: String? = null,
+    openRecordingRequest: Long = 0L,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -72,7 +73,7 @@ internal fun RoutePlannerScreen(
     val recordingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(recordingExperience, System.currentTimeMillis(), java.time.ZoneId.systemDefault())
 
     val recordingPosition by recordingRuntime.position.collectAsStateWithLifecycle()
-    LaunchedEffect(openRecordingId) {
+    LaunchedEffect(openRecordingId, openRecordingRequest) {
         val id = openRecordingId ?: return@LaunchedEffect
         val held = recordingRuntime.state.value
         if (held.metadata?.id == id && held.phase != OutdoorRecordingPhase.EMPTY) return@LaunchedEffect
@@ -112,6 +113,12 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(Unit) { offlineController.refresh() }
     LaunchedEffect(state.selected) { offlineController.select(state.selected) }
     val pageScroll = rememberScrollState()
+    LaunchedEffect(openRecordingId, openRecordingRequest) {
+        if (openRecordingId != null) {
+            plannerOpen = true; outdoorSheet = OutdoorSheet.FULL
+            pageScroll.scrollTo(0)
+        }
+    }
     // Ancres de défilement (Outdoor 2027) : la planification et les cartes hors ligne sont sous la carte et le parcours.
     var planY by remember { mutableIntStateOf(0) }
     var offlineY by remember { mutableIntStateOf(0) }
@@ -415,7 +422,7 @@ internal fun RoutePlannerScreen(
                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
                     frameMeasured = consultedTraceIdLocal != null,
                     optionsExtra = {
-                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
+                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { plannerOpen = true; outdoorSheet = OutdoorSheet.FULL; scope.launch { pageScroll.scrollTo(0) } }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
                             onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},

@@ -77,7 +77,11 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var autoEnabled by remember { mutableStateOf(false) }
     var autoAnchor by remember { mutableStateOf<String?>(null) }
     var catchUpHistoryPermission by remember { mutableStateOf<com.programmesport.experience.health.HistoryPermission2027?>(null) }
+    var catchUpChoice by remember { mutableStateOf<String?>(null) }
+    var catchUpCursor by remember { mutableStateOf<String?>(null) }
     var catchUpPlan by remember { mutableStateOf<com.programmesport.experience.health.BackfillPlan?>(null) }
+    val displayedCatchUpChoice = catchUpChoice
+    val displayedCatchUpCursor = catchUpCursor
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
     var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
@@ -141,6 +145,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         )
         backfillFailures=slice.plan.cursor.failures.filter { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= LocalDate.now(zone).minusDays(2) }
         catchUpPlan=slice.plan.copy(unreadableBefore = floor?.takeIf { !authorized })
+        catchUpChoice=encoded
+        catchUpCursor=withContext(Dispatchers.IO) { d.setting(com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT)) }
         backfillPhrase=slice.plan.phraseFr
         backfillFrom=slice.from?.toString()
         return slice
@@ -299,18 +305,28 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,plan,LocalDate.now(zone),zone,
                     failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,
                     pendingPartial=run?.partial == true, historyPermission=catchUpHistoryPermission))
-                HealthCatchUp2027(scene, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
+                HealthCatchUp2027(scene, enabled = !busy && pendingState?.item == null && pendingIssue == null, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
+                    val confirmedStore=requireNotNull(data)
+                    val ledgerKey=com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT)
+                    withContext(Dispatchers.IO) {
+                        check(confirmedStore.setting("hc_auto_choice") == displayedCatchUpChoice && confirmedStore.setting(ledgerKey) == displayedCatchUpCursor) {
+                            "Le rattrapage ou la sélection a changé. Relisez les sources avant de continuer."
+                        }
+                    }
                     when(wanted) {
                         com.programmesport.experience.health.CatchUpAction.READ_ALL_REMAINING -> {
                             val begin=plan.remainingFrom ?: return@action
                             val end=plan.remainingUntilInclusive ?: return@action
-                            val started=importer().begin(choice().copy(from=begin.toString(),until=end.plusDays(1).toString(),automatic=false));run=started;collect(started.id)
+                            val raw=withContext(Dispatchers.IO) { confirmedStore.setting("hc_auto_choice") } ?: return@action
+                            val selection=Json.decodeFromString(HealthConnectImportChoice.serializer(), raw)
+                            val started=importer().begin(selection.copy(from=begin.toString(),until=end.plusDays(1).toString(),automatic=false));run=started;collect(started.id)
                         }
                         com.programmesport.experience.health.CatchUpAction.ALLOW_HISTORY -> { permissions.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)) }
                         com.programmesport.experience.health.CatchUpAction.STOP_HERE -> { val store=requireNotNull(data);val raw=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
                         val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), raw)
                         val edge=plan.cursor.confirmedFrom ?: return@action
-                        withContext(Dispatchers.IO) { store.setting("hc_auto_choice",saved.copy(from=edge.toString()).json().toString()) };refresh() }
+                        store.changeCatchUpHorizon(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,
+                            requireNotNull(displayedCatchUpChoice), displayedCatchUpCursor, saved.copy(from=edge.toString()).json().toString());refresh() }
                         else -> launchAutomatic(true, historyOnly = wanted != com.programmesport.experience.health.CatchUpAction.READ_RECENT)
                     }
                 } })
@@ -327,7 +343,9 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                 val store=requireNotNull(data)
                 val encoded=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
                 val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
-                withContext(Dispatchers.IO) { store.setting("hc_auto_choice",saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString()) }
+                store.changeCatchUpHorizon(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,
+                    requireNotNull(displayedCatchUpChoice), displayedCatchUpCursor,
+                    saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString())
                 refresh()
             } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
         }

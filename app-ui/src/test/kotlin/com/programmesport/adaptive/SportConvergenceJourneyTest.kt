@@ -123,4 +123,32 @@ class SportConvergenceJourneyTest {
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })
     }
+    @Test fun actualPlanningShowsExaminedGoalsInEngineOrderAndOpensTheirTypedRefusals() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val now = java.time.Instant.parse("2026-10-20T07:00:00Z").toEpochMilli()
+        val goals = listOf(
+            Goal("z-run", "SYNTHETIC course", "run", "run_5k_seconds", 1500.0, "s", 1.5, now + 30 * 86_400_000L, GoalStatus.ACTIVE, now, now),
+            Goal("a-pull", "SYNTHETIC tractions", "pull", "pullup_max", 10.0, "reps", 0.5, now + 30 * 86_400_000L, GoalStatus.ACTIVE, now, now))
+        compose.repositoryFixture {
+            vm.repo.reset()
+            goals.forEach { vm.repo.put("goal", it.id, Codec.json.encodeToString(Goal.serializer(), it), now) }
+            vm.repo.replaceWeeklyBudgets(vm.repo.weeklyBudgetState(), (1..7).associateWith { 0 })
+        }
+        compose.activity.setContent { MaterialTheme { SportPlanningScreen(vm, {}, {}, nowMillis = { now }) } }
+        compose.awaitOrDump("bande réelle des objectifs") { compose.onAllNodesWithTag("planning-goal-a-pull").fetchSemanticsNodes().isNotEmpty() }
+        val before = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
+        val bound = SportPlanningBinding.input(vm.pack, before, now, before.input.settings.timeZoneId ?: "Europe/Paris")
+        assertEquals(listOf("a-pull", "z-run"), bound.second.examinedGoalIds)
+        assertEquals(bound.second.examinedGoalIds, bound.first.goals!!.map { it.id })
+        assertEquals(mapOf("z-run" to 1.5, "a-pull" to 0.5), before.input.goals.associate { it.id to it.priority })
+        compose.onNodeWithTag("planning-goal-a-pull").performScrollTo().performClick()
+        compose.awaitOrDump("refus typé dans la feuille") { compose.onAllNodesWithTag("planning-goal-sheet-why").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("planning-goal-sheet-unplaced").performScrollTo().performClick()
+        compose.awaitOrDump("section des refus réellement ouverte") { compose.onAllNodesWithTag("planning-unplaced-reason-0").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("planning-unplaced-reason-0").performScrollTo().assertIsDisplayed()
+        val after = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
+        assertEquals(before.entries, after.entries)
+        assertTrue(after.input.activities.isEmpty()); assertTrue(after.input.sessions.isEmpty())
+    }
+
 }

@@ -1,7 +1,10 @@
 package com.programmesport.adaptive
 
 import android.graphics.Bitmap
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -64,7 +67,12 @@ class PlanningGoalsTyped2027JourneyTest {
     }
 
     @Test fun eachGoalSaysWhatItGetsAndWhyNotAt200Percent() {
-        themed(2f) { Planning2027Prototype(demo.multiGoals, demo.ids()) }
+        themed(2f) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                PlanningGoals.band(demo.multiGoals)?.let { GoalsBand2027(it, {}, {}) }
+                Planning2027(PlanningAgenda.scene(demo.multiGoals), {}, {}, {}, {})
+            }
+        }
         compose.onNodeWithTag("planning-goal-detail-demo-10k", useUnmergedTree = true).performScrollTo().assertTextEquals("1 séance pour cet objectif")
         compose.onNodeWithTag("planning-goal-detail-demo-pull", useUnmergedTree = true)
             .assertTextEquals("Pas de séance pour cet objectif · 1 séance d'un autre objectif lui sert aussi")

@@ -61,4 +61,13 @@ class HealthCatchUp2027JourneyTest {
         compose.onNodeWithTag("catchup-allow-history").performClick()
         assertTrue(CatchUpAction.ALLOW_HISTORY in actions)
     }
+    @Test fun waitingForAnExistingImportDisablesCatchUpCommandsInsteadOfSilentlyIgnoringThem() {
+        val cursor = BackfillCursor(horizon = LocalDate.parse("2024-01-01"), historyAuthorized = true)
+        val scene = HealthSync.catchUp(CatchUpFacts(BackfillChannel.SAMSUNG_DIRECT, plan(cursor, "2024-01-01"), today, zone))
+        var calls = 0
+        compose.setContent { MaterialTheme { HealthCatchUp2027(scene, { calls++ }, enabled = false) } }
+        compose.onNodeWithTag("catchup-primary").assertIsNotEnabled().performTouchInput { click() }
+        assertEquals(0, calls)
+    }
+
 }

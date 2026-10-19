@@ -60,4 +60,22 @@ class HealthBackfillHostTest {
             assertTrue(fixture.data.runs().isEmpty())
         }
     }
+    @Test fun changingTheCatchUpHorizonRefusesAChangedChoiceOrCursorAtomically() = runBlocking {
+        HealthFactDatabase().use { fixture ->
+            val d = fixture.data
+            d.setting("auto_choice", "SYNTHETIC confirmed selection")
+            d.setting(HealthSync.backfillSetting(BackfillChannel.SAMSUNG_DIRECT), "SYNTHETIC displayed cursor")
+            d.changeCatchUpHorizon(BackfillChannel.SAMSUNG_DIRECT, "SYNTHETIC confirmed selection", "SYNTHETIC displayed cursor", "SYNTHETIC user shortened horizon")
+            assertEquals("SYNTHETIC user shortened horizon", d.setting("auto_choice"))
+            assertTrue(runCatching { d.changeCatchUpHorizon(BackfillChannel.SAMSUNG_DIRECT,
+                "SYNTHETIC confirmed selection", "SYNTHETIC displayed cursor", "MUST NOT WRITE") }.isFailure)
+            d.setting(HealthSync.backfillSetting(BackfillChannel.SAMSUNG_DIRECT), "SYNTHETIC newer cursor")
+            assertTrue(runCatching { d.changeCatchUpHorizon(BackfillChannel.SAMSUNG_DIRECT,
+                "SYNTHETIC user shortened horizon", "SYNTHETIC displayed cursor", "MUST NOT WRITE") }.isFailure)
+            assertEquals("SYNTHETIC user shortened horizon", d.setting("auto_choice"))
+            assertEquals("SYNTHETIC newer cursor", d.setting(HealthSync.backfillSetting(BackfillChannel.SAMSUNG_DIRECT)))
+            assertNull(d.setting("hc_auto_choice"))
+        }
+    }
+
 }

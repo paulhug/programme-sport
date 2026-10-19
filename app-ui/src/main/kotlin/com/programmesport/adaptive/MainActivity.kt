@@ -333,6 +333,14 @@ fun SportApp(
     var routeOpen by rememberSaveable { mutableStateOf(false) }
     var routeOutingVisible by remember { mutableStateOf(false) }
     val outingRuntime = (androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
+    LaunchedEffect(outingRuntime, state.loaded) {
+        if (state.loaded) try { outingRuntime.refresh() }
+        catch (c: kotlinx.coroutines.CancellationException) { throw c }
+        catch (t: Throwable) {
+            if (com.programmesport.ScreenFailures.fatal(t)) throw t
+            vm.message.value = "Lecture de la sortie conservée impossible ; aucun enregistrement n'a été relancé."
+        }
+    }
     val outingFacts = recordingInput(outingRuntime)
     val outingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(outingFacts, System.currentTimeMillis(), ZoneId.systemDefault())
 
@@ -343,10 +351,12 @@ fun SportApp(
     var measuredTraceId by rememberSaveable { mutableStateOf<String?>(null) }
     var measuredReturnActivityId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTraceActivity by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedOutingRequest by rememberSaveable { mutableLongStateOf(0L) }
     var openedOutingId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(state.loaded, openOutingRequest) {
         if (!state.loaded || openOutingRequest == 0L) return@LaunchedEffect
         openedOutingId = openOutingId
+        openedOutingRequest++
         if (!routeOpen) routeOriginTab = tab
         routeOpen = true
         tab = 3
@@ -691,6 +701,7 @@ fun SportApp(
             }
             outingBadge?.let { badge -> LiveOutingBar(badge, open = {
                 openedOutingId = outingRuntime.state.value.metadata?.id
+                openedOutingRequest++
                 if (!routeOpen) routeOriginTab = tab
                 routeOpen = true; tab = 3; modal = null; detailId = null
             }) }
@@ -738,7 +749,7 @@ fun SportApp(
                         onOpenActivity = {saved -> activity=saved;modal="activity"},
                         consultedTraceId = measuredTraceId,
                         onConsultTrace = { measuredTraceId = it },
-                        openRecordingId = openedOutingId,
+                        openRecordingId = openedOutingId, openRecordingRequest = openedOutingRequest,
                     )
                 }
             } else if (detailId != null) {

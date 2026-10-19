@@ -23,7 +23,7 @@ import com.programmesport.experience.health.HealthSync
  * confirmation existants (rien n'entre au journal sans eux).
  */
 @Composable
-internal fun HealthCatchUp2027(scene: CatchUpScene, onAction: (CatchUpAction) -> Unit, modifier: Modifier = Modifier) {
+internal fun HealthCatchUp2027(scene: CatchUpScene, onAction: (CatchUpAction) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val c = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = c.surfaceContainerLow, modifier = modifier.fillMaxWidth().testTag("catchup")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -36,19 +36,19 @@ internal fun HealthCatchUp2027(scene: CatchUpScene, onAction: (CatchUpAction) ->
             }
             scene.historyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("catchup-history")) }
             scene.historyActionFr?.let {
-                OutlinedButton({ onAction(CatchUpAction.ALLOW_HISTORY) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-allow-history")) { Text(it) }
+                OutlinedButton({ onAction(CatchUpAction.ALLOW_HISTORY) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-allow-history"), enabled = enabled) { Text(it) }
             }
             scene.noteFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("catchup-note")) }
             scene.primary?.let { a ->
-                Button({ onAction(a) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-primary")) { Text(scene.primaryFr ?: "") }
+                Button({ onAction(a) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-primary"), enabled = enabled) { Text(scene.primaryFr ?: "") }
                 scene.primaryNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
             }
             scene.readAllFr?.let {
-                OutlinedButton({ onAction(CatchUpAction.READ_ALL_REMAINING) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-read-all")) { Text(it) }
+                OutlinedButton({ onAction(CatchUpAction.READ_ALL_REMAINING) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-read-all"), enabled = enabled) { Text(it) }
                 Text(READ_ALL_NOTE_FR, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             scene.secondary?.let { a ->
-                TextButton({ onAction(a) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-secondary")) { Text(scene.secondaryFr ?: "") }
+                TextButton({ onAction(a) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-secondary"), enabled = enabled) { Text(scene.secondaryFr ?: "") }
             }
         }
     }

@@ -150,3 +150,16 @@ internal suspend fun HealthDataStore.backfillConsentCurrent(channel: BackfillCha
     val selected=(choice["from"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return@withContext false
     HealthRecentRead.sameSelection(envelope,request) && LocalDate.parse(selected)<=LocalDate.parse(from)
 }
+
+/** Changer un horizon exige les faits affichés encore courants ; aucune période n'est marquée lue. */
+internal suspend fun HealthDataStore.changeCatchUpHorizon(channel: BackfillChannel, expectedChoice: String,
+    expectedCursor: String?, updatedChoice: String): Unit = withContext(Dispatchers.IO) {
+    val choiceKey = when (channel) { BackfillChannel.SAMSUNG_DIRECT -> "auto_choice"; BackfillChannel.HEALTH_CONNECT -> "hc_auto_choice" }
+    updateSetting(choiceKey) { current ->
+        check(current == expectedChoice && setting(HealthSync.backfillSetting(channel)) == expectedCursor) {
+            "Le rattrapage ou la sélection a changé. Aucune modification enregistrée."
+        }
+        updatedChoice
+    }
+    Unit
+}
