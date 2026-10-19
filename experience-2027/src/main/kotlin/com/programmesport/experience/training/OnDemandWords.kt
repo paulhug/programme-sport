@@ -2,6 +2,7 @@ package com.programmesport.experience.training
 
 import com.programmesport.Block
 import com.programmesport.Step
+import com.programmesport.experience.engines.TrajectoryExplainer
 import com.programmesport.experience.journal.ActivityDurations
 import com.programmesport.experience.journal.SportNames
 import com.programmesport.number
@@ -188,6 +189,17 @@ data class RefusalScene2027(
     val predictable: Boolean,
 )
 
+/**
+ * À qui parlent les phrases : « vous » sur les écrans (« Changer ma séance », Aujourd'hui), « tu » dans l'Assistant
+ * (CV-SEANCE-11). Mêmes faits, mêmes règles, même ordre : seuls le pronom, le possessif et l'impératif changent.
+ */
+enum class Address2027 {
+    VOUS, TU;
+
+    /** La forme de [vous] ou de [tu] : chaque phrase est écrite une fois, ses deux formes côte à côte. */
+    fun pick(vous: String, tu: String): String = if (this == VOUS) vous else tu
+}
+
 /** Une ligne candidate d'« À savoir » : sa place, sa priorité sous la limite de trois, les avis du moteur qu'elle rend. */
 private class KnowLine(val text: String, val order: Int, val priority: Int, val kinds: Set<OnDemandNotice2027>)
 
@@ -356,31 +368,31 @@ object OnDemandWords {
     }
 
     /** Ligne 1 : d'où vient la durée de l'effort. « Démontré » n'y est jamais : c'est la dernière séance enregistrée. */
-    fun volumeFr(v: VolumeBasis2027, budgetMinutes: Int?, zone: ZoneId, now: Long): String {
+    fun volumeFr(v: VolumeBasis2027, budgetMinutes: Int?, zone: ZoneId, now: Long, address: Address2027 = Address2027.VOUS): String {
         val main = minutes(v.mainSeconds)
         val ref = v.referenceSeconds ?: return "$main : une durée prudente pour commencer, sans ${nounFr(v.sport)} enregistrée."
         // Le budget a raccourci l'effort : la durée choisie décide, pas l'historique.
         if (v.mainSeconds + 59 < (ref * v.factor).toLong())
-            return "$main : ce que laissent ${budgetMinutes?.let { "vos " + SessionSwitch.minutesFr(it) } ?: "la durée choisie"}, échauffement et retour au calme compris."
+            return "$main : ce que laissent ${budgetMinutes?.let { address.pick("vos ", "tes ") + SessionSwitch.minutesFr(it) } ?: "la durée choisie"}, échauffement et retour au calme compris."
         val noun = nounFr(v.sport) + if (v.continuous) " sans arrêt" else ""
         val facts = listOfNotNull(minutes(ref), v.referenceAt?.let { dayFr(it, zone, now) }).joinToString(", ")
-        return "$main : ${moreFr(v.factor)} votre dernière $noun ($facts)."
+        return "$main : ${moreFr(v.factor)} ${address.pick("votre", "ta")} dernière $noun ($facts)."
     }
 
     /** Ligne 2 : l'écart avec la durée choisie, seulement s'il existe. */
-    fun gapFr(requestedMinutes: Int?, estimatedMinutes: Int?): String? {
+    fun gapFr(requestedMinutes: Int?, estimatedMinutes: Int?, address: Address2027 = Address2027.VOUS): String? {
         val asked = requestedMinutes ?: return null
         val est = estimatedMinutes ?: return null
         return when {
-            est < asked -> "Plus courte que vos ${SessionSwitch.minutesFr(asked)} : la séance s'arrête à ce que votre historique justifie."
-            est > asked -> "Vous aviez ${SessionSwitch.minutesFr(asked)} : environ ${SessionSwitch.minutesFr(est - asked)} de plus."
+            est < asked -> "Plus courte que ${address.pick("vos", "tes")} ${SessionSwitch.minutesFr(asked)} : la séance s'arrête à ce que ${address.pick("votre", "ton")} historique justifie."
+            est > asked -> "${address.pick("Vous aviez", "Tu avais")} ${SessionSwitch.minutesFr(asked)} : environ ${SessionSwitch.minutesFr(est - asked)} de plus."
             else -> null
         }
     }
 
     /** Ligne 3 : la portée d'une confirmation, qui ne vaut que pour cette séance. */
-    fun scopeFr(confirmations: Set<OnDemandConfirmation2027>, equipmentFr: List<String>): String? {
-        val keep = "votre matériel enregistré ne change pas."
+    fun scopeFr(confirmations: Set<OnDemandConfirmation2027>, equipmentFr: List<String>, address: Address2027 = Address2027.VOUS): String? {
+        val keep = "${address.pick("votre", "ton")} matériel enregistré ne change pas."
         return when {
             OnDemandConfirmation2027.SUPERVISED_POOL in confirmations -> "Piscine surveillée confirmée pour cette séance seulement ; $keep"
             OnDemandConfirmation2027.INDOOR_BIKE in confirmations -> "$INDOOR_BIKE_FR confirmé pour cette séance seulement ; $keep"
@@ -395,32 +407,34 @@ object OnDemandWords {
         return if (n.length > 1 && n[1].isLowerCase()) n.replaceFirstChar { it.lowercase() } else n
     }
 
-    fun carriedFr(c: CarriedLoad2027): String = c.kg?.takeIf { it > 0 }
-        ?.let { "Sac : ${number(it)} kg, comme votre dernière marche chargée. Notez le poids réel à la fin." }
-        ?: "Poids du sac inconnu : commencez léger, au plus 20 % de votre poids, et notez le poids réel à la fin."
+    fun carriedFr(c: CarriedLoad2027, address: Address2027 = Address2027.VOUS): String = c.kg?.takeIf { it > 0 }
+        ?.let { "Sac : ${number(it)} kg, comme ${address.pick("votre", "ta")} dernière marche chargée. ${address.pick("Notez", "Note")} le poids réel à la fin." }
+        ?: "Poids du sac inconnu : ${address.pick("commencez", "commence")} léger, au plus 20 % de ${address.pick("votre", "ton")} poids, et ${address.pick("notez", "note")} le poids réel à la fin."
 
     fun replacedFr(plannedFr: String): String = "« ${plannedFr.trim()} » reste prévue : rien à rattraper."
 
     /** « Allures tirées de votre test Luc Léger du 3 oct. » : un seul point, même après « oct. ». */
-    fun paceTestFr(at: Long, zone: ZoneId, now: Long): String =
-        dayFr(at, zone, now).removePrefix("le ").let { "Allures tirées de votre test Luc Léger du $it" + if (it.endsWith(".")) "" else "." }
+    fun paceTestFr(at: Long, zone: ZoneId, now: Long, address: Address2027 = Address2027.VOUS): String =
+        dayFr(at, zone, now).removePrefix("le ").let { "Allures tirées de ${address.pick("votre", "ton")} test Luc Léger du $it" + if (it.endsWith(".")) "" else "." }
 
-    fun engineSaysFr(text: String): String = "Le moteur indique : « ${text.trim()} »"
+    /** La seule citation du moteur à l'écran (ENGINES §2.5, CV-COMMUN-3), écrite une fois : [TrajectoryExplainer.engineSaysFr]. */
+    fun engineSaysFr(text: String): String = TrajectoryExplainer.engineSaysFr(text)
 
     /**
      * « À savoir » : trois lignes au plus, dans l'ordre base, écart, portée ou sac, séance prévue. Au-delà de trois, la base
      * et les consignes de sécurité (sac, piscine) restent ; l'écart, puis le rappel de la séance prévue, s'effacent. Une phrase
      * du moteur rendue par une ligne n'est pas répétée ; une phrase non reconnue l'est une seule fois, en petit.
+     * [address] : « vous » sur les écrans, « tu » dans l'Assistant ; les lignes ne nomment jamais le moteur.
      */
-    fun lines(report: OnDemandReport2027, zone: ZoneId, now: Long, diagnostics: Boolean = false): OnDemandLines2027 {
+    fun lines(report: OnDemandReport2027, zone: ZoneId, now: Long, diagnostics: Boolean = false, address: Address2027 = Address2027.VOUS): OnDemandLines2027 {
         val candidates = listOfNotNull(
-            report.volume?.let { KnowLine(volumeFr(it, report.budgetMinutes, zone, now), 0, 0, setOf(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandNotice2027.VOLUME_FROM_LAST)) }
-                ?: report.paceTestAt?.let { KnowLine(paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
-            gapFr(report.request.minutes, report.estimatedMinutes)?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
-            scopeFr(report.confirmations, report.sessionEquipmentFr)?.let {
+            report.volume?.let { KnowLine(volumeFr(it, report.budgetMinutes, zone, now, address), 0, 0, setOf(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandNotice2027.VOLUME_FROM_LAST)) }
+                ?: report.paceTestAt?.let { KnowLine(paceTestFr(it, zone, now, address), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
+            gapFr(report.request.minutes, report.estimatedMinutes, address)?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
+            scopeFr(report.confirmations, report.sessionEquipmentFr, address)?.let {
                 KnowLine(it, 2, 1, setOf(OnDemandNotice2027.SESSION_EQUIPMENT) + if (OnDemandConfirmation2027.SUPERVISED_POOL in report.confirmations) setOf(OnDemandNotice2027.POOL_RULE) else emptySet<OnDemandNotice2027>())
             },
-            report.carried?.let { KnowLine(carriedFr(it), 2, 1, setOf(OnDemandNotice2027.CARRIED_KNOWN, OnDemandNotice2027.CARRIED_UNKNOWN)) },
+            report.carried?.let { KnowLine(carriedFr(it, address), 2, 1, setOf(OnDemandNotice2027.CARRIED_KNOWN, OnDemandNotice2027.CARRIED_UNKNOWN)) },
             report.replacedPlannedFr?.trim()?.takeIf { it.isNotEmpty() }?.let { KnowLine(replacedFr(it), 3, 3, emptySet()) },
         )
         val kept = candidates.sortedBy { it.priority }.take(MAX_LINES).sortedBy { it.order }
@@ -452,28 +466,28 @@ object OnDemandWords {
     }, minutes)
 
     /** La phrase et les actions d'un refus connu ; null : rien à dire de plus (rappel joint, ou cause inconnue). */
-    private fun said(r: Refusal2027, c: RefusalContext2027): Pair<String, List<RefusalAction2027>>? = when (r.cause) {
+    private fun said(r: Refusal2027, c: RefusalContext2027, a: Address2027): Pair<String, List<RefusalAction2027>>? = when (r.cause) {
         OnDemandRefusal2027.CLIMB_NOT_GUIDED ->
-            "L'application n'a pas encore de séances guidées d'escalade. Vous pouvez noter votre séance après l'avoir faite." to
+            "L'application n'a pas encore de séances guidées d'escalade. ${a.pick("Vous pouvez noter votre", "Tu peux noter ta")} séance après l'avoir faite." to
                 listOf(action(OnDemandAction2027.LOG_CLIMB))
         OnDemandRefusal2027.SWIM_INTERVALS -> SWIM_INTERVALS_FR to emptyList<RefusalAction2027>()
-        OnDemandRefusal2027.HYROX_NO_GOAL -> "Les séances HYROX suivent votre objectif HYROX." to listOf(action(OnDemandAction2027.CREATE_HYROX_GOAL))
-        OnDemandRefusal2027.HYROX_NO_EASY_PACE -> "Il manque votre allure facile actuelle." to listOf(action(OnDemandAction2027.SET_EASY_PACE))
+        OnDemandRefusal2027.HYROX_NO_GOAL -> "Les séances HYROX suivent ${a.pick("votre", "ton")} objectif HYROX." to listOf(action(OnDemandAction2027.CREATE_HYROX_GOAL))
+        OnDemandRefusal2027.HYROX_NO_EASY_PACE -> "Il manque ${a.pick("votre", "ton")} allure facile actuelle." to listOf(action(OnDemandAction2027.SET_EASY_PACE))
         OnDemandRefusal2027.RUN_TEST_MISSING ->
             ("Ces séances se calculent avec un test Luc Léger de moins de 28 jours." +
-                if (c.cooperInHistory) " Votre test Cooper reste dans votre historique, mais il ne sert pas encore à calculer des allures." else "") to
+                if (c.cooperInHistory) " ${a.pick("Votre", "Ton")} test Cooper reste dans ${a.pick("votre", "ton")} historique, mais il ne sert pas encore à calculer des allures." else "") to
                 listOf(action(OnDemandAction2027.TAKE_LUC_LEGER), action(OnDemandAction2027.SEE_EASY_RUN))
         OnDemandRefusal2027.LONG_RUN_BASE_MISSING ->
             ("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours." +
-                (c.longestConfirmedRunMinutes?.let { " Votre plus longue course confirmée : $it min." } ?: "")) to
+                (c.longestConfirmedRunMinutes?.let { " ${a.pick("Votre", "Ta")} plus longue course confirmée : $it min." } ?: "")) to
                 listOf(action(OnDemandAction2027.SEE_EASY_RUN))
         OnDemandRefusal2027.DURATION_TOO_SHORT -> r.neededMinutes?.let { m ->
             "Cette séance demande au moins ${SessionSwitch.minutesFr(m)}." to listOf(action(OnDemandAction2027.SEE_WITH_MINUTES, m))
         }
         OnDemandRefusal2027.SESSION_OPEN ->
-            "Une séance est déjà en cours. Terminez-la ou arrêtez-la avant d'en commencer une autre." to listOf(action(OnDemandAction2027.RESUME_SESSION))
+            "Une séance est déjà en cours. ${a.pick("Terminez-la ou arrêtez-la", "Termine-la ou arrête-la")} avant d'en commencer une autre." to listOf(action(OnDemandAction2027.RESUME_SESSION))
         OnDemandRefusal2027.RED_FLAG -> "Un signal d'alerte est actif : aucune proposition d'effort." to emptyList<RefusalAction2027>()
-        OnDemandRefusal2027.SPORT_PAUSED -> "Ce sport est en pause dans vos préférences." to listOf(action(OnDemandAction2027.OPEN_PREFERENCES))
+        OnDemandRefusal2027.SPORT_PAUSED -> "Ce sport est en pause dans ${a.pick("vos", "tes")} préférences." to listOf(action(OnDemandAction2027.OPEN_PREFERENCES))
         OnDemandRefusal2027.EASY_RUN_STILL_OFFERED, OnDemandRefusal2027.UNKNOWN -> null
     }
 
@@ -481,9 +495,11 @@ object OnDemandWords {
      * « Pas de séance guidée pour l'instant » : une phrase et une action par refus connu. Une cause inconnue dit « Aucune
      * séance compatible pour l'instant… », puis les mots du moteur en petit. Un signal d'alerte retire toute action, quelle
      * que soit l'autre attente (ENGINES §2.5) ; ses mots restent visibles, en petit (le conseil de consulter y figure).
+     * [address] : « vous » sur les écrans, « tu » dans l'Assistant ; les actions gardent leurs libellés.
      */
-    fun refusal(refusals: List<Refusal2027>, context: RefusalContext2027 = RefusalContext2027(), diagnostics: Boolean = false): RefusalScene2027 {
-        val read = refusals.map { it to said(it, context) }
+    fun refusal(refusals: List<Refusal2027>, context: RefusalContext2027 = RefusalContext2027(), diagnostics: Boolean = false,
+                address: Address2027 = Address2027.VOUS): RefusalScene2027 {
+        val read = refusals.map { it to said(it, context, address) }
         val known = read.mapNotNull { (r, s) -> s?.let { r to it } }.distinctBy { it.second.first }
         val redFlag = refusals.any { it.cause == OnDemandRefusal2027.RED_FLAG }
         // En petit : les phrases sans cause connue, et celles d'un signal d'alerte.

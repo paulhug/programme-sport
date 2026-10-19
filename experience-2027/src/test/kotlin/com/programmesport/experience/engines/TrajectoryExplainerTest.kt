@@ -55,8 +55,9 @@ class TrajectoryExplainerTest {
         assertTrue(s.sessions.flatMap { it.header.goalsFr }.toString(), s.sessions.flatMap { it.header.goalsFr }.any { it == "Pour « 5 km » · échéance dans 9 jours · phase spécifique" })
         // Journal vide : la reprise dit qu'il n'y a pas encore de repère, sans inventer de dose antérieure.
         assertTrue(s.recoveryFr.toString(), s.recoveryFr.any { it.startsWith("5 km : pas encore de repère") })
-        // Les signalements encore en texte restent les mots du moteur ; les écartés ne sont jamais montrés.
-        assertEquals(t.notices, s.engineNotesFr)
+        // Les signalements encore en texte restent les mots du moteur, dans la seule citation admise (ENGINES §2.5,
+        // CV-COMMUN-3) ; les écartés ne sont jamais montrés.
+        assertEquals(t.notices.map { it.trim() }.filter { it.isNotEmpty() }.distinct().map { "Le moteur indique : « $it »" }, s.engineNotesFr)
         assertEquals(t.excluded.size, d.excludedCount)
         // Une donnée plus récente que la trajectoire : dit.
         assertEquals("Proposées avant vos dernières données : elles seront recalculées.", TrajectoryExplainer.of(d, { it }, ::goalName, zone, "journal-b").staleFr)
@@ -94,8 +95,12 @@ class TrajectoryExplainerTest {
         assertEquals(SlotStability.READY, CoachDecisions.stability("Prête à vérifier")); assertNull(CoachDecisions.stability("Réservée"))
         assertEquals(RecoveryStage.UNKNOWN, CoachDecisions.stage("Étape nouvelle"))
         // Une étape de reprise inconnue garde les mots du moteur ; un signal d'alerte retire toute action d'effort.
-        assertEquals("Tractions : le moteur indique « Paliers propres à la préhension. »",
+        assertEquals("Tractions — Le moteur indique : « Paliers propres à la préhension. »",
             TrajectoryExplainer.recoveryFr(GoalRecoveryState("pull", RecoveryStage.UNKNOWN, engineText = "Paliers propres à la préhension."), ::goalName))
+        // Sans ses mots, l'acteur est le Coach (CV-COMMUN-3).
+        assertEquals("Tractions : étape de reprise non fournie par le Coach.",
+            TrajectoryExplainer.recoveryFr(GoalRecoveryState("pull", RecoveryStage.UNKNOWN), ::goalName))
+        assertEquals(listOf("Raison non fournie par le Coach."), TrajectoryExplainer.pending(GoalPending("pull", listOf(Blocker(BlockerKind.UNKNOWN))), ::goalName).stepsFr)
         val alarm = TrajectoryExplainer.pending(GoalPending("run", listOf(Blocker(BlockerKind.PACE_MISSING), CoachDecisions.blocker("Un signal d’alerte actif interdit toute proposition d’effort."))), ::goalName)
         assertNull(alarm.action)
         assertEquals("Un signal d'alerte est actif : aucune proposition d'effort.", alarm.stepsFr[1])

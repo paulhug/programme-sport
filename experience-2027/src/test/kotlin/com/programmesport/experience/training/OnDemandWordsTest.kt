@@ -308,4 +308,50 @@ class OnDemandWordsTest {
         assertTrue(OnDemandWords.refusal(listOf(OnDemandPhrases.refusal(anatomy)), diagnostics = true).diagnosticFr.contains(anatomy))
         assertTrue(unknown.diagnosticFr.isEmpty())
     }
+
+    private val vousWord = Regex("\\b([Vv]ous|[Vv]otre|[Vv]os)\\b")
+
+    /** CV-SEANCE-11 : l'Assistant dit les mêmes faits au tutoiement ; mêmes règles, seuls les mots changent. */
+    @Test fun theAssistantSaysTheSameFactsWithTu() {
+        val tu = Address2027.TU
+        val walk = VolumeBasis2027("walk", 50 * 60L, 40 * 60L, at(10, 12))
+        assertEquals("50 min : un quart de plus que ta dernière marche (40 min, le 12 oct.).", OnDemandWords.volumeFr(walk, 60, zone, now, tu))
+        assertEquals("30 min : ce que laissent tes 30 min, échauffement et retour au calme compris.",
+            OnDemandWords.volumeFr(VolumeBasis2027("walk", 30 * 60L, 40 * 60L, at(10, 12)), 30, zone, now, tu))
+        assertEquals("Plus courte que tes 45 min : la séance s'arrête à ce que ton historique justifie.", OnDemandWords.gapFr(45, 38, tu))
+        assertEquals("Tu avais 45 min : environ 3 min de plus.", OnDemandWords.gapFr(45, 48, tu))
+        assertEquals("Piscine surveillée confirmée pour cette séance seulement ; ton matériel enregistré ne change pas.",
+            OnDemandWords.scopeFr(setOf(OnDemandConfirmation2027.SUPERVISED_POOL), emptyList(), tu))
+        assertEquals("Poids du sac inconnu : commence léger, au plus 20 % de ton poids, et note le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(null), tu))
+        assertEquals("Sac : 8 kg, comme ta dernière marche chargée. Note le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(8.0), tu))
+        assertEquals("Allures tirées de ton test Luc Léger du 3 oct.", OnDemandWords.paceTestFr(at(10, 3), zone, now, tu))
+        // Les mêmes lignes, dans le même ordre, sous la même limite : seule la voix change.
+        val report = OnDemandReport2027(req(OnDemandKind2027.WALK, minutes = 45), 48, 45, walk, carried = CarriedLoad2027(null),
+            notices = listOf("Paragraphe inconnu du moteur."))
+        val vous = OnDemandWords.lines(report, zone, now)
+        val toi = OnDemandWords.lines(report, zone, now, address = tu)
+        assertEquals(vous.linesFr.size, toi.linesFr.size)
+        assertEquals(listOf("50 min : un quart de plus que ta dernière marche (40 min, le 12 oct.).", "Tu avais 45 min : environ 3 min de plus.",
+            "Poids du sac inconnu : commence léger, au plus 20 % de ton poids, et note le poids réel à la fin."), toi.linesFr)
+        assertEquals("les mots du moteur restent les siens", vous.engineFr, toi.engineFr)
+        toi.linesFr.forEach { line -> assertFalse(line, vousWord.containsMatchIn(line) || "moteur" in line) }
+
+        fun refusal(cause: OnDemandRefusal2027, c: RefusalContext2027 = RefusalContext2027(), address: Address2027 = tu) =
+            OnDemandWords.refusal(listOf(Refusal2027(cause, if (cause == OnDemandRefusal2027.DURATION_TOO_SHORT) 28 else null)), c, address = address)
+        assertEquals(listOf("L'application n'a pas encore de séances guidées d'escalade. Tu peux noter ta séance après l'avoir faite."), refusal(OnDemandRefusal2027.CLIMB_NOT_GUIDED).linesFr)
+        assertEquals(listOf("Les séances HYROX suivent ton objectif HYROX."), refusal(OnDemandRefusal2027.HYROX_NO_GOAL).linesFr)
+        assertEquals(listOf("Il manque ton allure facile actuelle."), refusal(OnDemandRefusal2027.HYROX_NO_EASY_PACE).linesFr)
+        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours. Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures."),
+            refusal(OnDemandRefusal2027.RUN_TEST_MISSING, RefusalContext2027(cooperInHistory = true)).linesFr)
+        assertEquals(listOf("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours. Ta plus longue course confirmée : 32 min."),
+            refusal(OnDemandRefusal2027.LONG_RUN_BASE_MISSING, RefusalContext2027(longestConfirmedRunMinutes = 32)).linesFr)
+        assertEquals(listOf("Une séance est déjà en cours. Termine-la ou arrête-la avant d'en commencer une autre."), refusal(OnDemandRefusal2027.SESSION_OPEN).linesFr)
+        assertEquals(listOf("Ce sport est en pause dans tes préférences."), refusal(OnDemandRefusal2027.SPORT_PAUSED).linesFr)
+        // Aucune phrase au tutoiement ne garde « vous » ; les actions sont celles de l'écran, mot pour mot.
+        OnDemandRefusal2027.entries.forEach { cause ->
+            val t = refusal(cause, RefusalContext2027(cooperInHistory = true, longestConfirmedRunMinutes = 32))
+            assertEquals(cause.name, refusal(cause, RefusalContext2027(cooperInHistory = true, longestConfirmedRunMinutes = 32), Address2027.VOUS).actions, t.actions)
+            t.linesFr.forEach { line -> assertFalse(line, vousWord.containsMatchIn(line)) }
+        }
+    }
 }
