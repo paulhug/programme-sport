@@ -1,5 +1,12 @@
 package com.programmesport
 
+import com.programmesport.StepPrescriptions.Effort
+import com.programmesport.StepPrescriptions.Intent
+import com.programmesport.StepPrescriptions.LoadBasis
+import com.programmesport.StepPrescriptions.PaceBasis
+import com.programmesport.StepPrescriptions.Role
+import com.programmesport.StepPrescriptions.WorkType
+
 /**
  * SÉANCES DE COURSE À LA DEMANDE, TYPES RÉELS (mission 48).
  *
@@ -62,6 +69,91 @@ object RunSessionsOnDemand {
     )
 
     /**
+     * CW-ENGINES-002 — le même rapport, avec ses causes typées (une raison par chaîne
+     * historique, même ordre) et l'intention du moteur pour chaque étape du plan.
+     */
+    data class Explained(
+        val report: Report,
+        val refusals: List<SportReasons.Reason>,
+        val notices: List<SportReasons.Reason>,
+        val intents: Map<String, StepPrescriptions.Intent>,
+    ) {
+        /** Prescription typée de chaque étape (vide sans plan). */
+        val prescriptions: List<StepPrescriptions.Prescription>
+            get() = report.plan?.let { StepPrescriptions.of(it, intents) }.orEmpty()
+    }
+
+    /**
+     * CW-ENGINES-002 (CV-MOTEURS-1 §7) — porte de la sortie longue, en données : la référence
+     * réellement retenue (identifiant, date, provenance, admissibilité, continuité démontrée ou
+     * non), sa durée admissible et le seuil. C'est EXACTEMENT la règle appliquée par [build].
+     */
+    data class LongRunGate(
+        val open: Boolean,
+        val reference: SportReasons.Reference?,
+        val admissibleSeconds: Long?,
+        val requiredSeconds: Long,
+    )
+
+    /** Dernière course ADMISSIBLE (verdict Sport 50) et sa durée admissible — la référence de volume. */
+    private fun lastAdmissibleRun(input: Input, now: Long): Pair<Activity, Long>? =
+        input.activities
+            .filter { it.at <= now && it.sport == "run" }
+            .mapNotNull { a -> ActiveDuration.admissibleSeconds(a)?.let { a to it } }
+            .maxByOrNull { it.first.at }
+
+    internal fun reference(activity: Activity): SportReasons.Reference {
+        val verdict = ActiveDuration.verdict(activity)
+        return SportReasons.Reference(
+            SportReasons.ReferenceKind.ACTIVITY, activity.id, activity.at,
+            activity.sources.firstOrNull()?.origin, verdict.admissibility, verdict.continuousEffortDemonstrated,
+        )
+    }
+
+    /**
+     * Dernier Luc Léger ou Cooper enregistré, quand [RunTrainingZones.applicable] n'en retient aucun.
+     * Null = aucun de ces protocoles : la référence est absente. Sinon elle est inutilisable
+     * (hors fenêtre, incomplète ou non standardisée). Aucune vitesse n'est inventée.
+     */
+    private fun relatedButNotApplicable(pack: Pack, tests: List<TestResult>): SportReasons.Reference? {
+        val leger = pack.tests.firstOrNull { it.id == "leger_20m" }?.id
+        val cooper = pack.tests.firstOrNull { it.id == "cooper_720" }?.id
+        val newest = tests
+            .filter { it.protocol == leger || it.protocol == cooper }
+            .maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })
+            ?: return null
+        val kind = if (newest.protocol == leger) SportReasons.ReferenceKind.LEGER_TEST else SportReasons.ReferenceKind.COOPER_ESTIMATE
+        return SportReasons.Reference(kind, id = newest.id, at = newest.at)
+    }
+
+    fun longRunGate(input: Input, now: Long): LongRunGate {
+        // Portage Android (#106, règle conservée telle quelle) : une durée totale d'activité
+        // peut contenir des repos ou des fractions et ne démontre pas une course continue.
+        // Seul un effort principal de course confirmé et récent (28 j) est applicable ; des
+        // répétitions séparées ne sont jamais additionnées en une sortie plus longue.
+        val last = input.activities
+            .filter { ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) && it.conflicts.isEmpty() &&
+                it.effortContinuity !in setOf(EffortContinuity.PAUSES_DECLARED, EffortContinuity.DATA_GAPS) && it.sport == "run" && it.context == "normal" &&
+                it.at in (now - 28 * DAY)..now && it.reviewState == ReviewState.VERIFIED }
+            .sortedByDescending { it.at }
+            .firstNotNullOfOrNull { activity ->
+                val seconds = if (ActiveDuration.demonstratesContinuousRun(activity)) ActiveDuration.admissibleSeconds(activity)
+                else activity.sets.filter { effort ->
+                    effort.exercise == "run" && effort.block == Block.MAIN && effort.context == "normal" &&
+                        effort.at in (now - 28 * DAY)..now && effort.techniqueOk == true && (effort.seconds ?: 0) > 0
+                }.maxOfOrNull { it.seconds!!.toLong() }
+                seconds?.let { activity to it }
+            }
+        val seconds = last?.second
+        return LongRunGate(
+            open = seconds != null && seconds >= LONG_RUN_MIN_DEMONSTRATED_SECONDS,
+            reference = last?.first?.let(::reference),
+            admissibleSeconds = seconds,
+            requiredSeconds = LONG_RUN_MIN_DEMONSTRATED_SECONDS.toLong(),
+        )
+    }
+
+    /**
      * Construit la séance de course du type demandé. Pur : rien n'est écrit, aucun
      * objectif n'est requis ni créé — le goalId éventuel n'oriente que l'étiquette.
      */
@@ -72,39 +164,73 @@ object RunSessionsOnDemand {
         now: Long,
         kind: Kind,
         budgetMinutes: Int,
-    ): Report {
-        val blockers = mutableListOf<String>()
-        val notices = mutableListOf<String>()
-        if (input.live) blockers += "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre."
+    ): Report = explain(pack, input, tests, now, kind, budgetMinutes).report
+
+    /** [build] avec ses causes typées et les intentions par étape : mêmes décisions, mêmes chaînes. */
+    fun explain(
+        pack: Pack,
+        input: Input,
+        tests: List<TestResult>,
+        now: Long,
+        kind: Kind,
+        budgetMinutes: Int,
+    ): Explained {
+        val E = SportReasons.Engine.RUN_SESSIONS_ON_DEMAND
+        val blockers = SportReasons.Trace()
+        val notices = SportReasons.Trace()
+        fun reason(code: SportReasons.Code, text: String, facts: SportReasons.Facts = SportReasons.Facts(), alt: SportReasons.Alternative? = null) =
+            SportReasons.Reason(E, code, text, facts, alt)
+        fun done(plan: Plan?, b: List<SportReasons.Reason>, n: List<SportReasons.Reason>, intents: Map<String, StepPrescriptions.Intent> = emptyMap()) =
+            Explained(Report(plan, b.map { it.legacyText }, n.map { it.legacyText }), b, n, if (plan == null) emptyMap() else intents)
+
+        if (input.live) blockers.add(reason(SportReasons.Code.SESSION_ALREADY_ACTIVE, "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre.",
+            alt = SportReasons.Alternative(SportReasons.Action.RESUME_OR_STOP_SESSION)))
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
-        if (activePain.any { it.redFlag }) blockers += "Un signal d'alerte actif interdit toute proposition d'effort."
+        if (activePain.any { it.redFlag }) blockers.add(reason(SportReasons.Code.RED_FLAG_PAIN, "Un signal d'alerte actif interdit toute proposition d'effort.",
+            SportReasons.Facts(painIds = activePain.filter { it.redFlag }.map { it.id }), SportReasons.Alternative(SportReasons.Action.CONSULT_PROFESSIONAL)))
         if (activePain.any { "no_run" in it.rules || "no_impact" in it.rules })
-            blockers += "Une restriction active concerne la course ou les impacts : aucune séance de course n'est proposée."
+            blockers.add(reason(SportReasons.Code.RESTRICTION_NO_RUN_OR_IMPACT, "Une restriction active concerne la course ou les impacts : aucune séance de course n'est proposée.",
+                SportReasons.Facts(sport = "run", painIds = activePain.filter { "no_run" in it.rules || "no_impact" in it.rules }.map { it.id })))
         if (input.settings.availability["run"]?.let { it != "active" } == true)
-            blockers += "La course est en pause ou indisponible dans vos préférences."
-        if (blockers.isNotEmpty()) return Report(null, blockers.distinct(), emptyList())
+            blockers.add(reason(SportReasons.Code.DISCIPLINE_PAUSED, "La course est en pause ou indisponible dans vos préférences.",
+                SportReasons.Facts(sport = "run"), SportReasons.Alternative(SportReasons.Action.REACTIVATE_DISCIPLINE, sport = "run")))
+        if (blockers.isNotEmpty()) return done(null, blockers.distinct(), emptyList())
 
         val easy = input.settings.easyPace
         val easyDefault = easy == null
         val easyPace = easy ?: 480
+        val easyBasis = if (easyDefault) StepPrescriptions.PaceBasis.DEFAULT_PRUDENT_PACE else StepPrescriptions.PaceBasis.DECLARED_EASY_PACE
 
         // Référence VMA : uniquement pour les types VMA-dépendants. Jamais inventée :
-        // Luc Léger en km/h converti en m/s ; conversion Cooper non qualifiée, sinon refus.
+        // Luc Léger (mesure, km/h converti en m/s, dernier palier entièrement réussi) ; un Cooper
+        // reste un résultat de test mais ne dérive aucune zone (politique produit, voir CooperEstimate).
         val vmaDependent = kind in setOf(Kind.TEMPO, Kind.THRESHOLD, Kind.SHORT_INTERVALS, Kind.LONG_INTERVALS, Kind.VMA)
         var vmaRef: RunTrainingZones.VmaReference? = null
         if (vmaDependent) {
-            val (ref, reason) = RunTrainingZones.applicable(pack, tests, now)
+            val (ref, why) = RunTrainingZones.applicable(pack, tests, now)
             vmaRef = ref
             if (ref == null) {
-                blockers += reason ?: "Aucune référence de vitesse maximale valide : aucune allure spécifique ne peut être prescrite sans invention."
-                blockers += "Voie réellement disponible : passez un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables."
-                return Report(null, blockers.distinct(), emptyList())
+                // Un test Léger/Cooper peut exister sans être applicable (périmé, incomplet,
+                // non standardisé). La phrase historique est la même ; le fait `reference`
+                // distingue « aucun test » (null) de « test présent mais inutilisable ».
+                val related = relatedButNotApplicable(pack, tests)
+                val testAlt = SportReasons.Alternative(SportReasons.Action.TAKE_RUN_TEST)
+                blockers.add(reason(SportReasons.Code.RUN_REFERENCE_MISSING, why ?: "Aucune référence de vitesse maximale valide : aucune allure spécifique ne peut être prescrite sans invention.",
+                    SportReasons.Facts(runKind = kind, maxAgeDays = RunTrainingZones.WINDOW_DAYS, reference = related), testAlt))
+                blockers.add(reason(SportReasons.Code.GUIDANCE_TAKE_RUN_TEST, "Voie réellement disponible : passez un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables.",
+                    SportReasons.Facts(runKind = kind, reference = related), testAlt))
+                return done(null, blockers.distinct(), emptyList())
             }
-            notices += if (ref.estimated)
-                "VMA estimée depuis le test Cooper (${ref.basis}) ; zones indicatives, à confirmer par un Luc Léger complet."
+            val refFacts = SportReasons.Facts(
+                runKind = kind, vmaMetersPerSecond = ref.vmaMs,
+                reference = SportReasons.Reference(if (ref.estimated) SportReasons.ReferenceKind.COOPER_ESTIMATE else SportReasons.ReferenceKind.LEGER_TEST, at = ref.at),
+            )
+            notices.add(if (ref.estimated)
+                reason(SportReasons.Code.RUN_ZONES_FROM_COOPER_ESTIMATE, "VMA estimée depuis le test Cooper (${ref.basis}) ; zones indicatives, à confirmer par un Luc Léger complet.", refFacts)
             else
-                "Zones issues du test Luc Léger (${ref.basis})."
+                reason(SportReasons.Code.RUN_ZONES_FROM_LEGER, "Zones issues du test Luc Léger (${ref.basis}).", refFacts))
         }
+        val vmaBasis = vmaRef?.let { if (it.estimated) StepPrescriptions.PaceBasis.COOPER_ESTIMATE else StepPrescriptions.PaceBasis.LEGER_TEST }
 
         val id = "on-demand-run-${kind.name.lowercase()}-$now"
         val walk = Step("$id-walk", "walk", Block.WARMUP, 1, seconds = 180, rest = 0,
@@ -121,7 +247,7 @@ object RunSessionsOnDemand {
             instruction = "Laisser la respiration ralentir naturellement.", purpose = "Terminer calmement la séance.")
 
         val main: Step = when (kind) {
-            Kind.EASY -> easyMain(budgetMinutes, input, now, easyPace, notices)
+            Kind.EASY -> easyMain(budgetMinutes, input, now, easyPace)
             Kind.TEMPO -> {
                 val w = RunTrainingZones.paceWindow(vmaRef, RunTrainingZones.ZoneKind.TEMPO)!!
                 vmaMain("$id-main", 1, tempoSeconds(budgetMinutes), 0, w,
@@ -153,36 +279,72 @@ object RunSessionsOnDemand {
                     "6 × 60 s ${w.labelFr()} ; récupération 90 s en marchant. Vitesse de la zone VMA, pas un sprint maximal.",
                     "Travail VMA en fenêtre sourcée ; à la VMA, jamais au-delà.")
             }
-            Kind.LONG_RUN -> longRunMain(budgetMinutes, input, now, vmaRef, easyPace, blockers, notices)
-                ?: return Report(null, blockers.distinct(), notices)
+            Kind.LONG_RUN -> longRunMain(budgetMinutes, input, now, easyPace, blockers, notices, E)
+                ?: return done(null, blockers.distinct(), notices.reasons.toList())
         }
+
+        val (mainEffort, mainType, mainZone) = when (kind) {
+            Kind.EASY -> Triple<Effort, WorkType, RunTrainingZones.ZoneKind?>(Effort.EASY, WorkType.EASY_RUN, null)
+            Kind.TEMPO -> Triple(Effort.SUSTAINED, WorkType.TEMPO, RunTrainingZones.ZoneKind.TEMPO)
+            Kind.THRESHOLD -> Triple(Effort.HARD, WorkType.THRESHOLD, RunTrainingZones.ZoneKind.SEUIL)
+            Kind.SHORT_INTERVALS -> Triple(Effort.HARD, WorkType.SHORT_INTERVALS, RunTrainingZones.ZoneKind.VMA)
+            Kind.LONG_INTERVALS -> Triple(Effort.HARD, WorkType.LONG_INTERVALS, RunTrainingZones.ZoneKind.SEUIL)
+            Kind.VMA -> Triple(Effort.HARD, WorkType.VMA, RunTrainingZones.ZoneKind.VMA)
+            Kind.LONG_RUN -> Triple(Effort.EASY, WorkType.LONG_RUN, null)
+        }
+        val intents = mapOf(
+            walk.id to Intent(Role.WARMUP, Effort.VERY_EASY, loadBasis = LoadBasis.NOT_APPLICABLE),
+            ankle.id to Intent(Role.WARMUP, Effort.VERY_EASY, loadBasis = LoadBasis.NOT_APPLICABLE),
+            jog.id to Intent(Role.WARMUP, Effort.EASY, paceBasis = easyBasis, loadBasis = LoadBasis.NOT_APPLICABLE),
+            main.id to Intent(Role.WORK, mainEffort, mainType,
+                paceBasis = if (mainZone != null) vmaBasis else easyBasis, paceBasisAt = if (mainZone != null) vmaRef?.at else null,
+                zone = mainZone, loadBasis = LoadBasis.NOT_APPLICABLE),
+            cool.id to Intent(Role.COOLDOWN, Effort.VERY_EASY, paceBasis = easyBasis, loadBasis = LoadBasis.NOT_APPLICABLE),
+            breathe.id to Intent(Role.COOLDOWN, Effort.VERY_EASY, loadBasis = LoadBasis.NOT_APPLICABLE),
+        )
 
         val plan = Plan(
             id = id,
             name = "${kind.label} à la demande",
             sport = "run",
             steps = listOf(walk, ankle, jog, main, cool, breathe),
-            reasons = notices.distinct(),
+            reasons = notices.texts.distinct(),
         )
         val engine = Engine(pack, java.time.Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
-        val errors = buildList {
-            plan.steps.forEach { s -> addAll(engine.stepSafetyErrors(s, input, false)) }
-            addAll(Validator(pack).errors(plan, input.equipment))
+        // Erreurs attribuées à leur étape : une restriction de douleur reste une cause de
+        // douleur (zone, douleurs concernées), pas une « séance invalide » anonyme.
+        val errors: List<SportReasons.Reason> = buildList {
+            plan.steps.forEach { s ->
+                engine.stepSafetyErrors(s, input, false).forEach { e ->
+                    val text = "Séance ${kind.label} invalide : $e"
+                    val zonePains = activePain.filter { e == "Restriction active : ${BodyLocation.zones[it.zone] ?: it.zone}" }
+                    add(if (zonePains.isNotEmpty())
+                        reason(SportReasons.Code.PAIN_ZONE_BLOCKS_DISCIPLINE, text, SportReasons.Facts(sport = "run", runKind = kind, stepId = s.id, exerciseId = s.exercise,
+                            painIds = zonePains.map { it.id }, bodyZones = zonePains.map { it.zone }.distinct(), detail = e))
+                    else reason(SportReasons.Code.SAFETY_REFUSAL, text, SportReasons.Facts(sport = "run", runKind = kind, stepId = s.id, exerciseId = s.exercise, detail = e)))
+                }
+            }
+            Validator(pack).errors(plan, input.equipment).forEach {
+                add(reason(SportReasons.Code.PLAN_INVALID, "Séance ${kind.label} invalide : $it", SportReasons.Facts(runKind = kind, detail = it)))
+            }
         }
+        // CW-ENGINES-002 (défaut corrigé) : une même restriction n'est plus répétée une fois par étape.
         if (errors.isNotEmpty())
-            return Report(null, errors.map { "Séance ${kind.label} invalide : $it" }, notices)
+            return done(null, errors.distinctBy { it.legacyText }, notices.reasons.toList())
         if (easyDefault)
-            notices += "Aucune allure facile enregistrée : plage prudente par défaut pour l'échauffement et le retour au calme, dite comme telle ; aucune performance supposée."
-        return Report(plan, emptyList(), notices.distinct())
+            notices.add(reason(SportReasons.Code.EASY_PACE_DEFAULT, "Aucune allure facile enregistrée : plage prudente par défaut pour l'échauffement et le retour au calme, dite comme telle ; aucune performance supposée.",
+                SportReasons.Facts(paceSecondsPerKm = easyPace, reference = SportReasons.Reference(SportReasons.ReferenceKind.CATALOGUE_DEFAULT)),
+                SportReasons.Alternative(SportReasons.Action.SET_EASY_PACE)))
+        return done(plan, emptyList(), notices.distinct(), intents)
     }
 
     // — course facile : comportement cp46 exact (volume prudent/démontré) —
 
-    private fun easyMain(budget: Int, input: Input, now: Long, easyPace: Int, notices: MutableList<String>): Step {
-        val demonstratedSeconds = input.activities
-            .filter { it.at <= now && it.sport == "run" }
-            .mapNotNull { a -> ActiveDuration.admissibleSeconds(a)?.let { a to it } }
-            .maxByOrNull { it.first.at }?.second
+    private fun easyMain(budget: Int, input: Input, now: Long, easyPace: Int): Step {
+        // SPORT 50 : la référence de course facile utilise la durée ADMISSIBLE
+        // (active si mesurée, écoulée sinon selon le verdict) — une sortie avec
+        // pauses rejetée ne gonfle jamais le volume démontré.
+        val demonstratedSeconds = lastAdmissibleRun(input, now)?.second
         val requestedSeconds = ((budget - 18) * 60).coerceAtLeast(300)
         val mainSeconds = when {
             demonstratedSeconds == null -> 1800.coerceAtMost(requestedSeconds)
@@ -213,30 +375,25 @@ object RunSessionsOnDemand {
         budget: Int,
         input: Input,
         now: Long,
-        vmaRef: RunTrainingZones.VmaReference?,
         easyPace: Int,
-        blockers: MutableList<String>,
-        notices: MutableList<String>,
+        blockers: SportReasons.Trace,
+        notices: SportReasons.Trace,
+        engineId: SportReasons.Engine,
     ): Step? {
-        // A total activity duration can contain rests or intervals. It does not
-        // demonstrate one continuous run. Only a confirmed, recent main running
-        // effort is applicable; never add separate repetitions into a longer run.
-        val demonstratedSeconds = input.activities
-            .filter { ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) && it.conflicts.isEmpty() &&
-                it.effortContinuity !in setOf(EffortContinuity.PAUSES_DECLARED, EffortContinuity.DATA_GAPS) && it.sport == "run" && it.context == "normal" &&
-                it.at in (now - 28 * DAY)..now && it.reviewState == ReviewState.VERIFIED }
-            .sortedByDescending { it.at }
-            .firstNotNullOfOrNull { activity ->
-                if (ActiveDuration.demonstratesContinuousRun(activity)) ActiveDuration.admissibleSeconds(activity)
-                else activity.sets.filter { effort ->
-                effort.exercise == "run" && effort.block == Block.MAIN && effort.context == "normal" &&
-                    effort.at in (now - 28 * DAY)..now && effort.techniqueOk == true && (effort.seconds ?: 0) > 0
-            }.maxOfOrNull { it.seconds!!.toLong() } }
+        // Règle Android (#106) : seul un effort de course continu, récent et confirmé
+        // démontre une base ; la durée totale d'une activité ne suffit pas (voir [longRunGate]).
+        val gate = longRunGate(input, now)
+        val demonstratedSeconds = gate.admissibleSeconds
+        val alt = SportReasons.Alternative(SportReasons.Action.BUILD_EASY_RUN_BASE, minutes = LONG_RUN_MIN_DEMONSTRATED_SECONDS / 60)
         if (demonstratedSeconds == null || demonstratedSeconds < LONG_RUN_MIN_DEMONSTRATED_SECONDS) {
-            blockers += if (demonstratedSeconds == null)
-                "Sortie longue : aucun effort continu récent de course confirmé dans votre historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée."
+            blockers.add(if (demonstratedSeconds == null)
+                SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_NO_BASE,
+                    "Sortie longue : aucun effort continu récent de course confirmé dans votre historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée.",
+                    SportReasons.Facts(runKind = Kind.LONG_RUN, requiredSeconds = gate.requiredSeconds), alt)
             else
-                "Sortie longue : votre dernière sortie continue démontrée est de ${demonstratedSeconds / 60} min. Une sortie longue demande une base d'endurance d'au moins ${LONG_RUN_MIN_DEMONSTRATED_SECONDS / 60} min déjà réalisées ; allongez d'abord la course facile — aucune longue distance n'est inventée."
+                SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_BASE_TOO_SHORT,
+                    "Sortie longue : votre dernière sortie continue démontrée est de ${demonstratedSeconds / 60} min. Une sortie longue demande une base d'endurance d'au moins ${LONG_RUN_MIN_DEMONSTRATED_SECONDS / 60} min déjà réalisées ; allongez d'abord la course facile — aucune longue distance n'est inventée.",
+                    SportReasons.Facts(runKind = Kind.LONG_RUN, referenceSeconds = demonstratedSeconds, requiredSeconds = gate.requiredSeconds, reference = gate.reference), alt))
             return null
         }
         val overheadMinutes = 18
@@ -247,8 +404,13 @@ object RunSessionsOnDemand {
         // (conversation obligatoire) — aucune VMA déduite.
         val paceLow = easyPace + 10
         val paceHigh = easyPace + 50
-        notices += "Sortie longue bornée par votre niveau démontré : dernière sortie continue ${demonstratedSeconds / 60} min × $LONG_RUN_DEMONSTRATED_FACTOR → plafond ${capped / 60} min, dans votre budget ($budget min)."
-        notices += "Endurance fondamentale à l'allure facile déclarée, conversation possible ; aucune VMA n'est déduite d'une sortie longue."
+        notices.add(SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_CAPPED,
+            "Sortie longue bornée par votre niveau démontré : dernière sortie continue ${demonstratedSeconds / 60} min × $LONG_RUN_DEMONSTRATED_FACTOR → plafond ${capped / 60} min, dans votre budget ($budget min).",
+            SportReasons.Facts(runKind = Kind.LONG_RUN, referenceSeconds = demonstratedSeconds, factor = LONG_RUN_DEMONSTRATED_FACTOR,
+                capSeconds = capped, plannedSeconds = mainSeconds.toLong(), budgetMinutes = budget, reference = gate.reference)))
+        notices.add(SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_EASY_PACE_BASIS,
+            "Endurance fondamentale à l'allure facile déclarée, conversation possible ; aucune VMA n'est déduite d'une sortie longue.",
+            SportReasons.Facts(runKind = Kind.LONG_RUN, paceSecondsPerKm = easyPace)))
         return Step(
             "on-demand-run-longrun-main", "run", Block.MAIN, 1, seconds = mainSeconds, rest = 0,
             load = Load(LoadKind.BODYWEIGHT), paceLow = paceLow, paceHigh = paceHigh,

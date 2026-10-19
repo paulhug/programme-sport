@@ -1,5 +1,16 @@
 package com.programmesport
 
+import com.programmesport.SportReasons.Action
+import com.programmesport.SportReasons.Alternative
+import com.programmesport.SportReasons.Code
+import com.programmesport.SportReasons.Facts
+import com.programmesport.SportReasons.Reason
+import com.programmesport.StepPrescriptions.Effort
+import com.programmesport.StepPrescriptions.Intent
+import com.programmesport.StepPrescriptions.LoadBasis
+import com.programmesport.StepPrescriptions.PaceBasis
+import com.programmesport.StepPrescriptions.Role
+import com.programmesport.StepPrescriptions.WorkType
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -60,58 +71,127 @@ object HyroxPrograms {
         val notes: List<String>,
     )
 
+    /** CW-ENGINES-002 — le même rapport, ses causes typées (une par chaîne, même ordre) et les intentions par étape. */
+    data class Explained(
+        val report: Report,
+        val refusals: List<Reason>,
+        val notices: List<Reason>,
+        val intents: Map<String, Intent>,
+        /** Objectif retenu et pourquoi il ouvre (ou non) le format hybride. */
+        val eligibility: Eligibility,
+    ) {
+        val prescriptions: List<StepPrescriptions.Prescription>
+            get() = report.plan?.let { StepPrescriptions.of(it, intents) }.orEmpty()
+    }
+
     /**
-     * Construit la séance hybride pour l'objectif actif de qualité `hybrid` (ou null pour le
-     * premier objectif actif dont la qualité est transférée par le sport `hyrox`).
+     * CW-ENGINES-002 (CV-MOTEURS-1 §5) — quand une séance hybride à la demande est-elle possible ?
+     * Règle EXISTANTE, exposée telle quelle : il faut un objectif ACTIF dont la qualité est
+     * transférée par le sport `hyrox` du pack (qualités > 0 : aujourd'hui `hybrid`, `aerobic`,
+     * `legs`), ou l'objectif explicitement demandé s'il est actif. Un objectif de qualité
+     * `hybrid` n'est donc PAS le seul à ouvrir le format : [hybridGoal] le dit.
      */
-    fun build(pack: Pack, input: Input, now: Long, goalId: String? = null): Report {
+    data class Eligibility(
+        val eligible: Boolean,
+        val goalId: String?,
+        val goalQuality: String?,
+        /** `true` seulement si l'objectif retenu est de qualité `hybrid` (un objectif HYROX proprement dit). */
+        val hybridGoal: Boolean,
+        /** Qualités transférées par le sport `hyrox` du pack (vide si le pack n'a pas ce sport). */
+        val qualitiesOpeningFormat: Set<String>,
+        val requestedGoalId: String?,
+    )
+
+    private fun selectGoal(pack: Pack, input: Input, goalId: String?): Goal? {
         val sport = pack.sports.firstOrNull { it.id == "hyrox" }
-        val goal = when {
+        return when {
             goalId != null -> input.goals.firstOrNull { it.id == goalId && Coach.active(it) }
             else -> input.goals
                 .filter { Coach.active(it) && it.quality != null && ((sport?.qualities?.get(it.quality) ?: 0.0) > 0.0) }
                 .sortedWith(compareBy<Goal> { it.priority }.thenBy { it.deadline ?: Long.MAX_VALUE }.thenBy { it.id })
                 .firstOrNull()
         }
-        val blockers = mutableListOf<String>()
+    }
+
+    fun eligibility(pack: Pack, input: Input, goalId: String? = null): Eligibility {
+        val sport = pack.sports.firstOrNull { it.id == "hyrox" }
+        val goal = selectGoal(pack, input, goalId)
+        return Eligibility(
+            eligible = sport != null && goal != null,
+            goalId = goal?.id,
+            goalQuality = goal?.quality,
+            hybridGoal = goal?.quality == "hybrid",
+            qualitiesOpeningFormat = sport?.qualities?.filterValues { it > 0.0 }?.keys.orEmpty(),
+            requestedGoalId = goalId,
+        )
+    }
+
+    /**
+     * Construit la séance hybride pour l'objectif actif de qualité `hybrid` (ou null pour le
+     * premier objectif actif dont la qualité est transférée par le sport `hyrox`).
+     */
+    fun build(pack: Pack, input: Input, now: Long, goalId: String? = null): Report = explain(pack, input, now, goalId).report
+
+    /** [build] avec ses causes typées et les intentions par étape : mêmes décisions, mêmes chaînes. */
+    fun explain(pack: Pack, input: Input, now: Long, goalId: String? = null): Explained {
+        val E = SportReasons.Engine.HYROX_PROGRAMS
+        fun reason(code: Code, text: String, facts: Facts = Facts(), alt: Alternative? = null) = Reason(E, code, text, facts, alt)
+        val eligibility = eligibility(pack, input, goalId)
+        fun done(goal: Goal?, plan: Plan?, b: List<Reason>, n: List<Reason>, intents: Map<String, Intent> = emptyMap()) =
+            Explained(Report(goal, plan, b.map { it.legacyText }, n.map { it.legacyText }), b, n, if (plan == null) emptyMap() else intents, eligibility)
+
+        val sport = pack.sports.firstOrNull { it.id == "hyrox" }
+        val goal = selectGoal(pack, input, goalId)
+        val blockers = SportReasons.Trace()
         if (sport == null || goal == null) {
-            blockers += "Définissez un objectif actif de qualité hybride (course + force alternées)."
-            return Report(goal, null, blockers, emptyList())
+            blockers.add(reason(Code.HYROX_GOAL_REQUIRED, "Définissez un objectif actif de qualité hybride (course + force alternées).",
+                Facts(sport = "hyrox", goalIds = listOfNotNull(goalId)), Alternative(Action.CREATE_HYROX_GOAL)))
+            return done(goal, null, blockers.reasons.toList(), emptyList())
         }
+        val gf = listOf(goal.id)
         if (input.settings.availability["hyrox"]?.let { it != "active" } == true)
-            blockers += "Le cross-training hybride est en pause ou indisponible dans vos préférences."
+            blockers.add(reason(Code.DISCIPLINE_PAUSED, "Le cross-training hybride est en pause ou indisponible dans vos préférences.",
+                Facts(sport = "hyrox", goalIds = gf), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "hyrox")))
         if (input.settings.availability["run"]?.let { it != "active" } == true)
-            blockers += "La course est en pause ou indisponible : le format hybride alterne course et force."
-        if (input.live) blockers += "Terminez ou interrompez explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre."
+            blockers.add(reason(Code.DISCIPLINE_PAUSED, "La course est en pause ou indisponible : le format hybride alterne course et force.",
+                Facts(sport = "run", goalIds = gf), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "run")))
+        if (input.live) blockers.add(reason(Code.SESSION_ALREADY_ACTIVE, "Terminez ou interrompez explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre.",
+            alt = Alternative(Action.RESUME_OR_STOP_SESSION)))
         val easy = input.settings.easyPace
-        if (easy == null) blockers += "Renseignez une allure facile actuelle dans Profil \u2192 Pr\u00e9f\u00e9rences : l\u2019alternance course-force part de l\u2019endurance."
+        if (easy == null) blockers.add(reason(Code.EASY_PACE_MISSING, "Renseignez une allure facile actuelle dans Profil \u2192 Pr\u00e9f\u00e9rences : l\u2019alternance course-force part de l\u2019endurance.",
+            Facts(sport = "hyrox", goalIds = gf), Alternative(Action.SET_EASY_PACE)))
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
-        if (activePain.any { it.redFlag }) blockers += "Un signal d\u2019alerte actif interdit toute proposition d\u2019effort."
+        if (activePain.any { it.redFlag }) blockers.add(reason(Code.RED_FLAG_PAIN, "Un signal d\u2019alerte actif interdit toute proposition d\u2019effort.",
+            Facts(painIds = activePain.filter { it.redFlag }.map { it.id }), Alternative(Action.CONSULT_PROFESSIONAL)))
         if (activePain.any { "no_run" in it.rules || "no_impact" in it.rules })
-            blockers += "Une restriction active concerne la course ou les impacts : le format hybride alterné n\u2019est pas proposable tel quel."
-        if (blockers.isNotEmpty()) return Report(goal, null, blockers.distinct(), emptyList())
+            blockers.add(reason(Code.RESTRICTION_NO_RUN_OR_IMPACT, "Une restriction active concerne la course ou les impacts : le format hybride alterné n\u2019est pas proposable tel quel.",
+                Facts(sport = "hyrox", painIds = activePain.filter { "no_run" in it.rules || "no_impact" in it.rules }.map { it.id })))
+        if (blockers.isNotEmpty()) return done(goal, null, blockers.distinct(), emptyList())
 
         val recovery = CoachRecovery.review(pack, input, goal, now)
         val returnPercent = recovery.volumePercent ?: 100
+        val recoveryFacts = Facts(goalIds = gf, percent = recovery.volumePercent, gapDays = recovery.gapDays, recoveryStage = recovery.stage)
         if (recovery.blocksHardWork && returnPercent < 100)
-            blockers += "${recovery.stage} : s\u00e9ance hybride réduite, sans station difficile ni sprint."
+            blockers.add(reason(Code.RECOVERY_REDUCES_HYBRID, "${recovery.stage} : s\u00e9ance hybride réduite, sans station difficile ni sprint.", recoveryFacts))
         if (recovery.blocksHardWork && returnPercent < 70)
-            return Report(goal, null, blockers.distinct(), listOf(recovery.explanation))
+            return done(goal, null, blockers.distinct(), listOf(reason(Code.RECOVERY_EXPLANATION, recovery.explanation, recoveryFacts)))
 
         // Stations : au poids du corps d'abord ; chargées seulement si le matériel est confirmé
         // avec une valeur unique exploitable (une plage non confirmée n'est pas une charge).
         val engine = Engine(pack, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))
         val validator = Validator(pack)
         val stations = mutableListOf<Step>()
-        val notes = mutableListOf<String>()
-        notes += "Format hybride : course et stations de force alternées, comme l\u2019épreuve ; les distances, charges et standards officiels ne sont PAS extrapolés ici."
-        notes += when {
+        val notes = SportReasons.Trace()
+        val stationBasis = mutableMapOf<String, LoadBasis>()
+        notes.add(reason(Code.HYBRID_FORMAT, "Format hybride : course et stations de force altern\u00e9es, comme l\u2019épreuve ; les distances, charges et standards officiels ne sont PAS extrapolés ici.",
+            Facts(sport = "hyrox", goalIds = gf)))
+        notes.add(when {
             recovery.blocksHardWork && recovery.volumePercent == null ->
-                "${recovery.stage} : s\u00e9ance r\u00e9duite sans station charg\u00e9e ni sprint, aucune s\u00e9ance \u00e0 rattraper ; " + recovery.explanation
+                reason(Code.HYBRID_RECOVERY_NO_LOADED_STATION, "${recovery.stage} : s\u00e9ance r\u00e9duite sans station charg\u00e9e ni sprint, aucune s\u00e9ance \u00e0 rattraper ; " + recovery.explanation, recoveryFacts)
             recovery.blocksHardWork ->
-                "${recovery.stage} : volume plafonn\u00e9 \u00e0 $returnPercent % de la derni\u00e8re exposition pertinente ; aucune s\u00e9ance \u00e0 rattraper."
-            else -> "Volume sans r\u00e9duction : aucune interruption d\u00e9tect\u00e9e sur l\u2019objectif ; aucune s\u00e9ance \u00e0 rattraper."
-        }
+                reason(Code.HYBRID_VOLUME_CAPPED, "${recovery.stage} : volume plafonn\u00e9 \u00e0 $returnPercent % de la derni\u00e8re exposition pertinente ; aucune s\u00e9ance \u00e0 rattraper.", recoveryFacts)
+            else -> reason(Code.HYBRID_NO_REDUCTION, "Volume sans r\u00e9duction : aucune interruption d\u00e9tect\u00e9e sur l\u2019objectif ; aucune s\u00e9ance \u00e0 rattraper.", recoveryFacts)
+        })
 
 val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
         chosen.forEach { (station, load) ->
@@ -155,6 +235,8 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
                 hard = false,
             )
             var station = step
+            var basis = if (load2.kind == LoadKind.BODYWEIGHT) LoadBasis.NOT_APPLICABLE else LoadBasis.CONFIRMED_EQUIPMENT
+            val sf = Facts(exerciseId = exercise.id, stepId = id, goalIds = gf)
             val errors = engine.stepSafetyErrors(station, input, false) + validator.stepErrors(station, input.equipment)
             if (errors.isEmpty()) {
                 // Progression de charge : UN seul palier, uniquement depuis deux séances comparables
@@ -174,6 +256,7 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
                     val advice = Progression.advise(station, input.activities, inventory, now, restricted, pack.policy)
                     if (advice.changed) {
                         val kind = if (advice.load.kg!! > station.load.kg!!) "increase" else "decrease"
+                        val before = station.load
                         station = station.copy(
                             load = advice.load,
                             adjustment = PrescriptionAdjustment(
@@ -183,7 +266,9 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
                                 PrescriptionPlanning.dose(station),
                             ),
                         )
-                        notes += "${exercise.fr} : ${station.load.label()} — ${advice.reason}"
+                        basis = LoadBasis.PROGRESSION
+                        notes.add(reason(Code.STATION_LOAD_PROGRESSION, "${exercise.fr} : ${station.load.label()} — ${advice.reason}",
+                            sf.copy(load = station.load, previousLoad = before, evidenceIds = advice.evidence)))
                     }
                 }
                 // Au poids du corps, la charge ne change pas ; les RÉPÉTITIONS suivent la même
@@ -212,39 +297,80 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
                                 PrescriptionPlanning.dose(station),
                             ),
                         )
-                        notes += "${exercise.fr} : +2 répétitions après deux séances complètes réussies (poids du corps)."
+                        notes.add(reason(Code.STATION_REPS_PROGRESSION, "${exercise.fr} : +2 répétitions après deux séances complètes réussies (poids du corps).",
+                            sf.copy(reps = station.reps, load = station.load, evidenceIds = lastTwo.map { it.activity })))
                     }
                 }
                 stations += station
-                notes += if (proven && exposure != null)
-                    "${exercise.fr} : dose reprise de la dernière exposition complète du ${dayLabel(exposure.at)} (${station.load.label()})."
+                if (proven && exposure != null && basis != LoadBasis.PROGRESSION && station.load.kind != LoadKind.BODYWEIGHT) basis = LoadBasis.REFERENCE_EXPOSURE
+                stationBasis[station.id] = basis
+                notes.add(if (proven && exposure != null)
+                    reason(Code.STATION_DOSE_FROM_REFERENCE, "${exercise.fr} : dose reprise de la dernière exposition complète du ${dayLabel(exposure.at)} (${station.load.label()}).",
+                        sf.copy(load = station.load, reps = station.reps, workSeconds = station.seconds,
+                            reference = SportReasons.Reference(SportReasons.ReferenceKind.EXERCISE_EXPOSURE, exposure.activity, exposure.at)))
                 else
-                    "${exercise.fr} : dose facile par défaut, aucune référence de travail complète récente à cette charge."
+                    reason(Code.STATION_DOSE_DEFAULT, "${exercise.fr} : dose facile par défaut, aucune référence de travail complète récente à cette charge.",
+                        sf.copy(load = station.load, reps = station.reps, workSeconds = station.seconds, rir = station.rir,
+                            reference = SportReasons.Reference(SportReasons.ReferenceKind.CATALOGUE_DEFAULT))))
             }
-            else notes += "${exercise.fr} : station écartée (${errors.first()})."
+            else notes.add(reason(Code.STATION_EXCLUDED, "${exercise.fr} : station écartée (${errors.first()}).", sf.copy(detail = errors.first())))
         }
 
         if (stations.isEmpty()) {
-            blockers += "Aucune station de force compatible avec vos restrictions et votre matériel ; complétez le mat\u00e9riel confirmé ou choisissez des exercices au poids du corps."
-            return Report(goal, null, blockers.distinct(), notes)
+            blockers.add(reason(Code.NO_STATION_COMPATIBLE, "Aucune station de force compatible avec vos restrictions et votre mat\u00e9riel ; complétez le mat\u00e9riel confirmé ou choisissez des exercices au poids du corps.",
+                Facts(sport = "hyrox", goalIds = gf), Alternative(Action.WIDEN_EQUIPMENT)))
+            return done(goal, null, blockers.distinct(), notes.reasons.toList())
         }
 
         val id = "custom-hyrox-${goal.id}"
         val runSteps = runSegments(id, easy!!, returnPercent, stations.size)
-        val steps = warmup(id, easy) + interleave(runSteps, stations) + cooldown(id, easy)
+        // CW-ENGINES-002 (défaut de sécurité corrigé) : seules les stations passaient la règle
+        // de restriction (Engine.stepSafetyErrors) ; les segments de course, l'échauffement et
+        // le retour au calme étaient prescrits même quand une douleur « zone » active couvre
+        // leurs zones, alors que la course seule est refusée pour la même douleur. Même règle,
+        // appliquée à ces étapes : une course touchée rend la séance hybride non proposable
+        // (refus dit) ; une étape d'échauffement ou de retour au calme touchée est retirée,
+        // comme dans la séance à la demande (filterPain). Aucun critère physiologique nouveau.
+        val warmAll = warmup(id, easy)
+        val coolAll = cooldown(id, easy)
+        val unsafe = (warmAll + runSteps + coolAll).associateWith { engine.stepSafetyErrors(it, input, false) }.filterValues { it.isNotEmpty() }
+        val removable = unsafe.keys.filter { s -> s.exercise != "run" && activePain.any { p -> "zone" in p.rules && BodyLocation.affects(p.zone, pack.exercises.firstOrNull { it.id == s.exercise }?.zones.orEmpty()) } }
+        val blocking = unsafe.filterKeys { it !in removable }.values.flatten().distinct()
+        if (blocking.isNotEmpty())
+            return done(goal, null, blocking.map { reason(Code.PLAN_INVALID, "S\u00e9ance hybride invalide : $it", Facts(sport = "hyrox", goalIds = gf, detail = it)) }, notes.distinct())
+        removable.forEach { step ->
+            val zones = pack.exercises.firstOrNull { it.id == step.exercise }?.zones.orEmpty()
+            val causal = activePain.filter { p -> "zone" in p.rules && BodyLocation.affects(p.zone, zones) }
+            notes.add(reason(Code.PAIN_STEP_REMOVED, "${step.exercise} (${step.block.name.lowercase()}) : une douleur active couvre une zone de cette étape et aucun remplaçant direct sûr n'est établi dans le catalogue. L'étape est retirée — aucune variante inventée.",
+                Facts(exerciseId = step.exercise, stepId = step.id, block = step.block, painIds = causal.map { it.id }, bodyZones = causal.map { it.zone }.distinct())))
+        }
+        val warm = warmAll - removable.toSet()
+        val cool = coolAll - removable.toSet()
+        val steps = warm + interleave(runSteps, stations) + cool
         val plan = Plan(
             id = id,
             name = "Hybride altern\u00e9 \u00b7 ${goal.name}",
             sport = "hyrox",
             steps = steps,
-            reasons = notes.distinct(),
+            reasons = notes.texts.distinct(),
             engine = Versions.ENGINE,
             parameters = pack.policy.version,
             pack = pack.version,
         )
+        val declared = PaceBasis.DECLARED_EASY_PACE
+        val na = LoadBasis.NOT_APPLICABLE
+        val intents = buildMap {
+            warm.forEach { s -> put(s.id, Intent(Role.WARMUP, if (s.exercise == "run") Effort.EASY else Effort.VERY_EASY, paceBasis = s.paceLow?.let { declared }, loadBasis = na)) }
+            runSteps.forEach { s -> put(s.id, Intent(Role.RUN_SEGMENT, Effort.EASY, WorkType.HYBRID_RUN, paceBasis = declared, loadBasis = na)) }
+            stations.forEach { s -> put(s.id, Intent(Role.STATION, Effort.EASY, WorkType.HYBRID_STATION, loadBasis = stationBasis[s.id])) }
+            cool.forEach { s ->
+                val role = when (s.block) { Block.MOBILITY -> Role.MOBILITY; Block.CORE -> Role.CORE; else -> Role.COOLDOWN }
+                put(s.id, Intent(role, if (s.block == Block.CORE) Effort.EASY else Effort.VERY_EASY, paceBasis = s.paceLow?.let { declared }, loadBasis = na))
+            }
+        }
         val errors = validator.errors(plan, input.equipment)
-        return if (errors.isEmpty()) Report(goal, plan, emptyList(), notes.distinct())
-        else Report(goal, null, errors.map { "S\u00e9ance hybride invalide : $it" }, notes.distinct())
+        return if (errors.isEmpty()) done(goal, plan, emptyList(), notes.distinct(), intents)
+        else done(goal, null, errors.map { reason(Code.PLAN_INVALID, "S\u00e9ance hybride invalide : $it", Facts(sport = "hyrox", goalIds = gf, detail = it)) }, notes.distinct())
     }
 
     /**
