@@ -41,22 +41,28 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             }
         }
     }
-    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false): HealthImportRun {
+    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false): HealthImportRun {
         requireAllowed(choice.types)
-        val pending=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty() }
-        check(!pending) { "HEALTH_IMPORT_ALREADY_PENDING" }
+        val pendingRuns=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT) }
+        val pending=pendingRuns.isNotEmpty()
+        check(!pending || recentRefresh) { "HEALTH_IMPORT_ALREADY_PENDING" }
+        val tokensInUse = pendingRuns.any { item -> item.run?.let { run ->
+            (run.request["hcExpected"] as? JsonObject)?.isNotEmpty() == true || run.tasks.any { it.spec["mode"]?.jsonPrimitive?.content == "changes" }
+        } == true }
+        val snapshotsOnly = if (recentRefresh) tokensInUse else backfillSlice
         val expected=mutableMapOf<String,String?>();val tasks=mutableListOf<HealthImportTask>()
         val (from,until)=choice.bounds()
         for(type in choice.types) {
             currentCoroutineContext().ensureActive()
-            val before=withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) };expected[type]=before
-            val reserved=transport.reserve(type)
+            val before=if (snapshotsOnly) null else withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
+            val reserved=if (snapshotsOnly) null else transport.reserve(type)
+            if (!snapshotsOnly) expected[type]=before
             HistoryWindows.split(from,until,null,28).forEachIndexed { i,(a,b)->
                 tasks.add(HealthImportTask("hc.$type.$i",buildJsonObject {
                     put("channel","health_connect");put("type",type);put("mode","snapshot");put("from",a.toString());put("until",b.toString())
                 }))
             }
-            tasks.add(HealthImportTask("hc.$type.changes",buildJsonObject {
+            if (!snapshotsOnly) tasks.add(HealthImportTask("hc.$type.changes",buildJsonObject {
                 put("channel","health_connect");put("type",type);put("mode","changes");put("token",if(resetExpired)reserved else before ?: reserved)
             }))
         }
@@ -64,8 +70,10 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         val request=buildJsonObject {
             put("hcChoice",choice.json());put("hcExpected",JsonObject(expected.mapValues { it.value?.let(::JsonPrimitive) ?: JsonNull }))
             put("historyGapAcknowledged",resetExpired)
+            if (recentRefresh || backfillSlice) put("backfillSlice",true)
+            if (snapshotsOnly) put("recentSnapshotOnly",true)
         }
-        return withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT) }
+        return withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh) }
     }
     private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
     suspend fun collect(id: String,progress: (HealthImportRun)->Unit = {}): HealthImportRun {

@@ -1,0 +1,12 @@
+package com.programmesport.experience.health
+fun main() {
+ BackfillLedgerChecks.recentReadNeverConfirmsTheRestOfToday()
+ BackfillLedgerChecks.v1CoverageSurvivesV2RoundTrip()
+ BackfillLedgerChecks.disjointPeriodsKeepOnlyTheirRealHole()
+ BackfillLedgerChecks.manualYearsAreAcceptedOnlyByTheDistinctConfirmationPath()
+ BackfillLedgerChecks.twoOldFailuresNeverBlockRecentAndExplicitRetryDoesNotConfirmAnything()
+ BackfillLedgerChecks.permissionFloorAndProviderLimitRemainDifferentFromCoverage()
+ BackfillLedgerChecks.v2PreservesPendingFailuresAndExactReadHour()
+ BackfillLedgerChecks.noGapIsClaimedWhenCoverageMerelyTouchesTheOtherSide()
+ println("APRES : 8 contre-épreuves Kotlin du vrai registre réussies.")
+}

@@ -77,6 +77,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var autoEnabled by remember { mutableStateOf(false) }
     var autoAnchor by remember { mutableStateOf<String?>(null) }
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
+    var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
     var imports by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
@@ -112,7 +113,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         if(com.programmesport.ScreenFailures.fatal(t))throw t
         null
     }
-    suspend fun showBackfill(launch: Boolean): HealthBackfillSlice? {
+    suspend fun showBackfill(launch: Boolean, phase: com.programmesport.experience.health.BackfillPhase = com.programmesport.experience.health.BackfillPhase.RECENT): HealthBackfillSlice? {
         // Archive-only navigation must stay local and must not initialise provider IPC.
         if(browseOnly) { backfillPhrase=null;backfillFrom=null;return null }
         val d=data ?: return null
@@ -132,8 +133,9 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         val slice=d.prepareBackfill(
             com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,
             LocalDate.parse(saved.from),zone,anchor,archiveLast,authorized,floor,launch,
-            "${saved.zone}|${saved.types.sorted().joinToString(",")}",
+            "${saved.zone}|${saved.types.sorted().joinToString(",")}", phase = phase,
         )
+        backfillFailures=slice.plan.cursor.failures.filter { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= LocalDate.now(zone).minusDays(2) }
         backfillPhrase=slice.plan.phraseFr
         backfillFrom=slice.from?.toString()
         return slice
@@ -180,37 +182,61 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     suspend fun collect(id: String,auto: Boolean=false) {
         val completed=importer().collect(id) { run=it }
         run=completed
-        if(auto && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(completed.partial)) {
+        if(auto && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(completed.partial) && requireNotNull(data).backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,completed.request)) {
             val saved=importer().confirm(id)
             val choice=HealthConnectImportChoice.decode(completed.request)
             withContext(Dispatchers.IO) {
                 val store=requireNotNull(data)
-                store.setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
-                store.confirmBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT, LocalDate.parse(choice.from), LocalDate.parse(choice.until), "${choice.zone}|${choice.types.sorted().joinToString(",")}")
+                val covered=store.confirmBackfillRead(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT, completed, LocalDate.parse(choice.from), LocalDate.parse(choice.until), "${choice.zone}|${choice.types.sorted().joinToString(",")}", ZoneId.of(choice.zone), automaticSlice = true)
+                if (covered && LocalDate.parse(choice.until) > LocalDate.now(ZoneId.of(choice.zone)) && completed.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true) store.setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
             }
             refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
         } else if(auto) {
             showBackfill(false)
-            completionStatus="Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique."
+            completionStatus=if(completed.partial) "Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique." else "Lecture conservée en attente : l’autorisation automatique a changé. Confirmez cet import explicitement."
         }
         else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
     }
-    suspend fun launchAutomatic(ignoreQuiet: Boolean) {
+    suspend fun launchAutomatic(ignoreQuiet: Boolean, historyOnly: Boolean = false) {
         val d=requireNotNull(data)
-        refreshPending()
-        val stored=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
-        val blocked=pendingIssue!=null || pendingState?.item!=null
-        val quiet=com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)
-        if(blocked || (!ignoreQuiet && quiet)) { showBackfill(false);return }
-        val slice=showBackfill(true) ?: return
-        val from=slice.from ?: return
-        val until=slice.untilExclusive ?: return
         val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return
         val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
-        val changesFrom=com.programmesport.experience.health.HealthSync.automaticChangesFrom(
-            LocalDate.parse(saved.from),saved.changesFrom?.let(LocalDate::parse),from)
-        val recent=saved.copy(from=from.toString(),until=until.toString(),changesFrom=changesFrom.toString())
-        val started=importer().begin(recent);run=started;collect(started.id,true)
+        val selection="${saved.zone}|${saved.types.sorted().joinToString(",")}"
+        val stored=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
+        if(!ignoreQuiet && com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)) { showBackfill(false);return }
+        val anchor=com.programmesport.experience.health.HealthSync.automaticAnchor(stored).instant
+        for(phase in if(historyOnly) listOf(com.programmesport.experience.health.BackfillPhase.HISTORY) else listOf(com.programmesport.experience.health.BackfillPhase.RECENT, com.programmesport.experience.health.BackfillPhase.HISTORY)) {
+            val slice=showBackfill(false,phase) ?: return
+            val from=slice.from ?: return
+            val until=slice.untilExclusive ?: return
+            val recent=saved.copy(from=from.toString(),until=until.toString(),automatic=true)
+            if(!d.backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,buildJsonObject { put("hcChoice",recent.json()) })) return
+            val pending=withContext(Dispatchers.IO) { d.pendingImports(HealthImportSource.HEALTH_CONNECT) }
+            val matching=pending.firstOrNull { it.run?.request?.let { request ->
+                val choice=(request["hcChoice"] as? JsonObject) ?: request
+                choice["automatic"]?.jsonPrimitive?.booleanOrNull == true && request["backfillSlice"]?.jsonPrimitive?.booleanOrNull == true && HealthRecentRead.sameSelection(request,buildJsonObject { put("hcChoice",recent.json()) }) && choice["from"]?.jsonPrimitive?.content==from.toString() && choice["until"]?.jsonPrimitive?.content==until.toString()
+            } == true }
+            if(phase == com.programmesport.experience.health.BackfillPhase.HISTORY && pending.isNotEmpty() && matching==null) return
+            if(phase == com.programmesport.experience.health.BackfillPhase.RECENT && pending.any { it.id != matching?.id && it.run?.let { run -> HealthRecentRead.allowed(run,buildJsonObject { put("hcChoice",recent.json()) }) } != true }) return
+            val launching=showBackfill(true,phase) ?: return
+            if(launching.from==null) return
+            try {
+                val id=matching?.id ?: importer().begin(recent, recentRefresh = phase == com.programmesport.experience.health.BackfillPhase.RECENT, backfillSlice = true).id
+                collect(id,true)
+                val completed=withContext(Dispatchers.IO) { d.run(id) }
+                if(completed?.status!=HealthImportStatus.CONFIRMED) {
+                    if(completed?.partial == true) d.failBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,selection,from,until,backfillFailureCode(completed))
+                    showBackfill(false)
+                    return
+                }
+            } catch(c: CancellationException) { throw c }
+            catch(t: Throwable) {
+                if(com.programmesport.ScreenFailures.fatal(t))throw t
+                val code=backfillFailureCode(t)
+                d.failBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,selection,from,until,code)
+                throw t
+            }
+        }
     }
     val permissions=rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted->
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
@@ -263,6 +289,22 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
         backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
+        backfillFailures.lastOrNull()?.let { failed ->
+            TextButton(enabled=!busy,onClick={ action {
+                val store=requireNotNull(data)
+                val encoded=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
+                val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
+                store.retryBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,"${saved.zone}|${saved.types.sorted().joinToString(",")}",failed.from,failed.untilExclusive)
+                launchAutomatic(true,historyOnly=true)
+            } }) { Text("Réessayer cette période") }
+            TextButton(enabled=!busy,onClick={ action {
+                val store=requireNotNull(data)
+                val encoded=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
+                val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), encoded)
+                withContext(Dispatchers.IO) { store.setting("hc_auto_choice",saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString()) }
+                refresh()
+            } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
+        }
         HealthSourceState(if(browseOnly)"Votre archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
             retry=if(!busy && actionFailure && (browseOnly || data==null))({action {
                 if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
@@ -279,14 +321,15 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             resume={ id->action { collect(id) } },
             confirm={ pending->action {
                 val saved=HealthConnectImportChoice.decode(pending.request);importer().confirm(pending.id)
-                if(saved.automatic)withContext(Dispatchers.IO) {
+                withContext(Dispatchers.IO) {
                     val store=requireNotNull(data)
-                    val cursor=com.programmesport.experience.health.HealthSync.decodeBackfill(store.setting(com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT)))
-                    if(cursor.pendingFrom?.toString()!=saved.from || cursor.pendingUntilExclusive?.toString()!=saved.until || store.setting("hc_auto_choice")==null)
+                    if(saved.automatic && pending.request["backfillSlice"]?.jsonPrimitive?.booleanOrNull != true)
                         store.setting("hc_auto_choice",saved.json().toString())
                     if(!pending.partial) {
-                        store.setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
-                        store.confirmBackfill(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT, LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.types.sorted().joinToString(",")}")
+                        val covered=store.confirmBackfillRead(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT, pending,
+                            LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.types.sorted().joinToString(",")}",
+                            ZoneId.of(saved.zone), automaticSlice = false)
+                        if(covered && saved.automatic && LocalDate.parse(saved.until) > LocalDate.now(ZoneId.of(saved.zone)) && pending.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true) store.setting("hc_auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
                     }
                 }
                 refreshPending();form=false;completionStatus="Import conservé. Sources et événements recalculés localement.";refresh()

@@ -337,8 +337,9 @@ class HealthSyncTest {
         historyAuthorized: Boolean = true,
         floor: String? = null,
         anchor: Instant? = null,
+        phase: BackfillPhase = if (cursor.confirmedUntilExclusive?.let { it >= day(today) } == true) BackfillPhase.HISTORY else BackfillPhase.RECENT,
     ) = HealthSync.planBackfill(
-        day(today), anchor, archive?.let(::day), zone, cursor, day(horizon), historyAuthorized, floor?.let(::day),
+        day(today), anchor, archive?.let(::day), zone, cursor, day(horizon), historyAuthorized, floor?.let(::day), phase,
     )
 
     private fun confirm(cursor: BackfillCursor, window: BackfillWindow) =
@@ -347,120 +348,77 @@ class HealthSyncTest {
     private fun overlaps(left: BackfillWindow, from: LocalDate, until: LocalDate) =
         left.from.isBefore(until) && from.isBefore(left.untilExclusive)
 
-    @Test fun twentyDayHoleStaysInsideTheExistingFreshnessWindow() {
-        val today = day("2026-10-25")
-        val october5 = day("2026-10-05")
-        assertEquals(20, java.time.temporal.ChronoUnit.DAYS.between(october5, today))
-        val first = plan("2026-10-25", "2026-10-05")
-        assertEquals(BackfillKind.FRESHNESS, first.kind)
-        assertEquals(october5, first.request!!.from)
-        assertEquals(today.plusDays(1), first.request.untilExclusive)
-        assertTrue(java.time.temporal.ChronoUnit.DAYS.between(first.request.from, first.request.untilExclusive) <= 28)
-        val read = confirm(HealthSync.markBackfillPending(first.cursor, first.request.from, first.request.untilExclusive), first.request)
-        val done = plan("2026-10-25", "2026-10-05", cursor = read)
-        assertEquals(BackfillKind.DONE, done.kind)
-        assertNull(done.request)
-        assertEquals(october5, done.treatedFrom)
-        assertEquals(today, done.treatedUntilInclusive)
-        assertNull(done.remainingFrom)
-        assertTrue(done.phraseFr.contains("peut être vide"))
-        assertFalse(done.phraseFr.contains("nouveau"))
+    @Test fun twentyDayHoleReadsRecentThenTheHistoricalGap() {
+        val first=plan("2026-10-25","2026-10-05")
+        assertEquals(BackfillWindow(day("2026-10-23"),day("2026-10-26")),first.request)
+        val w=first.request!!
+        val read=confirm(HealthSync.markBackfillPending(first.cursor,w.from,w.untilExclusive),w)
+        val older=plan("2026-10-25","2026-10-05",cursor=read)
+        assertEquals(BackfillKind.OLDER,older.kind)
+        assertEquals(BackfillWindow(day("2026-10-05"),day("2026-10-23")),older.request)
+        assertEquals(listOf(BackfillRange(day("2026-10-05"),day("2026-10-23"))),older.missing)
     }
 
     @Test fun ninetyDayHoleAdvancesOneConfirmedSliceAtATime() {
-        val today = day("2026-10-15")
-        val horizon = day("2026-07-17")
-        assertEquals(90, java.time.temporal.ChronoUnit.DAYS.between(horizon, today))
-        val expected = listOf(
-            "2026-09-18" to "2026-10-16",
-            "2026-08-21" to "2026-09-18",
-            "2026-07-24" to "2026-08-21",
-            "2026-07-17" to "2026-07-24",
-        )
-        var cursor = BackfillCursor()
-        expected.forEachIndexed { index, (from, until) ->
-            val next = plan("2026-10-15", "2026-07-17", cursor = cursor)
-            val request = requireNotNull(next.request)
-            assertEquals(if (index == 0) BackfillKind.FRESHNESS else BackfillKind.OLDER, next.kind)
-            assertEquals(day(from), request.from)
-            assertEquals(day(until), request.untilExclusive)
-            assertTrue(java.time.temporal.ChronoUnit.DAYS.between(request.from, request.untilExclusive) <= 28)
-            assertNotEquals(horizon to today.plusDays(1), request.from to request.untilExclusive)
-            cursor = confirm(HealthSync.markBackfillPending(next.cursor, request.from, request.untilExclusive), request)
+        val expected=listOf("2026-10-13" to "2026-10-16", "2026-09-15" to "2026-10-13", "2026-08-18" to "2026-09-15", "2026-07-21" to "2026-08-18", "2026-07-17" to "2026-07-21")
+        var c=BackfillCursor()
+        expected.forEachIndexed { i,(a,b) ->
+            val next=plan("2026-10-15","2026-07-17",cursor=c)
+            assertEquals(if(i==0)BackfillKind.FRESHNESS else BackfillKind.OLDER,next.kind)
+            assertEquals(BackfillWindow(day(a),day(b)),next.request)
+            val w=next.request!!; c=confirm(HealthSync.markBackfillPending(next.cursor,w.from,w.untilExclusive),w)
         }
-        val done = plan("2026-10-15", "2026-07-17", cursor = cursor)
-        assertEquals(BackfillKind.DONE, done.kind)
-        assertNull(done.request)
-        assertEquals(horizon, done.treatedFrom)
-        assertEquals(today, done.treatedUntilInclusive)
-        assertNull(done.remainingFrom)
+        val done=plan("2026-10-15","2026-07-17",cursor=c)
+        assertEquals(BackfillKind.DONE,done.kind); assertTrue(done.missing.isEmpty())
+        assertEquals(day("2026-07-17"),done.treatedFrom)
+        assertEquals(day("2026-10-14"),done.treatedUntilInclusive)
     }
 
-    @Test fun fortyFiveDayHoleNeedsOneOlderWindowAfterTheFreshnessSlice() {
-        val today = day("2026-10-15")
-        val horizon = day("2026-08-31")
-        assertEquals(45, java.time.temporal.ChronoUnit.DAYS.between(horizon, today))
-        val fresh = plan("2026-10-15", "2026-08-31")
-        val freshWindow = requireNotNull(fresh.request)
-        assertEquals(day("2026-09-18"), freshWindow.from)
-        var cursor = confirm(HealthSync.markBackfillPending(fresh.cursor, freshWindow.from, freshWindow.untilExclusive), freshWindow)
-        val older = plan("2026-10-15", "2026-08-31", cursor = cursor)
-        assertEquals(BackfillKind.OLDER, older.kind)
-        assertEquals(horizon, older.request!!.from)
-        assertEquals(freshWindow.from, older.request.untilExclusive)
-        assertEquals(day("2026-09-18"), older.treatedFrom)
-        assertEquals(day("2026-08-31"), older.remainingFrom)
-        assertEquals(day("2026-09-17"), older.remainingUntilInclusive)
-        cursor = confirm(HealthSync.markBackfillPending(older.cursor, older.request.from, older.request.untilExclusive), older.request)
-        assertEquals(BackfillKind.DONE, plan("2026-10-15", "2026-08-31", cursor = cursor).kind)
+    @Test fun fortyFiveDayHoleNeedsTwoOlderWindowsAfterTheRecentSlice() {
+        val first=plan("2026-10-15","2026-08-31")
+        val w=first.request!!
+        assertEquals(day("2026-10-13"),w.from)
+        var c=confirm(HealthSync.markBackfillPending(first.cursor,w.from,w.untilExclusive),w)
+        val older=plan("2026-10-15","2026-08-31",cursor=c)
+        assertEquals(BackfillWindow(day("2026-09-15"),day("2026-10-13")),older.request)
+        val a=older.request!!;c=confirm(HealthSync.markBackfillPending(c,a.from,a.untilExclusive),a)
+        val last=plan("2026-10-15","2026-08-31",cursor=c)
+        assertEquals(BackfillWindow(day("2026-08-31"),day("2026-09-15")),last.request)
+        val b=last.request!!;c=confirm(HealthSync.markBackfillPending(c,b.from,b.untilExclusive),b)
+        assertEquals(BackfillKind.DONE,plan("2026-10-15","2026-08-31",cursor=c).kind)
     }
 
     @Test fun anUnconfirmedWindowIsRetriedAndAConfirmedOneOpensTheOlderSlice() {
-        val first = plan("2026-10-15", "2026-07-17")
-        val window = requireNotNull(first.request)
-        val pending = HealthSync.markBackfillPending(first.cursor, window.from, window.untilExclusive)
-        assertNull(pending.confirmedFrom)
-        val retry = plan("2026-10-15", "2026-07-17", cursor = pending)
-        assertEquals(BackfillKind.RETRY, retry.kind)
-        assertEquals(window, retry.request)
+        val first=plan("2026-10-15","2026-07-17");val w=first.request!!
+        val pending=HealthSync.markBackfillPending(first.cursor,w.from,w.untilExclusive)
+        val retry=plan("2026-10-15","2026-07-17",cursor=pending)
+        assertEquals(BackfillKind.FRESHNESS,retry.kind);assertEquals(w,retry.request)
         assertNull(retry.cursor.confirmedFrom)
-        assertTrue(retry.phraseFr.contains("n’a pas avancé"))
-        val wrong = HealthSync.confirmBackfillPending(pending, window.from.minusDays(28), window.from)
-        assertEquals(pending, wrong)
-        val confirmed = confirm(pending, window)
-        assertNull(confirmed.pendingFrom)
-        assertEquals(window.from, confirmed.confirmedFrom)
-        val older = plan("2026-10-15", "2026-07-17", cursor = confirmed)
-        assertEquals(BackfillKind.OLDER, older.kind)
-        assertEquals(window.from, older.request!!.untilExclusive)
-        assertFalse(overlaps(older.request, confirmed.confirmedFrom!!, confirmed.confirmedUntilExclusive!!))
+        assertEquals(pending,HealthSync.confirmBackfillPending(pending,w.from.minusDays(28),w.from))
+        val c=confirm(pending,w)
+        assertNull(c.pendingFrom)
+        val older=plan("2026-10-15","2026-07-17",cursor=c)
+        assertEquals(BackfillKind.OLDER,older.kind)
+        assertEquals(w.from,older.request!!.untilExclusive)
+        assertFalse(overlaps(older.request,c.confirmedFrom!!,c.confirmedUntilExclusive!!))
     }
 
     @Test fun missingHealthHistoryPermissionRefusesTheOlderDaysWithoutInventingARead() {
-        val now = LocalDate.parse("2026-10-15").atTime(10, 0).atZone(zone).toInstant()
-        val floor = HealthSync.historyPermissionFloor(now, zone)
-        assertEquals(day("2026-09-16"), floor)
-        val first = plan("2026-10-15", "2026-07-17", historyAuthorized = false, floor = "2026-09-16")
-        assertEquals(BackfillKind.FRESHNESS, first.kind)
-        assertEquals(day("2026-09-18"), first.request!!.from)
-        assertEquals(HealthSync.REFUSAL_HISTORY_PERMISSION, first.cursor.refusal)
-        assertTrue(first.phraseFr.contains("n’est pas autorisé"))
-        assertFalse(first.treatedFrom == day("2026-07-17"))
-        val read = confirm(HealthSync.markBackfillPending(first.cursor, first.request.from, first.request.untilExclusive), first.request)
-        val clipped = plan("2026-10-15", "2026-07-17", cursor = read, historyAuthorized = false, floor = "2026-09-16")
-        assertEquals(day("2026-09-16"), clipped.request!!.from)
-        assertEquals(day("2026-09-18"), clipped.request.untilExclusive)
-        assertTrue(clipped.request.from.isAfter(day("2026-08-21")))
-        val covered = confirm(HealthSync.markBackfillPending(clipped.cursor, clipped.request.from, clipped.request.untilExclusive), clipped.request)
-        val blocked = plan("2026-10-15", "2026-07-17", cursor = covered, historyAuthorized = false, floor = "2026-09-16")
-        assertEquals(BackfillKind.BLOCKED, blocked.kind)
-        assertNull(blocked.request)
-        assertEquals(day("2026-09-16"), blocked.treatedFrom)
-        assertTrue(blocked.treatedFrom!!.isAfter(day("2026-07-17")))
-        val granted = plan("2026-10-15", "2026-07-17", cursor = covered, historyAuthorized = true, floor = null)
+        val now=day("2026-10-15").atTime(10,0).atZone(zone).toInstant()
+        assertEquals(day("2026-09-16"),HealthSync.historyPermissionFloor(now,zone))
+        val first=plan("2026-10-15","2026-07-17",historyAuthorized=false,floor="2026-09-16")
+        assertEquals(day("2026-10-13"),first.request!!.from)
+        assertEquals(HealthSync.REFUSAL_HISTORY_PERMISSION,first.cursor.refusal)
+        assertTrue(first.refusalFr!!.contains("non autorisé"))
+        val w=first.request;val c=confirm(HealthSync.markBackfillPending(first.cursor,w.from,w.untilExclusive),w)
+        val clipped=plan("2026-10-15","2026-07-17",cursor=c,historyAuthorized=false,floor="2026-09-16")
+        assertEquals(BackfillWindow(day("2026-09-16"),day("2026-10-13")),clipped.request)
+        val x=clipped.request!!;val covered=confirm(HealthSync.markBackfillPending(clipped.cursor,x.from,x.untilExclusive),x)
+        val blocked=plan("2026-10-15","2026-07-17",cursor=covered,historyAuthorized=false,floor="2026-09-16")
+        assertEquals(BackfillKind.BLOCKED,blocked.kind);assertNull(blocked.request)
+        val granted=plan("2026-10-15","2026-07-17",cursor=covered)
         assertNull(granted.cursor.refusal)
-        assertEquals(BackfillKind.OLDER, granted.kind)
-        assertEquals(day("2026-08-19"), granted.request!!.from)
+        assertEquals(BackfillWindow(day("2026-08-19"),day("2026-09-16")),granted.request)
     }
 
     @Test fun samsungAndHealthConnectKeepSeparateConfirmationDates() {
@@ -483,14 +441,13 @@ class HealthSyncTest {
     }
 
     @Test fun anEmptyConfirmedWindowIsReadAndAddsNoMeasurementClaim() {
-        val first = plan("2026-10-25", "2026-10-05")
-        val window = requireNotNull(first.request)
-        val cursor = confirm(HealthSync.markBackfillPending(first.cursor, window.from, window.untilExclusive), window)
-        val done = plan("2026-10-25", "2026-10-05", cursor = cursor)
-        assertEquals(window.from, done.treatedFrom)
-        assertEquals(window.untilExclusive.minusDays(1), done.treatedUntilInclusive)
-        assertNull(done.remainingFrom)
-        assertTrue(done.phraseFr.contains("aucune mesure n’est alors ajoutée"))
+        val first=plan("2026-10-25","2026-10-23");val w=first.request!!
+        val c=confirm(HealthSync.markBackfillPending(first.cursor,w.from,w.untilExclusive),w)
+        val done=plan("2026-10-25","2026-10-23",cursor=c)
+        assertEquals(BackfillKind.DONE,done.kind)
+        assertEquals(day("2026-10-23"),done.treatedFrom)
+        assertEquals(day("2026-10-24"),done.treatedUntilInclusive)
+        assertTrue(done.missing.isEmpty())
         assertFalse(done.phraseFr.contains("mesure reçue"))
     }
 
@@ -515,32 +472,26 @@ class HealthSyncTest {
         val gapped = HealthSync.markBackfillPending(
             once, day("2026-07-17"), day("2026-08-14"),
         )
-        assertEquals(gapped, HealthSync.confirmBackfillPending(gapped, day("2026-07-17"), day("2026-08-14")))
+        assertEquals(listOf(BackfillRange(day("2026-07-17"),day("2026-08-14")),BackfillRange(day("2026-09-18"),day("2026-10-16"))), BackfillLedger.ranges(HealthSync.confirmBackfillPending(gapped, day("2026-07-17"), day("2026-08-14"))))
         assertEquals(once.confirmedFrom, gapped.confirmedFrom)
     }
 
     @Test fun aProviderLimitDoesNotMoveTheCursorAndANetworkFailureIsNotThatLimit() {
-        val fresh = plan("2026-10-15", "2026-07-17")
-        val window = requireNotNull(fresh.request)
-        val confirmed = confirm(HealthSync.markBackfillPending(fresh.cursor, window.from, window.untilExclusive), window)
-        val older = plan("2026-10-15", "2026-07-17", cursor = confirmed)
-        val interrupted = HealthSync.markBackfillPending(older.cursor, older.request!!.from, older.request.untilExclusive)
+        val first=plan("2026-10-15","2026-07-17");val w=first.request!!
+        val c=confirm(HealthSync.markBackfillPending(first.cursor,w.from,w.untilExclusive),w)
+        val older=plan("2026-10-15","2026-07-17",cursor=c)
+        val x=older.request!!
+        val interrupted=HealthSync.markBackfillPending(c,x.from,x.untilExclusive)
         assertNull(interrupted.refusal)
-        assertEquals(confirmed.confirmedFrom, interrupted.confirmedFrom)
-        val retry = plan("2026-10-15", "2026-07-17", cursor = interrupted)
-        assertEquals(BackfillKind.RETRY, retry.kind)
-        assertEquals(older.request, retry.request)
-        val limited = HealthSync.noteProviderLimit(interrupted)
-        val blocked = plan("2026-10-15", "2026-07-17", cursor = limited)
-        assertEquals(BackfillKind.BLOCKED, blocked.kind)
-        assertNull(blocked.request)
-        assertEquals(confirmed.confirmedFrom, blocked.cursor.confirmedFrom)
-        assertEquals(confirmed.confirmedUntilExclusive, blocked.cursor.confirmedUntilExclusive)
-        assertNull(blocked.cursor.pendingFrom)
-        assertTrue(blocked.phraseFr.contains("limite du fournisseur"))
-        assertFalse(blocked.phraseFr.contains("Reste à lire du 17 juillet"))
-        val cleared = plan("2026-10-15", "2026-07-17", cursor = HealthSync.clearBackfillRefusal(blocked.cursor))
-        assertEquals(older.request, cleared.request)
+        val limited=HealthSync.noteProviderLimit(interrupted)
+        val blocked=plan("2026-10-15","2026-07-17",cursor=limited)
+        assertEquals(BackfillKind.BLOCKED,blocked.kind);assertNull(blocked.request)
+        assertEquals(c.confirmedFrom,blocked.cursor.confirmedFrom)
+        assertEquals(c.confirmedUntilExclusive,blocked.cursor.confirmedUntilExclusive)
+        val recent=plan("2026-10-15","2026-07-17",cursor=limited,phase=BackfillPhase.RECENT)
+        assertEquals(w,recent.request)
+        val cleared=plan("2026-10-15","2026-07-17",cursor=HealthSync.clearBackfillRefusal(limited))
+        assertEquals(x,cleared.request)
     }
 
     @Test fun glanceShowsTheBackfillPeriodWhenTheHostSuppliesIt() {
@@ -556,17 +507,15 @@ class HealthSyncTest {
         assertFalse(HealthSync.scene(facts()).glance.facts.any { it.key.startsWith("backfill") })
     }
     @Test fun aLongAbsenceCanConfirmTheRecentSliceWithoutClaimingTheGap() {
-        val old = BackfillCursor(confirmedFrom = day("2026-01-01"), confirmedUntilExclusive = day("2026-02-01"))
-        val fresh = plan("2026-10-17", "2026-01-01", cursor = old)
-        assertNull(fresh.cursor.confirmedFrom)
-        val window = requireNotNull(fresh.request)
-        val confirmed = confirm(HealthSync.markBackfillPending(fresh.cursor, window.from, window.untilExclusive), window)
-        assertEquals(window.from, confirmed.confirmedFrom)
-        assertEquals(window.untilExclusive, confirmed.confirmedUntilExclusive)
-        val next = plan("2026-10-17", "2026-01-01", cursor = confirmed)
-        assertEquals(BackfillKind.OLDER, next.kind)
-        assertEquals(window.from, next.request?.untilExclusive)
-        assertEquals(day("2026-01-01"), next.remainingFrom)
+        val old=BackfillCursor(confirmedFrom=day("2026-01-01"),confirmedUntilExclusive=day("2026-02-01"))
+        val fresh=plan("2026-10-17","2026-01-01",cursor=old,phase=BackfillPhase.RECENT)
+        assertEquals(old.confirmedFrom,fresh.cursor.confirmedFrom)
+        val w=fresh.request!!
+        val c=confirm(HealthSync.markBackfillPending(fresh.cursor,w.from,w.untilExclusive),w)
+        assertEquals(listOf(BackfillRange(day("2026-01-01"),day("2026-02-01")),BackfillRange(w.from,w.untilExclusive)),BackfillLedger.ranges(c))
+        val next=plan("2026-10-17","2026-01-01",cursor=c,phase=BackfillPhase.HISTORY)
+        assertEquals(w.from,next.request!!.untilExclusive)
+        assertEquals(listOf(BackfillRange(day("2026-02-01"),w.from)),next.missing)
     }
 
 }

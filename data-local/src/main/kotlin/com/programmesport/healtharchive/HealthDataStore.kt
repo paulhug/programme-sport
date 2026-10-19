@@ -195,12 +195,18 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             buildList { while(c.moveToNext())add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) }.also { check(it.size<=100) { "HEALTH_PENDING_IMPORT_LIMIT" } }
         }
     }
-    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN): HealthImportRun = tx {
+    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false): HealthImportRun = tx {
         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
         require(tasks.all { it.cursor == null && it.result==HealthTaskResult.PENDING })
         if(source!=HealthImportSource.UNKNOWN) {
             require(HealthImportIdentity.source(request,source,tasks.map { it.spec })==source) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
-            check(pendingImports(source).isEmpty()) { "HEALTH_IMPORT_ALREADY_PENDING" }
+            val pending = pendingImports(source)
+            check(pending.isEmpty() || recentRefresh && pending.all { it.run?.let { run -> HealthRecentRead.allowed(run, request, now) } == true }) { "HEALTH_IMPORT_ALREADY_PENDING" }
+            val tokensInUse = source == HealthImportSource.HEALTH_CONNECT && pending.any { item -> item.run?.let { run ->
+                (run.request["hcExpected"] as? JsonObject)?.isNotEmpty() == true || run.tasks.any { it.spec["mode"]?.jsonPrimitive?.content == "changes" }
+            } == true }
+            if (recentRefresh && tokensInUse) require(tasks.none { it.spec["mode"]?.jsonPrimitive?.content == "changes" })
+
         }
         HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks.map { it.copy(records=0,deletions=0) },now.toString(),source=source).also(::save)
     }
@@ -877,6 +883,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         sql("SELECT payload FROM derivations WHERE scope=? ORDER BY created DESC LIMIT 100",scope).use { c->
             buildList { while(c.moveToNext())add(Json.parseToJsonElement(c.getString(0)).jsonObject) }
         }
+    }
+    /** Read/modify/write of one control setting shares the archive transaction gate. */
+    fun updateSetting(name: String, update: (String?) -> String?): String? = tx {
+        val value = update(setting(name))
+        setting(name, value)
+        value
     }
     fun setting(name: String, value: String?) = tx {
         require(name.matches(Regex("[a-z_.]{1,80}")))

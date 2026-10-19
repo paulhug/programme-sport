@@ -18,8 +18,8 @@ class HealthBackfillHostTest {
     private val zone = ZoneId.of("Europe/Paris")
     private val horizon = LocalDate.now(zone).minusDays(90)
     private suspend fun HealthDataStore.slice(channel: BackfillChannel = BackfillChannel.SAMSUNG_DIRECT,
-        launch: Boolean = true, selection: String = "Europe/Paris|weight") = prepareBackfill(
-        channel, horizon, zone, null, horizon, true, null, launch, selection)
+        launch: Boolean = true, selection: String = "Europe/Paris|weight", phase: BackfillPhase = BackfillPhase.RECENT) = prepareBackfill(
+        channel, horizon, zone, null, horizon, true, null, launch, selection, phase)
 
     @Test fun reopeningRetriesThePendingWindowAndOnlyAnExactConfirmationAdvances() = runBlocking {
         HealthFactDatabase().use { fixture ->
@@ -27,11 +27,12 @@ class HealthBackfillHostTest {
             assertNull(HealthSync.decodeBackfill(fixture.data.setting("auto_backfill")).pendingFrom)
             val started = fixture.data.slice()
             val reopened = HealthDataStore(fixture.db)
-            assertEquals(started.from, reopened.slice().from)
+            assertNull(reopened.slice().from) // même tentative, moins de quinze minutes
+            assertEquals(started.from, reopened.slice(launch = false).from)
             reopened.confirmBackfill(BackfillChannel.SAMSUNG_DIRECT, started.from!!.minusDays(1), started.untilExclusive!!, "Europe/Paris|weight")
             assertNull(HealthSync.decodeBackfill(reopened.setting("auto_backfill")).confirmedFrom)
             reopened.confirmBackfill(BackfillChannel.SAMSUNG_DIRECT, started.from, started.untilExclusive, "Europe/Paris|weight")
-            val next = reopened.slice(launch = false)
+            val next = reopened.slice(launch = false, phase = BackfillPhase.HISTORY)
             assertEquals(BackfillKind.OLDER, next.plan.kind)
             assertEquals(initial.from, next.untilExclusive)
             assertEquals(started.from, next.plan.treatedFrom)
