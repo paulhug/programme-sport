@@ -301,6 +301,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // A 20,000-point GPX can exceed Binder's saved-state budget. Keep the temporary
     // export in this ViewModel, never in rememberSaveable or SavedStateHandle.
     private var pendingRouteExport: RunningRoute? = null
+    private var longExport: LongGpx.Session? = null
     internal val routeUiIdentity = java.util.UUID.randomUUID().toString() // Volatile controller owner, never a route identity.
     internal var globalSearchContext by androidx.compose.runtime.mutableStateOf(GlobalSearchContext())
     val dataEpoch = MutableStateFlow(0L)
@@ -659,6 +660,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupImport()
         cancelBackupExport()
         pendingRouteExport = null
+        longExport = null
         closeShuttleAudio()
         localAssistant.releaseEngine()
         super.onCleared()
@@ -1207,12 +1209,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun prepareRouteExport(route: RunningRoute) {
         require(RouteMath.valid(route)) { "Parcours invalide." }
+        longExport = null
         pendingRouteExport = route
     }
 
     fun exportPreparedRoute(uri: Uri?) {
         val route = pendingRouteExport
         pendingRouteExport = null
+        longExport = null
         if (uri == null) return
         if (route == null || busy.value) {
             message.value = "Recommencez l’export depuis le parcours : la préparation n’est plus disponible."
@@ -1232,6 +1236,87 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Parcours GPX exporté ; aucune activité réalisée n’a été créée"
     }
 
+    /** Parcours qui ne tient pas dans l'export historique d'un seul fichier valide. */
+    fun beginLongExport(route: RunningRoute): LongGpx.Session {
+        val segments = route.segments.ifEmpty { listOf(route.points) }
+        val exchange = LongGpx.exchange(segments, route.name.ifBlank { "Parcours prévu" })
+        val session = if (exchange.rejoined == null || exchange.parts.isEmpty()) {
+            LongGpx.Session(
+                emptyList(),
+                emptyList(),
+                saved = 0,
+                cancelled = true,
+                refusal = exchange.noticesFr.lastOrNull()
+                    ?: "Pas de tracé exportable : aucune géométrie n'est inventée.",
+            )
+        } else LongGpx.session(exchange)
+        longExport = session.takeIf { it.bytes.isNotEmpty() && !it.cancelled }
+        pendingRouteExport = null
+        return session
+    }
+
+    fun hasPendingLongExport(): Boolean = longExport != null
+
+    fun cancelLongExport(): String {
+        val notice = (longExport ?: LongGpx.Session(emptyList(), emptyList(), 0, cancelled = true)).cancel().noticeFr()
+        longExport = null
+        return notice
+    }
+
+    /** Écrit la partie suivante. [done] reçoit le texte et le nom du fichier encore à demander, ou null si c'est fini. */
+    fun writeLongPart(uri: Uri, done: (notice: String, nextName: String?) -> Unit) {
+        val session = longExport
+        if (session == null || session.pendingName() == null) {
+            done("Aucun export en cours.", null)
+            return
+        }
+        if (busy.value) {
+            longExport = null
+            done(session.cancel().noticeFr(), null)
+            return
+        }
+        val index = session.saved
+        run({
+            if (longExport === session) {
+                longExport = null
+                done("Export interrompu : l’écriture a échoué. Ce n’est pas un export complet.", null)
+            }
+        }) {
+            withContext(Dispatchers.IO) {
+                requireNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "wt"))
+                    .use { it.write(session.bytes[index]) }
+            }
+            // Une annulation, restauration ou nouvelle préparation retire aussi la publication tardive.
+            if (longExport !== session) return@run
+            val next = session.acknowledgeSaved()
+            longExport = if (next.complete) null else next
+            done(next.noticeFr(), if (next.complete) null else next.pendingName())
+        }
+    }
+
+    fun importLongParts(uris: List<Uri>, travel: TravelMode) {
+        if (uris.isEmpty()) {
+            message.value = "Import annulé : aucune partie lue. Rien n’est assemblé."
+            return
+        }
+        routeController.loadImported(
+            read = {
+                val files = uris.map { uri ->
+                    requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri)).use { input ->
+                        val context = currentCoroutineContext()
+                        InputLimits.read(input, GpxImport.MAX_BYTES) { context.ensureActive() }
+                    }
+                }
+                listOf(LongGpx.restore(files, "Parcours prévu", travel, System.currentTimeMillis()))
+            },
+            loaded = { routes ->
+                val holes = routes.single().segments.count { it.size < 2 }
+                val holesNote = if (holes > 0) " $holes trou(s) conservé(s), sans droite ajoutée." else ""
+                message.value = "Parcours prévu reconstruit, non réalisé.$holesNote Une partie manquante n’aurait pas été complétée."
+            },
+        )
+    }
+
     fun importGpx(uri: Uri, travel: TravelMode = TravelMode.RUN) = routeController.loadImported(
         read = {
                 val bytes =
@@ -1242,11 +1327,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             val context = currentCoroutineContext()
                             InputLimits.read(input, GpxImport.MAX_BYTES) { context.ensureActive() }
                         }
-                GpxImport.parse(bytes, System.currentTimeMillis()).map { it.copy(travel = travel) }
+                if (LongGpx.isClosedPart(bytes)) {
+                    listOf(LongGpx.restore(listOf(bytes), "Parcours prévu", travel, System.currentTimeMillis()))
+                } else {
+                    GpxImport.parse(bytes, System.currentTimeMillis()).map { it.copy(travel = travel) }
+                }
         },
         loaded = { routes ->
-        message.value =
-            "${routes.size} trace(s) GPX ouverte(s). Enregistrez les parcours à conserver."
+            val holes = routes.sumOf { it.segments.count { segment -> segment.size < 2 } }
+            message.value = if (holes > 0) {
+                "Parcours prévu ouvert, non réalisé. $holes trou(s) conservé(s), sans droite ajoutée."
+            } else {
+                "${routes.size} trace(s) GPX ouverte(s). Enregistrez les parcours à conserver."
+            }
         },
     )
 
@@ -1318,6 +1411,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupImport()
         cancelBackupExport()
         pendingRouteExport = null
+        longExport = null
         healthAuto.disable()
         // Resolve/import interim metadata before replacing the snapshot; malformed source must survive a failed restore.
         EditorialInterimMigration.migrate(getApplication<Application>(), repo)
@@ -1340,6 +1434,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupImport()
         cancelBackupExport()
         pendingRouteExport = null
+        longExport = null
         healthAuto.disable()
         routeController.invalidate()
         eraseAssistant(null) { repo.reset() }

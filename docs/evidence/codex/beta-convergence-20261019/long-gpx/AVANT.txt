@@ -1,0 +1,7 @@
+ECHEC aNewSegmentDoesNotConsumeTheSinglePointLeftInAPart : java.lang.IllegalArgumentException: Failed requirement.
+ECHEC aDamagedPartMarkerMustNotFallBackToAnOrdinaryGpxImport : java.lang.IllegalStateException: Check failed.
+ECHEC lotIdentityIncludesSegmentBoundariesAndHoles : java.lang.IllegalStateException: Check failed.
+Méthodes autonomes : 3 ; échecs : 3. Pas JUnit/Gradle/Android.
+Exception in thread "main" java.lang.IllegalStateException: Check failed.
+	at MainKt.main(Main.kt:4)
+	at MainKt.main(Main.kt)

@@ -1,5 +1,4 @@
 {
-  "sha_code": "60fba80a898b1572ebd15c2ac5a9ee3a5df297d2",
   "base_parcours": "8eab4968ee14b1dfc4b4ce64618a8166c06fe003",
   "receptions": [
     {
@@ -823,6 +822,102 @@
           "adaptation": null
         }
       ]
+    },
+    {
+      "lot": "outdoor-parcours-multipartie",
+      "sha_source": "0c9f3170a61dabf28e32acd0b4ee11b92f274cda",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+          "blob_source": "ae3f7b4eac4645393629b421094ef55fa54705fa",
+          "blob_recu": "274dca71395d8feaeb6bd786431ab748951539e5",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+          "blob_source": "2f66059b87f5a5f445387de72b3d999ac11c6a54",
+          "blob_recu": "d91a59b4d360a2b6716f0b8cbffc72a01f340325",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14."
+        },
+        {
+          "path": "connectors/src/main/kotlin/com/programmesport/RouteController.kt",
+          "blob_source": "ff054c0df229cd1e75ed70dd2c10fe193cec8dd0",
+          "blob_recu": "ff054c0df229cd1e75ed70dd2c10fe193cec8dd0",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/OUTDOOR-RECEPTION-20261019.md",
+          "blob_source": "064bf95778588bc0ab5aafb700f33891d3374437",
+          "blob_recu": "064bf95778588bc0ab5aafb700f33891d3374437",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/GeoCause.kt",
+          "blob_source": "1fb88faf57adf59b1547243da8e5f14ab929b100",
+          "blob_recu": "1fb88faf57adf59b1547243da8e5f14ab929b100",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/GeoFidelity.kt",
+          "blob_source": "5d1b88d776fbea9566801d361b296ed51700f972",
+          "blob_recu": "5d1b88d776fbea9566801d361b296ed51700f972",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/LongGpx.kt",
+          "blob_source": "3d504a26d672c0363b143b3df9807ff23e1bd2f5",
+          "blob_recu": "0c23db286e70822c630511481b51312db7578b49",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14."
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/PlaceGate.kt",
+          "blob_source": "990ec98f4c01e3d4fb03a95e166da38ec42c1d38",
+          "blob_recu": "990ec98f4c01e3d4fb03a95e166da38ec42c1d38",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt",
+          "blob_source": "2bdc61b8b4912f4a907023dec3d7b2e541da003b",
+          "blob_recu": "2bdc61b8b4912f4a907023dec3d7b2e541da003b",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt",
+          "blob_source": "c94c271801664b31a86bb8bd4814cd29bc079ed7",
+          "blob_recu": "c94c271801664b31a86bb8bd4814cd29bc079ed7",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt",
+          "blob_source": "eb3fc842f1ac06ffa49634b508f916dd63230d07",
+          "blob_recu": "eb3fc842f1ac06ffa49634b508f916dd63230d07",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorReception.kt",
+          "blob_source": "ea73bd125add74eb3a801703224929fea7c7f995",
+          "blob_recu": "ea73bd125add74eb3a801703224929fea7c7f995",
+          "adaptation": null
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReceptionTest.kt",
+          "blob_source": "8af1904aab7242743dc1a89445003413a1111254",
+          "blob_recu": "8af1904aab7242743dc1a89445003413a1111254",
+          "adaptation": null
+        },
+        {
+          "path": "outdoor-follow/src/main/kotlin/com/programmesport/place/PlaceReception.kt",
+          "blob_source": "a9990a21b4f4a452f5d08ac152b99bf471c7c0d4",
+          "blob_recu": "a9990a21b4f4a452f5d08ac152b99bf471c7c0d4",
+          "adaptation": null
+        },
+        {
+          "path": "outdoor-follow/src/test/kotlin/com/programmesport/place/PlaceReceptionTest.kt",
+          "blob_source": "83465fb6b0a78cd9d34bbb840b9691cb896f0a4c",
+          "blob_recu": "83465fb6b0a78cd9d34bbb840b9691cb896f0a4c",
+          "adaptation": null
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [
@@ -870,5 +965,6 @@
       "path": "engine-core/src/main/kotlin/com/programmesport/FirstAssessment.kt",
       "blob": "1f2d34b77d39daee539beddfa40d9aae36158f9b"
     }
-  ]
+  ],
+  "base_avant_cycle": "57461b2c2de6181fe8929615a37bb8034aafee0d"
 }

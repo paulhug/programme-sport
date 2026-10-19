@@ -585,13 +585,16 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "RouteFigures livré chez Claude, absent ici ; recevoir après modèles/causes Grok #26.",
+      "blocage_ou_prochaine_action": "Causes reçues et préparation réelle RoutePlanner raccordée ; RouteFigures Claude encore à recevoir, qualification Android requise.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
-        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
+        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt",
+        "engine-core/src/main/kotlin/com/programmesport/GeoFidelity.kt",
+        "engine-core/src/main/kotlin/com/programmesport/GeoCause.kt"
       ],
       "tests_de_reception": [
-        "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt"
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt"
       ]
     },
     {
@@ -722,13 +725,18 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Export vide et nom de fichier à vérifier ; conservation des coupures déjà testable.",
+      "blocage_ou_prochaine_action": "GPX prévu multipartie raccordé au RoutePlanner/SAF ; export de trace mesurée existant préservé. Treize méthodes autonomes GPX passent, SAF Robolectric et Android non exécutés.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "engine-core/src/main/kotlin/com/programmesport/LongGpx.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
       ],
       "tests_de_reception": [
-        "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt"
+        "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt"
       ]
     },
     {
@@ -1680,7 +1688,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des budgets attendue de Planning1/Claude. Causes Outdoor attendues de Grok.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des budgets attendue de Planning1/Claude. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",

@@ -54,3 +54,7 @@ Décisions réservées non tranchées : WC-SEC-O2 (suppression et restauration d
 ## Planning #116 reçu
 
 Source 0e74edc70e6fc5215122efa921f520ec0e3ae97c : delta #29/#31/#33 seul, trois fichiers moteur et dix tests ; contrats et reçu conservés. Aucun report de #27/#28 ni modification de CoachRecovery/SessionOnDemand. SportPlanningBinding existant transmet déjà les motifs des propositions et les refus via discarded. Les préférences et les contradictions ont ainsi un chemin utilisateur, à qualifier. weeklyAvailability reste facultatif, non saisi/persisté ici : Planning1 porte Settings.weeklyMinutes et le binding, Claude la scène. Ne pas déclarer la saisie intégrée. Voir preuve 13.
+
+## Outdoor avancé reçu par delta
+
+Source 0c9f3170a61dabf28e32acd0b4ee11b92f274cda : RoutePlanner existant, SAF multipartie, import complet, GeoFidelity/préparation et recherche PlaceGate reçus. Adaptations de sécurité de lot/annulation et trois contre-épreuves ajoutées ; treize méthodes GPX exécutées via banc autonome, pas Android. Le contrôle de l’identité d’export inclut désormais les coupures ; fichiers étiquetés par lot. Preuve 14. Trace réellement mesurée / affichage Grok1 restent distincts et non remplacés.

@@ -65,6 +65,8 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         mutate { PlannerState() }
     }
 
+    fun plannedRequest(): RouteRequest? = synchronized(publicationBoundary) { lastRequest }
+
     /** G49 reads the selected immutable route off main; a stale read cannot replace current selection. */
     suspend fun selectedPlanReading(): Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>? {
         val route = synchronized(publicationBoundary) { mutableState.value.selected } ?: return null
@@ -233,15 +235,21 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         retryAction = { search(query, venue,around,autocomplete) }
         execute { token ->
             update(token) { it.copy(places = emptyList(), progress = "Recherche du lieu…") }
-            val found = service.search(query, venue,around,autocomplete)
+            val decision = try {
+                val found = service.search(query, venue, around, autocomplete)
+                PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = true, found) {
+                    it.label.isNotBlank() && it.point.valid()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalArgumentException) {
+                if (e.message?.startsWith("Précisez") == true) throw e
+                PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
+            } catch (_: Exception) {
+                PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
+            }
             update(token) {
-                it.copy(
-                    places = found,
-                    error =
-                        if (found.isEmpty())
-                            "Aucun lieu trouvé. Précisez le nom et la commune, ou choisissez le point sur la carte."
-                        else null,
-                )
+                it.copy(places = decision.places, error = decision.noticeFr, notice = null)
             }
         }
     }
