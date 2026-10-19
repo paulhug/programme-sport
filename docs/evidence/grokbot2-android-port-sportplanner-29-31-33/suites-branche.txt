@@ -43,3 +43,14 @@ experience-2027 com.programmesport.experience.pedagogy.PedagogyTest :: everyPres
 media-factory-v2 com.programmesport.media.factory.MediaFactoryTest :: theSnapshotComesFromWorkAndCoversTheCatalogue
 
 Différence avec la base : +1 échec app-ui SessionChangeGuardSheetTest::closingTheSheetCancelsTheConsultationAndWritesNothing (ComposeTimeoutException 10 s). Relancé seul sur la branche : 1 passage vert (7/7) puis 1 échec (7/1) → instable, indépendant du planning (aucune référence à SportPlanner/SportDirector). Les 21 autres échecs sont identiques à la base.
+
+SessionChangeGuardSheetTest — relances isolées (--rerun-tasks) :
+- branche : 1 vert (7/7), 1 échec (ComposeTimeoutException) ; en run complet : échec.
+- base 82461af4 : 2 verts sur 2 ; en run complet : vert.
+Le test compose SessionChangeSheetContent avec un `propose` factice (attente d'un CompletableDeferred, annulation à la fermeture). Il ne traverse ni SportPlanner, ni SportDirector, ni StructuredAvailability, et `SessionOnDemand` n'est pas modifié par ce portage. L'échec est un délai d'attente Compose de 10 s. Il est classé instable et non imputable, **sans preuve statistique** : 4 exécutions seulement, à confirmer par Codex sur sa machine.
+
+Compatibilité #112 (codex/beta-convergence-20261019, 57461b2c), en lecture seule, worktree jetable, rien de poussé :
+- `git merge-tree` : aucun conflit ; merge local 2d13f533.
+- :engine-core:test --rerun-tasks : 1546 tests, 0 échec.
+- :app-ui:compileDebugUnitTestKotlin et :experience-2027:compileTestKotlin : OK.
+- #112 remplace `CoachRecovery.relevant` (privée) par `relevance()` / `occurrences()` publics, sans changer la sémantique de `review`. Le portage n'appelle que `review` : il reste valide. Appeler `relevant` comme au labo #29 aurait cassé sur #112.
